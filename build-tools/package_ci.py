@@ -24,7 +24,9 @@ with zipfile.ZipFile(pk3, 'w', zipfile.ZIP_DEFLATED) as z:
     names = set()
     for folder in platforms:
         for stem in ('cgame', 'ui', 'qagame'):
-            files = list((root / folder).glob(stem + '*'))
+            files = sorted(p for p in (root / folder).iterdir()
+                           if p.is_file() and (p.name.startswith(stem) or
+                                               p.name.startswith('lib' + stem)))
             if len(files) != 1:
                 raise ValueError((folder, stem, files))
             p = files[0]
