@@ -356,3 +356,57 @@
 #define RL_REFEREE				1
 #define RL_RCON					2
 // -OSP
+
+#define FEEDER_SAVEGAMES			0x10	// savegames
+#define CG_OWNERDRAW_BASE			1
+#define UI_MENUMODEL				257
+#define	UI_SAVEGAME_SHOT			258
+#define UI_LIMBOCHAT				259
+#define VOICECHAT_GETFLAG			"getflag"				// command someone to get the flag
+#define VOICECHAT_OFFENSE			"offense"				// command someone to go on offense
+#define VOICECHAT_DEFEND			"defend"				// command someone to go on defense
+#define VOICECHAT_DEFENDFLAG		"defendflag"			// command someone to defend the flag
+#define VOICECHAT_PATROL			"patrol"				// command someone to go on patrol (roam)
+#define VOICECHAT_CAMP				"camp"					// command someone to camp (we don't have sounds for this one)
+#define VOICECHAT_FOLLOWME			"followme"				// command someone to follow you
+#define VOICECHAT_RETURNFLAG		"returnflag"			// command someone to return our flag
+#define VOICECHAT_FOLLOWFLAGCARRIER "followflagcarrier" 	// command someone to follow the flag carrier
+#define VOICECHAT_YES				"yes"					// yes, affirmative, etc.
+#define VOICECHAT_NO				"no"					// no, negative, etc.
+#define VOICECHAT_ONGETFLAG 		"ongetflag" 			// I'm getting the flag
+#define VOICECHAT_ONOFFENSE 		"onoffense" 			// I'm on offense
+#define VOICECHAT_ONDEFENSE 		"ondefense" 			// I'm on defense
+#define VOICECHAT_ONPATROL			"onpatrol"				// I'm on patrol (roaming)
+#define VOICECHAT_ONCAMPING 		"oncamp"				// I'm camping somewhere
+#define VOICECHAT_ONFOLLOW			"onfollow"				// I'm following
+#define VOICECHAT_ONFOLLOWCARRIER	"onfollowcarrier"		// I'm following the flag carrier
+#define VOICECHAT_ONRETURNFLAG		"onreturnflag"			// I'm returning our flag
+#define VOICECHAT_INPOSITION		"inposition"			// I'm in position
+#define VOICECHAT_IHAVEFLAG 		"ihaveflag" 			// I have the flag
+#define VOICECHAT_BASEATTACK		"baseattack"			// the base is under attack
+#define VOICECHAT_ENEMYHASFLAG		"enemyhasflag"			// the enemy has our flag (CTF)
+#define VOICECHAT_STARTLEADER		"startleader"			// I'm the leader
+#define VOICECHAT_STOPLEADER		"stopleader"			// I resign leadership
+#define VOICECHAT_WHOISLEADER		"whoisleader"			// who is the team leader
+#define VOICECHAT_WANTONDEFENSE 	"wantondefense" 		// I want to be on defense
+#define VOICECHAT_WANTONOFFENSE 	"wantonoffense" 		// I want to be on offense
+#define VOICECHAT_KILLINSULT		"kill_insult"			// I just killed you
+#define VOICECHAT_TAUNT 			"taunt" 				// I want to taunt you
+#define VOICECHAT_DEATHINSULT		"death_insult"			// you just killed me
+#define VOICECHAT_KILLGAUNTLET		"kill_gauntlet" 		// I just killed you with the gauntlet
+#define VOICECHAT_PRAISE			"praise"				// you did something good
+#define WM_START_SELECT			0
+#define WM_SELECT_TEAM			1
+#define WM_SELECT_CLASS			2
+#define WM_SELECT_WEAPON		3
+#define WM_SELECT_PISTOL		4
+#define WM_SELECT_GRENADE		5
+#define WM_SELECT_ITEM1			6
+#define WM_AXIS					1
+#define WM_ALLIES				2
+#define WM_SPECTATOR			3
+#define WM_SOLDIER				1
+#define WM_MEDIC				2
+#define WM_LIEUTENANT			3
+#define WM_ENGINEER				4
+#define WM_COVERTOPS			5
