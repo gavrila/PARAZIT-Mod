@@ -3638,6 +3638,7 @@ void Cmd_SwapPlacesWithBot_f( gentity_t *ent, int botNum ) {
 ClientCommand
 =================
 */
+void G_ParazitMapVoteCommand(int clientNum);
 void ClientCommand( int clientNum ) {
 	gentity_t *ent;
 	char	cmd[MAX_TOKEN_CHARS];
@@ -3664,6 +3665,8 @@ void ClientCommand( int clientNum ) {
 	if (antirush::clientCommand(ent)) {
 		return;
 	}
+
+	if (!Q_stricmp(cmd, "mapvote")) { G_ParazitMapVoteCommand(clientNum); return; }
 
 	// Call Lua et_ClientCommand callback
 	if (G_LuaHook_ClientCommand(clientNum, cmd)) {
