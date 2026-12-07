@@ -1,0 +1,44 @@
+include make/platform/linux64
+
+###############################################################################
+
+IDMODULE.prefix =
+IDMODULE.suffix = _mp_x64.dll
+
+###############################################################################
+
+CXX.D = XMOD_MINGW64
+
+###############################################################################
+
+DYNLOAD.l  =
+MATH.l     =
+IPHLPAPI.l = iphlpapi
+ADVAPI.l   = advapi32
+WS2_32.l   = ws2_32
+VPNHTTP.l = winhttp
+VPNHTTP.cflags =
+
+###############################################################################
+
+# MinGW-w64 cross-compiler for Windows 64-bit
+# Install on Ubuntu/Debian: sudo apt-get install mingw-w64
+GCC/ = /usr/
+
+CXX = $(GCC/)bin/x86_64-w64-mingw32-g++
+AR  = /usr/bin/x86_64-w64-mingw32-ar
+
+CXX.opt.PIC =
+CXX.opt.vis =
+CXX.opt.BIT =
+
+# Windows needs static libstdc++ since it's not available on most systems
+# (Linux needs dynamic for Omnibot compatibility, but Windows doesn't have this issue)
+CXX.opt.static = -static-libgcc -static-libstdc++
+
+CXX.ldopts.so = -shared
+
+###############################################################################
+
+SPECIALS.name  = win64
+SPECIALS.build = build.mingw64

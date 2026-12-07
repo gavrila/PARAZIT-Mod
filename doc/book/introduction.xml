@@ -1,0 +1,42 @@
+<preface id="introduction">
+<title>Introduction</title>
+
+<para>
+    &project:name; is a server-side and client-side modification for &et:name;.
+    It is a fork of jaymod, building on its foundation with modern features, 64-bit platform support,
+    an integrated anticheat system (JXAC), Lua scripting, and a SQLite database backend.
+</para>
+<para>
+    &project:name; provides extensive gameplay customization, a powerful admin system,
+    and client-side enhancements. Only one pak file needs to be downloaded (on the fly) for clients
+    connecting to a &project:name; server for the first time.
+</para>
+<para>
+    &project:name; supports 32-bit and 64-bit platforms on &linux:name;, &windows:name;,
+    macOS (x86_64 and Apple Silicon), and Android.
+    The codebase is written in C++ and originally forked from the &et:sdk;.
+</para>
+
+<section id="introduction.download">
+<title>Where to download</title>
+<para>
+    &project:name; is available for download at its official home <ulink url="&project:website;"/>.
+    You may find versions available elsewhere on the internet, but if at all possible download
+    it from the official homepage, as it always has the most up-to-date version available.
+</para>
+</section>
+
+<section id="introduction.further">
+<title>Further information and suggestions</title>
+<para>
+    If there is anything that isn’t answered here, I urge you to visit the website at <ulink url="&project:website;"/>
+    for updated information, as it’s more likely to have information not available at the time this
+    document was published.
+</para>
+<para>
+    Also, I’m always on the lookout for good ideas or suggestions, so, again, please visit the website
+    and let me know what you think!
+</para>
+</section>
+
+</preface>

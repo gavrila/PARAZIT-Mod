@@ -1,0 +1,20 @@
+<appendix id="changelog">
+<title>Changelog</title>
+
+<section id="changelog.201">
+<title>2.0.1</title>
+<orderedlist spacing="compact">
+    <?dbfo label-width="2.2em"?>
+    &changelog201;
+</orderedlist>
+</section>
+
+<section id="changelog.200">
+<title>2.0.0</title>
+<orderedlist spacing="compact">
+    <?dbfo label-width="2.2em"?>
+    &changelog200;
+</orderedlist>
+</section>
+
+</appendix>

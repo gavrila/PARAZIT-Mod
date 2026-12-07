@@ -1,0 +1,53 @@
+name  = PARAZIT-Mod
+namef = xmod
+namex = ^1PAR^3AZ^4IT^7-Mod
+
+website   = discord.etclan.de
+author    = ETc|#.Jay.#
+copyright = Copyright (c) 2005-2011 Jaybird, 2025 ETc|#.Jay.#. All Rights Reserved.
+irc       = 
+
+versionMajor = 2
+versionMinor = 3
+versionPoint = 5
+
+buildDate    = enable
+buildRelease = enable
+
+repoURL    = disable
+repoUUID   = enable
+repoRev    = enable
+repoLCRev  = enable
+repoLCDate = enable
+
+###############################################################################
+
+::linux
+
+platformName = Linux
+
+::mingw
+
+platformName = Windows
+
+::osx
+
+platformName = OSX
+
+::windows
+
+platformName = Windows
+
+::android
+
+platformName = Android
+
+::wasm
+
+platformName = Emscripten
+
+###############################################################################
+
+::release
+
+buildRelease = true

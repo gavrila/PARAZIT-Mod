@@ -1,0 +1,21 @@
+<section id="upgrade.shrubbot">
+<title>Legacy Data Migration</title>
+
+<para>
+    This section is intended for server administrators migrating from older jaymod versions
+    or other mods that used text-based <filename>.db</filename> files or <filename>shrubbot.cfg</filename>.
+</para>
+
+<para>
+    &project:name; uses a SQLite database (<filename>xmod.db</filename>) for all persistent data.
+    Legacy data from text-based <filename>user.db</filename> files can be imported using:
+</para>
+
+<screen>!dbload migrate</screen>
+
+<para>
+    This will migrate user records from the legacy format into the SQLite database.
+    The original files are preserved and not modified.
+</para>
+
+</section>

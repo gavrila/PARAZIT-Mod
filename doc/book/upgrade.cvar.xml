@@ -1,0 +1,46 @@
+<section id="upgrade.cvar">
+<title>CVAR Changes</title>
+
+<para>
+    This section outlines CVARs which have changed from older jaymod versions to &project:title;.
+    If you are already running &project:version; then you should skip this section.
+</para>
+
+<variablelist>
+
+<varlistentry>
+    <term>g_censor</term>
+    <listitem>
+    <para>
+        <varname>g_censor</varname> accepts either
+        { 0, 1 } to respectively { disable, enable } the censor feature.
+        The words list is read from a <filename>censor.db</filename> located in the &project:name; directory,
+        with one word per line.
+    </para>
+    </listitem>
+</varlistentry>
+
+<varlistentry>
+    <term>g_xpSave</term>
+    <listitem>
+    <para>
+        <varname>g_xpSave</varname> accepts { 0, 1 } to respectively { disable, enable } the XP-save feature.
+        XP data is stored in the SQLite database (<filename>xmod.db</filename>).
+    </para>
+    </listitem>
+</varlistentry>
+
+<varlistentry>
+    <term>g_userConfig</term>
+    <listitem>
+    <para>
+        <varname>g_userConfig</varname> specifies the SQLite database filename.
+        Default is <filename>xmod.db</filename>. All user data, admin levels, bans,
+        and XP saves are stored in this database.
+    </para>
+    </listitem>
+</varlistentry>
+
+</variablelist>
+
+</section>

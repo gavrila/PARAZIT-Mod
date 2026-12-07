@@ -1,0 +1,45 @@
+<appendix id="credits">
+<title>Thanks and Credits</title>
+
+<simplesect id="credits.main">
+<blockquote>
+    <para>
+        Thanks to <emphasis role="bold">Jaybird</emphasis> for creating the original jaymod,
+        upon which &project:name; is based.
+    </para>
+    <para>
+        Thanks to
+        <emphasis role="bold">Zinx Verituse</emphasis>,
+        <emphasis role="bold">Bani</emphasis>, and
+        <emphasis role="bold">Forty</emphasis>
+        for their contributions to jaymod.
+    </para>
+    <para>
+        Thanks to
+        <emphasis role="bold">Mr.Mxyzptlk</emphasis>
+        for the cross-platform build/release system, C++ conversion,
+        and generated document system.
+    </para>
+    <para>
+        Thanks to
+        <emphasis role="bold">Meyerinchains</emphasis>
+        for the M97 model and animations.
+    </para>
+    <para>
+        Thanks to the
+        <emphasis role="bold">&omni:name;</emphasis>
+        team for their bot integration support.
+    </para>
+    <para>
+        Thanks to
+        <emphasis role="bold">&etpub:name;</emphasis>
+        for their contributions to the &et:name:abbr; modding community.
+    </para>
+    <para>
+        Thanks to
+        <emphasis role="bold">&sd:name:tm;</emphasis>
+        for developing and releasing &et:name; as a free game.
+    </para>
+</blockquote>
+</simplesect>
+</appendix>

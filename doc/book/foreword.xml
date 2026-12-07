@@ -1,0 +1,15 @@
+<preface id="foreword">
+<title>Foreword</title>
+
+<blockquote>
+<para>
+    Welcome to &project:name;, a modern server-side modification for &et:name:tm;.
+    &project:name; is a fork of jaymod, continuing its legacy with new features,
+    platform support, and an active development community.
+</para>
+<para>
+    We hope you enjoy playing and running servers with this mod.
+</para>
+</blockquote>
+
+</preface>

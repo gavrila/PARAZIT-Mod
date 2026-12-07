@@ -1,0 +1,30 @@
+<refentry id="cmd.ss">
+
+<refmeta>
+    <refentrytitle>ss</refentrytitle>
+    <manvolnum>1</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>ss</refname>
+    <refpurpose>Request screenshot from a specific player (JXAC).</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>!ss</command>
+        <arg><replaceable>PLAYER</replaceable></arg>
+        <arg><replaceable>QUALITY</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>ss</command>
+    requests a screenshot from a specific player using the JXAC anticheat system.
+    An optional quality parameter can be specified.
+</para>
+</refsection>
+
+</refentry>
