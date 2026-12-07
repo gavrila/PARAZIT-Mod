@@ -2958,6 +2958,21 @@ int MVAge(const char* history, const char* name) {
     }
     return 1000;
 }
+void MVState() {
+    int counts[MV_MAX]={};
+    for(int i=0;i<level.maxclients;++i) if(MVEligible(i)&&mvBallot[i]>=0&&mvBallot[i]<mvCount) ++counts[mvBallot[i]];
+    for(int i=0;i<level.maxclients;++i) {
+        if(!MVEligible(i)) continue;
+        char data[MAX_STRING_CHARS];
+        Com_sprintf(data,sizeof(data),"parazitmv %d %d %d",mvCount,mvDeadline,mvBallot[i]);
+        for(int j=0;j<mvCount;++j) {
+            char item[96];
+            Com_sprintf(item,sizeof(item)," %s %d",mvMaps[j],counts[j]);
+            strcat(data,item);
+        }
+        trap_SendServerCommand(i,data);
+    }
+}
 void MVBegin() {
     mvActive = false; mvCount = 0;
     for (int i=0; i<MAX_CLIENTS; ++i) { mvBallot[i]=-1; mvLast[i]=-1; }
@@ -3020,22 +3035,25 @@ void MVBegin() {
     mvActive=true;
     mvNextNotice=level.time;
     MVList(-1);
+    MVState();
 }
 bool MVWait() {
     if (!mvActive) return false;
     for (int i=0;i<level.maxclients;++i) if (!MVEligible(i)) mvBallot[i]=-1;
     if (!trap_Cvar_VariableIntegerValue("g_parazitMapVote") || g_gametype.integer!=GT_WOLF || level.ref_allready) {
-        mvActive=false; return false;
+        mvActive=false; trap_SendServerCommand(-1,"parazitmv 0"); return false;
     }
     if (level.time<mvDeadline && level.time>=mvNextNotice) {
         trap_SendServerCommand(-1,va("cp \"^3Map Voting: ^7%d seconds left\nUse /mapvote NUMBER\"", (mvDeadline-level.time+999)/1000));
         mvNextNotice=level.time+5000;
+        MVState();
     }
     return level.time<mvDeadline;
 }
 bool MVExit() {
     if (!mvActive) return false;
     mvActive=false;
+    trap_SendServerCommand(-1,"parazitmv 0");
     if (g_gametype.integer!=GT_WOLF || !trap_Cvar_VariableIntegerValue("g_parazitMapVote") || level.time<mvDeadline) return false;
     int counts[MV_MAX]={};
     for (int i=0;i<level.maxclients;++i) if (MVEligible(i) && mvBallot[i]>=0 && mvBallot[i]<mvCount) ++counts[mvBallot[i]];
@@ -3059,6 +3077,7 @@ void G_ParazitMapVoteCommand(int i) {
     char arg[16]; trap_Argv(1,arg,sizeof(arg));
     if (trap_Argc()!=2 || arg[0]<'1' || arg[0]>'9' || arg[1] || arg[0]-'1'>=mvCount) { MVList(i); return; }
     mvBallot[i]=arg[0]-'1';
+    MVState();
     trap_SendServerCommand(i,va("print \"^2Vote recorded: %s\n\"",mvMaps[mvBallot[i]]));
 }
 
