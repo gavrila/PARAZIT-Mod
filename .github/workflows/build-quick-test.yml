@@ -43,7 +43,7 @@ jobs:
       - name: Upload Linux 64-bit artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: xmod-linux64-quick
+          name: parazit-linux64-quick
           path: |
             build.linux64-release/game/qagame.mp.x86_64.so
           retention-days: 7
