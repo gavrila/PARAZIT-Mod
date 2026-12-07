@@ -1,0 +1,74 @@
+#include "ui/menudef.h"
+
+// Defines //
+
+#define WINDOW_X		0
+#define WINDOW_Y		0
+#define WINDOW_WIDTH	640
+#define WINDOW_HEIGHT	480
+#define GROUP_NAME		"grpIngameVote"
+
+// Macros //
+
+#include "ui/menumacros.h"
+		
+// Quit Menu //
+	
+menuDef {
+	name		"ingame_vote_adv_lockteams"
+	visible		0
+	fullscreen	0
+	rect		WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+	style		WINDOW_STYLE_FILLED
+	popup
+	
+	fadeClamp	0.5
+	fadeAmount  0.075
+	
+	onOpen {
+		setitemcolor background backcolor 0 0 0 0 ;
+		fadein background
+	}
+	
+	onESC {
+		close ingame_vote_adv_lockteams ; open ingame_vote_adv
+	}
+	
+// Background //
+
+	itemDef {
+		name		"background"
+		rect		0 0 640 480
+		style		WINDOW_STYLE_FILLED
+		background	"ui/assets/fadebox.tga"
+		backcolor	0 0 0 0
+		visible		1
+		decoration
+	}
+
+// Subwindows //
+
+#define SUBWINDOW_WIDTH		192
+#define SUBWINDOW_HEIGHT	80
+#define SUBWINDOW_X			.5*(WINDOW_WIDTH-SUBWINDOW_WIDTH)
+#define SUBWINDOW_Y			.5*(WINDOW_HEIGHT-SUBWINDOW_HEIGHT)
+
+	SUBWINDOWBLACK( SUBWINDOW_X, SUBWINDOW_Y, SUBWINDOW_WIDTH, SUBWINDOW_HEIGHT, "(UN)LOCK TEAMS" )
+
+	LABEL( WINDOW_X+140, SUBWINDOW_Y+20, (SUBWINDOW_WIDTH)-4, 10, "Allies", .2, ITEM_ALIGN_LEFT, .5*((SUBWINDOW_WIDTH)-4), 8 )
+	LABEL( WINDOW_X+140, SUBWINDOW_Y+40, (SUBWINDOW_WIDTH)-4, 10, "Axis", .2, ITEM_ALIGN_LEFT, .5*((SUBWINDOW_WIDTH)-4), 8 )
+
+	BUTTONEXT( WINDOW_X+283, SUBWINDOW_Y+18, .33*(SUBWINDOW_WIDTH-18), 14, " LOCK ", .24, 11, close ingame_vote_adv_lockteams ; exec "ref lockteam b" , cvarTest "authLevel" showCVar { RL_REFEREE } )
+	BUTTONEXT( WINDOW_X+283, SUBWINDOW_Y+18, .33*(SUBWINDOW_WIDTH-18), 14, " LOCK ", .24, 11, close ingame_vote_adv_lockteams ; exec "callvote poll Lock Allies" , cvarTest "authLevel" showCVar { RL_NONE } )
+
+	BUTTONEXT( WINDOW_X+350, SUBWINDOW_Y+18, .33*(SUBWINDOW_WIDTH-18), 14, "UNLOCK", .24, 11, close ingame_vote_adv_lockteams ; exec "ref unlockteam b" , cvarTest "authLevel" showCVar { RL_REFEREE } )
+	BUTTONEXT( WINDOW_X+350, SUBWINDOW_Y+18, .33*(SUBWINDOW_WIDTH-18), 14, "UNLOCK", .24, 11, close ingame_vote_adv_lockteams ; exec "callvote poll Unlock Allies" , cvarTest "authLevel" showCVar { RL_NONE } )
+
+	BUTTONEXT( WINDOW_X+283, SUBWINDOW_Y+38, .33*(SUBWINDOW_WIDTH-18), 14, "LOCK", .24, 11, close ingame_vote_adv_lockteams ; exec "ref lockteam r" , cvarTest "authLevel" showCVar { RL_REFEREE } )
+	BUTTONEXT( WINDOW_X+283, SUBWINDOW_Y+38, .33*(SUBWINDOW_WIDTH-18), 14, "LOCK", .24, 11, close ingame_vote_adv_lockteams ; exec "callvote poll Lock Axis" , cvarTest "authLevel" showCVar { RL_NONE } )
+
+	BUTTONEXT( WINDOW_X+350, SUBWINDOW_Y+38, .33*(SUBWINDOW_WIDTH-18), 14, " UNLOCK ", .24, 11, close ingame_vote_adv_lockteams ; exec "ref unlockteam r" , cvarTest "authLevel" showCVar { RL_REFEREE } )
+	BUTTONEXT( WINDOW_X+350, SUBWINDOW_Y+38, .33*(SUBWINDOW_WIDTH-18), 14, " UNLOCK ", .24, 11, close ingame_vote_adv_lockteams ; exec "callvote poll Unlock Axis" , cvarTest "authLevel" showCVar { RL_NONE } )
+
+	BUTTON( SUBWINDOW_X+6, 260, SUBWINDOW_WIDTH-12, 14, "BACK", .24, 11, close ingame_vote_adv_lockteams ; open ingame_vote_adv )
+}

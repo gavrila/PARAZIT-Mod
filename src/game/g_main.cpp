@@ -396,7 +396,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_censor,			"g_censor",				"0",		0 },
 	{ &g_censorPenalty,		"g_censorPenalty",		"0",		0 },
 
-	{ &g_watermark,			"g_watermark",			"xmod",	CVAR_ARCHIVE },
+	{ &g_watermark,			"g_watermark",			"parazit",	CVAR_ARCHIVE },
 	{ &g_watermarkFadeAfter,"g_watermarkFadeAfter",	"60",		CVAR_ARCHIVE },
 	{ &g_watermarkFadeTime,	"g_watermarkFadeTime",	"60",		CVAR_ARCHIVE },
 	{ &g_goomba,			"g_goomba",				"0",		CVAR_ARCHIVE },

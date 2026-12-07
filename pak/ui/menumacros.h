@@ -1,12 +1,15 @@
+#ifndef __MENUMACROS_H__
+#define __MENUMACROS_H__
+
 #define WINDOW_FUI( WINDOW_TEXT, GRADIENT_START_OFFSET )														\
 	itemDef {																									\
 		name		"window"																					\
 		group		GROUP_NAME																					\
 		rect		0 0 WINDOW_WIDTH WINDOW_HEIGHT																\
-		style		WINDOW_STYLE_FILLED																			\
-		backcolor	0 0 0 .2																					\
-		border		WINDOW_BORDER_FULL																			\
-		bordercolor	.5 .5 .5 .5																					\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/panel"																			\
+		backcolor	1 1 1 1 																					\
+		border 1																			\
+		bordercolor	.65 .59 .48 1																					\
 		visible		1																							\
 		decoration																								\
 	}																											\
@@ -14,9 +17,9 @@
 	itemDef {																									\
 		name		"titlebar"																					\
 		group		GROUP_NAME																					\
-		rect		2 2 GRADIENT_START_OFFSET 24																\
-		style		WINDOW_STYLE_FILLED																			\
-		backcolor	.16 .2 .17 .8																				\
+		rect		2 2 $evalint(WINDOW_WIDTH-4) 24																\
+		style WINDOW_STYLE_SHADER background "ui/przclean/section"																			\
+		backcolor	1 1 1 1 																				\
 		visible		1																							\
 		decoration																								\
 	}																											\
@@ -25,9 +28,9 @@
 		name		"titlebargradient"																			\
 		group		GROUP_NAME																					\
 		rect		$evalint(GRADIENT_START_OFFSET+2) 2 $evalint(WINDOW_WIDTH-(GRADIENT_START_OFFSET+4)) 24		\
-		style		WINDOW_STYLE_GRADIENT																		\
-		backcolor	.16 .2 .17 .8																				\
-		visible		1																							\
+		style WINDOW_STYLE_SHADER background "ui/przclean/section"																		\
+		backcolor	1 1 1 1 																				\
+		visible		0																							\
 		decoration																								\
 	}																											\
 																												\
@@ -37,11 +40,11 @@
 		rect		2 2 $evalint(WINDOW_WIDTH-4) 24																\
 		text		WINDOW_TEXT																					\
 		textfont	UI_FONT_ARIBLK_27																			\
-		textscale	.4																							\
+		textscale	0.20																							\
 		textalignx	3																							\
 		textaligny	20																							\
-		forecolor	.6 .6 .6 1																					\
-		border		WINDOW_BORDER_FULL																			\
+		forecolor  .95 .91 .83 1																					\
+		border		0																			\
 		bordercolor	.1 .1 .1 .2																					\
 		visible		1																							\
 		decoration																								\
@@ -52,10 +55,10 @@
 		name		"window"																					\
 		group		GROUP_NAME																					\
 		rect		0 0 WINDOW_WIDTH WINDOW_HEIGHT																\
-		style		WINDOW_STYLE_FILLED																			\
-		backcolor	0 0 0 .6																					\
-		border		WINDOW_BORDER_FULL																			\
-		bordercolor	.5 .5 .5 .5																					\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/panel"																			\
+		backcolor	1 1 1 1 																					\
+		border 1																			\
+		bordercolor	.65 .59 .48 1																					\
 		visible		1																							\
 		decoration																								\
 	}																											\
@@ -63,9 +66,9 @@
 	itemDef {																									\
 		name		"titlebar"																					\
 		group		GROUP_NAME																					\
-		rect		2 2 GRADIENT_START_OFFSET 24																\
-		style		WINDOW_STYLE_FILLED																			\
-		backcolor	.16 .2 .17 .8																				\
+		rect		2 2 $evalint(WINDOW_WIDTH-4) 24																\
+		style WINDOW_STYLE_SHADER background "ui/przclean/section"																			\
+		backcolor	1 1 1 1 																				\
 		visible		1																							\
 		decoration																								\
 	}																											\
@@ -74,9 +77,9 @@
 		name		"titlebargradient"																			\
 		group		GROUP_NAME																					\
 		rect		$evalint(GRADIENT_START_OFFSET+2) 2 $evalint(WINDOW_WIDTH-(GRADIENT_START_OFFSET+4)) 24		\
-		style		WINDOW_STYLE_GRADIENT																		\
-		backcolor	.16 .2 .17 .8																				\
-		visible		1																							\
+		style WINDOW_STYLE_SHADER background "ui/przclean/section"																		\
+		backcolor	1 1 1 1 																				\
+		visible		0																							\
 		decoration																								\
 	}																											\
 																												\
@@ -86,11 +89,11 @@
 		rect		2 2 $evalint(WINDOW_WIDTH-4) 24																\
 		text		WINDOW_TEXT																					\
 		textfont	UI_FONT_ARIBLK_27																			\
-		textscale	.4																							\
+		textscale	0.20																							\
 		textalignx	3																							\
 		textaligny	20																							\
-		forecolor	.6 .6 .6 1																					\
-		border		WINDOW_BORDER_FULL																			\
+		forecolor  .95 .91 .83 1																					\
+		border		0																			\
 		bordercolor	.1 .1 .1 .2																					\
 		visible		1																							\
 		decoration																								\
@@ -107,10 +110,10 @@
 		name		"subwindow"##SUBWINDOW_TEXT																	\
 		group		GROUP_NAME																					\
 		rect		$evalfloat(SUBWINDOW_X) $evalfloat(SUBWINDOW_Y) $evalfloat(SUBWINDOW_W) $evalfloat(SUBWINDOW_H)	\
-		style		WINDOW_STYLE_FILLED																			\
-		backcolor	0 0 0 .2																					\
-		border		WINDOW_BORDER_FULL																			\
-		bordercolor	.5 .5 .5 .5																					\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/panel"																			\
+		backcolor	1 1 1 1 																					\
+		border 1																			\
+		bordercolor	.65 .59 .48 1																					\
 		visible		1																							\
 		decoration																								\
 	}																											\
@@ -121,12 +124,12 @@
 		rect		$evalfloat((SUBWINDOW_X)+2) $evalfloat((SUBWINDOW_Y)+2) $evalfloat((SUBWINDOW_W)-4) 12		\
 		text		SUBWINDOW_TEXT																				\
 		textfont	UI_FONT_ARIBLK_16																			\
-		textscale	.19																							\
+		textscale	0.20																							\
 		textalignx	3																							\
 		textaligny	10																							\
-		style		WINDOW_STYLE_FILLED																			\
-		backcolor	.16 .2 .17 .8																				\
-		forecolor	.6 .6 .6 1																					\
+		style WINDOW_STYLE_SHADER background "ui/przclean/section"																			\
+		backcolor	1 1 1 1 																				\
+		forecolor  .95 .91 .83 1																					\
 		visible		1																							\
 		decoration																								\
 	}
@@ -136,26 +139,26 @@
 		name		"subwindowblack"##SUBWINDOWBLACK_TEXT														\
 		group		GROUP_NAME																					\
 		rect		$evalfloat(SUBWINDOWBLACK_X) $evalfloat(SUBWINDOWBLACK_Y) $evalfloat(SUBWINDOWBLACK_W) $evalfloat(SUBWINDOWBLACK_H)	\
-		style		WINDOW_STYLE_FILLED																			\
-		backcolor	0 0 0 .85																					\
-		border		WINDOW_BORDER_FULL																			\
-		bordercolor	.5 .5 .5 .5																					\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/panel"																			\
+		backcolor	1 1 1 1 																					\
+		border 1																			\
+		bordercolor	.65 .59 .48 1																					\
 		visible		1																							\
 		decoration																								\
 	}																											\
 																												\
 	itemDef {																									\
-		name		"subwindowblacktitle"##SUBWINDOWBLACK_TEXT															\
+		name		"subwindowblacktitle"##SUBWINDOWBLACK_TEXT													\
 		group		GROUP_NAME																					\
 		rect		$evalfloat((SUBWINDOWBLACK_X)+2) $evalfloat((SUBWINDOWBLACK_Y)+2) $evalfloat((SUBWINDOWBLACK_W)-4) 12		\
 		text		SUBWINDOWBLACK_TEXT																			\
 		textfont	UI_FONT_ARIBLK_16																			\
-		textscale	.19																							\
+		textscale	0.20																							\
 		textalignx	3																							\
 		textaligny	10																							\
-		style		WINDOW_STYLE_FILLED																			\
-		backcolor	.16 .2 .17 .8																				\
-		forecolor	.6 .6 .6 1																					\
+		style WINDOW_STYLE_SHADER background "ui/przclean/section"																			\
+		backcolor	1 1 1 1 																				\
+		forecolor  .95 .91 .83 1																					\
 		visible		1																							\
 		decoration																								\
 	}
@@ -167,31 +170,69 @@
 		rect		$evalfloat(BUTTON_X) $evalfloat(BUTTON_Y) $evalfloat(BUTTON_W) $evalfloat(BUTTON_H)					\
 		type		ITEM_TYPE_BUTTON									\
 		text		BUTTON_TEXT											\
-		textfont	UI_FONT_COURBD_30									\
-		textscale	BUTTON_TEXT_SCALE									\
+		textfont	UI_FONT_ARIBLK_27									\
+		textscale	0.20									\
 		textalign	ITEM_ALIGN_CENTER									\
 		textalignx	$evalfloat(0.5*(BUTTON_W))							\
 		textaligny	BUTTON_TEXT_ALIGN_Y									\
-		style		WINDOW_STYLE_FILLED									\
-		backcolor	.3 .3 .3 .4											\
-		forecolor	.6 .6 .6 1											\
-		border		WINDOW_BORDER_FULL									\
-		bordercolor	.1 .1 .1 .5											\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/button"									\
+		backcolor	1 1 1 1 											\
+		forecolor  .95 .95 .95 1											\
+		border		0									\
+		bordercolor	0 0 0 0											\
 		visible		1													\
 																		\
 		mouseEnter {													\
-			setitemcolor "bttn"##BUTTON_TEXT forecolor .9 .9 .9 1 ;		\
-			setitemcolor "bttn"##BUTTON_TEXT backcolor .5 .5 .5 .4		\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  1 .85 .4 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 .82 .56 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor .85 .65 .22 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "bttn"##BUTTON_TEXT forecolor .6 .6 .6 1 ;		\
-			setitemcolor "bttn"##BUTTON_TEXT backcolor .3 .3 .3 .4		\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  .95 .95 .95 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 1 1 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor 0 0 0 0 ;		\
 		}																\
 																		\
 		action {														\
-			setitemcolor "bttn"##BUTTON_TEXT forecolor .6 .6 .6 1 ;		\
-			setitemcolor "bttn"##BUTTON_TEXT backcolor .3 .3 .3 .4 ;	\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  .95 .95 .95 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 1 1 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor 0 0 0 0 ; 	\
+			play "sound/menu/select.wav" ;								\
+			BUTTON_ACTION												\
+		}																\
+	}
+
+
+#define PRZ_ICON_BUTTON( BUTTON_X, BUTTON_Y, BUTTON_W, BUTTON_H, BUTTON_TEXT, BUTTON_TEXT_SCALE, BUTTON_TEXT_ALIGN_Y, BUTTON_ACTION, ICON_OFFSET )					\
+	itemDef {															\
+		name		"bttn"##BUTTON_TEXT									\
+		group		GROUP_NAME											\
+		rect		$evalfloat(BUTTON_X) $evalfloat(BUTTON_Y) $evalfloat(BUTTON_W) $evalfloat(BUTTON_H)					\
+		type		ITEM_TYPE_BUTTON									\
+		text		BUTTON_TEXT											\
+		textfont	UI_FONT_ARIBLK_27									\
+		textscale	BUTTON_TEXT_SCALE									\
+		textalign	ITEM_ALIGN_CENTER									\
+		textalignx	$evalfloat(0.5*(BUTTON_W)+ICON_OFFSET)							\
+		textaligny	BUTTON_TEXT_ALIGN_Y									\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/button"									\
+		backcolor	1 1 1 1 											\
+		forecolor  .95 .95 .95 1											\
+		border		0									\
+		bordercolor	0 0 0 0											\
+		visible		1													\
+																		\
+		mouseEnter {													\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  1 .85 .4 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 .82 .56 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor .85 .65 .22 1 ;		\
+		}																\
+																		\
+		mouseExit {														\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  .95 .95 .95 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 1 1 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor 0 0 0 0 ;		\
+		}																\
+																		\
+		action {														\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  .95 .95 .95 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 1 1 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor 0 0 0 0 ; 	\
 			play "sound/menu/select.wav" ;								\
 			BUTTON_ACTION												\
 		}																\
@@ -204,31 +245,31 @@
 		rect		$evalfloat(BUTTONEXT_X) $evalfloat(BUTTONEXT_Y) $evalfloat(BUTTONEXT_W) $evalfloat(BUTTONEXT_H)					\
 		type		ITEM_TYPE_BUTTON									\
 		text		BUTTONEXT_TEXT										\
-		textfont	UI_FONT_COURBD_30									\
-		textscale	BUTTONEXT_TEXT_SCALE								\
+		textfont	UI_FONT_ARIBLK_27									\
+		textscale	0.20								\
 		textalign	ITEM_ALIGN_CENTER									\
 		textalignx	$evalfloat(0.5*(BUTTONEXT_W))						\
 		textaligny	BUTTONEXT_TEXT_ALIGN_Y								\
-		style		WINDOW_STYLE_FILLED									\
-		backcolor	.3 .3 .3 .4											\
-		forecolor	.6 .6 .6 1											\
-		border		WINDOW_BORDER_FULL									\
-		bordercolor	.1 .1 .1 .5											\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/button"									\
+		backcolor	1 1 1 1 											\
+		forecolor  .95 .95 .95 1											\
+		border		0									\
+		bordercolor	0 0 0 0											\
 		visible		1													\
 																		\
 		mouseEnter {													\
-			setitemcolor "bttnext"##BUTTONEXT_TEXT forecolor .9 .9 .9 1 ;		\
-			setitemcolor "bttnext"##BUTTONEXT_TEXT backcolor .5 .5 .5 .4		\
+			setitemcolor "bttnext"##BUTTONEXT_TEXT forecolor  1 .85 .4 1 ;		\
+			setitemcolor "bttnext"##BUTTONEXT_TEXT backcolor 1 1 1 1 		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "bttnext"##BUTTONEXT_TEXT forecolor .6 .6 .6 1 ;		\
-			setitemcolor "bttnext"##BUTTONEXT_TEXT backcolor .3 .3 .3 .4		\
+			setitemcolor "bttnext"##BUTTONEXT_TEXT forecolor  .95 .95 .95 1 ;		\
+			setitemcolor "bttnext"##BUTTONEXT_TEXT backcolor 1 1 1 1 		\
 		}																\
 																		\
 		action {														\
-			setitemcolor "bttnext"##BUTTONEXT_TEXT forecolor .6 .6 .6 1 ;		\
-			setitemcolor "bttnext"##BUTTONEXT_TEXT backcolor .3 .3 .3 .4 ;	\
+			setitemcolor "bttnext"##BUTTONEXT_TEXT forecolor  .95 .95 .95 1 ;		\
+			setitemcolor "bttnext"##BUTTONEXT_TEXT backcolor 1 1 1 1 ;	\
 			play "sound/menu/select.wav" ;								\
 			BUTTONEXT_ACTION											\
 		}																\
@@ -243,31 +284,31 @@
 		rect		$evalfloat(NAMEDBUTTON_X) $evalfloat(NAMEDBUTTON_Y) $evalfloat(NAMEDBUTTON_W) $evalfloat(NAMEDBUTTON_H)					\
 		type		ITEM_TYPE_BUTTON									\
 		text		NAMEDBUTTON_TEXT									\
-		textfont	UI_FONT_COURBD_30									\
-		textscale	NAMEDBUTTON_TEXT_SCALE								\
+		textfont	UI_FONT_ARIBLK_27									\
+		textscale	0.20								\
 		textalign	ITEM_ALIGN_CENTER									\
 		textalignx	$evalfloat(0.5*(NAMEDBUTTON_W))						\
 		textaligny	NAMEDBUTTON_TEXT_ALIGN_Y							\
-		style		WINDOW_STYLE_FILLED									\
-		backcolor	.3 .3 .3 .4											\
-		forecolor	.6 .6 .6 1											\
-		border		WINDOW_BORDER_FULL									\
-		bordercolor	.1 .1 .1 .5											\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/button"									\
+		backcolor	1 1 1 1 											\
+		forecolor  .95 .95 .95 1											\
+		border		0									\
+		bordercolor	0 0 0 0											\
 		visible		1													\
 																		\
 		mouseEnter {													\
-			setitemcolor NAMEDBUTTON_NAME forecolor .9 .9 .9 1 ;		\
-			setitemcolor NAMEDBUTTON_NAME backcolor .5 .5 .5 .4			\
+			setitemcolor NAMEDBUTTON_NAME forecolor  1 .85 .4 1 ;		\
+			setitemcolor NAMEDBUTTON_NAME backcolor 1 1 1 1 			\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor NAMEDBUTTON_NAME forecolor .6 .6 .6 1 ;		\
-			setitemcolor NAMEDBUTTON_NAME backcolor .3 .3 .3 .4			\
+			setitemcolor NAMEDBUTTON_NAME forecolor  .95 .95 .95 1 ;		\
+			setitemcolor NAMEDBUTTON_NAME backcolor 1 1 1 1 			\
 		}																\
 																		\
 		action {														\
-			setitemcolor NAMEDBUTTON_NAME forecolor .6 .6 .6 1 ;		\
-			setitemcolor NAMEDBUTTON_NAME backcolor .3 .3 .3 .4 ;		\
+			setitemcolor NAMEDBUTTON_NAME forecolor  .95 .95 .95 1 ;		\
+			setitemcolor NAMEDBUTTON_NAME backcolor 1 1 1 1 ;		\
 			play "sound/menu/select.wav" ;								\
 			NAMEDBUTTON_ACTION											\
 		}																\
@@ -280,31 +321,31 @@
 		rect		$evalfloat(NAMEDBUTTONEXT_X) $evalfloat(NAMEDBUTTONEXT_Y) $evalfloat(NAMEDBUTTONEXT_W) $evalfloat(NAMEDBUTTONEXT_H)					\
 		type		ITEM_TYPE_BUTTON									\
 		text		NAMEDBUTTONEXT_TEXT									\
-		textfont	UI_FONT_COURBD_30									\
-		textscale	NAMEDBUTTONEXT_TEXT_SCALE							\
+		textfont	UI_FONT_ARIBLK_27									\
+		textscale	0.20							\
 		textalign	ITEM_ALIGN_CENTER									\
 		textalignx	$evalfloat(0.5*(NAMEDBUTTONEXT_W))					\
 		textaligny	NAMEDBUTTONEXT_TEXT_ALIGN_Y							\
-		style		WINDOW_STYLE_FILLED									\
-		backcolor	.3 .3 .3 .4											\
-		forecolor	.6 .6 .6 1											\
-		border		WINDOW_BORDER_FULL									\
-		bordercolor	.1 .1 .1 .5											\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/button"									\
+		backcolor	1 1 1 1 											\
+		forecolor  .95 .95 .95 1											\
+		border		0									\
+		bordercolor	0 0 0 0											\
 		visible		1													\
 																		\
 		mouseEnter {													\
-			setitemcolor NAMEDBUTTONEXT_NAME forecolor .9 .9 .9 1 ;		\
-			setitemcolor NAMEDBUTTONEXT_NAME backcolor .5 .5 .5 .4		\
+			setitemcolor NAMEDBUTTONEXT_NAME forecolor  1 .85 .4 1 ;		\
+			setitemcolor NAMEDBUTTONEXT_NAME backcolor 1 1 1 1 		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor NAMEDBUTTONEXT_NAME forecolor .6 .6 .6 1 ;		\
-			setitemcolor NAMEDBUTTONEXT_NAME backcolor .3 .3 .3 .4		\
+			setitemcolor NAMEDBUTTONEXT_NAME forecolor  .95 .95 .95 1 ;		\
+			setitemcolor NAMEDBUTTONEXT_NAME backcolor 1 1 1 1 		\
 		}																\
 																		\
 		action {														\
-			setitemcolor NAMEDBUTTONEXT_NAME forecolor .6 .6 .6 1 ;		\
-			setitemcolor NAMEDBUTTONEXT_NAME backcolor .3 .3 .3 .4 ;	\
+			setitemcolor NAMEDBUTTONEXT_NAME forecolor  .95 .95 .95 1 ;		\
+			setitemcolor NAMEDBUTTONEXT_NAME backcolor 1 1 1 1 ;	\
 			play "sound/menu/select.wav" ;								\
 			NAMEDBUTTONEXT_ACTION										\
 		}																\
@@ -318,7 +359,7 @@
 		group		GROUP_NAME											\
 		rect		$evalfloat((EDITFIELD_X)+.5*(EDITFIELD_W)+6) $evalfloat(EDITFIELD_Y) $evalfloat(.5*(EDITFIELD_W)-6) $evalfloat(EDITFIELD_H)	\
 		style		WINDOW_STYLE_FILLED									\
-		backcolor	.5 .5 .5 .2											\
+		backcolor	.2 .2 .2 .6											\
 		visible		1													\
 		decoration														\
 	}																	\
@@ -331,11 +372,11 @@
 		text			EDITFIELD_TEXT									\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		EDITFIELD_TEXT_SCALE							\
+		textscale		0.20							\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(EDITFIELD_W))					\
 		textaligny		EDITFIELD_TEXT_ALIGN_Y							\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			EDITFIELD_CVAR									\
 		maxChars		EDITFIELD_MAXCHARS								\
 		maxPaintChars	EDITFIELD_MAXPAINTCHARS							\
@@ -352,9 +393,9 @@
 		text			EDITFIELDLEFT_TEXT								\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		EDITFIELDLEFT_TEXT_SCALE						\
+		textscale		0.20						\
 		textaligny		EDITFIELDLEFT_TEXT_ALIGN_Y						\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			EDITFIELDLEFT_CVAR								\
 		maxChars		EDITFIELDLEFT_MAXCHARS							\
 		maxPaintChars	EDITFIELDLEFT_MAXPAINTCHARS						\
@@ -362,17 +403,42 @@
 		tooltip			EDITFIELDLEFT_TOOLTIP							\
     }
 
+#define EDITFIELDACTION( EDITFIELDACTION_X, EDITFIELDACTION_Y, EDITFIELDACTION_W, EDITFIELDACTION_H, EDITFIELDACTION_TEXT, EDITFIELDACTION_TEXT_SCALE, EDITFIELDACTION_TEXT_ALIGN_Y, EDITFIELDACTION_CVAR, EDITFIELDACTION_MAXCHARS, EDITFIELDACTION_MAXPAINTCHARS, EDITFIELDACTION_ACTION, EDITFIELDACTION_TOOLTIP )	\
+	itemDef {															\
+		name			"efaction"##EDITFIELDACTION_TEXT						\
+      	group			GROUP_NAME										\
+      	rect			$evalfloat(EDITFIELDACTION_X) $evalfloat(EDITFIELDACTION_Y) $evalfloat(EDITFIELDACTION_W) $evalfloat(EDITFIELDACTION_H)	\
+		type			ITEM_TYPE_EDITFIELD								\
+		text			EDITFIELDACTION_TEXT							\
+		textfont		UI_FONT_COURBD_21								\
+		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
+		textscale		0.20						\
+		textalign		ITEM_ALIGN_RIGHT								\
+		textalignx		$evalfloat(0.5*(EDITFIELDACTION_W))				\
+		textaligny		EDITFIELDACTION_TEXT_ALIGN_Y					\
+		forecolor		.88 .85 .78 1										\
+		cvar			EDITFIELDACTION_CVAR							\
+		maxChars		EDITFIELDACTION_MAXCHARS						\
+		maxPaintChars	EDITFIELDACTION_MAXPAINTCHARS					\
+		visible			1												\
+		tooltip			EDITFIELDACTION_TOOLTIP							\
+																		\
+		onEnter {														\
+			EDITFIELDACTION_ACTION										\
+		}																\
+	}
+
 #define NUMERICFIELD( NUMERICFIELD_X, NUMERICFIELD_Y, NUMERICFIELD_W, NUMERICFIELD_H, NUMERICFIELD_TEXT, NUMERICFIELD_TEXT_SCALE, NUMERICFIELD_TEXT_ALIGN_Y, NUMERICFIELD_CVAR, NUMERICFIELD_MAXCHARS, NUMERICFIELD_TOOLTIP )	\
 	itemDef {															\
 		name		"nfback"##NUMERICFIELD_TEXT							\
 		group		GROUP_NAME											\
 		rect		$evalfloat((NUMERICFIELD_X)+.5*(NUMERICFIELD_W)+6) $evalfloat(NUMERICFIELD_Y) $evalfloat(.5*(NUMERICFIELD_W)-6) $evalfloat(NUMERICFIELD_H)	\
 		style		WINDOW_STYLE_FILLED									\
-		backcolor	.5 .5 .5 .2											\
+		backcolor	.2 .2 .2 .6											\
 		visible		1													\
 		decoration														\
 	}																	\
-																		\    
+																		\
 	itemDef {															\
 		name			"nf"##NUMERICFIELD_TEXT							\
       	group			GROUP_NAME										\
@@ -381,11 +447,11 @@
 		text			NUMERICFIELD_TEXT								\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		NUMERICFIELD_TEXT_SCALE							\
+		textscale		0.20							\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(NUMERICFIELD_W))				\
 		textaligny		NUMERICFIELD_TEXT_ALIGN_Y						\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			NUMERICFIELD_CVAR								\
 		maxChars		NUMERICFIELD_MAXCHARS							\
 		visible			1												\
@@ -401,9 +467,9 @@
 		text			NUMERICFIELDLEFTEXT_TEXT						\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		NUMERICFIELDLEFTEXT_TEXT_SCALE					\
+		textscale		0.20					\
 		textaligny		NUMERICFIELDLEFTEXT_TEXT_ALIGN_Y				\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			NUMERICFIELDLEFTEXT_CVAR						\
 		maxChars		NUMERICFIELDLEFTEXT_MAXCHARS					\
 		visible			1												\
@@ -421,21 +487,21 @@
 		text			YESNO_TEXT										\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		YESNO_TEXT_SCALE								\
+		textscale		0.20								\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(YESNO_W))						\
 		textaligny		YESNO_TEXT_ALIGN_Y								\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			YESNO_CVAR										\
 		visible			1												\
 		tooltip			YESNO_TOOLTIP									\
 																		\
 		mouseEnter {													\
-			setitemcolor "yn"##YESNO_TEXT forecolor .9 .9 .9 1 ;		\
+			setitemcolor "yn"##YESNO_TEXT forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "yn"##YESNO_TEXT forecolor .6 .6 .6 1 ;		\
+			setitemcolor "yn"##YESNO_TEXT forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -452,21 +518,21 @@
 		text			YESNOALIGNX_TEXT										\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		YESNOALIGNX_TEXT_SCALE								\
+		textscale		0.20								\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(YESNOALIGNX_W)+YESNOALIGNX_TEXT_ALIGN_X)						\
 		textaligny		YESNOALIGNX_TEXT_ALIGN_Y								\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			YESNOALIGNX_CVAR										\
 		visible			1												\
 		tooltip			YESNOALIGNX_TOOLTIP								\
 																		\
 		mouseEnter {													\
-			setitemcolor "ynalx"##YESNOALIGNX_TEXT forecolor .9 .9 .9 1 ;		\
+			setitemcolor "ynalx"##YESNOALIGNX_TEXT forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "ynalx"##YESNOALIGNX_TEXT forecolor .6 .6 .6 1 ;		\
+			setitemcolor "ynalx"##YESNOALIGNX_TEXT forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -483,21 +549,21 @@
 		text			YESNOACTION_TEXT								\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		YESNOACTION_TEXT_SCALE							\
+		textscale		0.20							\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(YESNOACTION_W))					\
 		textaligny		YESNOACTION_TEXT_ALIGN_Y						\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			YESNOACTION_CVAR								\
 		visible			1												\
 		tooltip			YESNOACTION_TOOLTIP								\
 																		\
 		mouseEnter {													\
-			setitemcolor "ynaction"##YESNOACTION_TEXT forecolor .9 .9 .9 1 ;	\
+			setitemcolor "ynaction"##YESNOACTION_TEXT forecolor 1 .85 .4 1 ;	\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "ynaction"##YESNOACTION_TEXT forecolor .6 .6 .6 1 ;	\
+			setitemcolor "ynaction"##YESNOACTION_TEXT forecolor .88 .85 .78 1 ;	\
 		}																\
 																		\
 		action {														\
@@ -515,21 +581,21 @@
 		text			CHECKBOX_TEXT									\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		CHECKBOX_TEXT_SCALE								\
+		textscale		0.20								\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(CHECKBOX_W))					\
 		textaligny		CHECKBOX_TEXT_ALIGN_Y							\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CHECKBOX_CVAR									\
 		visible			1												\
 		tooltip			CHECKBOX_TOOLTIP								\
 																		\
 		mouseEnter {													\
-			setitemcolor "check"##CHECKBOX_TEXT forecolor .9 .9 .9 1 ;	\
+			setitemcolor "check"##CHECKBOX_TEXT forecolor 1 .85 .4 1 ;	\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "check"##CHECKBOX_TEXT forecolor .6 .6 .6 1 ;	\
+			setitemcolor "check"##CHECKBOX_TEXT forecolor .88 .85 .78 1 ;	\
 		}																\
 																		\
 		action {														\
@@ -546,21 +612,21 @@
 		text			CHECKBOXALIGNX_TEXT									\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		CHECKBOXALIGNX_TEXT_SCALE								\
+		textscale		0.20								\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(CHECKBOXALIGNX_W)+CHECKBOXALIGNX_TEXT_ALIGN_X)					\
 		textaligny		CHECKBOXALIGNX_TEXT_ALIGN_Y							\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CHECKBOXALIGNX_CVAR									\
 		visible			1												\
 		tooltip			CHECKBOXALIGNX_TOOLTIP							\
 																		\
 		mouseEnter {													\
-			setitemcolor "checkalx"##CHECKBOXALIGNX_TEXT forecolor .9 .9 .9 1 ;	\
+			setitemcolor "checkalx"##CHECKBOXALIGNX_TEXT forecolor 1 .85 .4 1 ;	\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "checkalx"##CHECKBOXALIGNX_TEXT forecolor .6 .6 .6 1 ;	\
+			setitemcolor "checkalx"##CHECKBOXALIGNX_TEXT forecolor .88 .85 .78 1 ;	\
 		}																\
 																		\
 		action {														\
@@ -574,17 +640,17 @@
       	group			GROUP_NAME										\
       	rect			$evalfloat(CHECKBOXNOTEXT_X) $evalfloat(CHECKBOXNOTEXT_Y) $evalfloat(CHECKBOXNOTEXT_W) $evalfloat(CHECKBOXNOTEXT_H)	\
 		type			ITEM_TYPE_CHECKBOX								\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CHECKBOXNOTEXT_CVAR								\
 		visible			1												\
 		tooltip			CHECKBOXNOTEXT_TOOLTIP							\
 																		\
 		mouseEnter {													\
-			setitemcolor CHECKBOXNOTEXT_NAME forecolor .9 .9 .9 1 ;		\
+			setitemcolor CHECKBOXNOTEXT_NAME forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor CHECKBOXNOTEXT_NAME forecolor .6 .6 .6 1 ;		\
+			setitemcolor CHECKBOXNOTEXT_NAME forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -598,17 +664,17 @@
       	group			GROUP_NAME										\
       	rect			$evalfloat(CHECKBOXNOTEXTACTION_X) $evalfloat(CHECKBOXNOTEXTACTION_Y) $evalfloat(CHECKBOXNOTEXTACTION_W) $evalfloat(CHECKBOXNOTEXTACTION_H)	\
 		type			ITEM_TYPE_CHECKBOX								\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CHECKBOXNOTEXTACTION_CVAR						\
 		visible			1												\
 		tooltip			CHECKBOXNOTEXTACTION_TOOLTIP					\
 																		\
 		mouseEnter {													\
-			setitemcolor CHECKBOXNOTEXTACTION_NAME forecolor .9 .9 .9 1 ;		\
+			setitemcolor CHECKBOXNOTEXTACTION_NAME forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor CHECKBOXNOTEXTACTION_NAME forecolor .6 .6 .6 1 ;		\
+			setitemcolor CHECKBOXNOTEXTACTION_NAME forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -626,21 +692,21 @@
 		text			CHECKBOXACTION_TEXT								\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		CHECKBOXACTION_TEXT_SCALE						\
+		textscale		0.20						\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(CHECKBOXACTION_W))				\
 		textaligny		CHECKBOXACTION_TEXT_ALIGN_Y						\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CHECKBOXACTION_CVAR								\
 		visible			1												\
 		tooltip			CHECKBOXACTION_TOOLTIP							\
 																		\
 		mouseEnter {													\
-			setitemcolor "checkaction"##CHECKBOXACTION_TEXT forecolor .9 .9 .9 1 ;	\
+			setitemcolor "checkaction"##CHECKBOXACTION_TEXT forecolor 1 .85 .4 1 ;	\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "checkaction"##CHECKBOXACTION_TEXT forecolor .6 .6 .6 1 ;	\
+			setitemcolor "checkaction"##CHECKBOXACTION_TEXT forecolor .88 .85 .78 1 ;	\
 		}																\
 																		\
 		action {														\
@@ -658,22 +724,22 @@
 		text			CHECKBOXACTION_TEXT								\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		CHECKBOXACTION_TEXT_SCALE						\
+		textscale		0.20						\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(CHECKBOXACTION_W)+(CHECKBOXACTION_TEXT_ALIGN_X))			\
 		textaligny		CHECKBOXACTION_TEXT_ALIGN_Y						\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CHECKBOXACTION_CVAR								\
 		visible			1												\
 		tooltip			CHECKBOXACTION_TOOLTIP							\
 		bitflag			BITFLAG											\
 																		\
 		mouseEnter {													\
-			setitemcolor "checkaction"##CHECKBOXACTION_TEXT forecolor .9 .9 .9 1 ;	\
+			setitemcolor "checkaction"##CHECKBOXACTION_TEXT forecolor 1 .85 .4 1 ;	\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "checkaction"##CHECKBOXACTION_TEXT forecolor .6 .6 .6 1 ;	\
+			setitemcolor "checkaction"##CHECKBOXACTION_TEXT forecolor .88 .85 .78 1 ;	\
 		}																\
 																		\
 		action {														\
@@ -691,21 +757,21 @@
 		text			CHECKBOXALIGNXACTION_TEXT								\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		CHECKBOXALIGNXACTION_TEXT_SCALE						\
+		textscale		0.20						\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(CHECKBOXALIGNXACTION_W)+CHECKBOXALIGNXACTION_TEXT_ALIGN_X)				\
 		textaligny		CHECKBOXALIGNXACTION_TEXT_ALIGN_Y						\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CHECKBOXALIGNXACTION_CVAR								\
 		visible			1												\
 		tooltip			CHECKBOXALIGNXACTION_TOOLTIP							\
 																		\
 		mouseEnter {													\
-			setitemcolor "checkactionalx"##CHECKBOXALIGNXACTION_TEXT forecolor .9 .9 .9 1 ;	\
+			setitemcolor "checkactionalx"##CHECKBOXALIGNXACTION_TEXT forecolor 1 .85 .4 1 ;	\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "checkactionalx"##CHECKBOXALIGNXACTION_TEXT forecolor .6 .6 .6 1 ;	\
+			setitemcolor "checkactionalx"##CHECKBOXALIGNXACTION_TEXT forecolor .88 .85 .78 1 ;	\
 		}																\
 																		\
 		action {														\
@@ -723,21 +789,21 @@
 		text			TRICHECKBOXACTION_TEXT							\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		TRICHECKBOXACTION_TEXT_SCALE					\
+		textscale		0.20					\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(TRICHECKBOXACTION_W))			\
 		textaligny		TRICHECKBOXACTION_TEXT_ALIGN_Y					\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			TRICHECKBOXACTION_CVAR							\
 		visible			1												\
 		tooltip			TRICHECKBOXACTION_TOOLTIP						\
 																		\
 		mouseEnter {													\
-			setitemcolor "tricheckaction"##TRICHECKBOXACTION_TEXT forecolor .9 .9 .9 1 ;	\
+			setitemcolor "tricheckaction"##TRICHECKBOXACTION_TEXT forecolor 1 .85 .4 1 ;	\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "tricheckaction"##TRICHECKBOXACTION_TEXT forecolor .6 .6 .6 1 ;	\
+			setitemcolor "tricheckaction"##TRICHECKBOXACTION_TEXT forecolor .88 .85 .78 1 ;	\
 		}																\
 																		\
 		action {														\
@@ -754,22 +820,22 @@
 		type			ITEM_TYPE_TRICHECKBOX							\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		TRICHECKBOXACTIONMULTI_TEXT_SCALE				\
+		textscale		0.20				\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(TRICHECKBOXACTIONMULTI_W))		\
 		textaligny		TRICHECKBOXACTIONMULTI_TEXT_ALIGN_Y				\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			TRICHECKBOXACTIONMULTI_CVAR						\
 		TRICHECKBOXACTIONMULTI_CVARLIST									\
 		visible			1												\
 		tooltip			TTRICHECKBOXACTIONMULTI_TOOLTIP					\
 																		\
 		mouseEnter {													\
-			setitemcolor "tricheckactionmulti"##TRICHECKBOXACTIONMULTI_CVAR forecolor .9 .9 .9 1 ;	\
+			setitemcolor "tricheckactionmulti"##TRICHECKBOXACTIONMULTI_CVAR forecolor 1 .85 .4 1 ;	\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "tricheckactionmulti"##TRICHECKBOXACTIONMULTI_CVAR forecolor .6 .6 .6 1 ;	\
+			setitemcolor "tricheckactionmulti"##TRICHECKBOXACTIONMULTI_CVAR forecolor .88 .85 .78 1 ;	\
 		}																\
 																		\
 		action {														\
@@ -787,22 +853,54 @@
 		text			MULTI_TEXT										\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		MULTI_TEXT_SCALE								\
+		textscale		0.20								\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(MULTI_W))						\
 		textaligny		MULTI_TEXT_ALIGN_Y								\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			MULTI_CVAR										\
 		MULTI_CVARLIST													\
 		visible			1												\
 		tooltip			MULTI_TOOLTIP									\
 																		\
 		mouseEnter {													\
-			setitemcolor "multi"##MULTI_TEXT forecolor .9 .9 .9 1 ;		\
+			setitemcolor "multi"##MULTI_TEXT forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "multi"##MULTI_TEXT forecolor .6 .6 .6 1 ;		\
+			setitemcolor "multi"##MULTI_TEXT forecolor .88 .85 .78 1 ;		\
+		}																\
+																		\
+		action {														\
+			play "sound/menu/filter.wav" ;								\
+		}																\
+    }
+
+#define MULTIALIGN( MULTI_X, MULTI_Y, MULTI_W, MULTI_H, MULTI_TEXT, MULTI_TEXT_SCALE, MULTI_TEXT_ALIGN_X, MULTI_TEXT_ALIGN_Y, MULTI_CVAR, MULTI_CVARLIST, MULTI_TOOLTIP )	\
+    itemDef {															\
+		name			"multi"##MULTI_TEXT								\
+      	group			GROUP_NAME										\
+		rect			$evalfloat(MULTI_X) $evalfloat(MULTI_Y) $evalfloat(MULTI_W) $evalfloat(MULTI_H)	\
+		type			ITEM_TYPE_MULTI									\
+		text			MULTI_TEXT										\
+		textfont		UI_FONT_COURBD_21								\
+		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
+		textscale		0.20								\
+		textalign		ITEM_ALIGN_RIGHT								\
+		textalignx		$evalfloat(0.5*(MULTI_W)+(MULTI_TEXT_ALIGN_X))						\
+		textaligny		MULTI_TEXT_ALIGN_Y								\
+		forecolor		.88 .85 .78 1										\
+		cvar			MULTI_CVAR										\
+		MULTI_CVARLIST													\
+		visible			1												\
+		tooltip			MULTI_TOOLTIP									\
+																		\
+		mouseEnter {													\
+			setitemcolor "multi"##MULTI_TEXT forecolor 1 .85 .4 1 ;		\
+		}																\
+																		\
+		mouseExit {														\
+			setitemcolor "multi"##MULTI_TEXT forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -819,20 +917,20 @@
 		text			MULTILEFT_TEXT										\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		MULTILEFT_TEXT_SCALE								\
+		textscale		0.20								\
 		textaligny		MULTILEFT_TEXT_ALIGN_Y								\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			MULTILEFT_CVAR										\
 		MULTILEFT_CVARLIST													\
 		visible			1												\
 		tooltip			MULTILEFT_TOOLTIP								\
 																		\
 		mouseEnter {													\
-			setitemcolor "multileft"##MULTILEFT_TEXT forecolor .9 .9 .9 1 ;		\
+			setitemcolor "multileft"##MULTILEFT_TEXT forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "multileft"##MULTILEFT_TEXT forecolor .6 .6 .6 1 ;		\
+			setitemcolor "multileft"##MULTILEFT_TEXT forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -849,22 +947,22 @@
 		text			MULTIACTION_TEXT								\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		MULTIACTION_TEXT_SCALE							\
+		textscale		0.20							\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(MULTIACTION_W))					\
 		textaligny		MULTIACTION_TEXT_ALIGN_Y						\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			MULTIACTION_CVAR								\
 		MULTIACTION_CVARLIST											\
 		visible			1												\
 		tooltip			MULTIACTION_TOOLTIP								\
 																		\
 		mouseEnter {													\
-			setitemcolor "multiaction"##MULTIACTION_TEXT forecolor .9 .9 .9 1 ;		\
+			setitemcolor "multiaction"##MULTIACTION_TEXT forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "multiaction"##MULTIACTION_TEXT forecolor .6 .6 .6 1 ;		\
+			setitemcolor "multiaction"##MULTIACTION_TEXT forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -882,20 +980,20 @@
 		text			MULTIACTIONLEFT_TEXT							\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		MULTIACTIONLEFT_TEXT_SCALE						\
+		textscale		0.20						\
 		textaligny		MULTIACTIONLEFT_TEXT_ALIGN_Y					\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			MULTIACTIONLEFT_CVAR							\
 		MULTIACTIONLEFT_CVARLIST										\
 		visible			1												\
 		tooltip			MULTIACTIONLEFT_TOOLTIP							\
 																		\
 		mouseEnter {													\
-			setitemcolor "multiactionleft"##MULTIACTIONLEFT_TEXT forecolor .9 .9 .9 1 ;		\
+			setitemcolor "multiactionleft"##MULTIACTIONLEFT_TEXT forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "multiactionleft"##MULTIACTIONLEFT_TEXT forecolor .6 .6 .6 1 ;		\
+			setitemcolor "multiactionleft"##MULTIACTIONLEFT_TEXT forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -913,21 +1011,21 @@
 		text			SLIDER_TEXT										\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		SLIDER_TEXT_SCALE								\
+		textscale		0.20								\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(SLIDER_W))						\
 		textaligny		SLIDER_TEXT_ALIGN_Y								\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvarFloat		SLIDER_CVARFLOAT								\
 		visible			1												\
 		tooltip			SLIDER_TOOLTIP									\
 																		\
 		mouseEnter {													\
-			setitemcolor "slider"##SLIDER_TEXT forecolor .9 .9 .9 1 ;		\
+			setitemcolor "slider"##SLIDER_TEXT forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "slider"##SLIDER_TEXT forecolor .6 .6 .6 1 ;		\
+			setitemcolor "slider"##SLIDER_TEXT forecolor .88 .85 .78 1 ;		\
 		}																\
     }
 
@@ -940,21 +1038,21 @@
 		text			BIND_TEXT										\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		BIND_TEXT_SCALE									\
+		textscale		0.20									\
 		textalign		ITEM_ALIGN_RIGHT								\
 		textalignx		$evalfloat(0.5*(BIND_W))						\
 		textaligny		BIND_TEXT_ALIGN_Y								\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			BIND_CVAR										\
 		visible			1												\
 		tooltip			BIND_TOOLTIP									\
 																		\
 		mouseEnter {													\
-			setitemcolor "bind"##BIND_TEXT forecolor .9 .9 .9 1 ;		\
+			setitemcolor "bind"##BIND_TEXT forecolor 1 .85 .4 1 ;		\
 		}																\
 																		\
 		mouseExit {														\
-			setitemcolor "bind"##BIND_TEXT forecolor .6 .6 .6 1 ;		\
+			setitemcolor "bind"##BIND_TEXT forecolor .88 .85 .78 1 ;		\
 		}																\
 																		\
 		action {														\
@@ -971,11 +1069,11 @@
 		text			LABEL_TEXT										\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		LABEL_TEXT_SCALE								\
+		textscale		0.20								\
 		textalign		LABEL_TEXT_ALIGN								\
 		textalignx		$evalfloat(LABEL_TEXT_ALIGN_X)					\
 		textaligny		$evalfloat(LABEL_TEXT_ALIGN_Y)					\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		visible			1												\
 		decoration														\
 		autowrapped														\
@@ -990,7 +1088,45 @@
 		text			LABELWHITE_TEXT									\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		LABELWHITE_TEXT_SCALE							\
+		textscale		0.20							\
+		textalign		LABELWHITE_TEXT_ALIGN							\
+		textalignx		$evalfloat(LABELWHITE_TEXT_ALIGN_X)				\
+		textaligny		$evalfloat(LABELWHITE_TEXT_ALIGN_Y)				\
+		forecolor		1 1 1 1											\
+		visible			1												\
+		decoration														\
+		autowrapped														\
+    }
+
+#define LABELWHITEB( LABELWHITE_X, LABELWHITE_Y, LABELWHITE_W, LABELWHITE_H, LABELWHITE_TEXT, LABELWHITE_TEXT_SCALE, LABELWHITE_TEXT_ALIGN, LABELWHITE_TEXT_ALIGN_X, LABELWHITE_TEXT_ALIGN_Y )	\
+    itemDef {															\
+		name			"labelwhite"##LABELWHITE_TEXT					\
+      	group			GROUP_NAME										\
+		rect			$evalfloat(LABELWHITE_X) $evalfloat(LABELWHITE_Y) $evalfloat(LABELWHITE_W) $evalfloat(LABELWHITE_H)	\
+		type			ITEM_TYPE_TEXT									\
+		text			LABELWHITE_TEXT									\
+		textfont		UI_FONT_COURBD_21								\
+		textstyle		ITEM_TEXTSTYLE_BLINK							\
+		textscale		0.20							\
+		textalign		LABELWHITE_TEXT_ALIGN							\
+		textalignx		$evalfloat(LABELWHITE_TEXT_ALIGN_X)				\
+		textaligny		$evalfloat(LABELWHITE_TEXT_ALIGN_Y)				\
+		forecolor		1 1 1 1											\
+		visible			1												\
+		decoration														\
+		autowrapped														\
+    }
+
+#define CREDIT( LABELWHITE_X, LABELWHITE_Y, LABELWHITE_W, LABELWHITE_H, LABELWHITE_TEXT, LABELWHITE_TEXT_SCALE, LABELWHITE_TEXT_ALIGN, LABELWHITE_TEXT_ALIGN_X, LABELWHITE_TEXT_ALIGN_Y )	\
+    itemDef {															\
+		name			"credits"##LABELWHITE_TEXT					\
+      	group			GROUP_NAME										\
+		rect			$evalfloat(LABELWHITE_X) $evalfloat(LABELWHITE_Y) $evalfloat(LABELWHITE_W) $evalfloat(LABELWHITE_H)	\
+		type			ITEM_TYPE_TEXT									\
+		text			LABELWHITE_TEXT									\
+		textfont		UI_FONT_ARIBLK_27								\
+		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
+		textscale		0.20							\
 		textalign		LABELWHITE_TEXT_ALIGN							\
 		textalignx		$evalfloat(LABELWHITE_TEXT_ALIGN_X)				\
 		textaligny		$evalfloat(LABELWHITE_TEXT_ALIGN_Y)				\
@@ -1008,11 +1144,11 @@
 		type			ITEM_TYPE_TEXT									\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		CVARLABEL_TEXT_SCALE							\
+		textscale		0.20							\
 		textalign		CVARLABEL_TEXT_ALIGN							\
 		textalignx		CVARLABEL_TEXT_ALIGN_X							\
 		textaligny		CVARLABEL_TEXT_ALIGN_Y							\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CVARLABEL_CVAR									\
 		visible			1												\
 		decoration														\
@@ -1027,32 +1163,36 @@
 		type			ITEM_TYPE_TEXT									\
 		textfont		UI_FONT_COURBD_21								\
 		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		CVARFLOATLABEL_TEXT_SCALE							\
+		textscale		0.20							\
 		textalign		CVARFLOATLABEL_TEXT_ALIGN							\
 		textalignx		CVARFLOATLABEL_TEXT_ALIGN_X							\
 		textaligny		CVARFLOATLABEL_TEXT_ALIGN_Y							\
-		forecolor		.6 .6 .6 1										\
+		forecolor		.88 .85 .78 1										\
 		cvar			CVARFLOATLABEL_CVAR									\
 		visible			1												\
 		decoration														\
 		textasfloat														\
     }
 
-#define CVARINTLABEL( CVARFLOATLABEL_X, CVARFLOATLABEL_Y, CVARFLOATLABEL_W, CVARFLOATLABEL_H, CVARFLOATLABEL_CVAR, CVARFLOATLABEL_TEXT_SCALE, CVARFLOATLABEL_TEXT_ALIGN, CVARFLOATLABEL_TEXT_ALIGN_X, CVARFLOATLABEL_TEXT_ALIGN_Y )	\
-    itemDef {															\
-		name			"cvarfloatlabel"##CVARFLOATLABEL_CVAR						\
+#define EDITFIELDLEFTEXT( EDITFIELDLEFTEXT_X, EDITFIELDLEFTEXT_Y, EDITFIELDLEFTEXT_W, EDITFIELDLEFTEXT_H, EDITFIELDLEFTEXT_TEXT, EDITFIELDLEFTEXT_TEXT_SCALE, EDITFIELDLEFTEXT_TEXT_ALIGN_Y, EDITFIELDLEFTEXT_CVAR, EDITFIELDLEFTEXT_MAXCHARS, EDITFIELDLEFTEXT_MAXPAINTCHARS, EDITFIELDLEFTEXT_EXT, EDITFIELDLEFTEXT_TOOLTIP )	\
+	itemDef {														\
+		name			"efleftext"##EDITFIELDLEFTEXT_TEXT						\
       	group			GROUP_NAME										\
-		rect			$evalfloat(CVARFLOATLABEL_X) $evalfloat(CVARFLOATLABEL_Y) $evalfloat(CVARFLOATLABEL_W) $evalfloat(CVARFLOATLABEL_H)	\
-		type			ITEM_TYPE_TEXT									\
-		textfont		UI_FONT_COURBD_21								\
-		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		CVARFLOATLABEL_TEXT_SCALE							\
-		textalign		CVARFLOATLABEL_TEXT_ALIGN							\
-		textalignx		CVARFLOATLABEL_TEXT_ALIGN_X							\
-		textaligny		CVARFLOATLABEL_TEXT_ALIGN_Y							\
-		forecolor		.6 .6 .6 1										\
-		cvar			CVARFLOATLABEL_CVAR									\
-		visible			1												\
-		decoration														\
-		textasint														\
+      	rect			$evalfloat(EDITFIELDLEFTEXT_X) $evalfloat(EDITFIELDLEFTEXT_Y) $evalfloat(EDITFIELDLEFTEXT_W) $evalfloat(EDITFIELDLEFTEXT_H)	\
+		type			ITEM_TYPE_EDITFIELD								\
+		text			EDITFIELDLEFTEXT_TEXT								\
+		textfont		UI_FONT_COURBD_21									\
+		textstyle		ITEM_TEXTSTYLE_SHADOWED								\
+		textscale		0.20							\
+		textaligny		EDITFIELDLEFTEXT_TEXT_ALIGN_Y							\
+		forecolor		.88 .85 .78 1										\
+		cvar			EDITFIELDLEFTEXT_CVAR								\
+		maxChars		EDITFIELDLEFTEXT_MAXCHARS							\
+		maxPaintChars	EDITFIELDLEFTEXT_MAXPAINTCHARS						\
+		visible		1											\
+		tooltip		EDITFIELDLEFTEXT_TOOLTIP							\
+																\
+		EDITFIELDLEFTEXT_EXT											\
     }
+
+#endif

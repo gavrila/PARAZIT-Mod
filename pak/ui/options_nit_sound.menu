@@ -1,0 +1,54 @@
+#include "ui/menudef.h"
+
+// Defines //
+
+#define WINDOW_X		16
+#define WINDOW_Y		16
+#define WINDOW_WIDTH	380
+#define WINDOW_HEIGHT	170
+#define GROUP_NAME		"grpOptionsNitSound"
+
+// Macros //
+
+#include "ui/menumacros.h"
+
+// Customise Game Menu //
+	
+menuDef {
+	name		"options_nit_sound"
+	visible		0
+	fullscreen	0
+	rect		WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+	style		WINDOW_STYLE_FILLED
+	
+	onESC {
+		close options_nit_sound ;
+		open options_nit;
+		}
+
+// Window //
+
+	WINDOW( "^1PA^3RAZ^4IT^2-Sound Options^7", 94 )
+
+// Subwindows //
+#define SUBWINDOW_WIDTH		WINDOW_WIDTH-12
+#define SOUND_Y			32
+		
+	
+// Sound //
+
+	SUBWINDOW( 6, (SOUND_Y), (SUBWINDOW_WIDTH), 66, "^7Sounds" )
+	MULTI( 8, (SOUND_Y)+16, (SUBWINDOW_WIDTH)-160, 10, "^7Game Sound:", .2, 8, "s_mute", cvarFloatList { "^2On" 0 "^1Off" 1  }, "^0All Game Sounds" )
+	MULTI( 8, (SOUND_Y)+28, (SUBWINDOW_WIDTH)-160, 10, "^7Hitsounds:", .2, 8, "cg_hitsounds", cvarFloatList { "^2On" 1 "^1Off" 0 }, "^0Toggle Hitsounds" )
+	MULTI( 8, (SOUND_Y)+40, (SUBWINDOW_WIDTH)-160, 10, "^7TeamKill Sounds:", .2, 8, "cg_tkSounds", cvarFloatList { "^2On" 1 "^1Off" 0  }, "^0Enable or Disable the 'TeamKiller' sound" )
+	MULTI( 8, (SOUND_Y)+52, (SUBWINDOW_WIDTH)-160, 10, "^7Goat Sounds:", .2, 8, "cg_goatSound", cvarFloatList { "^7Frontal" 1 "^7Throw" 2 "^7Frontal + Throw" 3 "^1Off" 0 }, "^0Knife kills sounds" )
+
+	SUBWINDOW( 6, (SOUND_Y)+70, (SUBWINDOW_WIDTH), 40, "^7Voices & Chat" )
+	MULTI( 8, (SOUND_Y)+86, (SUBWINDOW_WIDTH)-160, 10, "^7Chat Voice:", .2, 8, "cg_noVoiceChats", cvarFloatList { "^2On" 0 "^1Off" 1  }, "^0voice chats on/off" )
+	MULTI( 8, (SOUND_Y)+98, (SUBWINDOW_WIDTH)-160, 10, "^7Chat Text:", .2, 8, "cg_noVoiceText", cvarFloatList { "^2On" 0 "^1Off" 1  }, "^0voice text on/off" )
+
+	PRZ_ICON_BUTTON( 6, WINDOW_HEIGHT-24, SUBWINDOW_WIDTH, 18, "^7BACK", .20, 14, close options_nit_sound ; open options_nit , 8 )
+	itemDef { name "prz_subicon_16" rect $evalfloat((6)+3) $evalfloat((WINDOW_HEIGHT-24)+2) 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/back" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
+
+
+}

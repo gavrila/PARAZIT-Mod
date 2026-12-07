@@ -7542,7 +7542,7 @@ void _UI_Init( qboolean inGameLoad ) {
 	uiInfo.weaponRestrictionsFilter = trap_R_RegisterShaderNoMip( "ui/assets/filter_weap.tga" );
 	uiInfo.antiLagFilter = trap_R_RegisterShaderNoMip( "ui/assets/filter_antilag.tga" );
 	uiInfo.teamBalanceFilter = trap_R_RegisterShaderNoMip( "ui/assets/filter_balance.tga" );
-	uiInfo.xmodOnlyFilter = trap_R_RegisterShaderNoMip( "ui/assets/icon_xmod.tga" );
+	uiInfo.xmodOnlyFilter = trap_R_RegisterShaderNoMip( "ui/assets/icon_parazit.tga" );
 
 	uiInfo.campaignMap = trap_R_RegisterShaderNoMip( "gfx/loading/camp_map.tga" );
 

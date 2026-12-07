@@ -1,0 +1,859 @@
+////////////////////////////////////////
+// quickchat script for allied player //
+////////////////////////////////////////
+
+male
+
+
+////////////////////////
+// wm_quickstatements //
+////////////////////////
+
+PathCleared
+{
+	sound/chat/allies/11a.wav	"Path cleared." sprites/allclear
+	sound/chat/allies/11b.wav	"Path cleared." sprites/allclear
+}
+
+EnemyWeak
+{
+	sound/chat/allies/12a.wav	"The enemy is weakened."
+	sound/chat/allies/12b.wav	"The enemy is weakened."
+}
+
+AllClear
+{
+	sound/chat/allies/13a.wav	"All clear." sprites/allclear
+	sound/chat/allies/13b.wav	"All clear." sprites/allclear
+}
+
+Incoming
+{
+	sound/chat/allies/14a.wav	"Incoming!"   vsixsprites/incoming
+	sound/chat/allies/14b.wav	"Incoming!"   vsixsprites/incoming
+}
+
+FireInTheHole
+{
+	sound/chat/allies/15a.wav	"Fire in the hole!" vsixsprites/fart
+	sound/chat/allies/15b.wav	"Fire in the hole!" vsixsprites/fart
+}
+
+OnDefense
+{
+	sound/chat/allies/16a.wav	"I'm on defense."
+	sound/chat/allies/16b.wav	"I'm on defense."
+}
+
+OnOffense
+{
+	sound/chat/allies/17a.wav	"I'm on offense."
+	sound/chat/allies/17b.wav	"I'm on offense."
+}
+
+TakingFire
+{
+	sound/chat/allies/18a.wav	"Taking fire!"
+	sound/chat/allies/18b.wav	"Taking fire!"
+}
+
+MinesCleared
+{
+	sound/chat/allies/19a.wav	"Mines cleared."
+	sound/chat/allies/19b.wav	"Mines cleared."
+}
+
+EnemyDisguised
+{
+	sound/chat/allies/10a.wav	"Enemy in disguise."
+	sound/chat/allies/10b.wav	"Enemy in disguise."
+}
+
+//////////////////////
+// wm_quickrequests //
+//////////////////////
+
+Medic
+{
+	sound/chat/allies/21a.wav	"Need a Medic!"		sprites/voiceMedic
+	sound/both/usmedic.wav		"Meeediic!"		sprites/voiceMedic
+	sound/chat/allies/21b.wav	"Help, Medic!"	sprites/voiceMedic
+}
+
+NeedAmmo
+{
+	sound/chat/allies/22a.wav	"I need ammo!"		sprites\ammo.tga
+	sound/both/usammo.wav		"Need ammo!"		sprites\ammo.tga
+}
+
+NeedBackup
+{
+	sound/chat/allies/23a.wav	"I need backup!"
+	sound/chat/allies/23b.wav	"I need backup!"
+}
+
+NeedEngineer
+{
+	sound/chat/allies/24a.wav	"We need an engineer!"  gfx/limbo/ic_engineer
+	sound/chat/allies/24b.wav	"We need an engineer!"  gfx/limbo/ic_engineer
+}
+
+CoverMe
+{
+	sound/chat/allies/25c.wav	"Cover me!" 
+	sound/chat/allies/25d.wav	"Cover me!" 
+}
+
+HoldFire
+{
+	sound/chat/allies/26a.wav	"Hold your fire!" 
+	sound/chat/allies/26b.wav	"Hold your fire!" 
+}
+
+WhereTo
+{
+	sound/chat/allies/27a.wav	"Where to?"
+	sound/chat/allies/27b.wav	"Where to?"
+}
+
+NeedOps
+{
+	sound/chat/allies/28a.wav	"We need Covert Ops!" gfx/limbo/ic_covertops
+	sound/chat/allies/28b.wav	"We need Covert Ops!" gfx/limbo/ic_covertops
+}
+
+//////////////////////
+// wm_quickcommands //
+//////////////////////
+
+FollowMe
+{
+	sound/chat/allies/31a.wav	"Follow me!" gfx/hud/ic_stamina
+	sound/chat/allies/31b.wav	"Follow me!" gfx/hud/ic_stamina
+}
+
+LetsGo
+{
+	sound/chat/allies/32a.wav	"Let's go!"  gfx/hud/ic_stamina
+	sound/chat/allies/32b.wav	"Let's go!" gfx/hud/ic_stamina
+}
+
+Move
+{
+	sound/chat/allies/33a.wav	"Move!"  ui/assets/filter_antilag
+	sound/chat/allies/33b.wav	"Move!"  ui/assets/filter_antilag
+	sound/both/usgo.wav		"Go go go!" ui/assets/filter_antilag
+
+}
+
+ClearPath
+{
+	sound/chat/allies/34a.wav	"Clear the path!"
+	sound/chat/allies/34b.wav	"Clear the path!"
+}
+
+DefendObjective
+{
+	sound/chat/allies/35a.wav	"Defend our objective!"
+	sound/chat/allies/35b.wav	"Defend our objective!"
+}
+
+DisarmDynamite
+{
+	sound/chat/allies/36a.wav	"Disarm the dynamite!"  gfx/2d/disarmhint
+	sound/chat/allies/36b.wav	"Disarm the dynamite!"  gfx/2d/disarmhint
+}
+
+ClearMines
+{
+	sound/chat/allies/37a.wav	"Clear the mines!"  gfx/2d/landmineHint
+	sound/chat/allies/37b.wav	"Clear the mines!"  gfx/2d/landmineHint
+}
+
+ReinforceDefense
+{
+	sound/chat/allies/38a.wav	"Reinforce the defense!"
+	sound/chat/allies/38b.wav	"Reinforce the defense!"
+}
+
+ReinforceOffense
+{
+	sound/chat/allies/39a.wav	"Reinforce the offense!"
+	sound/chat/allies/39b.wav	"Reinforce the offense!"
+}
+
+//////////////////
+// wm_quickmisc //
+//////////////////
+
+Affirmative
+{
+	sound/chat/allies/41a.wav	"Affirmative!"
+	sound/chat/allies/41c.wav	"Yes!"
+	sound/chat/allies/41b.wav	"Yes!"
+	sound/allies/byes.wav		"Yes, Sir!"
+
+}
+
+Negative
+{
+	sound/chat/allies/42a.wav	"No!"
+	sound/chat/allies/42b.wav	"No!"
+	sound/chat/allies/42c.wav	"Negative!"
+	sound/chat/allies/42d.wav	"Negative!"
+}
+
+Thanks
+{
+	sound/chat/allies/43a.wav	"Thanks!"
+	sound/chat/allies/43b.wav	"Thanks!"
+	sound/chat/allies/43c.wav	"Thank you!"
+	sound/chat/allies/43d.wav	"Thank you!"
+}
+
+Welcome
+{
+	sound/chat/allies/44c.wav	"No problem."
+	sound/chat/allies/44d.wav	"No problem."
+}
+
+Sorry
+{
+	sound/chat/allies/45a.wav	"Sorry!"
+	sound/chat/allies/45b.wav	"Sorry!"
+	sound/chat/allies/45c.wav	"Sorry!"
+}
+
+Oops
+{
+	sound/chat/allies/46a.wav	"Oops!"
+	sound/chat/allies/46b.wav	"Oops!"
+	sound/chat/allies/46c.wav	"Oops!"
+}
+
+////////////////////
+// wm_quickglobal //
+////////////////////
+
+Hi
+{
+	sound/chat/allies/54a.wav	"Hi!"
+	sound/chat/allies/54b.wav	"Hi!"
+	sound/chat/allies/54c.wav	"Hi!"
+	sound/chat/allies/54d.wav	"Hello!"
+	sound/chat/allies/54e.wav	"Hello!"
+}
+
+Bye
+{
+	sound/chat/allies/55a.wav	"Bye."
+	sound/chat/allies/55b.wav	"Bye."
+	sound/chat/allies/55c.wav	"Bye."
+	sound/chat/allies/55d.wav	"Good bye."
+	sound/chat/allies/55e.wav	"Good bye."
+}
+
+GreatShot
+{
+	sound/chat/allies/56a.wav	"Great shot!"
+	sound/chat/allies/56b.wav	"Great shot!"
+}
+
+Cheer
+{
+	sound/chat/allies/57a.wav	"Hahaa!"
+	sound/chat/allies/57b.wav	"Alright!"
+	sound/chat/allies/57c.wav	"Yes!"
+	sound/chat/allies/57e.wav	"'Atta way, baby!"
+	sound/chat/allies/57f.wav	"You got it, man!"
+	sound/chat/allies/57g.wav	"Yeehaa!"
+	sound/chat/allies/57l.wav	"Woo!"
+}
+
+/////////////////////
+// wm_quickglobal2 //
+/////////////////////
+
+GoodGame
+{
+	sound/chat/allies/586a.wav	"Good game!"
+	sound/chat/allies/586b.wav	"Good game!"
+	sound/chat/allies/586c.wav	"Good game!"
+}
+
+///////////////////////
+// wm_sayplayerclass //
+///////////////////////
+
+IamSoldier
+{
+	sound/chat/allies/61a.wav	"I'm a soldier."	vsixsprites/A-iamsoldier
+	sound/chat/allies/61b.wav	"I'm a soldier."	vsixsprites/A-iamsoldier
+}
+
+IamMedic
+{
+	sound/chat/allies/62a.wav	"I'm a medic."		vsixsprites/A-iammedic
+	sound/chat/allies/62b.wav	"I'm a medic."		vsixsprites/A-iammedic
+}
+
+IamEngineer
+{
+	sound/chat/allies/63a.wav	"I'm an engineer."	vsixsprites/A-iamengineer
+	sound/chat/allies/63b.wav	"I'm an engineer."	vsixsprites/A-iamengineer
+}
+
+IamFieldOps
+{
+	sound/chat/allies/64a.wav	"I'm a field ops."	vsixsprites/A-iamfieldops
+}
+
+IamCovertOps
+{
+	sound/chat/allies/65a.wav	"I'm a covert ops."	vsixsprites/A-iamcovertops
+}
+
+
+////////////////////
+// wm_quickattack //
+////////////////////
+
+DestroyPrimary
+{
+	sound/chat/allies/71a.wav	"Destroy primary objective!"
+	sound/chat/allies/71b.wav	"Destroy primary objective!"
+}
+
+DestroySecondary
+{
+	sound/chat/allies/72a.wav	"Destroy secondary objective!"
+	sound/chat/allies/72b.wav	"Destroy secondary objective!"
+}
+
+DestroyConstruction
+{
+	sound/chat/allies/73a.wav	"Destroy construction!"
+	sound/chat/allies/73b.wav	"Destroy construction!"
+}
+
+RepairVehicle
+{
+	sound/chat/allies/75a.wav	"Repair the vehicle!" gfx/2d/buildhint
+	sound/chat/allies/75b.wav	"Repair the vehicle!" gfx/2d/buildhint
+}
+
+DestroyVehicle
+{
+	sound/chat/allies/76a.wav	"Disable the vehicle!"
+	sound/chat/allies/76b.wav	"Disable the vehicle!"
+}
+
+EscortVehicle
+{
+	sound/chat/allies/77a.wav	"Escort the vehicle!"
+	sound/chat/allies/77b.wav	"Escort the vehicle!"
+}
+
+////////////////////////
+// wm_quickobjectives //
+////////////////////////
+
+CommandAcknowledged
+{
+	sound/chat/allies/81a.wav	"Command acknowledged!"
+	sound/chat/allies/81b.wav	"Command acknowledged!"
+}
+
+CommandDeclined
+{
+	sound/chat/allies/82a.wav	"Command declined!"
+	sound/chat/allies/82b.wav	"Command declined!"
+}
+
+CommandCompleted
+{
+	sound/chat/allies/83a.wav	"Command completed!"
+	sound/chat/allies/83b.wav	"Command completed!"
+}
+
+ConstructionCommencing
+{
+	sound/chat/allies/84a.wav	"I'm constructing!"
+	sound/chat/allies/84b.wav	"I'm constructing!"
+}
+
+///////////////////////
+// wm_quickfireteams //
+///////////////////////
+
+FTAttack
+{
+	sound/chat/allies/98a.wav	"Attack!"
+	sound/chat/allies/98b.wav	"Attack!"
+}
+
+FTFallBack
+{
+	sound/chat/allies/99a.wav	"Fall back!"
+	sound/chat/allies/99b.wav	"Fall back!"
+}
+
+//////////////////////////////
+// wm_quickfireteamssoldier //
+//////////////////////////////
+
+FTCoverMe
+{
+	sound/chat/allies/25c.wav	"Cover me!"  
+	sound/chat/allies/25d.wav	"Cover me!"  
+
+}
+
+FTCoveringFire
+{
+	sound/chat/allies/25a.wav	"Covering fire!"
+	sound/chat/allies/25b.wav	"Covering fire!"
+}
+
+FTMortar
+{
+	sound/chat/allies/911a.wav	"Deploy mortar!" icons/iconw_mortar_1_select
+	sound/chat/allies/911b.wav	"Deploy mortar!"  icons/iconw_mortar_1_select
+
+}
+
+////////////////////////////
+// wm_quickfireteamsmedic //
+////////////////////////////
+
+FTHealSquad
+{
+	sound/chat/allies/921a.wav	"Heal the squad!"		sprites/voiceMedic
+	sound/chat/allies/921b.wav	"Heal the squad!"		sprites/voiceMedic
+}
+
+FTHealMe
+{
+	sound/chat/allies/922a.wav	"Heal me!"			sprites/voiceMedic
+}
+
+FTReviveTeamMate
+{
+	sound/chat/allies/923a.wav	"Revive team mate!"             sprites/medic_revive
+	sound/chat/allies/923b.wav	"Revive team mate!"		sprites/medic_revive
+}
+
+FTReviveMe
+{
+	sound/chat/allies/924a.wav	"Revive me!"			sprites/medic_revive
+	sound/chat/allies/924b.wav	"Revive me!"			sprites/medic_revive
+}
+
+///////////////////////////////
+// wm_quickfireteamsengineer //
+///////////////////////////////
+
+FTDestroyObjective
+{
+	sound/chat/allies/931a.wav	"Destroy the objective!"  
+	sound/chat/allies/931b.wav	"Destroy the objective!"
+}
+
+FTRepairObjective
+{
+	sound/chat/allies/932a.wav	"Repair objective!"  gfx/2d/buildhint
+	sound/chat/allies/932b.wav	"Repair objective!"  gfx/2d/buildhint
+}
+
+FTConstructObjective
+{
+	sound/chat/allies/933a.wav	"Construct objective!"  gfx/2d/buildhint
+	sound/chat/allies/933b.wav	"Construct objective!"  gfx/2d/buildhint
+
+FTDisarmDynamite
+{
+	sound/chat/allies/36a.wav	"Disarm the dynamite!"  gfx/2d/disarmhint
+	sound/chat/allies/36b.wav	"Disarm the dynamite!"  gfx/2d/disarmhint
+}
+
+FTDeployLandmines
+{
+	sound/chat/allies/934a.wav	"Deploy landmines!" icons/iconw_landmine_1_select
+	sound/chat/allies/934b.wav	"Deploy landmines!"  icons/iconw_landmine_1_select
+}
+
+FTDisarmLandmines
+{
+	sound/chat/allies/935a.wav	"Disarm landmines!"  gfx/2d/disarmhint
+	sound/chat/allies/935b.wav	"Disarm landmines!"  gfx/2d/disarmhint
+}
+
+///////////////////////////////
+// wm_quickfireteamsfieldops //
+///////////////////////////////
+
+FTCallAirStrike
+{
+	sound/chat/allies/941a.wav	"Call an airstrike!" 
+	sound/chat/allies/941a.wav	"Call an airstrike!" 
+}
+
+FTCallArtillery
+{
+	sound/chat/allies/942a.wav	"Call in artillery!" 
+	sound/chat/allies/942b.wav	"Call in artillery!" 
+}
+ 
+FTResupplySquad
+{
+	sound/chat/allies/944a.wav	"Resupply the squad!"		sprites\ammo.tga
+	sound/chat/allies/944b.wav	"Resupply the squad!"		sprites\ammo.tga
+}
+
+FTResupplyMe
+{
+	sound/chat/allies/945a.wav	"Resupply me!"			sprites\ammo.tga
+	sound/chat/allies/945b.wav	"Resupply me!"			sprites\ammo.tga
+}
+
+////////////////////////////////
+// wm_quickfireteamscovertops //
+////////////////////////////////
+
+FTExploreArea
+{
+	sound/chat/allies/951a.wav	"Explore the area!"
+	sound/chat/allies/951b.wav	"Explore the area!"
+}
+
+FTCheckLandmines
+{
+	sound/chat/allies/952a.wav	"Check for landmines!"  gfx/2d/landmineHint
+}
+
+FTSatchelObjective
+{
+	sound/chat/allies/931a.wav	"Destroy the objective!"
+	sound/chat/allies/931b.wav	"Destroy the objective!"
+}
+
+FTInfiltrate
+{
+	sound/chat/allies/953a.wav	"Infiltrate!" gfx/2d/uniformHint
+	sound/chat/allies/953b.wav	"Infiltrate!" gfx/2d/uniformHint
+}
+
+FTGoUndercover
+{
+	sound/chat/allies/954a.wav	"Go undercover!"   vsixsprites/undercover  
+}
+
+FTProvideSniperCover
+{
+	sound/chat/allies/955a.wav	"Provide sniper cover!"
+}
+
+ImUndercover
+{
+	sound/chat/allies/956a.wav	"I'm in disguise!" vsixsprites/undercover
+}
+
+////////////////////////
+// extra | Special  //
+////////////////////////
+113
+{
+	sound/chat/allies/81c.wav	"Right away!"
+	sound/chat/allies/81d.wav	"Right away!"
+}
+
+114
+{
+	sound/chat/allies/82d.wav	"No can do!"
+	sound/chat/allies/82c.wav	"No can do!"
+}
+
+97
+{
+    sound/extra/idiot.wav "You Are An Idiot"
+}
+
+03
+{
+    sound\vo\fuckyou\fuckyou.wav "Fuck You, Fuck You And Fuck You"
+}
+
+34
+{
+	sound\vo\noobs\noobs.wav	"Noobs!"
+}
+
+05
+{
+    sound/extra/dammit.wav "D'oh!"
+}
+
+n5
+{
+    sound\vo\lol\lol.wav "Lol"
+}
+
+07
+{
+	sound\vo\tk\tk.wav	"Team Killer"
+}
+
+13
+{
+	sound\vo\fyou\fyou.wav	"Fuck You - Fuck You - Fuck You"
+}
+
+n4
+{
+	sound\extra\hs.wav "Holy Shit"
+}
+
+22
+{
+	sound/extra/smokin.wav "Ssssmoookinnnnnn"
+}
+
+33
+{
+	sound\vo\shutup\shutup.wav "Shut The **** Up!"
+}
+
+n14
+{
+	sound\vo\tnt\tnt.wav  "TNT"
+}
+
+n6
+{
+	sound/extra/engineer.wav	"More Engi!"
+}
+
+99
+{
+	sound/extra/scheisse.wav "I Can't Believe It!"
+}
+
+06
+{
+	sound\vo\pofabe\pofabe.wav "A Pofadat Befogod"
+}
+
+89
+{
+	sound/extra/stop.wav "Stop Whining!"
+}
+
+17
+{
+	sound\vo\tele\tele.wav	"Teleengedem Egy Tarral A Gyereket Es Nem Hal Meg"
+}
+
+02
+{
+    sound/extra/attacke.wav "Attacke!"
+}
+
+35
+{
+	sound\vo\omg\omg.wav	"OMG!"
+}
+
+14
+{
+	sound\extra\latehoney.wav	"Kiss My Curvy Butt!"
+}
+
+g1
+{
+	sound/emtcustom/1.wav	"Big Gun"      
+}
+
+g2
+{
+	sound/emtcustom/2.wav	"20 de tone de bere 20 kg de H!"     
+}
+
+g3
+{
+	sound/emtcustom/3.wav	"Can't Stand Still"    
+}
+
+g4
+{
+	sound/emtcustom/4.wav	"Jump Around"      
+}
+
+g5
+{
+	sound/emtcustom/5.wav	"Just Lose It"     
+}
+
+g6
+{
+	sound/emtcustom/6.wav	"We Are The Champions"      
+}
+
+g7
+{
+	sound/emtcustom/7.wav	"Bad Boys"      
+}
+
+g8
+{
+	sound/emtcustom/8.wav	"I Shot The Sheriff"      
+}
+
+g9
+{
+	sound/emtcustom/9.wav	"Muther F....r"      
+}
+
+g10
+{
+	sound/emtcustom/10.wav	"Sing Hallelujah!"     
+}
+
+g11
+{
+	sound/emtcustom/11.wav	"Firestarter"      
+}
+
+g12
+{
+	sound/emtcustom/12.wav	"Here I Come"      
+}
+
+g13
+{
+	sound/emtcustom/13.wav	"I`m A Joker"      
+}
+
+g14
+{
+	sound/emtcustom/14.wav	"Wolley Bolley"      
+}
+
+g15
+{
+	sound/emtcustom/15.wav	"Hit By"     
+}
+
+g16
+{
+	sound/emtcustom/16.wav	"Va impusc pe toti!!!"      
+}
+
+g17
+{
+	sound/emtcustom/17.wav	"U Bastartd!!!"      
+}
+
+g18
+{
+	sound/emtcustom/18.wav	"You Can`t Touch This"      
+}
+
+g19
+{
+	sound/emtcustom/19.wav	"You Shook Me All Night Long"     
+}
+
+53
+{
+    sound/emtcustom/godisadj.wav "This Is My Church"
+}
+
+51
+{
+	sound\emtcustom\masterkilla.wav "I'm The Master Killa"
+}
+
+59
+{
+    sound/emtcustom/excited.wav "I'm So Excited"
+}
+
+96
+{
+    sound\emtcustom\camper.wav "Camper-Camper The Reason I'm Dead, Is You"
+}
+
+64
+{
+    sound/emtcustom/diediemydarling.wav "Die My Darling"
+}
+
+68
+{
+	sound\emtcustom\attack.wav "Attack!"
+}
+
+93
+{
+    sound\emtcustom\respect.wav "Respect!"
+}
+
+67
+{
+    sound/emtcustom/hateme.wav "Hate Me"
+}
+
+69
+{
+    sound/emtcustom/shootme.wav "Shoot Me!"
+}
+
+85
+{
+  sound\emtcustom\szasa.wav "Ellopták az oroszok a tankot Benne volt a kombinált fogó"
+}
+
+08-1
+{
+	sound\emtcustom\open.wav  "Open Your Eyez!"
+}
+
+08-2
+{
+	sound\emtcustom\way.wav  "That's The Way, I Like It"
+}
+
+29
+{
+    sound/emtcustom/haha.wav "...Laugh..."
+}
+
+27
+{
+	sound\emtcustom\rifle.wav	"This Is My Rifle, This Is My Gun"
+}
+
+20
+{
+    sound/emtcustom/busted.wav "Game Over!"
+}
+
+26
+{
+	sound/emtcustom/payback.wav	"Payback Time"
+}
+
+01
+{
+	sound\emtcustom\fart.wav "Oh, Sorry!"  vsixsprites/fart
+}
+
+84
+{
+     sound\emtcustom\wazzup.wav "WaAazZuUUp?"
+}
+
+15
+{
+	sound\emtcustom\stupid.wav	"Stupid, You Are So Stupid"
+}

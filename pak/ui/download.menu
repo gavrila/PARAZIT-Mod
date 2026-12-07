@@ -1,0 +1,92 @@
+#include "ui/menudef.h"
+
+// Defines //
+
+#define WINDOW_X		180
+#define WINDOW_Y		347
+#define WINDOW_WIDTH	375
+#define WINDOW_HEIGHT	108
+
+#define GROUP_NAME		"grpCustomMain"
+
+// Macros //
+
+#include "ui/menumacros.h"
+
+// Main Menu //
+
+
+menuDef {
+	name		"download"
+	visible		0
+	fullscreen	0
+	rect		WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+	style		0
+
+
+	
+	onEsc {
+		close download ; open ingame_main ; open custom_main ; exec "exec open.cfg"
+
+	}
+
+itemDef {
+		name		"okno"
+		group		GROUP_NAME
+		rect		2 0 372 30
+		background	"ui/assets/bord.tga"
+		style		WINDOW_STYLE_SHADER
+		visible		1
+		decoration
+	}
+itemDef {
+		name		"okno"
+		group		GROUP_NAME
+		rect		0 0 170 370
+		background	"ui/assets/gradientbar1"
+		style		WINDOW_STYLE_SHADER
+		visible		1
+		decoration
+	}
+
+
+
+// Window //
+
+	WINDOW( "^4©", 344 )
+	
+// Buttons //
+
+	BUTTON( 6, 32, WINDOW_WIDTH-12, 18, "^7 # Download ^1#", .3, 14, "" )
+	
+	BUTTON( 6, 52, WINDOW_WIDTH-12, 4, "", .3, 14, "" )
+	//BUTTON( 4, 58, 130, 18, "^2{PRZ} ^7WEBSITE", .24, 13, close main ; close custom_main ; open website_menu ; exec "exec open.cfg" )
+	BUTTON( 72, 58, 80, 18, "^1ET^3MA^4IN", .24, 13, close download ; open website_menu1 ; exec "exec open.cfg" )
+	BUTTON( 151, 58, 80, 18, "^1IN^3TAL^4ER", .24, 13, close download ; open website_menu2 ; exec "exec open.cfg" )
+	BUTTON( 230, 58, 80, 18, "^1ET^3LEG^4ACY", .24, 13, close download ; open website_menu3 ; exec "exec open.cfg" )
+	//BUTTON( 500, 58, 130, 18, "^7 >^1>^9BACK^7<^1<", .24, 13, close download ; open custom_main ; open ingame_main ; exec "exec open.cfg" )
+	BUTTON( 6, 76, WINDOW_WIDTH-12, 4, "", .3, 14, "" )
+	//BUTTON( 4, 82, 122, 18, "^0> Reconnect <", .24, 13, close main ; close custom_main ; close ingame_main ; open ingame_about ; exec "reconnect" )
+	BUTTON( 151, 82, 80, 18, "^9BACK", .24, 13, close download ; open ingame_main ; open custom_main ; exec "exec open.cfg" )
+	//BUTTON( 151, 82, 80, 18, "^7 >^1>^9BACK^7<^1<", .24, 13, close download ; open ingame_main ; open custom_main ; exec "exec open.cfg" )
+	BUTTON( 6, 100, WINDOW_WIDTH-12, 4, "", .3, 14, "" )
+	
+
+
+
+
+		itemDef {
+		name		"lsd_logo"
+		rect		92 4 216 54		// 16, 16 offset!!
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/lsdlogo.tga"
+		forecolor	1 9 9 9
+		visible		1
+		decoration
+	}
+
+
+
+
+}
+
