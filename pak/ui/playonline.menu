@@ -85,7 +85,7 @@ menuDef {
 		ownerDraw		UI_SERVERMOTD
 		textfont		UI_FONT_COURBD_21
 		textstyle		ITEM_TEXTSTYLE_SHADOWED
-		textscale		0.20
+		textscale		.2
 		textalignx		4
 		textaligny		8
 		forecolor		.6 .6 .6 1
@@ -95,8 +95,8 @@ menuDef {
 	
 	SUBWINDOW( 6, 64, (FILTERS_WIDTH), 94, "FILTERS" )
 	
-	MULTIACTIONLEFT( 8, 80, .5*((FILTERS_WIDTH)-6), 10, "Source:", .2, 8, "ui_netSource", cvarFloatList { "Local" 0 "Internet" 1 "Favorites" 2 }, uiScript UpdateFilter, "Choose the type of game servers to display, from Internet, local and the favorites list" )
-	MULTIACTIONLEFT( 8+.5*((FILTERS_WIDTH)-6)+2, 80, .5*((FILTERS_WIDTH)-6), 10, "Game Type:", .2, 8, "ui_joinGameType", cvarFloatList { "All" -1 "Objective" 2 "Stopwatch" 3 "Campaign" 4 "Last Man Standing" 5 "Map Voting" 6 "Team Death Match" 7}, uiScript RefreshFilter, "Displays only game servers offering this Game Type" )
+	MULTIACTIONLEFT( 8, 80, .5*((FILTERS_WIDTH)-6), 10, "Source:", .2, 8, "ui_netSource", cvarFloatList { "Local" 0 "Internet" 1 "Favorites" 2 }, uiScript UpdateFilter, "Choose the type of game servers to display from Internet, local and the favorites list" )
+	MULTIACTIONLEFT( 8+.5*((FILTERS_WIDTH)-6)+2, 80, .5*((FILTERS_WIDTH)-6), 10, "Game Type:", .2, 8, "ui_joinGameType", cvarFloatList { "All" -1 "Objective" 2 "Stopwatch" 3 "Campaign" 4 "Last Man Standing" 5 }, uiScript RefreshFilter, "Displays only game servers offering this Game Type" )
 
 	itemDef {
 		name		"filtericonEmptyFull"
@@ -107,7 +107,7 @@ menuDef {
 		visible		1
 		decoration
 	}
-	TRICHECKBOXACTIONMULTI( 10+12, 92, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowEmptyOrFull", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Empty and Full Servers", "Includes or excludes empty and full servers, from the server list"  )
+	TRICHECKBOXACTIONMULTI( 10+12, 92, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowEmptyOrFull", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Empty and Full Servers", "Includes or excludes empty and full servers from the server list"  )
 
 	itemDef {
 		name		"filtericonPassword"
@@ -118,7 +118,7 @@ menuDef {
 		visible		1
 		decoration
 	}
-	TRICHECKBOXACTIONMULTI( 10+12, 104, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowPasswordProtected", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Password Protected Servers", "Includes or excludes password protected servers, from the server list" )
+	TRICHECKBOXACTIONMULTI( 10+12, 104, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowPasswordProtected", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Password Protected Servers", "Includes or excludes password protected servers from the server list" )
 
 	itemDef {
 		name		"filtericonFriendlyFire"
@@ -129,7 +129,7 @@ menuDef {
 		visible		1
 		decoration
 	}
-	TRICHECKBOXACTIONMULTI( 10+12, 116, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowFriendlyFire", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Servers with Friendly Fire", "Includes or excludes servers where team mates can damage each other, from the server list"  )
+	TRICHECKBOXACTIONMULTI( 10+12, 116, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowFriendlyFire", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Servers with Friendly Fire", "Includes or excludes servers where team mates can damage each other from the server list"  )
 
 	itemDef {
 		name		"filtericonMaxLives"
@@ -140,7 +140,7 @@ menuDef {
 		visible		1
 		decoration
 	}
-	TRICHECKBOXACTIONMULTI( 10+12, 128, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowMaxlives", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Servers with Max Lives", "Includes or excludes servers that limit the number of player lives per match, from the server list" )
+	TRICHECKBOXACTIONMULTI( 10+12, 128, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowMaxlives", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Servers with Max Lives", "Includes or excludes servers that limit the number of player lives per match from the server list" )
 
 	itemDef {
 		name		"filtericonWeapRestrict"
@@ -151,7 +151,7 @@ menuDef {
 		visible		1
 		decoration
 	}
-	TRICHECKBOXACTIONMULTI( 8+.5*((FILTERS_WIDTH)-6)+2+2+12, 92, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowWeaponsRestricted", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Servers with Weapon Restrictions", "Includes or excludes servers that limit the number of available heavy weapons, from the server list" )
+	TRICHECKBOXACTIONMULTI( 8+.5*((FILTERS_WIDTH)-6)+2+2+12, 92, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowWeaponsRestricted", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Servers with Weapon Restrictions", "Includes or excludes servers that limit the number of available heavy weapons from the server list" )
 
 	itemDef {
 		name		"filtericonPunkBuster"
@@ -173,7 +173,7 @@ menuDef {
 		visible		1
 		decoration
 	}
-	TRICHECKBOXACTIONMULTI( 8+.5*((FILTERS_WIDTH)-6)+2+2+12, 116, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowAntilag", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Anti-Lag Servers", "Includes or excludes servers with support for modem players, from the server list" )
+	TRICHECKBOXACTIONMULTI( 8+.5*((FILTERS_WIDTH)-6)+2+2+12, 116, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowAntilag", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Anti-Lag Servers", "Includes or excludes servers with support for modem players from the server list" )
 
 	itemDef {
 		name		"filtericonTeamBalance"
@@ -184,20 +184,21 @@ menuDef {
 		visible		1
 		decoration
 	}
-	TRICHECKBOXACTIONMULTI( 8+.5*((FILTERS_WIDTH)-6)+2+2+12, 128, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowTeamBalanced", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Servers with Force Team Balance", "Includes or excludes servers that enforce balanced teams, from the server list" )
+	TRICHECKBOXACTIONMULTI( 8+.5*((FILTERS_WIDTH)-6)+2+2+12, 128, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowTeamBalanced", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting Servers with Force Team Balance", "Includes or excludes servers that enforce balanced teams from the server list" )
 
 	itemDef {
-		name		"filtericonNitmod"
+		name		"filtericonXmodOnly"
 		rect		10 140 10 10
 		style		WINDOW_STYLE_SHADER
-		background	"ui/assets/filter_nitmod"
+		background	"ui/assets/icon_xmod"
 		forecolor	1 1 1 1
 		visible		1
 		decoration
 	}
-	TRICHECKBOXACTIONMULTI( 10+12, 140, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserNitmodonly", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "^7Filter affecting ^7N^1!^7tmod Servers", "Includes or excludes servers running Nitmod" )
+	TRICHECKBOXACTIONMULTI( 10+12, 140, .5*((FILTERS_WIDTH)-6)-14, 10, .2, 8, "ui_browserShowXmodOnly", cvarFloatList { "Filter Disabled" 0 "Only show..." 1 "Don't show..." 2 }, uiScript RefreshFilter ; setcvar ui_filterdescription "Filter affecting servers running Xmod", "Includes or excludes servers that run Xmod" )
 
-/*	itemDef {
+	/*
+	itemDef {
 		name			"descriptionFilters"
 		group			GROUP_NAME
 		rect			10 140 $evalfloat((FILTERS_WIDTH)-8) 16
@@ -205,7 +206,7 @@ menuDef {
 		type			ITEM_TYPE_TEXT
 		textfont		UI_FONT_COURBD_21
 		textstyle		ITEM_TEXTSTYLE_SHADOWED
-		textscale		0.20
+		textscale		.2
 		textalignx		4
 		textaligny		11
 		forecolor		.6 .6 .6 1
@@ -216,7 +217,8 @@ menuDef {
 		visible			1
 		decoration
 	}
-*/
+	*/
+
 	SUBWINDOW( 6+(FILTERS_WIDTH)+4, 32, ((SUBWINDOW_WIDTH)-(FILTERS_WIDTH)-4), 126, "PREVIEW" )
 	itemDef {
 		name		"mapPreview"
@@ -320,13 +322,14 @@ menuDef {
 	// Columns and sort tabs
 	
 #define COLUMN_HEIGHT		194
-#define SERVERNAME_WIDTH	234
+#define SERVERNAME_WIDTH	236 // rain - was 250, needed another settings icon
 #define MAPNAME_WIDTH		96
 #define PLAYERS_WIDTH		42
 #define GAMETYPE_WIDTH		48
-#define PING_WIDTH		34
-#define FILTERS2_WIDTH		100
-	
+#define PING_WIDTH			34
+#define SETTINGS_WIDTH		98 // rain
+#define FAVORITE_WIDTH		12 // rain
+
 	itemDef {
 		name		"serverColumnTab"
 		group		"grpTabs"
@@ -334,7 +337,7 @@ menuDef {
 		type		ITEM_TYPE_BUTTON
 		text		"SERVER NAME"
 		textfont	UI_FONT_ARIBLK_27
-		textscale	0.20
+		textscale	.19
 		textalignx	4
 		textaligny	12
 		style		WINDOW_STYLE_FILLED
@@ -375,7 +378,7 @@ menuDef {
 		type		ITEM_TYPE_BUTTON
 		text		"MAP NAME"
 		textfont	UI_FONT_ARIBLK_27
-		textscale	0.20
+		textscale	.19
 		textalignx	4
 		textaligny	12
 		style		WINDOW_STYLE_FILLED
@@ -416,7 +419,7 @@ menuDef {
 		type		ITEM_TYPE_BUTTON
 		text		"#PLRS"
 		textfont	UI_FONT_ARIBLK_27
-		textscale	0.20
+		textscale	.19
 		textalignx	4
 		textaligny	12
 		style		WINDOW_STYLE_FILLED
@@ -457,7 +460,7 @@ menuDef {
 		type		ITEM_TYPE_BUTTON
 		text		"TYPE"
 		textfont	UI_FONT_ARIBLK_27
-		textscale	0.20
+		textscale	.19
 		textalignx	4
 		textaligny	12
 		style		WINDOW_STYLE_FILLED
@@ -498,7 +501,7 @@ menuDef {
 		type		ITEM_TYPE_BUTTON
 		text		"PING"
 		textfont	UI_FONT_ARIBLK_27
-		textscale	0.20
+		textscale	.19
 		textalignx	4
 		textaligny	12
 		style		WINDOW_STYLE_FILLED
@@ -535,11 +538,11 @@ menuDef {
 	itemDef {
 		name		"filtersColumnTab"
 		group		GROUP_NAME
-		rect		$evalfloat(12+SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH) 180 $evalfloat(FILTERS2_WIDTH+1) 16
+		rect		$evalfloat(12+SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH) 180 $evalfloat(SETTINGS_WIDTH+1) 16
 		type		ITEM_TYPE_TEXT
-		text		"FILTERS"
+		text		"SETTINGS"
 		textfont	UI_FONT_ARIBLK_27
-		textscale	0.20
+		textscale	.19
 		textalignx	4
 		textaligny	12
 		style		WINDOW_STYLE_FILLED
@@ -554,7 +557,7 @@ menuDef {
 	itemDef {
 		name		"filtersColumn"
 		group		GROUP_NAME
-		rect		$evalfloat(12+SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH) 195 $evalfloat(FILTERS2_WIDTH+1) COLUMN_HEIGHT
+		rect		$evalfloat(12+SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH) 195 $evalfloat(SETTINGS_WIDTH+1) COLUMN_HEIGHT
 		border		WINDOW_BORDER_FULL
 		bordercolor	.5 .5 .5 .5
 		visible		1
@@ -564,11 +567,11 @@ menuDef {
 	itemDef {
 		name		"favouritesColumnTab"
 		group		GROUP_NAME
-		rect		$evalfloat(12+SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH+FILTERS2_WIDTH) 180 $evalfloat(12+16+1) 16
+		rect		$evalfloat(12+SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH+SETTINGS_WIDTH) 180 $evalfloat(12+16+1) 16
 		type		ITEM_TYPE_TEXT
 		text		"FAV"
 		textfont	UI_FONT_ARIBLK_27
-		textscale	0.20
+		textscale	.19
 		textalignx	4
 		textaligny	12
 		style		WINDOW_STYLE_FILLED
@@ -583,7 +586,7 @@ menuDef {
 	itemDef {
 		name		"favouritesColumn"
 		group		GROUP_NAME
-		rect		$evalfloat(12+SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH+FILTERS2_WIDTH) 195 12 COLUMN_HEIGHT
+		rect		$evalfloat(12+SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH+SETTINGS_WIDTH) 195 12 COLUMN_HEIGHT
 		border		WINDOW_BORDER_FULL
 		bordercolor	.5 .5 .5 .5
 		visible		1
@@ -599,7 +602,7 @@ menuDef {
 		type			ITEM_TYPE_LISTBOX
 		textfont		UI_FONT_COURBD_21
 		textstyle		ITEM_TEXTSTYLE_SHADOWED
-		textscale		0.20
+		textscale		.2
 		textaligny		-3
 		forecolor		.6 .6 .6 1
 		outlinecolor	.5 .5 .5 .4
@@ -612,8 +615,8 @@ menuDef {
 							$evalfloat(SERVERNAME_WIDTH+MAPNAME_WIDTH) PLAYERS_WIDTH 10
 							$evalfloat(SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH) GAMETYPE_WIDTH 10
 							$evalfloat(SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH) PING_WIDTH 4
-							$evalfloat(SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH) FILTERS2_WIDTH 5
-							$evalfloat(SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH+FILTERS2_WIDTH) 12 1
+							$evalfloat(SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH) SETTINGS_WIDTH 5
+							$evalfloat(SERVERNAME_WIDTH+MAPNAME_WIDTH+PLAYERS_WIDTH+GAMETYPE_WIDTH+PING_WIDTH+SETTINGS_WIDTH) FAVORITE_WIDTH 1
 		visible			1
 		
 		doubleClick {
@@ -636,7 +639,7 @@ menuDef {
 		ownerDraw		UI_SERVERREFRESHDATE
 		textfont		UI_FONT_COURBD_21
 		textstyle		ITEM_TEXTSTYLE_SHADOWED
-		textscale		0.20
+		textscale		.2
 		textalignx		4
 		textaligny		11
 		forecolor		.6 .6 .6 1
@@ -653,7 +656,7 @@ menuDef {
 		ownerDraw		UI_SERVERMOTD
 		textfont		UI_FONT_COURBD_21
 		textstyle		ITEM_TEXTSTYLE_SHADOWED
-		textscale		0.20
+		textscale		.2
 		textalignx		4
 		textaligny		11
 		forecolor		.6 .6 .6 1
@@ -684,8 +687,6 @@ menuDef {
 
 // Buttons //
 	
-   BUTTON( 6, WINDOW_HEIGHT-24, .33*(WINDOW_WIDTH-24), 18, "BACK", .3, 14, close playonline; open main )
-   BUTTON( 6+.33*(WINDOW_WIDTH-24)+6, WINDOW_HEIGHT-24, .34*(WINDOW_WIDTH-24), 18, "STOP REFRESH", .3, 14, uiScript StopRefresh)
-   BUTTON( 6+.33*(WINDOW_WIDTH-24)+6+.34*(WINDOW_WIDTH-24)+6, WINDOW_HEIGHT-24, .33*(WINDOW_WIDTH-24), 18, "JOIN SERVER", .3, 14, uiScript JoinServer )
-
+	BUTTON( 6, WINDOW_HEIGHT-24, .5*(WINDOW_WIDTH-18), 18, "BACK", .3, 14, close playonline ; open main )
+	BUTTON( 6+.5*(WINDOW_WIDTH-18)+6, WINDOW_HEIGHT-24, .5*(WINDOW_WIDTH-18), 18, "JOIN SERVER", .3, 14, uiScript JoinServer )
 }

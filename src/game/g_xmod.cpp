@@ -815,7 +815,7 @@ qboolean G_PushPlayer(gentity_t *ent, gentity_t *victim)
     victim->client->pmext.wasShoved = qtrue;
     victim->client->pmext.shover = ent - g_entities;
 
-    G_AddEvent( victim, EV_GENERAL_SOUND, G_SoundIndex("sound/parazit/push.wav" ));
+    G_AddEvent( victim, EV_GENERAL_SOUND, G_SoundIndex("sound/xmod/push.wav" ));
 
 	return qtrue;
 }
@@ -1275,7 +1275,7 @@ void G_FallDamage( gentity_t *ent, int event ) {
 		victim->pain_debounce_time = level.time + 200;	
 		G_Damage( victim, ent, ent, NULL, NULL, (damage * g_goomba.integer), 0, MOD_GOOMBA );
 
-		G_AddEvent( victim, EV_GENERAL_SOUND, G_SoundIndex("sound/parazit/goomba.wav" ));
+		G_AddEvent( victim, EV_GENERAL_SOUND, G_SoundIndex("sound/xmod/goomba.wav" ));
 
         // Check if they died
         if (victim->client->ps.stats[STAT_HEALTH] < 0)
@@ -2254,7 +2254,7 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	}
 
 	// Play kick sound
-	G_AddEvent( ent, EV_GENERAL_SOUND, G_SoundIndex("sound/parazit/push.wav" ));
+	G_AddEvent( ent, EV_GENERAL_SOUND, G_SoundIndex("sound/xmod/push.wav" ));
 }
 
 /*

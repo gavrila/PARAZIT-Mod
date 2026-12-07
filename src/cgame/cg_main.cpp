@@ -1440,13 +1440,13 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.multikill[5] = trap_S_RegisterSound( "sound/multikill/ludicrouskill.wav", qfalse );
 	cgs.media.multikill[6] = trap_S_RegisterSound( "sound/multikill/holyshit.wav", qfalse );
 
-	cgs.media.firstblood = trap_S_RegisterSound( "sound/parazit/firstblood.wav", qfalse );
-	cgs.media.headshot = trap_S_RegisterSound( "sound/parazit/headshot.wav", qfalse );
-	cgs.media.pmsound = trap_S_RegisterSound( "sound/parazit/privatemessage.wav", qfalse );
-	cgs.media.counterTickSound = trap_S_RegisterSound( "sound/parazit/countertick.wav", qfalse );
+	cgs.media.firstblood = trap_S_RegisterSound( "sound/xmod/firstblood.wav", qfalse );
+	cgs.media.headshot = trap_S_RegisterSound( "sound/xmod/headshot.wav", qfalse );
+	cgs.media.pmsound = trap_S_RegisterSound( "sound/xmod/privatemessage.wav", qfalse );
+	cgs.media.counterTickSound = trap_S_RegisterSound( "sound/xmod/countertick.wav", qfalse );
 
 	// Jaybird - heartbeat
-	cgs.media.heartbeat      = trap_S_RegisterSound( "sound/parazit/heartbeat.wav", qfalse );
+	cgs.media.heartbeat      = trap_S_RegisterSound( "sound/xmod/heartbeat.wav", qfalse );
 	cgs.media.poisonGasCough = trap_S_RegisterSound( "sound/poison_gas/cough.wav", qfalse );
 	cgs.media.landmineClick  = trap_S_RegisterSound( "sound/weapons/landmine/click.wav", qfalse );
 	cgs.media.landmineLaunch = trap_S_RegisterSound( "sound/weapons/landmine/launch.wav", qfalse );
@@ -1834,7 +1834,7 @@ static void CG_RegisterGraphics( void ) {
 	//cgs.media.genericConstructionShaderModel =	trap_R_RegisterShader( "textures/sfx/construction_model" );
 	cgs.media.alliedUniformShader =				trap_R_RegisterShader( "sprites/uniform_allied" );
 	cgs.media.axisUniformShader =				trap_R_RegisterShader( "sprites/uniform_axis" );
-	cgs.media.transparentWeaponShader =			trap_R_RegisterShader( "parazit/transparent_weapon" );
+	cgs.media.transparentWeaponShader =			trap_R_RegisterShader( "xmod/transparent_weapon" );
 
 	// used in:
 	// command map
@@ -3100,7 +3100,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	cgs.media.menucharsetShader = trap_R_RegisterShader( "gfx/2d/hudchars" );
 	// END JOSEPH
 	cgs.media.whiteShader       = trap_R_RegisterShader( "white" );
-	cgs.media.wallhackShader    = trap_R_RegisterShader( "parazit/wallhack" );
+	cgs.media.wallhackShader    = trap_R_RegisterShader( "xmod/wallhack" );
 
 	cgs.media.bulletVolumeShader = trap_R_RegisterShaderNoMip( "sprites/bulletVolume" );
 

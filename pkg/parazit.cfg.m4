@@ -582,7 +582,7 @@ set g_warnDecay "1"
 set g_warnMuteLevel "50"
 
 // set server watermark used for client display.
-set g_watermark "parazit"
+set g_watermark "xmod"
 
 // set amount of time before watermark begins to fade.
 set g_watermarkFadeAfter "60"

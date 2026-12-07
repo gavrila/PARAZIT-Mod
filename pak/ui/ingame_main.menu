@@ -1,59 +1,70 @@
 #include "ui/menudef.h"
 
 // Defines //
+
 #define WINDOW_X		16
 #define WINDOW_Y		16
-#define WINDOW_WIDTH	165
-#define WINDOW_HEIGHT	338
+//#define WINDOW_WIDTH	128
+#define WINDOW_WIDTH	160
+#define WINDOW_HEIGHT	272
 #define GROUP_NAME		"grpIngameMain"
 
 // Macros //
+
 #include "ui/menumacros.h"
 
 // Main Menu //
+
 menuDef {
 	name		"ingame_main"
 	visible		0
 	fullscreen	0
 	rect		WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
-	style		0
+	style		WINDOW_STYLE_FILLED
   
 	onOpen {
 		// ydnar
 		conditionalscript ROldModeCheck 2
 			( "clearFocus ; open vid_confirm" )
-			( "clearFocus ; open custom_main" )
+			( "clearFocus" )
 	}
 	
 	onEsc {
 		close ingame_main ;
 	}
 
+// LOGO //
+	itemDef {
+		name		"logoXmod"
+		rect		$evalfloat(0.5 * (WINDOW_WIDTH - 64)) 275 64 64
+		style		WINDOW_STYLE_SHADER
+		background	"ui/assets/xmod"
+		forecolor	1 1 1 1
+		visible		1
+		decoration
+	}
+
 // Window //
-	itemDef { name "prz_panel" rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/przclean/panel_main" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
- itemDef { name "prz_header" rect 6 4 153 23 style WINDOW_STYLE_SHADER background "ui/przclean/main_header" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
+
+	WINDOW( "MAIN", 50 )
 	
 // Buttons //
-	PRZ_ICON_BUTTON( 6, 32, WINDOW_WIDTH-12, 18, "^3CUSTOMISE ^7NAME", .17, 12, close ingame_main ; close custom_main ; open options_customise_name , 9 )
-	itemDef { name "prz_icon_name" rect 9 34 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/name" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 56, WINDOW_WIDTH-12, 18, "^1PA^3RA^4ZIT ^7VOTE", .17, 12, clearFocus ; close ingame_main ; close custom_main ; open ingame_vote , 9 )
-	itemDef { name "prz_icon_vote" rect 9 58 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/vote" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 80, WINDOW_WIDTH-12, 18, "^3GENERAL ^7OPTIONS", .17, 12, close ingame_main ; close custom_main ; open options , 9 )
-	itemDef { name "prz_icon_general" rect 9 82 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/general" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 104, WINDOW_WIDTH-12, 18, "^1PA^3RA^4ZIT ^7OPTIONS", .17, 12, close ingame_main ; close custom_main ; open options_nit , 9 )
-	itemDef { name "prz_icon_options" rect 9 106 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/options" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 128, WINDOW_WIDTH-12, 18, "^1PA^3RA^4ZIT ^7RULES", .17, 12, close ingame_main ; close custom_main ; open reg_01 , 9 )
-	itemDef { name "prz_icon_rules" rect 9 130 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/rules" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 152, WINDOW_WIDTH-12, 18, "^3MINIMIZE ^7GAME", .17, 12, clearFocus ; exec minimize.cfg , 9 )
-	itemDef { name "prz_icon_minimize" rect 9 154 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/minimize" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 176, WINDOW_WIDTH-12, 18, "^3HIGH ^7VIDEO", .17, 12, clearFocus ; exec "exec high.cfg" , 9 )
-	itemDef { name "prz_icon_high" rect 9 178 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/high" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 200, WINDOW_WIDTH-12, 18, "^4LOW ^7VIDEO", .17, 12, clearFocus ; exec "exec low.cfg" , 9 )
-	itemDef { name "prz_icon_low" rect 9 202 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/low" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 224, WINDOW_WIDTH-12, 18, "^3SERVER ^7INFO", .17, 12, clearFocus ; close custom_main ; open ingame_serverinfo , 9 )
-	itemDef { name "prz_icon_server" rect 9 226 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/server" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
-	PRZ_ICON_BUTTON( 6, 248, WINDOW_WIDTH-12, 18, "^1EXIT ^7GAME", .17, 12, clearFocus ; open quit , 9 )
-	itemDef { name "prz_icon_exit" rect 9 250 14 14 style WINDOW_STYLE_SHADER background "ui/przclean/icons/exit" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
 
- itemDef { name "prz_logo" rect 29 271 107 60 style WINDOW_STYLE_SHADER background "ui/przclean/logo" backcolor 1 1 1 1 forecolor 1 1 1 1 visible 1 decoration }
+	BUTTONEXT( 6, 32, WINDOW_WIDTH-12, 18, "^7VOTE", .3, 14, uiScript clientCheckVote ; 
+															conditionalScript cg_ui_novote 0
+																( "clearFocus ; open ingame_votedisabled" )
+																( "close ingame_main ; open ingame_vote" ),
+															cvarTest "authLevel" showCVar { RL_NONE } )
+	BUTTONEXT( 6, 32, WINDOW_WIDTH-12, 18, "^1REFEREE", .3, 14, close ingame_main ; open ingame_vote, cvarTest "authLevel" showCVar { RL_REFEREE } )
+	BUTTONEXT( 6, 32, WINDOW_WIDTH-12, 18, "^1RCON", .3, 14, close ingame_main ; open ingame_vote, cvarTest "authLevel" showCVar { RL_RCON } )
+	BUTTON( 6, 56,  WINDOW_WIDTH-12, 18, "^7LIMBO MENU", .3, 14, close ingame_main ; exec "openlimbomenu" )
+	BUTTON( 6, 80,  WINDOW_WIDTH-12, 18, "^7OPTIONS", .3, 14, close ingame_main ; open options )
+	BUTTON( 6, 104, WINDOW_WIDTH-12, 18, "^dXMOD OPTIONS ", .3, 14, close ingame_main ; open xmod_options )
+	BUTTON( 6, 128, WINDOW_WIDTH-12, 18, "^7MINIMIZE", .3, 14, close ingame_main ; exec "minimize" )
+	BUTTON( 6, 152, WINDOW_WIDTH-12, 18, "^7SERVER INFO", .3, 14, clearFocus ; open ingame_serverinfo )
+	BUTTON( 6, 176, WINDOW_WIDTH-82, 18, "^7SCORE", .3, 14, close ingame_main ; exec "+scores" )
+	BUTTON( 86, 176, WINDOW_WIDTH-92, 18, "^7CONSOLE", .3, 14, close ingame_main ; exec "toggleconsole" )
+	BUTTON( 6, 200, WINDOW_WIDTH-12, 18, "^7CLOSE MENU", .3, 14, close ingame_main  )
+	BUTTON( 6, 224, WINDOW_WIDTH-12, 18, "^9DISCONNECT", .3, 14, clearFocus ; open ingame_disconnect )
+	BUTTON( 6, 248, WINDOW_WIDTH-12, 18, "^9EXIT GAME", .3, 14, close ingame_main ; open quit )
 }
