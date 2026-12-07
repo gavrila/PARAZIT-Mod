@@ -4,19 +4,19 @@ dnl
 // __title - host/engine settings and startup
 // EN: Copy the three cfg files and antirush/ beside the server module.
 // DE: Die drei cfg-Dateien und antirush/ neben das Servermodul kopieren.
-// Launch: etlded +set fs_game xmod +set dedicated 2 +exec server.cfg
+// Launch: etlded +set fs_game parazit +set dedicated 2 +exec server.cfg
 // Use etlded64 / etlded.exe as appropriate for your installed engine.
-// Gameplay, admin and mod logging settings belong in xmod.cfg.
+// Gameplay, admin and mod logging settings belong in parazit.cfg.
 // Passwords and API keys belong only in server-private.cfg; preserve that file on updates.
-// Spiel, Adminsystem und Mod-Logs: xmod.cfg. Zugangsdaten: server-private.cfg.
+// Spiel, Adminsystem und Mod-Logs: parazit.cfg. Zugangsdaten: server-private.cfg.
 // Vorhandene private Konfigurationen bei Updates erhalten.
 
 // Identity and player slots / Servername und Spielerplaetze
-set sv_hostname "Xmod 2.0.4 Server"
+set sv_hostname "PARAZIT-Clan | PARAZIT-Mod 2.3.5"
 set sv_maxclients "20"
 set sv_privateClients "0"
 set URL ""
-set server_motd0 "^3Welcome to Xmod 2.0.4"
+set server_motd0 "^3Welcome to PARAZIT-Mod 2.3.5"
 set server_motd1 "^7Have fun and respect other players."
 set server_motd2 ""
 set server_motd3 ""
@@ -48,12 +48,12 @@ set sv_wwwFallbackURL ""
 // set sv_master1 "your-master-server.example"
 
 // Engine console log / Engine-Konsolenlog
-// Game/admin/JXAC log paths and options are configured in xmod.cfg.
+// Game/admin/JXAC log paths and options are configured in parazit.cfg.
 set logfile "2"
 
 // Load each setting from its owning file; credentials are loaded last.
 // Jede Einstellung steht nur in einer Datei; Zugangsdaten werden zuletzt geladen.
-exec xmod.cfg
+exec parazit.cfg
 exec server-private.cfg
 
 // Start a standard-map rotation / Rotation mit Standardmaps starten

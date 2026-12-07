@@ -8,7 +8,7 @@ dnl
 // Eine ausgefuellte Datei niemals in PK3, Git, Download-Verzeichnis oder Release-ZIP aufnehmen.
 // Keep your existing file on updates. Public release copies contain empty values only.
 // Vorhandene Datei bei Updates erhalten. Die Release-Vorlage enthaelt nur leere Werte.
-// Gameplay, VPN enable/level settings and log paths belong in xmod.cfg, not here.
+// Gameplay, VPN enable/level settings and log paths belong in parazit.cfg, not here.
 
 // Remote console password. Empty disables password-based RCON access.
 // Passwort fuer die Fernkonsole. Leer deaktiviert den Passwortzugang.
@@ -30,8 +30,8 @@ set sv_privatePassword ""
 // Shoutcaster-Passwort; leer deaktiviert den Passwort-Login.
 set g_shoutcastpassword ""
 
-// vpnapi.io API key. Configure g_vpnBlockerEnabled in xmod.cfg after adding keys.
-// API-Key von vpnapi.io. Nach dem Eintragen g_vpnBlockerEnabled in xmod.cfg setzen.
+// vpnapi.io API key. Configure g_vpnBlockerEnabled in parazit.cfg after adding keys.
+// API-Key von vpnapi.io. Nach dem Eintragen g_vpnBlockerEnabled in parazit.cfg setzen.
 set g_vpnBlockerApiKey1 ""
 
 // ipapi.is API key. See VPN_BLOCKER.md for provider and administration details.

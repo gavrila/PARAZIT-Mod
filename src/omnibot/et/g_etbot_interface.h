@@ -8,8 +8,8 @@
 
 #include <game/g_local.h>
 
-#define OMNIBOT_NAME GAMEVERSION
-#define OMNIBOT_MODNAME XMOD_namef
+#define OMNIBOT_NAME "xmod"
+#define OMNIBOT_MODNAME "xmod" // Preserve upstream bot compatibility
 #define OMNIBOT_MODVERSION XMOD_version
 
 //////////////////////////////////////////////////////////////////////////

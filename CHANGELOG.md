@@ -1,6 +1,8 @@
-# Xmod 2.0.4
+# PARAZIT-Mod 2.3.5
 
 ## English
+
+- Rebranded public configuration and multiplatform packaging; added client PK3 generation.
 
 Updated: 2026-10-09 · Unreleased
 
@@ -38,7 +40,7 @@ Updated: 2026-10-09 · Unreleased
   - `g_logOptions`: flag 1 adds local date/time, flag 4 stays unused; flag 32 enables objective logs.
 
 - **Added:**
-  - Complete `server.cfg`, `xmod.cfg` and a blank `server-private.cfg` template in release archives.
+  - Complete `server.cfg`, `parazit.cfg` and a blank `server-private.cfg` template in release archives.
   - Sphinx documentation and Read the Docs configuration with searchable command and cvar references.
   - Built-in Antirush and VPN admin commands with permissions, help and audit logs.
   - Persistent VPN IP/range lists and authenticated Xmod GUID exemptions, compatible with the old Java database.
@@ -56,6 +58,8 @@ Updated: 2026-10-09 · Unreleased
   - Obsolete bomb models replaced by the new models.
 
 ## Deutsch
+
+- Oeffentliche Konfiguration und Multiplattform-Paket umbenannt; Client-PK3-Erstellung hinzugefuegt.
 
 Stand: 09.10.2026 · Noch nicht veröffentlicht
 
@@ -93,7 +97,7 @@ Stand: 09.10.2026 · Noch nicht veröffentlicht
   - `g_logOptions`: Flag 1 ergänzt Datum/Uhrzeit, Flag 4 bleibt unbenutzt; Flag 32 aktiviert Objective-Logs.
 
 - **Added:**
-  - Vollständige `server.cfg`, `xmod.cfg` und leere Vorlage `server-private.cfg` in Release-Archiven.
+  - Vollständige `server.cfg`, `parazit.cfg` und leere Vorlage `server-private.cfg` in Release-Archiven.
   - Sphinx-Dokumentation und Read-the-Docs-Konfiguration mit durchsuchbarer Befehls- und Cvar-Referenz.
   - Antirush- und VPN-Befehle im Adminsystem mit Rechten, Hilfe und Protokollierung.
   - Gespeicherte VPN-IP-/Bereichslisten und authentifizierte Xmod-GUID-Ausnahmen, kompatibel mit der alten Java-Datenbank.

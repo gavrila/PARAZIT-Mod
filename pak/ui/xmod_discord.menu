@@ -102,7 +102,7 @@ menuDef
     }
 	
 	    LABEL( SUBWINDOW_X+2, SUBWINDOW_Y+115, (SUBWINDOW_WIDTH)-4, 10,
-           "^7https://discord.etclan.de", .22, ITEM_ALIGN_CENTER, .5*((SUBWINDOW_WIDTH)-4), 8 )
+           "^7https://www.parazit.ro", .22, ITEM_ALIGN_CENTER, .5*((SUBWINDOW_WIDTH)-4), 8 )
 
 #ifdef FUI
     // YES / NO – Hauptmenü-Variante

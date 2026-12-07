@@ -230,25 +230,28 @@ jobs:
           copy_platform_files "*/parazit-android-x86-*/*.so" "release/parazit-multiplatform/android/x86" "Android x86"
           copy_platform_files "*/parazit-android-x86_64-*/*.so" "release/parazit-multiplatform/android/x86_64" "Android x86_64"
 
+          copy_platform_files "*/parazit-wasm-*/*.so" "release/parazit-multiplatform/wasm32" "WebAssembly"
+
           # Show final structure
           # Server defaults and Antirush rules are loose files alongside binaries.
-          python3 build-tools/stage_server_files.py --release release/parazit-multiplatform/xmod
+          python3 build-tools/stage_server_files.py --release release/parazit-multiplatform/parazit
 
           echo ""
+          python3 build-tools/package_ci.py
           echo "=== Release package structure ==="
           tree release/ || find release/ -type f
 
           # Create ZIP file
           cd release
-          zip -r parazit-multiplatform-${{ github.sha }}.zip parazit-multiplatform/
+          zip -r parazit-2.3.5.zip parazit-multiplatform/
 
           echo ""
           echo "=== ZIP created ==="
-          ls -lh parazit-multiplatform-*.zip
+          ls -lh parazit-2.3.5.zip
 
       - name: Upload release package
         uses: actions/upload-artifact@v7
         with:
           name: parazit-multiplatform-release
-          path: release/parazit-multiplatform-*.zip
+          path: release/parazit-2.3.5.zip
           if-no-files-found: error

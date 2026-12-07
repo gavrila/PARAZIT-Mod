@@ -38,7 +38,7 @@ def entities(root: Path, release: str) -> dict[str, str]:
         text = source.read_text(encoding="utf-8")
         for match in re.finditer(r'<!ENTITY\s+([\w:.-]+)\s+([\'"])(.*?)\2\s*>', text, re.S):
             values[match[1]] = match[3]
-    values.update({"project:name": "Xmod", "project:pk3": f"xmod-{release}.pk3"})
+    values.update({"project:name": "PARAZIT-Mod", "project:pk3": f"parazit-{release}.pk3"})
     for name in ("boolean.mode", "syntax.duration"):
         values[name] = (root / "doc/book" / f"{name}.xml").read_text(encoding="utf-8")
     for source in (root / "doc/feature").glob("*.xml"):

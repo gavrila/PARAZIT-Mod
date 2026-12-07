@@ -1,6 +1,6 @@
 # VPN blocker
 
-Xmod 2.0.4 integrates the providers from PR #192 with background lookups.
+PARAZIT-Mod 2.3.5 integrates the providers from PR #192 with background lookups.
 Windows uses WinHTTP; Linux and macOS use libcurl. JsonCpp is linked statically,
 so no separate JsonCpp DLL/shared library is needed. Browser/WASM and Android
 server builds do not perform VPN lookups; native servers still check players
@@ -39,7 +39,7 @@ One ELF binary cannot cover every libc/version combination. The local Ubuntu
 OpenSSL-flavour `libcurl.so.4` (`CURL_OPENSSL_4`). Older systems need a native
 rebuild against their own libraries. Alpine's musl modules require a matching
 musl engine and dependencies; do not mix them with a glibc engine. On musl,
-Xmod retains signal metadata in crash logs but has no glibc `execinfo` stack
+PARAZIT-Mod retains signal metadata in crash logs but has no glibc `execinfo` stack
 trace.
 
 Local Windows-hosted cross-builds require no WSL:
@@ -77,7 +77,7 @@ checks players through level 999. The default threshold is `0`.
 
 ## Administration
 
-The commands below use Xmod's normal admin system and their own `C/COMMAND`
+The commands below use PARAZIT-Mod's normal admin system and their own `C/COMMAND`
 privileges. They are listed by `!help` for permitted administrators and run through
 the normal admin log (`g_adminLog`). Player administrators must finish internal
 GUID authentication first; the server console/RCON is trusted.
@@ -100,8 +100,8 @@ GUID authentication first; the server console/RCON is trusted.
 | `!blacklist add-ip-range START END REASON` | Block an inclusive IPv4 range. |
 | `!blacklist remove-entry ID` | Remove a block by its database ID. |
 | `!nguidlist show [PAGE]` | List GUID exemptions; old Nitmod GUIDs are marked inactive. |
-| `!nguidlist add-nguid GUID REASON` | Exempt a confirmed 40-character Xmod GUID. |
-| `!nguidlist remove-nguid GUID` | Remove a saved Xmod or legacy Nitmod GUID. |
+| `!nguidlist add-nguid GUID REASON` | Exempt a confirmed 40-character PARAZIT-Mod GUID. |
+| `!nguidlist remove-nguid GUID` | Remove a saved PARAZIT-Mod or legacy Nitmod GUID. |
 
 From the server console/RCON, use the same commands with the `!` prefix.
 Grant a level access with `!levedit LEVEL -acl +C/vpn`, remove an explicit grant
@@ -148,12 +148,12 @@ startup value in the server configuration as well.
 
 `g_vpnBlockerDBPath` defaults to `vpnblocker.sqlite` in the server's home/game
 directory. An empty path disables local lists. The database is separate from
-Xmod's player database and is created when absent. List changes are saved
+PARAZIT-Mod's player database and is created when absent. List changes are saved
 immediately; they invalidate previous check decisions and re-evaluate connected
 players. Local lists work without API keys while `g_vpnBlockerEnabled` is `1`.
 
 For public player addresses, the priority is: authenticated admin-level exemption,
-authenticated Xmod GUID exemption, IP whitelist, IP blacklist, then background
+authenticated PARAZIT-Mod GUID exemption, IP whitelist, IP blacklist, then background
 API providers. A blacklist hit uses `g_vpnBlockerBanMessageBlacklist`, with a
 default message when empty. It disconnects the player; the stored IP rule remains
 until removed. Turning the blocker off suspends enforcement without deleting lists.
@@ -169,8 +169,8 @@ Local address lists follow the original tool's IPv4 format; online checks and
 Signed 32-bit IPv4 values from Java are interpreted correctly, including addresses
 above `127.255.255.255`. A row with `ip_2 = NULL` covers its single `ip_1` address.
 Reasons and IDs are retained. Imported 32-character Nitmod GUIDs remain visible
-but **do not grant an exemption in Xmod**. Add the corresponding authenticated
-40-character Xmod GUIDs explicitly; never copy an unverified userinfo GUID.
+but **do not grant an exemption in PARAZIT-Mod**. Add the corresponding authenticated
+40-character PARAZIT-Mod GUIDs explicitly; never copy an unverified userinfo GUID.
 
 List reads use an in-memory snapshot; database errors are reported rather than
 replacing the file. A failed reload keeps the previous valid snapshot. List
@@ -218,8 +218,8 @@ authentifiziert haben; Serverkonsole und RCON sind vertrauenswürdig.
 | `!blacklist add-ip-range START ENDE GRUND` | IPv4-Bereich sperren. |
 | `!blacklist remove-entry ID` | Sperre anhand ihrer Datenbank-ID entfernen. |
 | `!nguidlist show [SEITE]` | GUID-Ausnahmen anzeigen; alte Nitmod-GUIDs sind als inaktiv markiert. |
-| `!nguidlist add-nguid GUID GRUND` | Authentifizierte Xmod-GUID mit 40 Zeichen freigeben. |
-| `!nguidlist remove-nguid GUID` | Gespeicherte Xmod- oder alte Nitmod-GUID entfernen. |
+| `!nguidlist add-nguid GUID GRUND` | Authentifizierte PARAZIT-Mod-GUID mit 40 Zeichen freigeben. |
+| `!nguidlist remove-nguid GUID` | Gespeicherte PARAZIT-Mod- oder alte Nitmod-GUID entfernen. |
 
 Die gleichen Befehle einschließlich `!` funktionieren in der Serverkonsole
 und per RCON. Rechte vergeben: `!levedit LEVEL -acl +C/vpn`; explizite Vergabe
@@ -237,7 +237,7 @@ zeigen alle Parameter. Listenänderungen werden sofort gespeichert und führen
 zu einer erneuten Prüfung verbundener Spieler.
 
 Reihenfolge für öffentliche Spieleradressen: authentifizierte Level-Ausnahme,
-authentifizierte Xmod-GUID-Ausnahme, IP-Whitelist, IP-Blacklist, danach API-Anbieter.
+authentifizierte PARAZIT-Mod-GUID-Ausnahme, IP-Whitelist, IP-Blacklist, danach API-Anbieter.
 Ein Blacklist-Treffer trennt den Spieler mit `g_vpnBlockerBanMessageBlacklist`
 (bei leerem Wert mit einer Standardmeldung). Die IP-Regel bleibt gespeichert.
 `!vpn off` setzt die Durchsetzung aus und erhält alle Listen.
@@ -252,8 +252,8 @@ Die lokalen Adresslisten verwenden wie das Original IPv4; Online-Prüfungen und
 
 Vorzeichenbehaftete Java-IPv4-Zahlen werden korrekt gelesen. `ip_2 = NULL`
 bedeutet eine einzelne Adresse. IDs und Gründe bleiben erhalten. Alte
-Nitmod-GUIDs mit 32 Zeichen bleiben sichtbar, sind in Xmod aber **keine gültige
-Ausnahme**. Die zugehörigen authentifizierten Xmod-GUIDs mit 40 Zeichen gezielt
+Nitmod-GUIDs mit 32 Zeichen bleiben sichtbar, sind in PARAZIT-Mod aber **keine gültige
+Ausnahme**. Die zugehörigen authentifizierten PARAZIT-Mod-GUIDs mit 40 Zeichen gezielt
 neu hinzufügen. Fehlgeschlagenes Neuladen erhält den vorherigen gültigen Stand;
 Datenbankfehler überschreiben keine vorhandene Datei. Schreibvorgänge verwenden
 gebundene SQL-Parameter und Transaktionen.

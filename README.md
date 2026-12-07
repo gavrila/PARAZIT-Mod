@@ -1,6 +1,6 @@
-# Xmod
+# PARAZIT-Mod
 
-Xmod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. This repository contains version 2.0.4.
+PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. This repository contains version 2.3.5.
 
 ## Table of Contents
 
@@ -49,7 +49,7 @@ Xmod is a popular server-side modification for **Wolfenstein: Enemy Territory** 
 
 ### Admin System
 
-Xmod includes a powerful admin system with multi-level permissions:
+PARAZIT-Mod includes a powerful admin system with multi-level permissions:
 
 - **Level-based administration** - Assign different permission levels to admins
 - **User database** - Persistent storage of admin accounts and bans
@@ -90,18 +90,18 @@ Full **Omnibot** integration for AI-controlled players:
 1. Download the latest release from the [Releases](../../releases) page
 2. Extract files to your ET server's mod folder:
    ```
-   /path/to/enemy-territory/xmod/
+   /path/to/enemy-territory/parazit/
    ```
-3. Start your server with `+set fs_game xmod`
+3. Start your server with `+set fs_game parazit`
 
 ### Required Files
 
 ```
-xmod/
-├── xmod-2.0.4.pk3      # Client-side assets (cgame, ui)
+parazit/
+├── parazit-2.3.5.pk3      # Client-side assets (cgame, ui)
 ├── qagame.mp.*.so      # Linux server module
 ├── qagame_mp_*.dll     # Windows server module
-├── xmod.cfg            # Mod configuration
+├── parazit.cfg            # Mod configuration
 └── server.cfg          # Server configuration
 ```
 
@@ -220,10 +220,10 @@ Admin commands use the `!` prefix (e.g., `!kick player`).
 
 ### Custom Commands
 
-Xmod supports user-defined admin commands via a `commands.db` file. This allows server administrators to create custom commands without modifying the mod code.
+PARAZIT-Mod supports user-defined admin commands via a `commands.db` file. This allows server administrators to create custom commands without modifying the mod code.
 
 **Setup:**
-1. Create a `commands.db` file in your xmod folder (e.g., `etmain/xmod/commands.db`)
+1. Create a `commands.db` file in your parazit folder (e.g., `etmain/parazit/commands.db`)
 2. See `pkg/commands.db.sample` for format and examples
 
 **File Format:**
@@ -362,7 +362,7 @@ workflows build and check the Unix targets through `build-native-unix.yml`.
 .\build-all.ps1
 ```
 
-**Output:** `release/xmod-2.0.4.zip` with all platform binaries, pk3 file, and configs.
+**Output:** `release/parazit-2.3.5.zip` with all platform binaries, pk3 file, and configs.
 
 📖 **Full Documentation:** [docs/BUILD_VS2022.md](docs/BUILD_VS2022.md)
 

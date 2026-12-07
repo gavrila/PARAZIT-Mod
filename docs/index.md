@@ -1,6 +1,6 @@
-# Xmod documentation
+# PARAZIT-Mod documentation
 
-Xmod extends Wolfenstein: Enemy Territory with gameplay settings, persistent
+PARAZIT-Mod extends Wolfenstein: Enemy Territory with gameplay settings, persistent
 player records, administration, Lua scripting and Omni-bot support.
 
 Start with the server setup guide when installing or updating a release.

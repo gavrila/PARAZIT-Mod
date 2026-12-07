@@ -25,7 +25,7 @@ def render_config(source):
     text = source.read_text(encoding="utf-8-sig")
     lines = [line for line in text.splitlines()
              if not line.startswith(("changequote(", "include(", "dnl"))]
-    result = "\n".join(lines).replace("__title", "Xmod " + version()) + "\n"
+    result = "\n".join(lines).replace("__title", "PARAZIT-Mod " + version()) + "\n"
     if re.search(r"__\w+|<<|>>|\bdnl\b", result):
         raise ValueError(f"Unsupported template directive in {source}; update renderer")
     return result
@@ -60,14 +60,14 @@ def prepare_private(destination, strict=False):
 
 def stage(destination, strict_private=False):
     generated, _ = generate()
-    if (ROOT / "pkg/xmod.cfg.m4").read_text(encoding="utf-8") != generated:
+    if (ROOT / "pkg/parazit.cfg.m4").read_text(encoding="utf-8") != generated:
         raise ValueError("Stale cvar template; run build-tools/generate_server_configs.py")
     validate_templates()
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     prepare_private(destination, strict=strict_private)
     files = []
-    for name in ("server.cfg", "xmod.cfg"):
+    for name in ("server.cfg", "parazit.cfg"):
         target = destination / name
         target.write_text(render_config(ROOT / "pkg" / (name + ".m4")), encoding="utf-8", newline="\n")
         files.append(target)
@@ -107,7 +107,7 @@ def stage(destination, strict_private=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destination", type=Path, help="Release xmod/ directory (not the PK3 staging directory)")
+    parser.add_argument("destination", type=Path, help="Release parazit/ directory (not the PK3 staging directory)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--release", action="store_true", help="Refuse existing private data before a directory-based ZIP/tar release")
     mode.add_argument("--private-only", action="store_true", help="Create the blank private template only if the file does not exist")

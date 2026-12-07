@@ -23,7 +23,7 @@ dnl
 ##     /home/etserver/server1/xmod/
 ##     /home/etserver/server1/xmod/qagame.mp.i386.so
 ##     /home/etserver/server1/xmod/__pk3
-##     /home/etserver/server1/xmod/xmod.cfg
+##     /home/etserver/server1/xmod/parazit.cfg
 ##     /home/etserver/server1/xmod/server.cfg
 ##     /home/etserver/server1/log/
 ##     /home/etserver/server1/serverctl
@@ -37,8 +37,8 @@ dnl
 ##
 ## etmain/    is an empty dir but is a good place to put custom maps.
 ## xmod/    is where all xmod-specific stuff goes. So copy the qagame
-##            module, PK3 and xmod.cfg (both found in Xmod's bundle).
-##            Also create a server.cfg that at some point exec's xmod.cfg .
+##            module, PK3 and parazit.cfg (both found in Xmod's bundle).
+##            Also create a server.cfg that at some point exec's parazit.cfg .
 ## log/       is an empty dir where the server's output will be captured.
 ## serverctl  is THIS script. Make sure it has execute permissions.
 ##

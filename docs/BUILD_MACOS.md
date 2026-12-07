@@ -125,7 +125,7 @@ Erweitere den `create-release` Job um macOS-Artefakte:
           # ... pk3 erstellen ...
           
           # macOS qagame zur release folder
-          find artifacts/xmod-macos64 -name "qagame*.dylib" -exec cp {} release/xmod/ \; 2>/dev/null || true
+          find artifacts/xmod-macos64 -name "qagame*.dylib" -exec cp {} release/parazit/ \; 2>/dev/null || true
           
           # ... (restlicher Code) ...
 ```
@@ -147,7 +147,7 @@ Erweitere den `create-release` Job um macOS-Artefakte:
 Nach erfolgreichem Build:
 1. Gehe zu GitHub → Actions → Dein Workflow Run
 2. Scrolle zu "Artifacts"
-3. Lade `xmod-2.0.4.zip` herunter
+3. Lade `parazit-2.3.5.zip` herunter
 
 ### Unterschiedliche macOS Runner
 
@@ -582,13 +582,13 @@ make PLATFORM=osx64 release
 **Option A: SCP**
 ```bash
 # Von deinem Ubuntu-System aus:
-scp -r username@your-mac.macincloud.com:~/xmod/build.osx64-release/*.dylib ./
+scp -r username@your-mac.macincloud.com:~/parazit/build.osx64-release/*.dylib ./
 ```
 
 **Option B: rsync**
 ```bash
 # Von deinem Ubuntu-System aus:
-rsync -avz username@your-mac.macincloud.com:~/xmod/build.osx64-release/ ./macos-builds/
+rsync -avz username@your-mac.macincloud.com:~/parazit/build.osx64-release/ ./macos-builds/
 ```
 
 **Option C: Git**
@@ -799,8 +799,8 @@ build.osx64-release/            # Release build
 
 ```
 etmain/
-└── xmod/
-    ├── xmod-2.0.4.pk3           # Enthält cgame + ui
+└── parazit/
+    ├── parazit-2.3.5.pk3           # Enthält cgame + ui
     └── qagame.mp.x86_64.dylib   # Server-Modul
 ```
 
@@ -847,7 +847,7 @@ Füge macOS-Artefakte zum Release-Paket hinzu:
           find artifacts/xmod-macos64 -name "ui*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
           
           # macOS qagame zur release folder
-          find artifacts/xmod-macos64 -name "qagame*.dylib" -exec cp {} release/xmod/ \; 2>/dev/null || true
+          find artifacts/xmod-macos64 -name "qagame*.dylib" -exec cp {} release/parazit/ \; 2>/dev/null || true
 ```
 
 
@@ -959,7 +959,7 @@ Auf modernen macOS-Versionen werden nicht-signierte Binaries blockiert.
 xattr -d com.apple.quarantine qagame.mp.x86_64.dylib
 
 # Oder für ganzes Verzeichnis:
-xattr -dr com.apple.quarantine xmod/
+xattr -dr com.apple.quarantine parazit/
 ```
 
 **Lösung für Entwickler:** Code-Signing verwenden (siehe Abschnitt 5.6)
@@ -1106,7 +1106,7 @@ which x86_64-apple-darwin21-ar
 - **AWS EC2 Mac Instances:** https://aws.amazon.com/ec2/instance-types/mac/
   - Getting Started: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-mac-instances.html
 
-### Xmod-spezifisch
+### PARAZIT-Mod-spezifisch
 
 - **Build-System Dokumentation:** [notes/BuildSystem.txt](https://github.com/jay1110/xmod/blob/master/notes/BuildSystem.txt)
 - **Allgemeine Build-Anleitung:** [BUILD.md](BUILD.md)

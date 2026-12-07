@@ -238,7 +238,7 @@ def validate_templates():
     all_values = {}
     owners = {}
     counts = {}
-    for filename in ("server.cfg", "xmod.cfg", "server-private.cfg"):
+    for filename in ("server.cfg", "parazit.cfg", "server-private.cfg"):
         text = (ROOT / "pkg" / (filename + ".m4")).read_text(encoding="utf-8-sig")
         values = active_settings(text)
         counts[filename] = len(values)
@@ -253,10 +253,10 @@ def validate_templates():
     for cvar in registry:
         key = cvar.name.lower()
         if cvar.writable:
-            expected_owner = "server-private.cfg" if key in PRIVATE_CVARS else "server.cfg" if key in HOST_CVARS else "xmod.cfg"
+            expected_owner = "server-private.cfg" if key in PRIVATE_CVARS else "server.cfg" if key in HOST_CVARS else "parazit.cfg"
             if owners.get(key) != expected_owner:
                 raise ValueError(f"Missing or misplaced {cvar.name}; expected {expected_owner}")
-            if expected_owner == "xmod.cfg" and all_values[key] != STARTER_OVERRIDES.get(cvar.name, cvar.default):
+            if expected_owner == "parazit.cfg" and all_values[key] != STARTER_OVERRIDES.get(cvar.name, cvar.default):
                 raise ValueError(f"Default/starter mismatch for {cvar.name}")
         elif key in owners:
             raise ValueError("Read-only/state/development setting must not be active: " + cvar.name)
@@ -268,10 +268,10 @@ def main():
     parser.add_argument("--check", action="store_true", help="Fail if the tracked template is stale.")
     args = parser.parse_args()
     content, cvars = generate()
-    target = ROOT / "pkg/xmod.cfg.m4"
+    target = ROOT / "pkg/parazit.cfg.m4"
     if args.check:
         if target.read_text(encoding="utf-8") != content:
-            raise SystemExit("pkg/xmod.cfg.m4 is stale; run generate_server_configs.py")
+            raise SystemExit("pkg/parazit.cfg.m4 is stale; run generate_server_configs.py")
     else:
         target.write_text(content, encoding="utf-8", newline="\n")
     counts = validate_templates()

@@ -72,7 +72,7 @@ WSL2 is required to build the Linux variants. If you only need Windows builds, y
 
 4. **Find your release package:**
    ```
-   release/xmod-2.0.4.zip
+   release/parazit-2.3.5.zip
    ```
 
 ### Building Without Linux Support
@@ -89,7 +89,7 @@ If WSL2 is not installed:
 
 #### Option 1: Using Visual Studio IDE
 
-1. Open `xmod.sln`
+1. Open `parazit.sln`
 2. Select Configuration: `Release` and Platform: `Win32` or `x64`
 3. Build → Build Solution (Ctrl+Shift+B)
 
@@ -97,10 +97,10 @@ If WSL2 is not installed:
 
 ```powershell
 # Build Win32 (32-bit)
-msbuild xmod.sln /p:Configuration=Release /p:Platform=Win32 /m
+msbuild parazit.sln /p:Configuration=Release /p:Platform=Win32 /m
 
 # Build x64 (64-bit)
-msbuild xmod.sln /p:Configuration=Release /p:Platform=x64 /m
+msbuild parazit.sln /p:Configuration=Release /p:Platform=x64 /m
 ```
 
 ### Linux Builds (WSL2)
@@ -111,11 +111,11 @@ wsl bash build-tools/build-linux.sh
 
 ## Release Package Structure
 
-The `xmod-2.0.4.zip` package contains:
+The `parazit-2.3.5.zip` package contains:
 
 ```
-xmod/
-├── xmod-2.0.4.pk3          # Client binaries + pak data (all platforms)
+parazit/
+├── parazit-2.3.5.pk3          # Client binaries + pak data (all platforms)
 ├── qagame_mp_x86.dll       # Windows 32-bit server
 ├── qagame_mp_x64.dll       # Windows 64-bit server
 ├── qagame.mp.i386.so       # Linux 32-bit server
@@ -124,7 +124,7 @@ xmod/
 ├── linux/                  # Linux server scripts
 ├── README.txt
 ├── server.cfg
-└── xmod.cfg
+└── parazit.cfg
 ```
 
 ## Troubleshooting

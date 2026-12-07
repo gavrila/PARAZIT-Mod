@@ -1,6 +1,6 @@
-# GitHub Resources for xmod
+# GitHub Resources for PARAZIT-Mod
 
-This directory contains GitHub-specific resources for the xmod project.
+This directory contains GitHub-specific resources for the PARAZIT-Mod project.
 
 ## 📁 Directory Contents
 

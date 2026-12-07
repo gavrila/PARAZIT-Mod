@@ -406,7 +406,7 @@ Erstellen Sie analog eine Debug-Configuration:
 Kompilierte Dateien werden in plattformspezifischen Build-Verzeichnissen abgelegt:
 
 ```
-xmod/
+parazit/
 ├── build.android-arm64/
 │   ├── libqagame.mp.android.arm64-v8a.so
 │   ├── libcgame.mp.android.arm64-v8a.so

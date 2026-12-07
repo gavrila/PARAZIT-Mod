@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 info = (ROOT / "project/info.db").read_text(encoding="utf-8")
-project = "Xmod"
+project = "PARAZIT-Mod"
 author = "ETc|#.Jay.# and Xmod contributors"
 copyright = "2005-2011 Jaybird, 2025-2026 Xmod contributors"
 release = ".".join(re.search(rf"^version{part}\s*=\s*(\d+)", info, re.M)[1]
@@ -24,7 +24,7 @@ myst_heading_anchors = 6
 nitpicky = True
 
 html_theme = "sphinx_rtd_theme"
-html_title = f"Xmod {release} documentation"
+html_title = f"PARAZIT-Mod {release} documentation"
 html_theme_options = {"navigation_depth": 3, "collapse_navigation": True}
 html_static_path = []
 html_show_sourcelink = True

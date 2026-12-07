@@ -4,14 +4,14 @@
 
 ### Install the release
 
-Copy the Xmod PK3 and the server module matching your engine's operating system
+Copy the PARAZIT-Mod PK3 and the server module matching your engine's operating system
 and architecture into its `xmod` mod directory. Use the loose `server.cfg`,
-`xmod.cfg`, `server-private.cfg` and `antirush/` files from the release ZIP.
+`parazit.cfg`, `server-private.cfg` and `antirush/` files from the release ZIP.
 The Antirush directory belongs on the server filesystem and is absent from the
 PK3 so administrators can edit map rules directly.
 
 The server's writable mod directory is `<fs_homepath>/<fs_game>`; with
-`fs_game xmod`, this is `<fs_homepath>/xmod`. Install the configuration and
+`fs_game parazit`, this is `<fs_homepath>/xmod`. Install the configuration and
 editable server data there. Keep the PK3/client files accessible through the
 engine's normal mod search path. Preserve existing user/level databases,
 custom Antirush rules and private settings when updating.
@@ -19,7 +19,7 @@ custom Antirush rules and private settings when updating.
 Start the dedicated engine with the mod and server configuration, for example:
 
 ```text
-etlded64 +set fs_game xmod +exec server.cfg
+etlded64 +set fs_game parazit +exec server.cfg
 ```
 
 Use your engine's actual executable name and set `fs_homepath` explicitly if
@@ -31,7 +31,7 @@ be installed in the engine's search path.
 | File | Purpose |
 | --- | --- |
 | `server.cfg` | Host, network, MOTD and map-rotation setup. Executes the next two files before starting the map. |
-| `xmod.cfg` | Gameplay, administration, logging and other mod cvars. This is the file to edit for mod behavior. |
+| `parazit.cfg` | Gameplay, administration, logging and other mod cvars. This is the file to edit for mod behavior. |
 | `server-private.cfg` | Passwords and VPN provider keys. Loaded last so public defaults cannot overwrite private values. |
 
 The seven credential fields in the supplied private template are empty:
@@ -51,7 +51,7 @@ Latched cvars take effect after the required map/server restart.
 `set g_admin "1"` enables the admin system. `!help` lists commands available to
 the authenticated user; `!help COMMAND` shows syntax and its privilege name.
 The server console/RCON is trusted. Player permissions use confirmed internal
-Xmod GUIDs.
+PARAZIT-Mod GUIDs.
 
 Use the dedicated guides for [Antirush](ANTIRUSH.md), the
 [VPN blocker and persistent lists](VPN_BLOCKER.md) and [JXAC](JXAC.md).
@@ -64,7 +64,7 @@ The relative log defaults resolve inside the writable mod directory:
 - `jxac_logFile "jxac/jxac.log"` writes the JXAC log in its `jxac` subdirectory.
 
 Existing explicit absolute log paths remain supported. Legacy paths beginning
-with the current mod folder, such as `xmod/admin.log`, are normalized to avoid
+with the current mod folder, such as `parazit/admin.log`, are normalized to avoid
 an extra nested `xmod` directory.
 
 ## Deutsch
@@ -72,7 +72,7 @@ an extra nested `xmod` directory.
 ### Installation
 
 PK3 und das zur Server-Engine passende Modul in den Mod-Ordner kopieren.
-`server.cfg`, `xmod.cfg`, `server-private.cfg` und `antirush/` kommen als lose
+`server.cfg`, `parazit.cfg`, `server-private.cfg` und `antirush/` kommen als lose
 Dateien aus dem Release-ZIP auf den Server. `antirush/` liegt nicht in der PK3,
 damit Map-Regeln direkt bearbeitet werden können.
 
@@ -80,13 +80,13 @@ Der beschreibbare Mod-Ordner ist `<fs_homepath>/<fs_game>`, normalerweise
 `<fs_homepath>/xmod`. Dort Konfiguration und veränderliche Serverdaten ablegen.
 Vorhandene Benutzer-/Level-Datenbanken, eigene Antirush-Regeln und private
 Einstellungen bei Updates erhalten. Der Serverstart erfolgt beispielsweise
-mit `etlded64 +set fs_game xmod +exec server.cfg`; den Dateinamen der Engine
+mit `etlded64 +set fs_game parazit +exec server.cfg`; den Dateinamen der Engine
 und bei Bedarf `fs_homepath` an die eigene Installation anpassen.
 
 ### Konfiguration und Verwaltung
 
 `server.cfg` enthält Host-, Netzwerk-, MOTD- und Maprotationseinstellungen.
-Es lädt zuerst `xmod.cfg` für Mod-/Gameplay-/Admin-/Log-Einstellungen und danach
+Es lädt zuerst `parazit.cfg` für Mod-/Gameplay-/Admin-/Log-Einstellungen und danach
 `server-private.cfg` für Passwörter und VPN-Keys. Erst anschließend startet die
 Maprotation. Jede aktive Cvar hat in den Vorlagen einen zuständigen Ort.
 
@@ -103,4 +103,4 @@ in den verlinkten Anleitungen beschrieben.
 
 `admin.log` und `jxac/jxac.log` liegen relativ zu `<fs_homepath>/<fs_game>`.
 Explizite absolute Pfade funktionieren weiterhin. Ein alter führender
-Mod-Ordner wie `xmod/admin.log` erzeugt keinen zusätzlichen `xmod`-Unterordner.
+Mod-Ordner wie `parazit/admin.log` erzeugt keinen zusätzlichen `xmod`-Unterordner.

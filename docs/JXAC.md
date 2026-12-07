@@ -98,7 +98,7 @@ seta jxac_cheatDbFile "jxac/jxac_cheats.cfg"
 
 ## Admin Commands
 
-Forced cvars from `jxac_forceCvarFile` are enforced continuously by updated Xmod
+Forced cvars from `jxac_forceCvarFile` are enforced continuously by updated PARAZIT-Mod
 clients while JXAC is enabled. `forcecvar name value` and `sv_cvar name EQ value`
 lock a value; `sv_cvar name IN minimum maximum` permits changes within the range.
 Rules are restored after `vid_restart` and replaced when the configuration is

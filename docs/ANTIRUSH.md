@@ -1,12 +1,12 @@
-# Xmod native Antirush
+# PARAZIT-Mod native Antirush
 
 ## English
 
-The AutoAdmin 4.4.5 rules from the supplied `antirush_v2.tgz` are implemented in C++ in Xmod 2.0.4. Lua is not required. The package includes all 30 original map configurations (36 objective points).
+The AutoAdmin 4.4.5 rules from the supplied `antirush_v2.tgz` are implemented in C++ in PARAZIT-Mod 2.3.5. Lua is not required. The package includes all 30 original map configurations (36 objective points).
 
 ### Enable
 
-Install the updated server module and Xmod PK3, then put this in the server configuration:
+Install the updated server module and PARAZIT-Mod PK3, then put this in the server configuration:
 
 ```cfg
 set g_antirush "2"
@@ -39,7 +39,7 @@ Announcements use `MSG_<name>_CHANNEL` and `MSG_<name>_TEXT`. Names: `START`, `E
 
 ### Commands and permissions
 
-`!aa` and `!antirush` are built-in Xmod admin commands, listed by `!help` and recorded in the admin log. Enable the admin system with `set g_admin "1"`. `/aa` remains a client-console alias and uses the same access checks and logging. All player permissions require completed internal Xmod authentication; userinfo GUIDs and bots do not grant access.
+`!aa` and `!antirush` are built-in PARAZIT-Mod admin commands, listed by `!help` and recorded in the admin log. Enable the admin system with `set g_admin "1"`. `/aa` remains a client-console alias and uses the same access checks and logging. All player permissions require completed internal PARAZIT-Mod authentication; userinfo GUIDs and bots do not grant access.
 
 Grant `C/aa` for editing and `C/antirush` for status, on/off and GUID management:
 
@@ -69,7 +69,7 @@ Existing exact `ADMIN_LEVEL`, `USER_LEVEL` and `guids.cfg` grants remain compati
 
 The server console/RCON accepts `!aa ...`, `!antirush status|on|off` and the plain `aa`/`antirush` aliases. Console scans list all matching entities because the console has no player position. `;aa` and `;antirush` are chat aliases using the normal admin dispatch. On/off saves the switch in `settings.cache`; also set `g_antirush 2` in the server configuration so a future server launch does not override the selected feature mode.
 
-Nitmod GUIDs cannot be converted to Xmod identities. The original authorization file, logs and saved mode are intentionally not imported. Reauthorize connected users with `aa addguid <slot>`.
+Nitmod GUIDs cannot be converted to PARAZIT-Mod identities. The original authorization file, logs and saved mode are intentionally not imported. Reauthorize connected users with `aa addguid <slot>`.
 
 ### Map and runtime files
 
@@ -88,11 +88,11 @@ Edits are saved under `<fs_homepath>/<fs_game>/antirush/`. GUID permissions are 
 
 ## Deutsch
 
-Die AutoAdmin-4.4.5-Regeln aus der gelieferten `antirush_v2.tgz` sind in Xmod 2.0.4 fest in C++ eingebaut. Lua wird nicht benötigt. Alle 30 ursprünglichen Map-Konfigurationen mit 36 Objective-Punkten sind enthalten.
+Die AutoAdmin-4.4.5-Regeln aus der gelieferten `antirush_v2.tgz` sind in PARAZIT-Mod 2.3.5 fest in C++ eingebaut. Lua wird nicht benötigt. Alle 30 ursprünglichen Map-Konfigurationen mit 36 Objective-Punkten sind enthalten.
 
 ### Aktivieren
 
-Aktualisiertes Servermodul und Xmod-PK3 installieren und in der Serverkonfiguration eintragen:
+Aktualisiertes Servermodul und PARAZIT-Mod-PK3 installieren und in der Serverkonfiguration eintragen:
 
 ```cfg
 set g_antirush "2"
@@ -125,7 +125,7 @@ Ansagen verwenden `MSG_<Name>_CHANNEL` und `MSG_<Name>_TEXT`. Namen: `START`, `E
 
 ### Befehle und Rechte
 
-`!aa` und `!antirush` sind eingebaute Xmod-Adminbefehle mit `!help`-Einträgen und Adminprotokollierung. Das Adminsystem mit `set g_admin "1"` aktivieren. `/aa` bleibt als Alias in der Spielkonsole erhalten und verwendet dieselben Rechteprüfungen und Logs. Spielerrechte gelten erst nach interner Xmod-Authentifizierung; Userinfo-GUIDs und Bots vergeben keine Rechte.
+`!aa` und `!antirush` sind eingebaute PARAZIT-Mod-Adminbefehle mit `!help`-Einträgen und Adminprotokollierung. Das Adminsystem mit `set g_admin "1"` aktivieren. `/aa` bleibt als Alias in der Spielkonsole erhalten und verwendet dieselben Rechteprüfungen und Logs. Spielerrechte gelten erst nach interner PARAZIT-Mod-Authentifizierung; Userinfo-GUIDs und Bots vergeben keine Rechte.
 
 `C/aa` erlaubt Bearbeitung, `C/antirush` erlaubt Status, Ein/Aus und GUID-Verwaltung:
 
@@ -154,7 +154,7 @@ Bisherige Freigaben über das exakte `ADMIN_LEVEL`, `USER_LEVEL` oder `guids.cfg
 
 Serverkonsole/RCON unterstützt `!aa ...`, `!antirush status|on|off` sowie die Aliase `aa`/`antirush`. Konsolen-Suchen zeigen alle passenden Entities, da die Konsole keine Spielerposition hat. `;aa` und `;antirush` laufen im Chat über die normale Adminverarbeitung. Ein/Aus wird in `settings.cache` gespeichert; zusätzlich `g_antirush 2` in der Serverkonfiguration setzen, damit ein späterer Serverstart den gewählten Funktionsmodus nicht überschreibt.
 
-Nitmod-GUIDs lassen sich nicht in Xmod-Identitäten umrechnen. Alte Berechtigungen, Logs und der gespeicherte Modus werden daher nicht übernommen. Spieler über `aa addguid <Slot>` neu berechtigen.
+Nitmod-GUIDs lassen sich nicht in PARAZIT-Mod-Identitäten umrechnen. Alte Berechtigungen, Logs und der gespeicherte Modus werden daher nicht übernommen. Spieler über `aa addguid <Slot>` neu berechtigen.
 
 ### Map- und Laufzeitdateien
 
