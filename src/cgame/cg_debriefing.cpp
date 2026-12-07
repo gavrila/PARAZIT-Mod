@@ -1283,6 +1283,8 @@ void CG_Debriefing_InfoRequests( void ) {
 	}
 }
 
+namespace { bool PMVVisible(); void PMVDraw(); }
+
 qboolean CG_Debriefing_Draw( void ) {
 	int i;
 
