@@ -872,6 +872,24 @@ set g_vpnBlockerMaxLevel "0"
 // Lua extension cvars (read directly, not registered with a default)
 // Lua-Erweiterungen (direkt gelesen, ohne registrierten Default)
 // ==========================================================================
+// Enable experimental objective map voting.
+set g_parazitMapVote "0"
+
+// Voting duration in seconds (10-60).
+set g_parazitMapVoteTime "25"
+
+// Maximum candidates (2-9).
+set g_parazitMapVoteMaxMaps "6"
+
+// Exclude maps in the most recent N distinct maps (0-12).
+set g_parazitMapVoteMinAge "3"
+
+// Space-separated administrator-approved objective maps.
+set g_parazitMapVoteMaps ""
+
+// Space-separated map exclusions.
+set g_parazitMapVoteExclude ""
+
 // Space-separated Lua scripts; native Antirush does not need a Lua module.
 set lua_modules ""
 // Optional module-signature allow-list; empty permits the configured modules.

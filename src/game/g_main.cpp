@@ -2906,7 +2906,9 @@ BeginIntermission
 */
 
 namespace {
-constexpr int MV_MAX = 6;
+constexpr int MV_MAX = 9;
+int mvAge[MV_MAX];
+int mvNextNotice = 0;
 char mvMaps[MV_MAX][64];
 int mvCount = 0, mvDeadline = 0;
 int mvBallot[MAX_CLIENTS], mvLast[MAX_CLIENTS];
@@ -2927,6 +2929,35 @@ void MVList(int client) {
     for (int i=0; i<mvCount; ++i)
         trap_SendServerCommand(client, va("print \"^7%d. %s\n\"", i+1, mvMaps[i]));
 }
+bool MVContains(const char* list, const char* name) {
+    char copy[MAX_STRING_CHARS];
+    Q_strncpyz(copy,list,sizeof(copy));
+    char* p=copy;
+    while (*p) {
+        while (*p && *p <= ' ') ++p;
+        if (!*p) break;
+        char* start=p;
+        while (*p && *p > ' ') ++p;
+        if (*p) *p++=0;
+        if (!Q_stricmp(start,name)) return true;
+    }
+    return false;
+}
+int MVAge(const char* history, const char* name) {
+    char copy[MAX_STRING_CHARS];
+    Q_strncpyz(copy,history,sizeof(copy));
+    char* p=copy; int age=0;
+    while (*p) {
+        while (*p && *p <= ' ') ++p;
+        if (!*p) break;
+        char* start=p;
+        while (*p && *p > ' ') ++p;
+        if (*p) *p++=0;
+        ++age;
+        if (!Q_stricmp(start,name)) return age;
+    }
+    return 1000;
+}
 void MVBegin() {
     mvActive = false; mvCount = 0;
     for (int i=0; i<MAX_CLIENTS; ++i) { mvBallot[i]=-1; mvLast[i]=-1; }
@@ -2934,16 +2965,42 @@ void MVBegin() {
     bool human=false;
     for (int i=0; i<level.maxclients; ++i) if (MVEligible(i)) human=true;
     if (!human) return;
-    char list[MAX_STRING_CHARS];
+    char list[MAX_STRING_CHARS], excluded[MAX_STRING_CHARS], history[MAX_STRING_CHARS], updated[MAX_STRING_CHARS];
     trap_Cvar_VariableStringBuffer("g_parazitMapVoteMaps", list, sizeof(list));
+    trap_Cvar_VariableStringBuffer("g_parazitMapVoteExclude", excluded, sizeof(excluded));
+    trap_Cvar_VariableStringBuffer("g_parazitMapVoteHistory", history, sizeof(history));
+    updated[0]=0;
+    if (MVSafe(level.rawmapname)) Q_strncpyz(updated,level.rawmapname,sizeof(updated));
+    char* hp=history;
+    int kept=0;
+    while (*hp && kept<12) {
+        while (*hp && *hp <= ' ') ++hp;
+        if (!*hp) break;
+        char* start=hp;
+        while (*hp && *hp > ' ') ++hp;
+        if (*hp) *hp++=0;
+        if (!MVSafe(start) || MVContains(updated,start)) continue;
+        if (strlen(updated)+strlen(start)+2>=sizeof(updated)) break;
+        if (*updated) strcat(updated," ");
+        strcat(updated,start); ++kept;
+    }
+    trap_Cvar_Set("g_parazitMapVoteHistory",updated);
+    int maxMaps=trap_Cvar_VariableIntegerValue("g_parazitMapVoteMaxMaps");
+    if (maxMaps<2) maxMaps=2;
+    if (maxMaps>MV_MAX) maxMaps=MV_MAX;
+    int minAge=trap_Cvar_VariableIntegerValue("g_parazitMapVoteMinAge");
+    if (minAge<0) minAge=0;
+    if (minAge>12) minAge=12;
     char* p=list;
-    while (*p && mvCount<MV_MAX) {
+    while (*p && mvCount<maxMaps) {
         while (*p && *p <= ' ') ++p;
         if (!*p) break;
         char* start=p;
         while (*p && *p > ' ') ++p;
         if (*p) *p++=0;
         if (!MVSafe(start) || !Q_stricmp(start,level.rawmapname)) continue;
+        int age=MVAge(updated,start);
+        if (MVContains(excluded,start) || age<=minAge) continue;
         bool duplicate=false;
         for (int i=0;i<mvCount;++i) if (!Q_stricmp(start,mvMaps[i])) duplicate=true;
         if (duplicate) continue;
@@ -2951,14 +3008,17 @@ void MVBegin() {
         int len=trap_FS_FOpenFile(va("maps/%s.bsp",start), &f, FS_READ);
         if (f) trap_FS_FCloseFile(f);
         if (len<=0 || !f) continue;
+        mvAge[mvCount]=age;
         Q_strncpyz(mvMaps[mvCount++],start,sizeof(mvMaps[0]));
     }
     if (mvCount<2) return;
     int seconds=trap_Cvar_VariableIntegerValue("g_parazitMapVoteTime");
+    if (!seconds) seconds=25;
     if (seconds<10) seconds=10;
     if (seconds>60) seconds=60;
     mvDeadline=level.time+seconds*1000;
     mvActive=true;
+    mvNextNotice=level.time;
     MVList(-1);
 }
 bool MVWait() {
@@ -2966,6 +3026,10 @@ bool MVWait() {
     for (int i=0;i<level.maxclients;++i) if (!MVEligible(i)) mvBallot[i]=-1;
     if (!trap_Cvar_VariableIntegerValue("g_parazitMapVote") || g_gametype.integer!=GT_WOLF || level.ref_allready) {
         mvActive=false; return false;
+    }
+    if (level.time<mvDeadline && level.time>=mvNextNotice) {
+        trap_SendServerCommand(-1,va("cp \"^3Map Voting: ^7%d seconds left\nUse /mapvote NUMBER\"", (mvDeadline-level.time+999)/1000));
+        mvNextNotice=level.time+5000;
     }
     return level.time<mvDeadline;
 }
@@ -2976,8 +3040,10 @@ bool MVExit() {
     int counts[MV_MAX]={};
     for (int i=0;i<level.maxclients;++i) if (MVEligible(i) && mvBallot[i]>=0 && mvBallot[i]<mvCount) ++counts[mvBallot[i]];
     int best=-1;
-    for (int i=0;i<mvCount;++i) if (counts[i]>0 && (best<0 || counts[i]>counts[best])) best=i;
+    for (int i=0;i<mvCount;++i) if (counts[i]>0 && (best<0 || counts[i]>counts[best] || (counts[i]==counts[best] && mvAge[i]>mvAge[best]))) best=i;
     if (best<0) return false;
+    for (int i=0;i<mvCount;++i)
+        trap_SendServerCommand(-1,va("print \"^7%s: %d votes\n\"",mvMaps[i],counts[i]));
     G_LogPrintf("PARAZIT Map Voting: %s won with %d votes\n",mvMaps[best],counts[best]);
     trap_SendConsoleCommand(EXEC_APPEND,va("map %s\n",mvMaps[best]));
     return true;
@@ -2991,7 +3057,7 @@ void G_ParazitMapVoteCommand(int i) {
     if (mvLast[i]>=0 && level.time-mvLast[i]<1000) return;
     mvLast[i]=level.time;
     char arg[16]; trap_Argv(1,arg,sizeof(arg));
-    if (trap_Argc()!=2 || arg[0]<'1' || arg[0]>'6' || arg[1] || arg[0]-'1'>=mvCount) { MVList(i); return; }
+    if (trap_Argc()!=2 || arg[0]<'1' || arg[0]>'9' || arg[1] || arg[0]-'1'>=mvCount) { MVList(i); return; }
     mvBallot[i]=arg[0]-'1';
     trap_SendServerCommand(i,va("print \"^2Vote recorded: %s\n\"",mvMaps[mvBallot[i]]));
 }
