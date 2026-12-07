@@ -113,7 +113,7 @@ jobs:
           - label: Linux x86_64
             runner: ubuntu-22.04
             platform: linux64
-            artifact: xmod-linux64
+            artifact: parazit-linux64
             arch: x86_64
             compiler: g++
             flags: -m64
@@ -121,7 +121,7 @@ jobs:
           - label: Linux i386
             runner: ubuntu-22.04
             platform: linux
-            artifact: xmod-linux32
+            artifact: parazit-linux32
             arch: i386
             compiler: g++
             flags: -m32
@@ -129,7 +129,7 @@ jobs:
           - label: Linux ARM64
             runner: ubuntu-22.04-arm
             platform: linux-aarch64
-            artifact: xmod-linux-arm64
+            artifact: parazit-linux-arm64
             arch: aarch64
             compiler: g++
             flags: ''
@@ -137,7 +137,7 @@ jobs:
           - label: macOS Intel
             runner: macos-15-intel
             platform: osx64
-            artifact: xmod-macos-x86_64
+            artifact: parazit-macos-x86_64
             arch: x86_64
             compiler: /usr/bin/clang++
             flags: -arch x86_64
@@ -145,7 +145,7 @@ jobs:
           - label: macOS Apple Silicon
             runner: macos-15
             platform: osx-arm64
-            artifact: xmod-macos-arm64
+            artifact: parazit-macos-arm64
             arch: arm64
             compiler: /usr/bin/clang++
             flags: -arch arm64
@@ -244,7 +244,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: xmod-macos-*
+          pattern: parazit-macos-*
           path: artifacts
       - name: Create universal modules and legacy bundles
         run: |
@@ -253,8 +253,8 @@ jobs:
             file="${name}_mac"
             bundle="universal/${file}.bundle"
             mkdir -p "$bundle/Contents/MacOS"
-            lipo -create "artifacts/xmod-macos-x86_64/$file.binary" \
-              "artifacts/xmod-macos-arm64/$file.binary" -output "$bundle/Contents/MacOS/$file"
+            lipo -create "artifacts/parazit-macos-x86_64/$file.binary" \
+              "artifacts/parazit-macos-arm64/$file.binary" -output "$bundle/Contents/MacOS/$file"
             lipo "$bundle/Contents/MacOS/$file" -verify_arch x86_64 arm64
             /usr/libexec/PlistBuddy -c "Add :CFBundleExecutable string $file" "$bundle/Contents/Info.plist"
             /usr/libexec/PlistBuddy -c "Add :CFBundleName string $file" "$bundle/Contents/Info.plist"
@@ -263,7 +263,7 @@ jobs:
           done
       - uses: actions/upload-artifact@v7
         with:
-          name: xmod-macos
+          name: parazit-macos
           path: |
             universal/qagame_mac
             universal/cgame_mac
@@ -290,7 +290,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: xmod-linux64
+          name: parazit-linux64
           path: modules
       - name: Load server with the distribution's runtime libraries
         env:
@@ -329,6 +329,6 @@ jobs:
           '
       - uses: actions/upload-artifact@v7
         with:
-          name: xmod-linux-musl64
+          name: parazit-linux-musl64
           path: artifacts/*.so
           if-no-files-found: error
