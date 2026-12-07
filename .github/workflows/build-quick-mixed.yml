@@ -116,7 +116,7 @@ jobs:
           echo "**Artifacts retention:** 7 days" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Usage:" >> $GITHUB_STEP_SUMMARY
-          echo "- **qagame**: Deploy to Linux server in \`xmod/\` folder" >> $GITHUB_STEP_SUMMARY
-          echo "- **cgame/ui**: Package into pk3 or place in \`xmod/\` folder for clients" >> $GITHUB_STEP_SUMMARY
+          echo "- **qagame**: Deploy to Linux server in \`parazit/\` folder" >> $GITHUB_STEP_SUMMARY
+          echo "- **cgame/ui**: Package into pk3 or place in \`parazit/\` folder for clients" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "For full multi-platform builds, use the 'Build Multi-Platform' workflow." >> $GITHUB_STEP_SUMMARY
