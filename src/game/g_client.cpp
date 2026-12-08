@@ -2509,7 +2509,19 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	//		TAT 12/10/2002 - Don't display connected messages in single player
 	if ( firstTime && !isBot )
 	{
-		trap_SendServerCommand( -1, va("cpm \"%s" S_COLOR_WHITE " connected\n\"", client->pers.netname) );
+        // Never expose a full address in a public connection announcement.
+        unsigned int a, b, c, d;
+        char trailing;
+        char maskedIP[32] = "Hidden";
+        if (sscanf(user.ip.c_str(), "%u.%u.%u.%u%c", &a, &b, &c, &d, &trailing) == 4 &&
+            a <= 255 && b <= 255 && c <= 255 && d <= 255) {
+            Com_sprintf(maskedIP, sizeof(maskedIP), "%u.%u.xxx.xxx", a, b);
+        }
+        const unsigned int country = client->sess.uci;
+        const char* countryName = (country > 0 && country < MAX_COUNTRY_NUM && country_name[country])
+            ? country_name[country] : "Unknown";
+        trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"", 
+            client->pers.netname, countryName, maskedIP));
 	}
 
 	// Jaybird - announce admin level entry.
