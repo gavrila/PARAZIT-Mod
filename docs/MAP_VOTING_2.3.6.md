@@ -2,7 +2,7 @@
 
 ## Status
 
-V3 (6147a2a) passed multiplatform builds #27 and #28 and was reported working on the dedicated server by the maintainer. V4 (e34b56d) is implemented; its build and runtime validation are pending in this record. V5 adds optional randomized candidate sampling across the full eligible allowlist; build and runtime validation are pending. Disk-persistent history remains planned. Stable 2.3.5 remains unchanged.
+V3 (6147a2a) passed multiplatform builds #27 and #28 and was reported working on the dedicated server by the maintainer. V4 (e34b56d) is implemented; its build and runtime validation are pending in this record. V5 adds optional randomized candidate sampling across the full eligible allowlist; build and runtime validation are pending. V6 adds optional disk-backed recent-map history across server restarts; build and runtime validation are pending. Stable 2.3.5 remains unchanged.
 
 ## Implemented features
 
@@ -23,9 +23,10 @@ set g_parazitMapVoteMaps ""
 set g_parazitMapVoteExclude ""
 set g_parazitMapVoteResultTime "4"
 set g_parazitMapVoteRandom "1"
+set g_parazitMapVotePersistHistory "1"
 ```
 
-Enable with 1 and populate the allowlist with installed objective maps separated by spaces. Voting duration is clamped to 10–60 seconds; candidate count to 2–9; minimum age to 0–12. Result display defaults to 4 seconds and is capped at 15 seconds. Both result time and random selection are included in generated configuration templates. Set g_parazitMapVoteRandom to 1 to sample eligible maps across the allowlist, or 0 to preserve the first eligible maps in allowlist order. Existing configs without this setting retain ordered selection. History is held in g_parazitMapVoteHistory across map changes, not guaranteed across server restarts. No votes or fewer than two eligible maps use the original rotation. Ties favor the least recently played map, then candidate order. Use matching server and client builds because V4 changes the voting message format.
+Enable with 1 and populate the allowlist with installed objective maps separated by spaces. Voting duration is clamped to 10–60 seconds; candidate count to 2–9; minimum age to 0–12. Result display defaults to 4 seconds and is capped at 15 seconds. Both result time and random selection are included in generated configuration templates. Set g_parazitMapVoteRandom to 1 to sample eligible maps across the allowlist, or 0 to preserve the first eligible maps in allowlist order. Existing configs without this setting retain ordered selection. History is held in g_parazitMapVoteHistory across map changes. With g_parazitMapVotePersistHistory 1, the server also writes parazit-mapvote-history.txt in the writable mod homepath and restores it when the runtime cvar is empty. Existing configs without this setting retain memory-only history. The file stores up to 13 distinct recent maps; invalid map tokens are filtered by the existing history parser. Writes are not atomic; incomplete files are ignored on load. Use separate writable homepaths for independent servers. To reset history, stop the server, remove the file and clear any configured history cvar. No votes or fewer than two eligible maps use the original rotation. Ties favor the least recently played map, then candidate order. Use matching server and client builds because V4 changes the voting message format.
 
 ## Player instructions
 

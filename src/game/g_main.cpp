@@ -2975,6 +2975,33 @@ void MVState() {
         trap_SendServerCommand(i,data);
     }
 }
+// The engine filesystem keeps this file in the writable mod homepath.
+void MVLoadHistory(char* history, int size) {
+    if(!trap_Cvar_VariableIntegerValue("g_parazitMapVotePersistHistory")) return;
+    fileHandle_t f=0;
+    int len=trap_FS_FOpenFile("parazit-mapvote-history.txt",&f,FS_READ);
+    if(!f) return;
+    if(len>0 && len<size) {
+        char data[MAX_STRING_CHARS]={};
+        trap_FS_Read(data,len,f);
+        data[len]=0;
+        // Reject incomplete writes and unexpected bytes.
+        if(data[len-1]=='\n' && !memchr(data,0,len)) {
+            data[len-1]=0;
+            Q_strncpyz(history,data,size);
+        }
+    }
+    trap_FS_FCloseFile(f);
+}
+void MVSaveHistory(const char* history) {
+    if(!trap_Cvar_VariableIntegerValue("g_parazitMapVotePersistHistory")) return;
+    fileHandle_t f=0;
+    trap_FS_FOpenFile("parazit-mapvote-history.txt",&f,FS_WRITE);
+    if(!f) { G_LogPrintf("PARAZIT Map Voting: cannot write history\n"); return; }
+    trap_FS_Write(history,strlen(history),f);
+    trap_FS_Write("\n",1,f);
+    trap_FS_FCloseFile(f);
+}
 void MVBegin() {
     mvActive = false; mvCount = 0; mvWinner=-1; mvResultUntil=0;
     for (int i=0; i<MAX_CLIENTS; ++i) { mvBallot[i]=-1; mvLast[i]=-1; }
@@ -2986,6 +3013,7 @@ void MVBegin() {
     trap_Cvar_VariableStringBuffer("g_parazitMapVoteMaps", list, sizeof(list));
     trap_Cvar_VariableStringBuffer("g_parazitMapVoteExclude", excluded, sizeof(excluded));
     trap_Cvar_VariableStringBuffer("g_parazitMapVoteHistory", history, sizeof(history));
+    if(!*history) MVLoadHistory(history,sizeof(history));
     updated[0]=0;
     if (MVSafe(level.rawmapname)) Q_strncpyz(updated,level.rawmapname,sizeof(updated));
     char* hp=history;
@@ -3002,6 +3030,7 @@ void MVBegin() {
         strcat(updated,start); ++kept;
     }
     trap_Cvar_Set("g_parazitMapVoteHistory",updated);
+    MVSaveHistory(updated);
     int maxMaps=trap_Cvar_VariableIntegerValue("g_parazitMapVoteMaxMaps");
     if (maxMaps<2) maxMaps=2;
     if (maxMaps>MV_MAX) maxMaps=MV_MAX;
