@@ -889,6 +889,8 @@ set g_parazitMapVoteMaps ""
 
 // Space-separated map exclusions.
 set g_parazitMapVoteExclude ""
+set g_parazitMapVoteResultTime "4"
+set g_parazitMapVoteRandom "1"
 
 // Space-separated Lua scripts; native Antirush does not need a Lua module.
 set lua_modules ""

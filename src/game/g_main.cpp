@@ -3008,8 +3008,11 @@ void MVBegin() {
     int minAge=trap_Cvar_VariableIntegerValue("g_parazitMapVoteMinAge");
     if (minAge<0) minAge=0;
     if (minAge>12) minAge=12;
+    char seen[MAX_STRING_CHARS]={};
+    int eligible=0;
+    const bool shuffle=trap_Cvar_VariableIntegerValue("g_parazitMapVoteRandom")!=0;
     char* p=list;
-    while (*p && mvCount<maxMaps) {
+    while (*p && (shuffle || mvCount<maxMaps)) {
         while (*p && *p <= ' ') ++p;
         if (!*p) break;
         char* start=p;
@@ -3018,15 +3021,19 @@ void MVBegin() {
         if (!MVSafe(start) || !Q_stricmp(start,level.rawmapname)) continue;
         int age=MVAge(updated,start);
         if (MVContains(excluded,start) || age<=minAge) continue;
-        bool duplicate=false;
-        for (int i=0;i<mvCount;++i) if (!Q_stricmp(start,mvMaps[i])) duplicate=true;
-        if (duplicate) continue;
+        if (MVContains(seen,start)) continue;
+        if (strlen(seen)+strlen(start)+2>=sizeof(seen)) break;
+        if (*seen) strcat(seen," ");
+        strcat(seen,start);
         fileHandle_t f=0;
         int len=trap_FS_FOpenFile(va("maps/%s.bsp",start), &f, FS_READ);
         if (f) trap_FS_FCloseFile(f);
         if (len<=0 || !f) continue;
-        mvAge[mvCount]=age;
-        Q_strncpyz(mvMaps[mvCount++],start,sizeof(mvMaps[0]));
+        ++eligible;
+        int slot=mvCount<maxMaps?mvCount++:rand()%eligible;
+        if(slot>=maxMaps) continue;
+        mvAge[slot]=age;
+        Q_strncpyz(mvMaps[slot],start,sizeof(mvMaps[0]));
     }
     if (mvCount<2) return;
     int seconds=trap_Cvar_VariableIntegerValue("g_parazitMapVoteTime");
