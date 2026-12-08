@@ -2904,6 +2904,234 @@ void FindIntermissionPoint( void ) {
 BeginIntermission
 ==================
 */
+
+namespace {
+constexpr int MV_MAX = 9;
+int mvAge[MV_MAX];
+int mvNextNotice = 0;
+int mvWinner=-1, mvResultUntil=0, mvFinalCounts[MV_MAX]={};
+char mvMaps[MV_MAX][64];
+int mvCount = 0, mvDeadline = 0;
+int mvBallot[MAX_CLIENTS], mvLast[MAX_CLIENTS];
+bool mvActive = false;
+bool MVEligible(int i) {
+    return i >= 0 && i < level.maxclients && level.clients[i].pers.connected == CON_CONNECTED &&
+        !(g_entities[i].r.svFlags & SVF_BOT) &&
+        (level.clients[i].sess.sessionTeam == TEAM_AXIS || level.clients[i].sess.sessionTeam == TEAM_ALLIES);
+}
+bool MVSafe(const char* s) {
+    if (!*s || strlen(s) >= sizeof(mvMaps[0])) return false;
+    for (; *s; ++s) if (!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') ||
+        (*s >= '0' && *s <= '9') || *s == '_' || *s == '-')) return false;
+    return true;
+}
+void MVList(int client) {
+    trap_SendServerCommand(client, "print \"^3PARAZIT Map Voting: use /mapvote NUMBER\n\"");
+    for (int i=0; i<mvCount; ++i)
+        trap_SendServerCommand(client, va("print \"^7%d. %s\n\"", i+1, mvMaps[i]));
+}
+bool MVContains(const char* list, const char* name) {
+    char copy[MAX_STRING_CHARS];
+    Q_strncpyz(copy,list,sizeof(copy));
+    char* p=copy;
+    while (*p) {
+        while (*p && *p <= ' ') ++p;
+        if (!*p) break;
+        char* start=p;
+        while (*p && *p > ' ') ++p;
+        if (*p) *p++=0;
+        if (!Q_stricmp(start,name)) return true;
+    }
+    return false;
+}
+int MVAge(const char* history, const char* name) {
+    char copy[MAX_STRING_CHARS];
+    Q_strncpyz(copy,history,sizeof(copy));
+    char* p=copy; int age=0;
+    while (*p) {
+        while (*p && *p <= ' ') ++p;
+        if (!*p) break;
+        char* start=p;
+        while (*p && *p > ' ') ++p;
+        if (*p) *p++=0;
+        ++age;
+        if (!Q_stricmp(start,name)) return age;
+    }
+    return 1000;
+}
+void MVState() {
+    int counts[MV_MAX]={};
+    for(int i=0;i<level.maxclients;++i) if(MVEligible(i)&&mvBallot[i]>=0&&mvBallot[i]<mvCount) ++counts[mvBallot[i]];
+    if(mvWinner>=0) for(int j=0;j<mvCount;++j) counts[j]=mvFinalCounts[j];
+    for(int i=0;i<level.maxclients;++i) {
+        if(!MVEligible(i)) continue;
+        char data[MAX_STRING_CHARS];
+        Com_sprintf(data,sizeof(data),"parazitmv %d %d %d %d",mvCount,mvWinner>=0?mvResultUntil:mvDeadline,mvBallot[i],mvWinner);
+        for(int j=0;j<mvCount;++j) {
+            char item[96];
+            Com_sprintf(item,sizeof(item)," %s %d",mvMaps[j],counts[j]);
+            strcat(data,item);
+        }
+        trap_SendServerCommand(i,data);
+    }
+}
+// The engine filesystem keeps this file in the writable mod homepath.
+void MVLoadHistory(char* history, int size) {
+    if(!trap_Cvar_VariableIntegerValue("g_parazitMapVotePersistHistory")) return;
+    fileHandle_t f=0;
+    int len=trap_FS_FOpenFile("parazit-mapvote-history.txt",&f,FS_READ);
+    if(!f) return;
+    if(len>0 && len<size) {
+        char data[MAX_STRING_CHARS]={};
+        trap_FS_Read(data,len,f);
+        data[len]=0;
+        // Reject incomplete writes and unexpected bytes.
+        if(data[len-1]=='\n' && !memchr(data,0,len)) {
+            data[len-1]=0;
+            Q_strncpyz(history,data,size);
+        }
+    }
+    trap_FS_FCloseFile(f);
+}
+void MVSaveHistory(const char* history) {
+    if(!trap_Cvar_VariableIntegerValue("g_parazitMapVotePersistHistory")) return;
+    fileHandle_t f=0;
+    trap_FS_FOpenFile("parazit-mapvote-history.txt",&f,FS_WRITE);
+    if(!f) { G_LogPrintf("PARAZIT Map Voting: cannot write history\n"); return; }
+    trap_FS_Write(history,strlen(history),f);
+    trap_FS_Write("\n",1,f);
+    trap_FS_FCloseFile(f);
+}
+void MVBegin() {
+    mvActive = false; mvCount = 0; mvWinner=-1; mvResultUntil=0;
+    for (int i=0; i<MAX_CLIENTS; ++i) { mvBallot[i]=-1; mvLast[i]=-1; }
+    if (g_gametype.integer != GT_WOLF || !trap_Cvar_VariableIntegerValue("g_parazitMapVote")) return;
+    bool human=false;
+    for (int i=0; i<level.maxclients; ++i) if (MVEligible(i)) human=true;
+    if (!human) return;
+    char list[MAX_STRING_CHARS], excluded[MAX_STRING_CHARS], history[MAX_STRING_CHARS], updated[MAX_STRING_CHARS];
+    trap_Cvar_VariableStringBuffer("g_parazitMapVoteMaps", list, sizeof(list));
+    trap_Cvar_VariableStringBuffer("g_parazitMapVoteExclude", excluded, sizeof(excluded));
+    trap_Cvar_VariableStringBuffer("g_parazitMapVoteHistory", history, sizeof(history));
+    if(!*history) MVLoadHistory(history,sizeof(history));
+    updated[0]=0;
+    if (MVSafe(level.rawmapname)) Q_strncpyz(updated,level.rawmapname,sizeof(updated));
+    char* hp=history;
+    int kept=0;
+    while (*hp && kept<12) {
+        while (*hp && *hp <= ' ') ++hp;
+        if (!*hp) break;
+        char* start=hp;
+        while (*hp && *hp > ' ') ++hp;
+        if (*hp) *hp++=0;
+        if (!MVSafe(start) || MVContains(updated,start)) continue;
+        if (strlen(updated)+strlen(start)+2>=sizeof(updated)) break;
+        if (*updated) strcat(updated," ");
+        strcat(updated,start); ++kept;
+    }
+    trap_Cvar_Set("g_parazitMapVoteHistory",updated);
+    MVSaveHistory(updated);
+    int maxMaps=trap_Cvar_VariableIntegerValue("g_parazitMapVoteMaxMaps");
+    if (maxMaps<2) maxMaps=2;
+    if (maxMaps>MV_MAX) maxMaps=MV_MAX;
+    int minAge=trap_Cvar_VariableIntegerValue("g_parazitMapVoteMinAge");
+    if (minAge<0) minAge=0;
+    if (minAge>12) minAge=12;
+    char seen[MAX_STRING_CHARS]={};
+    int eligible=0;
+    const bool shuffle=trap_Cvar_VariableIntegerValue("g_parazitMapVoteRandom")!=0;
+    char* p=list;
+    while (*p && (shuffle || mvCount<maxMaps)) {
+        while (*p && *p <= ' ') ++p;
+        if (!*p) break;
+        char* start=p;
+        while (*p && *p > ' ') ++p;
+        if (*p) *p++=0;
+        if (!MVSafe(start) || !Q_stricmp(start,level.rawmapname)) continue;
+        int age=MVAge(updated,start);
+        if (MVContains(excluded,start) || age<=minAge) continue;
+        if (MVContains(seen,start)) continue;
+        if (strlen(seen)+strlen(start)+2>=sizeof(seen)) break;
+        if (*seen) strcat(seen," ");
+        strcat(seen,start);
+        fileHandle_t f=0;
+        int len=trap_FS_FOpenFile(va("maps/%s.bsp",start), &f, FS_READ);
+        if (f) trap_FS_FCloseFile(f);
+        if (len<=0 || !f) continue;
+        ++eligible;
+        int slot=mvCount<maxMaps?mvCount++:rand()%eligible;
+        if(slot>=maxMaps) continue;
+        mvAge[slot]=age;
+        Q_strncpyz(mvMaps[slot],start,sizeof(mvMaps[0]));
+    }
+    if (mvCount<2) return;
+    int seconds=trap_Cvar_VariableIntegerValue("g_parazitMapVoteTime");
+    if (!seconds) seconds=25;
+    if (seconds<10) seconds=10;
+    if (seconds>60) seconds=60;
+    mvDeadline=level.time+seconds*1000;
+    mvActive=true;
+    mvNextNotice=level.time;
+    MVList(-1);
+    MVState();
+}
+bool MVWait() {
+    if (!mvActive) return false;
+    for (int i=0;i<level.maxclients;++i) if (!MVEligible(i)) mvBallot[i]=-1;
+    if (!trap_Cvar_VariableIntegerValue("g_parazitMapVote") || g_gametype.integer!=GT_WOLF || level.ref_allready) {
+        mvActive=false; trap_SendServerCommand(-1,"parazitmv 0"); return false;
+    }
+    if (level.time<mvDeadline && level.time>=mvNextNotice) {
+        trap_SendServerCommand(-1,va("cp \"^3Map Voting: ^7%d seconds left\nUse /mapvote NUMBER\"", (mvDeadline-level.time+999)/1000));
+        mvNextNotice=level.time+5000;
+        MVState();
+    }
+    if(level.time<mvDeadline) return true;
+    if(mvWinner<0) {
+        for(int j=0;j<mvCount;++j) mvFinalCounts[j]=0;
+        for(int i=0;i<level.maxclients;++i) if(MVEligible(i)&&mvBallot[i]>=0&&mvBallot[i]<mvCount) ++mvFinalCounts[mvBallot[i]];
+        for(int j=0;j<mvCount;++j) if(mvFinalCounts[j]>0&&(mvWinner<0||mvFinalCounts[j]>mvFinalCounts[mvWinner]||(mvFinalCounts[j]==mvFinalCounts[mvWinner]&&mvAge[j]>mvAge[mvWinner]))) mvWinner=j;
+        if(mvWinner<0) return false;
+        int seconds=trap_Cvar_VariableIntegerValue("g_parazitMapVoteResultTime");
+        if(seconds<=0) seconds=4;
+        if(seconds>15) seconds=15;
+        mvResultUntil=level.time+seconds*1000;
+        MVState();
+    }
+    return level.time<mvResultUntil;
+}
+bool MVExit() {
+    if (!mvActive) return false;
+    mvActive=false;
+    trap_SendServerCommand(-1,"parazitmv 0");
+    if (g_gametype.integer!=GT_WOLF || !trap_Cvar_VariableIntegerValue("g_parazitMapVote") || level.time<mvDeadline) return false;
+    int counts[MV_MAX]={};
+    for (int i=0;i<level.maxclients;++i) if (MVEligible(i) && mvBallot[i]>=0 && mvBallot[i]<mvCount) ++counts[mvBallot[i]];
+    int best=-1;
+    for (int i=0;i<mvCount;++i) if (counts[i]>0 && (best<0 || counts[i]>counts[best] || (counts[i]==counts[best] && mvAge[i]>mvAge[best]))) best=i;
+    if(mvWinner>=0) { best=mvWinner; for(int j=0;j<mvCount;++j) counts[j]=mvFinalCounts[j]; }
+    if (best<0) return false;
+    for (int i=0;i<mvCount;++i)
+        trap_SendServerCommand(-1,va("print \"^7%s: %d votes\n\"",mvMaps[i],counts[i]));
+    G_LogPrintf("PARAZIT Map Voting: %s won with %d votes\n",mvMaps[best],counts[best]);
+    trap_SendConsoleCommand(EXEC_APPEND,va("map %s\n",mvMaps[best]));
+    return true;
+}
+}
+void G_ParazitMapVoteClear(int i) {
+    if (i>=0 && i<MAX_CLIENTS) { mvBallot[i]=-1; mvLast[i]=-1; }
+}
+void G_ParazitMapVoteCommand(int i) {
+    if (!mvActive || level.time>=mvDeadline || !MVEligible(i)) return;
+    if (mvLast[i]>=0 && level.time-mvLast[i]<1000) return;
+    mvLast[i]=level.time;
+    char arg[16]; trap_Argv(1,arg,sizeof(arg));
+    if (trap_Argc()!=2 || arg[0]<'1' || arg[0]>'9' || arg[1] || arg[0]-'1'>=mvCount) { MVList(i); return; }
+    mvBallot[i]=arg[0]-'1';
+    MVState();
+    trap_SendServerCommand(i,va("print \"^2Vote recorded: %s\n\"",mvMaps[mvBallot[i]]));
+}
+
 void BeginIntermission( void ) {
 	int			i;
 	gentity_t	*client;
@@ -2940,6 +3168,7 @@ void BeginIntermission( void ) {
 	G_BinocWar( qtrue );		// Binocular War
 	G_DisplayLastKill();		// Last kill of the map
 	G_LSFinalizeMap();			// Killing spree record
+	MVBegin();
 }
 
 
@@ -2956,7 +3185,8 @@ void ExitLevel (void) {
 	int		i;
 	gclient_t *cl;
 
-	if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
+	if (MVExit()) { /* winning map queued */ }
+	else if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
 		g_campaignInfo_t *campaign = &g_campaigns[level.currentCampaign];
 
 		if( campaign->current + 1 < campaign->mapCount ) {
@@ -3348,6 +3578,9 @@ void CheckIntermissionExit( void ) {
 		}
 	}
 
+
+	if (MVWait()) return;
+	if (mvActive) { ExitLevel(); return; }
 
 	// rain - #105 - use the same code as the beginning of round ready to
 	// decide whether enough players are ready to exceed

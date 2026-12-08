@@ -1,6 +1,20 @@
 # PARAZIT-Mod
 
-PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. This repository contains version 2.3.5.
+**PARAZIT-Mod maintainer:** `{PRZ}Gavrila` · www.parazit.ro
+
+PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. This development branch contains the upcoming 2.3.6 release; the stable release remains 2.3.5.
+
+## What's new in 2.3.6 (development)
+
+- Objective-mode, opt-in map voting with administrator allowlist, exclusions, BSP validation and duplicate/current-map filtering.
+- Recent-map history across map changes, minimum map age and oldest-map tie breaking.
+- Human Axis/Allies ballots, replaceable votes, rate limiting, and original rotation fallback.
+- Graphical intermission menu with map previews, mouse and 1–9 keyboard voting, countdown and live counts.
+- V4: green winner highlight, vote percentages, voter total, frozen final counts, voting lock and configurable result display.
+
+V3 (6147a2a) passed multiplatform builds #27 and #28 and was reported working on the dedicated server by the maintainer. V4 (e34b56d) is implemented; its build and runtime validation are pending in this record. V5 adds optional randomized candidate sampling across the full eligible allowlist; build and runtime validation are pending. V6 adds optional disk-backed recent-map history across server restarts; build and runtime validation are pending. Stable 2.3.5 remains unchanged.
+
+See the [Map Voting guide](docs/MAP_VOTING_2.3.6.md) and [changelog](CHANGELOG.md).
 
 ## Table of Contents
 

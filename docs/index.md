@@ -13,6 +13,7 @@ in the same checkout as this site.
 :caption: Server administration
 
 SERVER_SETUP
+MAP_VOTING_2.3.6
 ANTIRUSH
 VPN_BLOCKER
 JXAC
@@ -37,7 +38,8 @@ JXAC_IMPLEMENTATION
 README
 ```
 
-Source code and releases: [github.com/jay1110/xmod](https://github.com/jay1110/xmod).
+Source code and releases: [PARAZIT-Mod](https://github.com/gavrila/PARAZIT-Mod).
+Upstream project: [Xmod](https://github.com/jay1110/xmod).
 
 ## Deutsch
 

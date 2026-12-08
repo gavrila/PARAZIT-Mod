@@ -3313,7 +3313,9 @@ call trap_DropClient(), which will call this and do
 server system housekeeping.
 ============
 */
+void G_ParazitMapVoteClear(int clientNum);
 void ClientDisconnect( int clientNum ) {
+	G_ParazitMapVoteClear(clientNum);
     antirush::clientReset(clientNum);
 
 	gentity_t	*ent;

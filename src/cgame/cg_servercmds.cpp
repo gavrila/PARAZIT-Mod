@@ -2383,6 +2383,7 @@ Cmd_Argc() / Cmd_Argv()
 
 void CG_ForceTapOut_f( void );
 
+void CG_ParazitMapVoteState();
 static void CG_ServerCommand( void ) {
 	const char	*cmd;
 	char		text[MAX_STRING_CHARS];
@@ -2394,6 +2395,7 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+    if (!strcmp(cmd, "parazitmv")) { CG_ParazitMapVoteState(); return; }
     if (!strcmp( cmd, "pmR" )) {
         CG_TextPrint( TPRINT_PM, true );
         return;
