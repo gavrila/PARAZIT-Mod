@@ -2,7 +2,7 @@
 
 ## Status
 
-V3 (6147a2a) passed multiplatform builds #27 and #28 and was reported working on the dedicated server by the maintainer. V4 (e34b56d) is implemented; its build and runtime validation are pending in this record. V5 adds optional randomized candidate sampling across the full eligible allowlist; build and runtime validation are pending. V6 adds optional disk-backed recent-map history across server restarts; build and runtime validation are pending. Stable 2.3.5 remains unchanged.
+Map Voting V1–V6 is merged into main (018f632). Multi-Platform #41 passed all 27 jobs on retry; Quick Linux and Mixed #37 passed. Documentation #9 passed on the feature branch. The maintainer confirmed V6 server testing. GitHub release publication is pending.
 
 ## Implemented features
 
@@ -11,6 +11,10 @@ V3 (6147a2a) passed multiplatform builds #27 and #28 and was reported working on
 - Human Axis/Allies ballots, replaceable votes, rate limiting, and original rotation fallback.
 - Graphical intermission menu with map previews, mouse and 1–9 keyboard voting, countdown and live counts.
 - V4: green winner highlight, vote percentages, voter total, frozen final counts, voting lock and configurable result display.
+- V5: optional randomized candidate sampling across the full eligible allowlist, without duplicates.
+- V6: optional disk-backed recent-map history (up to 13 distinct maps), restored after restart; incomplete writes are ignored.
+- Generated configuration includes result time, random selection and persistent history; voting remains opt-in.
+- Maintainer branding updated to `{PRZ}Gavrila`; upstream copyright and credits retained.
 
 ## Server configuration
 
@@ -39,7 +43,7 @@ The following is retained as historical design context; implementation status is
 ## Compatibility
 Use existing GT_WOLF objective mode only for the first iteration. Do not introduce gametype 6, alter shared enums, network protocol, menus, XP/session storage or Omni-Bot interfaces. ET: Legacy's map voting is a reference for behavior, not copied source: https://etlegacy.readthedocs.io/en/latest/cvars.html and https://github.com/etlegacy/etlegacy/wiki/Dynamic-map-vote-list. Verify licensing before any direct reuse.
 
-## Proposed settings (not implemented)
+## Original proposed settings (historical; now implemented)
 - g_parazitMapVote 0 (opt-in)
 - g_parazitMapVoteTime 25 (seconds, clamp 10–60)
 - g_parazitMapVoteMaxMaps 6 (clamp 2–9)

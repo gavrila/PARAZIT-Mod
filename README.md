@@ -2,17 +2,21 @@
 
 **PARAZIT-Mod maintainer:** `{PRZ}Gavrila` · www.parazit.ro
 
-PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. This development branch contains the upcoming 2.3.6 release; the stable release remains 2.3.5.
+PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. Version 2.3.6 is integrated into main and validated; GitHub release publication is pending.
 
-## What's new in 2.3.6 (development)
+## What's new in 2.3.6
 
 - Objective-mode, opt-in map voting with administrator allowlist, exclusions, BSP validation and duplicate/current-map filtering.
 - Recent-map history across map changes, minimum map age and oldest-map tie breaking.
 - Human Axis/Allies ballots, replaceable votes, rate limiting, and original rotation fallback.
 - Graphical intermission menu with map previews, mouse and 1–9 keyboard voting, countdown and live counts.
 - V4: green winner highlight, vote percentages, voter total, frozen final counts, voting lock and configurable result display.
+- V5: optional randomized candidate sampling across the full eligible allowlist, without duplicates.
+- V6: optional disk-backed recent-map history (up to 13 distinct maps), restored after restart; incomplete writes are ignored.
+- Generated configuration includes result time, random selection and persistent history; voting remains opt-in.
+- Maintainer branding updated to `{PRZ}Gavrila`; upstream copyright and credits retained.
 
-V3 (6147a2a) passed multiplatform builds #27 and #28 and was reported working on the dedicated server by the maintainer. V4 (e34b56d) is implemented; its build and runtime validation are pending in this record. V5 adds optional randomized candidate sampling across the full eligible allowlist; build and runtime validation are pending. V6 adds optional disk-backed recent-map history across server restarts; build and runtime validation are pending. Stable 2.3.5 remains unchanged.
+Map Voting V1–V6 is merged into main (018f632). Multi-Platform #41 passed all 27 jobs on retry; Quick Linux and Mixed #37 passed. Documentation #9 passed on the feature branch. The maintainer confirmed V6 server testing. GitHub release publication is pending.
 
 See the [Map Voting guide](docs/MAP_VOTING_2.3.6.md) and [changelog](CHANGELOG.md).
 
@@ -112,7 +116,7 @@ Full **Omnibot** integration for AI-controlled players:
 
 ```
 parazit/
-├── parazit-2.3.5.pk3      # Client-side assets (cgame, ui)
+├── parazit-2.3.6.pk3      # Client-side assets (cgame, ui)
 ├── qagame.mp.*.so      # Linux server module
 ├── qagame_mp_*.dll     # Windows server module
 ├── parazit.cfg            # Mod configuration
