@@ -3100,6 +3100,42 @@ bool MVWait() {
     }
     return level.time<mvResultUntil;
 }
+// Population-aware fallback rotation; a valid map vote takes precedence.
+bool PRZRotationExit() {
+    if(g_gametype.integer!=GT_WOLF || !trap_Cvar_VariableIntegerValue("g_parazitRotation")) return false;
+    int humans=0;
+    for(int i=0;i<level.maxclients;++i) if(MVEligible(i)) ++humans;
+    int threshold=trap_Cvar_VariableIntegerValue("g_parazitRotationThreshold");
+    if(threshold<1) threshold=1;
+    if(threshold>MAX_CLIENTS) threshold=MAX_CLIENTS;
+    char list[MAX_STRING_CHARS], excluded[MAX_STRING_CHARS];
+    trap_Cvar_VariableStringBuffer(humans<threshold?"g_parazitRotationSmallMaps":"g_parazitRotationLargeMaps",list,sizeof(list));
+    trap_Cvar_VariableStringBuffer("g_parazitMapVoteExclude",excluded,sizeof(excluded));
+    char first[MAX_QPATH]={}, next[MAX_QPATH]={};
+    bool afterCurrent=false;
+    char* p=list;
+    while(*p) {
+        while(*p && *p<=' ') ++p;
+        if(!*p) break;
+        char* name=p;
+        while(*p && *p>' ') ++p;
+        if(*p) *p++=0;
+        if(!MVSafe(name)) continue;
+        if(!Q_stricmp(name,level.rawmapname)) { afterCurrent=true; continue; }
+        if(MVContains(excluded,name)) continue;
+        fileHandle_t f=0;
+        int len=trap_FS_FOpenFile(va("maps/%s.bsp",name),&f,FS_READ);
+        if(f) trap_FS_FCloseFile(f);
+        if(len<=0 || !f) continue;
+        if(!*first) Q_strncpyz(first,name,sizeof(first));
+        if(afterCurrent) { Q_strncpyz(next,name,sizeof(next)); break; }
+    }
+    const char* chosen=*next?next:first;
+    if(!*chosen) return false;
+    G_LogPrintf("PARAZIT Rotation: %d humans, next map %s\n",humans,chosen);
+    trap_SendConsoleCommand(EXEC_APPEND,va("map %s\n",chosen));
+    return true;
+}
 bool MVExit() {
     if (!mvActive) return false;
     mvActive=false;
@@ -3186,6 +3222,7 @@ void ExitLevel (void) {
 	gclient_t *cl;
 
 	if (MVExit()) { /* winning map queued */ }
+	else if (PRZRotationExit()) { /* population-aware map queued */ }
 	else if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
 		g_campaignInfo_t *campaign = &g_campaigns[level.currentCampaign];
 

@@ -892,6 +892,10 @@ set g_parazitMapVoteExclude ""
 set g_parazitMapVoteResultTime "4"
 set g_parazitMapVoteRandom "1"
 set g_parazitMapVotePersistHistory "1"
+set g_parazitRotation "0"
+set g_parazitRotationThreshold "12"
+set g_parazitRotationSmallMaps ""
+set g_parazitRotationLargeMaps ""
 
 // Space-separated Lua scripts; native Antirush does not need a Lua module.
 set lua_modules ""
