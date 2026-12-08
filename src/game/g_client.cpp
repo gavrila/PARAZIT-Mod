@@ -2411,6 +2411,26 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
     user.ip = Info_ValueForKey( userinfo, "ip" );
     G_StripIPPort( user.ip );
 
+    // MAC
+    // Bots get a fixed MAC address of 00-00-00-00-00-00
+    if (isBot || (ent->r.svFlags & SVF_BOT)) {
+        user.mac = "00-00-00-00-00-00";
+    } else {
+        user.mac = Info_ValueForKey(userinfo, "cl_mac");
+        str::toLower( user.mac );
+    }
+
+    // No need to index - SQLite database is the source of truth
+
+	// Read or initialize the session data
+	if( firstTime ) {
+		G_InitSessionData( client, userinfo );
+		client->pers.enterTime = level.time;
+		client->ps.persistant[PERS_SCORE] = 0;
+	} else {
+		G_ReadSessionData( client );
+	}
+	
     // GeoIP country lookup for country flags
     if (gidb != NULL && g_countryflags.integer) {
         // Check if this is a bot
@@ -2439,26 +2459,6 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
         client->sess.uci = 255; // Unknown
     }
 
-    // MAC
-    // Bots get a fixed MAC address of 00-00-00-00-00-00
-    if (isBot || (ent->r.svFlags & SVF_BOT)) {
-        user.mac = "00-00-00-00-00-00";
-    } else {
-        user.mac = Info_ValueForKey(userinfo, "cl_mac");
-        str::toLower( user.mac );
-    }
-
-    // No need to index - SQLite database is the source of truth
-
-	// Read or initialize the session data
-	if( firstTime ) {
-		G_InitSessionData( client, userinfo );
-		client->pers.enterTime = level.time;
-		client->ps.persistant[PERS_SCORE] = 0;
-	} else {
-		G_ReadSessionData( client );
-	}
-	
 	// Initialize lastkilledby_client for g_revenge feature ALWAYS on connect
 	// -1 means "no one killed me yet"
 	// This must be done outside the firstTime block because:
@@ -2509,7 +2509,19 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	//		TAT 12/10/2002 - Don't display connected messages in single player
 	if ( firstTime && !isBot )
 	{
-		trap_SendServerCommand( -1, va("cpm \"%s" S_COLOR_WHITE " connected\n\"", client->pers.netname) );
+        // Never expose a full address in a public connection announcement.
+        unsigned int a, b, c, d;
+        char trailing;
+        char maskedIP[32] = "Hidden";
+        if (sscanf(user.ip.c_str(), "%u.%u.%u.%u%c", &a, &b, &c, &d, &trailing) == 4 &&
+            a <= 255 && b <= 255 && c <= 255 && d <= 255) {
+            Com_sprintf(maskedIP, sizeof(maskedIP), "%u.%u.xxx.xxx", a, b);
+        }
+        const unsigned int country = client->sess.uci;
+        const char* countryName = (country > 0 && country < MAX_COUNTRY_NUM && country_name[country])
+            ? country_name[country] : "Unknown";
+        trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"", 
+            client->pers.netname, countryName, maskedIP));
 	}
 
 	// Jaybird - announce admin level entry.
