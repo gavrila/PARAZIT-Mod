@@ -1,6 +1,38 @@
-# PARAZIT Map Voting 2.3.6 — implementation plan
+# PARAZIT Map Voting 2.3.6
 
-Status: design only; no runtime changes yet. Base: 3d27f563659eb775dbe8ead3597c1bee383b2a35.
+## Status
+
+V3 (6147a2a) passed multiplatform builds #27 and #28 and was reported working on the dedicated server by the maintainer. V4 (e34b56d) is implemented; its build and runtime validation are pending in this record. Random candidate selection and disk-persistent history are planned, not implemented. Stable 2.3.5 remains unchanged.
+
+## Implemented features
+
+- Objective-mode, opt-in map voting with administrator allowlist, exclusions, BSP validation and duplicate/current-map filtering.
+- Recent-map history across map changes, minimum map age and oldest-map tie breaking.
+- Human Axis/Allies ballots, replaceable votes, rate limiting, and original rotation fallback.
+- Graphical intermission menu with map previews, mouse and 1–9 keyboard voting, countdown and live counts.
+- V4: green winner highlight, vote percentages, voter total, frozen final counts, voting lock and configurable result display.
+
+## Server configuration
+
+```cfg
+set g_parazitMapVote "0"
+set g_parazitMapVoteTime "25"
+set g_parazitMapVoteMaxMaps "6"
+set g_parazitMapVoteMinAge "3"
+set g_parazitMapVoteMaps ""
+set g_parazitMapVoteExclude ""
+set g_parazitMapVoteResultTime "4"
+```
+
+Enable with 1 and populate the allowlist with installed objective maps separated by spaces. Voting duration is clamped to 10–60 seconds; candidate count to 2–9; minimum age to 0–12. Result display defaults to 4 seconds and is capped at 15 seconds. The result-time setting can be added manually to parazit.cfg; it is not yet included in the generated config template. History is held in g_parazitMapVoteHistory across map changes, not guaranteed across server restarts. No votes or fewer than two eligible maps use the original rotation. Ties favor the least recently played map, then candidate order. Use matching server and client builds because V4 changes the voting message format.
+
+## Player instructions
+
+At intermission, click a map, press 1–9, or enter /mapvote NUMBER. The final result is displayed before the next map when a winner exists. Bots and spectators cannot vote.
+
+## Original design and acceptance checklist
+
+The following is retained as historical design context; implementation status is given above.
 
 ## Compatibility
 Use existing GT_WOLF objective mode only for the first iteration. Do not introduce gametype 6, alter shared enums, network protocol, menus, XP/session storage or Omni-Bot interfaces. ET: Legacy's map voting is a reference for behavior, not copied source: https://etlegacy.readthedocs.io/en/latest/cvars.html and https://github.com/etlegacy/etlegacy/wiki/Dynamic-map-vote-list. Verify licensing before any direct reuse.
