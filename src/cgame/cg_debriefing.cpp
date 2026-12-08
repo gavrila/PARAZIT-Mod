@@ -1840,7 +1840,7 @@ qboolean CG_Debriefing_Scrollbar_KeyUp( panel_button_t* button, int key ) {
 }
 
 namespace {
-int pmvCount=0, pmvEnd=0, pmvChoice=-1;
+int pmvCount=0, pmvEnd=0, pmvChoice=-1, pmvWinner=-1;
 char pmvNames[9][64];
 int pmvVotes[9];
 qhandle_t pmvShots[9];
@@ -1854,36 +1854,37 @@ void PMVDraw() {
     vec4_t bg={.035f,.025f,.025f,.96f}, gold={.85f,.65f,.24f,1.f}, red={.32f,.06f,.06f,1.f}, green={.15f,.42f,.18f,1.f};
     CG_FillRect(20,22,600,430,bg);
     CG_Text_Paint(36,48,.32f,gold,"PARAZIT - MAP VOTING",0,0,0);
-    CG_Text_Paint(36,69,.22f,colorWhite,va("Choose your next map - %d seconds",(pmvEnd-cg.time+999)/1000),0,0,0);
+    CG_Text_Paint(36,69,.22f,colorWhite,va("%s - %d seconds",pmvWinner>=0?"Winning map":"Choose your next map",(pmvEnd-cg.time+999)/1000),0,0,0);
+    int total=0; for(int i=0;i<pmvCount;++i) total+=pmvVotes[i];
     for(int i=0;i<pmvCount;++i) {
         float a=PMVX(i), b=PMVY(i);
-        CG_FillRect(a,b,188,110,i==pmvChoice?green:red);
+        CG_FillRect(a,b,188,110,(pmvWinner>=0?i==pmvWinner:i==pmvChoice)?green:red);
         CG_DrawPic(a+4,b+4,180,68,pmvShots[i]);
         CG_Text_Paint(a+6,b+85,.19f,colorWhite,pmvNames[i],0,24,0);
-        CG_Text_Paint(a+6,b+103,.19f,gold,va("%d. %s | %d votes",i+1,i==pmvChoice?"VOTED":"VOTE",pmvVotes[i]),0,0,0);
+        CG_Text_Paint(a+6,b+103,.19f,gold,va("%d. %s | %d (%d%%)",i+1,i==pmvWinner?"WIN":pmvWinner>=0?"":i==pmvChoice?"VOTED":"VOTE",pmvVotes[i],total?100*pmvVotes[i]/total:0),0,0,0);
     }
-    CG_Text_Paint(36,441,.19f,colorWhite,"Click a map or press 1-9 to vote",0,0,0);
+    CG_Text_Paint(36,441,.19f,colorWhite,va("%d players voted | %s",total,pmvWinner>=0?"Result final":"Click a map or press 1-9"),0,0,0);
     CG_DrawPic(cgDC.cursorx,cgDC.cursory,32,32,cgs.media.cursorIcon);
 }
 }
 void CG_ParazitMapVoteState() {
     int n=atoi(CG_Argv(1));
-    if(n<1||n>9||trap_Argc()!=4+2*n) { pmvCount=0; return; }
-    pmvEnd=atoi(CG_Argv(2)); pmvChoice=atoi(CG_Argv(3));
+    if(n<1||n>9||trap_Argc()!=5+2*n) { pmvCount=0; return; }
+    pmvEnd=atoi(CG_Argv(2)); pmvChoice=atoi(CG_Argv(3)); pmvWinner=atoi(CG_Argv(4));
     for(int i=0;i<n;++i) {
-        char name[64]; Q_strncpyz(name,CG_Argv(4+2*i),sizeof(name));
+        char name[64]; Q_strncpyz(name,CG_Argv(5+2*i),sizeof(name));
         if(i>=pmvCount||Q_stricmp(name,pmvNames[i])) {
             Q_strncpyz(pmvNames[i],name,sizeof(pmvNames[i]));
             pmvShots[i]=trap_R_RegisterShaderNoMip(va("levelshots/%s_cc.tga",name));
             if(!pmvShots[i]) pmvShots[i]=trap_R_RegisterShaderNoMip("menu/art/unknownmap");
         }
-        pmvVotes[i]=atoi(CG_Argv(5+2*i));
+        pmvVotes[i]=atoi(CG_Argv(6+2*i));
     }
     pmvCount=n;
 }
 void CG_Debriefing_KeyEvent( int key, qboolean down ) {
     if(PMVVisible()) {
-        if(!down) return;
+        if(!down||pmvWinner>=0) return;
         int choice=-1;
         if(key>='1'&&key<='9') choice=key-'1';
         if(key==K_MOUSE1) for(int i=0;i<pmvCount;++i)

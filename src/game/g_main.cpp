@@ -2909,6 +2909,7 @@ namespace {
 constexpr int MV_MAX = 9;
 int mvAge[MV_MAX];
 int mvNextNotice = 0;
+int mvWinner=-1, mvResultUntil=0, mvFinalCounts[MV_MAX]={};
 char mvMaps[MV_MAX][64];
 int mvCount = 0, mvDeadline = 0;
 int mvBallot[MAX_CLIENTS], mvLast[MAX_CLIENTS];
@@ -2961,10 +2962,11 @@ int MVAge(const char* history, const char* name) {
 void MVState() {
     int counts[MV_MAX]={};
     for(int i=0;i<level.maxclients;++i) if(MVEligible(i)&&mvBallot[i]>=0&&mvBallot[i]<mvCount) ++counts[mvBallot[i]];
+    if(mvWinner>=0) for(int j=0;j<mvCount;++j) counts[j]=mvFinalCounts[j];
     for(int i=0;i<level.maxclients;++i) {
         if(!MVEligible(i)) continue;
         char data[MAX_STRING_CHARS];
-        Com_sprintf(data,sizeof(data),"parazitmv %d %d %d",mvCount,mvDeadline,mvBallot[i]);
+        Com_sprintf(data,sizeof(data),"parazitmv %d %d %d %d",mvCount,mvWinner>=0?mvResultUntil:mvDeadline,mvBallot[i],mvWinner);
         for(int j=0;j<mvCount;++j) {
             char item[96];
             Com_sprintf(item,sizeof(item)," %s %d",mvMaps[j],counts[j]);
@@ -2974,7 +2976,7 @@ void MVState() {
     }
 }
 void MVBegin() {
-    mvActive = false; mvCount = 0;
+    mvActive = false; mvCount = 0; mvWinner=-1; mvResultUntil=0;
     for (int i=0; i<MAX_CLIENTS; ++i) { mvBallot[i]=-1; mvLast[i]=-1; }
     if (g_gametype.integer != GT_WOLF || !trap_Cvar_VariableIntegerValue("g_parazitMapVote")) return;
     bool human=false;
@@ -3048,7 +3050,19 @@ bool MVWait() {
         mvNextNotice=level.time+5000;
         MVState();
     }
-    return level.time<mvDeadline;
+    if(level.time<mvDeadline) return true;
+    if(mvWinner<0) {
+        for(int j=0;j<mvCount;++j) mvFinalCounts[j]=0;
+        for(int i=0;i<level.maxclients;++i) if(MVEligible(i)&&mvBallot[i]>=0&&mvBallot[i]<mvCount) ++mvFinalCounts[mvBallot[i]];
+        for(int j=0;j<mvCount;++j) if(mvFinalCounts[j]>0&&(mvWinner<0||mvFinalCounts[j]>mvFinalCounts[mvWinner]||(mvFinalCounts[j]==mvFinalCounts[mvWinner]&&mvAge[j]>mvAge[mvWinner]))) mvWinner=j;
+        if(mvWinner<0) return false;
+        int seconds=trap_Cvar_VariableIntegerValue("g_parazitMapVoteResultTime");
+        if(seconds<=0) seconds=4;
+        if(seconds>15) seconds=15;
+        mvResultUntil=level.time+seconds*1000;
+        MVState();
+    }
+    return level.time<mvResultUntil;
 }
 bool MVExit() {
     if (!mvActive) return false;
@@ -3059,6 +3073,7 @@ bool MVExit() {
     for (int i=0;i<level.maxclients;++i) if (MVEligible(i) && mvBallot[i]>=0 && mvBallot[i]<mvCount) ++counts[mvBallot[i]];
     int best=-1;
     for (int i=0;i<mvCount;++i) if (counts[i]>0 && (best<0 || counts[i]>counts[best] || (counts[i]==counts[best] && mvAge[i]>mvAge[best]))) best=i;
+    if(mvWinner>=0) { best=mvWinner; for(int j=0;j<mvCount;++j) counts[j]=mvFinalCounts[j]; }
     if (best<0) return false;
     for (int i=0;i<mvCount;++i)
         trap_SendServerCommand(-1,va("print \"^7%s: %d votes\n\"",mvMaps[i],counts[i]));
