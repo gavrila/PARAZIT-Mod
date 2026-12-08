@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 info = (ROOT / "project/info.db").read_text(encoding="utf-8")
 project = "PARAZIT-Mod"
-author = "ETc|#.Jay.# and Xmod contributors"
-copyright = "2005-2011 Jaybird, 2025-2026 Xmod contributors"
+author = "{PRZ}Gavrila (PARAZIT-Mod)"
+copyright = "2005-2011 Jaybird, 2025-2026 Xmod contributors; 2026 {PRZ}Gavrila (PARAZIT-Mod modifications)"
 release = ".".join(re.search(rf"^version{part}\s*=\s*(\d+)", info, re.M)[1]
                    for part in ("Major", "Minor", "Point"))
 version = release

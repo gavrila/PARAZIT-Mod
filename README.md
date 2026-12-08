@@ -1,5 +1,7 @@
 # PARAZIT-Mod
 
+**PARAZIT-Mod maintainer:** `{PRZ}Gavrila` · www.parazit.ro
+
 PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. This development branch contains the upcoming 2.3.6 release; the stable release remains 2.3.5.
 
 ## What's new in 2.3.6 (development)
