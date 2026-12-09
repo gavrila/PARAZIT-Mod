@@ -71,7 +71,7 @@ menuDef {
 		name		"headerDevTeam"
 		group		GROUP_NAME
 		rect		6 $evalfloat(CREDITS_Y) $evalfloat(WINDOW_WIDTH-12) 12
-		text		"PARAZIT CLAN"
+		text		"^1PA^3RAZ^4IT^2-Clan"
 		textfont	UI_FONT_ARIBLK_16
 		textstyle	ITEM_TEXTSTYLE_SHADOWED
 		textscale	.25
