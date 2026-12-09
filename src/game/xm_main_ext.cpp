@@ -170,6 +170,11 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 				trap_DropClient(clientNum, "Authentication unavailable", 0);
 				return qtrue;
 			}
+			if (g_sessions[clientNum]->isAuthenticated() &&
+			    Q_stricmp(guid, g_sessions[clientNum]->getGuid().c_str())) {
+				trap_DropClient(clientNum, "Authenticated identity changed during the connection.", 0);
+				return qtrue;
+			}
 			if (!xmod::g_sessions[clientNum]->onGuidReceived(guid, hwid)) {
 				return qtrue;
 			}
@@ -179,6 +184,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			clientObject.authHwid = hwid;
 			clientObject.authenticated = true;
 			clientObject.authWarningShown = false;
+			restorePlayerReconnect(clientNum);
 
 			G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticated successfully (GUID: %.8s..., level: %d)\n",
 				clientNum, clientName, guid, connectedUsers[clientNum]->authLevel);

@@ -1,87 +1,62 @@
 # PARAZIT-Mod changelog
 
+## 2.4.3 (unreleased)
+
+### Added
+
+- Save authenticated human match statistics and a lifetime kill leaderboard in SQLite.
+- Preserve existing team-switch cooldowns across eligible reconnects.
+
+### Fixed
+
+- Require a new connection before a client can authenticate as a different player.
+
 ## 2.4.2 (unreleased)
 
-### English
-
-#### Added
+### Added
 
 - Report received and client-reported module counts for the last completed PRZAC scan.
 - Show recent command permission decisions with `!adminaudit` without exposing arguments or player identifiers.
 
-#### Fixed
+### Fixed
 
 - Give PRZAC heartbeats and paced cvar replies reliable command slots during module scans.
 - Exclude the auto-role key and engine passwords from PRZAC cvar replies.
 
-### Deutsch
-
-#### Added
-
-- Empfangene und vom Client gemeldete Modulzahlen für den letzten abgeschlossenen PRZAC-Scan anzeigen.
-- Letzte Berechtigungsentscheidungen mit `!adminaudit` anzeigen, ohne Argumente oder Spielerkennungen offenzulegen.
-
-#### Fixed
-
-- PRZAC-Heartbeats und dosierten Cvar-Antworten während Modulscans Platz für zuverlässige Befehle geben.
-- Auto-Rollenschlüssel und Engine-Passwörter von PRZAC-Cvar-Antworten ausschließen.
-
 ## 2.4.1 (unreleased)
 
-### English
-
-#### Added
+### Added
 
 - Fill objective teams with managed Omni-Bot players while reserving slots for humans.
 - Optionally balance human teams during warmup or when an eligible player is in limbo.
 
-#### Fixed
+### Fixed
 
 - Prevent bots using the loopback address from receiving local referee privileges.
 
-### Deutsch
-
-#### Added
-
-- Objective-Teams mit verwalteten Omni-Bots auffüllen und Plätze für Menschen freihalten.
-- Menschliche Teams optional im Warmup oder bei einem geeigneten Spieler im Limbo ausgleichen.
-
-#### Fixed
-
-- Bots mit Loopback-Adresse erhalten keine lokalen Schiedsrichterrechte.
-
 ## 2.4.0 (unreleased)
 
-### English
-
-#### Added
+### Added
 
 - Configure inclusive human-player limits per map for objective rotation.
 - Optionally filter objective vote candidates by the current population and rotation pool.
-
-### Deutsch
-
-#### Added
-
-- Inklusive Grenzen für menschliche Spieler pro Karte in der Objective-Rotation konfigurieren.
-- Kandidaten für Objective-Abstimmungen optional nach Spielerzahl und Rotationsliste filtern.
 
 ## 2.3.8 (unreleased)
 
 ### Added
 
-- Native Auto Shoutcaster and Auto Referee grant roles after Xmod GUID authentication and a private key challenge. Both roles are disabled by default.
+- Native Auto Shoutcaster and Auto Referee grant roles after PARAZIT GUID authentication and a private key challenge. Both roles are disabled by default.
 - Display the remaining fuse seconds on the dynamite crosshair and keep the countdown tied to the fuse set when the charge was armed.
 
 ### Fixed
 
 - Auto-role verification waits for the connection command burst to clear and retries if the engine throttles the response.
-- Space out background JXAC status and module reports so the engine's flood protection can deliver them to the server.
+- Space out background PRZAC status and module reports so the engine's flood protection can deliver them to the server.
 
 ### Modified
 
-- Rename Xmod GUID, Authentication, and Database to PARAZIT. Migrate the default SQLite database to `parazit.db` with a backup and preserve existing GUIDs and authentication protocol.
-- Rename JXAC to PRZAC, import legacy configurations and screenshots, and retain legacy cvar and command aliases.
+- Standardize PARAZIT identity and authentication names. Migrate the default SQLite database to `parazit.db` with a backup and preserve existing GUIDs and authentication protocol.
+- Standardize the PRZAC name, import existing configurations and screenshots, and retain compatibility aliases.
 
 ## 2.3.7 — Advanced Map Rotation (unreleased)
 
@@ -91,7 +66,6 @@ V1 adds opt-in objective-mode population-aware fallback rotation: count connecte
 - Resolve GeoIP country after session initialization and restoration.
 - Include country and masked IPv4 in the native human connection announcement; hide other address formats.
 - Preserve existing country flag configuration and skip announcements on map changes.
-- Remove the duplicate German changelog translation.
 
 
 ## 2.3.6 — Advanced Map Voting (validated; release publication pending)
@@ -119,7 +93,7 @@ Updated: 2026-10-09 · Unreleased
   - Fixed macOS architecture checks and Universal packaging in GitHub Actions; added missing Alpine Linux headers.
   - Fixed configuration documentation lookup on case-sensitive filesystems to unblock Linux documentation builds.
   - Removed a duplicate cvar reference that broke Read the Docs builds on Linux.
-  - Store relative admin and JXAC logs in the mod directory; default JXAC logs use `jxac/jxac.log`.
+  - Store relative admin and PRZAC logs in the mod directory; default PRZAC logs use `PRZAC/PRZAC.log`.
   - Prevented duplicate archive members when rebuilding WASM libraries.
   - Moved VPN API checks off the game thread; cancelled stale decisions after disconnects and map changes.
   - Isolated Unix VPN socket signals and kept DNS resolver code loaded across map changes; preserved musl crash logs.
@@ -134,8 +108,8 @@ Updated: 2026-10-09 · Unreleased
   - Corrected the PPSH graphic in the Limbo menu.
   - Applied custom weapon settings consistently on the server and client, including zero values and disabled flags.
   - Reapplied forced cvars continuously and restored them after client restarts.
-  - Preserved chat text and special characters; limited JXAC bulk traffic and adapted UDP screenshot chunks to engine limits.
-  - Fixed false JXAC heartbeat timeouts after connecting, map changes and client restarts; cleared stale client state.
+  - Preserved chat text and special characters; limited PRZAC bulk traffic and adapted UDP screenshot chunks to engine limits.
+  - Fixed false PRZAC heartbeat timeouts after connecting, map changes and client restarts; cleared stale client state.
   - Persisted timed and permanent `!nospam` restrictions, sharing one cooldown across text and voice channels.
 
 - **Modified:**
@@ -152,7 +126,7 @@ Updated: 2026-10-09 · Unreleased
   - Complete `server.cfg`, `parazit.cfg` and a blank `server-private.cfg` template in release archives.
   - Sphinx documentation and Read the Docs configuration with searchable command and cvar references.
   - Built-in Antirush and VPN admin commands with permissions, help and audit logs.
-  - Persistent VPN IP/range lists and authenticated Xmod GUID exemptions, compatible with the old Java database.
+  - Persistent VPN IP/range lists and authenticated PARAZIT GUID exemptions, compatible with the old Java database.
   - Native Antirush with 30 map presets, objective/trickplant protection, bot holds, class charge drain and an authenticated GUID editor.
   - Integrated PR #192 VPN providers with bundled JsonCpp and native Windows, Linux and macOS support.
   - Extended VPN release builds to Linux x86/x64/ARM64, macOS Intel/Apple Silicon and separate Alpine/musl modules.

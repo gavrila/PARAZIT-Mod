@@ -3347,6 +3347,7 @@ void ClientDisconnect( int clientNum ) {
 	if ( !ent->client ) {
 		return;
 	}
+	xmod::rememberPlayerDisconnect(clientNum);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Notify omnibot that the entity is being deleted to properly invalidate

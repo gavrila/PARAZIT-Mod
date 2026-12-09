@@ -4,6 +4,9 @@
 #include <string>
 #include <vector>
 #include <ctime>
+#include <array>
+#include <map>
+#include <cstdint>
 #include <sqlite3.h>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -11,6 +14,11 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 namespace xmod {
+
+struct PlayerTotals {
+    enum Field { Kills, Deaths, Headshots, Hits, Shots, Xp, PlayMs, Wins, Losses, Objectives, Count };
+    std::array<int64_t, Count> values{};
+};
 
 struct UserData {
     int id;
@@ -71,6 +79,10 @@ public:
     bool open(const std::string& path);
     void close();
     bool isOpened() const { return isOpen; }
+    bool savePlayerTotals(const std::map<int, PlayerTotals>& pending);
+    bool readPlayerTotals(int userId, PlayerTotals& totals);
+    bool resetPlayerTotals(int userId);
+    bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows);
 
     // User operations
     bool addUser(const std::string& guid, const std::string& hwid, const std::string& name);

@@ -1943,6 +1943,7 @@ G_InitGame
 ============
 */
 void G_InitGame( int levelTime, int randomSeed, int restart ) {
+	xmod::resetPlayerReconnects(restart != 0);
     BG_InitWeaponScriptState();
 
 	int					i;
@@ -3328,6 +3329,11 @@ void BeginIntermission( void ) {
 	}
 
 	trap_SetConfigstring( CS_INTERMISSION_START_TIME, va( "%i", level.intermissiontime ) );
+	char winnerInfo[MAX_STRING_CHARS];
+	trap_GetConfigstring(CS_MULTI_MAPWINNER, winnerInfo, sizeof(winnerInfo));
+	const char* winner = Info_ValueForKey(winnerInfo, "winner");
+	xmod::finishPlayerStatistics(!strcmp(winner, "0") ? TEAM_AXIS :
+	                            !strcmp(winner, "1") ? TEAM_ALLIES : TEAM_FREE);
     cvars::gameState.set( GS_INTERMISSION );
 
 	FindIntermissionPoint();
@@ -4639,6 +4645,7 @@ void G_RunFrame( int levelTime ) {
 	// update to team status?
 	CheckTeamStatus();
 	PRZRosterFrame();
+	xmod::samplePlayerStatistics();
 
 	// cancel vote if timed out
 	CheckVote();

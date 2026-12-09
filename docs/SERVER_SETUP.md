@@ -1,17 +1,15 @@
-# Server setup / Server einrichten
-
-## English
+# Server setup
 
 ### Install the release
 
 Copy the PARAZIT-Mod PK3 and the server module matching your engine's operating system
-and architecture into its `xmod` mod directory. Use the loose `server.cfg`,
+and architecture into its `parazit` mod directory. Use the loose `server.cfg`,
 `parazit.cfg`, `server-private.cfg` and `antirush/` files from the release ZIP.
 The Antirush directory belongs on the server filesystem and is absent from the
 PK3 so administrators can edit map rules directly.
 
 The server's writable mod directory is `<fs_homepath>/<fs_game>`; with
-`fs_game parazit`, this is `<fs_homepath>/xmod`. Install the configuration and
+`fs_game parazit`, this is `<fs_homepath>/parazit`. Install the configuration and
 editable server data there. Keep the PK3/client files accessible through the
 engine's normal mod search path. Preserve existing user/level databases,
 custom Antirush rules and private settings when updating.
@@ -68,42 +66,21 @@ The relative log defaults resolve inside the writable mod directory:
 
 Existing explicit absolute log paths remain supported. Legacy paths beginning
 with the current mod folder, such as `parazit/admin.log`, are normalized to avoid
-an extra nested `xmod` directory.
+an extra nested mod directory.
 
-## Deutsch
+### Lifetime statistics and reconnects
 
-### Installation
+| Setting | Default | Values |
+| --- | --- | --- |
+| `g_parazitPersistentStats` | `0` | `0` disables collection and `1` saves authenticated human totals during live play. |
+| `g_parazitReconnectWindow` | `0` | `0` disables protection. Set `1`–`300` seconds to preserve the team-switch cooldown during an authenticated reconnect on the current map. |
 
-PK3 und das zur Server-Engine passende Modul in den Mod-Ordner kopieren.
-`server.cfg`, `parazit.cfg`, `server-private.cfg` und `antirush/` kommen als lose
-Dateien aus dem Release-ZIP auf den Server. `antirush/` liegt nicht in der PK3,
-damit Map-Regeln direkt bearbeitet werden können.
+`!stats [PLAYER]` shows current round statistics and saved totals when collection
+is enabled. `!stats --top` ranks up to ten players by kills, breaking ties by
+fewer deaths. The server console can reset an online authenticated player's
+totals with `!stats --reset PLAYER`. Engineer objectives follow the existing
+round counters. XP Save continues to control the player's session XP separately.
 
-Der beschreibbare Mod-Ordner ist `<fs_homepath>/<fs_game>`, normalerweise
-`<fs_homepath>/xmod`. Dort Konfiguration und veränderliche Serverdaten ablegen.
-Vorhandene Benutzer-/Level-Datenbanken, eigene Antirush-Regeln und private
-Einstellungen bei Updates erhalten. Der Serverstart erfolgt beispielsweise
-mit `etlded64 +set fs_game parazit +exec server.cfg`; den Dateinamen der Engine
-und bei Bedarf `fs_homepath` an die eigene Installation anpassen.
-
-### Konfiguration und Verwaltung
-
-`server.cfg` enthält Host-, Netzwerk-, MOTD- und Maprotationseinstellungen.
-Es lädt zuerst `parazit.cfg` für Mod-/Gameplay-/Admin-/Log-Einstellungen und danach
-`server-private.cfg` für Passwörter und VPN-Keys. Erst anschließend startet die
-Maprotation. Jede aktive Cvar hat in den Vorlagen einen zuständigen Ort.
-
-Die private Vorlage enthält sieben leere Zugangsdatenfelder. Nur benötigte
-Werte eintragen, die vorhandene Datei bei Updates erhalten und keine echten
-Keys oder Passwörter in Git oder eine PK3 übernehmen. Die
-[Cvar-Referenz](_generated/registered-cvars.md) zeigt die Quellcode-Defaults;
-die Release-Vorlagen enthalten zusätzlich dokumentierte Starteinstellungen.
-
-`g_admin 1` aktiviert das Adminsystem. `!help` und `!help BEFEHL` zeigen die
-verfügbaren Befehle und Rechte. Spieler benötigen eine bestätigte interne
-GUID; Serverkonsole/RCON sind vertrauenswürdig. Antirush, VPN und PRZAC sind
-in den verlinkten Anleitungen beschrieben.
-
-`admin.log` und `przac/przac.log` liegen relativ zu `<fs_homepath>/<fs_game>`.
-Explizite absolute Pfade funktionieren weiterhin. Ein alter führender
-Mod-Ordner wie `parazit/admin.log` erzeugt keinen zusätzlichen `xmod`-Unterordner.
+The database creates its statistics table on startup. A server restart retains
+saved totals. Recent samples are written periodically and when a round or
+server session ends.
