@@ -34,9 +34,7 @@ AbstractCommand::PostAction Stats::doExecute(Context& txt) {
         }
         Client* target;
         if (lookupPLAYER(txt._args[2], txt, target)) return PA_ERROR;
-        const int user = xmod::authenticatedPlayerId(target->slot);
-        xmod::flushPlayerStatistics();
-        if (!user || !xmod::g_database || !xmod::g_database->resetPlayerTotals(user)) {
+        if (!xmod::resetPlayerStatistics(target->slot)) {
             txt._ebuf << "Could not reset totals for this authenticated player.";
             return PA_ERROR;
         }

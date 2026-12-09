@@ -157,10 +157,20 @@ int authenticatedPlayerId(int slot) {
     return g_sessions[slot]->getUserId();
 }
 
-void flushPlayerStatistics() {
-    if (!pendingTotals.empty() && g_database && g_database->savePlayerTotals(pendingTotals)) {
-        pendingTotals.clear();
-    }
+bool flushPlayerStatistics() {
+    if (pendingTotals.empty()) return true;
+    if (!g_database || !g_database->savePlayerTotals(pendingTotals)) return false;
+    pendingTotals.clear();
+    return true;
+}
+
+bool resetPlayerStatistics(int slot) {
+    const int user = authenticatedPlayerId(slot);
+    if (!user || !g_database) return false;
+    if (statisticsEnabled()) samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
+    if (!g_database->resetPlayerTotals(user)) return false;
+    pendingTotals.erase(user);
+    return true;
 }
 
 void samplePlayerStatistics() {
