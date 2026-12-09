@@ -175,7 +175,8 @@ void CG_ScoresDown_f( void ) {
 		cg.scoresRequestTime = cg.time;
 
 		// OSP - we get periodic score updates if we are merging clients
-		if(!cg.demoPlayback && cg.mvTotalClients < 1) trap_SendClientCommand( "score" );
+		if (!cg.demoPlayback && cg.mvTotalClients < 1)
+			trap_SendClientCommand(cg_parazitScoreboardIntegrity.integer ? "score przac" : "score");
 
 		// leave the current scores up if they were already
 		// displayed, but if this is the first hit, clear them out

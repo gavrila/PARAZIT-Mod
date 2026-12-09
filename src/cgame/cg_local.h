@@ -878,6 +878,8 @@ typedef struct {
 	int			teamScores[2];
 	int			teamPlayers[TEAM_NUM_TEAMS]; // JPW NERVE for scoreboard
 	score_t		scores[MAX_CLIENTS];
+	char scoreboardIntegrity[MAX_CLIENTS + 1];
+	int scoreboardIntegrityUntil;
 	qboolean	showScores;
 	qboolean	scoreBoardShowing;
 	int			scoreFadeTime;
@@ -2560,6 +2562,11 @@ extern	vmCvar_t		cg_drawCam;
 
 // Kill/Death notifications
 extern	vmCvar_t		cg_drawKillNotifications;
+extern vmCvar_t cg_parazitKillDetails;
+extern vmCvar_t cg_parazitHeadshotSound;
+extern vmCvar_t cg_parazitScoreboardRoles;
+extern vmCvar_t cg_parazitScoreboardIntegrity;
+extern vmCvar_t cg_parazitScoreboardRank;
 
 // Artillery Hints
 extern	vmCvar_t		cg_artilleryHints;
@@ -2752,7 +2759,8 @@ void CG_ShoutcasterDynamite( int num );
 qboolean PointVisible( vec3_t point );
 void CG_KillSpreeMessages( const char *client, int kills, const char *message );
 void CG_DrawKillNotifications( void );
-void CG_SetKillNotification( const char *victimName, qboolean isRevenge );
+void CG_SetKillNotification( const char *victimName, qboolean isRevenge,
+                             bool headshot, int streak, int multikill );
 void CG_SetDeathNotification( const char *killerName, qboolean wasRevenged, int attackerHP );
 void CG_SetAssistNotification( const char *message );
 

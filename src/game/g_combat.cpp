@@ -378,6 +378,8 @@ player_die
 void BotRecordTeamDeath( int client );
 
 void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath ) {
+	const qboolean headshot = self->deathWasHeadshot;
+	self->deathWasHeadshot = qfalse;
 	int			contents = 0, i, killer = ENTITYNUM_WORLD;
 	const char*	killerName = "<world>";
 	qboolean	nogib = qtrue;
@@ -669,7 +671,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 			// Send custom kill notification to attacker (includes revenge status)
 			trap_SendServerCommand(attacker->s.number, 
-				va("xkill %d %d", self->s.number, isRevenge ? 1 : 0));
+				va("xkill %d %d %d %d %d", self->s.number, isRevenge ? 1 : 0,
+				   headshot ? 1 : 0, attacker->client->pers.killspreekills,
+				   g_killingSpree.integer ? attacker->client->pers.multikills : 0));
 			
 			// Send custom death notification to victim (includes if they were revenged and attacker's HP)
 			int attackerHP = attacker->health;

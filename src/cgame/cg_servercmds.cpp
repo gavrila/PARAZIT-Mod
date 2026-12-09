@@ -2588,19 +2588,28 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	if (!Q_stricmp(cmd, "przac_score")) {
+		Q_strncpyz(cg.scoreboardIntegrity, CG_Argv(1), sizeof(cg.scoreboardIntegrity));
+		cg.scoreboardIntegrityUntil = cg.time + 3000;
+		return;
+	}
+
 	if( !Q_stricmp( cmd, "ksmsg" )) {
 		CG_KillSpreeMessages( CG_TranslateString(CG_Argv(1)), atoi(CG_Argv(2)), CG_TranslateString(CG_Argv(3)));
 		return;
 	}
 
 	// xkill: Custom kill notification (includes revenge status)
-	// Format: xkill <victim_clientNum> <isRevenge (0/1)>
+	// Older servers send only the victim and revenge fields.
 	if( !Q_stricmp( cmd, "xkill" )) {
 		int victimNum = atoi(CG_Argv(1));
 		qboolean isRevenge = (qboolean)(atoi(CG_Argv(2)) != 0);
 		
 		if( victimNum >= 0 && victimNum < MAX_CLIENTS && cgs.clientinfo[victimNum].infoValid ) {
-			CG_SetKillNotification( cgs.clientinfo[victimNum].name, isRevenge );
+			const bool headshot = atoi(CG_Argv(3)) == 1;
+			const int streak = atoi(CG_Argv(4));
+			const int multikill = atoi(CG_Argv(5));
+			CG_SetKillNotification(cgs.clientinfo[victimNum].name, isRevenge, headshot, streak, multikill);
 		}
 		return;
 	}

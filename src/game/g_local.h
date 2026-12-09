@@ -387,6 +387,7 @@ struct gentity_s {
 	gentity_t	*teammaster;	// master of the team
 
 	meansOfDeath_t	deathType;
+	qboolean deathWasHeadshot;
 
 	int			watertype;
 	int			waterlevel;

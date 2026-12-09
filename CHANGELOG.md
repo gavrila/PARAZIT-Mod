@@ -1,5 +1,14 @@
 # PARAZIT-Mod changelog
 
+## 2.4.4 (unreleased)
+
+### Added
+
+- Add client options for headshot sounds and headshot, streak, and multikill details in kill notifications.
+- Add optional scoreboard ranks and referee and shoutcaster labels.
+- Show a PRZAC heartbeat indicator to authenticated viewers with the PRZAC status permission.
+- Link the official Wiki from the README.
+
 ## 2.4.3 (unreleased)
 
 ### Added

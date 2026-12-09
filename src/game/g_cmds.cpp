@@ -155,7 +155,25 @@ Request current scoreboard information
 */
 void Cmd_Score_f( gentity_t *ent ) {
 	ent->client->wantsscore = qtrue;
-//	G_SendScore( ent );
+	if (trap_Argc() != 2) return;
+	char option[16];
+	trap_Argv(1, option, sizeof(option));
+	if (Q_stricmp(option, "przac")) return;
+
+	const int recipient = ent - g_entities;
+	char integrity[MAX_CLIENTS + 1] = {};
+	if (cvars::g_admin.ivalue && xmod::authenticatedPlayerId(recipient) &&
+	    xmod::hasClientPrivilege(recipient, cmd::builtins::jxacStatus._privilege) &&
+	    cvar::objects::g_jxacEnable.ivalue) {
+		for (int slot = 0; slot < MAX_CLIENTS; ++slot) {
+			integrity[slot] = '-';
+			if (slot >= level.maxclients || level.clients[slot].pers.connected != CON_CONNECTED ||
+			    (g_entities[slot].r.svFlags & SVF_BOT)) continue;
+			const auto* data = jxac::Server::getPlayerData(slot);
+			if (data && (data->status & JXAC_STATUS_HEARTBEAT)) integrity[slot] = 'H';
+		}
+	}
+	trap_SendServerCommand(recipient, va("przac_score \"%s\"", integrity));
 }
 
 /*

@@ -298,6 +298,23 @@ int WM_DrawObjectives( int x, int y, int width, float fade ) {
 	return y;
 }
 
+static const char* WM_ScoreboardName(const score_t* score, const clientInfo_t& client) {
+	const char* rank = "";
+	if (cg_parazitScoreboardRank.integer && client.team != TEAM_SPECTATOR && score->ping >= 0) {
+		int position = 1;
+		for (const score_t* earlier = cg.scores; earlier < score; ++earlier) {
+			if (earlier->ping >= 0 && cgs.clientinfo[earlier->client].team == client.team) ++position;
+		}
+		rank = va("^7%d. ", position);
+	}
+	const char* referee = cg_parazitScoreboardRoles.integer && client.refStatus > RL_NONE ? "^3R^7 " : "";
+	const char* caster = cg_parazitScoreboardRoles.integer && client.shoutcaster ? "^5SC^7 " : "";
+	const char* integrity = cg_parazitScoreboardIntegrity.integer && cg.time < cg.scoreboardIntegrityUntil &&
+	                        cg.scoreboardIntegrity[score->client] == 'H' ? "^2AC^7 " : "";
+	if (!*rank && !*referee && !*caster && !*integrity) return client.name;
+	return va("%s%s%s%s%s", rank, referee, caster, integrity, client.name);
+}
+
 static void WM_DrawClientScore( int x, int y, score_t *score, float *color, float fade ) {
 	int maxchars, offset;
 	int i, j;
@@ -408,8 +425,10 @@ static void WM_DrawClientScore( int x, int y, score_t *score, float *color, floa
 	// Draw name with reduced size (-30%) with shadow
 	{
 		int nameYOff = y + (SMALLCHAR_HEIGHT - SCORE_CHAR_HEIGHT) / 2;
-		CG_DrawStringExt( int(tempx), nameYOff, ci->name, hcolor, qfalse, qtrue, SCORE_CHAR_WIDTH, SCORE_CHAR_HEIGHT, maxchars );
-		maxchars -= CG_DrawStrlen( ci->name );
+		const char* name = WM_ScoreboardName(score, *ci);
+		CG_DrawStringExt( int(tempx), nameYOff, name, hcolor, qfalse, qtrue, SCORE_CHAR_WIDTH, SCORE_CHAR_HEIGHT, maxchars );
+		const int nameLength = CG_DrawStrlen(name);
+		maxchars -= nameLength;
 
 		// Draw medals
 		buf[0] = '\0';
@@ -419,7 +438,7 @@ static void WM_DrawClientScore( int x, int y, score_t *score, float *color, floa
 		}
 		maxchars--;
 		if (maxchars > 0)
-			CG_DrawStringExt( int(tempx + (BG_drawStrlen(ci->name) * SCORE_CHAR_WIDTH + SCORE_CHAR_WIDTH)), nameYOff, buf, hcolor, qfalse, qtrue, SCORE_CHAR_WIDTH, SCORE_CHAR_HEIGHT, maxchars );
+			CG_DrawStringExt( int(tempx + (nameLength + 1) * SCORE_CHAR_WIDTH), nameYOff, buf, hcolor, qfalse, qtrue, SCORE_CHAR_WIDTH, SCORE_CHAR_HEIGHT, maxchars );
 	}
 
 	tempx += playerWidth - offset;
@@ -630,10 +649,12 @@ static void WM_DrawClientScore_Small( int x, int y, score_t *score, float *color
 	// draw name with reduced size (-30%) with shadow
 	{
 		int nameYOff = y + (MINICHAR_HEIGHT - SCORE_MINI_HEIGHT) / 2;
-		CG_DrawStringExt( int(tempx), nameYOff, ci->name, hcolor, qfalse, qtrue, SCORE_MINI_WIDTH, SCORE_MINI_HEIGHT, maxchars );
+		const char* name = WM_ScoreboardName(score, *ci);
+		CG_DrawStringExt( int(tempx), nameYOff, name, hcolor, qfalse, qtrue, SCORE_MINI_WIDTH, SCORE_MINI_HEIGHT, maxchars );
 
 		// CHRUKER: b033 - Added to draw medals
-		maxchars -= CG_DrawStrlen( ci->name );
+		const int nameLength = CG_DrawStrlen(name);
+		maxchars -= nameLength;
 	
 		buf[0] = '\0';
 		for( i = 0; i < SK_NUM_SKILLS; i++ ) {
@@ -643,7 +664,7 @@ static void WM_DrawClientScore_Small( int x, int y, score_t *score, float *color
 		maxchars--;
 	
 		if (maxchars > 0)
-			CG_DrawStringExt( int(tempx + (BG_drawStrlen(ci->name) * SCORE_MINI_WIDTH + SCORE_MINI_WIDTH)), nameYOff, buf, hcolor, qfalse, qtrue, SCORE_MINI_WIDTH, SCORE_MINI_HEIGHT, maxchars );
+			CG_DrawStringExt( int(tempx + (nameLength + 1) * SCORE_MINI_WIDTH), nameYOff, buf, hcolor, qfalse, qtrue, SCORE_MINI_WIDTH, SCORE_MINI_HEIGHT, maxchars );
 		// b033
 	}
 
@@ -1090,6 +1111,11 @@ qboolean CG_DrawScoreboard( void ) {
 	}
 
 	if( cg.showScores || cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
+		if (cg_parazitScoreboardIntegrity.integer && !cg.demoPlayback && cg.mvTotalClients < 1 &&
+		    cg.scoresRequestTime + 2000 < cg.time) {
+			cg.scoresRequestTime = cg.time;
+			trap_SendClientCommand("score przac");
+		}
 		fade = 1.0;
 		fadeColor = colorWhite;
 	} else {

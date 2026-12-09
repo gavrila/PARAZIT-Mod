@@ -4,7 +4,13 @@
 
 PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native gameplay, server administration, and client interface features.
 
-[Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## What's new in 2.4.4 (development)
+
+Players can add headshot, streak, and multikill details to kill notifications and
+enable optional scoreboard ranks and status indicators. See the [client setup
+options](docs/SERVER_SETUP.md#client-hud-and-scoreboard).
 
 ## What's new in 2.4.3 (development)
 
