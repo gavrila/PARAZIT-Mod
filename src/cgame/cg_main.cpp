@@ -367,10 +367,10 @@ typedef struct {
 
 cvarTable_t		cvarTable[] = {
     { NULL, PARAZIT_WIRE_CLIENT_TITLE,       PARAZIT_title,       CVAR_ROM | CVAR_USERINFO },
-    { NULL, "cg_xmod_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
-    { NULL, "cg_xmod_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
-    { NULL, "cg_xmod_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
-    { NULL, "cg_xmod_repoUUID",    PARAZIT_repoUUID,    CVAR_ROM },
+    { NULL, "cg_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
+    { NULL, "cg_parazit_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
+    { NULL, "cg_parazit_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
+    { NULL, "cg_parazit_repoUUID",    PARAZIT_repoUUID,    CVAR_ROM },
 
     { &cg_console,         "cg_console",         "0", CVAR_ARCHIVE },
     { &cg_consoleShadowed, "cg_consoleShadowed", "1", CVAR_ARCHIVE },

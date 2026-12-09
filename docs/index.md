@@ -40,4 +40,4 @@ README
 ```
 
 Source code and releases: [PARAZIT-Mod](https://github.com/gavrila/PARAZIT-Mod).
-Upstream project: [Parazit](https://github.com/jay1110/xmod).
+Upstream source and attribution are recorded in the project credits.

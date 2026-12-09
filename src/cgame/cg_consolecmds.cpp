@@ -1205,6 +1205,7 @@ qboolean CG_ConsoleCommand( void ) {
 
 	cmd = CG_Argv(0);
 
+	if (!Q_stricmp(cmd, "xmodinfo")) cmd = "parazitinfo";
 	for ( i = 0 ; i < int(sizeof( commands ) / sizeof( commands[0] )) ; i++ ) {
 		if ( !Q_stricmp( cmd, commands[i].cmd ) ) {
 			commands[i].function();

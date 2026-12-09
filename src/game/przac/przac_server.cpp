@@ -1498,7 +1498,7 @@ bool Server::saveScreenshot( int clientNum, const unsigned char* data, int size 
                  "File: %s.jpg\n"
                  "Player: %s (%s)\n"
                  "IP: %s\n"
-                 "PARAZITGUID: %s\n"
+                 "PARAZIT GUID: %s\n"
                  "MAC: %s\n"
                  "Client: %s\n"
                  "Reason: %s\n",

@@ -8,7 +8,6 @@
 
 #include <game/g_local.h>
 
-#define OMNIBOT_NAME "xmod"
 #define OMNIBOT_MODNAME "xmod" // Preserve upstream bot compatibility
 #define OMNIBOT_MODVERSION PARAZIT_version
 

@@ -118,7 +118,7 @@ bool Session::guidReceived(const std::string& hashedGuid, const std::string& has
     guid = hashedGuid;
     hwid = hashedHwid;
 
-    G_Printf("^2[SQLite] Client %d - GUID: %s, HWID: %s\n", clientNum, guid.c_str(), hwid.substr(0, 8).c_str());
+    G_Printf("^2[SQLite] Validating PARAZIT GUID for client %d.\n", clientNum);
 
     // Check database
     if (!db || !db->isOpened()) {

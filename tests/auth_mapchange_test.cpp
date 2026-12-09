@@ -68,6 +68,14 @@ int main()
 
     parazit::Database database;
     check(database.open(":memory:"), "open isolated SQLite database");
+    database.addMapVotes("Oasis", 2);
+    database.addMapVotes("oasis", 3);
+    check(database.mapPopularity("OASIS") == 5, "map popularity preserves case-insensitive vote totals");
+    check(database.mapPopularity("radar") == 0, "maps without votes keep their base rotation weight");
+    PrivilegeSet granted, denied;
+    PrivilegeSet::decode(granted, denied, "+c/jxac_status", "");
+    check(granted.contains(cmd::builtins::przacStatus._privilege),
+          "previous PRZAC status permissions migrate to the current command");
     parazit::g_database = &database;
     parazit::Session session(&database);
     parazit::g_sessions[0] = &session;
