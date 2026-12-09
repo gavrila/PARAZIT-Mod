@@ -4,6 +4,11 @@
 
 PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. Version 2.3.6 is integrated into main and validated; GitHub release publication is pending.
 
+## What's new in 2.4.2 (development)
+
+PRZAC status reports how many module reports the server received for the last scan.
+Authorized administrators can review recent command permission decisions with `!adminaudit`.
+
 ## What's new in 2.4.1 (development)
 
 Servers can set a target population for managed Omni-Bot players and enable automatic
@@ -154,7 +159,7 @@ Full **Omnibot** integration for AI-controlled players:
 
 ```
 parazit/
-├── parazit-2.3.8.pk3      # Client-side assets (cgame, ui)
+├── parazit-<version>.pk3  # Client-side assets (cgame, ui)
 ├── qagame.mp.*.so      # Linux server module
 ├── qagame_mp_*.dll     # Windows server module
 ├── parazit.cfg            # Mod configuration

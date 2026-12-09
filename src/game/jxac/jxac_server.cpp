@@ -55,6 +55,13 @@ static const size_t MAX_CACHED_MODULES = 1024;
 static std::vector<ModuleDigest> moduleDigests[MAX_CLIENTS];
 static size_t nextModuleDigest[MAX_CLIENTS];
 static unsigned int validMd5Reports[MAX_CLIENTS];
+struct ModuleCoverage {
+    unsigned int baseline = 0;
+    unsigned int received = 0;
+    unsigned int claimed = 0;
+    int completedAt = -1;
+};
+static ModuleCoverage moduleCoverage[MAX_CLIENTS];
 static bool gamehackReported[MAX_CLIENTS];
 struct BanIdentity {
     std::string guid, hwid, ip, name;
@@ -414,6 +421,7 @@ void Server::init() {
     for (int i = 0; i < MAX_CLIENTS; ++i) evidence[i] = PendingEvidence();
     memset(nextModuleDigest, 0, sizeof(nextModuleDigest));
     memset(validMd5Reports, 0, sizeof(validMd5Reports));
+    for (auto& coverage : moduleCoverage) coverage = {};
     for (int i = 0; i < MAX_CLIENTS; ++i) memoryScanState[i] = MemoryScanState::NotReported;
     memoryScanEnabled = cvar::objects::g_jxacEnable.ivalue && cvar::objects::g_jxacModuleScan.ivalue;
     for (int i = 0; i < MAX_CLIENTS; ++i) moduleDigests[i].clear();
@@ -651,6 +659,7 @@ void Server::clientDisconnect( int clientNum ) {
     moduleDigests[clientNum].clear();
     nextModuleDigest[clientNum] = 0;
     validMd5Reports[clientNum] = 0;
+    moduleCoverage[clientNum] = {};
     gamehackReported[clientNum] = false;
     evidence[clientNum] = PendingEvidence();
     memoryScanState[clientNum] = MemoryScanState::NotReported;
@@ -679,6 +688,7 @@ void Server::clientBegin( int clientNum, bool cgameRestart ) {
         moduleDigests[clientNum].clear();
         nextModuleDigest[clientNum] = 0;
         validMd5Reports[clientNum] = 0;
+        moduleCoverage[clientNum] = {};
         memoryScanState[clientNum] = MemoryScanState::NotReported;
     }
 
@@ -1301,6 +1311,13 @@ void Server::printStatus( int clientNum, int recipient ) {
     output.write( "  Violations: %d\n", pd->violations );
     output.write( "  MD5 module reports: %u, cached modules: %d%s\n", validMd5Reports[clientNum],
         (int)moduleDigests[clientNum].size(), validMd5Reports[clientNum] ? "" : " (client support not confirmed)" );
+    const auto& coverage = moduleCoverage[clientNum];
+    if (coverage.completedAt >= 0) {
+        output.write("  Last module scan: %u received / %u client-reported, %d ms ago\n",
+                     coverage.received, coverage.claimed, level.time - coverage.completedAt);
+    } else {
+        output.write("  Last module scan: no completion reported\n");
+    }
     output.write("  Memory scan: %s (client report; not proof of a clean client)\n", getMemoryStatusString(clientNum));
     output.write( "  Last Heartbeat: %d ms ago\n", level.time - pd->lastHeartbeat );
     
@@ -1988,6 +2005,15 @@ void Server::handleMemoryHit(int clientNum, const char* ruleId) {
     // supplied by the server; no memory bytes, paths or arbitrary text arrive.
     const std::string details = "Memory fingerprint " + std::string(ruleId) + " [" + label + "]";
     reportGamehack(clientNum, details.c_str());
+}
+
+void Server::handleModuleComplete(int clientNum, unsigned int sent) {
+    if (!moduleScanActive(clientNum)) return;
+    auto& coverage = moduleCoverage[clientNum];
+    coverage.received = validMd5Reports[clientNum] - coverage.baseline;
+    coverage.claimed = sent;
+    coverage.baseline = validMd5Reports[clientNum];
+    coverage.completedAt = level.time;
 }
 
 void Server::handleModuleMd5(int clientNum, const char* md5, const char* sha1, const char* encodedBasename) {

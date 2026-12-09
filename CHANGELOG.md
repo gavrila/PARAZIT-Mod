@@ -1,5 +1,21 @@
 # PARAZIT-Mod changelog
 
+## 2.4.2 (unreleased)
+
+### English
+
+#### Added
+
+- Report received and client-reported module counts for the last completed PRZAC scan.
+- Show recent command permission decisions with `!adminaudit` without exposing arguments or player identifiers.
+
+### Deutsch
+
+#### Added
+
+- Empfangene und vom Client gemeldete Modulzahlen für den letzten abgeschlossenen PRZAC-Scan anzeigen.
+- Letzte Berechtigungsentscheidungen mit `!adminaudit` anzeigen, ohne Argumente oder Spielerkennungen offenzulegen.
+
 ## 2.4.1 (unreleased)
 
 ### English

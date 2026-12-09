@@ -13,6 +13,14 @@ public:
     ~AdminTest();
 };
 
+class AdminAudit final : public AbstractBuiltin {
+public:
+    AdminAudit();
+
+protected:
+    PostAction doExecute(Context&) override;
+};
+
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif // GAME_CMD_ADMINTEST_H

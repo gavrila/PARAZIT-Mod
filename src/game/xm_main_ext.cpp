@@ -241,9 +241,15 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		return qtrue;
 	}
 	
-	// Handle JXAC module complete
 	if (Q_stricmp(cmd, "jxac_module_complete") == 0) {
-		// Silently handled - no action needed
+		if (trap_Argc() == 2) {
+			char value[7];
+			trap_Argv(1, value, sizeof(value));
+			if (value[0] && strlen(value) <= 4 && strspn(value, "0123456789") == strlen(value)) {
+				const auto count = static_cast<unsigned int>(atoi(value));
+				if (count <= 4096) jxac::Server::handleModuleComplete(clientNum, count);
+			}
+		}
 		return qtrue;
 	}
 
