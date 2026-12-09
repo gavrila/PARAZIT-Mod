@@ -93,6 +93,30 @@ ui/przclean/header
  }
 }
 
+ui/przclean/button_wide
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/button_wide.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+  alphaGen identity
+ }
+}
+
+ui/przclean/accent
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/accent.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+  alphaGen identity
+ }
+}
+
 ui/przclean/chat_panel
 {
  nopicmip
