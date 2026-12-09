@@ -1,4 +1,18 @@
 #include <filesystem>
+#include <chrono>
+#include <cstring>
+#include <fstream>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <sddl.h>
+#elif !defined(__EMSCRIPTEN__)
+#include <cerrno>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 #include <bgame/impl.h>
 #include <bgame/xm_sha1.h>
 #include "xmod_globals.h"
@@ -34,6 +48,85 @@ bool backupDatabase(const std::string& sourcePath, const std::string& destinatio
     sqlite3_close(destination);
     sqlite3_close(source);
     return result == SQLITE_OK;
+}
+
+bool verifyBackupDatabase(const std::string& path) {
+    sqlite3* db = nullptr;
+    sqlite3_stmt* statement = nullptr;
+    const bool opened = sqlite3_open_v2(path.c_str(), &db, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK;
+    bool ok = false;
+    if (opened && sqlite3_prepare_v2(db, "PRAGMA quick_check", -1, &statement, nullptr) == SQLITE_OK &&
+        sqlite3_step(statement) == SQLITE_ROW) {
+        const auto* result = reinterpret_cast<const char*>(sqlite3_column_text(statement, 0));
+        ok = result && !std::strcmp(result, "ok") && sqlite3_step(statement) == SQLITE_DONE;
+    }
+    sqlite3_finalize(statement);
+    sqlite3_close(db);
+    return ok;
+}
+
+bool ensurePrivateBackupDirectory(const std::filesystem::path& path) {
+#ifdef _WIN32
+    PSECURITY_DESCRIPTOR descriptor = nullptr;
+    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            L"D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)",
+            SDDL_REVISION_1, &descriptor, nullptr)) return false;
+    SECURITY_ATTRIBUTES security = {sizeof(SECURITY_ATTRIBUTES), descriptor, FALSE};
+    const bool available = CreateDirectoryW(path.c_str(), &security) || GetLastError() == ERROR_ALREADY_EXISTS;
+    const DWORD attributes = available ? GetFileAttributesW(path.c_str()) : INVALID_FILE_ATTRIBUTES;
+    const bool secured = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) &&
+        !(attributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+        SetFileSecurityW(path.c_str(), DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
+                         descriptor);
+    LocalFree(descriptor);
+    return secured;
+#elif defined(__EMSCRIPTEN__)
+    return false;
+#else
+    if (mkdir(path.c_str(), S_IRWXU) != 0 && errno != EEXIST) return false;
+    struct stat status = {};
+    return lstat(path.c_str(), &status) == 0 && S_ISDIR(status.st_mode) &&
+           status.st_uid == geteuid() && !(status.st_mode & (S_IRWXG | S_IRWXO));
+#endif
+}
+
+bool copyBackupFile(const std::filesystem::path& source, const std::filesystem::path& destination) {
+    namespace fs = std::filesystem;
+    std::error_code error;
+    const auto type = fs::symlink_status(source, error).type();
+    if (type == fs::file_type::not_found &&
+        (!error || error == std::errc::no_such_file_or_directory)) return true;
+    if (error || type != fs::file_type::regular) return false;
+    return fs::copy_file(source, destination, error) && !error;
+}
+
+bool isBackupName(const std::string& name) {
+    if (name.size() != 30 || name.compare(0, 7, "backup-") || name[20] != '-') return false;
+    return name.find_first_not_of("0123456789", 7) == 20 &&
+           name.find_first_not_of("0123456789abcdef", 21) == std::string::npos;
+}
+
+void rotateServerBackups(const std::filesystem::path& directory, size_t retain) {
+    namespace fs = std::filesystem;
+    std::error_code error;
+    fs::directory_iterator entry(directory, error), end;
+    std::vector<fs::path> backups;
+    for (; !error && entry != end; entry.increment(error)) {
+        if (isBackupName(entry->path().filename().string()) &&
+            entry->symlink_status(error).type() == fs::file_type::directory && !error &&
+            fs::symlink_status(entry->path() / "COMPLETE", error).type() == fs::file_type::regular)
+            backups.push_back(entry->path());
+        if (error == std::errc::no_such_file_or_directory) error.clear();
+    }
+    if (error) return;
+    std::sort(backups.begin(), backups.end(), std::greater<fs::path>());
+    for (size_t index = retain; index < backups.size(); ++index) {
+        fs::remove_all(backups[index], error);
+        if (error) {
+            G_Printf("PARAZIT Backup: retention could not remove an old snapshot.\n");
+            break;
+        }
+    }
 }
 
 std::string selectDatabasePath(const std::string& directory, const std::string& filename) {
@@ -162,6 +255,83 @@ bool flushPlayerStatistics() {
     if (!g_database || !g_database->savePlayerTotals(pendingTotals)) return false;
     pendingTotals.clear();
     return true;
+}
+
+void createServerBackup() {
+    namespace fs = std::filesystem;
+    if (!g_database || !g_database->isOpened() || !flushPlayerStatistics()) {
+        G_Printf("PARAZIT Backup: the player database is unavailable.\n");
+        return;
+    }
+    const fs::path database(g_database->path());
+    const fs::path mod = database.parent_path();
+    const fs::path parent = mod.parent_path() / ".parazit-backups";
+    const fs::path root = parent / mod.filename();
+    if (!database.is_absolute() || mod.filename().empty() ||
+        !ensurePrivateBackupDirectory(parent) || !ensurePrivateBackupDirectory(root)) {
+        G_Printf("PARAZIT Backup: cannot secure the backup directory.\n");
+        return;
+    }
+
+    uint8_t bytes[4];
+    char suffix[sizeof(bytes) * 2 + 1];
+    sqlite3_randomness(sizeof(bytes), bytes);
+    xm_sha1::toHex(bytes, sizeof(bytes), suffix);
+    const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    const std::string name = "backup-" + std::to_string(now) + "-0" + suffix;
+    const fs::path staging = root / (".partial-" + name);
+    const fs::path published = root / name;
+    std::error_code error;
+    if (!fs::create_directory(staging, error)) {
+        G_Printf("PARAZIT Backup: could not create staging directory.\n");
+        return;
+    }
+    const fs::path snapshot = staging / "players.sqlite";
+    bool complete = backupDatabase(database.string(), snapshot.string()) && verifyBackupDatabase(snapshot.string());
+    for (const char* file : {"server.cfg", "parazit.cfg", "server-private.cfg", "level.db", "commands.db"}) {
+        if (complete) complete = copyBackupFile(mod / file, staging / file);
+    }
+    if (complete) {
+        std::ofstream marker(staging / "COMPLETE", std::ios::binary);
+        marker << "PARAZIT backup format 1\n" << database.filename().string() << '\n';
+        marker.close();
+        complete = !marker.fail();
+    }
+    if (complete) {
+        fs::rename(staging, published, error);
+        complete = !error;
+    }
+    if (!complete) {
+        fs::remove_all(staging, error);
+        G_Printf("PARAZIT Backup: snapshot failed verification or could not be saved.\n");
+        return;
+    }
+
+    const int configured = trap_Cvar_VariableIntegerValue("g_parazitBackupRetention");
+    const int retain = configured > 0 ? std::min(configured, 100) : 7;
+    rotateServerBackups(root, retain);
+    G_Printf("PARAZIT Backup: verified snapshot %s saved.\n", name.c_str());
+}
+
+void runScheduledBackup() {
+    static int64_t nextCheck = 0;
+    static int64_t nextBackup = 0;
+    const auto now = std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    if (now < nextCheck) return;
+    nextCheck = now + 5;
+
+    const int interval = trap_Cvar_VariableIntegerValue("g_parazitBackupInterval");
+    if (interval <= 0) {
+        nextBackup = 0;
+        return;
+    }
+    const int seconds = std::min(std::max(interval, 5), 1440) * 60;
+    if (!nextBackup) nextBackup = now + seconds;
+    if (now < nextBackup) return;
+    nextBackup = now + seconds;
+    createServerBackup();
 }
 
 bool resetPlayerStatistics(int slot) {

@@ -103,3 +103,32 @@ the PRZAC status command permission. The indicator describes a received
 heartbeat. Existing country flags, latency, and match statistics remain
 available. Old servers continue to display the original kill notification
 fields, and the server's existing `g_killingSpree` setting governs multikills.
+
+## Server backup and recovery
+
+| Setting | Default | Values |
+| --- | --- | --- |
+| `g_parazitBackupInterval` | `0` | `0` disables the scheduler. Use `5`–`1440` minutes for periodic snapshots. |
+| `g_parazitBackupRetention` | `7` | Keep `1`–`100` completed snapshots per mod directory. |
+
+Use `parazit_backup` from the dedicated console or RCON for an immediate snapshot.
+Use an absolute `fs_homepath` and keep its `.parazit-backups` directory outside
+any HTTP download directory. The server requires restrictive filesystem
+permissions and skips backup if these cannot be enforced. WebAssembly does not
+provide an operating-system-backed private backup directory.
+
+Each completed directory contains `players.sqlite`, available configuration and
+administration files, and a `COMPLETE` marker. The database is a consistent
+SQLite snapshot. The server verifies it before publishing the directory. Copy
+completed backups to protected storage as needed.
+
+To restore, stop every server using the target homepath. Keep a separate copy of
+its current database and configuration. Choose a completed snapshot and run
+`sqlite3 players.sqlite "PRAGMA quick_check;"` from that directory. The result
+must be `ok`. Read the original database filename on the second line of
+`COMPLETE`. Copy the verified snapshot to a temporary file in the writable mod
+directory, then replace the database with that file. Move any existing SQLite
+`-wal` and `-shm` files to the same rollback directory as the previous database
+before restarting. Restore only the configuration files you intend to revert,
+and keep private files restricted to server operators. After restart, check
+authentication, privileges, and statistics before reopening the server.

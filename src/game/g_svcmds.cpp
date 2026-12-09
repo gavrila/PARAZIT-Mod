@@ -1006,6 +1006,12 @@ qboolean	ConsoleCommand( void ) {
 
 	trap_Argv( 0, cmd, sizeof( cmd ) );
 
+	if (!Q_stricmp(cmd, "parazit_backup")) {
+		if (trap_Argc() == 1) xmod::createServerBackup();
+		else G_Printf("Usage: parazit_backup\n");
+		return qtrue;
+	}
+
 	if (antirush::consoleCommand()) {
 		return qtrue;
 	}

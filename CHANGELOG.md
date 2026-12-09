@@ -1,5 +1,12 @@
 # PARAZIT-Mod changelog
 
+## 2.4.5 (unreleased)
+
+### Added
+
+- Add scheduled and console-triggered private server snapshots with SQLite verification and retention.
+- Document offline restoration for player data and server configuration.
+
 ## 2.4.4 (unreleased)
 
 ### Added

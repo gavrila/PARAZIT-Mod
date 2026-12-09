@@ -79,6 +79,7 @@ public:
     bool open(const std::string& path);
     void close();
     bool isOpened() const { return isOpen; }
+    const std::string& path() const { return dbPath; }
     bool savePlayerTotals(const std::map<int, PlayerTotals>& pending);
     bool readPlayerTotals(int userId, PlayerTotals& totals);
     bool resetPlayerTotals(int userId);

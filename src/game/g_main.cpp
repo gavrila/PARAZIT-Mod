@@ -4646,6 +4646,7 @@ void G_RunFrame( int levelTime ) {
 	CheckTeamStatus();
 	PRZRosterFrame();
 	xmod::samplePlayerStatistics();
+	xmod::runScheduledBackup();
 
 	// cancel vote if timed out
 	CheckVote();

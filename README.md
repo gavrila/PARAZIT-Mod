@@ -6,6 +6,11 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
+## What's new in 2.4.5 (development)
+
+Servers can take private, verified SQLite snapshots with configuration and
+administration files. See the [backup and recovery guide](docs/SERVER_SETUP.md#server-backup-and-recovery).
+
 ## What's new in 2.4.4 (development)
 
 Players can add headshot, streak, and multikill details to kill notifications and

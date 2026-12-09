@@ -36,6 +36,8 @@ void samplePlayerStatistics();
 void finishPlayerStatistics(int winningTeam);
 bool flushPlayerStatistics();
 bool resetPlayerStatistics(int slot);
+void runScheduledBackup();
+void createServerBackup();
 void rememberPlayerDisconnect(int slot);
 void restorePlayerReconnect(int slot);
 void resetPlayerReconnects(bool restart);
