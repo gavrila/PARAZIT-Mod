@@ -17,6 +17,7 @@ supported previous database and PRZAC files.
 - Manage Omni-Bot population, difficulty, and classes per map, with population and skill-based balancing.
 - Save lifetime player stats, enforce temporary punishments, and retain eligible reconnect cooldowns and round XP.
 - Preview the unreleased Player Profile from the main menu or bind `parazitprofile` to a key. Current main development includes permanent ranks and UTC challenges when lifetime statistics are enabled.
+- View the authenticated lifetime kill leaderboard from the Player Profile or `!stats --top`.
 - Configure the existing missile camera and optional server-gated post-death camera in **PARAZIT Options → Cameras**.
 - Configure kill notifications, optional scoreboard details, and private SQLite snapshots.
 

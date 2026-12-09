@@ -4428,6 +4428,19 @@ void UI_RunMenuScript(char **args) {
 			return;
 		}
 
+		if (!Q_stricmp(name, "parazitLeaderboardRequest")) {
+			for (int i = 1; i <= 10; ++i) trap_Cvar_Set(va("ui_parazitLeaderboard%d", i), "");
+			uiClientState_t state;
+			trap_GetClientState(&state);
+			if (state.connState == CA_ACTIVE) {
+				trap_Cvar_Set("ui_parazitLeaderboardStatus", "Waiting for authenticated statistics...");
+				trap_Cvar_Set("ui_parazitProfileAction", "fetch");
+			} else {
+				trap_Cvar_Set("ui_parazitLeaderboardStatus", "Join a server to view the lifetime leaderboard.");
+			}
+			return;
+		}
+
 		if (!Q_stricmp(name, "parazitProfileSave")) {
 			uiClientState_t state;
 			trap_GetClientState(&state);

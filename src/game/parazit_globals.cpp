@@ -269,6 +269,7 @@ void sendPlayerProfile(int slot) {
     const int user = authenticatedPlayerId(slot);
     if (!user || !statisticsEnabled() || !g_database) {
         trap_SendServerCommand(slot, "parazitprofile unavailable");
+        trap_SendServerCommand(slot, "parazitleaderboard unavailable");
         return;
     }
     PlayerTotals totals;
@@ -276,6 +277,7 @@ void sendPlayerProfile(int slot) {
     if (!g_database->readPlayerTotals(user, totals) ||
         !g_database->readPlayerProgress(user, std::time(nullptr), progress)) {
         trap_SendServerCommand(slot, "parazitprofile unavailable");
+        trap_SendServerCommand(slot, "parazitleaderboard unavailable");
         return;
     }
     const auto setting = [](const char* name, int fallback, int maximum) {
@@ -299,6 +301,27 @@ void sendPlayerProfile(int slot) {
     }
     command += " \"" + progress.title + "\"";
     trap_SendServerCommand(slot, command.c_str());
+
+    flushPlayerStatistics();
+    std::vector<std::pair<std::string, int64_t>> leaders;
+    if (!g_database->readPlayerLeaders(leaders)) {
+        trap_SendServerCommand(slot, "parazitleaderboard unavailable");
+        return;
+    }
+    trap_SendServerCommand(slot, "parazitleaderboard clear");
+    const size_t count = (std::min)(leaders.size(), size_t(10));
+    for (size_t i = 0; i < count; ++i) {
+        std::string name = leaders[i].first.substr(0, 40);
+        for (auto& ch : name) {
+            const unsigned char value = static_cast<unsigned char>(ch);
+            if (value < 32 || value == 127 || ch == '^' || ch == '"' || ch == '\\' || ch == ';') ch = ' ';
+        }
+        const std::string row = "parazitleaderboard " + std::to_string(i + 1) + " " +
+            std::to_string(leaders[i].second) + " \"" + name + "\"";
+        trap_SendServerCommand(slot, row.c_str());
+    }
+    trap_SendServerCommand(slot, leaders.empty() ? "parazitleaderboard empty" :
+                           "parazitleaderboard complete");
 }
 
 bool flushPlayerStatistics() {

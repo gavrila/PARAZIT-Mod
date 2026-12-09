@@ -2434,6 +2434,37 @@ static void CG_PlayerProfile() {
     trap_Cvar_Set("ui_parazitProfileStatus", "Authenticated lifetime statistics");
 }
 
+static void CG_ParazitLeaderboardCommand() {
+    if (CG_Argc() == 2 && !strcmp(CG_Argv(1), "clear")) {
+        for (int i = 1; i <= 10; ++i) trap_Cvar_Set(va("ui_parazitLeaderboard%d", i), "");
+        trap_Cvar_Set("ui_parazitLeaderboardStatus", "Loading authenticated lifetime leaderboard...");
+        return;
+    }
+    if (CG_Argc() == 2 && !strcmp(CG_Argv(1), "empty")) {
+        trap_Cvar_Set("ui_parazitLeaderboardStatus", "No lifetime kills have been recorded yet.");
+        return;
+    }
+    if (CG_Argc() == 2 && !strcmp(CG_Argv(1), "complete")) {
+        trap_Cvar_Set("ui_parazitLeaderboardStatus", "Top 10 authenticated players by lifetime kills");
+        return;
+    }
+    if (CG_Argc() == 2 && !strcmp(CG_Argv(1), "unavailable")) {
+        trap_Cvar_Set("ui_parazitLeaderboardStatus", "Authenticated lifetime statistics are unavailable on this server.");
+        return;
+    }
+    if (CG_Argc() != 4) return;
+    const int place = atoi(CG_Argv(1));
+    const long long kills = strtoll(CG_Argv(2), nullptr, 10);
+    if (place < 1 || place > 10 || kills < 0) return;
+    char name[MAX_NETNAME];
+    Q_strncpyz(name, CG_Argv(3), sizeof(name));
+    for (char* ch = name; *ch; ++ch) {
+        if (static_cast<unsigned char>(*ch) < 32 || *ch == '^' || *ch == '"' ||
+            *ch == '\\' || *ch == ';') *ch = ' ';
+    }
+    trap_Cvar_Set(va("ui_parazitLeaderboard%d", place), va("%d.  %s  -  %lld kills", place, name, kills));
+}
+
 static void CG_ServerCommand( void ) {
 	const char	*cmd;
 	char		text[MAX_STRING_CHARS];
@@ -2446,6 +2477,7 @@ static void CG_ServerCommand( void ) {
 	}
 
     if (!strcmp(cmd, "parazitprofile")) { CG_PlayerProfile(); return; }
+    if (!strcmp(cmd, "parazitleaderboard")) { CG_ParazitLeaderboardCommand(); return; }
     if (!strcmp(cmd, "parazitmv")) { CG_ParazitMapVoteState(); return; }
     if (!strcmp( cmd, "pmR" )) {
         CG_TextPrint( TPRINT_PM, true );
