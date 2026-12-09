@@ -3127,14 +3127,18 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 	
-	// Check if the server commands handler can handle this command
 	if (!strcmp(cmd, xm_auth::CMD_ROLE_CHALLENGE)) {
 		if (trap_Argc() == 2) {
 			xm_client_auth::handleRoleChallenge(CG_Argv(1));
 		}
 		return;
 	}
+	if (!strcmp(cmd, xm_auth::CMD_ROLE_ACK)) {
+		xm_client_auth::acknowledgeRoleProof();
+		return;
+	}
 
+	// Check if the server commands handler can handle this command
 	if (xmod::g_serverCommandsHandler) {
 		std::vector<std::string> arguments;
 		for (int i = 1; i < trap_Argc(); ++i) {

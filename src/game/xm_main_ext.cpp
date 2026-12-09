@@ -85,6 +85,7 @@ static void ApplyAutoRoles(int clientNum) {
 	char proof[xm_auth::ROLE_PROOF_LENGTH + 2];
 	trap_Argv(1, proof, sizeof(proof));
 	if (!isValidHexString(proof, xm_auth::ROLE_PROOF_LENGTH)) return;
+	trap_SendServerCommand(clientNum, xm_auth::CMD_ROLE_ACK);
 
 	const std::string& guid = g_sessions[clientNum]->getGuid();
 	auto& sess = ent.client->sess;

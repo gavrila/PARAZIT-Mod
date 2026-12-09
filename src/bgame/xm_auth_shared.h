@@ -25,6 +25,7 @@ namespace xm_auth {
     constexpr int ROLE_PROOF_LENGTH = 40;
     constexpr char CMD_ROLE_CHALLENGE[] = "parazit_role_challenge";
     constexpr char CMD_ROLE_PROOF[] = "parazit_role_proof";
+    constexpr char CMD_ROLE_ACK[] = "parazit_role_ack";
 
     inline bool isRoleHex(const std::string& value, size_t length) {
         return value.size() == length &&
