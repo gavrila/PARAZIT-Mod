@@ -103,7 +103,14 @@ void	trap_AddCommand( const char *cmdName ) {
 	Engine::ptr( CG_ADDCOMMAND, cmdName );
 }
 
+static uint32_t lastClientCommandTime;
+
+uint32_t CG_LastClientCommandTime() {
+	return lastClientCommandTime;
+}
+
 void	trap_SendClientCommand( const char *s ) {
+	lastClientCommandTime = static_cast<uint32_t>(trap_Milliseconds());
 	Engine::ptr( CG_SENDCLIENTCOMMAND, s );
 }
 
