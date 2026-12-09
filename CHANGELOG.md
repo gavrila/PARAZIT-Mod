@@ -10,7 +10,7 @@
 - Add server cvars to configure combat reward thresholds and skill points.
 - Add an independent first-blood announcement toggle while preserving the legacy kill-spree behavior.
 - Add an optional private post-death camera that uses only the attacker's entity when it is present in the victim's normal snapshot.
-- Add native regression coverage for bounty, nemesis, MVP selection, and reward setting bounds.
+- Add native regression coverage for bounty, nemesis, MVP selection, reward setting bounds, and armed-dynamite protection.
 
 ### Fixed
 
