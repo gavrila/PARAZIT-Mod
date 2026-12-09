@@ -49,6 +49,13 @@ NOTES = {
     "omnibot_path": "Directory containing the architecture-matched Omni-bot library.",
     "g_mapConfigs": "Optional directory for per-map cfg files; empty disables per-map overrides.",
     "g_mapScriptDirectory": "Loose map-script directory; the starter selects the supplied mapscripts folder.",
+    "g_parazitGameMode": "0 = regular Objective gameplay, 1 = Gun Game, 2 = Zombie Mode. Latched; restart the map to apply.",
+    "g_parazitGunGameKillsPerLevel": "Enemy kills required to advance one Gun Game weapon stage (1-10).",
+    "g_parazitZombieRespawnDelay": "Delay before an infected player changes to the zombie team (0-60 seconds).",
+    "g_parazitRandomEvents": "Enable timed random events; 0 disables and 1 enables.",
+    "g_parazitRandomEventInterval": "Seconds between random events, clamped to 60-3600.",
+    "g_parazitRandomEventDuration": "Duration of each random event in seconds, clamped to 5-300.",
+    "g_parazitRandomEventTypes": "Bitmask: 1 = low gravity, 2 = speed boost, 4 = combined event; default 7 allows all.",
     "g_killSpreeLevels": "Space-separated kill counts; empty uses built-in spree thresholds.",
     "g_loseSpreeLevels": "Space-separated death counts; empty uses built-in losing-spree thresholds.",
     "g_defaultSkills": "Optional starting skill levels; leave empty for the built-in defaults.",
@@ -192,8 +199,7 @@ def generate():
             lines.extend([f"set {cvar.name} {quote(value)}", ""])
     lines.extend([
         "// " + "=" * 74,
-        "// Lua extension cvars (read directly, not registered with a default)",
-        "// Lua-Erweiterungen (direkt gelesen, ohne registrierten Default)",
+        "// Additional native PARAZIT gameplay cvars",
         "// " + "=" * 74,
         "// Enable experimental objective map voting.",
         "set g_parazitMapVote \"0\"",
@@ -333,7 +339,7 @@ def main():
         target.write_text(content, encoding="utf-8", newline="\n")
     counts = validate_templates()
     print(f"Verified {len(cvars)} unique registered cvars: {sum(c.writable for c in cvars)} configurable, "
-          f"{sum(not c.writable for c in cvars)} documented as read-only/state/development; plus 2 Lua extension cvars.")
+          f"{sum(not c.writable for c in cvars)} documented as read-only/state/development; plus native MapVote settings.")
     print("No active duplicates; settings by file: " + ", ".join(f"{name}={count}" for name, count in counts.items()))
 
 

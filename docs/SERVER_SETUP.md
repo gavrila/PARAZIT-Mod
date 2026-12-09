@@ -1,5 +1,10 @@
 # Server setup
 
+For mode selection, defaults, ranges and example configurations, see the
+[native game modes guide](GAME_MODES.md). Use the
+[manual graphical and gameplay checklist](MANUAL_GAMEPLAY_TESTS.md) for client
+validation before approving a stable release.
+
 ## Install the release
 
 Copy the PARAZIT-Mod PK3 and the server module matching your engine's operating system

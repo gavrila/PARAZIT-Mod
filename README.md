@@ -22,6 +22,16 @@ supported previous database and PRZAC files.
 
 [Installation and migration](docs/SERVER_SETUP.md) · [Changelog](CHANGELOG.md)
 
+## 2.5.2 game modes (development)
+
+The 2.5.2 development branch adds opt-in native Gun Game and Zombie Mode,
+retains ET's built-in Last Man Standing mode, and provides configurable timed
+movement events. Objective gameplay and random events remain unchanged by
+default. See the [game modes guide](docs/GAME_MODES.md) and the
+[manual graphical test checklist](docs/MANUAL_GAMEPLAY_TESTS.md). These
+features are not part of a stable release until their automated and manual
+validation is complete.
+
 ## What's new in 2.4.4 (development)
 
 Players can add headshot, streak, and multikill details to kill notifications and

@@ -431,6 +431,28 @@ set g_packDistance "1"
 // enable/disable panzer-war game mode.
 set g_panzerWar "0"
 
+// 0 = regular Objective gameplay, 1 = Gun Game, 2 = Zombie Mode. Latched; restart the map to apply.
+// Latched: takes effect after restart / Wirksam nach Neustart.
+set g_parazitGameMode "0"
+
+// Enemy kills required to advance one Gun Game weapon stage (1-10).
+set g_parazitGunGameKillsPerLevel "1"
+
+// Duration of each random event in seconds, clamped to 5-300.
+set g_parazitRandomEventDuration "30"
+
+// Seconds between random events, clamped to 60-3600.
+set g_parazitRandomEventInterval "180"
+
+// Enable timed random events; 0 disables and 1 enables.
+set g_parazitRandomEvents "0"
+
+// Bitmask: 1 = low gravity, 2 = speed boost, 4 = combined event; default 7 allows all.
+set g_parazitRandomEventTypes "7"
+
+// Delay before an infected player changes to the zombie team (0-60 seconds).
+set g_parazitZombieRespawnDelay "0"
+
 // allow players to pick up any weapon regardless of class.
 set g_pickAnyWeapon "0"
 
@@ -867,8 +889,7 @@ set g_vpnBlockerEnabled "0"
 set g_vpnBlockerMaxLevel "0"
 
 // ==========================================================================
-// Lua extension cvars (read directly, not registered with a default)
-// Lua-Erweiterungen (direkt gelesen, ohne registrierten Default)
+// Additional native PARAZIT gameplay cvars
 // ==========================================================================
 // Enable experimental objective map voting.
 set g_parazitMapVote "0"

@@ -1,5 +1,6 @@
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
+#include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
@@ -1817,6 +1818,34 @@ static void ClientCleanName( const char *in, char *out, int outSize )
 	}
 }
 
+static void G_ParazitSetGunGameLoadout( gclient_t *client ) {
+	static const weapon_t progression[] = {
+		WP_KNIFE, WP_NONE, WP_NONE, WP_STEN, WP_M97,
+		WP_PPSH, WP_GARAND, WP_FG42, WP_PANZERFAUST, WP_KNIFE
+	};
+	const int lastStage = parazit::gunGameFinalStage;
+	int stage = parazit::clampGunGameStage(client->pers.parazitGunGameLevel);
+	weapon_t weapon;
+	weapon = progression[stage];
+	if (stage == 1) weapon = client->sess.sessionTeam == TEAM_AXIS ? WP_LUGER : WP_COLT;
+	if (stage == 2) weapon = client->sess.sessionTeam == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
+	memset(client->ps.weapons, 0, sizeof(client->ps.weapons));
+	memset(client->ps.ammo, 0, sizeof(client->ps.ammo));
+	memset(client->ps.ammoclip, 0, sizeof(client->ps.ammoclip));
+	if (weapon == WP_NONE) return;
+	AddWeaponToPlayer(client, weapon, GetAmmoTableData(weapon)->defaultStartingAmmo,
+		GetAmmoTableData(weapon)->defaultStartingClip, qtrue);
+}
+
+static void G_ParazitSetZombieLoadout( gclient_t *client ) {
+	weapon_t weapon = WP_KNIFE;
+	memset(client->ps.weapons, 0, sizeof(client->ps.weapons));
+	memset(client->ps.ammo, 0, sizeof(client->ps.ammo));
+	memset(client->ps.ammoclip, 0, sizeof(client->ps.ammoclip));
+	AddWeaponToPlayer(client, weapon, GetAmmoTableData(weapon)->defaultStartingAmmo,
+		GetAmmoTableData(weapon)->defaultStartingClip, qtrue);
+}
+
 void G_StartPlayerAppropriateSound(gentity_t *ent, char *soundType) {
 }
 
@@ -3194,6 +3223,10 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	//}
 
 	SetWolfSpawnWeapons( client ); 
+	if (g_parazitGameMode.integer == 1)
+		G_ParazitSetGunGameLoadout(client);
+	else if (g_parazitGameMode.integer == 2 && client->pers.parazitZombie)
+		G_ParazitSetZombieLoadout(client);
 	
 	// START	Mad Doctor I changes, 8/17/2002
 

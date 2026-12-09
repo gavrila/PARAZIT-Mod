@@ -841,6 +841,11 @@ typedef struct {
 	int			lastArtilleryHintTime;
 	bool		autoRolePending;
 	char		autoRoleNonce[33];
+	int		parazitGunGameLevel;
+	int		parazitGunGameKills;
+	qboolean	parazitZombie;
+	qboolean	parazitZombiePending;
+	int		parazitZombieInfectTime;
 } clientPersistant_t;
 
 typedef struct {
@@ -2038,6 +2043,13 @@ extern vmCvar_t	bot_debug_anim;				// what animation is the bot playing?
 
 // parazit SQLite database
 extern vmCvar_t	g_userConfig;
+extern vmCvar_t g_parazitGameMode;
+extern vmCvar_t g_parazitGunGameKillsPerLevel;
+extern vmCvar_t g_parazitZombieRespawnDelay;
+extern vmCvar_t g_parazitRandomEvents;
+extern vmCvar_t g_parazitRandomEventInterval;
+extern vmCvar_t g_parazitRandomEventDuration;
+extern vmCvar_t g_parazitRandomEventTypes;
 
 void	trap_Print  ( const string& );
 void	trap_Printf ( const char *fmt );

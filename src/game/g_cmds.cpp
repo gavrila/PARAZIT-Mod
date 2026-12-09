@@ -688,6 +688,9 @@ qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t
 	respawnsLeft = client->ps.persistant[ PERS_RESPAWNS_LEFT ];
 	
 	G_TeamDataForString( teamName, client - level.clients, &team, &specState, &specClient );
+	if (g_parazitGameMode.integer == 2 && team != TEAM_SPECTATOR) {
+		team = client->pers.parazitZombie ? TEAM_AXIS : TEAM_ALLIES;
+	}
 
 	// g_teamChangeDelay: Team change flood protection
 	// Only apply when trying to join a playing team (not when going to spectator)

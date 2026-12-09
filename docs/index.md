@@ -4,7 +4,7 @@ PARAZIT-Mod extends Wolfenstein: Enemy Territory with gameplay settings, persist
 player records, administration, Lua scripting and Omni-bot support.
 
 Start with the server setup guide when installing or updating a release.
-Antirush and VPN administration have dedicated guides in English and German.
+Antirush and VPN administration have dedicated guides.
 The command and cvar references are generated from the documentation and code
 in the same checkout as this site.
 
@@ -13,6 +13,8 @@ in the same checkout as this site.
 :caption: Server administration
 
 SERVER_SETUP
+GAME_MODES
+MANUAL_GAMEPLAY_TESTS
 MAP_VOTING_2.3.6
 MAP_ROTATION_2.3.7
 ANTIRUSH

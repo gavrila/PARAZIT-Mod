@@ -1,0 +1,73 @@
+# PARAZIT Game Modes
+
+PARAZIT-Mod keeps Objective gameplay as the default. Alternative modes are
+opt-in and use native game code; they do not require Lua scripts. Configure the
+mode before starting a map because `g_parazitGameMode` is latched.
+
+## Mode selection
+
+| Setting | Default | Values |
+| --- | --- | --- |
+| `g_parazitGameMode` | `0` | `0` Objective rules, `1` Gun Game, `2` Zombie Mode. Latched; restart the map to apply. |
+| `g_parazitGunGameKillsPerLevel` | `1` | `1`–`10` eligible kills to advance each weapon stage. |
+| `g_parazitZombieRespawnDelay` | `0` | `0`–`60` seconds before an infected player changes to the zombie team. |
+| `g_parazitRandomEvents` | `0` | `0` disables timed events; `1` enables them. |
+| `g_parazitRandomEventInterval` | `180` | `60`–`3600` seconds between events; out-of-range values are clamped. |
+| `g_parazitRandomEventDuration` | `30` | `5`–`300` seconds; out-of-range values are clamped. |
+| `g_parazitRandomEventTypes` | `7` | Bitmask: `1` low gravity, `2` speed boost, `4` combined. Set `1`–`7` to select allowed events; `0` produces no event. |
+
+The generated `parazit.cfg` includes every setting with its default. Objective
+gameplay remains unchanged when `g_parazitGameMode` and random events are `0`.
+
+## Last Man Standing
+
+Last Man Standing uses the engine's established `g_gametype 5` rules. Its
+round and match limits remain controlled by `g_lms_roundlimit`,
+`g_lms_matchlimit`, and the other standard LMS cvars. Use maps with compatible
+LMS scripts and spawns; the mod does not replace map-specific objective data.
+
+## Gun Game
+
+Set `g_parazitGameMode 1` and restart the map. Players begin with a knife and
+advance after the configured number of enemy kills. The ten stages are knife,
+team sidearm, team submachine gun, Sten, M97 shotgun, PPSH, Garand, FG42,
+Panzerfaust, and a final knife. A final-stage knife kill wins the match and
+queues the normal intermission. Death resets the player's current stage and
+partial stage kills. Weapon and ammo pickups are disabled while the mode is
+active. Bots use the same weapon progression.
+
+## Zombie Mode
+
+Set `g_parazitGameMode 2` and restart the map. Once at least two players are in
+the live teams, the server selects one connected human as the first zombie,
+moves the remaining participants to the human team, and announces the role.
+Zombie players receive a knife-only loadout. Their team is enforced by native
+team selection logic. When a zombie kills a human, the victim becomes a zombie
+after the configured delay and joins the zombie team. The round ends when no
+connected humans remain. Bots can join either side and can infect players.
+
+Choose a map whose teams, spawns, and round flow suit this team-based mode.
+Objective-specific construction and map scripts remain present, but are not
+converted into zombie objectives.
+
+## Random events
+
+Random events are independent of mode selection and remain disabled by
+default. Set `g_parazitRandomEvents 1` to enable periodic low-gravity, speed,
+or combined movement events. The server announces each event and restores the
+configured `g_gravity` and `g_speed` values at its end. A zero event-type mask
+disables event selection without disabling the server.
+
+## Example
+
+```cfg
+set g_parazitGameMode "1"
+set g_parazitGunGameKillsPerLevel "2"
+set g_parazitRandomEvents "1"
+set g_parazitRandomEventInterval "180"
+set g_parazitRandomEventDuration "30"
+set g_parazitRandomEventTypes "7"
+```
+
+Restart the map after changing the game mode. The other settings are read at
+runtime. Match server and client module versions when hosting PARAZIT-Mod.

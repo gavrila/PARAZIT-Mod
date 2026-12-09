@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <bgame/impl.h>
+#include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <omnibot/common/BotExports.h>
@@ -251,6 +252,20 @@ vmCvar_t		g_mapScriptDirectory;
 vmCvar_t		g_logOptions;
 vmCvar_t		g_userConfig;
 vmCvar_t		g_fear;
+vmCvar_t		g_parazitGameMode;
+vmCvar_t		g_parazitGunGameKillsPerLevel;
+vmCvar_t		g_parazitZombieRespawnDelay;
+vmCvar_t		g_parazitRandomEvents;
+vmCvar_t		g_parazitRandomEventInterval;
+vmCvar_t		g_parazitRandomEventDuration;
+vmCvar_t		g_parazitRandomEventTypes;
+
+static int parazitGameModeLast = -1;
+static qboolean parazitZombieRoundReady = qfalse;
+static int parazitNextRandomEventTime = 0;
+static int parazitRandomEventEndTime = 0;
+static int parazitRandomEventType = 0;
+static qboolean parazitRandomEventActive = qfalse;
 vmCvar_t		g_reflectFriendlyFire;
 vmCvar_t		g_teamDamageRestriction;
 vmCvar_t		g_teamDamageMinHits;
@@ -415,6 +430,13 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_mapScriptDirectory,"g_mapScriptDirectory",	"",			0 },
 	{ &g_logOptions,		"g_logOptions",			"0",		0 },
 	{ &g_userConfig,		"g_userConfig",			"parazit.db",	CVAR_ARCHIVE },
+    { &g_parazitGameMode, "g_parazitGameMode", "0", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitGunGameKillsPerLevel, "g_parazitGunGameKillsPerLevel", "1", CVAR_ARCHIVE },
+    { &g_parazitZombieRespawnDelay, "g_parazitZombieRespawnDelay", "0", CVAR_ARCHIVE },
+    { &g_parazitRandomEvents, "g_parazitRandomEvents", "0", CVAR_ARCHIVE },
+    { &g_parazitRandomEventInterval, "g_parazitRandomEventInterval", "180", CVAR_ARCHIVE },
+    { &g_parazitRandomEventDuration, "g_parazitRandomEventDuration", "30", CVAR_ARCHIVE },
+    { &g_parazitRandomEventTypes, "g_parazitRandomEventTypes", "7", CVAR_ARCHIVE },
     { &g_muteTime,          "g_muteTime",           "0",        0 },
     { &g_antiwarp,          "g_antiwarp",           "1",        0 },
     { &g_antirush,          "g_antirush",           "0",        CVAR_ARCHIVE },
@@ -1944,6 +1966,12 @@ G_InitGame
 ============
 */
 void G_InitGame( int levelTime, int randomSeed, int restart ) {
+	parazitGameModeLast = -1;
+	parazitZombieRoundReady = qfalse;
+	parazitNextRandomEventTime = 0;
+	parazitRandomEventEndTime = 0;
+	parazitRandomEventType = 0;
+	parazitRandomEventActive = qfalse;
 	parazit::resetPlayerReconnects(restart != 0);
     BG_InitWeaponScriptState();
 
@@ -4662,6 +4690,154 @@ G_RunFrame
 Advances the non-player objects in the world
 ================
 */
+static void G_ParazitGameModesFrame( void ) {
+	const int mode = g_parazitGameMode.integer;
+	int i;
+
+	if (mode != parazitGameModeLast) {
+		parazitGameModeLast = mode;
+		parazitZombieRoundReady = qfalse;
+		parazitNextRandomEventTime = 0;
+		parazitRandomEventEndTime = 0;
+		parazitRandomEventType = 0;
+		parazitRandomEventActive = qfalse;
+		for (i = 0; i < MAX_CLIENTS; ++i) {
+			level.clients[i].pers.parazitGunGameLevel = 0;
+			level.clients[i].pers.parazitGunGameKills = 0;
+			level.clients[i].pers.parazitZombie = qfalse;
+			level.clients[i].pers.parazitZombiePending = qfalse;
+			level.clients[i].pers.parazitZombieInfectTime = 0;
+		}
+	}
+
+	if (mode == 2 && !parazitZombieRoundReady && cvars::gameState.ivalue == GS_PLAYING) {
+		int candidates[MAX_CLIENTS];
+		int humans[MAX_CLIENTS];
+		int candidateCount = 0, humanCount = 0, zombie = -1;
+		for (i = 0; i < level.maxclients; ++i) {
+			gclient_t *client = &level.clients[i];
+			if (client->pers.connected != CON_CONNECTED || client->sess.sessionTeam < TEAM_AXIS ||
+				client->sess.sessionTeam > TEAM_ALLIES) continue;
+			candidates[candidateCount++] = i;
+			if (!(g_entities[i].r.svFlags & SVF_BOT)) humans[humanCount++] = i;
+		}
+		if (candidateCount >= 2) {
+			const int *pool = humanCount ? humans : candidates;
+			const int count = humanCount ? humanCount : candidateCount;
+			zombie = pool[rand() % count];
+			for (i = 0; i < candidateCount; ++i) {
+				gentity_t *ent = &g_entities[candidates[i]];
+				ent->client->pers.parazitZombie = qfalse;
+				if (ent->client->sess.sessionTeam != TEAM_ALLIES)
+					SetTeam(ent, "allies", qtrue, (weapon_t)-1, (weapon_t)-1, qfalse);
+			}
+			g_entities[zombie].client->pers.parazitZombie = qtrue;
+			if (g_entities[zombie].client->sess.sessionTeam != TEAM_AXIS)
+				SetTeam(&g_entities[zombie], "axis", qtrue, (weapon_t)-1, (weapon_t)-1, qfalse);
+			trap_SendServerCommand(-1, va("print \"%s is the first PARAZIT Zombie.\n\"", level.clients[zombie].pers.netname));
+			parazitZombieRoundReady = qtrue;
+		}
+	}
+
+	if (mode == 2 && parazitZombieRoundReady) {
+		int humanCount = 0, zombieCount = 0;
+		for (i = 0; i < level.maxclients; ++i) {
+			gclient_t *client = &level.clients[i];
+			if (client->pers.connected == CON_CONNECTED && client->sess.sessionTeam >= TEAM_AXIS &&
+				client->sess.sessionTeam <= TEAM_ALLIES) {
+				if (client->pers.parazitZombie) ++zombieCount;
+				else ++humanCount;
+			}
+			if (!client->pers.parazitZombiePending || client->pers.connected != CON_CONNECTED ||
+				level.time < client->pers.parazitZombieInfectTime) continue;
+			client->pers.parazitZombiePending = qfalse;
+			client->pers.parazitZombie = qtrue;
+			if (client->sess.sessionTeam != TEAM_AXIS)
+				SetTeam(&g_entities[i], "axis", qtrue, (weapon_t)-1, (weapon_t)-1, qfalse);
+			trap_SendServerCommand(-1, va("print \"%s has joined the zombies.\n\"", client->pers.netname));
+		}
+		if (zombieCount == 0 && humanCount > 0) {
+			int candidates[MAX_CLIENTS], humans[MAX_CLIENTS];
+			int candidateCount = 0, humanCandidateCount = 0;
+			for (i = 0; i < level.maxclients; ++i) {
+				gclient_t *client = &level.clients[i];
+				if (client->pers.connected != CON_CONNECTED || client->pers.parazitZombie ||
+					client->pers.parazitZombiePending || client->sess.sessionTeam < TEAM_AXIS ||
+					client->sess.sessionTeam > TEAM_ALLIES) continue;
+				candidates[candidateCount++] = i;
+				if (!(g_entities[i].r.svFlags & SVF_BOT)) humans[humanCandidateCount++] = i;
+			}
+			if (candidateCount > 0) {
+				const int *pool = humanCandidateCount ? humans : candidates;
+				const int count = humanCandidateCount ? humanCandidateCount : candidateCount;
+				const int replacement = pool[rand() % count];
+				level.clients[replacement].pers.parazitZombie = qtrue;
+				SetTeam(&g_entities[replacement], "axis", qtrue, (weapon_t)-1, (weapon_t)-1, qfalse);
+				trap_SendServerCommand(-1, va("print \"%s is the new first PARAZIT Zombie.\n\"",
+					level.clients[replacement].pers.netname));
+				--humanCount;
+				++zombieCount;
+			}
+		}
+		if (humanCount == 0 && zombieCount > 0 && cvars::gameState.ivalue == GS_PLAYING)
+			LogExit("All surviving players have joined the zombies.");
+	}
+
+	if (!g_parazitRandomEvents.integer || cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE) {
+		parazitRandomEventEndTime = 0;
+		parazitRandomEventType = 0;
+		if (parazitRandomEventActive) {
+			for (i = 0; i < level.maxclients; ++i) {
+				gclient_t *client = &level.clients[i];
+				if (client->pers.connected == CON_CONNECTED) {
+					client->ps.gravity = g_gravity.integer;
+					client->ps.speed = g_speed.integer;
+				}
+			}
+			parazitRandomEventActive = qfalse;
+		}
+		parazitNextRandomEventTime = 0;
+		return;
+	}
+
+	if (!parazitNextRandomEventTime)
+		parazitNextRandomEventTime = level.time + parazit::clampRandomEventInterval(g_parazitRandomEventInterval.integer) * 1000;
+	if (parazitRandomEventEndTime && level.time >= parazitRandomEventEndTime) {
+		parazitRandomEventEndTime = 0;
+		parazitRandomEventType = 0;
+		parazitNextRandomEventTime = level.time + parazit::clampRandomEventInterval(g_parazitRandomEventInterval.integer) * 1000;
+	}
+	if (!parazitRandomEventEndTime && level.time >= parazitNextRandomEventTime) {
+		const int mask = g_parazitRandomEventTypes.integer & 7;
+		parazitRandomEventType = parazit::randomEventTypeForChoice(mask, rand());
+		if (parazitRandomEventType) {
+			const int duration = parazit::clampRandomEventDuration(g_parazitRandomEventDuration.integer);
+			parazitRandomEventEndTime = level.time + duration * 1000;
+			trap_SendServerCommand(-1, va("print \"PARAZIT event: %s for %d seconds.\n\"",
+				parazitRandomEventType == 1 ? "Low Gravity" : parazitRandomEventType == 2 ? "Speed Boost" : "Gravity and Speed Boost", duration));
+		}
+		parazitNextRandomEventTime = level.time + parazit::clampRandomEventInterval(g_parazitRandomEventInterval.integer) * 1000;
+	}
+
+	if (parazitRandomEventType) {
+		for (i = 0; i < level.maxclients; ++i) {
+			gclient_t *client = &level.clients[i];
+			if (client->pers.connected != CON_CONNECTED) continue;
+			client->ps.gravity = (parazitRandomEventType == 1 || parazitRandomEventType == 3) ? g_gravity.integer / 2 : g_gravity.integer;
+			client->ps.speed = (parazitRandomEventType == 2 || parazitRandomEventType == 3) ? g_speed.integer * 3 / 2 : g_speed.integer;
+		}
+		parazitRandomEventActive = qtrue;
+	} else if (parazitRandomEventActive) {
+		for (i = 0; i < level.maxclients; ++i) {
+			gclient_t *client = &level.clients[i];
+			if (client->pers.connected != CON_CONNECTED) continue;
+			client->ps.gravity = g_gravity.integer;
+			client->ps.speed = g_speed.integer;
+		}
+		parazitRandomEventActive = qfalse;
+	}
+}
+
 void G_RunFrame( int levelTime ) {
     stats::frame.sample( 1 );
 
@@ -4750,6 +4926,7 @@ void G_RunFrame( int levelTime ) {
 	
 	// get any cvar changes
 	G_UpdateCvars();
+	G_ParazitGameModesFrame();
 	vpnblocker::frame();
 	antirush::frame();
 

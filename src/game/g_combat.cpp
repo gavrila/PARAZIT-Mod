@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_gamemodes.h>
 #include "parazit_globals.h"
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -486,6 +487,10 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	if( self->client->ps.pm_type == PM_DEAD || cvars::gameState.ivalue == GS_INTERMISSION ) {
 		return;
 	}
+	if (g_parazitGameMode.integer == 1) {
+		self->client->pers.parazitGunGameLevel = 0;
+		self->client->pers.parazitGunGameKills = 0;
+	}
 
 	// Player isn't playing dead now, he really is dead!
 	self->client->ps.eFlags &= ~EF_PLAYDEAD;
@@ -644,6 +649,29 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				AddKillScore( attacker, WOLF_FRIENDLY_PENALTY );
 			}
 		} else {
+			if (g_parazitGameMode.integer == 2 && attacker->client->pers.parazitZombie &&
+				!self->client->pers.parazitZombie && cvars::gameState.ivalue == GS_PLAYING) {
+				self->client->pers.parazitZombiePending = qtrue;
+				self->client->pers.parazitZombieInfectTime = parazit::zombieInfectionDeadline(level.time, g_parazitZombieRespawnDelay.integer);
+			}
+
+			if (g_parazitGameMode.integer == 1 && cvars::gameState.ivalue == GS_PLAYING) {
+				const int finalStage = parazit::gunGameFinalStage;
+				if (attacker->client->pers.parazitGunGameLevel >= finalStage) {
+					if (meansOfDeath == MOD_KNIFE || meansOfDeath == MOD_THROWING_KNIFE) {
+						trap_SendServerCommand(-1, va("print \"%s wins Gun Game!\n\"", attacker->client->pers.netname));
+						LogExit(va("%s wins PARAZIT Gun Game.", attacker->client->pers.netname));
+					}
+				} else {
+					const int killsPerLevel = parazit::clampGunGameKillsPerLevel(g_parazitGunGameKillsPerLevel.integer);
+					if (++attacker->client->pers.parazitGunGameKills >= killsPerLevel) {
+						attacker->client->pers.parazitGunGameKills = 0;
+						++attacker->client->pers.parazitGunGameLevel;
+						trap_SendServerCommand(attacker->s.number,
+							va("cp \"Gun Game: weapon stage %d/%d\"", attacker->client->pers.parazitGunGameLevel + 1, finalStage + 1));
+					}
+				}
+			}
 
 			//G_AddExperience( attacker, 1 );
 
