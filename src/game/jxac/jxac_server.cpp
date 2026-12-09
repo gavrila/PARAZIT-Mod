@@ -471,7 +471,7 @@ void Server::shutdown() {
         return;
     }
     
-    Com_Printf( "PRZAC: Shutting down JXAC Server\n" );
+    Com_Printf( "PRZAC: Shutting down server\n" );
     
     // Stop TCP server
     TcpServer::stop();
@@ -491,7 +491,7 @@ void Server::frame() {
     if (initialized && !enabled) {
         // Disabling checks cannot erase a verdict already awaiting evidence.
         for (int i = 0; i < MAX_CLIENTS; ++i)
-            finishEvidence(i, "Screenshot interrupted: JXAC disabled");
+            finishEvidence(i, "Screenshot interrupted: PRZAC disabled");
     }
     const bool memoryEnabled = enabled && cvar::objects::g_jxacModuleScan.ivalue;
     if (memoryEnabled != memoryScanEnabled) {
@@ -1142,7 +1142,7 @@ void Server::recordViolation(int clientNum, jxacViolationType_t type, const char
     
     logViolation( &violation );
     
-    Com_Printf( "^1JXAC VIOLATION: Client %d (%s) - Type %d: %s\n", 
+    Com_Printf( "^1PRZAC VIOLATION: Client %d (%s) - Type %d: %s\n",
                 clientNum, safeName.c_str(), type, safeDetails.c_str() );
     if (notifyAdmins) {
         for (int i = 0; i < level.maxclients; ++i) {

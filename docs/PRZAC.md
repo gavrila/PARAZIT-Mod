@@ -32,7 +32,7 @@ names when you next edit the configuration.
 - Server can request screenshots from any connected client
 - **Format: JPG** (JPEG format via engine's screenshotJPEG command)
 - Screenshots transmitted to server, then deleted from client
-- Naming convention: `screenshots/przac_<timestamp>.jpg`
+- Naming convention: `przac/screenshots/<timestamp>_<guid-suffix>.jpg`
 - 5-second timeout for file polling
 - **Implementation**: File-based using engine's native screenshot functionality
 
