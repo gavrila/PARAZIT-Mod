@@ -125,6 +125,26 @@ heartbeat. Existing country flags, latency, and match statistics remain
 available. Old servers continue to display the original kill notification
 fields, and the server's existing `g_killingSpree` setting governs multikills.
 
+## PARAZIT combat rewards
+
+Combat reward features are optional and disabled by default. Rewards apply only
+to live human-versus-human kills; bots, team kills, suicides and warmup do not
+qualify.
+
+| Cvar | Default | Valid values | Effect |
+| --- | --- | --- | --- |
+| `g_parazitBounty` | `0` | `0` or `1` | Announce and reward the end of the current highest human kill streak. |
+| `g_parazitBountyMinStreak` | `5` | `1`–`100` kills | Minimum streak required to become the bounty target. |
+| `g_parazitBountyXP` | `5` | `0`–`100` skill points | Battle Sense points awarded for claiming a bounty. |
+| `g_parazitNemesis` | `0` | `0` or `1` | Announce a nemesis when one human reaches the configured opponent kill count on the current map. |
+| `g_parazitNemesisKills` | `3` | `2`–`100` kills | Opponent kill count that triggers the nemesis announcement. |
+| `g_parazitNemesisXP` | `2` | `0`–`100` skill points | Battle Sense points awarded when the threshold is reached. |
+| `g_parazitMVP` | `0` | `0` or `1` | Announce the highest-scoring human at live match end. |
+| `g_parazitFirstBlood` | `0` | `0` or `1` | Enable the first-blood announcement independently of the legacy kill-spree setting. |
+
+Nemesis counters and bounty state reset when a player disconnects or the map
+changes. MVP selection uses match points and excludes bots and spectators.
+
 ## Server backup and recovery
 
 | Setting | Default | Values |

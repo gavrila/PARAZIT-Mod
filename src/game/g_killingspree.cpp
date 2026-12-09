@@ -1,4 +1,6 @@
 #include <bgame/impl.h>
+#include <algorithm>
+#include <climits>
 
 /************************************************************
 *                                                           *
@@ -119,17 +121,82 @@ G_FirstBlood
 void G_FirstBlood( gentity_t *ent ) {
 	gentity_t *tent;
 
+	if (!g_killingSpree.integer && !g_parazitFirstBlood.integer)
+		return;
 	if ( *level.firstBloodPlayer )
 		return;
 
 	Q_strncpyz(level.firstBloodPlayer,ent->client->pers.netname, sizeof(level.firstBloodPlayer));
 
-	if( g_killingSpree.integer ) {
-		AP(va("cp \"%s ^fhad ^ffirst ^fblood!\n\" 2", ent->client->pers.netname));
+	AP(va("cp \"%s ^fhad ^ffirst ^fblood!\n\" 2", ent->client->pers.netname));
 
-		// Send sound
-		tent = G_TempEntity( vec3_origin, EV_FIRSTBLOOD );
-		tent->r.svFlags = SVF_BROADCAST;
+	// Send sound
+	tent = G_TempEntity( vec3_origin, EV_FIRSTBLOOD );
+	tent->r.svFlags = SVF_BROADCAST;
+}
+
+// PARAZIT combat rewards are intentionally map-local and human-versus-human.
+// This prevents bots, suicides and team kills from manufacturing rewards.
+void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
+	if (!attacker || !attacker->client || !victim || !victim->client ||
+	    cvars::gameState.ivalue != GS_PLAYING || OnSameTeam(attacker, victim) ||
+	    (attacker->r.svFlags & SVF_BOT) || (victim->r.svFlags & SVF_BOT)) return;
+
+	const int attackerSlot = attacker - g_entities;
+	const int victimSlot = victim - g_entities;
+	if (attackerSlot < 0 || attackerSlot >= MAX_CLIENTS || victimSlot < 0 || victimSlot >= MAX_CLIENTS) return;
+
+	if (g_parazitBounty.integer) {
+		if (level.parazitBountyClient == victimSlot) {
+			const int reward = (std::max)(0, (std::min)(100, g_parazitBountyXP.integer));
+			if (reward) G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
+			AP(va("cp \"^3BOUNTY CLAIMED!^7 %s ended %s's %d-kill streak.\n\" 2",
+			      attacker->client->pers.netname, victim->client->pers.netname,
+			      level.parazitBountyStreak));
+			level.parazitBountyClient = -1;
+			level.parazitBountyStreak = 0;
+		}
+		const int minimum = (std::max)(1, (std::min)(100, g_parazitBountyMinStreak.integer));
+		const int streak = attacker->client->pers.killspreekills;
+		if (streak >= minimum && streak > level.parazitBountyStreak) {
+			level.parazitBountyClient = attackerSlot;
+			level.parazitBountyStreak = streak;
+			AP(va("cp \"^3BOUNTY: ^7%s is now wanted (%d-kill streak).\n\" 2",
+			      attacker->client->pers.netname, streak));
+		}
+	}
+
+	if (g_parazitNemesis.integer) {
+		unsigned short& count = level.parazitNemesisKills[attackerSlot][victimSlot];
+		if (count < USHRT_MAX) ++count;
+		const int threshold = (std::max)(2, (std::min)(100, g_parazitNemesisKills.integer));
+		if (count == threshold) {
+			const int reward = (std::max)(0, (std::min)(100, g_parazitNemesisXP.integer));
+			if (reward) G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
+			AP(va("cp \"^1NEMESIS!^7 %s has defeated %s %d times.\n\" 2",
+			      attacker->client->pers.netname, victim->client->pers.netname, threshold));
+		}
+	}
+}
+
+void G_ParazitAnnounceMVP(void) {
+	if (!g_parazitMVP.integer || cvars::gameState.ivalue != GS_PLAYING) return;
+
+	gentity_t* winner = NULL;
+	int bestScore = 0;
+	for (int slot = 0; slot < level.maxclients; ++slot) {
+		gclient_t* client = &level.clients[slot];
+		if (client->pers.connected != CON_CONNECTED || client->sess.sessionTeam == TEAM_SPECTATOR ||
+		    (g_entities[slot].r.svFlags & SVF_BOT)) continue;
+		const int score = client->sess.game_points;
+		if (score > bestScore) {
+			bestScore = score;
+			winner = &g_entities[slot];
+		}
+	}
+	if (winner) {
+		AP(va("cp \"^3MATCH MVP: ^7%s (%d points)\n\" 3",
+		      winner->client->pers.netname, bestScore));
 	}
 }
 

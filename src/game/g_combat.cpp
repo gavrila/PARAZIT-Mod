@@ -658,6 +658,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			G_FirstBlood(attacker);
 			G_UpdateLastKill(attacker);
 			G_AddMultiKill(attacker);
+			G_ParazitCombatKill(attacker, self);
 
 			// g_revenge: Check if this kill is a revenge (killing the last player who killed you)
 			qboolean isRevenge = qfalse;

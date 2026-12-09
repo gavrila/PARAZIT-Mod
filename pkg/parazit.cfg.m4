@@ -458,6 +458,20 @@ set g_reflectFriendlyFire "100"
 
 // enables the revenge feature which announces when a player kills someone who recently killed them.
 set g_revenge "0"
+// Enables the separate first-blood announcement. Legacy g_killingSpree also retains its original behavior.
+set g_parazitFirstBlood "0"
+
+// Optional PARAZIT combat rewards (disabled by default).
+// Bounties mark a human player after a minimum kill streak and reward a human who ends it.
+set g_parazitBounty "0"
+set g_parazitBountyMinStreak "5"
+set g_parazitBountyXP "5"
+// Nemesis rewards trigger after repeated human kills of the same opponent in one map.
+set g_parazitNemesis "0"
+set g_parazitNemesisKills "3"
+set g_parazitNemesisXP "2"
+// Announce the highest-scoring human player when a live match ends.
+set g_parazitMVP "0"
 
 // controls revive spree announcement options.
 set g_reviveSpreeOptions "1"

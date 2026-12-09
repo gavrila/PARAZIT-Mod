@@ -322,6 +322,14 @@ vmCvar_t        g_noAttackInvul;     // Lose spawn protection when attacking
 vmCvar_t        g_spectatorNames;    // Spectators see names above players
 vmCvar_t        g_teamChangeDelay;   // Minimum delay in ms before team change
 vmCvar_t        g_revenge;           // Show "REVENGE!" and award 1XP
+vmCvar_t        g_parazitBounty;
+vmCvar_t        g_parazitBountyMinStreak;
+vmCvar_t        g_parazitBountyXP;
+vmCvar_t        g_parazitNemesis;
+vmCvar_t        g_parazitNemesisKills;
+vmCvar_t        g_parazitNemesisXP;
+vmCvar_t        g_parazitMVP;
+vmCvar_t        g_parazitFirstBlood;
 vmCvar_t        g_noReload;          // Unlimited ammo, clips auto-refill
 vmCvar_t        g_noCharge;          // No charge usage
 vmCvar_t        g_instantSpawn;      // Players respawn instantly
@@ -478,6 +486,14 @@ cvarTable_t		gameCvarTable[] = {
     { &g_spectatorNames,    "g_spectatorNames",     "1",        CVAR_ARCHIVE | CVAR_SERVERINFO },
     { &g_teamChangeDelay,   "g_teamChangeDelay",    "0",        CVAR_ARCHIVE },
     { &g_revenge,           "g_revenge",            "0",        CVAR_ARCHIVE },
+    { &g_parazitBounty,     "g_parazitBounty",      "0",        CVAR_ARCHIVE },
+    { &g_parazitBountyMinStreak, "g_parazitBountyMinStreak", "5", CVAR_ARCHIVE },
+    { &g_parazitBountyXP,   "g_parazitBountyXP",    "5",        CVAR_ARCHIVE },
+    { &g_parazitNemesis,    "g_parazitNemesis",     "0",        CVAR_ARCHIVE },
+    { &g_parazitNemesisKills, "g_parazitNemesisKills", "3",     CVAR_ARCHIVE },
+    { &g_parazitNemesisXP,  "g_parazitNemesisXP",   "2",        CVAR_ARCHIVE },
+    { &g_parazitMVP,        "g_parazitMVP",         "0",        CVAR_ARCHIVE },
+    { &g_parazitFirstBlood, "g_parazitFirstBlood",  "0",        CVAR_ARCHIVE },
     // g_noReload/g_noCharge synced via PARAZITINFO - both gameCvarTable and static.cpp need CVAR_PARAZITINFO
     { &g_noReload,          "g_noReload",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
     { &g_noCharge,          "g_noCharge",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
@@ -2046,6 +2062,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 		memcpy( &votedata, &level.voteInfo, sizeof( voteInfo_t ) );
 
 		memset( &level, 0, sizeof( level ) );
+		level.parazitBountyClient = -1;
 
 		memcpy( &level.voteInfo, &votedata, sizeof( voteInfo_t ) );
 
@@ -3652,6 +3669,7 @@ void LogExit( const char *string ) {
 		return;
 
 	G_LogPrintf( "Exit: %s\n", string );
+	G_ParazitAnnounceMVP();
 
 	level.intermissionQueued = level.time;
 

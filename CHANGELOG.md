@@ -1,5 +1,13 @@
 # PARAZIT-Mod changelog
 
+## 2.5.1 (unreleased)
+
+### Added
+
+- Add optional human-only bounty, nemesis, and match MVP announcements and rewards.
+- Add server cvars to configure combat reward thresholds and skill points.
+- Add an independent first-blood announcement toggle while preserving the legacy kill-spree behavior.
+
 ## 2.5.0 (unreleased)
 
 ### Modified

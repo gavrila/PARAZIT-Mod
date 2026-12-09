@@ -3361,6 +3361,16 @@ void ClientDisconnect( int clientNum ) {
 	przac::Server::clientDisconnect(clientNum);
 	vpnblocker::clientDisconnect(clientNum);
 	ent = g_entities + clientNum;
+	if (level.parazitBountyClient == clientNum) {
+		level.parazitBountyClient = -1;
+		level.parazitBountyStreak = 0;
+	}
+	if (clientNum >= 0 && clientNum < MAX_CLIENTS) {
+		for (int other = 0; other < MAX_CLIENTS; ++other) {
+			level.parazitNemesisKills[clientNum][other] = 0;
+			level.parazitNemesisKills[other][clientNum] = 0;
+		}
+	}
 	if ( !ent->client ) {
 		return;
 	}
