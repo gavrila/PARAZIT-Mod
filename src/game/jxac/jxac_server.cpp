@@ -1,3 +1,5 @@
+#include <filesystem>
+#include <iterator>
 #include <bgame/impl.h>
 #include <bgame/jxac_common.h>
 #include <bgame/jxac_memory_rules.h>
@@ -13,8 +15,6 @@
 #include <cstring>
 #include <cfloat>
 #include <climits>
-#include <filesystem>
-#include <iterator>
 
 namespace jxac {
 

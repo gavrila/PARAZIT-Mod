@@ -1,7 +1,7 @@
+#include <filesystem>
 #include <bgame/impl.h>
 #include <bgame/xm_sha1.h>
 #include "xmod_globals.h"
-#include <filesystem>
 
 // Reference to global CVAR
 extern vmCvar_t g_userConfig;
