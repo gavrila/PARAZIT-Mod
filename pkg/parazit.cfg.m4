@@ -99,13 +99,13 @@ set g_bulletmodeTrail "0"
 // set campaign filename.
 set g_campaignFile ""
 
-// enables kicking of canisters (health and ammo packs).
+// Enable kicking eligible grenades, loose dynamite, smoke/gas canisters, and bombs (0: off, 1: on).
 set g_canisterKick "0"
 
-// sets the kick distance for canisters.
+// Projectile kick speed, clamped to 50-1000.
 set g_canisterKickDistance "250"
 
-// restricts canister kicking to the pack owner only.
+// Transfer kicked projectile ownership to the player; dynamite armed-state markers are preserved (0: off, 1: on).
 set g_canisterKickOwner "0"
 
 // enable/disable word-censor feature.

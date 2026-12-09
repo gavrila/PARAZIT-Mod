@@ -106,6 +106,19 @@ The database creates its statistics table on startup. A server restart retains
 saved totals. Recent samples are written periodically and when a round or
 server session ends.
 
+## Kickable projectiles
+
+| Cvar | Default | Valid values | Effect |
+| --- | --- | --- | --- |
+| `g_canisterKick` | `0` | `0` or `1` | Enables kicking eligible grenades, loose dynamite, smoke and gas canisters, and bombs with the existing activate action. |
+| `g_canisterKickDistance` | `250` | `50`–`1000` | Sets the horizontal kick speed; values outside the range are clamped. |
+| `g_canisterKickOwner` | `0` | `0` or `1` | When enabled, attributes the kicked projectile to the kicker. Dynamite's armed/unarmed marker is preserved. |
+
+Kicking is disabled by default. A projectile must have slowed to a safe speed;
+the feature does not let players kick fast airborne explosives. Dynamite keeps
+its original team-state marker when ownership is transferred, so an unarmed
+objective cannot become armed just because it was kicked.
+
 ## Client HUD and scoreboard
 
 These settings are archived locally by the client. Each accepts `0` for off or

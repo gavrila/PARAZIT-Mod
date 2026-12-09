@@ -9,6 +9,10 @@
 - Add an independent first-blood announcement toggle while preserving the legacy kill-spree behavior.
 - Add native regression coverage for bounty, nemesis, MVP selection, and reward setting bounds.
 
+### Fixed
+
+- Allow the existing canister-kick feature to affect loose dynamite without changing its armed-state marker, and reject invalid touch entities safely.
+
 ## 2.5.0 (unreleased)
 
 ### Modified
