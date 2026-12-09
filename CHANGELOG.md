@@ -18,6 +18,8 @@
 - Added an in-game Player Profile with authenticated lifetime statistics, permanent rank and daily and weekly challenge progress.
 - Added SQLite progression for eligible enemy kills, with repeat-opponent limits that survive reconnects.
 - Added a profile customization menu for persistent titles and selectable avatars, an optional country flag, and a graphical rank progress bar.
+- Added graphical rank, daily and weekly challenge, achievement, and lifetime medal pages to Player Profile.
+- Added five permanent progression medals derived from anti-farming eligible kills against authenticated human opponents.
 
 ## 2.4.5
 

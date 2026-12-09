@@ -17,6 +17,7 @@ supported previous database and PRZAC files.
 - Manage Omni-Bot population, difficulty, and classes per map, with population and skill-based balancing.
 - Save lifetime player stats, enforce temporary punishments, and retain eligible reconnect cooldowns and round XP.
 - View the authenticated Player Profile from the main menu or bind `parazitprofile` to a key. The 2.5.0 development branch includes permanent ranks and UTC challenges when lifetime statistics are enabled.
+- Browse permanent ranks, UTC challenges, and five lifetime progression medals from the Player Profile. Medal unlocks use credited kills against authenticated human opponents and survive reconnects.
 - Configure kill notifications, optional scoreboard details, and private SQLite snapshots.
 
 [Installation and migration](docs/SERVER_SETUP.md) · [Changelog](CHANGELOG.md)

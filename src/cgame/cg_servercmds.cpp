@@ -4,6 +4,7 @@
 // be a valid snapshot this frame
 
 #include <bgame/impl.h>
+#include <bgame/parazit_progression.h>
 #include <cgame/przac/przac_client.h>
 #include <cgame/xm_client_auth.h>
 #include <bgame/xm_auth_shared.h>
@@ -2411,6 +2412,7 @@ static void CG_PlayerProfile() {
     };
     const auto rank = progress / rankStep;
     const auto level = rank < 11 ? rank : 11;
+    trap_Cvar_Set("ui_parazitProfileProgress", va("%lld", progress));
     trap_Cvar_Set("ui_parazitProfileRank", va("%s   |   Level %lld", ranks[level], level + 1));
     const auto current = level == 11 ? rankStep : progress % rankStep;
     trap_Cvar_Set("ui_parazitProfileFraction", va("%.4f", double(current) / rankStep));
@@ -2432,6 +2434,15 @@ static void CG_PlayerProfile() {
     trap_Cvar_Set("ui_parazitProfileTitle", CG_Argv(fields + 1));
     trap_Cvar_Set("ui_parazitProfileEditTitle", CG_Argv(fields + 1));
     trap_Cvar_Set("ui_parazitProfileStatus", "Authenticated lifetime statistics");
+    for (int i = 0; i < parazit::lifetimeMedalCount; ++i) {
+        trap_Cvar_Set(va("ui_parazitMedal%d", i + 1), va("%s  -  %s",
+            parazit::lifetimeMedals[i].name,
+            parazit::lifetimeMedalUnlocked(progress, i) ? "UNLOCKED" : "LOCKED"));
+    }
+    trap_Cvar_Set("ui_parazitRankList1", "Recruit  |  Private  |  Corporal");
+    trap_Cvar_Set("ui_parazitRankList2", "Sergeant  |  Lieutenant  |  Captain");
+    trap_Cvar_Set("ui_parazitRankList3", "Major  |  Colonel  |  General");
+    trap_Cvar_Set("ui_parazitRankList4", "PARAZIT Elite  |  Master  |  Legend");
 }
 
 static void CG_ServerCommand( void ) {
