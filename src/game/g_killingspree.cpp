@@ -5,6 +5,14 @@ static int ParazitClampCombatSetting(int value, int minimum, int maximum) {
 	return value < minimum ? minimum : value > maximum ? maximum : value;
 }
 
+static void ParazitFormatCombatName(char *output, size_t outputSize, const char *input) {
+	Q_strncpyz(output, input ? input : "", outputSize);
+	for (unsigned char *character = reinterpret_cast<unsigned char *>(output); *character; ++character) {
+		if (*character < 32 || *character == 127 || *character == '"' ||
+		    *character == '\\' || *character == ';') *character = ' ';
+	}
+}
+
 /************************************************************
 *                                                           *
 *   File: g_killingspree.c                                  *
@@ -148,13 +156,16 @@ void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
 	const int attackerSlot = attacker - g_entities;
 	const int victimSlot = victim - g_entities;
 	if (attackerSlot < 0 || attackerSlot >= MAX_CLIENTS || victimSlot < 0 || victimSlot >= MAX_CLIENTS) return;
+	char attackerName[MAX_NETNAME], victimName[MAX_NETNAME];
+	ParazitFormatCombatName(attackerName, sizeof(attackerName), attacker->client->pers.netname);
+	ParazitFormatCombatName(victimName, sizeof(victimName), victim->client->pers.netname);
 
 	if (g_parazitBounty.integer) {
 		if (level.parazitBountyClient == victimSlot) {
 			const int reward = ParazitClampCombatSetting(g_parazitBountyXP.integer, 0, 100);
 			if (reward) G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
 			AP(va("cp \"^3BOUNTY CLAIMED!^7 %s ended %s's %d-kill streak.\n\" 2",
-			      attacker->client->pers.netname, victim->client->pers.netname,
+			      attackerName, victimName,
 			      level.parazitBountyStreak));
 			level.parazitBountyClient = -1;
 			level.parazitBountyStreak = 0;
@@ -165,7 +176,7 @@ void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
 			level.parazitBountyClient = attackerSlot;
 			level.parazitBountyStreak = streak;
 			AP(va("cp \"^3BOUNTY: ^7%s is now wanted (%d-kill streak).\n\" 2",
-			      attacker->client->pers.netname, streak));
+			      attackerName, streak));
 		}
 	}
 
@@ -177,7 +188,7 @@ void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
 			const int reward = ParazitClampCombatSetting(g_parazitNemesisXP.integer, 0, 100);
 			if (reward) G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
 			AP(va("cp \"^1NEMESIS!^7 %s has defeated %s %d times.\n\" 2",
-			      attacker->client->pers.netname, victim->client->pers.netname, threshold));
+			      attackerName, victimName, threshold));
 		}
 	}
 }
@@ -198,8 +209,10 @@ void G_ParazitAnnounceMVP(void) {
 		}
 	}
 	if (winner) {
+		char winnerName[MAX_NETNAME];
+		ParazitFormatCombatName(winnerName, sizeof(winnerName), winner->client->pers.netname);
 		AP(va("cp \"^3MATCH MVP: ^7%s (%d points)\n\" 3",
-		      winner->client->pers.netname, bestScore));
+		      winnerName, bestScore));
 	}
 }
 
