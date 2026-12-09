@@ -5071,11 +5071,13 @@ void Bot_Interface_ConsoleCommand()
 
 }
 
-bool Bot_Interface_AddManagedBot(const char* team, const char* name)
+bool Bot_Interface_AddManagedBot(team_t team, const char* name)
 {
 	if (!IsOmnibotLoaded()) return false;
 	Arguments args = {};
-	const char* const values[] = {"bot", "addbot", team, "1", name};
+	char teamId[8];
+	Com_sprintf(teamId, sizeof(teamId), "%d", Bot_TeamGameToBot(team));
+	const char* const values[] = {"bot", "addbot", teamId, "1", name};
 	for (const char* value : values) {
 		Q_strncpyz(args.m_Args[args.m_NumArgs++], value, Arguments::MaxArgLength);
 	}

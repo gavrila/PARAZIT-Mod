@@ -3054,8 +3054,7 @@ void PRZRosterFrame() {
                    fillBot[TEAM_SPECTATOR] < 0 && !teamInfo[small].team_lock) {
             for (int id = 0; id < 100; ++id) {
                 if (!usedNames[id]) {
-                    if (Bot_Interface_AddManagedBot(small == TEAM_AXIS ? "axis" : "allies",
-                                                   va("%s%02d", FILL_BOT_PREFIX, id))) return;
+                    if (Bot_Interface_AddManagedBot(small, va("%s%02d", FILL_BOT_PREFIX, id))) return;
                     break;
                 }
             }
