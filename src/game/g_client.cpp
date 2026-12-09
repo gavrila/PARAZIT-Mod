@@ -2435,8 +2435,18 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		G_ReadSessionData( client );
 	}
 	
-    // GeoIP country lookup for country flags
-    if (gidb != NULL && g_countryflags.integer) {
+    const unsigned long clientIp = GeoIP_addr_to_num(user.ip.c_str());
+    const unsigned int ipFirst = (clientIp >> 24) & 255;
+    const unsigned int ipSecond = (clientIp >> 16) & 255;
+    const bool loopback = ipFirst == 127 || !Q_stricmp(user.ip.c_str(), "localhost") ||
+                          !Q_stricmp(user.ip.c_str(), "::1");
+    const bool privateNetwork = ipFirst == 10 || (ipFirst == 172 && ipSecond >= 16 && ipSecond <= 31) ||
+                                (ipFirst == 192 && ipSecond == 168) || (ipFirst == 169 && ipSecond == 254);
+
+    // GeoIP country lookup for country flags.
+    if (!isBot && loopback) {
+        client->sess.uci = 254;
+    } else if (gidb != NULL && g_countryflags.integer && !privateNetwork) {
         // Check if this is a bot
         if (isBot || (ent->r.svFlags & SVF_BOT)) {
             if (g_countryflags.integer == 2) {
@@ -2453,11 +2463,10 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
                     client->sess.uci = 254; // Localhost for server
                 }
             }
-        } else if (!Q_stricmp(user.ip.c_str(), "localhost")) {
-            client->sess.uci = 254; // Localhost
+        } else if (clientIp) {
+            client->sess.uci = GeoIP_seek_record(gidb, clientIp);
         } else {
-            unsigned long ipnum = GeoIP_addr_to_num(user.ip.c_str());
-            client->sess.uci = GeoIP_seek_record(gidb, ipnum);
+            client->sess.uci = 255;
         }
     } else {
         client->sess.uci = 255; // Unknown
@@ -2522,10 +2531,17 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
             Com_sprintf(maskedIP, sizeof(maskedIP), "%u.%u.xxx.xxx", a, b);
         }
         const unsigned int country = client->sess.uci;
-        const char* countryName = (country > 0 && country < MAX_COUNTRY_NUM && country_name[country])
-            ? country_name[country] : "Unknown";
-        trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"", 
-            client->pers.netname, countryName, maskedIP));
+        if (loopback || privateNetwork) {
+            const char* location = loopback ? "the local machine" : "the local network";
+            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"",
+                client->pers.netname, location, maskedIP));
+        } else if (country > 0 && country < 254 && country_name[country]) {
+            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"",
+                client->pers.netname, country_name[country], maskedIP));
+        } else {
+            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected (%s)\n\"",
+                client->pers.netname, maskedIP));
+        }
 	}
 
 	// Jaybird - announce admin level entry.

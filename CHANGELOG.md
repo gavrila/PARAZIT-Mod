@@ -21,6 +21,7 @@
 ### Fixed
 
 - Count previously played maps in rotation age and ignore duplicate entries in weighted selection.
+- Label local connections correctly and omit country text when GeoIP cannot resolve an address.
 
 ## 2.4.4 (unreleased)
 

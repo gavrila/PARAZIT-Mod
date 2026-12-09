@@ -69,6 +69,12 @@ Existing explicit absolute log paths remain supported. Legacy paths beginning
 with the current mod folder, such as `parazit/admin.log`, are normalized to avoid
 an extra nested mod directory.
 
+Connection announcements mask addresses. Loopback and private IPv4 addresses
+appear as local connections. For public IPv4 country names and country flags,
+provide a compatible legacy-format `GeoIP.dat` in the server's mod search path
+and enable `g_countryflags`. When no country can be resolved, the connection
+message omits the location.
+
 ## Lifetime statistics and reconnects
 
 | Setting | Default | Values |
