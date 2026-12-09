@@ -9,6 +9,7 @@ private:
 
     string   _filename;
     ofstream _out;
+    std::deque<string> _recent;
 
 public:
     AdminLog();
@@ -17,6 +18,7 @@ public:
     void init();
     void log( Client*, const vector<string>&, bool );
     void recompute();
+    const std::deque<string>& recent() const { return _recent; }
 
 public:
     static void cvarCallback( Cvar& );

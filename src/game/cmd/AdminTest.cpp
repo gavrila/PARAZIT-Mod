@@ -59,4 +59,32 @@ AdminTest::doExecute( Context& txt )
 
 ///////////////////////////////////////////////////////////////////////////////
 
+AdminAudit::AdminAudit() : AbstractBuiltin("adminaudit") {
+    __usage << "!adminaudit [1-20]";
+    __descr << "Show recent command permission decisions without exposing arguments.";
+}
+
+AbstractCommand::PostAction AdminAudit::doExecute(Context& context) {
+    if (context._args.size() > 2) return PA_USAGE;
+    int limit = 10;
+    if (context._args.size() == 2) {
+        const auto& amount = context._args[1];
+        if (amount.empty() || amount.size() > 2 ||
+            amount.find_first_not_of("0123456789") != string::npos) return PA_USAGE;
+        limit = atoi(amount.c_str());
+        if (limit < 1 || limit > 20) return PA_USAGE;
+    }
+    Buffer output;
+    output << "Recent admin command permissions";
+    const auto& events = adminLog.recent();
+    int written = 0;
+    for (auto event = events.rbegin(); event != events.rend() && written < limit; ++event) {
+        output << '\n' << *event;
+        ++written;
+    }
+    if (!written) output << '\n' << "No previous command decisions are available.";
+    print(context._client, output);
+    return PA_NONE;
+}
+
 } // namespace cmd

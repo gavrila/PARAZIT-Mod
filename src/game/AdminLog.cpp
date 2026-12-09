@@ -68,6 +68,19 @@ AdminLog::log( Client* actor, const vector<string>& args, bool denied )
     char stime[32];
     strftime( stime, sizeof(stime), "%c", lt);
 
+    // Keep an admin-visible summary without arguments, names, or GUIDs.
+    const string& command = args.front();
+    if (command != "adminaudit" && command.size() <= 32 &&
+        command.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") == string::npos) {
+        ostringstream summary;
+        summary << '[' << stime << "] " << (denied ? "denied " : "authorized ");
+        if (actor) summary << "slot " << entry.slot;
+        else summary << "console";
+        summary << " !" << command;
+        _recent.push_back(summary.str());
+        if (_recent.size() > 64) _recent.pop_front();
+    }
+
     string cline;
     str::concatArgs( args, cline );
 

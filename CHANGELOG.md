@@ -1,5 +1,31 @@
 # PARAZIT-Mod changelog
 
+## 2.4.2 (unreleased)
+
+### English
+
+#### Added
+
+- Report received and client-reported module counts for the last completed PRZAC scan.
+- Show recent command permission decisions with `!adminaudit` without exposing arguments or player identifiers.
+
+#### Fixed
+
+- Give PRZAC heartbeats and paced cvar replies reliable command slots during module scans.
+- Exclude the auto-role key and engine passwords from PRZAC cvar replies.
+
+### Deutsch
+
+#### Added
+
+- Empfangene und vom Client gemeldete Modulzahlen für den letzten abgeschlossenen PRZAC-Scan anzeigen.
+- Letzte Berechtigungsentscheidungen mit `!adminaudit` anzeigen, ohne Argumente oder Spielerkennungen offenzulegen.
+
+#### Fixed
+
+- PRZAC-Heartbeats und dosierten Cvar-Antworten während Modulscans Platz für zuverlässige Befehle geben.
+- Auto-Rollenschlüssel und Engine-Passwörter von PRZAC-Cvar-Antworten ausschließen.
+
 ## 2.4.1 (unreleased)
 
 ### English

@@ -234,6 +234,7 @@ namespace builtins {
     About            about;
     AddXp            addXp;
     AdminTest        adminTest;
+    AdminAudit       adminAudit;
     Ban              ban;
     BanInfo          banInfo;
     BanList          banList;

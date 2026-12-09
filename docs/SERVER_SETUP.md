@@ -62,6 +62,9 @@ The relative log defaults resolve inside the writable mod directory:
 
 - `g_adminLog "admin.log"` writes `<fs_homepath>/<fs_game>/admin.log`.
 - `przac_logFile "przac/przac.log"` writes the PRZAC log in its `przac` subdirectory.
+- While the admin log is open, `!adminaudit [1-20]` shows recent permission decisions
+  for authorized readers. The summary contains the timestamp, command, actor slot
+  or console, and permission result.
 
 Existing explicit absolute log paths remain supported. Legacy paths beginning
 with the current mod folder, such as `parazit/admin.log`, are normalized to avoid
