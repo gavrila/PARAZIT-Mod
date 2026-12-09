@@ -117,6 +117,14 @@ static void ApplyAutoRoles(int clientNum) {
 // This is critical for authentication - the authenticate command arrives
 // before the client is fully connected (ent->client may be NULL)
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+	if (!Q_stricmp(cmd, "parazit_profile_request")) {
+		if (clientNum >= 0 && clientNum < level.maxclients &&
+		    level.clients[clientNum].pers.connected == CON_CONNECTED) {
+			parazit::sendPlayerProfile(clientNum);
+		}
+		return qtrue;
+	}
+
 	if (!Q_stricmp(cmd, xm_auth::CMD_ROLE_PROOF)) {
 		ApplyAutoRoles(clientNum);
 		return qtrue;

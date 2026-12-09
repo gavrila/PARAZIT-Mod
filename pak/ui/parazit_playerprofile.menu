@@ -1,0 +1,62 @@
+#include "ui/menudef.h"
+
+#define WINDOW_WIDTH 420
+#define WINDOW_HEIGHT 346
+#define GROUP_NAME "grpParazitProfile"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
+#include "ui/menumacros.h"
+
+#define PROFILE_ART( NAME, X, Y, W, H, ART ) \
+	itemDef { name NAME rect X Y W H style WINDOW_STYLE_SHADER background ART visible 1 decoration }
+
+#define PROFILE_LINE( NAME, Y, CVAR, SCALE ) \
+	itemDef { name NAME rect 35 Y 350 17 type ITEM_TYPE_TEXT cvar CVAR textfont UI_FONT_ARIBLK_16 \
+		textscale SCALE textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+
+menuDef {
+	name "parazit_playerprofile"
+	visible 0
+	fullscreen 0
+	rect 110 67 WINDOW_WIDTH WINDOW_HEIGHT
+
+	onOpen { uiScript parazitProfileRequest }
+	onEsc { close parazit_playerprofile ; uiScript parazitProfileBack }
+
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
+	PROFILE_ART( "logo", 303, 52, 83, 83, "ui/przclean/logo" )
+	itemDef {
+		name "title"
+		rect 20 12 380 36
+		type ITEM_TYPE_TEXT
+		text "^1PA^3RA^4ZIT ^7PLAYER PROFILE"
+		textfont UI_FONT_ARIBLK_16
+		textalign ITEM_ALIGN_CENTER
+		textalignx 190
+		textaligny 24
+		textscale .34
+		forecolor 1 1 1 1
+		visible 1
+		decoration
+	}
+	PROFILE_LINE( "player", 59, "name", .38 )
+	PROFILE_LINE( "rank", 82, "ui_parazitProfileRank", .30 )
+	PROFILE_LINE( "progress", 104, "ui_parazitProfileXP", .25 )
+	PROFILE_LINE( "status", 132, "ui_parazitProfileStatus", .22 )
+	PROFILE_LINE( "combat", 157, "ui_parazitProfileCombat", .27 )
+	PROFILE_LINE( "accuracy", 179, "ui_parazitProfileAccuracy", .27 )
+	PROFILE_LINE( "matches", 201, "ui_parazitProfileMatches", .27 )
+	PROFILE_LINE( "playtime", 223, "ui_parazitProfilePlaytime", .27 )
+	PROFILE_LINE( "daily", 253, "ui_parazitProfileDaily", .28 )
+	PROFILE_LINE( "weekly", 277, "ui_parazitProfileWeekly", .28 )
+	BUTTON( 35, 307, 116, 22, "^7REFRESH", .25, 16, uiScript parazitProfileRequest )
+	BUTTON( 269, 307, 116, 22, "^7BACK", .25, 16, close parazit_playerprofile ; uiScript parazitProfileBack )
+}
+
+// Source for the extra button appended to the engine front-end menu.
+menuDef {
+	name "parazit_frontend_items"
+	visible 0
+	rect 0 0 640 480
+	BUTTON( 6, 200, 136, 18, "^7PLAYER PROFILE", .25, 14, close main ; open parazit_playerprofile )
+}

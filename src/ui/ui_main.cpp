@@ -1287,6 +1287,52 @@ qboolean Load_Menu( int handle ) {
 	return qfalse;
 }
 
+// Apply the media skin to engine menus after parsing their current scripts.
+static void UI_ApplyParazitMenuArt() {
+	for (int index = 0; index < Menu_Count(); ++index) {
+		menuDef_t* menu = Menu_Get(index);
+		const char* name = menu->window.name;
+		if (!name) continue;
+		const bool front = !Q_stricmp(name, "main");
+		const bool voice = !Q_stricmpn(name, "wm_quick", 8) || !Q_stricmpn(name, "wm_ftquick", 10);
+		const bool chat = !Q_stricmpn(name, "ingame_messagemode", 18);
+		if (!front && !voice && !chat) continue;
+		for (int i = 0; i < menu->itemCount; ++i) {
+			auto& window = menu->items[i]->window;
+			if (!window.name) continue;
+			const char* shader = nullptr;
+			if (front) {
+				if (!Q_stricmp(window.name, "window")) shader = "ui/przclean/panel_main";
+				if (!Q_stricmp(window.name, "titlebar")) shader = "ui/przclean/header";
+				if (!Q_stricmp(window.name, "et_logo")) shader = "ui/przclean/logo";
+				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/przclean/button";
+			} else {
+				if (!Q_stricmp(window.name, "window") || !Q_stricmp(window.name, "efleftbackSay:")) {
+					shader = "ui/przclean/chat_panel";
+				}
+				if (!Q_stricmp(window.name, "windowtitle")) shader = "ui/przclean/chat_clan_header";
+			}
+			if (shader) {
+				const qhandle_t art = trap_R_RegisterShaderNoMip(shader);
+				if (!art) continue;
+				window.background = art;
+				window.style = WINDOW_STYLE_SHADER;
+			}
+		}
+	}
+
+	menuDef_t* main = Menus_FindByName("main");
+	menuDef_t* source = Menus_FindByName("parazit_frontend_items");
+	if (!main || !source || source->itemCount != 1 || main->itemCount >= MAX_MENUITEMS) return;
+	itemDef_t* button = source->items[0];
+	if (button->parent == main) return;
+	button->parent = main;
+	button->window.rectClient.w = main->window.rect.w - 12;
+	button->textalignx = button->window.rectClient.w / 2;
+	main->items[main->itemCount++] = button;
+	Menu_PostParse(main);
+}
+
 void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 	pc_token_t token;
 	int handle;
@@ -1335,6 +1381,7 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 		}
 	}
 
+	UI_ApplyParazitMenuArt();
 	Com_DPrintf("UI menu load time = %d milli seconds\n", trap_Milliseconds() - start);
 
 	trap_PC_FreeSource( handle );
@@ -4333,6 +4380,28 @@ void UI_RunMenuScript(char **args) {
 	menuDef_t *menu;
 
 	if (String_Parse(args, &name)) {
+
+		if (!Q_stricmp(name, "parazitProfileRequest")) {
+			for (const char* field : {"Rank", "XP", "Combat", "Accuracy", "Matches", "Playtime", "Daily", "Weekly"}) {
+				trap_Cvar_Set(va("ui_parazitProfile%s", field), "");
+			}
+			uiClientState_t state;
+			trap_GetClientState(&state);
+			if (state.connState == CA_ACTIVE) {
+				trap_Cvar_Set("ui_parazitProfileStatus", "Waiting for authenticated statistics...");
+				trap_Cmd_ExecuteText(EXEC_APPEND, "cmd parazit_profile_request\n");
+			} else {
+				trap_Cvar_Set("ui_parazitProfileStatus", "Join a server to view your player profile.");
+			}
+			return;
+		}
+
+		if (!Q_stricmp(name, "parazitProfileBack")) {
+			uiClientState_t state;
+			trap_GetClientState(&state);
+			Menus_ActivateByName(state.connState == CA_ACTIVE ? "ingame_main" : "main", qtrue);
+			return;
+		}
 
 		if (Q_stricmp(name, "StartServer") == 0) {
 		float	pb_sv, pb_cl;

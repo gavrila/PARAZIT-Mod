@@ -253,6 +253,47 @@ int authenticatedPlayerId(int slot) {
     return g_sessions[slot]->getUserId();
 }
 
+void recordProgressKill(int attacker, int victim) {
+    if (!statisticsEnabled() || !g_database || cvars::gameState.ivalue != GS_PLAYING) return;
+    const int user = authenticatedPlayerId(attacker);
+    const int opponent = authenticatedPlayerId(victim);
+    if (!user || !opponent || user == opponent) return;
+    const auto& killer = level.clients[attacker];
+    const auto& target = level.clients[victim];
+    if (!onPlayingTeam(killer) || !onPlayingTeam(target) ||
+        killer.sess.sessionTeam == target.sess.sessionTeam) return;
+    g_database->recordProgressKill(user, opponent, std::time(nullptr));
+}
+
+void sendPlayerProfile(int slot) {
+    const int user = authenticatedPlayerId(slot);
+    if (!user || !statisticsEnabled() || !g_database) {
+        trap_SendServerCommand(slot, "parazitprofile unavailable");
+        return;
+    }
+    PlayerTotals totals;
+    PlayerProgress progress;
+    if (!g_database->readPlayerTotals(user, totals) ||
+        !g_database->readPlayerProgress(user, std::time(nullptr), progress)) {
+        trap_SendServerCommand(slot, "parazitprofile unavailable");
+        return;
+    }
+    const auto setting = [](const char* name, int fallback, int maximum) {
+        const int value = trap_Cvar_VariableIntegerValue(name);
+        return value > 0 ? (std::min)(value, maximum) : fallback;
+    };
+    const int step = setting("g_parazitRankStep", 100, 100000);
+    const int daily = setting("g_parazitDailyGoal", 10, 1000);
+    const int weekly = setting("g_parazitWeeklyGoal", 40, 10000);
+    std::string command = "parazitprofile";
+    for (const auto value : totals.values) command += ' ' + std::to_string(value);
+    for (const auto value : {progress.kills, progress.daily, progress.weekly,
+                             int64_t(step), int64_t(daily), int64_t(weekly)}) {
+        command += ' ' + std::to_string(value);
+    }
+    trap_SendServerCommand(slot, command.c_str());
+}
+
 bool flushPlayerStatistics() {
     if (pendingTotals.empty()) return true;
     if (!g_database || !g_database->savePlayerTotals(pendingTotals)) return false;

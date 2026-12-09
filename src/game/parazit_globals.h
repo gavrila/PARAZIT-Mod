@@ -42,6 +42,8 @@ void rememberPlayerDisconnect(int slot);
 void restorePlayerReconnect(int slot);
 void resetPlayerReconnects(bool restart);
 int authenticatedPlayerId(int slot);
+void recordProgressKill(int attacker, int victim);
+void sendPlayerProfile(int slot);
 
 ///////////////////////////////////////////////////////////////////////////////
 // Global helper functions for accessing session data

@@ -6,7 +6,7 @@
 #define WINDOW_Y		16
 //#define WINDOW_WIDTH	128
 #define WINDOW_WIDTH	160
-#define WINDOW_HEIGHT	296
+#define WINDOW_HEIGHT	320
 #define GROUP_NAME		"grpIngameMain"
 
 // Macros //
@@ -36,7 +36,7 @@ menuDef {
 
 	itemDef { name "parazitPanel" rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/przclean/panel_main" visible 1 decoration }
 	itemDef { name "parazitHeader" rect 6 4 148 24 style WINDOW_STYLE_SHADER background "ui/przclean/main_header" visible 1 decoration }
-	itemDef { name "parazitLogo" rect 26 300 108 60 style WINDOW_STYLE_SHADER background "ui/przclean/logo" visible 1 decoration }
+	itemDef { name "parazitLogo" rect 26 324 108 60 style WINDOW_STYLE_SHADER background "ui/przclean/logo" visible 1 decoration }
 
 // Buttons //
 
@@ -58,4 +58,5 @@ menuDef {
 	BUTTON( 6, 224, WINDOW_WIDTH-12, 18, "^9DISCONNECT", .3, 14, clearFocus ; open ingame_disconnect )
 	BUTTON( 6, 248, WINDOW_WIDTH-12, 18, "^9EXIT GAME", .3, 14, close ingame_main ; open quit )
 	BUTTON( 6, 272, WINDOW_WIDTH-12, 18, "^7PARAZIT CLAN", .3, 14, close ingame_main ; open parazit_clan )
+	BUTTON( 6, 296, WINDOW_WIDTH-12, 18, "^7PLAYER PROFILE", .3, 14, close ingame_main ; open parazit_playerprofile )
 }

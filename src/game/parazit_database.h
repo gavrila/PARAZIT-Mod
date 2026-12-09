@@ -20,6 +20,12 @@ struct PlayerTotals {
     std::array<int64_t, Count> values{};
 };
 
+struct PlayerProgress {
+    int64_t kills = 0;
+    int64_t daily = 0;
+    int64_t weekly = 0;
+};
+
 struct UserData {
     int id;
     std::string guid;
@@ -83,6 +89,8 @@ public:
     bool savePlayerTotals(const std::map<int, PlayerTotals>& pending);
     bool readPlayerTotals(int userId, PlayerTotals& totals);
     bool resetPlayerTotals(int userId);
+    bool recordProgressKill(int userId, int victimId, int64_t now);
+    bool readPlayerProgress(int userId, int64_t now, PlayerProgress& progress);
     bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows);
     int mapPopularity(const char* map);
     void addMapVotes(const char* map, int votes);

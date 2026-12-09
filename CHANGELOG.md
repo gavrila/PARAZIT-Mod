@@ -7,6 +7,12 @@
 - Restored original PARAZIT panel, header, button, and logo art in the in-game main and options menus.
 - Restored the PARAZIT Clan menu with links to the current website, Discord and credits menus.
 - Packaged the original Limbo background and frame art with the client.
+- Applied original PARAZIT artwork to the front-end, chat and voice chat while retaining the engine menu scripts.
+
+### Added
+
+- Added an in-game Player Profile with authenticated lifetime statistics, permanent rank and daily and weekly challenge progress.
+- Added SQLite progression for eligible enemy kills, with repeat-opponent limits that survive reconnects.
 
 ## 2.4.5
 

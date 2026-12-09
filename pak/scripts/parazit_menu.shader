@@ -92,3 +92,25 @@ ui/przclean/header
   alphaGen identity
  }
 }
+
+ui/przclean/chat_panel
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/chat_panel.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+ }
+}
+
+ui/przclean/chat_clan_header
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/chat_clan_header.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+ }
+}

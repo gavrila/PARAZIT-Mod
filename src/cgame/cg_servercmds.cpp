@@ -2388,6 +2388,51 @@ Cmd_Argc() / Cmd_Argv()
 void CG_ForceTapOut_f( void );
 
 void CG_ParazitMapVoteState();
+static void CG_PlayerProfile() {
+    constexpr int fields = 16;
+    if (trap_Argc() != fields + 1) {
+        trap_Cvar_Set("ui_parazitProfileStatus", "Authenticated player statistics are unavailable on this server.");
+        return;
+    }
+    long long value[fields];
+    for (int i = 0; i < fields; ++i) {
+        value[i] = strtoll(CG_Argv(i + 1), nullptr, 10);
+        if (value[i] < 0) return;
+    }
+    const auto kills = value[0], deaths = value[1], headshots = value[2];
+    const auto hits = value[3], shots = value[4], xp = value[5], played = value[6] / 1000;
+    const auto wins = value[7], losses = value[8], objectives = value[9];
+    const auto progress = value[10], daily = value[11], weekly = value[12];
+    const auto rankStep = value[13], dailyGoal = value[14], weeklyGoal = value[15];
+    if (!rankStep || !dailyGoal || !weeklyGoal) return;
+    static const char* const ranks[] = {
+        "Recruit", "Private", "Corporal", "Sergeant", "Lieutenant", "Captain",
+        "Major", "Colonel", "General", "PARAZIT Elite", "PARAZIT Master", "PARAZIT Legend"
+    };
+    const auto rank = progress / rankStep;
+    const auto level = rank < 11 ? rank : 11;
+    trap_Cvar_Set("ui_parazitProfileRank", va("%s   |   Level %lld", ranks[level], level + 1));
+    const auto current = level == 11 ? rankStep : progress % rankStep;
+    char bar[21];
+    const int filled = int(20.0 * current / rankStep);
+    for (int i = 0; i < 20; ++i) bar[i] = i < filled ? '|' : '.';
+    bar[20] = 0;
+    trap_Cvar_Set("ui_parazitProfileXP", va("^3%s ^7%lld / %lld rank points", bar, current, rankStep));
+    trap_Cvar_Set("ui_parazitProfileCombat", va("Kills %lld   Deaths %lld   K/D %.2f",
+        kills, deaths, deaths ? double(kills) / deaths : double(kills)));
+    trap_Cvar_Set("ui_parazitProfileAccuracy", va("Headshots %lld   Accuracy %.1f%%",
+        headshots, shots ? 100.0 * hits / shots : 0.0));
+    trap_Cvar_Set("ui_parazitProfileMatches", va("Wins %lld   Losses %lld   Objectives %lld",
+        wins, losses, objectives));
+    trap_Cvar_Set("ui_parazitProfilePlaytime", va("Playtime %lldh %lldm   Lifetime XP %lld",
+        played / 3600, played / 60 % 60, xp / 100));
+    trap_Cvar_Set("ui_parazitProfileDaily", va("Daily   %lld / %lld%s",
+        daily, dailyGoal, daily >= dailyGoal ? "   ^3COMPLETE" : ""));
+    trap_Cvar_Set("ui_parazitProfileWeekly", va("Weekly   %lld / %lld%s",
+        weekly, weeklyGoal, weekly >= weeklyGoal ? "   ^3COMPLETE" : ""));
+    trap_Cvar_Set("ui_parazitProfileStatus", "Authenticated lifetime statistics");
+}
+
 static void CG_ServerCommand( void ) {
 	const char	*cmd;
 	char		text[MAX_STRING_CHARS];
@@ -2399,6 +2444,7 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+    if (!strcmp(cmd, "parazitprofile")) { CG_PlayerProfile(); return; }
     if (!strcmp(cmd, "parazitmv")) { CG_ParazitMapVoteState(); return; }
     if (!strcmp( cmd, "pmR" )) {
         CG_TextPrint( TPRINT_PM, true );

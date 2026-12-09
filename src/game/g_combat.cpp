@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include "parazit_globals.h"
 #include <omnibot/et/g_etbot_interface.h>
 
 extern void BotRecordKill( int client, int enemy );
@@ -414,6 +415,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 
 		if( cvars::gameState.ivalue == GS_PLAYING ) {
 			if( attacker->client ) {
+				parazit::recordProgressKill(attacker - g_entities, self - g_entities);
 				attacker->client->combatState = (combatstate_t)( attacker->client->combatState | (1<<COMBATSTATE_KILLEDPLAYER) );
 			}
 		}
