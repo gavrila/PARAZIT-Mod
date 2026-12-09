@@ -6,6 +6,7 @@
 
 - Save authenticated human match statistics and a lifetime kill leaderboard in SQLite.
 - Preserve existing team-switch cooldowns across eligible reconnects.
+- Add contribution, security reporting, and support guides with GitHub issue and pull request templates.
 
 ### Fixed
 

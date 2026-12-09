@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible installation, server, or gameplay problem
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Mod version, engine version, OS, and architecture
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove passwords, keys, addresses, and player identifiers before posting.

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Support and troubleshooting
+    url: https://github.com/gavrila/PARAZIT-Mod/blob/main/SUPPORT.md
+    about: Installation and support resources
+  - name: Private vulnerability reporting
+    url: https://github.com/gavrila/PARAZIT-Mod/blob/main/SECURITY.md
+    about: How to report security issues privately
