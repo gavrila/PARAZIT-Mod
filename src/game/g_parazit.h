@@ -350,7 +350,7 @@ void     G_XGetConfigstring    ( int csIndex, char *buffer, int bufferSize );
 void     G_ProcessPendingCommands ( void );
 void     G_UpdateUptime          ( );
 qboolean IsReflectable           ( int );
-bool     G_MutePlayer            ( gentity_t*, string, string = "" );
+bool     G_MutePlayer            ( gentity_t*, string, string = "", int duration = -1 );
 bool     G_UnmutePlayer          ( gentity_t* );
 bool     G_NospamPlayer          ( gentity_t*, time_t = 0 );
 bool     G_UnnospamPlayer        ( gentity_t* );

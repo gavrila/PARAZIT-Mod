@@ -57,6 +57,12 @@ Use the dedicated guides for [Antirush](ANTIRUSH.md), the
 These commands are part of the normal admin system, with individual `C/...`
 privileges and admin logging.
 
+Use `!mute PLAYER -duration 30s REASON` for a single temporary mute, or
+`!mute PLAYER REASON` to use the server's `g_muteTime` setting. The explicit
+duration accepts a positive whole number with a unit of `s`, `m`, `h`, or
+`d`, up to 365 days. Mutes and temporary bans remain in SQLite across a restart
+and expire while a player is offline.
+
 The relative log defaults resolve inside the writable mod directory:
 
 - `g_adminLog "admin.log"` writes `<fs_homepath>/<fs_game>/admin.log`.

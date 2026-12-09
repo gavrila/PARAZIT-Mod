@@ -2481,7 +2481,7 @@ void G_UpdateUptime() {
     trap_Cvar_Set("sv_uptime", buffer);
 }
 
-bool G_MutePlayer(gentity_t* ent, string muter, string reason)
+bool G_MutePlayer(gentity_t* ent, string muter, string reason, int duration)
 {
     int clientNum = ent - g_entities;
     
@@ -2495,7 +2495,8 @@ bool G_MutePlayer(gentity_t* ent, string muter, string reason)
     
     // Set additional mute info using global helper
     time_t muteTime = time(NULL);
-    time_t muteExpiry = g_muteTime.integer ? muteTime + str::toSeconds(g_muteTime.string) : 0;
+    if (duration < 0) duration = str::toSeconds(g_muteTime.string);
+    const time_t muteExpiry = duration > 0 ? muteTime + duration : 0;
     ::parazit::setClientMuteData(clientNum, muteTime, reason, SanitizeString(muter, false), muter, muteExpiry);
 
     // Sync to SQLite database
@@ -2503,7 +2504,8 @@ bool G_MutePlayer(gentity_t* ent, string muter, string reason)
         parazit::g_sessions[clientNum] && parazit::g_sessions[clientNum]->isAuthenticated()) {
         int userId = parazit::g_sessions[clientNum]->getUserId();
         if (userId > 0) {
-            if (!parazit::g_database->setMuted(userId, true)) {
+            if (!parazit::g_database->setMuteData(userId, true, muteTime, muteExpiry, reason,
+                                                 SanitizeString(muter, false))) {
                 G_Printf("^1G_MutePlayer: Failed to update muted status in SQLite for user %d\n", userId);
             }
         }
@@ -2534,7 +2536,7 @@ bool G_UnmutePlayer(gentity_t* ent)
         parazit::g_sessions[clientNum] && parazit::g_sessions[clientNum]->isAuthenticated()) {
         int userId = parazit::g_sessions[clientNum]->getUserId();
         if (userId > 0) {
-            if (!parazit::g_database->setMuted(userId, false)) {
+            if (!parazit::g_database->setMuteData(userId, false, 0, 0, "", "")) {
                 G_Printf("^1G_UnmutePlayer: Failed to update muted status in SQLite for user %d\n", userId);
             }
         }

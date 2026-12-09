@@ -131,6 +131,17 @@ int main()
     parazit::restorePlayerReconnect(0);
     check(g_clients[0].pers.joinedTeamTime == 0, "reconnect record is consumed once");
 
+    parazit::UserData expiredMute;
+    check(database.getUserData(guidArg, expiredMute), "read the known authenticated account");
+    const time_t expiredAt = time(nullptr) - 1;
+    check(database.setMuteData(expiredMute.id, true, expiredAt - 60, expiredAt, "test mute", "console"),
+          "persist a mute that expired offline");
+    session.init(0, "127.0.0.1");
+    check(session.onGuidReceived(guidArg, hwidArg), "authenticate after mute expiry");
+    check(!session.isMuted() && !connectedUsers[0]->muted, "offline expired mute is not reapplied");
+    check(database.getUserData(guidArg, expiredMute) && !expiredMute.muted && expiredMute.muteExpiry == 0,
+          "expire the persisted mute and clear its metadata");
+
     session.init(0, "127.0.0.1");
     g_clientObjects[0].authenticated = false;
     connectedUsers[0] = &User::BAD;

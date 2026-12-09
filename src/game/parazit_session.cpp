@@ -213,13 +213,22 @@ bool Session::guidReceived(const std::string& hashedGuid, const std::string& has
                 str::toLower(mac);
             }
             
+            // Expired offline mutes must not be re-applied on reconnect.
+            const time_t now = time(nullptr);
+            if (userData.muted && userData.muteExpiry > 0 && userData.muteExpiry <= now) {
+                db->setMuteData(userId, false, 0, 0, "", "");
+                userData.muted = false;
+                userData.muteTime = userData.muteExpiry = 0;
+                userData.muteReason.clear();
+                userData.muteAuthority.clear();
+            }
+
             // Store session data locally for quick access
             muted = userData.muted;
             muteTime = userData.muteTime;
             muteExpiry = userData.muteExpiry;
             muteReason = userData.muteReason;
             muteAuthority = userData.muteAuthority;
-            const time_t now = time(NULL);
             nospammed = userData.nospamExpiry == (time_t)-1 || userData.nospamExpiry > now;
             nospamExpiry = userData.nospamExpiry > 0 ? userData.nospamExpiry : 0;
             nospamLastChat = nospammed ? userData.nospamLastChat : 0;
