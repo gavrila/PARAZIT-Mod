@@ -17,7 +17,7 @@ menuDef {
 	name "parazit_playerprofile"
 	visible 0
 	rect 0 0 640 480
-	fullscreen 1
+	fullscreen 0
 
 	onOpen { uiScript parazitProfileRequest }
 	onEsc { close parazit_playerprofile ; uiScript parazitProfileBack }
@@ -60,7 +60,7 @@ menuDef {
 menuDef {
 	name "parazit_profilecustomize"
 	visible 0
-	fullscreen 1
+	fullscreen 0
 	rect 0 0 640 480
 	onEsc { close parazit_profilecustomize ; open parazit_playerprofile }
 
