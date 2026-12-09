@@ -14,6 +14,32 @@ Database::~Database() {
     close();
 }
 
+int Database::mapPopularity(const char* map) {
+    if (!isOpen) return 0;
+    sqlite3_stmt* statement = nullptr;
+    int score = 0;
+    if (sqlite3_prepare_v2(db, "SELECT votes FROM map_popularity WHERE map=? COLLATE NOCASE",
+                           -1, &statement, nullptr) == SQLITE_OK) {
+        sqlite3_bind_text(statement, 1, map, -1, SQLITE_TRANSIENT);
+        if (sqlite3_step(statement) == SQLITE_ROW) score = sqlite3_column_int(statement, 0);
+    }
+    sqlite3_finalize(statement);
+    return score;
+}
+
+void Database::addMapVotes(const char* map, int votes) {
+    if (!isOpen || votes <= 0) return;
+    sqlite3_stmt* statement = nullptr;
+    if (sqlite3_prepare_v2(db, "INSERT INTO map_popularity VALUES (?,?) "
+                           "ON CONFLICT(map) DO UPDATE SET votes=min(100,votes+excluded.votes)",
+                           -1, &statement, nullptr) == SQLITE_OK) {
+        sqlite3_bind_text(statement, 1, map, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_int(statement, 2, votes);
+        sqlite3_step(statement);
+    }
+    sqlite3_finalize(statement);
+}
+
 bool Database::savePlayerTotals(const std::map<int, PlayerTotals>& pending) {
     if (!isOpen || !executeSQL("BEGIN IMMEDIATE;")) return false;
     const char* sql =
@@ -205,6 +231,8 @@ bool Database::createTables() {
            executeSQL(sql_maps) &&
            executeSQL(sql_names) &&
            executeSQL(sql_indexes) &&
+           executeSQL("CREATE TABLE IF NOT EXISTS map_popularity ("
+                      "map TEXT PRIMARY KEY COLLATE NOCASE, votes INTEGER NOT NULL);") &&
            executeSQL("CREATE TABLE IF NOT EXISTS player_stats ("
                       "user_id INTEGER PRIMARY KEY, kills INTEGER NOT NULL, deaths INTEGER NOT NULL,"
                       "headshots INTEGER NOT NULL, hits INTEGER NOT NULL, shots INTEGER NOT NULL,"

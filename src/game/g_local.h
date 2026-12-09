@@ -1336,6 +1336,8 @@ typedef struct {
 	int         blueFlagCounter;
 
 	int parazitRosterCheckTime;
+	int parazitRosterDifficulty;
+	int parazitSkillBalanceTime;
 } level_locals_t;
 
 typedef struct {

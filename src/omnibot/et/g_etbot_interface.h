@@ -36,7 +36,8 @@ void Bot_Interface_Update();
 bool IsBot(gentity_t *e);
 
 void Bot_Interface_ConsoleCommand();
-bool Bot_Interface_AddManagedBot(team_t team, const char* name);
+bool Bot_Interface_AddManagedBot(team_t team, int playerClass, const char* name);
+bool Bot_Interface_SetManagedDifficulty(int difficulty);
 
 qboolean Bot_Util_AllowPush(int weaponId);
 qboolean Bot_Util_CheckForSuicide(gentity_t *ent);

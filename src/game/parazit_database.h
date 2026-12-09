@@ -84,6 +84,8 @@ public:
     bool readPlayerTotals(int userId, PlayerTotals& totals);
     bool resetPlayerTotals(int userId);
     bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows);
+    int mapPopularity(const char* map);
+    void addMapVotes(const char* map, int votes);
 
     // User operations
     bool addUser(const std::string& guid, const std::string& hwid, const std::string& name);

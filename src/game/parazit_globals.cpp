@@ -192,6 +192,8 @@ struct PlayerSample {
 struct ReconnectState {
     int joinedTeamTime;
     int expires;
+    bool hasRoundXp;
+    float roundXp[SK_NUM_SKILLS];
 };
 PlayerSample samples[MAX_CLIENTS];
 std::map<int, PlayerTotals> pendingTotals;
@@ -373,6 +375,7 @@ void finishPlayerStatistics(int winningTeam) {
 
 void resetPlayerReconnects(bool restart) {
     if (!restart) recentDisconnects.clear();
+    else for (auto& entry : recentDisconnects) entry.second.hasRoundXp = false;
     for (auto& sample : samples) sample = {};
     nextStatisticsSample = nextStatisticsFlush = 0;
 }
@@ -389,7 +392,13 @@ void rememberPlayerDisconnect(int slot) {
         else ++entry;
     }
     if (recentDisconnects.size() >= 256 && !recentDisconnects.count(user)) return;
-    recentDisconnects[user] = {level.clients[slot].pers.joinedTeamTime, level.time + seconds * 1000};
+    const auto& client = level.clients[slot];
+    ReconnectState record = {client.pers.joinedTeamTime, level.time + seconds * 1000, false, {}};
+    if (!g_xpSave.integer && cvars::gameState.ivalue == GS_PLAYING && onPlayingTeam(client)) {
+        std::copy_n(client.sess.skillpoints, SK_NUM_SKILLS, record.roundXp);
+        record.hasRoundXp = true;
+    }
+    recentDisconnects[user] = record;
 }
 
 void restorePlayerReconnect(int slot) {
@@ -397,12 +406,23 @@ void restorePlayerReconnect(int slot) {
         trap_Cvar_VariableIntegerValue("g_parazitReconnectWindow") <= 0) return;
     const auto found = recentDisconnects.find(g_sessions[slot]->getUserId());
     if (found == recentDisconnects.end()) return;
-    auto& joined = level.clients[slot].pers.joinedTeamTime;
-    if (found->second.expires > level.time && joined < found->second.joinedTeamTime) {
-        joined = found->second.joinedTeamTime;
+    const auto record = found->second;
+    recentDisconnects.erase(found);
+    if (record.expires <= level.time) return;
+    auto& client = level.clients[slot];
+    if (client.pers.joinedTeamTime < record.joinedTeamTime) {
+        client.pers.joinedTeamTime = record.joinedTeamTime;
         G_LogPrintf("PARAZIT Reconnect: team cooldown restored for slot %d\n", slot);
     }
-    recentDisconnects.erase(found);
+    if (record.hasRoundXp && !g_xpSave.integer && cvars::gameState.ivalue == GS_PLAYING) {
+        client.ps.stats[STAT_XP] = 0;
+        for (int skill = 0; skill < SK_NUM_SKILLS; ++skill) {
+            client.sess.skillpoints[skill] = (std::max)(client.sess.skillpoints[skill], record.roundXp[skill]);
+            client.ps.stats[STAT_XP] += static_cast<int>(client.sess.skillpoints[skill]);
+        }
+        G_CalcRank(&client);
+        G_LogPrintf("PARAZIT Reconnect: round XP restored for slot %d\n", slot);
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////////

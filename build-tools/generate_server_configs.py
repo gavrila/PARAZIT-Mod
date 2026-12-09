@@ -160,10 +160,8 @@ def generate():
     lines = [
         "changequote(<<, >>)dnl", "include(<<project.m4>>)dnl", "dnl",
         "// __title - complete mod configuration",
-        "// EN: Gameplay/admin settings belong here; host settings are in server.cfg.",
-        "// DE: Spiel-/Admin-Einstellungen stehen hier; Host-Einstellungen in server.cfg.",
+        "// Gameplay/admin settings belong here; host settings are in server.cfg.",
         "// Registered source defaults are used except explicitly marked starter choices.",
-        "// Quellcode-Defaults gelten, ausser bei ausdruecklich markierten Startvorgaben.",
         "// server.cfg loads this file, then server-private.cfg, before starting the map.",
         "// Source template is generated with: python build-tools/generate_server_configs.py",
         "// This covers server/game cvars, not personal client (cg_ / r_) settings.",
@@ -173,7 +171,7 @@ def generate():
         "",
     ]
     groups = [
-        ("Gameplay, administration and server defaults / Spiel, Verwaltung und Server", lambda c: c.writable and not c.name.lower().startswith(("przac_", "g_vpn", "omnibot_", "vote_", "team_", "match_", "server_motd"))),
+        ("Gameplay, administration and server defaults", lambda c: c.writable and not c.name.lower().startswith(("przac_", "g_vpn", "omnibot_", "vote_", "team_", "match_", "server_motd"))),
         ("Team, match and voting settings / Teams, Match und Abstimmungen", lambda c: c.writable and c.name.lower().startswith(("vote_", "team_", "match_", "server_motd"))),
         ("Omni-bot", lambda c: c.writable and c.name.lower().startswith("omnibot_")),
         ("PRZAC", lambda c: c.writable and c.name.lower().startswith("przac_")),
@@ -225,12 +223,24 @@ def generate():
         "set g_parazitRotationLimits \"\"",
         "// Also apply rotation population rules to objective map vote candidates.",
         "set g_parazitRotationFilterVotes \"0\"",
+        "// Server-local opening and closing hours by map, for example oasis:18-06.",
+        "set g_parazitRotationHours \"\"",
+        "// Minimum rotation age (0-12) and optional weights, for example oasis:5.",
+        "set g_parazitRotationMinAge \"0\"",
+        "set g_parazitRotationWeights \"\"",
+        "set g_parazitRotationPopularity \"0\"",
         "// Target total playing clients to fill with Omni-Bot (0 disables).",
         "set g_parazitBotTarget \"0\"",
         "// Keep this many slots available to human connections (minimum 1).",
         "set g_parazitBotReserve \"2\"",
+        "// Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty.",
+        "set g_parazitBotDifficulty \"0\"",
+        "set g_parazitBotMaps \"\"",
         "// Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play).",
         "set g_parazitTeamBalance \"0\"",
+        "set g_parazitBalanceCountBots \"0\"",
+        "set g_parazitBalanceThreshold \"2\"",
+        "set g_parazitBalanceSkill \"0\"",
         "// Save authenticated human player totals in SQLite (0 off, 1 on).",
         "set g_parazitPersistentStats \"0\"",
         "// Preserve team-change cooldown after reconnect for this many seconds (0-300).",
@@ -246,7 +256,6 @@ def generate():
         'set lua_allowedModules ""',
         "",
         "// Host and private settings are configured once in their owning files.",
-        "// Host- und Zugangsdaten werden nur in ihrer eigenen Datei gesetzt.",
     ])
     for cvar in (c for c in cvars if c.name.lower() in HOST_CVARS | PRIVATE_CVARS):
         owner = "server-private.cfg" if cvar.name.lower() in PRIVATE_CVARS else "server.cfg"

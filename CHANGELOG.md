@@ -5,6 +5,10 @@
 ### Added
 
 - Add scheduled and console-triggered private server snapshots with SQLite verification and retention.
+- Add map schedules, weighted rotation, and persisted MapVote popularity.
+- Add per-map bot targets, Omni-Bot difficulty, and automatic class selection.
+- Add configurable population and warmup skill balancing thresholds.
+- Restore same-round XP on eligible reconnects when XP Save is disabled.
 - Document offline restoration for player data and server configuration.
 
 ### Modified

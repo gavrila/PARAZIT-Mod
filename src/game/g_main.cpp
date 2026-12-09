@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <bgame/impl.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
@@ -2955,8 +2956,10 @@ bool MVContains(const char* list, const char* name) {
 
 struct RotationPolicy {
     int humans = 0;
+    int hour = 0;
     char maps[MAX_STRING_CHARS] = {};
     char limits[MAX_STRING_CHARS] = {};
+    char hours[MAX_STRING_CHARS] = {};
 
     RotationPolicy() {
         for (int i = 0; i < level.maxclients; ++i) {
@@ -2968,10 +2971,16 @@ struct RotationPolicy {
         trap_Cvar_VariableStringBuffer(humans < threshold ? "g_parazitRotationSmallMaps" :
                                       "g_parazitRotationLargeMaps", maps, sizeof(maps));
         trap_Cvar_VariableStringBuffer("g_parazitRotationLimits", limits, sizeof(limits));
+        trap_Cvar_VariableStringBuffer("g_parazitRotationHours", hours, sizeof(hours));
+        if (*hours) {
+            qtime_t now{};
+            trap_RealTime(&now);
+            hour = now.tm_hour;
+        }
     }
 
-    bool allows(const char* map) const {
-        std::istringstream input(limits);
+    bool allowsRange(const char* rules, const char* map, int value, int bound, bool daily) const {
+        std::istringstream input(rules);
         std::string entry;
         while (input >> entry) {
             const auto colon = entry.find(':');
@@ -2985,9 +2994,20 @@ struct RotationPolicy {
                 upper.find_first_not_of("0123456789") != std::string::npos) continue;
             const int minimum = atoi(lower.c_str());
             const int maximum = atoi(upper.c_str());
-            if (minimum <= maximum && maximum <= MAX_CLIENTS) return humans >= minimum && humans <= maximum;
+            if (minimum > bound || maximum > bound) continue;
+            if (daily) {
+                if (minimum == maximum) return true;
+                return minimum < maximum ? value >= minimum && value < maximum
+                                         : value >= minimum || value < maximum;
+            }
+            if (minimum <= maximum) return value >= minimum && value <= maximum;
         }
         return true;
+    }
+
+    bool allows(const char* map) const {
+        return allowsRange(limits, map, humans, MAX_CLIENTS, false) &&
+               allowsRange(hours, map, hour, 23, true);
     }
 };
 
@@ -3011,12 +3031,33 @@ void PRZRosterFrame() {
     const bool warmup = state == GS_WARMUP || state == GS_WARMUP_COUNTDOWN ||
         state == GS_WAITING_FOR_PLAYERS;
     if (!warmup && state != GS_PLAYING) return;
-    const int botTarget = trap_Cvar_VariableIntegerValue("g_parazitBotTarget");
+    int botTarget = trap_Cvar_VariableIntegerValue("g_parazitBotTarget");
+    int difficulty = trap_Cvar_VariableIntegerValue("g_parazitBotDifficulty");
+    bool mapTarget = false;
+    char mapSettings[MAX_STRING_CHARS];
+    trap_Cvar_VariableStringBuffer("g_parazitBotMaps", mapSettings, sizeof(mapSettings));
+    std::istringstream overrides(mapSettings);
+    std::string override;
+    while (overrides >> override) {
+        const auto colon = override.find(':');
+        if (colon == std::string::npos || Q_stricmp(override.substr(0,colon).c_str(), level.rawmapname)) continue;
+        const auto second = override.find(':', colon + 1);
+        const auto target = override.substr(colon + 1, second - colon - 1);
+        if (target.empty() || target.size() > 2 || target.find_first_not_of("0123456789") != std::string::npos)
+            continue;
+        botTarget = atoi(target.c_str());
+        mapTarget = true;
+        if (second != std::string::npos && override.size() == second + 2 &&
+            override[second + 1] >= '0' && override[second + 1] <= '6')
+            difficulty = override[second + 1] - '0';
+        break;
+    }
     const int balanceMode = trap_Cvar_VariableIntegerValue("g_parazitTeamBalance");
-    if (botTarget <= 0 && balanceMode <= 0) return;
+    if (botTarget <= 0 && !mapTarget && balanceMode <= 0) return;
 
     int humans[TEAM_NUM_TEAMS] = {};
     int playing[TEAM_NUM_TEAMS] = {};
+    int classes[TEAM_NUM_TEAMS][PC_COVERTOPS + 1] = {};
     int occupied = 0;
     int fillBot[TEAM_NUM_TEAMS] = {-1, -1, -1, -1};
     bool usedNames[100] = {};
@@ -3031,16 +3072,20 @@ void PRZRosterFrame() {
         }
         if (client.pers.connected != CON_CONNECTED || (team != TEAM_AXIS && team != TEAM_ALLIES)) continue;
         ++playing[team];
+        const int playerClass = client.sess.latchPlayerType;
+        if (playerClass >= PC_SOLDIER && playerClass <= PC_COVERTOPS) ++classes[team][playerClass];
         if (MVEligible(i)) ++humans[team];
     }
 
     const int total = playing[TEAM_AXIS] + playing[TEAM_ALLIES];
-    if (botTarget > 0 && g_OmniBotEnable.integer) {
+    if ((botTarget > 0 || mapTarget) && g_OmniBotEnable.integer) {
+        if (difficulty >= 1 && difficulty <= 6 && difficulty != level.parazitRosterDifficulty &&
+            Bot_Interface_SetManagedDifficulty(difficulty)) level.parazitRosterDifficulty = difficulty;
         int reserve = trap_Cvar_VariableIntegerValue("g_parazitBotReserve");
         if (reserve < 1) reserve = 1;
         if (reserve > level.maxclients) reserve = level.maxclients;
         const int slots = level.maxclients - reserve;
-        int target = botTarget < slots ? botTarget : slots;
+        int target = std::clamp(botTarget, 0, slots);
         if (g_maxGameClients.integer > 0 && target > g_maxGameClients.integer) {
             target = g_maxGameClients.integer;
         }
@@ -3055,9 +3100,13 @@ void PRZRosterFrame() {
             }
         } else if (occupied < slots && total < target &&
                    fillBot[TEAM_SPECTATOR] < 0 && !teamInfo[small].team_lock) {
+            int playerClass = PC_SOLDIER;
+            for (int type = PC_MEDIC; type <= PC_COVERTOPS; ++type) {
+                if (classes[small][type] < classes[small][playerClass]) playerClass = type;
+            }
             for (int id = 0; id < 100; ++id) {
                 if (!usedNames[id]) {
-                    if (Bot_Interface_AddManagedBot(small, va("%s%02d", FILL_BOT_PREFIX, id))) return;
+                    if (Bot_Interface_AddManagedBot(small, playerClass, va("%s%02d", FILL_BOT_PREFIX, id))) return;
                     break;
                 }
             }
@@ -3066,26 +3115,66 @@ void PRZRosterFrame() {
 
     if (balanceMode <= 0 || (state == GS_PLAYING && balanceMode < 2) ||
         (g_maxGameClients.integer > 0 && total >= g_maxGameClients.integer)) return;
-    const team_t larger = humans[TEAM_AXIS] >= humans[TEAM_ALLIES] ? TEAM_AXIS : TEAM_ALLIES;
+    const bool countBots = trap_Cvar_VariableIntegerValue("g_parazitBalanceCountBots") != 0;
+    const int* population = countBots ? playing : humans;
+    const int threshold = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBalanceThreshold"), 2, MAX_CLIENTS);
+    const int skillThreshold = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBalanceSkill"), 0, 100);
+    const team_t larger = population[TEAM_AXIS] >= population[TEAM_ALLIES] ? TEAM_AXIS : TEAM_ALLIES;
     const team_t smaller = larger == TEAM_AXIS ? TEAM_ALLIES : TEAM_AXIS;
-    if (humans[larger] - humans[smaller] < 2 || teamInfo[smaller].team_lock) return;
+    const auto canMove = [&](int slot) {
+        return MVEligible(slot) && (warmup || (level.clients[slot].ps.pm_flags & PMF_LIMBO)) &&
+               !cmd::entityHasPermission(&g_entities[slot], priv::base::balanceImmunity);
+    };
+    const auto move = [](int slot, team_t team) {
+        if (!SetTeam(&g_entities[slot], team == TEAM_AXIS ? "axis" : "allies",
+                     qtrue, WP_NONE, WP_NONE, qfalse)) return false;
+        trap_SendServerCommand(slot, "print \"PARAZIT moved you to balance the teams.\n\"");
+        G_LogPrintf("PARAZIT Team Balance: moved client %d to %s\n", slot, team == TEAM_AXIS ? "Axis" : "Allies");
+        return true;
+    };
+    if (population[larger] - population[smaller] < threshold) {
+        if (!warmup || skillThreshold == 0 || humans[TEAM_AXIS] != humans[TEAM_ALLIES] ||
+            humans[TEAM_AXIS] < 2 || level.time < level.parazitSkillBalanceTime ||
+            teamInfo[TEAM_AXIS].team_lock || teamInfo[TEAM_ALLIES].team_lock) return;
+        int skill[MAX_CLIENTS] = {};
+        int teamSkill[TEAM_NUM_TEAMS] = {};
+        for (int i = 0; i < level.maxclients; ++i) {
+            if (!MVEligible(i)) continue;
+            const auto& session = level.clients[i].sess;
+            skill[i] = 100 * (session.kills + 2) / (session.kills + session.deaths + 4);
+            teamSkill[session.sessionTeam] += skill[i];
+        }
+        const int difference = teamSkill[TEAM_AXIS] - teamSkill[TEAM_ALLIES];
+        if (abs(difference) < skillThreshold * humans[TEAM_AXIS]) return;
+        int axis = -1, allies = -1, best = abs(difference);
+        for (int i = 0; i < level.maxclients; ++i) {
+            if (!canMove(i) || level.clients[i].sess.sessionTeam != TEAM_AXIS) continue;
+            for (int j = 0; j < level.maxclients; ++j) {
+                if (!canMove(j) || level.clients[j].sess.sessionTeam != TEAM_ALLIES) continue;
+                const int gap = abs(difference - 2 * (skill[i] - skill[j]));
+                if (gap >= best) continue;
+                axis = i;
+                allies = j;
+                best = gap;
+            }
+        }
+        if (axis >= 0 && move(axis, TEAM_ALLIES)) {
+            if (!move(allies, TEAM_AXIS)) move(axis, TEAM_AXIS);
+            level.parazitSkillBalanceTime = level.time + 30000;
+        }
+        return;
+    }
+    if (teamInfo[smaller].team_lock) return;
     int candidate = -1;
     for (int i = 0; i < level.maxclients; ++i) {
-        if (!MVEligible(i)) continue;
+        if (!canMove(i)) continue;
         const auto& client = level.clients[i];
-        if (client.sess.sessionTeam != larger ||
-            (state == GS_PLAYING && !(client.ps.pm_flags & PMF_LIMBO)) ||
-            cmd::entityHasPermission(&g_entities[i], priv::base::balanceImmunity)) continue;
+        if (client.sess.sessionTeam != larger) continue;
         if (candidate == -1 || client.pers.joinedTeamTime > level.clients[candidate].pers.joinedTeamTime) {
             candidate = i;
         }
     }
-    if (candidate >= 0 && SetTeam(&g_entities[candidate], smaller == TEAM_AXIS ? "axis" : "allies",
-                                  qtrue, WP_NONE, WP_NONE, qfalse)) {
-        trap_SendServerCommand(candidate, "print \"PARAZIT moved you to balance the teams.\n\"");
-        G_LogPrintf("PARAZIT Team Balance: moved client %d to %s\n", candidate,
-                    smaller == TEAM_AXIS ? "Axis" : "Allies");
-    }
+    if (candidate >= 0) move(candidate, smaller);
 }
 
 int MVAge(const char* history, const char* name) {
@@ -3149,7 +3238,9 @@ void MVSaveHistory(const char* history) {
 void MVBegin() {
     mvActive = false; mvCount = 0; mvWinner=-1; mvResultUntil=0;
     for (int i=0; i<MAX_CLIENTS; ++i) { mvBallot[i]=-1; mvLast[i]=-1; }
-    if (g_gametype.integer != GT_WOLF || !trap_Cvar_VariableIntegerValue("g_parazitMapVote")) return;
+    const bool voting = trap_Cvar_VariableIntegerValue("g_parazitMapVote") != 0;
+    const bool rotating = trap_Cvar_VariableIntegerValue("g_parazitRotation") != 0;
+    if (g_gametype.integer != GT_WOLF || (!voting && !rotating)) return;
     bool human=false;
     for (int i=0; i<level.maxclients; ++i) if (MVEligible(i)) human=true;
     if (!human) return;
@@ -3175,6 +3266,7 @@ void MVBegin() {
     }
     trap_Cvar_Set("g_parazitMapVoteHistory",updated);
     MVSaveHistory(updated);
+    if (!voting) return;
     int maxMaps=trap_Cvar_VariableIntegerValue("g_parazitMapVoteMaxMaps");
     if (maxMaps<2) maxMaps=2;
     if (maxMaps>MV_MAX) maxMaps=MV_MAX;
@@ -3253,9 +3345,16 @@ bool MVWait() {
 bool PRZRotationExit() {
     if(g_gametype.integer!=GT_WOLF || !trap_Cvar_VariableIntegerValue("g_parazitRotation")) return false;
     RotationPolicy rotation;
-    char excluded[MAX_STRING_CHARS];
+    char excluded[MAX_STRING_CHARS], history[MAX_STRING_CHARS], weights[MAX_STRING_CHARS];
     trap_Cvar_VariableStringBuffer("g_parazitMapVoteExclude",excluded,sizeof(excluded));
+    trap_Cvar_VariableStringBuffer("g_parazitMapVoteHistory",history,sizeof(history));
+    if (!*history) MVLoadHistory(history,sizeof(history));
+    trap_Cvar_VariableStringBuffer("g_parazitRotationWeights",weights,sizeof(weights));
+    const int minimumAge = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitRotationMinAge"), 0, 12);
+    const bool popularity = trap_Cvar_VariableIntegerValue("g_parazitRotationPopularity") != 0;
+    const bool weighted = *weights || popularity;
     char first[MAX_QPATH]={}, next[MAX_QPATH]={};
+    int cumulative = 0;
     bool afterCurrent=false;
     char* p=rotation.maps;
     while(*p) {
@@ -3266,13 +3365,35 @@ bool PRZRotationExit() {
         if(*p) *p++=0;
         if(!MVSafe(name)) continue;
         if(!Q_stricmp(name,level.rawmapname)) { afterCurrent=true; continue; }
-        if(MVContains(excluded,name) || !rotation.allows(name)) continue;
+        if(MVContains(excluded,name) || !rotation.allows(name) || MVAge(history,name) <= minimumAge) continue;
         fileHandle_t f=0;
         int len=trap_FS_FOpenFile(va("maps/%s.bsp",name),&f,FS_READ);
         if(f) trap_FS_FCloseFile(f);
         if(len<=0 || !f) continue;
-        if(!*first) Q_strncpyz(first,name,sizeof(first));
-        if(afterCurrent) { Q_strncpyz(next,name,sizeof(next)); break; }
+        if (weighted) {
+            int weight = 1;
+            std::istringstream input(weights);
+            std::string entry;
+            while (input >> entry) {
+                const auto colon = entry.find(':');
+                if (colon == std::string::npos || Q_stricmp(entry.substr(0,colon).c_str(),name)) continue;
+                const auto value = entry.substr(colon + 1);
+                if (value.empty() || value.size() > 3 || value.find_first_not_of("0123456789") != std::string::npos)
+                    continue;
+                const int configured = atoi(value.c_str());
+                if (configured < 1 || configured > 100) continue;
+                weight = configured;
+                break;
+            }
+            if (popularity && parazit::g_database)
+                weight += std::clamp(parazit::g_database->mapPopularity(name), 0, 100);
+            cumulative += weight;
+            if (double(rand()) * cumulative < double(weight) * (RAND_MAX + 1.0))
+                Q_strncpyz(first,name,sizeof(first));
+        } else {
+            if(!*first) Q_strncpyz(first,name,sizeof(first));
+            if(afterCurrent) { Q_strncpyz(next,name,sizeof(next)); break; }
+        }
     }
     const char* chosen=*next?next:first;
     if(!*chosen) return false;
@@ -3291,6 +3412,9 @@ bool MVExit() {
     for (int i=0;i<mvCount;++i) if (counts[i]>0 && (best<0 || counts[i]>counts[best] || (counts[i]==counts[best] && mvAge[i]>mvAge[best]))) best=i;
     if(mvWinner>=0) { best=mvWinner; for(int j=0;j<mvCount;++j) counts[j]=mvFinalCounts[j]; }
     if (best<0) return false;
+    if (parazit::g_database && trap_Cvar_VariableIntegerValue("g_parazitRotationPopularity")) {
+        for (int i = 0; i < mvCount; ++i) parazit::g_database->addMapVotes(mvMaps[i], counts[i]);
+    }
     for (int i=0;i<mvCount;++i)
         trap_SendServerCommand(-1,va("print \"^7%s: %d votes\n\"",mvMaps[i],counts[i]));
     G_LogPrintf("PARAZIT Map Voting: %s won with %d votes\n",mvMaps[best],counts[best]);

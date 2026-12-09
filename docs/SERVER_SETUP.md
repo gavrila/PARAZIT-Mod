@@ -80,7 +80,10 @@ an extra nested mod directory.
 is enabled. `!stats --top` ranks up to ten players by kills, breaking ties by
 fewer deaths. The server console can reset an online authenticated player's
 totals with `!stats --reset PLAYER`. Engineer objectives follow the existing
-round counters. XP Save continues to control the player's session XP separately.
+round counters. When XP Save is disabled, an eligible live reconnect can also
+restore the player's XP from the same round. The cache is consumed on restore
+and does not carry round XP across a restart. When XP Save is enabled, its
+normal policy continues to control XP restoration.
 
 The database creates its statistics table on startup. A server restart retains
 saved totals. Recent samples are written periodically and when a round or
