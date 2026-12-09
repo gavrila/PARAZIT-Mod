@@ -3,6 +3,13 @@
 ## 2.3.7 — Advanced Map Rotation (unreleased)
 
 V1 adds opt-in objective-mode population-aware fallback rotation: count connected human Axis/Allies players at match exit, choose the small or large administrator map list, select the next valid map in list order (wrap to first), exclude current map and configured voting exclusions, validate BSPs, preserve a valid map-vote winner and fall back to original nextmap if no eligible map exists. Build and runtime validation pending.
+## 2.3.7 — Native connection announcements (unreleased)
+
+- Resolve GeoIP country after session initialization and restoration.
+- Include country and masked IPv4 in the native human connection announcement; hide other address formats.
+- Preserve existing country flag configuration and skip announcements on map changes.
+- Remove the duplicate German changelog translation.
+
 
 ## 2.3.6 — Advanced Map Voting (validated; release publication pending)
 
@@ -20,7 +27,6 @@ Map Voting V1–V6 is merged into main (018f632). Multi-Platform #41 passed all 
 
 ## 2.3.5
 
-## English
 
 - Rebranded public configuration and multiplatform packaging; added client PK3 generation.
 
@@ -76,60 +82,3 @@ Updated: 2026-10-09 · Unreleased
 
 - **Removed:**
   - Obsolete bomb models replaced by the new models.
-
-## Deutsch
-
-- Oeffentliche Konfiguration und Multiplattform-Paket umbenannt; Client-PK3-Erstellung hinzugefuegt.
-
-Stand: 09.10.2026 · Noch nicht veröffentlicht
-
-- **Fixed:**
-  - macOS-Architekturprüfung und Universal-Pakete in GitHub Actions korrigiert; fehlende Alpine-Linux-Header ergänzt.
-  - Config-Dokumentation auch auf Dateisystemen mit Groß-/Kleinschreibung korrekt gefunden; Linux-Dokumentationsbuilds repariert.
-  - Doppelte Cvar-Referenz entfernt, die Read-the-Docs-Builds unter Linux verhinderte.
-  - Relative Admin- und JXAC-Logs im Mod-Verzeichnis abgelegt; JXAC verwendet standardmäßig `jxac/jxac.log`.
-  - Doppelte Archiveinträge beim erneuten Bauen der WASM-Bibliotheken verhindert.
-  - VPN-API-Prüfungen in den Hintergrund verlegt; veraltete Ergebnisse nach Disconnects und Mapwechseln verworfen.
-  - Unix-VPN-Socketsignale getrennt und DNS-Code bei Mapwechseln geladen gehalten; musl-Crashlogs erhalten.
-  - Pointerbreite native Engine-Argumente erhalten, auch unter macOS ARM64; musl-Botkompilierung korrigiert.
-  - Erneuten Daybreak-Countdown-Abschluss verhindert; Bomben- und Geheimraumzähler getrennt.
-  - `level.db` gegen Überschreiben nach Ladefehlern geschützt; atomisches Speichern mit Backup.
-  - Bombenmodelle, Texturen und Waffenicons korrigiert.
-  - Ladeprobleme durch zu große MD3-Modellflächen behoben.
-  - Beide Bomben nach `/give all` unabhängig vom Team verwendbar.
-  - Verschieben von Limbo- und Intermission-Panels bei Mapwechseln behoben.
-  - Fireteam-Daten nach `vid_restart` korrekt zurückgesetzt und neu geladen.
-  - Fehlerhafte PPSH-Grafik im Limbo-Menü korrigiert.
-  - Eigene Waffeneinstellungen auf Server und Client durchgängig angewendet, einschließlich Nullwerten und deaktivierten Flags.
-  - Erzwungene Cvars laufend durchgesetzt und nach Client-Neustarts wiederhergestellt.
-  - Chattext und Sonderzeichen erhalten; JXAC-Massendaten gedrosselt und UDP-Screenshot-Blöcke an Engine-Grenzen angepasst.
-  - Falsche JXAC-Heartbeat-Timeouts nach Verbindung, Mapwechseln und Client-Neustarts behoben; veraltete Clientzustände bereinigt.
-  - Zeitliche und dauerhafte `!nospam`-Sperren gespeichert; gemeinsame Wartezeit für Text- und Sprachkanäle.
-
-- **Modified:**
-  - Server-, Mod- und private Einstellungen ohne doppelte Zuweisungen auf drei Configs verteilt.
-  - Bearbeitbare Antirush-Regeln neben den Servermodulen statt in der PK3 ausgeliefert.
-  - Modversion, Build-Metadaten und PK3-/Release-Namen auf 2.0.4 angehoben.
-  - Eigene Bomben für Axis und Allies mit getrennten Modellen und Waffenskripten.
-  - Intermission mit zwölf Auszeichnungen, Icons und Ergebniswerten im Nitmod-Stil.
-  - Spielwelt bleibt hinter dem Intermission-Menü sichtbar.
-  - Objective-Namen beim Legen, Entschärfen, Fallenlassen, Zurückbringen, Erobern und Zerstören protokolliert.
-  - `g_logOptions`: Flag 1 ergänzt Datum/Uhrzeit, Flag 4 bleibt unbenutzt; Flag 32 aktiviert Objective-Logs.
-
-- **Added:**
-  - Vollständige `server.cfg`, `parazit.cfg` und leere Vorlage `server-private.cfg` in Release-Archiven.
-  - Sphinx-Dokumentation und Read-the-Docs-Konfiguration mit durchsuchbarer Befehls- und Cvar-Referenz.
-  - Antirush- und VPN-Befehle im Adminsystem mit Rechten, Hilfe und Protokollierung.
-  - Gespeicherte VPN-IP-/Bereichslisten und authentifizierte Xmod-GUID-Ausnahmen, kompatibel mit der alten Java-Datenbank.
-  - Natives Antirush mit 30 Map-Vorgaben, Objective-/Trickplant-Schutz, Bot-Sperren, Klassenladungsentzug und Editor mit authentifizierten GUID-Rechten.
-  - VPN-Anbieter aus PR #192 mit gebündeltem JsonCpp und nativer Windows-, Linux- und macOS-Unterstützung übernommen.
-  - VPN-Release-Builds um Linux x86/x64/ARM64, macOS Intel/Apple Silicon und getrennte Alpine-/musl-Module erweitert.
-  - `weaponcard03.tga` für die PPSH im Limbo-Menü.
-  - Rundenzähler für Spree-, Heilungs-, Wiederbelebungs- und Klassenleistungen.
-  - Lokale Linux-32-/64-Bit-Builds unter Windows ohne WSL.
-  - Aktualisierte Windows-, Linux-32-/64-Bit- und WASM32-Builds.
-  - Gitignore-Regeln für Testumgebung, lokale Tests, Screenshots und Logs.
-  - `/records`, `!records` und `!stats` mit SQLite-Maprekorden über `g_mapRecords` (Standard: 1).
-
-- **Removed:**
-  - Alte, ersetzte Bombenmodelle.
