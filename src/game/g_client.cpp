@@ -1,13 +1,14 @@
+#include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
 #include <bgame/xm_auth_shared.h>
 #include <bgame/xm_sha1.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 #include <game/xm_main_ext.h>
 #include <game/g_geoip.h>
-#include <game/jxac/jxac_server.h>
+#include <game/przac/przac_server.h>
 #include <game/vpn_globals.h>
 
 #ifdef _WIN32
@@ -78,7 +79,7 @@ static std::string collectServerHwid() {
         if (gethostname(hostname, sizeof(hostname)) == 0)
             ss << hostname;
         else
-            ss << "xmod-server";
+            ss << PARAZIT_LEGACY_SERVER_HASH_SALT;
     }
 #else
     // Linux: collect MAC address
@@ -109,7 +110,7 @@ static std::string collectServerHwid() {
         if (gethostname(hostname, sizeof(hostname)) == 0)
             ss << hostname;
         else
-            ss << "xmod-server";
+            ss << PARAZIT_LEGACY_SERVER_HASH_SALT;
     }
 #endif
 
@@ -1891,9 +1892,9 @@ void ClientUserinfoChanged( int clientNum ) {
 
         // Since new information has arrived, check MAC (and GUID just in case it did happen to change).
         // Check ban using SQLite database
-        if (xmod::g_database && xmod::g_database->isOpened()) {
-            xmod::BanData banData;
-            if (xmod::g_database->isBanned(user.guid, user.mac, banData)) {
+        if (parazit::g_database && parazit::g_database->isOpened()) {
+            parazit::BanData banData;
+            if (parazit::g_database->isBanned(user.guid, user.mac, banData)) {
                 G_LogPrintf( "BAN enforced: %s (client %d)\n", banData.reason.c_str(), clientNum );
                 if (g_logOptions.integer & LOGOPTS_BAN)
                     AP( va( "cpm \"BAN enforced: %s (client %d)\"", banData.name.c_str(), clientNum ));
@@ -2065,7 +2066,7 @@ void ClientUserinfoChanged( int clientNum ) {
             len += snprintf( csStr + len, maxLen - len, "\\sw\\%i", client->sess.latchPlayerWeapon2 );
             if (len >= maxLen) len = maxLen - 1;
         }
-        if (::xmod::isClientMuted(clientNum)) {
+        if (::parazit::isClientMuted(clientNum)) {
             len += snprintf( csStr + len, maxLen - len, "\\mu\\1" );
             if (len >= maxLen) len = maxLen - 1;
         }
@@ -2110,11 +2111,11 @@ void ClientUserinfoChanged( int clientNum ) {
 
     // Re-sync session data to User object to ensure authenticated state takes precedence
     // This prevents userinfo updates from overwriting authoritative authentication data
-    if (::xmod::g_sessions[clientNum] && ::xmod::g_sessions[clientNum]->isAuthenticated()) {
+    if (::parazit::g_sessions[clientNum] && ::parazit::g_sessions[clientNum]->isAuthenticated()) {
         if (connectedUsers[clientNum] && connectedUsers[clientNum] != &User::BAD) {
             // Ensure authenticated user's critical data is preserved
-            connectedUsers[clientNum]->authLevel = ::xmod::g_sessions[clientNum]->getUserLevel();
-            connectedUsers[clientNum]->fakeguid = ::xmod::g_sessions[clientNum]->isFakeGuid();
+            connectedUsers[clientNum]->authLevel = ::parazit::g_sessions[clientNum]->getUserLevel();
+            connectedUsers[clientNum]->fakeguid = ::parazit::g_sessions[clientNum]->isFakeGuid();
             
             // Update User object with current userinfo data (name, mac)
             connectedUsers[clientNum]->namex = client->pers.netname;
@@ -2123,8 +2124,8 @@ void ClientUserinfoChanged( int clientNum ) {
             // Update MAC if changed
             if (!mac.empty() && connectedUsers[clientNum]->mac != mac) {
                 connectedUsers[clientNum]->mac = mac;
-                if (::xmod::g_sessions[clientNum]->isInitialized()) {
-                    ::xmod::g_sessions[clientNum]->setMac(mac);
+                if (::parazit::g_sessions[clientNum]->isInitialized()) {
+                    ::parazit::g_sessions[clientNum]->setMac(mac);
                 }
             }
         }
@@ -2211,7 +2212,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		}
 	}
 
-	// Get GUID - prefer authenticated GUID from xmod system
+	// Get GUID - prefer authenticated GUID from parazit system
 	// This is now 40 characters (SHA1 hex) instead of 32 (old PB GUID)
 	if (!g_clientObjects[clientNum].authGuid.empty()) {
 		guid = g_clientObjects[clientNum].authGuid;
@@ -2225,15 +2226,15 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
     // For bots, generate a proper 40-char bot GUID
     // Format: 32 zeros + BOT + 5-digit slot number = 40 chars
     // This gives us: 00000000000000000000000000000000BOT00XXX
-    // Using clientNum (0-63) ensures only up to 64 bot entries in xmod.db
-    // Note: fakeguid is NOT set for bots so they get saved to xmod.db
+    // Using clientNum (0-63) ensures only up to 64 bot entries in parazit.db
+    // Note: fakeguid is NOT set for bots so they get saved to parazit.db
     if (isBot || (ent->r.svFlags & SVF_BOT)) {
         stringstream botguid;
         botguid << string(32, '0')  // 32 zeros prefix
                 << "BOT"
                 << setw(5) << setfill('0') << clientNum;  // 5-digit slot number (0-63)
         guid = botguid.str().c_str();
-        // fakeguid = false - bots get saved to xmod.db with their fixed GUID
+        // fakeguid = false - bots get saved to parazit.db with their fixed GUID
     }
     else if (guid.length() != 40) {
 		// Generate a fake local GUID (must be exactly 40 characters)
@@ -2287,9 +2288,9 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
             G_StripIPPort( ip );
 
             // Check ban using SQLite database
-            if (xmod::g_database && xmod::g_database->isOpened()) {
-                xmod::BanData banData;
-                if (xmod::g_database->isBanned(guid, mac, banData)) {
+            if (parazit::g_database && parazit::g_database->isOpened()) {
+                parazit::BanData banData;
+                if (parazit::g_database->isBanned(guid, mac, banData)) {
                     G_LogPrintf( "BAN enforced: %s (client %d)\n", banData.reason.c_str(), clientNum );
                     if (g_logOptions.integer & LOGOPTS_BAN)
                         AP( va( "cpm \"BAN enforced: %s (client %d)\"", banData.name.c_str(), clientNum ));
@@ -2367,10 +2368,10 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 				if( clientNum == clientNum2 )
 					continue;
 
-				// Use xmod session GUID if available (40 chars), otherwise fall back to cl_guid
+				// Use parazit session GUID if available (40 chars), otherwise fall back to cl_guid
 				std::string otherGuid;
-				if (xmod::g_sessions[clientNum2] && xmod::g_sessions[clientNum2]->isInitialized()) {
-					otherGuid = xmod::g_sessions[clientNum2]->getGuid();
+				if (parazit::g_sessions[clientNum2] && parazit::g_sessions[clientNum2]->isInitialized()) {
+					otherGuid = parazit::g_sessions[clientNum2]->getGuid();
 				} else {
 					trap_GetUserinfo( clientNum2, userinfo2, sizeof( userinfo2 ));
 					otherGuid = Info_ValueForKey( userinfo2, "cl_guid" );
@@ -2434,8 +2435,18 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		G_ReadSessionData( client );
 	}
 	
-    // GeoIP country lookup for country flags
-    if (gidb != NULL && g_countryflags.integer) {
+    const unsigned long clientIp = GeoIP_addr_to_num(user.ip.c_str());
+    const unsigned int ipFirst = (clientIp >> 24) & 255;
+    const unsigned int ipSecond = (clientIp >> 16) & 255;
+    const bool loopback = ipFirst == 127 || !Q_stricmp(user.ip.c_str(), "localhost") ||
+                          !Q_stricmp(user.ip.c_str(), "::1");
+    const bool privateNetwork = ipFirst == 10 || (ipFirst == 172 && ipSecond >= 16 && ipSecond <= 31) ||
+                                (ipFirst == 192 && ipSecond == 168) || (ipFirst == 169 && ipSecond == 254);
+
+    // GeoIP country lookup for country flags.
+    if (!isBot && loopback) {
+        client->sess.uci = 254;
+    } else if (gidb != NULL && g_countryflags.integer && !privateNetwork) {
         // Check if this is a bot
         if (isBot || (ent->r.svFlags & SVF_BOT)) {
             if (g_countryflags.integer == 2) {
@@ -2452,11 +2463,10 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
                     client->sess.uci = 254; // Localhost for server
                 }
             }
-        } else if (!Q_stricmp(user.ip.c_str(), "localhost")) {
-            client->sess.uci = 254; // Localhost
+        } else if (clientIp) {
+            client->sess.uci = GeoIP_seek_record(gidb, clientIp);
         } else {
-            unsigned long ipnum = GeoIP_addr_to_num(user.ip.c_str());
-            client->sess.uci = GeoIP_seek_record(gidb, ipnum);
+            client->sess.uci = 255;
         }
     } else {
         client->sess.uci = 255; // Unknown
@@ -2521,25 +2531,32 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
             Com_sprintf(maskedIP, sizeof(maskedIP), "%u.%u.xxx.xxx", a, b);
         }
         const unsigned int country = client->sess.uci;
-        const char* countryName = (country > 0 && country < MAX_COUNTRY_NUM && country_name[country])
-            ? country_name[country] : "Unknown";
-        trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"", 
-            client->pers.netname, countryName, maskedIP));
+        if (loopback || privateNetwork) {
+            const char* location = loopback ? "the local machine" : "the local network";
+            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"",
+                client->pers.netname, location, maskedIP));
+        } else if (country > 0 && country < 254 && country_name[country]) {
+            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"",
+                client->pers.netname, country_name[country], maskedIP));
+        } else {
+            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected (%s)\n\"",
+                client->pers.netname, maskedIP));
+        }
 	}
 
 	// Jaybird - announce admin level entry.
 	clientObject.notifyConnecting( firstTime );
 
-	// Initialize xmod session if available
-	if (xmod::g_database && xmod::g_database->isOpened() && xmod::g_sessions[clientNum]) {
+	// Initialize parazit session if available
+	if (parazit::g_database && parazit::g_database->isOpened() && parazit::g_sessions[clientNum]) {
 		string ip = Info_ValueForKey( userinfo, "ip" );
-		xmod::g_sessions[clientNum]->init(clientNum, ip);
+		parazit::g_sessions[clientNum]->init(clientNum, ip);
 		
 		// For bots: store them in the database immediately since they can't authenticate via cgame
 		if (isBot || (ent->r.svFlags & SVF_BOT)) {
 			// Generate a unique bot GUID using SHA1 hash of bot name + identifier
 			// This ensures each bot has a consistent, unique GUID
-			std::string botIdentifier = "XMOD_BOT_" + std::string(client->pers.netname);
+			std::string botIdentifier = PARAZIT_LEGACY_BOT_HASH_PREFIX + std::string(client->pers.netname);
 			std::string botGuid = xm_sha1::hashString(botIdentifier);
 			
 			// Use the server's hardware ID for bots instead of generating a unique one per slot
@@ -2549,10 +2566,10 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 			         clientNum, client->pers.netname, botGuid.c_str());
 			
 			// Check if bot exists in database, if not create entry
-			xmod::UserData userData;
-			if (!xmod::g_database->getUserData(botGuid, userData)) {
+			parazit::UserData userData;
+			if (!parazit::g_database->getUserData(botGuid, userData)) {
 				// Create new bot entry
-				if (xmod::g_database->addUser(botGuid, botHwid, client->pers.netname)) {
+				if (parazit::g_database->addUser(botGuid, botHwid, client->pers.netname)) {
 					G_Printf("[SQLite] Bot %d (%s) stored in database as NEW user\n", 
 					         clientNum, client->pers.netname);
 				} else {
@@ -2561,8 +2578,8 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 				}
 			} else {
 				// Bot already exists, update last seen
-				xmod::g_database->updateLastSeen(userData.id, time(NULL));
-				xmod::g_database->updateName(userData.id, client->pers.netname);
+				parazit::g_database->updateLastSeen(userData.id, time(NULL));
+				parazit::g_database->updateName(userData.id, client->pers.netname);
 				G_Printf("[SQLite] Bot %d (%s) exists in database (ID=%d)\n", 
 				         clientNum, client->pers.netname, userData.id);
 			}
@@ -2574,7 +2591,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 			clientObject.authHwid = botHwid;
 			
 			// Update connectedUsers to use the SHA1 bot GUID that matches the database
-			// This is critical for xpBackup/xpRestore which look up user.guid in xmod.db
+			// This is critical for xpBackup/xpRestore which look up user.guid in parazit.db
 			std::string err;
 			User& botUser = userManager.fetchByKey(botGuid, err, true);
 			if (&botUser != &User::BAD) {
@@ -2585,7 +2602,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 			}
 			
 			// Authenticate the bot session with the database
-			xmod::g_sessions[clientNum]->onGuidReceived(botGuid, botHwid);
+			parazit::g_sessions[clientNum]->onGuidReceived(botGuid, botHwid);
 			G_Printf("[SQLite] Bot %d (%s) authenticated with session\n", 
 			         clientNum, client->pers.netname);
 
@@ -2609,7 +2626,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		}
 	}
 
-	jxac::Server::clientConnect(clientNum);
+	przac::Server::clientConnect(clientNum);
 	vpnblocker::clientConnect(clientNum, userinfo, isBot != qfalse);
 	return false;
 }
@@ -2659,7 +2676,7 @@ void ClientBegin( int clientNum )
 
 	client->pers.connected = CON_CONNECTED;
 	client->pers.teamState.state = TEAM_BEGIN;
-	jxac::Server::clientBegin(clientNum);
+	przac::Server::clientBegin(clientNum);
 
 	// save eflags around this, because changing teams will
 	// cause this to happen with a valid entity, and we
@@ -2774,33 +2791,33 @@ void ClientBegin( int clientNum )
 	G_AntiRushNotify( clientNum );
     antirush::notify(clientNum);
 
-	// Send RPCS (xmod configstring) data to the connecting client
+	// Send RPCS (parazit configstring) data to the connecting client
 	// This data is no longer in the gamestate to avoid MAX_GAMESTATE_CHARS exceeded
-	G_SendXmodCS( clientNum );
+	G_SendParazitCS( clientNum );
 
-	// Send guid_request to client for xmod authentication
-	// Skip for bots - they don't have the xmod client module to respond
+	// Send guid_request to client for parazit authentication
+	// Skip for bots - they don't have the parazit client module to respond
 	// Only send if client is NOT already authenticated - prevents re-auth on team change,
 	// respawn, or when spectated player disconnects
 	if (!(ent->r.svFlags & SVF_BOT) && !g_clientObjects[clientNum].authenticated) {
 		G_LogPrintf("Sending guid_request to client %d (%s)\n", clientNum, client->pers.netname);
 		trap_SendServerCommand(clientNum, "guid_request");
 	}
-	// Re-initialize xmod session for already-authenticated clients after map restart
+	// Re-initialize parazit session for already-authenticated clients after map restart
 	// During map restart, sessions are recreated empty but g_clientObjects authentication
 	// state is preserved. We need to restore the session with the preserved auth data.
 	else if (g_clientObjects[clientNum].authenticated && 
 	         !g_clientObjects[clientNum].authGuid.empty() &&
-	         xmod::g_sessions[clientNum] && 
-	         !xmod::g_sessions[clientNum]->isAuthenticated()) {
+	         parazit::g_sessions[clientNum] &&
+	         !parazit::g_sessions[clientNum]->isAuthenticated()) {
 		// Get IP from userinfo
 		char userinfo[MAX_INFO_STRING];
 		trap_GetUserinfo(clientNum, userinfo, sizeof(userinfo));
 		string ip = Info_ValueForKey(userinfo, "ip");
 		
 		// Initialize session and restore authentication
-		xmod::g_sessions[clientNum]->init(clientNum, ip);
-		xmod::g_sessions[clientNum]->onGuidReceived(
+		parazit::g_sessions[clientNum]->init(clientNum, ip);
+		parazit::g_sessions[clientNum]->onGuidReceived(
 			g_clientObjects[clientNum].authGuid,
 			g_clientObjects[clientNum].authHwid
 		);
@@ -2808,7 +2825,7 @@ void ClientBegin( int clientNum )
 		            clientNum, client->pers.netname);
 	}
 
-	xmod::RequestAutoRoleProof(clientNum);
+	parazit::RequestAutoRoleProof(clientNum);
 
 	// Xian - Check for maxlives enforcement
 	if( g_gametype.integer != GT_WOLF_LMS ) {
@@ -2816,7 +2833,7 @@ void ClientBegin( int clientNum )
 			char *value;
 			char userinfo[MAX_INFO_STRING];
 			trap_GetUserinfo( clientNum, userinfo, sizeof( userinfo ) );
-			// Use authenticated xmod GUID (40 chars) instead of cl_guid (32 chars)
+			// Use authenticated parazit GUID (40 chars) instead of cl_guid (32 chars)
 			const char* guidForMaxLives = g_clientObjects[clientNum].authGuid.empty() 
 				? Info_ValueForKey ( userinfo, "cl_guid" )
 				: g_clientObjects[clientNum].authGuid.c_str();
@@ -3341,13 +3358,13 @@ void ClientDisconnect( int clientNum ) {
 	vec3_t		launchvel;
 	int			i;
 
-	jxac::Server::clientDisconnect(clientNum);
+	przac::Server::clientDisconnect(clientNum);
 	vpnblocker::clientDisconnect(clientNum);
 	ent = g_entities + clientNum;
 	if ( !ent->client ) {
 		return;
 	}
-	xmod::rememberPlayerDisconnect(clientNum);
+	parazit::rememberPlayerDisconnect(clientNum);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Notify omnibot that the entity is being deleted to properly invalidate

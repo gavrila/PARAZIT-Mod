@@ -19,7 +19,7 @@ use HTTP::Date;
 ## PACKAGE: __title (__repoLCDate)
 ## AUTHOR:  Mr.Mxyzptlk
 ##
-## Xmod 2.0 -> Xmod 2.1 shrubbot.cfg conversion utility.
+## Parazit 2.0 -> Parazit 2.1 shrubbot.cfg conversion utility.
 ##
 ###############################################################################
 

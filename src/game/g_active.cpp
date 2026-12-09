@@ -1,7 +1,7 @@
 #include <bgame/impl.h>
 #include <game/g_antirush.h>
 #include <bgame/xm_auth_shared.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -224,7 +224,7 @@ void P_DamageFeedback( gentity_t *player ) {
 		return;
 	}
 
-	// Xmod - poison syringes
+	// Parazit - poison syringes
 	if(G_IsPoisoned(player))  {
 		client->ps.eFlags |= EF_POISON;
 		return;
@@ -1004,7 +1004,7 @@ void ClientTimerActions( gentity_t *ent, int msec ) {
 				BG_AnimScriptEvent( &ent->client->ps, ent->client->pers.character->animModelInfo, ANIM_ET_PAIN, qfalse, qtrue );
 
 			// Sound
-			G_ClientSound( ent, "sound/xmod/heartbeat.wav" );
+			G_ClientSound( ent, "sound/parazit/heartbeat.wav" );
 		}
 	}
 
@@ -1430,9 +1430,9 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 
 
     // Unmute the player if the time is expired
-    if (::xmod::isClientMuted(ent-g_entities)) {
+    if (::parazit::isClientMuted(ent-g_entities)) {
         // Get mute expiry from session helper
-        time_t muteExpiry = ::xmod::getClientMuteExpiry(ent-g_entities);
+        time_t muteExpiry = ::parazit::getClientMuteExpiry(ent-g_entities);
 
 		if (muteExpiry && muteExpiry <= time(NULL)) {
             // Clear normal mute
@@ -1442,8 +1442,8 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 	}
 
     // Remove nospam restriction if the time is expired
-    if (::xmod::isClientNospammed(ent-g_entities)) {
-        time_t nospamExpiry = ::xmod::getClientNospamExpiry(ent-g_entities);
+    if (::parazit::isClientNospammed(ent-g_entities)) {
+        time_t nospamExpiry = ::parazit::getClientNospamExpiry(ent-g_entities);
 
         if (nospamExpiry && nospamExpiry <= time(NULL)) {
             G_UnnospamPlayer(ent);

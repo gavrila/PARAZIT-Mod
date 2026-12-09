@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -370,7 +370,7 @@ AbstractCommand::lookupUSER( const string& id, Context& txt, string argName )
 
 AbstractCommand::Context::Context( Client* client, bool silent )
     : _client ( client )
-    , _user   ( client ? ::xmod::getClientUser(client->slot) : User::CONSOLE )
+    , _user   ( client ? ::parazit::getClientUser(client->slot) : User::CONSOLE )
     , _silent ( silent )
 {
 }
@@ -392,7 +392,7 @@ AbstractCommand::getSession( int clientNum )
     if (clientNum < 0 || clientNum >= MAX_CLIENTS)
         return nullptr;
     
-    return ::xmod::g_sessions[clientNum];
+    return ::parazit::g_sessions[clientNum];
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -401,7 +401,7 @@ const std::string&
 AbstractCommand::getPlayerName( int clientNum )
 {
     // Delegate to global helper
-    return ::xmod::getClientName(clientNum);
+    return ::parazit::getClientName(clientNum);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -410,7 +410,7 @@ const std::string&
 AbstractCommand::getPlayerNamex( int clientNum )
 {
     // Delegate to global helper
-    return ::xmod::getClientNamex(clientNum);
+    return ::parazit::getClientNamex(clientNum);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -419,7 +419,7 @@ int
 AbstractCommand::getPlayerLevel( int clientNum )
 {
     // Delegate to global helper
-    return ::xmod::getClientLevel(clientNum);
+    return ::parazit::getClientLevel(clientNum);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -428,7 +428,7 @@ bool
 AbstractCommand::isPlayerMuted( int clientNum )
 {
     // Delegate to global helper
-    return ::xmod::isClientMuted(clientNum);
+    return ::parazit::isClientMuted(clientNum);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -437,7 +437,7 @@ const std::string&
 AbstractCommand::getPlayerGuid( int clientNum )
 {
     // Delegate to global helper
-    return ::xmod::getClientGuid(clientNum);
+    return ::parazit::getClientGuid(clientNum);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -446,7 +446,7 @@ const std::string&
 AbstractCommand::getPlayerIp( int clientNum )
 {
     // Delegate to global helper
-    return ::xmod::getClientIp(clientNum);
+    return ::parazit::getClientIp(clientNum);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -455,7 +455,7 @@ const std::string&
 AbstractCommand::getPlayerMac( int clientNum )
 {
     // Delegate to global helper
-    return ::xmod::getClientMac(clientNum);
+    return ::parazit::getClientMac(clientNum);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -464,7 +464,7 @@ bool
 AbstractCommand::isPlayerFakeGuid( int clientNum )
 {
     // Delegate to global helper
-    return ::xmod::isClientFakeGuid(clientNum);
+    return ::parazit::isClientFakeGuid(clientNum);
 }
 
 ///////////////////////////////////////////////////////////////////////////////

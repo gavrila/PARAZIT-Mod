@@ -57,7 +57,7 @@ CXX.ldopts.so  = -shared
 
 ###############################################################################
 
-CXX.D = XMOD_ANDROID_ARMV7A ANDROID __ANDROID__
+CXX.D = PARAZIT_ANDROID_ARMV7A ANDROID __ANDROID__
 CXX.I = $(BUILD/) $(PROJECT/)src $(PROJECT/)pak
 CXX.L = $(BUILD/)
 CXX.R =

@@ -3,7 +3,7 @@
 //
 
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 
 #define T_FFA	0x01
@@ -427,7 +427,7 @@ int G_Mute_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qb
 			return(G_INVALID);
 		}
 
-		if(::xmod::isClientMuted(pid)) {
+		if(::parazit::isClientMuted(pid)) {
 			G_refPrintf(ent, "Player is already muted!");
 			return(G_INVALID);
 		}
@@ -478,7 +478,7 @@ int G_UnMute_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, 
             return(G_INVALID);
         } else if((pid = ClientNumberFromString(ent, arg2)) == -1) {
             return(G_INVALID);
-        } else if(!::xmod::isClientMuted(pid)) {
+        } else if(!::parazit::isClientMuted(pid)) {
 			G_refPrintf(ent, "Player is not muted!");
 			return(G_INVALID);
         }
@@ -708,7 +708,7 @@ int G_Pub_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qbo
 			G_refPrintf(ent, "Usage: ^3%s %s%s\n", ((fRefereeCmd) ? "\\ref" : "\\callvote"), arg, aVoteInfo[dwVoteIndex].pszVoteHelp);
 			return(G_INVALID);
 		} else if(vote_allow_pub.integer<=0 && ent && !ent->client->sess.referee && !cmd::entityHasPermission( ent, priv::base::voteAny )) {
-			// Xmod - check for shrubbot permission
+			// Parazit - check for shrubbot permission
 			G_voteDisableMessage(ent, arg);
 			return(G_INVALID);
 		}

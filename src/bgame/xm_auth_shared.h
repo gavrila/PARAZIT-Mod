@@ -32,7 +32,7 @@ namespace xm_auth {
             value.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos;
     }
 
-    // Both endpoints use the existing Xmod SHA1 implementation.
+    // Both endpoints use the existing Parazit SHA1 implementation.
     // Callers validate the fixed-length key before computing the keyed proof.
     inline std::string roleProof(const std::string& key, const std::string& nonce,
                                  const std::string& guid) {

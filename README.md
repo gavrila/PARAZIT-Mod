@@ -6,6 +6,11 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
+## What's new in 2.4.5 (development)
+
+Servers can take private, verified SQLite snapshots with configuration and
+administration files. See the [backup and recovery guide](docs/SERVER_SETUP.md#server-backup-and-recovery).
+
 ## What's new in 2.4.4 (development)
 
 Players can add headshot, streak, and multikill details to kill notifications and
@@ -46,17 +51,19 @@ Password logins and console role commands remain available.
 ### Upgrading an existing server
 
 Stop the server before deploying the new build and keep its existing mod homepath.
-The first startup creates `parazit.db` from the default `xmod.db` and keeps both the
-original and an `xmod.db.bak` snapshot. Custom database filenames configured through
+The first startup creates `parazit.db` from an earlier default database and retains
+both the original and a backup snapshot. Custom database filenames configured through
 `g_userConfig` stay in use. Player GUIDs, including those in role allowlists, keep their values.
 
-PRZAC is the new name for JXAC. The server imports the legacy rules, logs, and screenshots
-into `przac/`, and it continues to accept the old cvars and admin commands during the
-transition. See the [PRZAC migration guide](docs/PRZAC.md).
+The server imports previous integrity rules, logs, and screenshots into `przac/`.
+See the [PRZAC migration guide](docs/PRZAC.md).
 
 ## What's new in 2.3.7 (development)
 
-V1 adds opt-in objective-mode population-aware fallback rotation: count connected human Axis/Allies players at match exit, choose the small or large administrator map list, select the next valid map in list order (wrap to first), exclude current map and configured voting exclusions, validate BSPs, preserve a valid map-vote winner and fall back to original nextmap if no eligible map exists. Build and runtime validation pending.
+V1 adds opt-in objective-mode population-aware fallback rotation. At match exit,
+it counts human Axis and Allies players and selects the next valid map from the
+small or large rotation pool. It preserves a valid vote winner and uses the
+original next-map command when no eligible map exists.
 
 See the [Advanced Map Rotation guide](docs/MAP_ROTATION_2.3.7.md).
 
@@ -436,7 +443,7 @@ workflows build and check the Unix targets through `build-native-unix.yml`.
 .\build-all.ps1
 ```
 
-**Output:** `release/parazit-2.3.5.zip` with all platform binaries, pk3 file, and configs.
+**Output:** `release/parazit-<version>.zip` with all platform binaries, pk3 file, and configs.
 
 📖 **Full Documentation:** [docs/BUILD_VS2022.md](docs/BUILD_VS2022.md)
 
@@ -515,7 +522,7 @@ Feel free to use this codebase as you please, as long as both licenses are bundl
 
 ## Credits
 
-- **Original Xmod** - Jaybird
+- **Original Parazit** - Jaybird
 - **Current Maintainer** - jay1110
 - **Anti-Warp Code** - Zinx (June 2007)
 - **Lua Integration** - Based on ET Legacy implementation
@@ -524,7 +531,7 @@ Feel free to use this codebase as you please, as long as both licenses are bundl
 
 - [Documentation and server setup](docs/index.md)
 - [Build the searchable documentation locally](docs/README.md)
-- [Native Antirush setup and commands (English / Deutsch)](docs/ANTIRUSH.md)
-- [GitHub Repository](https://github.com/jay1110/xmod)
+- [Native Antirush setup and commands](docs/ANTIRUSH.md)
+- [PARAZIT-Mod source and issues](https://github.com/gavrila/PARAZIT-Mod)
 - [Wolfenstein: Enemy Territory](https://www.splashdamage.com/games/wolfenstein-enemy-territory/)
 

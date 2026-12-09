@@ -1,5 +1,5 @@
-#ifndef XMOD_FORCED_CVARS_H
-#define XMOD_FORCED_CVARS_H
+#ifndef PARAZIT_FORCED_CVARS_H
+#define PARAZIT_FORCED_CVARS_H
 
 #include <map>
 #include <string>
@@ -8,7 +8,7 @@
 #include <bgame/numeric_text.h>
 
 // Shared validation keeps configuration files and incoming rules consistent.
-inline bool XmodCvarNameValid(const std::string& name) {
+inline bool ParazitCvarNameValid(const std::string& name) {
     if (name.empty() || name.size() >= 64) return false;
     for (unsigned char c : name)
         if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
@@ -16,22 +16,22 @@ inline bool XmodCvarNameValid(const std::string& name) {
     return true;
 }
 
-inline bool XmodCvarNumber(const std::string& text, double& value) {
-    return XmodParseFiniteDecimal(text.c_str(), value);
+inline bool ParazitCvarNumber(const std::string& text, double& value) {
+    return ParazitParseFiniteDecimal(text.c_str(), value);
 }
 
-class XmodForcedCvars {
+class ParazitForcedCvars {
     struct Rule { std::string value, minimum, maximum; bool range; };
     std::map<std::string, Rule> rules;
 public:
     void clear() { rules.clear(); }
     bool set(std::string name, const std::string& value, const std::string& maximum = "", bool range = false) {
-        if (!XmodCvarNameValid(name) || value.size() >= 128 || maximum.size() >= 128) return false;
+        if (!ParazitCvarNameValid(name) || value.size() >= 128 || maximum.size() >= 128) return false;
         for (char& c : name) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
         if (rules.size() >= 256 && rules.find(name) == rules.end()) return false;
         if (range) {
             double lo, hi;
-            if (!XmodCvarNumber(value, lo) || !XmodCvarNumber(maximum, hi) || lo > hi) return false;
+            if (!ParazitCvarNumber(value, lo) || !ParazitCvarNumber(maximum, hi) || lo > hi) return false;
         }
         Rule rule = {value, value, maximum, range};
         rules[name] = rule;
@@ -46,9 +46,9 @@ public:
                 if (current != rule.value) write(item.first.c_str(), rule.value.c_str());
             } else {
                 double value, lo, hi;
-                XmodCvarNumber(rule.minimum, lo);
-                XmodCvarNumber(rule.maximum, hi);
-                if (!XmodCvarNumber(current, value) || value < lo)
+                ParazitCvarNumber(rule.minimum, lo);
+                ParazitCvarNumber(rule.maximum, hi);
+                if (!ParazitCvarNumber(current, value) || value < lo)
                     write(item.first.c_str(), rule.minimum.c_str());
                 else if (value > hi)
                     write(item.first.c_str(), rule.maximum.c_str());

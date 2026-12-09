@@ -19,24 +19,26 @@ $suffix = if ($Architecture -eq 'amd64') { '*.mp.x86_64.so' } else { '*.mp.i386.
 $outputName = if ($Architecture -eq 'amd64') { 'linux64' } else { 'linux32' }
 Push-Location $repo
 $saved = @{}
-foreach ($name in @('XMOD_LLVM_BIN','XMOD_REPO','XMOD_CXX','XMOD_AR','XMOD_JOBS','XMOD_ZSTD','XMOD_LINUX_ARCH','XMOD_LINUX_PLATFORM')) {
+foreach ($name in @('PARAZIT_LLVM_BIN','PARAZIT_REPO','PARAZIT_CXX','PARAZIT_AR','PARAZIT_JOBS','PARAZIT_ZSTD','PARAZIT_LINUX_ARCH','PARAZIT_LINUX_PLATFORM')) {
     $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
 try {
-    $env:XMOD_ZSTD = "$MsysRoot/usr/bin/zstd.exe"
+    $env:PARAZIT_ZSTD = "$MsysRoot/usr/bin/zstd.exe"
     & $python "$PSScriptRoot/setup_linux_sysroot.py" --arch $Architecture
     if ($LASTEXITCODE) { throw 'Linux sysroot preparation failed' }
     Copy-Item -LiteralPath "$LlvmBin/lld.exe" -Destination "build/$crossDirectory/ld.lld.exe"
-    $env:XMOD_LLVM_BIN = $LlvmBin
-    $env:XMOD_REPO = $repo.Replace('\','/')
-    $env:XMOD_CXX = '"' + $python.Replace('\','/') + '" "' + $PSScriptRoot.Replace('\','/') + '/linux_cross_cxx.py"'
-    $env:XMOD_AR = '"' + $LlvmBin.Replace('\','/') + '/llvm-ar.exe"'
-    $env:XMOD_JOBS = [string]$Jobs
-    $env:XMOD_LINUX_ARCH = $Architecture
-    $env:XMOD_LINUX_PLATFORM = $platform
-    & $bash -lc 'cd "$XMOD_REPO" && make PLATFORM="$XMOD_LINUX_PLATFORM" VARIANT=release CXX="$XMOD_CXX" AR="$XMOD_AR" -j"$XMOD_JOBS" all'
+    $env:PARAZIT_LLVM_BIN = $LlvmBin
+    $env:PARAZIT_REPO = $repo.Replace('\','/')
+    $env:PARAZIT_CXX = '"' + $python.Replace('\','/') + '" "' + $PSScriptRoot.Replace('\','/') + '/linux_cross_cxx.py"'
+    $env:PARAZIT_AR = '"' + $LlvmBin.Replace('\','/') + '/llvm-ar.exe"'
+    $env:PARAZIT_JOBS = [string]$Jobs
+    $env:PARAZIT_LINUX_ARCH = $Architecture
+    $env:PARAZIT_LINUX_PLATFORM = $platform
+    & $bash -lc 'cd "$PARAZIT_REPO" && make PLATFORM="$PARAZIT_LINUX_PLATFORM" VARIANT=release CXX="$PARAZIT_CXX" AR="$PARAZIT_AR" -j"$PARAZIT_JOBS" all'
     if ($LASTEXITCODE) { throw 'Linux build failed' }
-    $output = "release/$outputName-2.3.5"
+    $buildVersion = & $python -c "import sys; sys.path.insert(0, 'build-tools'); from stage_server_files import version; print(version())"
+    if ($LASTEXITCODE -ne 0 -or $buildVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Could not determine package version' }
+    $output = "release/$outputName-$buildVersion"
     New-Item -ItemType Directory -Force $output | Out-Null
     foreach ($module in @('cgame','game','ui')) {
         $files = @(Get-ChildItem "build.$platform-release/$module" -Filter $suffix)

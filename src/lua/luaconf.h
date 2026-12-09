@@ -12,7 +12,7 @@
 #include <stddef.h>
 
 /*
-** Xmod: Use longjmp instead of C++ exceptions for error handling.
+** Parazit: Use longjmp instead of C++ exceptions for error handling.
 ** This is required because the build system uses -fno-exceptions.
 */
 #define LUA_USE_LONGJMP

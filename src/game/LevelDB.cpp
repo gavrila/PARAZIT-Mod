@@ -238,7 +238,7 @@ LevelDB::save()
     char fnow[32];
     strftime(fnow, sizeof(fnow), "%c", localtime(&now));
     output << "###############################################################################"
-        << '\n' << "## " << XMOD_title << " -- " << _filename
+        << '\n' << "## " << PARAZIT_title << " -- " << _filename
         << '\n' << "## updated: " << fnow
         << '\n' << "## levels:  " << _mapLEVEL.size()
         << '\n' << "###############################################################################";

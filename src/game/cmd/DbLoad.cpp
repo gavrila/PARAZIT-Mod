@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 #include <cctype>
 
 namespace cmd {
@@ -48,18 +48,18 @@ DbLoad::doExecute( Context& txt )
     // Get counts from SQLite
     int userCount = 0;
     int banCount = 0;
-    if (::xmod::g_database && ::xmod::g_database->isOpened()) {
+    if (::parazit::g_database && ::parazit::g_database->isOpened()) {
         if (doMigration) {
             // Perform migration
-            int migrated = ::xmod::g_database->importFromLegacyUserDB();
+            int migrated = ::parazit::g_database->importFromLegacyUserDB();
             Buffer buf;
             buf << "^2Migrated " << xvalue(migrated) << " users from legacy userDB to SQLite";
             printCpm( txt._client, buf, true );
             return PA_NONE;
         }
         
-        userCount = ::xmod::g_database->getUserCount();
-        banCount = ::xmod::g_database->getBanCount();
+        userCount = ::parazit::g_database->getUserCount();
+        banCount = ::parazit::g_database->getBanCount();
     }
 
     Buffer buf;

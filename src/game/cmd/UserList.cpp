@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -25,13 +25,13 @@ UserList::~UserList()
 AbstractCommand::PostAction
 UserList::doExecute( Context& txt )
 {
-    if (!::xmod::g_database || !::xmod::g_database->isOpened()) {
+    if (!::parazit::g_database || !::parazit::g_database->isOpened()) {
         txt._ebuf << "Database not available.";
         return PA_ERROR;
     }
 
-    std::vector<::xmod::UserData> users;
-    if (!::xmod::g_database->getUserList(users) || users.empty()) {
+    std::vector<::parazit::UserData> users;
+    if (!::parazit::g_database->getUserList(users) || users.empty()) {
         txt._ebuf << "The user database is empty.";
         return PA_ERROR;
     }
@@ -91,8 +91,8 @@ UserList::doExecute( Context& txt )
     string tmp;
 
     uint32 num = 0;
-    for (std::vector<::xmod::UserData>::const_iterator it = users.begin(); it != users.end(); ++it) {
-        const ::xmod::UserData& user = *it;
+    for (std::vector<::parazit::UserData>::const_iterator it = users.begin(); it != users.end(); ++it) {
+        const ::parazit::UserData& user = *it;
         
         ostringstream idStream;
         idStream << user.id;

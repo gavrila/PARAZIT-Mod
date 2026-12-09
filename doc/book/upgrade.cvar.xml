@@ -25,7 +25,7 @@
     <listitem>
     <para>
         <varname>g_xpSave</varname> accepts { 0, 1 } to respectively { disable, enable } the XP-save feature.
-        XP data is stored in the SQLite database (<filename>xmod.db</filename>).
+        XP data is stored in the SQLite database (<filename>parazit.db</filename>).
     </para>
     </listitem>
 </varlistentry>
@@ -35,7 +35,7 @@
     <listitem>
     <para>
         <varname>g_userConfig</varname> specifies the SQLite database filename.
-        Default is <filename>xmod.db</filename>. All user data, admin levels, bans,
+        Default is <filename>parazit.db</filename>. All user data, admin levels, bans,
         and XP saves are stored in this database.
     </para>
     </listitem>

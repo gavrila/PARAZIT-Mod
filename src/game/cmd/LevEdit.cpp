@@ -80,7 +80,7 @@ LevEdit::doExecute( Context& txt )
                 return PA_ERROR;
             }
             str::toLower( s );
-            const string pname = s.substr( 1 );
+            const string pname = PrivilegeSet::canonicalName(s.substr(1));
 
             const PrivilegeSet::IndexName::const_iterator found = PrivilegeSet::REGISTRY._indexName.find( pname );
             if (found == PrivilegeSet::REGISTRY._indexName.end()) {

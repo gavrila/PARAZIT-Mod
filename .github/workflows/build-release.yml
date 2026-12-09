@@ -3,225 +3,72 @@ name: Build and Release
 on:
   workflow_dispatch:
     inputs:
-      create_release:
-        description: 'Create a prerelease'
-        required: false
-        default: 'true'
+      publish:
+        description: Publish a release from an already validated version tag
         type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-native-unix:
-    uses: ./.github/workflows/build-native-unix.yml
+  build:
+    uses: ./.github/workflows/build-multiplatform.yml
 
-  build-windows:
-    name: Build Windows 32-bit and 64-bit (MSVC)
-    runs-on: windows-2022
-    steps:
-      - uses: actions/checkout@v6
-
-      # Omni-Bot exposes C++ callbacks. Its Windows DLL requires the MSVC ABI;
-      # a successful MinGW link does not produce a compatible qagame module.
-      - name: Configure Windows 32-bit
-        run: cmake -S . -B build/msvc-x86 -G "Visual Studio 17 2022" -A Win32
-
-      - name: Build Windows 32-bit
-        run: cmake --build build/msvc-x86 --config Release --parallel
-
-      - name: Check Windows x86 DLL loading and exports
-        run: ctest --test-dir build/msvc-x86 -C Release --output-on-failure
-
-      - name: Configure Windows 64-bit
-        run: cmake -S . -B build/msvc-x64 -G "Visual Studio 17 2022" -A x64
-
-      - name: Build Windows 64-bit
-        run: cmake --build build/msvc-x64 --config Release --parallel
-
-      - name: Check Windows x64 DLL loading and exports
-        run: ctest --test-dir build/msvc-x64 -C Release --output-on-failure
-
-      - name: Upload Windows 32-bit artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: parazit-windows32
-          if-no-files-found: error
-          path: |
-            build/msvc-x86/game/Release/qagame_mp_x86.dll
-            build/msvc-x86/cgame/Release/cgame_mp_x86.dll
-            build/msvc-x86/ui/Release/ui_mp_x86.dll
-
-      - name: Upload Windows 64-bit artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: parazit-windows64
-          if-no-files-found: error
-          path: |
-            build/msvc-x64/game/Release/qagame_mp_x64.dll
-            build/msvc-x64/cgame/Release/cgame_mp_x64.dll
-            build/msvc-x64/ui/Release/ui_mp_x64.dll
-
-  build-pak-data:
+  publish:
+    needs: build
+    if: inputs.publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential python3 zip m4
-
-      - name: Build pak data files
-        run: |
-          # pak data files are in the pak/ directory
-          # We need to collect all the raw data files (not cgame/ui, those come from other builds)
-          mkdir -p pak-data
-
-          # Copy all pak resources directly
-          cp -r pak/* pak-data/
-
-          # Remove build definition files from pak-data (they're not needed in release)
-          rm -f pak-data/pak.defs pak-data/pak.rules 2>/dev/null || true
-
-          # Show what we collected
-          echo "=== Files collected for pak data ==="
-          find pak-data -type f | head -30
-          echo "Total files: $(find pak-data -type f | wc -l)"
-
-      - name: Upload pak data
-        uses: actions/upload-artifact@v7
         with:
-          name: parazit-pak-data
-          path: pak-data/
-          if-no-files-found: warn
+          fetch-depth: 0
 
-  create-release:
-    needs: [build-native-unix, build-windows, build-pak-data]
-    runs-on: ubuntu-latest
-    # Do not publish an incomplete package if any platform failed to build.
-    if: success()
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Download all artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-
-      - name: Create unified release package
-        id: package
+      - name: Validate release source
+        id: release
+        env:
+          REF: ${{ github.ref }}
         run: |
           version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
-          package="parazit-${version}"
-          echo "archive=$package.zip" >> "$GITHUB_OUTPUT"
-          mkdir -p release/parazit
-          mkdir -p pak-combined
+          test "$REF" = "refs/tags/v$version"
+          git merge-base --is-ancestor HEAD origin/main
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          python3 - "$version" <<'PY'
+          import re
+          from pathlib import Path
+          import sys
 
-          # Debug: Show artifact structure
-          echo "=== Artifact structure ==="
-          find artifacts -type f
+          version = re.escape(sys.argv[1])
+          log = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(r"^## " + version + r"(?: \([^\n]*\))?\n(.*?)(?=^## |\Z)", log, re.M | re.S)
+          if not match or "unreleased" in match.group(0).splitlines()[0].lower():
+              raise SystemExit("The changelog must contain a finalized release entry.")
+          Path("RELEASE_NOTES.md").write_text(match.group(1).strip() + "\n", encoding="utf-8")
+          PY
 
-          # === Create pk3 with all client-side binaries (cgame, ui) for all platforms ===
-          # Copy pak data files first (if they exist)
-          if [ -d "artifacts/parazit-pak-data" ] && [ "$(ls -A artifacts/parazit-pak-data 2>/dev/null)" ]; then
-            cp -r artifacts/parazit-pak-data/* pak-combined/
-          fi
+      - uses: actions/download-artifact@v8
+        with:
+          name: parazit-multiplatform-release
+          path: release
 
-          # Add cgame and ui binaries from all platforms to pak
-          # Linux 64-bit
-          find artifacts/parazit-linux64 -name "cgame*.so" -exec cp {} pak-combined/ \; 2>/dev/null || true
-          find artifacts/parazit-linux64 -name "ui*.so" -exec cp {} pak-combined/ \; 2>/dev/null || true
-
-          # Linux 32-bit
-          find artifacts/parazit-linux32 -name "cgame*.so" -exec cp {} pak-combined/ \; 2>/dev/null || true
-          find artifacts/parazit-linux32 -name "ui*.so" -exec cp {} pak-combined/ \; 2>/dev/null || true
-
-          # Native Linux ARM64 and macOS Intel/Apple Silicon clients.
-          cp artifacts/parazit-linux-arm64/cgame.mp.aarch64.so pak-combined/
-          cp artifacts/parazit-linux-arm64/ui.mp.aarch64.so pak-combined/
-          cp artifacts/parazit-macos/cgame_mac artifacts/parazit-macos/ui_mac pak-combined/
-
-          # Windows 64-bit
-          find artifacts/parazit-windows64 -name "cgame*.dll" -exec cp {} pak-combined/ \; 2>/dev/null || true
-          find artifacts/parazit-windows64 -name "ui*.dll" -exec cp {} pak-combined/ \; 2>/dev/null || true
-
-          # Windows 32-bit
-          find artifacts/parazit-windows32 -name "cgame*.dll" -exec cp {} pak-combined/ \; 2>/dev/null || true
-          find artifacts/parazit-windows32 -name "ui*.dll" -exec cp {} pak-combined/ \; 2>/dev/null || true
-
-          echo "=== pak-combined contents ==="
-          ls -la pak-combined/
-
-          # Create the .dat file (marker file required by the mod)
-          touch "pak-combined/$package.dat"
-
-          # Create the pk3 file (contains all pak data + cgame/ui for all platforms)
-          # Editable server configuration must never be sent to clients in the PK3.
-          test ! -d pak-combined/antirush
-          test ! -d pak-combined/jxac
-          test ! -d pak-combined/przac
-          cd pak-combined
-          if [ "$(ls -A 2>/dev/null)" ]; then
-            zip -r "../release/parazit/$package.pk3" *
-          else
-            echo "WARNING: No pak data found to package!"
-          fi
-          cd ..
-
-          # === Add all qagame (server-side) binaries to release folder ===
-          # Linux 64-bit qagame
-          find artifacts/parazit-linux64 -name "qagame*.so" -exec cp {} release/parazit/ \; 2>/dev/null || true
-
-          # Linux 32-bit qagame
-          find artifacts/parazit-linux32 -name "qagame*.so" -exec cp {} release/parazit/ \; 2>/dev/null || true
-
-          # Windows 64-bit qagame
-          find artifacts/parazit-windows64 -name "qagame*.dll" -exec cp {} release/parazit/ \; 2>/dev/null || true
-
-          # Windows 32-bit qagame
-          find artifacts/parazit-windows32 -name "qagame*.dll" -exec cp {} release/parazit/ \; 2>/dev/null || true
-
-          cp artifacts/parazit-linux-arm64/qagame.mp.aarch64.so release/parazit/
-          cp artifacts/parazit-macos/qagame_mac release/parazit/
-
-          # Alpine/musl uses the same filenames but a different C runtime.
-          # Keep these replacements separate from the default glibc modules.
-          mkdir -p release/linux-musl-x64
-          cp artifacts/parazit-linux-musl64/*.so release/linux-musl-x64/
-          cp docs/VPN_BLOCKER.md release/VPN_BLOCKER.md
-
-          # Complete source-checked cfg defaults, editable Antirush presets and docs.
-          # Render templates; never distribute raw m4 directives as game commands.
-          python3 build-tools/stage_server_files.py --release release/parazit
-          cp README.md release/parazit/README.md
-
-          # Show what we have in parazit folder
-          echo "=== parazit folder contents ==="
-          ls -la release/parazit/
-          echo "=== parazit/mapscripts contents ==="
-          ls -la release/parazit/mapscripts/ || true
-
-          # Create single release zip
+      - name: Verify release downloads
+        run: |
           cd release
-          zip -r "$package.zip" parazit/ linux-musl-x64/ VPN_BLOCKER.md
+          sha256sum --check SHA256SUMS.txt
 
-          # Show what we created
-          echo "=== Release package contents ==="
-          unzip -t "$package.zip"
-
-          echo "=== pk3 contents ==="
-          unzip -t "parazit/$package.pk3"
-
-      - name: Create GitHub Release
-        if: inputs.create_release
+      - name: Publish stable release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('dev-{0}', github.run_number) || github.ref_name }}
-          name: "${{ github.event_name == 'workflow_dispatch' && format('Development Build {0}', github.run_number) || github.ref_name }}"
-          prerelease: ${{ github.event_name == 'workflow_dispatch' }}
-          generate_release_notes: true
+          tag_name: v${{ steps.release.outputs.version }}
+          name: PARAZIT-Mod ${{ steps.release.outputs.version }}
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true
           files: |
-            release/${{ steps.package.outputs.archive }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            release/PARAZIT-Mod-*.zip
+            release/parazit-*.pk3
+            release/SHA256SUMS.txt

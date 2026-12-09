@@ -14,7 +14,7 @@ namespace {
 struct ReplyState {
     std::list<std::string> lines;
     std::vector<std::string> guidIds;
-    XmodReliableBudget budget;
+    ParazitReliableBudget budget;
     int requiredAccess = 0; // 0: public errors, 1: editor, 2: administrator, 3: both
 };
 ReplyState replies[MAX_CLIENTS + 1]; // last slot belongs to the server console
@@ -53,7 +53,7 @@ bool integer(const std::string& text, int& value, int maximum) {
 }
 bool distanceValue(const std::string& text, float& value) {
     double parsed;
-    if (!XmodParseFiniteDecimal(text.c_str(), parsed) || parsed < 0 || parsed > 100000) return false;
+    if (!ParazitParseFiniteDecimal(text.c_str(), parsed) || parsed < 0 || parsed > 100000) return false;
     value = static_cast<float>(parsed);
     return true;
 }

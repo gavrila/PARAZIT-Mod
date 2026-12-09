@@ -156,7 +156,7 @@ static void CG_ClipMoveToEntities ( const vec3_t start, const vec3_t mins, const
 			}
 
 			//cmodel = trap_CM_TempCapsuleModel( bmins, bmaxs );
-			cmodel = trap_CM_TempBoxModel( bmins, bmaxs );
+			cmodel = trap_CM_TempBoparazitel( bmins, bmaxs );
 
 			VectorCopy( vec3_origin, angles );
 			VectorCopy( cent->lerpOrigin, origin );

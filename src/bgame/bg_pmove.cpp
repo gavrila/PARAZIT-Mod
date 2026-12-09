@@ -820,7 +820,7 @@ PM_CheckDoubleJump
 */
 static qboolean PM_CheckDoubleJump( void ) {
 
-	// Check if double jump is enabled (g_doubleJump: 0=disabled, 1=xmod style, 2=nitmod style, 3=etpub style)
+	// Check if double jump is enabled (g_doubleJump: 0=disabled, 1=parazit style, 2=nitmod style, 3=etpub style)
 	if ( cvars::bg_doubleJump.ivalue < 1 || cvars::bg_doubleJump.ivalue > 3 ) {
 		return qfalse;
 	}
@@ -833,8 +833,8 @@ static qboolean PM_CheckDoubleJump( void ) {
 		return qfalse;
 	}
 
-	if( cvars::bg_doubleJump.ivalue == DJUMP_XMOD ) {
-		// xmod style: prevent double jump after a short period
+	if( cvars::bg_doubleJump.ivalue == DJUMP_PARAZIT ) {
+		// parazit style: prevent double jump after a short period
 		if( pm->cmd.serverTime - pm->pmext->jumpTime >= 850 ) {
 			return qfalse;
 		}

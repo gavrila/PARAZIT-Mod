@@ -36,8 +36,8 @@ map load or Omni-Bot rotation. A running-server map-rotation test is still pendi
 
 ## Results
 
-- Before: old HEAD xm_main_ext.cpp, xmod_session.cpp/.h, g_client.cpp and
-  xmod_globals.h compiled into the same x64 regression host (remaining objects
+- Before: old HEAD xm_main_ext.cpp, parazit_session.cpp/.h, g_client.cpp and
+  parazit_globals.h compiled into the same x64 regression host (remaining objects
   unchanged). Test exits 1: FAIL: level immediately restored.
 - After: Windows x64 Release build passes; CTest 2/2 passes.
 - After: Windows x86 Release build passes; CTest 2/2 passes.

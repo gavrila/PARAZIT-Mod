@@ -1,6 +1,6 @@
-# Lua Script Migration Guide for xmod
+# Lua Script Migration Guide for parazit
 
-This guide explains how to migrate Lua scripts from jaymod/nitmod/ETPro to xmod.
+This guide explains how to migrate Lua scripts from jaymod/nitmod/ETPro to parazit.
 
 ## Table of Contents
 
@@ -16,7 +16,7 @@ This guide explains how to migrate Lua scripts from jaymod/nitmod/ETPro to xmod.
 
 ## Overview
 
-xmod's Lua API is based on ETLegacy's implementation with some differences from older mods like jaymod, nitmod, and ETPro. The main differences are:
+parazit's Lua API is based on ETLegacy's implementation with some differences from older mods like jaymod, nitmod, and ETPro. The main differences are:
 
 1. **No standard `io` library** - Use `et.trap_FS_*` functions instead
 2. **Different GUID system** - Use `et.G_GetClientGuid(clientNum)` instead of userinfo fields
@@ -27,12 +27,12 @@ xmod's Lua API is based on ETLegacy's implementation with some differences from 
 
 ## Key API Changes
 
-### ❌ NOT Available in xmod
+### ❌ NOT Available in parazit
 
 The following standard Lua functions are **disabled for security**:
 
 ```lua
--- THESE DO NOT WORK IN XMOD:
+-- THESE DO NOT WORK IN PARAZIT:
 io.open()
 io.read()
 io.write()
@@ -45,9 +45,9 @@ loadfile()
 dofile() -- Use with caution, restricted
 ```
 
-### ✅ Available in xmod
+### ✅ Available in parazit
 
-xmod provides secure alternatives through the `et` API:
+parazit provides secure alternatives through the `et` API:
 
 ```lua
 -- File operations
@@ -77,10 +77,10 @@ local n_guid = et.Info_ValueForKey(info, "n_guid")      -- nitmod GUID
 local authguid = et.Info_ValueForKey(info, "authguid")  -- May not exist
 ```
 
-### New Way (xmod)
+### New Way (parazit)
 
 ```lua
--- xmod provides a unified GUID function:
+-- parazit provides a unified GUID function:
 local guid = et.G_GetClientGuid(clientNum)
 ```
 
@@ -93,7 +93,7 @@ local guid = et.G_GetClientGuid(clientNum)
 
 ```lua
 function et_ClientCommand(clientNum, cmd)
-  -- Get GUID the xmod way
+  -- Get GUID the parazit way
   local guid = et.G_GetClientGuid(clientNum)
   
   -- Get player name
@@ -124,7 +124,7 @@ local FS_APPEND_SYNC = 3  -- Append with sync
 #### Old Way (jaymod/nitmod)
 
 ```lua
--- THIS DOES NOT WORK IN XMOD:
+-- THIS DOES NOT WORK IN PARAZIT:
 local file = io.open("myfile.txt", "r")
 if file then
   -- use file
@@ -132,7 +132,7 @@ if file then
 end
 ```
 
-#### New Way (xmod)
+#### New Way (parazit)
 
 ```lua
 local FS_READ = 0
@@ -152,7 +152,7 @@ end
 #### Old Way (jaymod/nitmod)
 
 ```lua
--- THIS DOES NOT WORK IN XMOD:
+-- THIS DOES NOT WORK IN PARAZIT:
 local file = io.open("data.txt", "r")
 if file then
   for line in file:lines() do
@@ -162,7 +162,7 @@ if file then
 end
 ```
 
-#### New Way (xmod)
+#### New Way (parazit)
 
 ```lua
 local FS_READ = 0
@@ -185,7 +185,7 @@ end
 #### Old Way (jaymod/nitmod)
 
 ```lua
--- THIS DOES NOT WORK IN XMOD:
+-- THIS DOES NOT WORK IN PARAZIT:
 local file = io.open("output.txt", "w")
 if file then
   file:write("Line 1\n")
@@ -194,7 +194,7 @@ if file then
 end
 ```
 
-#### New Way (xmod)
+#### New Way (parazit)
 
 ```lua
 local FS_WRITE = 1
@@ -232,12 +232,12 @@ end
 local level = et.G_shrubbot_level(clientNum)
 ```
 
-### New Way (xmod)
+### New Way (parazit)
 
-Both of these work in xmod:
+Both of these work in parazit:
 
 ```lua
--- Modern xmod name:
+-- Modern parazit name:
 local level = et.G_GetClientLevel(clientNum)
 
 -- Backward compatible (jaymod/shrubbot) alias:
@@ -246,7 +246,7 @@ local level = et.G_shrubbot_level(clientNum)
 
 **Both functions:**
 - Return the player's admin level (0 for regular players)
-- Use xmod's session-aware authentication system
+- Use parazit's session-aware authentication system
 - Check authenticated sessions first, fall back to User system
 
 ---
@@ -255,7 +255,7 @@ local level = et.G_shrubbot_level(clientNum)
 
 ### GUID Migration
 
-| Old (jaymod/nitmod) | New (xmod) |
+| Old (jaymod/nitmod) | New (parazit) |
 |---------------------|------------|
 | `et.Info_ValueForKey(info, "n_guid")` | `et.G_GetClientGuid(clientNum)` |
 | `et.Info_ValueForKey(info, "authguid")` | `et.G_GetClientGuid(clientNum)` |
@@ -263,7 +263,7 @@ local level = et.G_shrubbot_level(clientNum)
 
 ### File I/O Migration
 
-| Old (io library) | New (xmod API) |
+| Old (io library) | New (parazit API) |
 |------------------|----------------|
 | `io.open(file, "r")` | `et.trap_FS_FOpenFile(file, 0)` |
 | `io.open(file, "w")` | `et.trap_FS_FOpenFile(file, 1)` |
@@ -278,15 +278,15 @@ local level = et.G_shrubbot_level(clientNum)
 | Old | New |
 |-----|-----|
 | `et.G_shrubbot_level(cn)` | `et.G_GetClientLevel(cn)` or `et.G_shrubbot_level(cn)` |
-| Custom level systems | Use xmod's User/Session system |
+| Custom level systems | Use parazit's User/Session system |
 
 ---
 
 ## Complete Migration Example
 
-Here's a complete example showing how to migrate a typical jaymod/nitmod Lua script to xmod.
+Here's a complete example showing how to migrate a typical jaymod/nitmod Lua script to parazit.
 
-### BEFORE (jaymod/nitmod - Does NOT work in xmod)
+### BEFORE (jaymod/nitmod - Does NOT work in parazit)
 
 ```lua
 -- Old script using io.open() and n_guid
@@ -308,12 +308,12 @@ end
 
 function savePlayerAcceptance(clientNum)
   local info = et.trap_GetUserinfo(clientNum)
-  local guid = et.Info_ValueForKey(info, "n_guid")  -- Wrong for xmod!
+  local guid = et.Info_ValueForKey(info, "n_guid")  -- Wrong for parazit!
   local name = et.Info_ValueForKey(info, "name")
   
   acceptedPlayers[guid] = true
   
-  local file = io.open(rulesDB, "a")  -- Wrong for xmod!
+  local file = io.open(rulesDB, "a")  -- Wrong for parazit!
   if file then
     file:write(string.format("%s|%s|1\n", guid, name))
     file:close()
@@ -322,16 +322,16 @@ end
 
 function checkPlayerAcceptance(clientNum)
   local info = et.trap_GetUserinfo(clientNum)
-  local guid = et.Info_ValueForKey(info, "n_guid")  -- Wrong for xmod!
+  local guid = et.Info_ValueForKey(info, "n_guid")  -- Wrong for parazit!
   
   return acceptedPlayers[guid] == true
 end
 ```
 
-### AFTER (xmod - Correct)
+### AFTER (parazit - Correct)
 
 ```lua
--- Migrated script for xmod using et.trap_FS_* and et.G_GetClientGuid
+-- Migrated script for parazit using et.trap_FS_* and et.G_GetClientGuid
 local rulesDB = "etcrules.db"
 local acceptedPlayers = {}
 
@@ -357,13 +357,13 @@ function loadRulesDB()
 end
 
 function savePlayerAcceptance(clientNum)
-  -- Use xmod's GUID function
+  -- Use parazit's GUID function
   local guid = et.G_GetClientGuid(clientNum)
   local name = et.G_GetClientName(clientNum)
   
   acceptedPlayers[guid] = true
   
-  -- Use xmod's file API
+  -- Use parazit's file API
   local data = string.format("%s|%s|1\n", guid, name)
   local fd = et.trap_FS_FOpenFile(rulesDB, FS_APPEND)
   if fd >= 0 then
@@ -375,7 +375,7 @@ function savePlayerAcceptance(clientNum)
 end
 
 function checkPlayerAcceptance(clientNum)
-  -- Use xmod's GUID function
+  -- Use parazit's GUID function
   local guid = et.G_GetClientGuid(clientNum)
   
   return acceptedPlayers[guid] == true
@@ -478,12 +478,12 @@ end
 ❌ **Wrong:**
 ```lua
 local info = et.trap_GetUserinfo(clientNum)
-local guid = et.Info_ValueForKey(info, "n_guid")  -- Doesn't exist in xmod!
+local guid = et.Info_ValueForKey(info, "n_guid")  -- Doesn't exist in parazit!
 ```
 
 ✅ **Correct:**
 ```lua
-local guid = et.G_GetClientGuid(clientNum)  -- Works in xmod
+local guid = et.G_GetClientGuid(clientNum)  -- Works in parazit
 ```
 
 ### Pitfall 3: Not Closing File Handles
@@ -510,7 +510,7 @@ end
 
 ❌ **Wrong:**
 ```lua
-local file = io.open("file.txt", "r")  -- Doesn't work in xmod
+local file = io.open("file.txt", "r")  -- Doesn't work in parazit
 for line in file:lines() do
   -- process
 end
@@ -536,7 +536,7 @@ end
 Here's your complete migrated script:
 
 ```lua
--- rules.lua - xmod compatible version
+-- rules.lua - parazit compatible version
 -- Handles persistent rule reading and acceptance for members
 
 dofile(basePath .. "core.lua")
@@ -673,7 +673,7 @@ local function findClientByName(partial)
   partial = string.lower(partial)
   for i = 0, tonumber(et.trap_Cvar_Get("sv_maxclients")) - 1 do
     if et.gentity_get(i, "inuse") then
-      local guid = et.G_GetClientGuid(i)  -- xmod way
+      local guid = et.G_GetClientGuid(i)  -- parazit way
       local name = et.G_GetClientName(i)
       if name and string.find(string.lower(name), partial, 1, true) then
         return guid, name
@@ -723,8 +723,8 @@ end
 
 -- On userinfo change
 function Rules_ClientUserinfoChanged(clientNum)
-  local guid = et.G_GetClientGuid(clientNum)  -- xmod way
-  local level = et.G_shrubbot_level(clientNum)  -- Works in xmod
+  local guid = et.G_GetClientGuid(clientNum)  -- parazit way
+  local level = et.G_shrubbot_level(clientNum)  -- Works in parazit
 
   if level >= et.minLvL and level <= et.maxLvL then
     if not (acceptedPlayers[guid] and acceptedRead[guid]) then
@@ -741,9 +741,9 @@ end
 -- Handle rule-related commands
 function Rules_ClientCommand(clientNum, cmd)
   cmd = string.lower(cmd)
-  local level = et.G_shrubbot_level(clientNum)  -- Works in xmod
-  local guid = et.G_GetClientGuid(clientNum)     -- xmod way
-  local name = et.G_GetClientName(clientNum)     -- xmod way
+  local level = et.G_shrubbot_level(clientNum)  -- Works in parazit
+  local guid = et.G_GetClientGuid(clientNum)     -- parazit way
+  local name = et.G_GetClientName(clientNum)     -- parazit way
 
   -- /etcrules
   if cmd == "etcrules" then
@@ -930,7 +930,7 @@ end
 
 ## Additional Resources
 
-- **xmod Source Code**: Check `src/game/g_lua.cpp` for all available Lua API functions
+- **parazit Source Code**: Check `src/game/g_lua.cpp` for all available Lua API functions
 - **File I/O Functions**: Lines 439-499 in `g_lua.cpp`
 - **GUID Functions**: Lines 1627-1649 in `g_lua.cpp`
 - **Admin Level Functions**: Lines 1596-1611 in `g_lua.cpp`
@@ -939,7 +939,7 @@ end
 
 ## Summary Checklist
 
-When migrating Lua scripts to xmod:
+When migrating Lua scripts to parazit:
 
 - [ ] Replace `io.open()` with `et.trap_FS_FOpenFile()`
 - [ ] Replace `file:read()` with `et.trap_FS_Read()`
@@ -956,4 +956,4 @@ When migrating Lua scripts to xmod:
 ---
 
 **Last Updated**: March 2026  
-**Version**: xmod 2.3.5
+**Version**: parazit 2.3.5

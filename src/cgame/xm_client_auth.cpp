@@ -1,3 +1,4 @@
+#include <bgame/parazit_compat.h>
 #include "xm_client_auth.h"
 #include "xm_server_commands_handler.h"
 #include <bgame/xm_auth_shared.h>
@@ -69,9 +70,13 @@ std::string generateUUID() {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-std::string loadGuidFromFile() {
+namespace {
+constexpr const char* guidFilename = "parazitguid.dat";
+constexpr const char* legacyGuidFilename = "xmodguid.dat";
+
+std::string readGuidFile(const char* filename) {
     fileHandle_t f = 0;
-    int len = trap_FS_FOpenFile("xmodguid.dat", &f, FS_READ);
+    int len = trap_FS_FOpenFile(filename, &f, FS_READ);
     if (len > 0 && f != 0) {
         char buffer[64];
         memset(buffer, 0, sizeof(buffer));
@@ -88,15 +93,24 @@ std::string loadGuidFromFile() {
     }
     return "";
 }
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 
 void saveGuidToFile(const std::string& guid) {
-    fileHandle_t f;
-    if (trap_FS_FOpenFile("xmodguid.dat", &f, FS_WRITE) >= 0) {
+    fileHandle_t f = 0;
+    if (trap_FS_FOpenFile(guidFilename, &f, FS_WRITE) >= 0 && f) {
         trap_FS_Write(guid.c_str(), guid.length(), f);
         trap_FS_FCloseFile(f);
     }
+}
+
+std::string loadGuidFromFile() {
+    auto guid = readGuidFile(guidFilename);
+    if (!guid.empty()) return guid;
+    guid = readGuidFile(legacyGuidFilename);
+    if (!guid.empty()) saveGuidToFile(guid);
+    return guid;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -196,7 +210,7 @@ std::string collectHwidUnix() {
             ss << hostname;
         } else {
             // Ultimate fallback - use a fixed identifier
-            ss << "xmod-unix-client";
+            ss << PARAZIT_LEGACY_CLIENT_HASH_SALT;
         }
     }
     
@@ -294,8 +308,8 @@ void init() {
     g_loginPending = true;  // Defer login to first frame
 
     // Subscribe to guid_request command for future requests (e.g., reconnect)
-    if (xmod::g_serverCommandsHandler) {
-        xmod::g_serverCommandsHandler->subscribe("guid_request",
+    if (parazit::g_serverCommandsHandler) {
+        parazit::g_serverCommandsHandler->subscribe("guid_request",
             [](const std::vector<std::string>& args) {
                 login();
             }
@@ -320,7 +334,7 @@ void frame() {
     }
 
     // Let the engine's flood interval elapse after startup commands, including
-    // the initial JXAC reports. Retry after another quiet interval if needed.
+    // the initial PRZAC reports. Retry after another quiet interval if needed.
     if (!g_pendingRoleProof.empty()) {
         const auto now = static_cast<uint32_t>(trap_Milliseconds());
         if (now - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {

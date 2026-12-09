@@ -1,6 +1,6 @@
 #include <bgame/impl.h>
-#include <game/xmod_database.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_database.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -50,20 +50,20 @@ SetLevel::doExecute( Context& txt )
     // bail if fake GUID
     // Allow if session is authenticated, even if legacy flag says fakeguid
     if (isPlayerFakeGuid(target->slot) && 
-        !(::xmod::g_sessions[target->slot] && ::xmod::g_sessions[target->slot]->isAuthenticated())) {
+        !(::parazit::g_sessions[target->slot] && ::parazit::g_sessions[target->slot]->isAuthenticated())) {
         txt._ebuf << xvalue( targetNamex ) << " has no GUID.";
         return PA_ERROR;
     }
 
     // Update runtime user level using global helper (sets on both session and User)
-    ::xmod::setClientLevel(target->slot, lev.level);
+    ::parazit::setClientLevel(target->slot, lev.level);
 
     // Persist level to SQLite database
-    if (::xmod::g_database && ::xmod::g_database->isOpened() && 
-        ::xmod::g_sessions[target->slot] && ::xmod::g_sessions[target->slot]->isAuthenticated()) {
-        int userId = ::xmod::g_sessions[target->slot]->getUserId();
+    if (::parazit::g_database && ::parazit::g_database->isOpened() &&
+        ::parazit::g_sessions[target->slot] && ::parazit::g_sessions[target->slot]->isAuthenticated()) {
+        int userId = ::parazit::g_sessions[target->slot]->getUserId();
         if (userId > 0) {
-            if (::xmod::g_database->setLevel(userId, lev.level)) {
+            if (::parazit::g_database->setLevel(userId, lev.level)) {
                 G_Printf("SetLevel: Updated user %d level to %d in SQLite\n", userId, lev.level);
             } else {
                 G_Printf("^1SetLevel: Failed to update user %d level in SQLite\n", userId);

@@ -1,6 +1,6 @@
-# Building xmod
+# Building parazit
 
-This document provides comprehensive instructions for building xmod across all supported platforms and architectures.
+This document provides comprehensive instructions for building parazit across all supported platforms and architectures.
 
 ## Prerequisites
 
@@ -162,10 +162,10 @@ The build system automatically sets platform-specific preprocessor defines:
 
 | Platform | Architecture | Define |
 |----------|--------------|--------|
-| Windows | 32-bit | `XMOD_WINDOWS` |
-| Windows | 64-bit | `XMOD_WINDOWS64` |
-| Linux | 32-bit | `XMOD_LINUX` |
-| Linux | 64-bit | `XMOD_LINUX64` |
+| Windows | 32-bit | `PARAZIT_WINDOWS` |
+| Windows | 64-bit | `PARAZIT_WINDOWS64` |
+| Linux | 32-bit | `PARAZIT_LINUX` |
+| Linux | 64-bit | `PARAZIT_LINUX64` |
 
 These defines are used in `src/base/config.h` for platform detection.
 
@@ -208,7 +208,7 @@ After building, you can test the modules:
    +set fs_game parazit
    ```
 
-3. The console should show the xmod version on startup.
+3. The console should show the parazit version on startup.
 
 ## Advanced Build Options
 
@@ -238,8 +238,8 @@ make PLATFORM=linux ARCH=x86_64 -j4
 
 ## Related Documentation
 
-- [Project README](https://github.com/jay1110/xmod/blob/master/README.md) - General project information
-- [notes/BuildSystem.txt](https://github.com/jay1110/xmod/blob/master/notes/BuildSystem.txt) - Detailed build system documentation
+- [Project README](https://github.com/gavrila/PARAZIT-Mod/blob/main/README.md) - General project information
+- [notes/BuildSystem.txt](https://github.com/gavrila/PARAZIT-Mod/blob/main/notes/BuildSystem.txt) - Detailed build system documentation
 - [Server setup](SERVER_SETUP.md) - Configuration and preserving existing databases during updates
 
 ## Support

@@ -1277,11 +1277,11 @@ static void CG_DrawDisconnect( void ) {
 
 /*
 ========================
-CG_DrawXmodWaterMark
+CG_DrawParazitWaterMark
 Jaybird
 ========================
 */
-static void CG_DrawXmodWatermark(void) {
+static void CG_DrawParazitWatermark(void) {
 	int x, y;
 	static int startTime = 0;
 	int fadeafter = cgs.media.watermarkFadeAfter;
@@ -1295,7 +1295,7 @@ static void CG_DrawXmodWatermark(void) {
 		fadetime = 1;
 	fadetime *= 1000;
 
-	if (!cgs.media.watermark)
+	if (!cgs.media.watermark && !cgs.media.brandedWatermark)
 		return;
 
 	x = Ccg_WideX(SCREEN_WIDTH) - 48;
@@ -1318,6 +1318,15 @@ static void CG_DrawXmodWatermark(void) {
 
 	// If a specified opacity is set, use it.
 	color[3] = min(color[3], max(0,cg_watermarkOpacity.value));
+
+	if (cgs.media.brandedWatermark) {
+		const char* name = "PARAZIT";
+		const float scale = 0.21f;
+		const float width = CG_Text_Width_Ext(name, scale, 0, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(Ccg_WideX(SCREEN_WIDTH) - width - 4, y + 38, scale, scale,
+		                  color, name, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+		return;
+	}
 
 	trap_R_SetColor( color );
 	CG_DrawPic( x, y, 48, 48, cgs.media.watermark);
@@ -5946,7 +5955,7 @@ static void CG_Draw2D( void ) {
 			CG_DrawUpperRight();
 		}
 
-		CG_DrawXmodWatermark();
+		CG_DrawParazitWatermark();
 		CG_DrawLagometer();
 
 		CG_DrawCenterString();

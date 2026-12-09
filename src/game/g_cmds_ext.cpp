@@ -2,7 +2,7 @@
 // -------------------------------------------
 //
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 int iWeap = WS_MAX;
 
@@ -28,7 +28,7 @@ static const cmd_reference_t aCommandInfo[] = {
 	{ "?"		,		qtrue,	qtrue,	G_commands_cmd, ":^7 Gives a list of OSP-specific commands" },
 	// Jaybird
 	{ "auth",			qtrue,	qtrue,	Cmd_AuthCheck_f, "" },
-	{ "xauth",			qtrue,	qtrue,	NULL, "" },  // xmod authentication command
+	{ "xauth",			qtrue,	qtrue,	NULL, "" },  // parazit authentication command
 	{ "autorecord",		qtrue,	qtrue,	NULL, ":^7 Creates a demo with a consistent naming scheme" },
 	{ "autoscreenshot",	qtrue,	qtrue,	NULL, ":^7 Creates a screenshot with a consistent naming scheme" },
 	{ "bottomshots",	qtrue,	qfalse,	G_weaponRankings_cmd, ":^7 Shows WORST player for each weapon. Add ^3<weapon_ID>^7 to show all stats for a weapon" },
@@ -422,7 +422,7 @@ void G_ready_cmd(gentity_t *ent, unsigned int dwCommand, qboolean state)
 // Team chat w/no location info
 void G_say_teamnl_cmd(gentity_t *ent, unsigned int dwCommand, qboolean fValue)
 {
-	if (!::xmod::isClientMuted(ent-g_entities)) {
+	if (!::parazit::isClientMuted(ent-g_entities)) {
 			Cmd_Say_f(ent, SAY_TEAMNL, qfalse);
 	}
 }

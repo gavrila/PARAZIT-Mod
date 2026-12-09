@@ -5071,16 +5071,29 @@ void Bot_Interface_ConsoleCommand()
 
 }
 
-bool Bot_Interface_AddManagedBot(team_t team, const char* name)
+bool Bot_Interface_AddManagedBot(team_t team, int playerClass, const char* name)
 {
 	if (!IsOmnibotLoaded()) return false;
 	Arguments args = {};
-	char teamId[8];
+	char teamId[8], classId[8];
 	Com_sprintf(teamId, sizeof(teamId), "%d", Bot_TeamGameToBot(team));
-	const char* const values[] = {"bot", "addbot", teamId, "1", name};
+	Com_sprintf(classId, sizeof(classId), "%d", Bot_PlayerClassGameToBot(playerClass));
+	const char* const values[] = {"bot", "addbot", teamId, classId, name};
 	for (const char* value : values) {
 		Q_strncpyz(args.m_Args[args.m_NumArgs++], value, Arguments::MaxArgLength);
 	}
+	g_BotFunctions.pfnConsoleCommand(args);
+	return true;
+}
+
+bool Bot_Interface_SetManagedDifficulty(int difficulty)
+{
+	if (!IsOmnibotLoaded()) return false;
+	Arguments args = {};
+	char value[8];
+	Com_sprintf(value, sizeof(value), "%d", difficulty);
+	for (const char* token : {"bot", "difficulty", static_cast<const char*>(value)})
+		Q_strncpyz(args.m_Args[args.m_NumArgs++], token, Arguments::MaxArgLength);
 	g_BotFunctions.pfnConsoleCommand(args);
 	return true;
 }

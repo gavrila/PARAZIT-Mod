@@ -2,28 +2,25 @@ changequote(<<, >>)dnl
 include(<<project.m4>>)dnl
 dnl
 // __title - host/engine settings and startup
-// EN: Copy the three cfg files and antirush/ beside the server module.
-// DE: Die drei cfg-Dateien und antirush/ neben das Servermodul kopieren.
+// Copy the three cfg files and antirush/ beside the server module.
 // Launch: etlded +set fs_game parazit +set dedicated 2 +exec server.cfg
 // Use etlded64 / etlded.exe as appropriate for your installed engine.
 // Gameplay, admin and mod logging settings belong in parazit.cfg.
 // Passwords and API keys belong only in server-private.cfg; preserve that file on updates.
-// Spiel, Adminsystem und Mod-Logs: parazit.cfg. Zugangsdaten: server-private.cfg.
-// Vorhandene private Konfigurationen bei Updates erhalten.
 
-// Identity and player slots / Servername und Spielerplaetze
-set sv_hostname "PARAZIT-Clan | PARAZIT-Mod 2.3.5"
+// Identity and player slots
+set sv_hostname "PARAZIT-Clan | __title"
 set sv_maxclients "20"
 set sv_privateClients "0"
 set URL ""
-set server_motd0 "^3Welcome to PARAZIT-Mod 2.3.5"
+set server_motd0 "^3Welcome to __title"
 set server_motd1 "^7Have fun and respect other players."
 set server_motd2 ""
 set server_motd3 ""
 set server_motd4 ""
 set server_motd5 ""
 
-// Networking and downloads / Netzwerk und Downloads
+// Networking and downloads
 // Bind address/port on the engine command line before the server starts:
 // +set net_ip 0.0.0.0 +set net_port 27960
 set sv_fps "20"
@@ -47,16 +44,15 @@ set sv_wwwFallbackURL ""
 // Master-server addresses are supplied by your engine; override only if needed.
 // set sv_master1 "your-master-server.example"
 
-// Engine console log / Engine-Konsolenlog
-// Game/admin/JXAC log paths and options are configured in parazit.cfg.
+// Engine console log
+// Game/admin/PRZAC log paths and options are configured in parazit.cfg.
 set logfile "2"
 
 // Load each setting from its owning file; credentials are loaded last.
-// Jede Einstellung steht nur in einer Datei; Zugangsdaten werden zuletzt geladen.
 exec parazit.cfg
 exec server-private.cfg
 
-// Start a standard-map rotation / Rotation mit Standardmaps starten
+// Start a standard-map rotation
 set d1 "set nextmap vstr d2; map oasis"
 set d2 "set nextmap vstr d3; map goldrush"
 set d3 "set nextmap vstr d1; map fueldump"

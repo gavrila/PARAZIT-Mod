@@ -1,0 +1,28 @@
+<refentry id="cmd.przac_screenshotall">
+
+<refmeta>
+    <refentrytitle>przac_screenshotall</refentrytitle>
+    <manvolnum>1</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_screenshotall</refname>
+    <refpurpose>Request screenshot from all connected players (PRZAC).</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>!przac_screenshotall</command>
+        <arg><replaceable>QUALITY</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_screenshotall</command>
+    Request screenshot from all connected players (PRZAC).
+</para>
+</refsection>
+
+</refentry>

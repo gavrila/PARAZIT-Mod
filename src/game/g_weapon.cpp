@@ -8,7 +8,7 @@
 #include <bgame/impl.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
-#include <game/g_xmod.h>
+#include <game/g_parazit.h>
 #include <game/g_weaponscripts.h>
 #include <climits>
 

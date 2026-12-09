@@ -57,7 +57,7 @@ CXX.ldopts.so  = -shared -static-libstdc++
 
 ###############################################################################
 
-CXX.D = XMOD_ANDROID_X86 ANDROID __ANDROID__
+CXX.D = PARAZIT_ANDROID_X86 ANDROID __ANDROID__
 CXX.I = $(BUILD/) $(PROJECT/)src $(PROJECT/)pak
 CXX.L = $(BUILD/)
 CXX.R =

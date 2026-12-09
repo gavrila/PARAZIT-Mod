@@ -1,0 +1,37 @@
+<refentry id="cvar.przac_checkSpeedhack">
+
+<refmeta>
+    <refentrytitle>przac_checkSpeedhack</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_checkSpeedhack</refname>
+    <refpurpose>enables PRZAC speedhack detection</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_checkSpeedhack</command>
+        <arg><replaceable>mode</replaceable></arg>
+    </cmdsynopsis>
+	&boolean.mode;
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_checkSpeedhack</command>
+        <arg choice="plain"><literal>0</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_checkSpeedhack</command>
+    enables PRZAC speedhack detection.
+</para>
+</refsection>
+
+</refentry>

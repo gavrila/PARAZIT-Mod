@@ -1,11 +1,11 @@
-#ifndef XMOD_RELIABLE_BUDGET_H
-#define XMOD_RELIABLE_BUDGET_H
+#ifndef PARAZIT_RELIABLE_BUDGET_H
+#define PARAZIT_RELIABLE_BUDGET_H
 
 #include <cstdint>
 
 // Bulk anti-cheat reports share the engine's reliable client command queue
 // with chat and gameplay commands. Render FPS must not determine their rate.
-class XmodReliableBudget {
+class ParazitReliableBudget {
     uint32_t lastTick = 0;
     unsigned remaining = 0;
     bool started = false;

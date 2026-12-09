@@ -29,7 +29,7 @@ int duration() {
     // Parse the original cvar text before arithmetic: native release builds use
     // fast-math, which can optimize away floating-point isfinite checks.
     double minutes;
-    if (!XmodParseFiniteDecimal(g_timelimit.string, minutes) || minutes <= 0) return 0;
+    if (!ParazitParseFiniteDecimal(g_timelimit.string, minutes) || minutes <= 0) return 0;
     if (minutes > INT_MAX / 60000.0) minutes = INT_MAX / 60000.0;
     const double ms = minutes * state.settings.protectFraction * 60000.0;
     if (ms <= 0) return 0;

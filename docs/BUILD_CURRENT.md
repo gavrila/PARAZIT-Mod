@@ -1,6 +1,6 @@
 # Current build entry points
 
-Use these entry points for PARAZIT-Mod 2.3.5. The longer platform guides in the sidebar
+Use these entry points for PARAZIT-Mod. The longer platform guides in the sidebar
 also describe older toolchains and remain available as background material.
 
 ## Windows with Omni-bot support
@@ -39,7 +39,7 @@ and cannot be interchanged.
 
 ## GitHub Actions
 
-The [repository workflows](https://github.com/jay1110/xmod/actions) build release
+The [repository workflows](https://github.com/gavrila/PARAZIT-Mod/actions) build release
 artifacts and additional native Unix targets. Keep configuration templates
 current with:
 

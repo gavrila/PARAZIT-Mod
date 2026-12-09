@@ -1,3 +1,4 @@
+#include <bgame/parazit_compat.h>
 /*
  * name:		cg_main.c
  *
@@ -6,7 +7,7 @@
 */
 
 #include <bgame/impl.h>
-#include <cgame/jxac/jxac_client.h>
+#include <cgame/przac/przac_client.h>
 #include <cgame/xm_client_auth.h>
 #include <cgame/xm_server_commands_handler.h>
 
@@ -79,8 +80,8 @@ vmMain( int cmd,
 	case CG_WANTSBINDKEYS:
 		return (g_waitingForKey && g_bindItem) ? qtrue : qfalse;
 	case CG_MESSAGERECEIVED:
-		// JXAC: Handle binary messages from server
-		jxac::Client::handleBinaryMessage( (const char*)arg0, arg1 );
+		// PRZAC: Handle binary messages from server
+		przac::Client::handleBinaryMessage( (const char*)arg0, arg1 );
 		return 0;
 	default:
 		CG_Error( "vmMain: unknown command %i", cmd );
@@ -365,11 +366,11 @@ typedef struct {
 } cvarTable_t;
 
 cvarTable_t		cvarTable[] = {
-    { NULL, "cg_xmod_title",       XMOD_title,       CVAR_ROM | CVAR_USERINFO },
-    { NULL, "cg_xmod_buildTarget", XMOD_buildTarget, CVAR_ROM },
-    { NULL, "cg_xmod_repoLCDate",  XMOD_repoLCDate,  CVAR_ROM },
-    { NULL, "cg_xmod_repoLCRev",   XMOD_repoLCRev,   CVAR_ROM },
-    { NULL, "cg_xmod_repoUUID",    XMOD_repoUUID,    CVAR_ROM },
+    { NULL, PARAZIT_WIRE_CLIENT_TITLE,       PARAZIT_title,       CVAR_ROM | CVAR_USERINFO },
+    { NULL, "cg_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
+    { NULL, "cg_parazit_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
+    { NULL, "cg_parazit_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
+    { NULL, "cg_parazit_repoUUID",    PARAZIT_repoUUID,    CVAR_ROM },
 
     { &cg_console,         "cg_console",         "0", CVAR_ARCHIVE },
     { &cg_consoleShadowed, "cg_consoleShadowed", "1", CVAR_ARCHIVE },
@@ -657,7 +658,7 @@ void CG_SetJayFlags() {
 	int flags = 0;
 
 	// Construct the flagset.
-	// See bg_xmod.h for flags definitions
+	// See bg_parazit.h for flags definitions
 	if (cg_pmblock.integer)
 		flags |= JAYFLAGS_PMBLOCK;
 
@@ -689,8 +690,8 @@ version checking.
 ===============
 */
 void CG_Authenticate( void ) {
-	// Format: auth "mac" "xmod version"
-	char *str = va( "auth \"%s\"", XMOD_title );
+	// Format: auth "mac" "parazit version"
+	char *str = va( "auth \"%s\"", PARAZIT_title );
 
 	trap_SendConsoleCommand( str );
 }
@@ -1450,13 +1451,13 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.multikill[5] = trap_S_RegisterSound( "sound/multikill/ludicrouskill.wav", qfalse );
 	cgs.media.multikill[6] = trap_S_RegisterSound( "sound/multikill/holyshit.wav", qfalse );
 
-	cgs.media.firstblood = trap_S_RegisterSound( "sound/xmod/firstblood.wav", qfalse );
-	cgs.media.headshot = trap_S_RegisterSound( "sound/xmod/headshot.wav", qfalse );
-	cgs.media.pmsound = trap_S_RegisterSound( "sound/xmod/privatemessage.wav", qfalse );
-	cgs.media.counterTickSound = trap_S_RegisterSound( "sound/xmod/countertick.wav", qfalse );
+	cgs.media.firstblood = trap_S_RegisterSound( "sound/parazit/firstblood.wav", qfalse );
+	cgs.media.headshot = trap_S_RegisterSound( "sound/parazit/headshot.wav", qfalse );
+	cgs.media.pmsound = trap_S_RegisterSound( "sound/parazit/privatemessage.wav", qfalse );
+	cgs.media.counterTickSound = trap_S_RegisterSound( "sound/parazit/countertick.wav", qfalse );
 
 	// Jaybird - heartbeat
-	cgs.media.heartbeat      = trap_S_RegisterSound( "sound/xmod/heartbeat.wav", qfalse );
+	cgs.media.heartbeat      = trap_S_RegisterSound( "sound/parazit/heartbeat.wav", qfalse );
 	cgs.media.poisonGasCough = trap_S_RegisterSound( "sound/poison_gas/cough.wav", qfalse );
 	cgs.media.landmineClick  = trap_S_RegisterSound( "sound/weapons/landmine/click.wav", qfalse );
 	cgs.media.landmineLaunch = trap_S_RegisterSound( "sound/weapons/landmine/launch.wav", qfalse );
@@ -1844,7 +1845,7 @@ static void CG_RegisterGraphics( void ) {
 	//cgs.media.genericConstructionShaderModel =	trap_R_RegisterShader( "textures/sfx/construction_model" );
 	cgs.media.alliedUniformShader =				trap_R_RegisterShader( "sprites/uniform_allied" );
 	cgs.media.axisUniformShader =				trap_R_RegisterShader( "sprites/uniform_axis" );
-	cgs.media.transparentWeaponShader =			trap_R_RegisterShader( "xmod/transparent_weapon" );
+	cgs.media.transparentWeaponShader =			trap_R_RegisterShader( "parazit/transparent_weapon" );
 
 	// used in:
 	// command map
@@ -3099,9 +3100,9 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
     console.init();
     
     // Initialize server commands handler before auth system
-    xmod::g_serverCommandsHandler = std::make_shared<xmod::ServerCommandsHandler>();
+    parazit::g_serverCommandsHandler = std::make_shared<parazit::ServerCommandsHandler>();
     
-    jxac::Client::init();  // Initialize JXAC client module
+    przac::Client::init();  // Initialize PRZAC client module
     xm_client_auth::init(); // Initialize authentication module
 
 	// load a few needed things before we do any screen updates
@@ -3110,7 +3111,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	cgs.media.menucharsetShader = trap_R_RegisterShader( "gfx/2d/hudchars" );
 	// END JOSEPH
 	cgs.media.whiteShader       = trap_R_RegisterShader( "white" );
-	cgs.media.wallhackShader    = trap_R_RegisterShader( "xmod/wallhack" );
+	cgs.media.wallhackShader    = trap_R_RegisterShader( "parazit/wallhack" );
 
 	cgs.media.bulletVolumeShader = trap_R_RegisterShaderNoMip( "sprites/bulletVolume" );
 
@@ -3174,7 +3175,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	}
 
     // Version check is now deferred to when "xcs 1" server command is received
-    // (CG_ParseXmodinfo validates the version)
+    // (CG_ParseParazitinfo validates the version)
 
 	s = CG_ConfigString( CS_LEVEL_START_TIME );
 	cgs.levelStartTime = atoi( s );
@@ -3259,7 +3260,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 
 	CG_ShaderStateChanged();
 
-	// CG_ChargeTimesChanged() - now handled via RPCS "xcs c" (sent in G_SendXmodCS)
+	// CG_ChargeTimesChanged() - now handled via RPCS "xcs c" (sent in G_SendParazitCS)
 
 	trap_S_ClearLoopingSounds();
 	trap_S_ClearSounds( qfalse );
@@ -3267,7 +3268,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	cg.teamWonRounds[1] = atoi( CG_ConfigString( CS_ROUNDSCORES1 ) );
 	cg.teamWonRounds[0] = atoi( CG_ConfigString( CS_ROUNDSCORES2 ) );
 
-	// cg.filtercams - now handled via RPCS "xcs f" (sent in G_SendXmodCS)
+	// cg.filtercams - now handled via RPCS "xcs f" (sent in G_SendParazitCS)
 
 	CG_ParseFireteams();
 
@@ -3292,7 +3293,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	// Jaybird
     CG_InitMapEntities();
 	cg.dynamiteTime = 30000;
-	// CG_ParseXmodinfo/2 and CG_ParseSkillLevels are now triggered by "xcs" server commands
+	// CG_ParseParazitinfo/2 and CG_ParseSkillLevels are now triggered by "xcs" server commands
 	// Data arrives via RPCS (Reliable Per-Client Server Commands) in ClientBegin
 	CG_SetJayFlags();
 	CG_SetMACAddress();
@@ -3305,7 +3306,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	// lost (models, sounds, shaders, etc.), but the server does not call
 	// ClientBegin again. This command tells the server to re-queue the
 	// deferred NCS/XCS sends for this client.
-	trap_SendClientCommand( "xmod_request" );
+	trap_SendClientCommand( PARAZIT_WIRE_STATE_REQUEST );
 
     // Read in map locations
     locationDB.load();
@@ -3347,12 +3348,12 @@ void CG_Shutdown( void ) {
 
     molotov::shutdown();
 	process.shutdown();
-	jxac::Client::shutdown(); // Shutdown JXAC client module
+	przac::Client::shutdown(); // Shutdown PRZAC client module
 	xm_client_auth::shutdown(); // Shutdown authentication module
 	
 	// Cleanup server commands handler
-	if (xmod::g_serverCommandsHandler) {
-		xmod::g_serverCommandsHandler.reset();
+	if (parazit::g_serverCommandsHandler) {
+		parazit::g_serverCommandsHandler.reset();
 	}
 
     // Restore rate

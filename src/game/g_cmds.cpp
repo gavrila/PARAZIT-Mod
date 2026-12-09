@@ -3,9 +3,9 @@
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
 #include <game/g_antirush.h>
-#include <game/jxac/jxac_server.h>
+#include <game/przac/przac_server.h>
 #include <bgame/xm_auth_shared.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 #include <game/xm_main_ext.h>
 
 void BotDebug(int clientNum);
@@ -59,7 +59,7 @@ void G_SendScore( gentity_t *ent ) {
 
 			// NERVE - SMF - if on same team, send across player class
 			// Gordon: FIXME: remove/move elsewhere?
-			// xmod: Also send class to spectators so they can see all classes
+			// parazit: Also send class to spectators so they can see all classes
 			if ( cl->ps.persistant[PERS_TEAM] == ent->client->ps.persistant[PERS_TEAM] || 
 			     ent->client->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ||
 			     G_smvLocateEntityInMVList(ent, level.sortedClients[i], qfalse)) {
@@ -162,15 +162,15 @@ void Cmd_Score_f( gentity_t *ent ) {
 
 	const int recipient = ent - g_entities;
 	char integrity[MAX_CLIENTS + 1] = {};
-	if (cvars::g_admin.ivalue && xmod::authenticatedPlayerId(recipient) &&
-	    xmod::hasClientPrivilege(recipient, cmd::builtins::jxacStatus._privilege) &&
-	    cvar::objects::g_jxacEnable.ivalue) {
+	if (cvars::g_admin.ivalue && parazit::authenticatedPlayerId(recipient) &&
+	    parazit::hasClientPrivilege(recipient, cmd::builtins::przacStatus._privilege) &&
+	    cvar::objects::g_przacEnable.ivalue) {
 		for (int slot = 0; slot < MAX_CLIENTS; ++slot) {
 			integrity[slot] = '-';
 			if (slot >= level.maxclients || level.clients[slot].pers.connected != CON_CONNECTED ||
 			    (g_entities[slot].r.svFlags & SVF_BOT)) continue;
-			const auto* data = jxac::Server::getPlayerData(slot);
-			if (data && (data->status & JXAC_STATUS_HEARTBEAT)) integrity[slot] = 'H';
+			const auto* data = przac::Server::getPlayerData(slot);
+			if (data && (data->status & PRZAC_STATUS_HEARTBEAT)) integrity[slot] = 'H';
 		}
 	}
 	trap_SendServerCommand(recipient, va("przac_score \"%s\"", integrity));
@@ -1688,7 +1688,7 @@ void G_SayTo( gentity_t *ent, gentity_t *other, int mode, int color, const strin
 
 	// Jaybird - admin permission
 	if( other->client->sess.sessionTeam == TEAM_SPECTATOR && cmd::entityHasPermission( other, priv::base::specChat )) {
-		trap_SendServerCommand(other-g_entities, XmodChatCommand("chat", prefix, message, suffix).c_str());
+		trap_SendServerCommand(other-g_entities, ParazitChatCommand("chat", prefix, message, suffix).c_str());
 		return;
 	}
 
@@ -1717,7 +1717,7 @@ void G_SayTo( gentity_t *ent, gentity_t *other, int mode, int color, const strin
 			}
 		}
 
-		trap_SendServerCommand(other-g_entities, XmodChatCommand(mode == SAY_TEAM || mode == SAY_BUDDY ? "tchat" : "chat", prefix, message, suffix).c_str());
+		trap_SendServerCommand(other-g_entities, ParazitChatCommand(mode == SAY_TEAM || mode == SAY_BUDDY ? "tchat" : "chat", prefix, message, suffix).c_str());
 
 		// Omni-bot: Tell the bot about the chat message
 		Bot_Event_ChatMessage(other-g_entities, ent, mode, message.c_str());
@@ -1725,7 +1725,7 @@ void G_SayTo( gentity_t *ent, gentity_t *other, int mode, int color, const strin
 }
 
 void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) {
-    if (!chatText || !*chatText || !::xmod::checkClientNospam(ent - g_entities)) return;
+    if (!chatText || !*chatText || !::parazit::checkClientNospam(ent - g_entities)) return;
 	int			color;
 
 	string		name;
@@ -1899,7 +1899,7 @@ void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *id, qboo
 }
 
 void G_Voice( gentity_t *ent, gentity_t *target, int mode, const char *id, qboolean voiceonly, string msg ) {
-    if (!::xmod::checkClientNospam(ent - g_entities)) return;
+    if (!::parazit::checkClientNospam(ent - g_entities)) return;
 	int			j;
 
 	// DHM - Nerve :: Don't allow excessive spamming of voice chats
@@ -2170,7 +2170,7 @@ qboolean Cmd_CallVote_f( gentity_t *ent, unsigned int dwCommand, qboolean fRefCo
 	// Normal checks, if its not being issued as a referee command
 	// CHRUKER: b067 - Was using the cpm command, but these needs to be displayed immediately.
 	if( !fRefCommand ) {
-		if (::xmod::isClientMuted(ent-g_entities)) {
+		if (::parazit::isClientMuted(ent-g_entities)) {
 			G_printFull("You cannot vote because you are muted.", ent);
 			return qfalse;
 		} else if( level.voteInfo.voteTime ) {
@@ -3667,12 +3667,12 @@ void ClientCommand( int clientNum ) {
 	trap_Argv( 0, cmd, sizeof( cmd ) );
 	
 	// Authentication/admin/security handlers log meaningful events themselves.
-	// Per-chunk JXAC logging here can stall a synchronous game log under load.
+	// Per-chunk PRZAC logging here can stall a synchronous game log under load.
 
-	// XMOD: Handle commands that can come BEFORE client is fully connected
+	// PARAZIT: Handle commands that can come BEFORE client is fully connected
 	// This is critical for authentication - the authenticate command arrives
 	// early in the connection process when ent->client may not be set up yet
-	if (xmod::OnClientCommand(clientNum, cmd)) {
+	if (parazit::OnClientCommand(clientNum, cmd)) {
 		return; // Command was handled
 	}
 
@@ -3692,13 +3692,13 @@ void ClientCommand( int clientNum ) {
 	}
 
     if (!Q_stricmp(cmd, "say") || !Q_stricmp(cmd, "say_team") || !Q_stricmp(cmd, "say_buddy")) {
-        if (!::xmod::isClientMuted(clientNum)) {
+        if (!::parazit::isClientMuted(clientNum)) {
             const int mode = !Q_stricmp(cmd, "say") ? SAY_ALL : !Q_stricmp(cmd, "say_team") ? SAY_TEAM : SAY_BUDDY;
             Cmd_Say_f(ent, mode, qfalse);
         }
         return;
     } else if (!Q_stricmp(cmd, "vsay") || !Q_stricmp(cmd, "vsay_team") || !Q_stricmp(cmd, "vsay_buddy")) {
-        if (!::xmod::isClientMuted(clientNum)) {
+        if (!::parazit::isClientMuted(clientNum)) {
             const int mode = !Q_stricmp(cmd, "vsay") ? SAY_ALL : !Q_stricmp(cmd, "vsay_team") ? SAY_TEAM : SAY_BUDDY;
             Cmd_Voice_f(ent, mode, qfalse, qfalse);
         }

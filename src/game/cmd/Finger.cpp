@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -30,7 +30,7 @@ Finger::doExecute( Context& txt )
     if (lookupPLAYER( txt._args[1], txt, target ))
         return PA_ERROR;
 
-    const User& user = ::xmod::getClientUser(target->slot);
+    const User& user = ::parazit::getClientUser(target->slot);
     if (user == User::BAD) {
         txt._ebuf << "Unable to get user information for player.";
         return PA_ERROR;

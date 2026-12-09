@@ -1,6 +1,6 @@
-# Building xmod with Visual Studio 2022 and WSL2
+# Building parazit with Visual Studio 2022 and WSL2
 
-This document describes how to build all platform variants of xmod (Windows 32-bit, Windows 64-bit, Linux 32-bit, Linux 64-bit) from a Windows development environment using Visual Studio 2022 and WSL2, and create a complete release package identical to the GitHub workflow output.
+This document describes how to build all platform variants of parazit (Windows 32-bit, Windows 64-bit, Linux 32-bit, Linux 64-bit) from a Windows development environment using Visual Studio 2022 and WSL2, and create a complete release package identical to the GitHub workflow output.
 
 ## Table of Contents
 
@@ -72,7 +72,7 @@ WSL2 is required to build the Linux variants. If you only need Windows builds, y
 
 4. **Find your release package:**
    ```
-   release/parazit-2.3.5.zip
+   release/parazit-<version>.zip
    ```
 
 ### Building Without Linux Support
@@ -111,11 +111,11 @@ wsl bash build-tools/build-linux.sh
 
 ## Release Package Structure
 
-The `parazit-2.3.5.zip` package contains:
+The `parazit-<version>.zip` package contains:
 
 ```
 parazit/
-├── parazit-2.3.5.pk3          # Client binaries + pak data (all platforms)
+├── parazit-<version>.pk3          # Client binaries + pak data (all platforms)
 ├── qagame_mp_x86.dll       # Windows 32-bit server
 ├── qagame_mp_x64.dll       # Windows 64-bit server
 ├── qagame.mp.i386.so       # Linux 32-bit server
@@ -171,10 +171,10 @@ The local build produces identical output to GitHub Actions, with these differen
 
 For issues:
 1. Check this documentation
-2. Review GitHub issues: https://github.com/jay1110/xmod/issues
+2. Review GitHub issues: https://github.com/gavrila/PARAZIT-Mod/issues
 3. Create a new issue with error details
 
 ## See Also
 
 - [BUILD.md](BUILD.md) - Makefile-based build documentation
-- [README.md](https://github.com/jay1110/xmod/blob/master/README.md) - Project overview
+- [README.md](https://github.com/gavrila/PARAZIT-Mod/blob/main/README.md) - Project overview

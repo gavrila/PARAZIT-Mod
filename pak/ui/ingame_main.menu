@@ -35,10 +35,18 @@ menuDef {
 
 // LOGO //
 	itemDef {
-		name		"logoXmod"
+		name		"logoParazit"
 		rect		$evalfloat(0.5 * (WINDOW_WIDTH - 64)) 275 64 64
-		style		WINDOW_STYLE_SHADER
-		background	"ui/assets/xmod"
+
+		style		WINDOW_STYLE_EMPTY
+		type		ITEM_TYPE_TEXT
+		text		"PARAZIT"
+		textfont	UI_FONT_ARIBLK_16
+		textstyle	ITEM_TEXTSTYLE_SHADOWED
+		textscale	.25
+		textalign	ITEM_ALIGN_CENTER
+		textalignx	32
+		textaligny	32
 		forecolor	1 1 1 1
 		visible		1
 		decoration
@@ -59,7 +67,7 @@ menuDef {
 	BUTTONEXT( 6, 32, WINDOW_WIDTH-12, 18, "^1RCON", .3, 14, close ingame_main ; open ingame_vote, cvarTest "authLevel" showCVar { RL_RCON } )
 	BUTTON( 6, 56,  WINDOW_WIDTH-12, 18, "^7LIMBO MENU", .3, 14, close ingame_main ; exec "openlimbomenu" )
 	BUTTON( 6, 80,  WINDOW_WIDTH-12, 18, "^7OPTIONS", .3, 14, close ingame_main ; open options )
-	BUTTON( 6, 104, WINDOW_WIDTH-12, 18, "^dXMOD OPTIONS ", .3, 14, close ingame_main ; open xmod_options )
+	BUTTON( 6, 104, WINDOW_WIDTH-12, 18, "^dPARAZIT OPTIONS ", .3, 14, close ingame_main ; open parazit_options )
 	BUTTON( 6, 128, WINDOW_WIDTH-12, 18, "^7MINIMIZE", .3, 14, close ingame_main ; exec "minimize" )
 	BUTTON( 6, 152, WINDOW_WIDTH-12, 18, "^7SERVER INFO", .3, 14, clearFocus ; open ingame_serverinfo )
 	BUTTON( 6, 176, WINDOW_WIDTH-82, 18, "^7SCORE", .3, 14, close ingame_main ; exec "+scores" )

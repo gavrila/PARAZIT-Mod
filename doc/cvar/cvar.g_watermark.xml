@@ -24,7 +24,7 @@
 <title>Default</title>
     <cmdsynopsis>
         <command>g_watermark</command>
-        <arg choice="plain"><literal>"xmod"</literal></arg>
+        <arg choice="plain"><literal>"parazit"</literal></arg>
     </cmdsynopsis>
 </refsection>
 

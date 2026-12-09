@@ -18,9 +18,9 @@
 &bash.prompt.et; mkdir <emphasis role="bold">server1/</emphasis>
 &bash.prompt.et; cd server1/
 &bash.prompt.et; mkdir etmain/
-&bash.prompt.et; mkdir xmod/
-&bash.prompt.et; mkdir xmod/mapscripts/
-&bash.prompt.et; mkdir xmod/mapconfigs/
+&bash.prompt.et; mkdir parazit/
+&bash.prompt.et; mkdir parazit/mapscripts/
+&bash.prompt.et; mkdir parazit/mapconfigs/
 &bash.prompt.et; mkdir pb/
 &bash.prompt.et; mkdir log/
 </screen>
@@ -40,7 +40,7 @@
         Copy game server module into place.
     </para>
 <screen>&bash.prompt.et; cd ~etserver/server1/
-&bash.prompt.et; cp ~etserver/&project:packageBase;/qagame.mp.i386.so xmod/.
+&bash.prompt.et; cp ~etserver/&project:packageBase;/qagame.mp.i386.so parazit/.
 </screen>
     </listitem>
 
@@ -49,7 +49,7 @@
         Copy game server pak into place.
     </para>
 <screen>&bash.prompt.et; cd ~etserver/server1/
-&bash.prompt.et; cp ~etserver/&project:packageBase;/&project:pk3; xmod/.
+&bash.prompt.et; cp ~etserver/&project:packageBase;/&project:pk3; parazit/.
 </screen>
     </listitem>
 
@@ -58,8 +58,8 @@
         Optional: copy sample configuration files into place.
     </para>
 <screen>&bash.prompt.et; cd ~etserver/server1/
-&bash.prompt.et; cp ~etserver/&project:packageBase;/server.cfg xmod/.
-&bash.prompt.et; cp ~etserver/&project:packageBase;/xmod.cfg xmod/.
+&bash.prompt.et; cp ~etserver/&project:packageBase;/server.cfg parazit/.
+&bash.prompt.et; cp ~etserver/&project:packageBase;/parazit.cfg parazit/.
 </screen>
     </listitem>
 
@@ -72,7 +72,7 @@
         Optional: copy mapscripts into place.
     </para>
 <screen>&bash.prompt.et; cd ~etserver/server1/
-&bash.prompt.et; cp ~etserver/&project:packageBase;/mapscripts/* xmod/mapscripts/.
+&bash.prompt.et; cp ~etserver/&project:packageBase;/mapscripts/* parazit/mapscripts/.
 </screen>
     </listitem>
 </orderedlist>

@@ -2,10 +2,8 @@ changequote(<<, >>)dnl
 include(<<project.m4>>)dnl
 dnl
 // __title - complete mod configuration
-// EN: Gameplay/admin settings belong here; host settings are in server.cfg.
-// DE: Spiel-/Admin-Einstellungen stehen hier; Host-Einstellungen in server.cfg.
+// Gameplay/admin settings belong here; host settings are in server.cfg.
 // Registered source defaults are used except explicitly marked starter choices.
-// Quellcode-Defaults gelten, ausser bei ausdruecklich markierten Startvorgaben.
 // server.cfg loads this file, then server-private.cfg, before starting the map.
 // Source template is generated with: python build-tools/generate_server_configs.py
 // This covers server/game cvars, not personal client (cg_ / r_) settings.
@@ -14,7 +12,7 @@ dnl
 // See ANTIRUSH.md, VPN_BLOCKER.md and PRZAC.md for commands and detailed setup.
 
 // ==========================================================================
-// Gameplay, administration and server defaults / Spiel, Verwaltung und Server
+// Gameplay, administration and server defaults
 // ==========================================================================
 
 set fraglimit "0"
@@ -582,7 +580,7 @@ set g_warnDecay "1"
 set g_warnMuteLevel "50"
 
 // set server watermark used for client display.
-set g_watermark "xmod"
+set g_watermark "parazit"
 
 // set amount of time before watermark begins to fade.
 set g_watermarkFadeAfter "60"
@@ -780,45 +778,61 @@ set omnibot_path ""
 // PRZAC
 // ==========================================================================
 
+// enables PRZAC anti-tamper protection to detect modifications to the client game module.
 set przac_antiTamper "1"
 
 // Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database.
 set przac_autoBan "0"
 
+// enables automatic kicking of players detected cheating by PRZAC.
 set przac_autoKick "1"
 
+// sets the configuration file containing CVAR names to scan for on clients during CVAR scan cycles.
 set przac_cheatCvarFile "przac/przac_cvarscan.cfg"
 
+// sets the configuration file containing the cheat signature database for PRZAC module scanning.
 set przac_cheatDbFile "przac/przac_cheats.cfg"
 
+// sets the configuration file containing cheat signature definitions for PRZAC detection.
 set przac_cheatFile "przac/przac_cheats.cfg"
 
+// enables PRZAC CVAR checking to detect known cheat CVARs on clients.
 set przac_checkCvars "1"
 
+// enables PRZAC speedhack detection.
 set przac_checkSpeedhack "0"
 
+// enables PRZAC wallhack detection.
 set przac_checkWallhack "1"
 
 // Optional legacy PRZAC cvar-list file. See PRZAC.md for current rule files.
 set przac_cvarFile "przac/przac_cvars.cfg"
 
+// enables PRZAC CVAR scanning to detect cheat CVARs injected by external programs.
 set przac_cvarScan "0"
 
+// sets the delay in milliseconds between individual CVAR scan requests sent to the client.
 set przac_cvarScanDelay "750"
 
+// sets the interval in milliseconds between complete CVAR scan cycles.
 set przac_cvarScanInterval "300000"
 
+// sets the maximum number of CVAR scan warnings before a player is kicked or banned.
 set przac_cvarScanMaxWarnings "1"
 
+// sets the initial wait time in milliseconds before PRZAC begins CVAR scanning after a client connects.
 set przac_cvarScanWait "10000"
 
+// enables the PRZAC anticheat system.
 set przac_enable "1"
 
 // Forced client cvars; reload with !przac_reload after editing.
 set przac_forceCvarFile "przac/przac_forcecvar.cfg"
 
+// sets the timeout in milliseconds for PRZAC client heartbeats.
 set przac_heartbeatTimeout "60000"
 
+// sets the filename for the PRZAC anticheat log.
 set przac_logFile "przac/przac.log"
 
 // Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload.
@@ -827,8 +841,10 @@ set przac_md5File "przac/przac_md5.cfg"
 // Loaded-module hashes and Windows memory fingerprints. !przac_status shows reported scan coverage; see PRZAC.md.
 set przac_moduleScan "1"
 
+// sets the directory where PRZAC anticheat screenshots are saved.
 set przac_screenshotPath "przac/screenshots/"
 
+// sets the JPEG quality for anticheat screenshots.
 set przac_screenshotQuality "85"
 
 // ==========================================================================
@@ -882,16 +898,32 @@ set g_parazitRotationLargeMaps ""
 set g_parazitRotationLimits ""
 // Also apply rotation population rules to objective map vote candidates.
 set g_parazitRotationFilterVotes "0"
+// Server-local opening and closing hours by map, for example oasis:18-06.
+set g_parazitRotationHours ""
+// Minimum rotation age (0-12) and optional weights, for example oasis:5.
+set g_parazitRotationMinAge "0"
+set g_parazitRotationWeights ""
+set g_parazitRotationPopularity "0"
 // Target total playing clients to fill with Omni-Bot (0 disables).
 set g_parazitBotTarget "0"
 // Keep this many slots available to human connections (minimum 1).
 set g_parazitBotReserve "2"
+// Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty.
+set g_parazitBotDifficulty "0"
+set g_parazitBotMaps ""
 // Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play).
 set g_parazitTeamBalance "0"
+set g_parazitBalanceCountBots "0"
+set g_parazitBalanceThreshold "2"
+set g_parazitBalanceSkill "0"
 // Save authenticated human player totals in SQLite (0 off, 1 on).
 set g_parazitPersistentStats "0"
 // Preserve team-change cooldown after reconnect for this many seconds (0-300).
 set g_parazitReconnectWindow "0"
+// Automatic private server backups (0 off; 5-1440 minutes).
+set g_parazitBackupInterval "0"
+// Number of completed backups to retain (1-100).
+set g_parazitBackupRetention "7"
 
 // Space-separated Lua scripts; native Antirush does not need a Lua module.
 set lua_modules ""
@@ -899,7 +931,6 @@ set lua_modules ""
 set lua_allowedModules ""
 
 // Host and private settings are configured once in their owning files.
-// Host- und Zugangsdaten werden nur in ihrer eigenen Datei gesetzt.
 // g_autoReferee: server-private.cfg
 // g_autoShoutcaster: server-private.cfg
 // g_password: server-private.cfg
@@ -945,17 +976,17 @@ set lua_allowedModules ""
 // g_needpass "0" (read-only)
 // g_nextTimeLimit "0" (engine/session state)
 // g_oldCampaign "" (read-only)
+// g_parazit_buildTarget "<build-dependent>" (read-only)
+// g_parazit_repoLCDate "<build-dependent>" (read-only)
+// g_parazit_repoLCRev "<build-dependent>" (read-only)
+// g_parazit_repoUUID "<build-dependent>" (read-only)
+// g_parazit_title "<build-dependent>" (read-only)
 // g_restarted "0" (read-only)
 // g_scriptDebug "0" (cheat/development)
 // g_scriptDebugLevel "0" (cheat/development)
 // g_scriptName "" (cheat/development)
 // g_swapteams "0" (read-only)
 // g_test "0" (engine/session state)
-// g_xmod_buildTarget "<build-dependent>" (read-only)
-// g_xmod_repoLCDate "<build-dependent>" (read-only)
-// g_xmod_repoLCRev "<build-dependent>" (read-only)
-// g_xmod_repoUUID "<build-dependent>" (read-only)
-// g_xmod_title "<build-dependent>" (read-only)
 // gamedate "<build-dependent>" (read-only)
 // gamename "<build-dependent>" (read-only)
 // gameState "-1" (read-only)

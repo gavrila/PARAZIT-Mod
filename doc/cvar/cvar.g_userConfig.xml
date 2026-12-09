@@ -21,7 +21,7 @@
 <title>Default</title>
     <cmdsynopsis>
         <command>g_userConfig</command>
-        <arg choice="plain"><literal>xmod.db</literal></arg>
+        <arg choice="plain"><literal>parazit.db</literal></arg>
     </cmdsynopsis>
 </refsection>
 

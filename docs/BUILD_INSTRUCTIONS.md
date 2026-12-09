@@ -1,6 +1,6 @@
 # Multi-Platform Build Instructions
 
-This document provides instructions for building xmod across multiple platforms including Linux ARM64, macOS (Universal Binaries), and Android.
+This document provides instructions for building parazit across multiple platforms including Linux ARM64, macOS (Universal Binaries), and Android.
 
 ## Table of Contents
 
@@ -50,21 +50,21 @@ Each platform builds three modules:
 
 ### From GitHub Actions
 
-1. Go to the [Actions tab](https://github.com/jay1110/xmod/actions) in the repository
+1. Go to the [Actions tab](https://github.com/gavrila/PARAZIT-Mod/actions) in the repository
 2. Click on a completed workflow run
 3. Scroll down to the **Artifacts** section
 4. Download the artifacts you need:
-   - `xmod-linux-arm64-cgame`, `xmod-linux-arm64-ui`, `xmod-linux-arm64-game`
-   - `xmod-macos-cgame`, `xmod-macos-ui`, `xmod-macos-game`
-   - `xmod-android-arm64-v8a-cgame`, etc. (for each ABI and module)
-   - `xmod-multiplatform-release` (combined package with all platforms)
+   - `parazit-linux-arm64-cgame`, `parazit-linux-arm64-ui`, `parazit-linux-arm64-game`
+   - `parazit-macos-cgame`, `parazit-macos-ui`, `parazit-macos-game`
+   - `parazit-android-arm64-v8a-cgame`, etc. (for each ABI and module)
+   - `parazit-multiplatform-release` (combined package with all platforms)
 
 ### Release Packages
 
-When code is pushed to `main` or `develop`, a combined release package (`xmod-multiplatform-release`) is created containing all platforms in an organized structure:
+When code is pushed to `main` or `develop`, a combined release package (`parazit-multiplatform-release`) is created containing all platforms in an organized structure:
 
 ```
-xmod-multiplatform/
+parazit-multiplatform/
 ├── linux-arm64/
 │   ├── cgame.mp.aarch64.so
 │   ├── ui.mp.aarch64.so
@@ -161,7 +161,7 @@ brew install python3 zip
 
 #### Building Universal Binaries
 
-The xmod build system can create universal binaries that run on both Intel and Apple Silicon Macs.
+The parazit build system can create universal binaries that run on both Intel and Apple Silicon Macs.
 
 **Option 1: Build for x86_64 (Intel Macs)**
 
@@ -319,13 +319,13 @@ The build system automatically sets platform-specific preprocessor defines:
 
 | Platform | Define |
 |----------|--------|
-| Linux ARM64 | `XMOD_LINUX_AARCH64` |
-| macOS x86_64 | `XMOD_OSX64` |
-| macOS | `XMOD_OSX` |
-| Android ARM64 | `XMOD_ANDROID_ARM64`, `ANDROID`, `__ANDROID__` |
-| Android ARMv7a | `XMOD_ANDROID_ARMV7A`, `ANDROID`, `__ANDROID__` |
-| Android x86 | `XMOD_ANDROID_X86`, `ANDROID`, `__ANDROID__` |
-| Android x86_64 | `XMOD_ANDROID_X86_64`, `ANDROID`, `__ANDROID__` |
+| Linux ARM64 | `PARAZIT_LINUX_AARCH64` |
+| macOS x86_64 | `PARAZIT_OSX64` |
+| macOS | `PARAZIT_OSX` |
+| Android ARM64 | `PARAZIT_ANDROID_ARM64`, `ANDROID`, `__ANDROID__` |
+| Android ARMv7a | `PARAZIT_ANDROID_ARMV7A`, `ANDROID`, `__ANDROID__` |
+| Android x86 | `PARAZIT_ANDROID_X86`, `ANDROID`, `__ANDROID__` |
+| Android x86_64 | `PARAZIT_ANDROID_X86_64`, `ANDROID`, `__ANDROID__` |
 
 These defines are used in `src/base/config.h` for platform-specific code paths.
 
@@ -397,15 +397,15 @@ If the Android build fails with linker errors, ensure:
 ## Related Documentation
 
 - [BUILD.md](BUILD.md) - General build instructions for Windows and Linux
-- [Project README](https://github.com/jay1110/xmod/blob/master/README.md) - Project overview
-- [GitHub Actions Workflow](https://github.com/jay1110/xmod/blob/master/.github/workflows/build-multiplatform.yml) - Automated build configuration
+- [Project README](https://github.com/gavrila/PARAZIT-Mod/blob/main/README.md) - Project overview
+- [GitHub Actions Workflow](https://github.com/gavrila/PARAZIT-Mod/blob/main/.github/workflows/build-multiplatform.yml) - Automated build configuration
 
 ---
 
 ## Support
 
 For build issues:
-1. Check the [Actions tab](https://github.com/jay1110/xmod/actions) for automated build logs
+1. Check the [Actions tab](https://github.com/gavrila/PARAZIT-Mod/actions) for automated build logs
 2. Review this documentation
 3. Open an issue on GitHub with:
    - Your OS and version

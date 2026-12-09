@@ -2,7 +2,7 @@
 // for a 3D rendering
 
 #include <bgame/impl.h>
-#include <cgame/jxac/jxac_client.h>
+#include <cgame/przac/przac_client.h>
 #include <cgame/xm_client_auth.h>
 
 //========================
@@ -1765,7 +1765,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	// Give pending role proofs priority over background anticheat reports.
 	xm_client_auth::frame();
 
-	jxac::Client::frame();
+	przac::Client::frame();
 
 	DEBUGTIME
 

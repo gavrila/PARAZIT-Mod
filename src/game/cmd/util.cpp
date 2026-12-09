@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -80,8 +80,8 @@ commandForName( const string& name )
         found = registry.find("ss");
         if (found != registry.end()) return found->second;
     }
-    if (key == "przac_status" || key == "przac_reload" || key == "przac_screenshotall") {
-        found = registry.find("jxac_" + key.substr(6));
+    if (key == "jxac_status" || key == "jxac_reload" || key == "jxac_screenshotall") {
+        found = registry.find("przac_" + key.substr(5));
         if (found != registry.end()) return found->second;
     }
 
@@ -110,7 +110,7 @@ entityHasPermission( const gentity_t* ent, const Privilege& priv )
     
     // Use global helper for privilege check
     if (slot >= 0 && slot < MAX_CLIENTS) {
-        return ::xmod::hasClientPrivilege(slot, priv);
+        return ::parazit::hasClientPrivilege(slot, priv);
     }
     
     return true;

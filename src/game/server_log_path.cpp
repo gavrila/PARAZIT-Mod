@@ -86,7 +86,7 @@ bool resolve(const std::string& configured, std::string& physical) {
             if (slash == std::string::npos) break;
             at = slash + 1;
         }
-        // Older configs sometimes already include "xmod/". Do not append that
+        // Older configs sometimes already include "parazit/". Do not append that
         // mod prefix twice when moving logs away from the process directory.
         if (parts.size() > 1 && sameMod(parts[0], game)) parts.erase(parts.begin());
         if (parts.empty()) return false;

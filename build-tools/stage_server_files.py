@@ -99,7 +99,7 @@ def stage(destination, strict_private=False):
         files.append(target)
     # Match the offline link in SERVER_SETUP.md using the same source-backed
     # generator as Sphinx, without requiring Sphinx or reading runtime data.
-    spec = importlib.util.spec_from_file_location("xmod_release_reference", ROOT / "docs/_ext/xmod_reference.py")
+    spec = importlib.util.spec_from_file_location("parazit_release_reference", ROOT / "docs/_ext/parazit_reference.py")
     reference = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = reference
     spec.loader.exec_module(reference)

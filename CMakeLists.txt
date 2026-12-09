@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(xmod_windows LANGUAGES C CXX)
+project(parazit_windows LANGUAGES C CXX)
 
 # The Omni-Bot Windows DLL exposes a C++ interface, including GameEntity
 # returns. MinGW's ABI is incompatible with its MSVC build on x86 AND x64.
@@ -22,10 +22,10 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS project/info.py p
 include_directories("${CMAKE_BINARY_DIR}" src pak src/sqlite3)
 add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    add_compile_definitions(XMOD_WINDOWS64)
+    add_compile_definitions(PARAZIT_WINDOWS64)
     set(module_arch x64)
 else()
-    add_compile_definitions(XMOD_WINDOWS)
+    add_compile_definitions(PARAZIT_WINDOWS)
     set(module_arch x86)
 endif()
 
@@ -128,7 +128,7 @@ if(BUILD_TESTING)
         target_link_libraries(vpn_policy_test PRIVATE sqlite3)
         add_test(NAME vpn_policy COMMAND vpn_policy_test)
     endif()
-    foreach(local_test reliable_budget jxac_lifecycle jxac_md5_rules objective_logging map_records weapon_scripts chat_reliability nospam_persistence vpn_blocker vpn_list_commands antirush server_log_paths)
+    foreach(local_test reliable_budget przac_lifecycle przac_md5_rules objective_logging map_records weapon_scripts chat_reliability nospam_persistence vpn_blocker vpn_list_commands antirush server_log_paths)
         if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/${local_test}_test.cpp")
             add_executable(${local_test}_test tests/${local_test}_test.cpp $<TARGET_OBJECTS:game_objects>)
             target_compile_definitions(${local_test}_test PRIVATE GAMEDLL)

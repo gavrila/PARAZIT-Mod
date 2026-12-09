@@ -1,0 +1,36 @@
+<refentry id="cvar.przac_cheatDbFile">
+
+<refmeta>
+    <refentrytitle>przac_cheatDbFile</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_cheatDbFile</refname>
+    <refpurpose>sets the configuration file containing the cheat signature database for PRZAC module scanning</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_cheatDbFile</command>
+        <arg><replaceable>"filename"</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_cheatDbFile</command>
+        <arg choice="plain"><literal>przac/przac_cheats.cfg</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_cheatDbFile</command>
+    sets the configuration file containing the cheat signature database for PRZAC module scanning.
+</para>
+</refsection>
+
+</refentry>

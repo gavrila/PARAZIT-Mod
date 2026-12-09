@@ -48,7 +48,7 @@ for name in needed:
         if not header[:16].decode().strip().startswith('data.tar'):
             continue
         if header[:16].decode().strip().startswith('data.tar.zst'):
-            payload = subprocess.run([os.environ.get('XMOD_ZSTD', 'C:/msys64/usr/bin/zstd.exe'), '-d', '-c'], input=payload, capture_output=True, check=True).stdout
+            payload = subprocess.run([os.environ.get('PARAZIT_ZSTD', 'C:/msys64/usr/bin/zstd.exe'), '-d', '-c'], input=payload, capture_output=True, check=True).stdout
         with tarfile.open(fileobj=io.BytesIO(payload)) as tar:
             for member in tar:
                 path = (sysroot / member.name).resolve()

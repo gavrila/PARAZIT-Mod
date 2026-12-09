@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 #include <game/server_log_path.h>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -57,8 +57,8 @@ AdminLog::log( Client* actor, const vector<string>& args, bool denied )
     }
     else {
         // Use session helpers for GUID and name
-        entry.guid = ::xmod::getClientGuid(actor->slot).c_str();
-        entry.name = ::xmod::getClientName(actor->slot).c_str();
+        entry.guid = ::parazit::getClientGuid(actor->slot).c_str();
+        entry.name = ::parazit::getClientName(actor->slot).c_str();
         entry.slot = actor->slot;
     }
 

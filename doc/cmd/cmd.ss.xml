@@ -7,7 +7,7 @@
 
 <refnamediv>
     <refname>ss</refname>
-    <refpurpose>Request screenshot from a specific player (JXAC).</refpurpose>
+    <refpurpose>Request screenshot from a specific player (PRZAC).</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
@@ -22,7 +22,7 @@
 <title>Description</title>
 <para>
     <command>ss</command>
-    requests a screenshot from a specific player using the JXAC anticheat system.
+    requests a screenshot from a specific player using the PRZAC anticheat system.
     An optional quality parameter can be specified.
 </para>
 </refsection>

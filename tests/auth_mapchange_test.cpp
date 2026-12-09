@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 #include <game/xm_main_ext.h>
 #include <cstdio>
 #include <cstdlib>
@@ -66,11 +66,19 @@ int main()
     Q_strncpyz(g_clients[0].pers.netname, "^2Admin", sizeof(g_clients[0].pers.netname));
     g_xpSave.integer = 0;
 
-    xmod::Database database;
+    parazit::Database database;
     check(database.open(":memory:"), "open isolated SQLite database");
-    xmod::g_database = &database;
-    xmod::Session session(&database);
-    xmod::g_sessions[0] = &session;
+    database.addMapVotes("Oasis", 2);
+    database.addMapVotes("oasis", 3);
+    check(database.mapPopularity("OASIS") == 5, "map popularity preserves case-insensitive vote totals");
+    check(database.mapPopularity("radar") == 0, "maps without votes keep their base rotation weight");
+    PrivilegeSet granted, denied;
+    PrivilegeSet::decode(granted, denied, "+c/jxac_status", "");
+    check(granted.contains(cmd::builtins::przacStatus._privilege),
+          "previous PRZAC status permissions migrate to the current command");
+    parazit::g_database = &database;
+    parazit::Session session(&database);
+    parazit::g_sessions[0] = &session;
     std::string err;
     Level& admin = levelDB.fetchByKey(5, err, true);
     admin.privGranted.insert(priv::base::adminChat);
@@ -81,7 +89,7 @@ int main()
     for (int pass = 0; pass < 8; ++pass) {
         guidArg = std::string(40, char('1' + pass));
         check(database.addUser(guidArg, hwidArg, "Admin"), "seed account");
-        xmod::UserData data;
+        parazit::UserData data;
         check(database.getUserData(guidArg, data), "read account");
         check(database.setLevel(data.id, 5), "seed admin level");
         check(database.setMuteData(data.id, true, 10, time(nullptr) + 3600, "test", "console"), "seed mute");
@@ -93,18 +101,18 @@ int main()
         g_clientObjects[0].authGuid.clear();
         g_clients[0].pers.connected = pass % 2 ? CON_CONNECTED : CON_CONNECTING;
         session.init(0, "127.0.0.1");
-        check(xmod::OnClientCommand(0, "authenticate") == qtrue, "handle authenticate");
+        check(parazit::OnClientCommand(0, "authenticate") == qtrue, "handle authenticate");
         check(drops == 0, "successful auth must not drop client");
         check(session.isAuthenticated() && g_clientObjects[0].authenticated, "both auth flags");
         check(connectedUsers[0]->guid == guidArg, "bind confirmed GUID");
-        check(connectedUsers[0]->authLevel == 5 && xmod::getClientLevel(0) == 5, "level immediately restored");
+        check(connectedUsers[0]->authLevel == 5 && parazit::getClientLevel(0) == 5, "level immediately restored");
         check(connectedUsers[0]->hasPrivilege(priv::base::adminChat), "admin rights immediately restored");
         check(connectedUsers[0]->muted && session.isMuted(), "mute state belongs to confirmed user");
         check(pending.authLevel == 0 && pending.fakeguid, "never authenticate the pending user");
         check(database.getUserData(guidArg, data) && data.level == 5, "database level unchanged");
 
         // Repeated auth and the session-restoration path used by ClientBegin.
-        xmod::OnClientCommand(0, "authenticate");
+        parazit::OnClientCommand(0, "authenticate");
         connectedUsers[0] = &User::BAD;
         session.init(0, "127.0.0.1");
         session.onGuidReceived(guidArg, hwidArg);
@@ -114,20 +122,31 @@ int main()
     reconnectWindow = 30;
     level.time = 10000;
     g_clients[0].pers.joinedTeamTime = 9000;
-    xmod::rememberPlayerDisconnect(0);
+    parazit::rememberPlayerDisconnect(0);
     g_clients[0].pers.joinedTeamTime = 0;
     level.time = 12000;
-    xmod::restorePlayerReconnect(0);
+    parazit::restorePlayerReconnect(0);
     check(g_clients[0].pers.joinedTeamTime == 9000, "eligible reconnect restores team cooldown");
     g_clients[0].pers.joinedTeamTime = 0;
-    xmod::restorePlayerReconnect(0);
+    parazit::restorePlayerReconnect(0);
     check(g_clients[0].pers.joinedTeamTime == 0, "reconnect record is consumed once");
+
+    parazit::UserData expiredMute;
+    check(database.getUserData(guidArg, expiredMute), "read the known authenticated account");
+    const time_t expiredAt = time(nullptr) - 1;
+    check(database.setMuteData(expiredMute.id, true, expiredAt - 60, expiredAt, "test mute", "console"),
+          "persist a mute that expired offline");
+    session.init(0, "127.0.0.1");
+    check(session.onGuidReceived(guidArg, hwidArg), "authenticate after mute expiry");
+    check(!session.isMuted() && !connectedUsers[0]->muted, "offline expired mute is not reapplied");
+    check(database.getUserData(guidArg, expiredMute) && !expiredMute.muted && expiredMute.muteExpiry == 0,
+          "expire the persisted mute and clear its metadata");
 
     session.init(0, "127.0.0.1");
     g_clientObjects[0].authenticated = false;
     connectedUsers[0] = &User::BAD;
     guidArg = "invalid";
-    xmod::OnClientCommand(0, "authenticate");
+    parazit::OnClientCommand(0, "authenticate");
     check(!session.isAuthenticated() && !g_clientObjects[0].authenticated && drops == 0,
           "invalid GUID does not authenticate");
 
@@ -136,18 +155,18 @@ int main()
     level.sortedClients[1] = 1;
     g_clientObjects[1].authenticated = true;
     g_clientObjects[1].authGuid = guidArg;
-    xmod::OnClientCommand(0, "authenticate");
+    parazit::OnClientCommand(0, "authenticate");
     check(drops == 1 && !session.isAuthenticated(), "duplicate GUID is rejected");
     level.numConnectedClients = 1;
     g_clientObjects[1].authenticated = false;
 
     g_entities[0].r.svFlags |= SVF_BOT;
-    xmod::OnClientCommand(0, "authenticate");
+    parazit::OnClientCommand(0, "authenticate");
     check(drops == 1 && !session.isAuthenticated(), "bots cannot submit authenticate commands");
     g_entities[0].r.svFlags &= ~SVF_BOT;
 
     check(database.banUser(guidArg, hwidArg, "", "Admin", "console", "test", 0), "seed ban");
-    xmod::OnClientCommand(0, "authenticate");
+    parazit::OnClientCommand(0, "authenticate");
     check(drops == 2 && !session.isAuthenticated() && !g_clientObjects[0].authenticated,
           "banned account never gets authenticated flags");
     check(connectedUsers[0] == &User::BAD, "ban does not change runtime identity");
@@ -157,12 +176,12 @@ int main()
     g_clientObjects[0].authenticated = false;
     connectedUsers[0] = &User::BAD;
     database.close();
-    xmod::OnClientCommand(0, "authenticate");
+    parazit::OnClientCommand(0, "authenticate");
     check(drops == 3 && !session.isAuthenticated() && !g_clientObjects[0].authenticated,
           "database failure stops authentication");
     check(connectedUsers[0] == &User::BAD, "failed auth leaves runtime identity unchanged");
-    xmod::g_sessions[0] = nullptr;
-    xmod::g_database = nullptr;
+    parazit::g_sessions[0] = nullptr;
+    parazit::g_database = nullptr;
     std::puts("PASS: early/late authentication, repeated auth, session restore, rights, mute, invalid/duplicate GUID, bots, bans and DB failure");
     return 0;
 }

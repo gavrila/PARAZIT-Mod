@@ -36,14 +36,14 @@
 <listitem>
 <simpara>
     <emphasis role="touch">Improved:</emphasis>
-    JXAC forced CVAR enforcement now re-sends corrections silently without flagging as violations.
+    PRZAC forced CVAR enforcement now re-sends corrections silently without flagging as violations.
 </simpara>
 </listitem>
 
 <listitem>
 <simpara>
     <emphasis role="touch">Improved:</emphasis>
-    JXAC CVAR scanning uses configurable batch sizes and rotating offsets for efficient checking of forced CVARs.
+    PRZAC CVAR scanning uses configurable batch sizes and rotating offsets for efficient checking of forced CVARs.
 </simpara>
 </listitem>
 
@@ -57,6 +57,6 @@
 <listitem>
 <simpara>
     <emphasis role="touch">Improved:</emphasis>
-    documentation updated with all missing CVAR references for xmod-specific and JXAC anticheat settings.
+    documentation updated with all missing CVAR references for parazit-specific and PRZAC anticheat settings.
 </simpara>
 </listitem>

@@ -1,4 +1,4 @@
-#include "C:/Users/micha/Documents/GitHub/xmod/src/omnibot/common/Omni-Bot_BasicTypes.h"
+#include "C:/Users/micha/Documents/GitHub/parazit/src/omnibot/common/Omni-Bot_BasicTypes.h"
 class GameEntity
 {
 public:

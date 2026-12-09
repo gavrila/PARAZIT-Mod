@@ -1,6 +1,6 @@
-# Using GitHub Actions for xmod
+# Using GitHub Actions for parazit
 
-This guide explains how to use GitHub Actions to build xmod without closing or merging pull requests.
+This guide explains how to use GitHub Actions to build parazit without closing or merging pull requests.
 
 ## Available Workflows
 
@@ -93,7 +93,7 @@ After a workflow completes:
 1. Go to the **"Actions"** tab
 2. Click on the completed workflow run (green checkmark ✓)
 3. Scroll down to the **"Artifacts"** section at the bottom
-4. Click on the artifact name to download (e.g., `xmod-linux64-quick`)
+4. Click on the artifact name to download (e.g., `parazit-linux64-quick`)
 5. Extract the ZIP file to get your compiled binaries
 
 **Note:** Artifacts expire after their retention period (7-90 days depending on workflow).

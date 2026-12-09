@@ -13,7 +13,7 @@
     <option name="EXECUTE_IN_TERMINAL" value="true" />
     <option name="EXECUTE_SCRIPT_FILE" value="false" />
     <envs>
-      <env name="XMOD_BUILD_SCRIPT" value="1" />
+      <env name="PARAZIT_BUILD_SCRIPT" value="1" />
     </envs>
     <method v="2" />
   </configuration>

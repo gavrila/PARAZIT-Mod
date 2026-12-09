@@ -1,8 +1,8 @@
-# Copilot Instructions für xmod
+# Copilot Instructions für parazit
 
 ## Projekt-Übersicht
 
-xmod ist ein Fork von jaymod für Enemy Territory. Das Projekt unterstützt **mehrere Plattformen und Architekturen**, was bei jeder Code-Änderung berücksichtigt werden muss.
+parazit ist ein Fork von jaymod für Enemy Territory. Das Projekt unterstützt **mehrere Plattformen und Architekturen**, was bei jeder Code-Änderung berücksichtigt werden muss.
 
 ## Unterstützte Build-Targets
 
@@ -145,6 +145,6 @@ Bei jeder Änderung prüfen:
 
 ## SQLite Datenbank
 
-Die xmod.db Datenbank wird im Mod-Verzeichnis gespeichert und muss von 32-bit und 64-bit Servern/Clients lesbar sein. SQLite handhabt dies automatisch, aber:
+Die parazit.db Datenbank wird im Mod-Verzeichnis gespeichert und muss von 32-bit und 64-bit Servern/Clients lesbar sein. SQLite handhabt dies automatisch, aber:
 - Keine plattformspezifischen Datentypen in der DB speichern
 - Timestamps als Unix-Zeit (Integer) speichern

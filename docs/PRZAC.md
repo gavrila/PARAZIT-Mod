@@ -2,20 +2,19 @@
 
 ## Overview
 
-PRZAC is the PARAZIT-Mod name for Jay's XMod AntiCheat (JXAC). The original credits and licenses still apply.
+PRZAC is the client and server integrity system included with PARAZIT-Mod. See
+the upstream credits and license below.
 
-## Upgrade from JXAC
+## Upgrade an existing server
 
-Stop the server before installing the updated build. On startup, the server copies the legacy
-`jxac/` rules, log and screenshots into `przac/`, leaving the originals intact. Rule and log
+Stop the server before installing the updated build. On startup, the server imports
+previous rules, logs, and screenshots into `przac/`, leaving the originals intact. Rule and log
 copies are also stored in `przac/legacy/` so you can recover them if a configured PRZAC file
 already exists. An unedited factory rule can be replaced by its legacy counterpart. Existing
 custom PRZAC files and screenshots with the same name are preserved.
 
-Use the `przac_*` settings and `!przac_*` commands for new configurations. The `jxac_*`
-settings and commands remain accepted during the transition. A non-default PRZAC setting
-takes precedence over a legacy value at server startup. Change legacy settings to the new
-names when you next edit the configuration.
+Use the `przac_*` settings and `!przac_*` commands for new configurations. A
+non-default PRZAC setting takes precedence when migrating older settings.
 
 **Version:** 1.0.0
 
@@ -135,7 +134,7 @@ difference can indicate dropped commands or an incomplete scan. Neither a
 completion report nor matching counts certify a clean client.
 Client cvar replies exclude the local auto-role key and engine passwords.
 
-**Note:** The `!przac_kick` and `!przac_ban` commands have been removed. Use the standard xmod `!kick` and `!ban` commands instead.
+**Note:** The `!przac_kick` and `!przac_ban` commands have been removed. Use the standard parazit `!kick` and `!ban` commands instead.
 
 ### Examples
 
@@ -152,7 +151,7 @@ Client cvar replies exclude the local auto-role key and engine passwords.
 // Show PRZAC status for specific player
 !przac_status john
 
-// Use standard xmod commands for kicking/banning:
+// Use standard parazit commands for kicking/banning:
 !kick john Suspected wallhack
 !ban john Confirmed aimbot
 ```
@@ -221,7 +220,7 @@ PRZAC can detect and log the following violation types:
 
 3. **Fixed Heartbeat Timeout Spam** - Real players were getting spammed with heartbeat timeout violations every frame. Fixed by adding violation tracking flags that only report each violation type once until cleared.
 
-4. **Removed Duplicate Commands** - Removed redundant `!przac_kick` and `!przac_ban` commands since xmod already provides `!kick` and `!ban` commands.
+4. **Removed Duplicate Commands** - Removed redundant `!przac_kick` and `!przac_ban` commands since parazit already provides `!kick` and `!ban` commands.
 
 ### New Infrastructure
 
@@ -230,7 +229,7 @@ PRZAC can detect and log the following violation types:
 - Added client-side module/DLL scanner with SHA1 checksum calculation
 - Integrated periodic module scanning (every 180 seconds)
 - Added `przac/przac_forcecvar.cfg`, `przac/przac_cvarscan.cfg`, and `przac/przac_cheats.cfg` config files
-- Added `g_jxacForceCvarFile`, `g_jxacCheatCvarFile`, and `g_jxacCheatDbFile` CVARs
+- Added `g_przacForceCvarFile`, `g_przacCheatCvarFile`, and `g_przacCheatDbFile` CVARs
 - Removed broken speedhack and aimbot detection code
 - Removed `PRZAC_VIOLATION_SPEEDHACK` and `PRZAC_VIOLATION_AIMBOT` violation types
 - **Implemented trap_R_ReadPixels engine API for screenshot capture**
@@ -374,7 +373,7 @@ The client-side anti-tamper system is now fully operational:
 
 ## Credits
 
-- **Original Xmod**: Jaybird
+- **Original Parazit**: Jaybird
 - **PRZAC Implementation**: jay1110
 - **Inspired by**: Nitmod anticheat, PunkBuster
 
@@ -382,6 +381,6 @@ The client-side anti-tamper system is now fully operational:
 
 ## License
 
-PRZAC is part of the xmod project and is released under the Apache 2.0 License.
+PRZAC is part of the parazit project and is released under the Apache 2.0 License.
 
 See LICENSE file for details.

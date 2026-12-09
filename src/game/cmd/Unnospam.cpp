@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -33,7 +33,7 @@ Unnospam::doExecute( Context& txt )
     const std::string& targetNamex = getPlayerNamex(target->slot);
 
     // bail if not nospammed
-    if (!::xmod::isClientNospammed(target->slot)) {
+    if (!::parazit::isClientNospammed(target->slot)) {
         txt._ebuf << "Player is not nospammed.";
         return PA_ERROR;
     }

@@ -1,11 +1,11 @@
 ###############################################################################
 ##
-## xmod - Custom Admin Commands Example Configuration
+## parazit - Custom Admin Commands Example Configuration
 ##
 ## This file allows server administrators to define custom admin commands
 ## that can be executed via the !command syntax.
 ##
-## FILE LOCATION: Place this file in your xmod folder (e.g., etmain/xmod/)
+## FILE LOCATION: Place this file in your parazit folder (e.g., etmain/parazit/)
 ##
 ## FILE FORMAT:
 ##   - Each command starts with a delimiter line of 10 asterisks: **********

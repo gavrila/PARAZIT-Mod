@@ -5,7 +5,7 @@
 //
 
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 
 //
@@ -391,7 +391,7 @@ void G_refMute_cmd(gentity_t *ent, qboolean mute)
 		return;
 	}
 
-	if(::xmod::isClientMuted(pid) == (bool)mute) {
+	if(::parazit::isClientMuted(pid) == (bool)mute) {
 		G_refPrintf(ent, "\"%s^*\" %s", player->client->pers.netname, mute ? "is already muted!" : "is not muted!" );	// CHRUKER: b047 - Removed unneeded linebreak
 		return;
 	}
@@ -552,7 +552,7 @@ void G_UnMuteClient()
 	cnum = G_refClientnumForName(NULL, cmd);
 
 	if (cnum != MAX_CLIENTS ) {
-		if( ::xmod::isClientMuted(cnum) ) {
+		if( ::parazit::isClientMuted(cnum) ) {
             G_UnmutePlayer(g_entities + cnum);
 
             trap_SendServerCommand( cnum, va( "cpm \"^2You have been un-muted\"") );

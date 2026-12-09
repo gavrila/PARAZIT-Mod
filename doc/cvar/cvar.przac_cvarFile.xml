@@ -1,0 +1,36 @@
+<refentry id="cvar.przac_cvarFile">
+
+<refmeta>
+    <refentrytitle>przac_cvarFile</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_cvarFile</refname>
+    <refpurpose>sets the configuration file containing CVAR definitions for PRZAC anticheat checks</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_cvarFile</command>
+        <arg><replaceable>"filename"</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_cvarFile</command>
+        <arg choice="plain"><literal>przac/przac_cvars.cfg</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_cvarFile</command>
+    sets the configuration file containing CVAR definitions for PRZAC anticheat checks.
+</para>
+</refsection>
+
+</refentry>

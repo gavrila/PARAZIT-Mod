@@ -32,9 +32,10 @@ be installed in the engine's search path.
 | `parazit.cfg` | Gameplay, administration, logging and other mod cvars. This is the file to edit for mod behavior. |
 | `server-private.cfg` | Passwords and VPN provider keys. Loaded last so public defaults cannot overwrite private values. |
 
-The seven credential fields in the supplied private template are empty:
+The credential fields in the supplied private template are empty:
 `rconpassword`, `g_password`, `refereePassword`, `sv_privatePassword`,
-`g_shoutcastpassword`, `g_vpnBlockerApiKey1` and `g_vpnBlockerApiKey2`.
+`g_shoutcastpassword`, `g_vpnBlockerApiKey1`, `g_vpnBlockerApiKey2`,
+`g_autoShoutcaster`, and `g_autoReferee`.
 Fill only the credentials needed by your server. Preserve this local file
 when installing updates and keep it out of Git and client PK3s.
 
@@ -56,6 +57,12 @@ Use the dedicated guides for [Antirush](ANTIRUSH.md), the
 These commands are part of the normal admin system, with individual `C/...`
 privileges and admin logging.
 
+Use `!mute PLAYER -duration 30s REASON` for a single temporary mute, or
+`!mute PLAYER REASON` to use the server's `g_muteTime` setting. The explicit
+duration accepts a positive whole number with a unit of `s`, `m`, `h`, or
+`d`, up to 365 days. Mutes and temporary bans remain in SQLite across a restart
+and expire while a player is offline.
+
 The relative log defaults resolve inside the writable mod directory:
 
 - `g_adminLog "admin.log"` writes `<fs_homepath>/<fs_game>/admin.log`.
@@ -68,6 +75,12 @@ Existing explicit absolute log paths remain supported. Legacy paths beginning
 with the current mod folder, such as `parazit/admin.log`, are normalized to avoid
 an extra nested mod directory.
 
+Connection announcements mask addresses. Loopback and private IPv4 addresses
+appear as local connections. For public IPv4 country names and country flags,
+provide a compatible legacy-format `GeoIP.dat` in the server's mod search path
+and enable `g_countryflags`. When no country can be resolved, the connection
+message omits the location.
+
 ## Lifetime statistics and reconnects
 
 | Setting | Default | Values |
@@ -79,7 +92,10 @@ an extra nested mod directory.
 is enabled. `!stats --top` ranks up to ten players by kills, breaking ties by
 fewer deaths. The server console can reset an online authenticated player's
 totals with `!stats --reset PLAYER`. Engineer objectives follow the existing
-round counters. XP Save continues to control the player's session XP separately.
+round counters. When XP Save is disabled, an eligible live reconnect can also
+restore the player's XP from the same round. The cache is consumed on restore
+and does not carry round XP across a restart. When XP Save is enabled, its
+normal policy continues to control XP restoration.
 
 The database creates its statistics table on startup. A server restart retains
 saved totals. Recent samples are written periodically and when a round or
@@ -103,3 +119,32 @@ the PRZAC status command permission. The indicator describes a received
 heartbeat. Existing country flags, latency, and match statistics remain
 available. Old servers continue to display the original kill notification
 fields, and the server's existing `g_killingSpree` setting governs multikills.
+
+## Server backup and recovery
+
+| Setting | Default | Values |
+| --- | --- | --- |
+| `g_parazitBackupInterval` | `0` | `0` disables the scheduler. Use `5`–`1440` minutes for periodic snapshots. |
+| `g_parazitBackupRetention` | `7` | Keep `1`–`100` completed snapshots per mod directory. |
+
+Use `parazit_backup` from the dedicated console or RCON for an immediate snapshot.
+Use an absolute `fs_homepath` and keep its `.parazit-backups` directory outside
+any HTTP download directory. The server requires restrictive filesystem
+permissions and skips backup if these cannot be enforced. WebAssembly does not
+provide an operating-system-backed private backup directory.
+
+Each completed directory contains `players.sqlite`, available configuration and
+administration files, and a `COMPLETE` marker. The database is a consistent
+SQLite snapshot. The server verifies it before publishing the directory. Copy
+completed backups to protected storage as needed.
+
+To restore, stop every server using the target homepath. Keep a separate copy of
+its current database and configuration. Choose a completed snapshot and run
+`sqlite3 players.sqlite "PRAGMA quick_check;"` from that directory. The result
+must be `ok`. Read the original database filename on the second line of
+`COMPLETE`. Copy the verified snapshot to a temporary file in the writable mod
+directory, then replace the database with that file. Move any existing SQLite
+`-wal` and `-shm` files to the same rollback directory as the previous database
+before restarting. Restore only the configuration files you intend to revert,
+and keep private files restricted to server operators. After restart, check
+authentication, privileges, and statistics before reopening the server.

@@ -1,5 +1,30 @@
 # PARAZIT-Mod changelog
 
+## 2.4.5 (unreleased)
+
+### Added
+
+- Add scheduled and console-triggered private server snapshots with SQLite verification and retention.
+- Add map schedules, weighted rotation, and persisted MapVote popularity.
+- Add per-map bot targets, Omni-Bot difficulty, and automatic class selection.
+- Add configurable population and warmup skill balancing thresholds.
+- Restore same-round XP on eligible reconnects when XP Save is disabled.
+- Document offline restoration for player data and server configuration.
+
+### Modified
+
+- Apply PARAZIT and PRZAC branding throughout the source, client menus, HUD, sound paths, and documentation.
+- Migrate the local client identity file without changing existing player GUID values.
+- Generate versioned Full, client PK3, server configuration, and platform archives with SHA-256 checksums.
+- Use the same multiplatform package pipeline for validation and release builds.
+
+### Fixed
+
+- Count previously played maps in rotation age and ignore duplicate entries in weighted selection.
+- Label local connections correctly and omit country text when GeoIP cannot resolve an address.
+- Persist temporary mute expiration across reconnects and support per-command mute durations.
+- Verify the version inside packaged macOS modules and assemble universal bundles with both native slices.
+
 ## 2.4.4 (unreleased)
 
 ### Added

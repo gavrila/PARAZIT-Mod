@@ -19,32 +19,32 @@ namespace objects {
     extern Cvar g_hitmodeReference;
     extern Cvar g_hitmodeZone;
 
-    extern Cvar g_jxacEnable;
-    extern Cvar g_jxacScreenshotQuality;
-    extern Cvar g_jxacScreenshotPath;
-    extern Cvar g_jxacCheckCvars;
-    extern Cvar g_jxacCheckWallhack;
-    extern Cvar g_jxacAutoBan;
-    extern Cvar g_jxacAutoKick;
-    extern Cvar g_jxacLogFile;
-    extern Cvar g_jxacHeartbeatTimeout;
-    extern Cvar g_jxacCvarFile;
-    extern Cvar g_jxacCheatFile;
+    extern Cvar g_przacEnable;
+    extern Cvar g_przacScreenshotQuality;
+    extern Cvar g_przacScreenshotPath;
+    extern Cvar g_przacCheckCvars;
+    extern Cvar g_przacCheckWallhack;
+    extern Cvar g_przacAutoBan;
+    extern Cvar g_przacAutoKick;
+    extern Cvar g_przacLogFile;
+    extern Cvar g_przacHeartbeatTimeout;
+    extern Cvar g_przacCvarFile;
+    extern Cvar g_przacCheatFile;
     
-    extern Cvar g_jxacModuleScan;
-    extern Cvar g_jxacAntiTamper;
-    extern Cvar g_jxacCheckSpeedhack;
+    extern Cvar g_przacModuleScan;
+    extern Cvar g_przacAntiTamper;
+    extern Cvar g_przacCheckSpeedhack;
     
-    extern Cvar g_jxacCvarScan;
-    extern Cvar g_jxacCvarScanWait;
-    extern Cvar g_jxacCvarScanDelay;
-    extern Cvar g_jxacCvarScanInterval;
-    extern Cvar g_jxacCvarScanMaxWarnings;
+    extern Cvar g_przacCvarScan;
+    extern Cvar g_przacCvarScanWait;
+    extern Cvar g_przacCvarScanDelay;
+    extern Cvar g_przacCvarScanInterval;
+    extern Cvar g_przacCvarScanMaxWarnings;
     
-    extern Cvar g_jxacForceCvarFile;
-    extern Cvar g_jxacCheatCvarFile;
-    extern Cvar g_jxacCheatDbFile;
-    extern Cvar g_jxacMd5File;
+    extern Cvar g_przacForceCvarFile;
+    extern Cvar g_przacCheatCvarFile;
+    extern Cvar g_przacCheatDbFile;
+    extern Cvar g_przacMd5File;
 
     extern Cvar g_kickMessage;
     extern Cvar g_kickTime;

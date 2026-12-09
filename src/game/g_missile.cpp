@@ -1,6 +1,6 @@
 #include <bgame/impl.h>
 #include <omnibot/et/g_etbot_interface.h>
-#include <game/g_xmod.h>
+#include <game/g_parazit.h>
 #include <game/g_weaponscripts.h>
 
 #define	MISSILE_PRESTEP_TIME	50

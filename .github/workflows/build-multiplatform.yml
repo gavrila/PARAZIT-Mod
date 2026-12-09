@@ -16,6 +16,7 @@ on:
       - develop
       - 'parazit-*-development'
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -178,11 +179,7 @@ jobs:
           path: artifacts
 
       - name: Create unified release package
-        id: package
         run: |
-          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
-          archive="parazit-${version}.zip"
-          echo "archive=$archive" >> "$GITHUB_OUTPUT"
           mkdir -p release/parazit-multiplatform
 
           # Debug: Show artifact structure
@@ -237,26 +234,15 @@ jobs:
 
           copy_platform_files "*/parazit-wasm-*/*.so" "release/parazit-multiplatform/wasm32" "WebAssembly"
 
-          # Show final structure
-          # Server defaults and Antirush rules are loose files alongside binaries.
-          python3 build-tools/stage_server_files.py --release release/parazit-multiplatform/parazit
-
-          echo ""
           python3 build-tools/package_ci.py
-          echo "=== Release package structure ==="
-          tree release/ || find release/ -type f
-
-          # Create ZIP file
-          cd release
-          zip -r "$archive" parazit-multiplatform/
-
-          echo ""
-          echo "=== ZIP created ==="
-          ls -lh "$archive"
+          (cd release && sha256sum --check SHA256SUMS.txt)
 
       - name: Upload release package
         uses: actions/upload-artifact@v7
         with:
           name: parazit-multiplatform-release
-          path: release/${{ steps.package.outputs.archive }}
+          path: |
+            release/PARAZIT-Mod-*.zip
+            release/parazit-*.pk3
+            release/SHA256SUMS.txt
           if-no-files-found: error

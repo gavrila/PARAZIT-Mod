@@ -79,7 +79,7 @@ typedef enum {
 	CG_CM_NUMINLINEMODELS,
 	CG_CM_INLINEMODEL,
 	CG_CM_LOADMODEL,
-	CG_CM_TEMPBOXMODEL,
+	CG_CM_TEMPBOPARAZITEL,
 	CG_CM_POINTCONTENTS,
 	CG_CM_TRANSFORMEDPOINTCONTENTS,
 	CG_CM_BOXTRACE,
@@ -240,9 +240,9 @@ typedef enum {
 	// bani
 	CG_R_FINISH,
 	// -bani
-	// JXAC - screenshot capture
+	// PRZAC - screenshot capture
 	CG_R_READPIXELS,
-	// -JXAC
+	// -PRZAC
 } cgameImport_t;
 
 
