@@ -2435,28 +2435,28 @@ static void CG_PlayerProfile() {
 }
 
 static void CG_ParazitLeaderboardCommand() {
-    if (CG_Argc() == 2 && !strcmp(CG_Argv(1), "clear")) {
+    if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "clear")) {
         for (int i = 1; i <= 10; ++i) trap_Cvar_Set(va("ui_parazitLeaderboard%d", i), "");
         trap_Cvar_Set("ui_parazitLeaderboardStatus", "Loading authenticated lifetime leaderboard...");
         return;
     }
-    if (CG_Argc() == 2 && !strcmp(CG_Argv(1), "empty")) {
+    if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "empty")) {
         trap_Cvar_Set("ui_parazitLeaderboardStatus", "No lifetime kills have been recorded yet.");
         return;
     }
-    if (CG_Argc() == 2 && !strcmp(CG_Argv(1), "complete")) {
+    if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "complete")) {
         trap_Cvar_Set("ui_parazitLeaderboardStatus", "Top 10 authenticated players by lifetime kills");
         return;
     }
-    if (CG_Argc() == 2 && !strcmp(CG_Argv(1), "unavailable")) {
+    if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "unavailable")) {
         trap_Cvar_Set("ui_parazitLeaderboardStatus", "Authenticated lifetime statistics are unavailable on this server.");
         return;
     }
-    if (CG_Argc() != 4) return;
+    if (trap_Argc() != 4) return;
     const int place = atoi(CG_Argv(1));
     const long long kills = strtoll(CG_Argv(2), nullptr, 10);
     if (place < 1 || place > 10 || kills < 0) return;
-    char name[MAX_NETNAME];
+    char name[64];
     Q_strncpyz(name, CG_Argv(3), sizeof(name));
     for (char* ch = name; *ch; ++ch) {
         if (static_cast<unsigned char>(*ch) < 32 || *ch == '^' || *ch == '"' ||
