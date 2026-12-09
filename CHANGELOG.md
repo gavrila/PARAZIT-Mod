@@ -1,5 +1,8 @@
 # PARAZIT-Mod changelog
 
+## 2.3.7 — Advanced Map Rotation (unreleased)
+
+V1 adds opt-in objective-mode population-aware fallback rotation: count connected human Axis/Allies players at match exit, choose the small or large administrator map list, select the next valid map in list order (wrap to first), exclude current map and configured voting exclusions, validate BSPs, preserve a valid map-vote winner and fall back to original nextmap if no eligible map exists. Build and runtime validation pending.
 ## 2.3.7 — Native connection announcements (unreleased)
 
 - Resolve GeoIP country after session initialization and restoration.
