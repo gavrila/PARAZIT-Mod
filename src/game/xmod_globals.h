@@ -32,6 +32,14 @@ void shutdownXmod();
 
 // Update session for client
 void updateClientSession(int clientNum);
+void samplePlayerStatistics();
+void finishPlayerStatistics(int winningTeam);
+bool flushPlayerStatistics();
+bool resetPlayerStatistics(int slot);
+void rememberPlayerDisconnect(int slot);
+void restorePlayerReconnect(int slot);
+void resetPlayerReconnects(bool restart);
+int authenticatedPlayerId(int slot);
 
 ///////////////////////////////////////////////////////////////////////////////
 // Global helper functions for accessing session data

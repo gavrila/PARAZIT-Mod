@@ -8,6 +8,7 @@
 // Only the engine boundary is mocked; no map assets or running ET server needed.
 static std::string guidArg, hwidArg;
 static int drops;
+static int reconnectWindow;
 
 static void check(bool condition, const char *message)
 {
@@ -22,6 +23,11 @@ static intptr_t QDECL syscallStub(intptr_t command, ...)
     va_list args;
     va_start(args, command);
     switch (command) {
+    case G_CVAR_VARIABLE_INTEGER_VALUE: {
+        const char* name = va_arg(args, const char*);
+        va_end(args);
+        return !Q_stricmp(name, "g_parazitReconnectWindow") ? reconnectWindow : 0;
+    }
     case G_ARGV: {
         int index = va_arg(args, int);
         char *buffer = va_arg(args, char *);
@@ -53,6 +59,7 @@ int main()
 {
     Engine::ptr = syscallStub;
     level.clients = g_clients;
+    level.maxclients = MAX_CLIENTS;
     level.numConnectedClients = 1;
     level.sortedClients[0] = 0;
     g_entities[0].client = &g_clients[0];
@@ -103,6 +110,18 @@ int main()
         session.onGuidReceived(guidArg, hwidArg);
         check(connectedUsers[0]->authLevel == 5, "session restore binds even without a pending user");
     }
+
+    reconnectWindow = 30;
+    level.time = 10000;
+    g_clients[0].pers.joinedTeamTime = 9000;
+    xmod::rememberPlayerDisconnect(0);
+    g_clients[0].pers.joinedTeamTime = 0;
+    level.time = 12000;
+    xmod::restorePlayerReconnect(0);
+    check(g_clients[0].pers.joinedTeamTime == 9000, "eligible reconnect restores team cooldown");
+    g_clients[0].pers.joinedTeamTime = 0;
+    xmod::restorePlayerReconnect(0);
+    check(g_clients[0].pers.joinedTeamTime == 0, "reconnect record is consumed once");
 
     session.init(0, "127.0.0.1");
     g_clientObjects[0].authenticated = false;

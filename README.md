@@ -2,7 +2,14 @@
 
 **PARAZIT-Mod maintainer:** `{PRZ}Gavrila` · www.parazit.ro
 
-PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. Version 2.3.6 is integrated into main and validated; GitHub release publication is pending.
+PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native gameplay, server administration, and client interface features.
+
+[Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## What's new in 2.4.3 (development)
+
+Servers can persist authenticated player statistics in SQLite and keep team-switch
+cooldowns across reconnects. See the [server setup guide](docs/SERVER_SETUP.md).
 
 ## What's new in 2.4.2 (development)
 

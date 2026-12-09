@@ -14,6 +14,75 @@ Database::~Database() {
     close();
 }
 
+bool Database::savePlayerTotals(const std::map<int, PlayerTotals>& pending) {
+    if (!isOpen || !executeSQL("BEGIN IMMEDIATE;")) return false;
+    const char* sql =
+        "INSERT INTO player_stats SELECT id,?,?,?,?,?,?,?,?,?,? FROM users WHERE id=? "
+        "ON CONFLICT(user_id) DO UPDATE SET kills=kills+excluded.kills,deaths=deaths+excluded.deaths,"
+        "headshots=headshots+excluded.headshots,hits=hits+excluded.hits,shots=shots+excluded.shots,"
+        "xp=xp+excluded.xp,play_ms=play_ms+excluded.play_ms,wins=wins+excluded.wins,"
+        "losses=losses+excluded.losses,objectives=objectives+excluded.objectives;";
+    sqlite3_stmt* statement = nullptr;
+    bool ok = sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) == SQLITE_OK;
+    for (const auto& entry : pending) {
+        if (!ok) break;
+        for (int i = 0; i < PlayerTotals::Count; ++i) {
+            sqlite3_bind_int64(statement, i + 1, entry.second.values[i]);
+        }
+        sqlite3_bind_int(statement, PlayerTotals::Count + 1, entry.first);
+        ok = sqlite3_step(statement) == SQLITE_DONE;
+        sqlite3_reset(statement);
+    }
+    sqlite3_finalize(statement);
+    if (ok && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::readPlayerTotals(int userId, PlayerTotals& totals) {
+    if (!isOpen) return false;
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "SELECT kills,deaths,headshots,hits,shots,xp,play_ms,wins,losses,objectives "
+                      "FROM player_stats WHERE user_id=?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    totals = {};
+    const int result = sqlite3_step(statement);
+    if (result == SQLITE_ROW) {
+        for (int i = 0; i < PlayerTotals::Count; ++i) totals.values[i] = sqlite3_column_int64(statement, i);
+    }
+    sqlite3_finalize(statement);
+    return result == SQLITE_ROW || result == SQLITE_DONE;
+}
+
+bool Database::resetPlayerTotals(int userId) {
+    if (!isOpen) return false;
+    sqlite3_stmt* statement = nullptr;
+    if (sqlite3_prepare_v2(db, "DELETE FROM player_stats WHERE user_id=?;", -1, &statement,
+                           nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    const bool ok = sqlite3_step(statement) == SQLITE_DONE;
+    sqlite3_finalize(statement);
+    return ok;
+}
+
+bool Database::readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows) {
+    if (!isOpen) return false;
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "SELECT COALESCE(users.name,''),player_stats.kills FROM player_stats "
+                      "JOIN users ON users.id=player_stats.user_id WHERE player_stats.kills>0 "
+                      "ORDER BY player_stats.kills DESC,player_stats.deaths,users.id LIMIT 10;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    rows.clear();
+    int step;
+    while ((step = sqlite3_step(statement)) == SQLITE_ROW) {
+        rows.emplace_back(reinterpret_cast<const char*>(sqlite3_column_text(statement, 0)),
+                          sqlite3_column_int64(statement, 1));
+    }
+    sqlite3_finalize(statement);
+    return step == SQLITE_DONE;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 bool Database::executeSQL(const char* sql) {
@@ -135,7 +204,14 @@ bool Database::createTables() {
            executeSQL(sql_levels) &&
            executeSQL(sql_maps) &&
            executeSQL(sql_names) &&
-           executeSQL(sql_indexes);
+           executeSQL(sql_indexes) &&
+           executeSQL("CREATE TABLE IF NOT EXISTS player_stats ("
+                      "user_id INTEGER PRIMARY KEY, kills INTEGER NOT NULL, deaths INTEGER NOT NULL,"
+                      "headshots INTEGER NOT NULL, hits INTEGER NOT NULL, shots INTEGER NOT NULL,"
+                      "xp INTEGER NOT NULL, play_ms INTEGER NOT NULL, wins INTEGER NOT NULL,"
+                      "losses INTEGER NOT NULL, objectives INTEGER NOT NULL);"
+                      "CREATE TRIGGER IF NOT EXISTS clear_player_stats AFTER DELETE ON users "
+                      "BEGIN DELETE FROM player_stats WHERE user_id = OLD.id; END;");
     
     // Add mute columns if they don't exist (migration for existing databases)
     // Use silent execution since these columns are already in the schema for new databases

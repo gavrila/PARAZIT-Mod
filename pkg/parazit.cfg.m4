@@ -888,6 +888,10 @@ set g_parazitBotTarget "0"
 set g_parazitBotReserve "2"
 // Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play).
 set g_parazitTeamBalance "0"
+// Save authenticated human player totals in SQLite (0 off, 1 on).
+set g_parazitPersistentStats "0"
+// Preserve team-change cooldown after reconnect for this many seconds (0-300).
+set g_parazitReconnectWindow "0"
 
 // Space-separated Lua scripts; native Antirush does not need a Lua module.
 set lua_modules ""

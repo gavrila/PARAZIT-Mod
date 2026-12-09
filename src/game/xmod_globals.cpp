@@ -89,6 +89,151 @@ Database* g_database = nullptr;
 // Session instances (one per client slot)
 Session* g_sessions[MAX_CLIENTS] = { nullptr };
 
+namespace {
+struct PlayerSample {
+    int userId = 0;
+    int at = 0;
+    PlayerTotals totals;
+};
+struct ReconnectState {
+    int joinedTeamTime;
+    int expires;
+};
+PlayerSample samples[MAX_CLIENTS];
+std::map<int, PlayerTotals> pendingTotals;
+std::map<int, ReconnectState> recentDisconnects;
+int nextStatisticsSample;
+int nextStatisticsFlush;
+
+bool statisticsEnabled() {
+    return trap_Cvar_VariableIntegerValue("g_parazitPersistentStats") != 0;
+}
+
+bool onPlayingTeam(const gclient_t& client) {
+    return client.sess.sessionTeam == TEAM_AXIS || client.sess.sessionTeam == TEAM_ALLIES;
+}
+
+void samplePlayer(int slot, bool playing) {
+    auto& previous = samples[slot];
+    const int user = authenticatedPlayerId(slot);
+    if (!user || !playing || !onPlayingTeam(level.clients[slot])) {
+        previous = {};
+        return;
+    }
+
+    const auto& client = level.clients[slot];
+    PlayerTotals current;
+    auto& value = current.values;
+    value[PlayerTotals::Kills] = client.sess.kills;
+    value[PlayerTotals::Deaths] = client.sess.deaths;
+    value[PlayerTotals::Headshots] = client.sess.headshots;
+    value[PlayerTotals::Objectives] = client.pers.roundAwards.engineerObjectives;
+    for (const auto& weapon : client.sess.aWeaponStats) {
+        value[PlayerTotals::Hits] += weapon.hits;
+        value[PlayerTotals::Shots] += weapon.subshots ? weapon.subshots : weapon.atts;
+    }
+    for (const auto points : client.sess.skillpoints) {
+        value[PlayerTotals::Xp] += static_cast<int64_t>(points * 100);
+    }
+
+    if (previous.userId == user) {
+        auto& pending = pendingTotals[user].values;
+        for (size_t field = 0; field < value.size(); ++field) {
+            const auto older = previous.totals.values[field];
+            if (value[field] > older) pending[field] += value[field] - older;
+        }
+        const int elapsed = level.timeCurrent - previous.at;
+        if (elapsed > 0) pending[PlayerTotals::PlayMs] += elapsed;
+    }
+    previous = {user, level.timeCurrent, current};
+}
+}
+
+int authenticatedPlayerId(int slot) {
+    if (slot < 0 || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED ||
+        (g_entities[slot].r.svFlags & SVF_BOT) || !g_sessions[slot] ||
+        !g_sessions[slot]->isAuthenticated() || g_sessions[slot]->getUserId() <= 0) return 0;
+    return g_sessions[slot]->getUserId();
+}
+
+bool flushPlayerStatistics() {
+    if (pendingTotals.empty()) return true;
+    if (!g_database || !g_database->savePlayerTotals(pendingTotals)) return false;
+    pendingTotals.clear();
+    return true;
+}
+
+bool resetPlayerStatistics(int slot) {
+    const int user = authenticatedPlayerId(slot);
+    if (!user || !g_database) return false;
+    if (statisticsEnabled()) samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
+    if (!g_database->resetPlayerTotals(user)) return false;
+    pendingTotals.erase(user);
+    return true;
+}
+
+void samplePlayerStatistics() {
+    if (level.time < nextStatisticsSample) return;
+    nextStatisticsSample = level.time + 1000;
+    const bool playing = statisticsEnabled() && cvars::gameState.ivalue == GS_PLAYING;
+    for (int slot = 0; slot < level.maxclients; ++slot) samplePlayer(slot, playing);
+    if (level.time >= nextStatisticsFlush) {
+        nextStatisticsFlush = level.time + 10000;
+        flushPlayerStatistics();
+    }
+}
+
+void finishPlayerStatistics(int winningTeam) {
+    if (!statisticsEnabled()) return;
+    for (int slot = 0; slot < level.maxclients; ++slot) {
+        samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
+        const int user = authenticatedPlayerId(slot);
+        const auto& client = level.clients[slot];
+        if (user && onPlayingTeam(client) && (winningTeam == TEAM_AXIS || winningTeam == TEAM_ALLIES)) {
+            auto& field = pendingTotals[user].values[client.sess.sessionTeam == winningTeam ?
+                PlayerTotals::Wins : PlayerTotals::Losses];
+            ++field;
+        }
+        samples[slot] = {};
+    }
+    flushPlayerStatistics();
+}
+
+void resetPlayerReconnects(bool restart) {
+    if (!restart) recentDisconnects.clear();
+    for (auto& sample : samples) sample = {};
+    nextStatisticsSample = nextStatisticsFlush = 0;
+}
+
+void rememberPlayerDisconnect(int slot) {
+    if (statisticsEnabled()) samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
+    samples[slot] = {};
+    const int user = authenticatedPlayerId(slot);
+    int seconds = trap_Cvar_VariableIntegerValue("g_parazitReconnectWindow");
+    if (!user || seconds <= 0) return;
+    if (seconds > 300) seconds = 300;
+    for (auto entry = recentDisconnects.begin(); entry != recentDisconnects.end();) {
+        if (entry->second.expires <= level.time) entry = recentDisconnects.erase(entry);
+        else ++entry;
+    }
+    if (recentDisconnects.size() >= 256 && !recentDisconnects.count(user)) return;
+    recentDisconnects[user] = {level.clients[slot].pers.joinedTeamTime, level.time + seconds * 1000};
+}
+
+void restorePlayerReconnect(int slot) {
+    if (!g_sessions[slot] || !g_sessions[slot]->isAuthenticated() ||
+        trap_Cvar_VariableIntegerValue("g_parazitReconnectWindow") <= 0) return;
+    const auto found = recentDisconnects.find(g_sessions[slot]->getUserId());
+    if (found == recentDisconnects.end()) return;
+    auto& joined = level.clients[slot].pers.joinedTeamTime;
+    if (found->second.expires > level.time && joined < found->second.joinedTeamTime) {
+        joined = found->second.joinedTeamTime;
+        G_LogPrintf("PARAZIT Reconnect: team cooldown restored for slot %d\n", slot);
+    }
+    recentDisconnects.erase(found);
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 void initXmod() {
@@ -165,6 +310,7 @@ void initXmod() {
 
 void shutdownXmod() {
     G_Printf("Closing PARAZIT Database...\n");
+    flushPlayerStatistics();
     
     // Clean up sessions
     for (int i = 0; i < MAX_CLIENTS; i++) {

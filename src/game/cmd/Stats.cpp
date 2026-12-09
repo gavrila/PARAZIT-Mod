@@ -1,12 +1,48 @@
 #include <bgame/impl.h>
+#include <game/xmod_globals.h>
 
 namespace cmd {
 Stats::Stats() : AbstractBuiltin("stats", true) {
     __usage << xvalue("!stats") << " [" << xvalue("PLAYER") << ']';
-    __descr << "Show current round statistics for yourself or a player (name/slot).";
+    __usage << '\n' << "!stats --top" << '\n' << "!stats --reset PLAYER (console)";
+    __descr << "Show round statistics, stored player totals, or the lifetime kill leaderboard.";
 }
 
 AbstractCommand::PostAction Stats::doExecute(Context& txt) {
+    if (txt._args.size() == 2 && txt._args[1] == "--top") {
+        std::vector<std::pair<std::string, int64_t>> leaders;
+        xmod::flushPlayerStatistics();
+        if (!xmod::g_database || !xmod::g_database->readPlayerLeaders(leaders)) {
+            txt._ebuf << "The statistics database is unavailable.";
+            return PA_ERROR;
+        }
+        Buffer output;
+        output << "Lifetime kill leaderboard";
+        int place = 0;
+        for (const auto& entry : leaders) {
+            output << '\n' << ++place << ". " << G_LogSafeText(entry.first.c_str()) << "  "
+                   << std::to_string(entry.second);
+        }
+        if (leaders.empty()) output << '\n' << "No recorded kills.";
+        print(txt._client, output);
+        return PA_NONE;
+    }
+    if (txt._args.size() == 3 && txt._args[1] == "--reset") {
+        if (txt._client) {
+            txt._ebuf << "Only the server console can reset lifetime statistics.";
+            return PA_ERROR;
+        }
+        Client* target;
+        if (lookupPLAYER(txt._args[2], txt, target)) return PA_ERROR;
+        if (!xmod::resetPlayerStatistics(target->slot)) {
+            txt._ebuf << "Could not reset totals for this authenticated player.";
+            return PA_ERROR;
+        }
+        Buffer output;
+        output << "Lifetime statistics reset.";
+        print(nullptr, output);
+        return PA_NONE;
+    }
     if (txt._args.size() > 2) return PA_USAGE;
     Client* target = txt._client;
     if (txt._args.size() == 2 && lookupPLAYER(txt._args[1], txt, target)) return PA_ERROR;
@@ -30,6 +66,26 @@ AbstractCommand::PostAction Stats::doExecute(Context& txt) {
         << '\n' << "Accuracy: " << xvalue(accuracy) << "% (" << xvalue(hits) << '/' << xvalue(shots) << ')'
         << '\n' << "Revives: " << xvalue(cl.sess.aWeaponStats[WS_SYRINGE].hits)
         << "  Best revive spree: " << xvalue(cl.pers.roundAwards.bestReviveSpree);
+    const int user = xmod::authenticatedPlayerId(target->slot);
+    xmod::PlayerTotals totals;
+    if (user && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats") &&
+        xmod::g_database && xmod::g_database->readPlayerTotals(user, totals)) {
+        using P = xmod::PlayerTotals;
+        const auto& value = totals.values;
+        std::ostringstream ratios;
+        ratios << std::fixed << std::setprecision(2)
+               << (value[P::Deaths] ? double(value[P::Kills]) / value[P::Deaths] : double(value[P::Kills]));
+        buf << '\n' << xheader("-LIFETIME STATISTICS")
+            << '\n' << "Kills: " << std::to_string(value[P::Kills]) << "  Deaths: "
+            << std::to_string(value[P::Deaths]) << "  K/D: " << ratios.str()
+            << '\n' << "Headshots: " << std::to_string(value[P::Headshots])
+            << "  Accuracy: " << std::to_string(value[P::Shots] ? 100 * value[P::Hits] / value[P::Shots] : 0) << "%"
+            << '\n' << "XP earned: " << std::to_string(value[P::Xp] / 100)
+            << "  Played: " << std::to_string(value[P::PlayMs] / 1000) << "s"
+            << '\n' << "Wins: " << std::to_string(value[P::Wins]) << "  Losses: "
+            << std::to_string(value[P::Losses]) << "  Engineer objectives: "
+            << std::to_string(value[P::Objectives]);
+    }
     print(txt._client, buf);
     return PA_NONE;
 }
