@@ -15,6 +15,7 @@
 - Keep Objective gameplay unchanged by default and reuse the engine's existing Last Man Standing implementation.
 - Generate the new server settings from native cvar registrations.
 - Require a server restart after changing the latched game-mode setting and document the verified runtime setup.
+- Generate English-only comments in server configuration templates.
 
 ## 2.5.1 (unreleased)
 
@@ -30,7 +31,7 @@
 
 ### Fixed
 
-- Replace the remaining legacy Xmod title in the PARAZIT main menu with the color-styled PARAZIT name.
+- Replace the outdated main-menu title with the color-styled PARAZIT name.
 - Allow the existing canister-kick feature to move loose unarmed dynamite while leaving armed objectives fixed, and reject invalid touch entities safely.
 - Keep the optional kill camera unavailable to spectators and followed players, and maintain compatibility with older `xdeath` server commands.
 

@@ -19,7 +19,7 @@ set fraglimit "0"
 
 // Admin command system; set to 1 to enable (!help, !levedit, etc.).
 // Latched: takes effect after a server restart.
-// Starter choice / Startvorgabe; registered default / Quellcode-Default: ""
+// Starter choice; registered code default: ""
 set g_admin "1"
 
 // enables admin chat visibility for privileged players.
@@ -216,7 +216,7 @@ set g_friendlyFire "1"
 
 // set general mode of gameplay.
 // Latched: takes effect after a server restart.
-// Starter choice / Startvorgabe; registered default / Quellcode-Default: "4"
+// Starter choice; registered code default: "4"
 set g_gametype "2"
 
 // makes all players emit a colored glow.
@@ -344,11 +344,11 @@ set g_lms_roundlimit "3"
 set g_lms_teamForceBalance "1"
 
 // set game log output file.
-// Starter choice / Startvorgabe; registered default / Quellcode-Default: ""
+// Starter choice; registered code default: ""
 set g_log "games.log"
 
 // Flags: 1 = date/time, 2 = weapon stats, 4 = reserved, 8 = bans, 16 = legacy date/time, 32 = objectives.
-// Starter choice / Startvorgabe; registered default / Quellcode-Default: "0"
+// Starter choice; registered code default: "0"
 set g_logOptions "33"
 
 // enable/disable log file sync.
@@ -368,7 +368,7 @@ set g_mapConfigs ""
 set g_mapRecords "1"
 
 // Loose map-script directory; the starter selects the supplied mapscripts folder.
-// Starter choice / Startvorgabe; registered default / Quellcode-Default: ""
+// Starter choice; registered code default: ""
 set g_mapScriptDirectory "mapscripts"
 
 // sets the maximum number of players that can be in the game at one time.
@@ -596,7 +596,7 @@ set g_teamDamageMinHits "6"
 set g_teamDamageRestriction "0"
 
 // force team balance.
-// Starter choice / Startvorgabe; registered default / Quellcode-Default: "0"
+// Starter choice; registered code default: "0"
 set g_teamForceBalance "1"
 
 // enable/disable true ping calculation.
@@ -670,7 +670,7 @@ set pmove_msec "8"
 set timelimit "0"
 
 // ==========================================================================
-// Team, match and voting settings / Teams, Match und Abstimmungen
+// Team, match and voting settings
 // ==========================================================================
 
 // enable/disable allowing players to join a match in progress.
@@ -815,7 +815,7 @@ set vote_voteBased "0"
 // ==========================================================================
 
 // Enable native Omni-bot support. Set omnibot_path to the matching bot installation.
-// Starter choice / Startvorgabe; registered default / Quellcode-Default: "1"
+// Starter choice; registered code default: "1"
 set omnibot_enable "0"
 
 set omnibot_flags "0"
@@ -897,7 +897,7 @@ set przac_screenshotPath "przac/screenshots/"
 set przac_screenshotQuality "85"
 
 // ==========================================================================
-// VPN blocker / VPN-Blocker
+// VPN blocker
 // ==========================================================================
 
 // Connection rejection message for manually blacklisted addresses; empty uses the built-in fallback.

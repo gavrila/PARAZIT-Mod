@@ -191,10 +191,10 @@ def generate():
     ]
     groups = [
         ("Gameplay, administration and server defaults", lambda c: c.writable and not c.name.lower().startswith(("przac_", "g_vpn", "omnibot_", "vote_", "team_", "match_", "server_motd"))),
-        ("Team, match and voting settings / Teams, Match und Abstimmungen", lambda c: c.writable and c.name.lower().startswith(("vote_", "team_", "match_", "server_motd"))),
+        ("Team, match and voting settings", lambda c: c.writable and c.name.lower().startswith(("vote_", "team_", "match_", "server_motd"))),
         ("Omni-bot", lambda c: c.writable and c.name.lower().startswith("omnibot_")),
         ("PRZAC", lambda c: c.writable and c.name.lower().startswith("przac_")),
-        ("VPN blocker / VPN-Blocker", lambda c: c.writable and c.name.lower().startswith("g_vpn")),
+        ("VPN blocker", lambda c: c.writable and c.name.lower().startswith("g_vpn")),
     ]
     owned_cvars = [c for c in cvars if c.name.lower() not in HOST_CVARS | PRIVATE_CVARS]
     for title, matches in groups:
@@ -207,7 +207,7 @@ def generate():
                 lines.append("// Latched: takes effect after a server restart.")
             value = STARTER_OVERRIDES.get(cvar.name, cvar.default)
             if value != cvar.default:
-                lines.append("// Starter choice / Startvorgabe; registered default / Quellcode-Default: " + quote(cvar.default))
+                lines.append("// Starter choice; registered code default: " + quote(cvar.default))
             lines.extend([f"set {cvar.name} {quote(value)}", ""])
     lines.extend([
         "// " + "=" * 74,
