@@ -1,0 +1,37 @@
+<refentry id="cvar.przac_checkWallhack">
+
+<refmeta>
+    <refentrytitle>przac_checkWallhack</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_checkWallhack</refname>
+    <refpurpose>enables PRZAC wallhack detection</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_checkWallhack</command>
+        <arg><replaceable>mode</replaceable></arg>
+    </cmdsynopsis>
+	&boolean.mode;
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_checkWallhack</command>
+        <arg choice="plain"><literal>1</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_checkWallhack</command>
+    enables PRZAC wallhack detection.
+</para>
+</refsection>
+
+</refentry>

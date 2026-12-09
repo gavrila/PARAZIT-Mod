@@ -4,7 +4,7 @@
 <para>
     &project:name; is a server-side and client-side modification for &et:name;.
     It is a fork of jaymod, building on its foundation with modern features, 64-bit platform support,
-    an integrated anticheat system (JXAC), Lua scripting, and a SQLite database backend.
+    an integrated anticheat system (PRZAC), Lua scripting, and a SQLite database backend.
 </para>
 <para>
     &project:name; provides extensive gameplay customization, a powerful admin system,

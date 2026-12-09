@@ -69,7 +69,7 @@ std::string mapName(const std::string& value) {
 }
 bool number(const std::string& token, double& value, double minimum, double maximum) {
     if (token.empty() || token.size() > 100) return false;
-    return XmodParseFiniteDecimal(token.c_str(), value) && value >= minimum && value <= maximum;
+    return ParazitParseFiniteDecimal(token.c_str(), value) && value >= minimum && value <= maximum;
 }
 std::string homeDirectory() {
     char home[MAX_OSPATH] = {}, game[MAX_QPATH] = {};

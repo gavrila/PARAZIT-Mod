@@ -9,14 +9,14 @@ struct PrzacAlias {
 
 using namespace cvar::objects;
 PrzacAlias aliases[] = {
-    {&g_jxacEnable, {}}, {&g_jxacScreenshotQuality, {}}, {&g_jxacScreenshotPath, {}},
-    {&g_jxacCheckCvars, {}}, {&g_jxacCheckWallhack, {}}, {&g_jxacAutoBan, {}},
-    {&g_jxacAutoKick, {}}, {&g_jxacLogFile, {}}, {&g_jxacHeartbeatTimeout, {}},
-    {&g_jxacCvarFile, {}}, {&g_jxacCheatFile, {}}, {&g_jxacModuleScan, {}},
-    {&g_jxacAntiTamper, {}}, {&g_jxacCheckSpeedhack, {}}, {&g_jxacCvarScan, {}},
-    {&g_jxacCvarScanWait, {}}, {&g_jxacCvarScanDelay, {}}, {&g_jxacCvarScanInterval, {}},
-    {&g_jxacCvarScanMaxWarnings, {}}, {&g_jxacForceCvarFile, {}}, {&g_jxacCheatCvarFile, {}},
-    {&g_jxacCheatDbFile, {}}, {&g_jxacMd5File, {}},
+    {&g_przacEnable, {}}, {&g_przacScreenshotQuality, {}}, {&g_przacScreenshotPath, {}},
+    {&g_przacCheckCvars, {}}, {&g_przacCheckWallhack, {}}, {&g_przacAutoBan, {}},
+    {&g_przacAutoKick, {}}, {&g_przacLogFile, {}}, {&g_przacHeartbeatTimeout, {}},
+    {&g_przacCvarFile, {}}, {&g_przacCheatFile, {}}, {&g_przacModuleScan, {}},
+    {&g_przacAntiTamper, {}}, {&g_przacCheckSpeedhack, {}}, {&g_przacCvarScan, {}},
+    {&g_przacCvarScanWait, {}}, {&g_przacCvarScanDelay, {}}, {&g_przacCvarScanInterval, {}},
+    {&g_przacCvarScanMaxWarnings, {}}, {&g_przacForceCvarFile, {}}, {&g_przacCheatCvarFile, {}},
+    {&g_przacCheatDbFile, {}}, {&g_przacMd5File, {}},
 };
 
 constexpr char UNSET_ALIAS[] = "__przac_legacy_unset__";

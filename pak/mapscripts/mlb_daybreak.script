@@ -5,7 +5,7 @@
 //
 // Secret-room/global bomb counter fix by peyote.
 // Countdown fix reference: TomekKromek, 23.06.2026.
-// Xmod: also lock the lever and timer events after completion to preserve victory.
+// Parazit: also lock the lever and timer events after completion to preserve victory.
 
 game_manager
 {

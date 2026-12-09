@@ -21,7 +21,7 @@
 // Similar to ETJump's ClientCommandsHandler
 ///////////////////////////////////////////////////////////////////////////////
 
-namespace xmod {
+namespace parazit {
 
 class ServerCommandsHandler {
 public:
@@ -46,6 +46,6 @@ private:
 // Global instance
 extern std::shared_ptr<ServerCommandsHandler> g_serverCommandsHandler;
 
-} // namespace xmod
+} // namespace parazit
 
 #endif // CGAME_XM_SERVER_COMMANDS_HANDLER_H

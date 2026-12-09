@@ -1,7 +1,7 @@
 MODULE.CGAME.srcs.pch = $(sort \
 	$(wildcard $(PROJECT/)src/cgame/*.cpp) \
 	$(wildcard $(PROJECT/)src/cgame/cvar/*.cpp) \
-	$(wildcard $(PROJECT/)src/cgame/jxac/*.cpp) \
+	$(wildcard $(PROJECT/)src/cgame/przac/*.cpp) \
 	\
 	$(PROJECT/)src/bgame/Engine.cpp \
 	$(PROJECT/)src/bgame/Process.cpp \
@@ -11,7 +11,7 @@ MODULE.CGAME.srcs.pch = $(sort \
 	$(PROJECT/)src/bgame/bg_attack2.cpp \
 	$(PROJECT/)src/bgame/bg_character.cpp \
 	$(PROJECT/)src/bgame/bg_classes.cpp \
-	$(PROJECT/)src/bgame/bg_xmod.cpp \
+	$(PROJECT/)src/bgame/bg_parazit.cpp \
 	$(PROJECT/)src/bgame/bg_misc.cpp \
 	$(PROJECT/)src/bgame/bg_molotov.cpp \
 	$(PROJECT/)src/bgame/bg_pmove.cpp \

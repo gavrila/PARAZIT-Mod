@@ -1,10 +1,11 @@
+#include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
 #include <game/g_local.h>
 #include <game/xm_main_ext.h>
-#include <game/jxac/jxac_server.h>
+#include <game/przac/przac_server.h>
 #include <bgame/xm_auth_shared.h>
-#include <bgame/jxac_common.h>
-#include <game/xmod_globals.h>
+#include <bgame/przac_common.h>
+#include <game/parazit_globals.h>
 #include <game/Client.h>
 #include <game/UserManager.h>
 #include <sqlite3/sqlite3.h>
@@ -12,7 +13,7 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 
-namespace xmod {
+namespace parazit {
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -121,7 +122,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		return qtrue;
 	}
 
-	// Handle authenticate command - this is the xmodguid authentication
+	// Handle authenticate command - this is the parazitguid authentication
 	if (Q_stricmp(cmd, "authenticate") == 0) {
 		// Validate client number - reject invalid indices
 		if (clientNum < 0 || clientNum >= MAX_CLIENTS) {
@@ -148,7 +149,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 
 		// Validate GUID and HWID format (SHA1 hex = 40 chars)
 		if (isValidHexString(guid, xm_auth::GUID_LENGTH) && isValidHexString(hwid, xm_auth::HWID_LENGTH)) {
-			// Check for duplicate xmodguid - reject if another client already authenticated with the same GUID
+			// Check for duplicate parazitguid - reject if another client already authenticated with the same GUID
 			for (int i = 0; i < level.numConnectedClients; i++) {
 				int otherNum = level.sortedClients[i];
 				if (otherNum == clientNum)
@@ -165,7 +166,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 
 			// Session authentication binds connectedUsers to the confirmed GUID
 			// and applies the database level/mute state before reporting success.
-			if (!xmod::g_database || !xmod::g_sessions[clientNum]) {
+			if (!parazit::g_database || !parazit::g_sessions[clientNum]) {
 				G_LogPrintf("[PARAZIT Authentication] Client %d: authentication service unavailable\n", clientNum);
 				trap_DropClient(clientNum, "Authentication unavailable", 0);
 				return qtrue;
@@ -175,7 +176,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 				trap_DropClient(clientNum, "Authenticated identity changed during the connection.", 0);
 				return qtrue;
 			}
-			if (!xmod::g_sessions[clientNum]->onGuidReceived(guid, hwid)) {
+			if (!parazit::g_sessions[clientNum]->onGuidReceived(guid, hwid)) {
 				return qtrue;
 			}
 
@@ -201,30 +202,30 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		return qtrue;
 	}
 	
-	// Handle JXAC heartbeat command
-	if (Q_stricmp(cmd, "jxac_heartbeat") == 0) {
-		jxac::Server::handleHeartbeat(clientNum);
+	// Handle PRZAC heartbeat command
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_HEARTBEAT) == 0) {
+		przac::Server::handleHeartbeat(clientNum);
 		return qtrue;
 	}
 	
 	// Memory reports contain only a fixed rule ID or scan state, never raw memory.
 	// The engine supplies the reporting client's slot; no target ID is accepted.
-	if (Q_stricmp(cmd, "jxac_memory_hit") == 0 ||
-		Q_stricmp(cmd, "jxac_memory_status") == 0) {
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_MEMORY_HIT) == 0 ||
+		Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_MEMORY_STATUS) == 0) {
 		if (trap_Argc() == 2) {
 			char token[34]; // Expose oversized tokens instead of accepting a prefix.
 			trap_Argv(1, token, sizeof(token));
-			if (Q_stricmp(cmd, "jxac_memory_hit") == 0) {
-				jxac::Server::handleMemoryHit(clientNum, token);
+			if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_MEMORY_HIT) == 0) {
+				przac::Server::handleMemoryHit(clientNum, token);
 			} else {
-				jxac::Server::handleMemoryStatus(clientNum, token);
+				przac::Server::handleMemoryStatus(clientNum, token);
 			}
 		}
 		return qtrue;
 	}
 
-	// Handle JXAC module scan data
-	if (Q_stricmp(cmd, "jxac_module_md5") == 0) {
+	// Handle PRZAC module scan data
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_MODULE_MD5) == 0) {
 		if (trap_Argc() == 4) {
 			// One extra byte exposes oversized arguments instead of accepting
 			// their truncated valid prefix. Slot identity comes from the engine.
@@ -232,51 +233,51 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			trap_Argv(1, md5, sizeof(md5));
 			trap_Argv(2, sha1, sizeof(sha1));
 			trap_Argv(3, basename, sizeof(basename));
-			jxac::Server::handleModuleMd5(clientNum, md5, sha1, basename);
+			przac::Server::handleModuleMd5(clientNum, md5, sha1, basename);
 		}
 		return qtrue;
 	}
 
-	if (Q_stricmp(cmd, "jxac_module") == 0) {
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_MODULE) == 0) {
 		if (trap_Argc() != 3) return qtrue;
 		char moduleName[256];
 		char checksum[64];
 		trap_Argv(1, moduleName, sizeof(moduleName));
 		trap_Argv(2, checksum, sizeof(checksum));
-		jxac::Server::checkModuleSignature(clientNum, moduleName, checksum);
+		przac::Server::checkModuleSignature(clientNum, moduleName, checksum);
 		return qtrue;
 	}
 	
-	if (Q_stricmp(cmd, "jxac_module_complete") == 0) {
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_MODULE_COMPLETE) == 0) {
 		if (trap_Argc() == 2) {
 			char value[7];
 			trap_Argv(1, value, sizeof(value));
 			if (value[0] && strlen(value) <= 4 && strspn(value, "0123456789") == strlen(value)) {
 				const auto count = static_cast<unsigned int>(atoi(value));
-				if (count <= 4096) jxac::Server::handleModuleComplete(clientNum, count);
+				if (count <= 4096) przac::Server::handleModuleComplete(clientNum, count);
 			}
 		}
 		return qtrue;
 	}
 
 	// Capture failures accept only a fixed reason for this client's own request.
-	if (Q_stricmp(cmd, "jxac_ss_failed") == 0) {
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_SS_FAILED) == 0) {
 		if (trap_Argc() == 2) {
 			char reason[16];
 			trap_Argv(1, reason, sizeof(reason));
-			jxac::Server::handleScreenshotFailed(clientNum, reason);
+			przac::Server::handleScreenshotFailed(clientNum, reason);
 		}
 		return qtrue;
 	}
 
-	// Handle JXAC screenshot complete
-	if (Q_stricmp(cmd, "jxac_ss_complete") == 0) {
-		jxac::Server::handleScreenshotComplete(clientNum);
+	// Handle PRZAC screenshot complete
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_SS_COMPLETE) == 0) {
+		przac::Server::handleScreenshotComplete(clientNum);
 		return qtrue;
 	}
 	
-	// Handle JXAC screenshot data chunk
-	if (Q_stricmp(cmd, "jxac_ss_data") == 0) {
+	// Handle PRZAC screenshot data chunk
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_SS_DATA) == 0) {
 		char chunkNumStr[16];
 		char sizeStr[16];
 		char hexData[1024];
@@ -288,7 +289,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		int chunkSize = atoi(sizeStr);
 		
 		// Validate chunk size
-		if (chunkSize <= 0 || chunkSize > JXAC_CMD_DATA_CHUNK_SIZE) {
+		if (chunkSize <= 0 || chunkSize > PRZAC_CMD_DATA_CHUNK_SIZE) {
 			return qtrue;
 		}
 		
@@ -300,7 +301,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		}
 		
 		// Convert hex to binary
-		unsigned char binaryData[JXAC_CMD_DATA_CHUNK_SIZE];
+		unsigned char binaryData[PRZAC_CMD_DATA_CHUNK_SIZE];
 		for (int i = 0; i < chunkSize; i++) {
 			char hexByte[3] = { hexData[i*2], hexData[i*2+1], '\0' };
 			unsigned int byte;
@@ -310,51 +311,51 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			binaryData[i] = (unsigned char)byte;
 		}
 		
-		jxac::Server::handleScreenshotData(clientNum, binaryData, chunkSize);
+		przac::Server::handleScreenshotData(clientNum, binaryData, chunkSize);
 		return qtrue;
 	}
 	
-	// Handle JXAC CVAR response
-	if (Q_stricmp(cmd, "jxac_cvar_resp") == 0) {
+	// Handle PRZAC CVAR response
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_CVAR_RESP) == 0) {
 		char cvarName[64];
 		char cvarValue[256];
 		trap_Argv(1, cvarName, sizeof(cvarName));
 		trap_Argv(2, cvarValue, sizeof(cvarValue));
-		jxac::Server::handleCvarResponse(clientNum, cvarName, cvarValue);
+		przac::Server::handleCvarResponse(clientNum, cvarName, cvarValue);
 		return qtrue;
 	}
 	
-	// Handle JXAC violation reports
-	if (Q_stricmp(cmd, "jxac_violation") == 0) {
+	// Handle PRZAC violation reports
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_VIOLATION) == 0) {
 		if (trap_Argc() != 3) return qtrue;
 		char violationType[64];
 		char details[256];
 		trap_Argv(1, violationType, sizeof(violationType));
 		trap_Argv(2, details, sizeof(details));
 		if (Q_stricmp(violationType, "gamehack") == 0) {
-			if (cvar::objects::g_jxacCheckWallhack.ivalue && cvar::objects::g_jxacAntiTamper.ivalue)
-				jxac::Server::reportGamehack(clientNum, details);
+			if (cvar::objects::g_przacCheckWallhack.ivalue && cvar::objects::g_przacAntiTamper.ivalue)
+				przac::Server::reportGamehack(clientNum, details);
 			return qtrue;
 		}
 		
-		jxacViolationType_t type = JXAC_VIOLATION_TAMPER;
+		przacViolationType_t type = PRZAC_VIOLATION_TAMPER;
 		if (Q_stricmp(violationType, "tamper") == 0) {
-			type = JXAC_VIOLATION_TAMPER;
+			type = PRZAC_VIOLATION_TAMPER;
 		}
 		
-		G_LogPrintf("[JXAC] Violation from client %d: %s - %s\n", clientNum, violationType, details);
-		jxac::Server::reportViolation(clientNum, type, details);
+		G_LogPrintf("[PRZAC] Violation from client %d: %s - %s\n", clientNum, violationType, details);
+		przac::Server::reportViolation(clientNum, type, details);
 		return qtrue;
 	}
 
-	// Handle xmod_request command - client requests NCS/XCS resend
+	// Handle parazit_request command - client requests NCS/XCS resend
 	// This is needed after vid_restart: the cgame module is reloaded and all
 	// NCS/XCS data is lost, but the server doesn't call ClientBegin again.
-	if (Q_stricmp(cmd, "xmod_request") == 0) {
+	if (Q_stricmp(cmd, PARAZIT_WIRE_STATE_REQUEST) == 0) {
 		if (clientNum >= 0 && clientNum < MAX_CLIENTS) {
 			// The renderer reloads cgame without a new engine ClientBegin.
-			jxac::Server::clientBegin(clientNum, true);
-			G_SendXmodCS( clientNum );
+			przac::Server::clientBegin(clientNum, true);
+			G_SendParazitCS( clientNum );
 		}
 		return qtrue;
 	}
@@ -372,4 +373,4 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-} // namespace xmod
+} // namespace parazit

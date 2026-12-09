@@ -20,6 +20,12 @@ PrivilegeSet::~PrivilegeSet()
 {
 }
 
+string PrivilegeSet::canonicalName(const string& name) {
+    if (name == "c/jxac_status" || name == "c/jxac_reload" || name == "c/jxac_screenshotall")
+        return "c/przac_" + name.substr(7);
+    return name;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 void
@@ -235,7 +241,7 @@ PrivilegeSet::decode( PrivilegeSet& granted, PrivilegeSet& denied, const string&
             string name = s.substr( 1 );
             str::toLower( name );
 
-            const IndexName::const_iterator found = REGISTRY._indexName.find( name );
+            const IndexName::const_iterator found = REGISTRY._indexName.find(canonicalName(name));
             if (found == REGISTRY._indexName.end())
                 continue;
 

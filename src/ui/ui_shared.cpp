@@ -117,13 +117,13 @@ static qboolean Menu_OverActiveItem(menuDef_t *menu, float x, float y);
 
 // Memory pool sizes - 64-bit architectures need more memory
 #ifdef CGAME
-	#if defined(__x86_64__) || defined(_M_X64) || defined(__amd64__) || defined(XMOD_LINUX64) || defined(XMOD_WINDOWS64)
+	#if defined(__x86_64__) || defined(_M_X64) || defined(__amd64__) || defined(PARAZIT_LINUX64) || defined(PARAZIT_WINDOWS64)
 		#define MEM_POOL_SIZE  (256 * 1024)
 	#else
 		#define MEM_POOL_SIZE  (128 * 1024)
 	#endif
 #else
-	#if defined(__x86_64__) || defined(_M_X64) || defined(__amd64__) || defined(XMOD_LINUX64) || defined(XMOD_WINDOWS64)
+	#if defined(__x86_64__) || defined(_M_X64) || defined(__amd64__) || defined(PARAZIT_LINUX64) || defined(PARAZIT_WINDOWS64)
 		#define MEM_POOL_SIZE  (4096 * 1024)
 	#else
 		#define MEM_POOL_SIZE  (2048 * 1024)	// was 1536 (Arnout: was 1024), increased for larger menus

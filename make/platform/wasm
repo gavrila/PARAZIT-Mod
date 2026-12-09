@@ -80,7 +80,7 @@ CXX.ldopts.so  = -sSIDE_MODULE=1
 
 ###############################################################################
 
-CXX.D = XMOD_WASM __EMSCRIPTEN__
+CXX.D = PARAZIT_WASM __EMSCRIPTEN__
 CXX.I = $(BUILD/) $(PROJECT/)src $(PROJECT/)pak
 CXX.L = $(BUILD/)
 CXX.R =

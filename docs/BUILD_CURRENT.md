@@ -39,7 +39,7 @@ and cannot be interchanged.
 
 ## GitHub Actions
 
-The [repository workflows](https://github.com/jay1110/xmod/actions) build release
+The [repository workflows](https://github.com/gavrila/PARAZIT-Mod/actions) build release
 artifacts and additional native Unix targets. Keep configuration templates
 current with:
 

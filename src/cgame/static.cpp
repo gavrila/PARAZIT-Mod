@@ -86,11 +86,11 @@ namespace objects {
     Cvar g_noReload         ( "cg_noReload",           "0",   CVAR_ROM );
     Cvar g_noCharge         ( "cg_noCharge",           "0",   CVAR_ROM );
 
-    // JXAC enabled status - synced from server (default: disabled until server confirms)
-    Cvar bg_jxacEnabled     ( "cg_jxacEnabled",        "0",   CVAR_ROM );
-    Cvar bg_jxacModuleScan  ( "cg_jxacModuleScan",     "0",   CVAR_ROM );
-    Cvar bg_jxacAntiTamper  ( "cg_jxacAntiTamper",     "0",   CVAR_ROM );
-    Cvar bg_jxacSpeedhack   ( "cg_jxacSpeedhack",      "0",   CVAR_ROM );
+    // PRZAC enabled status - synced from server (default: disabled until server confirms)
+    Cvar bg_przacEnabled     ( "cg_przacEnabled",        "0",   CVAR_ROM );
+    Cvar bg_przacModuleScan  ( "cg_przacModuleScan",     "0",   CVAR_ROM );
+    Cvar bg_przacAntiTamper  ( "cg_przacAntiTamper",     "0",   CVAR_ROM );
+    Cvar bg_przacSpeedhack   ( "cg_przacSpeedhack",      "0",   CVAR_ROM );
 
     Cvar gameState( "gameState", "-1", CVAR_ROM );
 

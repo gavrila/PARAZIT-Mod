@@ -3,12 +3,12 @@
 
 <para>
     &project:name; uses a SQLite database for persistent storage of user data, admin levels, bans,
-    XP saves, and other server state. By default the database file is <filename>xmod.db</filename>,
+    XP saves, and other server state. By default the database file is <filename>parazit.db</filename>,
     configurable via <xref linkend="cvar.g_userConfig"/>.
 </para>
 <para>
     The database is stored in the mod directory
-    (e.g. <filename>~/.etwolf/xmod/xmod.db</filename> on &linux:name;).
+    (e.g. <filename>~/.etwolf/parazit/parazit.db</filename> on &linux:name;).
     SQLite handles all data persistence automatically. Manual editing of the database
     is not required for normal operation — use the admin commands instead.
 </para>
@@ -21,7 +21,7 @@
 <variablelist>
 
 <varlistentry>
-<term>xmod.db (SQLite)</term>
+<term>parazit.db (SQLite)</term>
 <listitem>
 <para>
     The primary database storing all persistent data:

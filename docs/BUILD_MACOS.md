@@ -1,6 +1,6 @@
 # macOS-Builds von Ubuntu aus erstellen
 
-Dieses Dokument beschreibt verschiedene Wege, um xmod für macOS von einem Ubuntu 24.04 System aus zu kompilieren. Da macOS spezielle Binaries benötigt (`.dylib` und `.bundle` Dateien), gibt es mehrere Ansätze mit unterschiedlichen Schwierigkeitsgraden.
+Dieses Dokument beschreibt verschiedene Wege, um parazit für macOS von einem Ubuntu 24.04 System aus zu kompilieren. Da macOS spezielle Binaries benötigt (`.dylib` und `.bundle` Dateien), gibt es mehrere Ansätze mit unterschiedlichen Schwierigkeitsgraden.
 
 ## Inhaltsverzeichnis
 
@@ -87,7 +87,7 @@ GitHub Actions bietet **native macOS Runner** mit vorinstalliertem Xcode. Das is
       - name: Upload macOS 64-bit artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: xmod-macos64
+          name: parazit-macos64
           path: |
             build.osx64-release/game/qagame.mp.x86_64.dylib
             build.osx64-release/cgame/cgame.mp.x86_64.dylib
@@ -113,19 +113,19 @@ Erweitere den `create-release` Job um macOS-Artefakte:
       
       - name: Create unified release package
         run: |
-          mkdir -p release/xmod
+          mkdir -p release/parazit
           mkdir -p pak-combined
           
           # ... (bestehender Code) ...
           
           # macOS cgame/ui zu pak-combined hinzufügen
-          find artifacts/xmod-macos64 -name "cgame*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
-          find artifacts/xmod-macos64 -name "ui*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
+          find artifacts/parazit-macos64 -name "cgame*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
+          find artifacts/parazit-macos64 -name "ui*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
           
           # ... pk3 erstellen ...
           
           # macOS qagame zur release folder
-          find artifacts/xmod-macos64 -name "qagame*.dylib" -exec cp {} release/parazit/ \; 2>/dev/null || true
+          find artifacts/parazit-macos64 -name "qagame*.dylib" -exec cp {} release/parazit/ \; 2>/dev/null || true
           
           # ... (restlicher Code) ...
 ```
@@ -182,7 +182,7 @@ GitHub bietet verschiedene macOS-Runner:
       - name: Upload Intel artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: xmod-macos-intel
+          name: parazit-macos-intel
           path: build.osx64-release/**/*.dylib
 
   build-macos-arm:
@@ -208,7 +208,7 @@ GitHub bietet verschiedene macOS-Runner:
       - name: Upload ARM artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: xmod-macos-arm
+          name: parazit-macos-arm
           path: build.osx-arm64-release/**/*.dylib
         continue-on-error: true
 ```
@@ -431,7 +431,7 @@ export OSXCROSS_ROOT="$HOME/osxcross"
 export PATH="$OSXCROSS_ROOT/target/bin:$PATH"
 
 # Build starten
-cd /pfad/zu/xmod
+cd /pfad/zu/parazit
 make PLATFORM=osx64-cross release
 
 # Output in:
@@ -568,7 +568,7 @@ brew install git
 
 # Repository klonen
 git clone https://github.com/jay1110/xmod
-cd xmod
+cd parazit
 
 # Build für Intel (x86_64)
 make PLATFORM=osx64 release
@@ -611,7 +611,7 @@ Erstelle ein Build-Script für automatische Builds:
 # build-macos-remote.sh
 
 MAC_HOST="username@your-mac.macincloud.com"
-REPO_PATH="~/xmod"
+REPO_PATH="~/parazit"
 
 echo "Building on remote Mac..."
 ssh $MAC_HOST "cd $REPO_PATH && git pull && make PLATFORM=osx64 clean && make PLATFORM=osx64 release"
@@ -657,7 +657,7 @@ xcode-select --install
 
 ```bash
 git clone https://github.com/jay1110/xmod
-cd xmod
+cd parazit
 ```
 
 ### 5.4 Build ausführen
@@ -826,7 +826,7 @@ Füge diesen Job zur `.github/workflows/build-release.yml` hinzu:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: xmod-macos64
+          name: parazit-macos64
           path: build.osx64-release/**/*.dylib
 ```
 
@@ -843,11 +843,11 @@ Füge macOS-Artefakte zum Release-Paket hinzu:
 ```yaml
           # In der create-release run section:
           # macOS cgame/ui zu pak-combined
-          find artifacts/xmod-macos64 -name "cgame*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
-          find artifacts/xmod-macos64 -name "ui*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
+          find artifacts/parazit-macos64 -name "cgame*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
+          find artifacts/parazit-macos64 -name "ui*.dylib" -exec cp {} pak-combined/ \; 2>/dev/null || true
           
           # macOS qagame zur release folder
-          find artifacts/xmod-macos64 -name "qagame*.dylib" -exec cp {} release/parazit/ \; 2>/dev/null || true
+          find artifacts/parazit-macos64 -name "qagame*.dylib" -exec cp {} release/parazit/ \; 2>/dev/null || true
 ```
 
 
@@ -892,7 +892,7 @@ ls -la make/platform/osx64
 - name: Upload artifacts
   uses: actions/upload-artifact@v4
   with:
-    name: xmod-macos64
+    name: parazit-macos64
     path: |
       build.osx64-release/game/*.dylib
       build.osx64-release/cgame/*.dylib
@@ -1108,7 +1108,7 @@ which x86_64-apple-darwin21-ar
 
 ### PARAZIT-Mod-spezifisch
 
-- **Build-System Dokumentation:** [notes/BuildSystem.txt](https://github.com/jay1110/xmod/blob/master/notes/BuildSystem.txt)
+- **Build-System Dokumentation:** [notes/BuildSystem.txt](https://github.com/gavrila/PARAZIT-Mod/blob/main/notes/BuildSystem.txt)
 - **Allgemeine Build-Anleitung:** [BUILD.md](BUILD.md)
 - **Visual Studio Build:** [BUILD_VS2022.md](BUILD_VS2022.md)
 - **GitHub Repository:** https://github.com/jay1110/xmod
@@ -1121,7 +1121,7 @@ which x86_64-apple-darwin21-ar
 ### Community
 
 - **Enemy Territory Community:** https://www.etlegacy.com
-- **Xmod Issues:** https://github.com/jay1110/xmod/issues
+- **Parazit Issues:** https://github.com/gavrila/PARAZIT-Mod/issues
 
 ---
 
@@ -1135,4 +1135,4 @@ Für die meisten Benutzer ist **GitHub Actions** (Weg 1) die beste Wahl:
 
 **OSXCross** ist nur für Experten empfohlen und sollte nicht für Production verwendet werden.
 
-Bei Fragen oder Problemen öffne ein Issue auf GitHub: https://github.com/jay1110/xmod/issues
+Bei Fragen oder Problemen öffne ein Issue auf GitHub: https://github.com/gavrila/PARAZIT-Mod/issues

@@ -29,7 +29,7 @@ Chicken::doExecute( Context& txt )
     if (lookupPLAYER( txt._args[1], txt, target ))
         return PA_ERROR;
 
-    G_globalSound( "sound/xmod/chicken.wav" );
+    G_globalSound( "sound/parazit/chicken.wav" );
 
     // Phase 5: Use session-aware helper for player name
     const std::string& namex = getPlayerNamex(target->slot);

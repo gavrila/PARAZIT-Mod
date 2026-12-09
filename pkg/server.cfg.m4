@@ -48,7 +48,7 @@ set sv_wwwFallbackURL ""
 // set sv_master1 "your-master-server.example"
 
 // Engine console log / Engine-Konsolenlog
-// Game/admin/JXAC log paths and options are configured in parazit.cfg.
+// Game/admin/PRZAC log paths and options are configured in parazit.cfg.
 set logfile "2"
 
 // Load each setting from its owning file; credentials are loaded last.

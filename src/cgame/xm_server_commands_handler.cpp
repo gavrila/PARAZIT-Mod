@@ -1,7 +1,7 @@
 #include "xm_server_commands_handler.h"
 #include <cgame/cg_local.h>
 
-namespace xmod {
+namespace parazit {
 
 // Global instance
 std::shared_ptr<ServerCommandsHandler> g_serverCommandsHandler;
@@ -57,4 +57,4 @@ bool ServerCommandsHandler::unsubscribe(const std::string& command) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-} // namespace xmod
+} // namespace parazit

@@ -1,7 +1,7 @@
 /*
  * g_geoip.cpp
  *
- * GeoIP country flag support for xmod
+ * GeoIP country flag support for parazit
  * Based on ET Legacy implementation
  */
 

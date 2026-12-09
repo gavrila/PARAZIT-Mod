@@ -1,12 +1,12 @@
 #include <bgame/impl.h>
 #include <game/g_maprecords.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace {
-xmod::MapRecords roundRecords;
+parazit::MapRecords roundRecords;
 
 bool DatabaseReady() {
-    return xmod::g_database && xmod::g_database->isOpened();
+    return parazit::g_database && parazit::g_database->isOpened();
 }
 
 std::string SafeRecordText(const std::string& input) {
@@ -42,18 +42,18 @@ void RecordLine(int clientNum, qboolean announce, const char* label, int value,
 
 void G_InitMapRecords() {
     // This must also run when the VM stays loaded across a map restart.
-    roundRecords = xmod::MapRecords();
+    roundRecords = parazit::MapRecords();
     if (!g_mapRecords.integer || !DatabaseReady() || !*level.rawmapname) return;
 
     // Preserve existing map.db spree records when enabling the SQLite feature.
     if (currentMap && currentMap != &MapRecord::BAD && currentMap->longestSpree > 0) {
-        xmod::MapRecords stored;
-        if (!xmod::g_database->getMapRecords(level.rawmapname, stored)) {
+        parazit::MapRecords stored;
+        if (!parazit::g_database->getMapRecords(level.rawmapname, stored)) {
             G_Printf("[MapRecords] Cannot read records for %s\n", level.rawmapname);
             return;
         }
         if (currentMap->longestSpree > stored.spreeRecord &&
-            !xmod::g_database->updateMapSpreeRecord(level.rawmapname, currentMap->longestSpree,
+            !parazit::g_database->updateMapSpreeRecord(level.rawmapname, currentMap->longestSpree,
                 currentMap->longestSpreeNamex, currentMap->longestSpreeTime)) {
             G_Printf("[MapRecords] Cannot migrate the spree record for %s\n", level.rawmapname);
         }
@@ -83,13 +83,13 @@ void G_TrackMapRecords(gentity_t* ent) {
 void G_SaveMapRecords(qboolean announce) {
     if (!g_mapRecords.integer || !DatabaseReady() || !*level.rawmapname) return;
     int changed;
-    if (!xmod::g_database->updateMapRecords(level.rawmapname, roundRecords, changed)) {
+    if (!parazit::g_database->updateMapRecords(level.rawmapname, roundRecords, changed)) {
         G_Printf("[MapRecords] Records for %s could not be saved\n", level.rawmapname);
         return;
     }
     if (!announce) return;
-    xmod::MapRecords stored;
-    if (!xmod::g_database->getMapRecords(level.rawmapname, stored)) return;
+    parazit::MapRecords stored;
+    if (!parazit::g_database->getMapRecords(level.rawmapname, stored)) return;
     if (stored.spreeRecord > 0)
         RecordLine(-1, qtrue, "Spree", stored.spreeRecord, stored.spreePlayer, stored.spreeDate, (changed & 1) != 0);
     if (stored.fragRecord > 0)
@@ -101,8 +101,8 @@ void G_PrintMapRecords(int clientNum) {
         PrintLine(clientNum, "^3Map records are disabled (g_mapRecords 0).");
         return;
     }
-    xmod::MapRecords stored;
-    if (!DatabaseReady() || !xmod::g_database->getMapRecords(level.rawmapname, stored)) {
+    parazit::MapRecords stored;
+    if (!DatabaseReady() || !parazit::g_database->getMapRecords(level.rawmapname, stored)) {
         PrintLine(clientNum, "^1Map records are unavailable: a valid SQLite database is required.");
         return;
     }

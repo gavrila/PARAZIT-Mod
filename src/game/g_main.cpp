@@ -3,8 +3,8 @@
 #include <omnibot/et/g_etbot_interface.h>
 #include <omnibot/common/BotExports.h>
 #include <game/g_lua.h>
-#include <game/jxac/jxac_server.h>
-#include <game/xmod_globals.h>
+#include <game/przac/przac_server.h>
+#include <game/parazit_globals.h>
 #include <game/g_geoip.h>
 #include <game/g_weaponscripts.h>
 #include <game/vpn_globals.h>
@@ -198,7 +198,7 @@ vmCvar_t		g_nextcampaign;
 vmCvar_t		g_disableComplaints;
 
 /*********************
-* Start Xmod Cvars *
+* Start Parazit Cvars *
 *********************/
 vmCvar_t		sv_uptime;
 vmCvar_t		sv_uptimeStamp;
@@ -349,16 +349,16 @@ vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weap
 vmCvar_t        g_oss;               // Supported OS/architecture bitflags for server browser
 
 /*********************
-* End Xmod Cvars   *
+* End Parazit Cvars   *
 *********************/
 
 cvarTable_t		gameCvarTable[] = {
-    // Xmod CVARS
-    { NULL, "g_xmod_title",       XMOD_title,       CVAR_ROM },
-    { NULL, "g_xmod_buildTarget", XMOD_buildTarget, CVAR_ROM },
-    { NULL, "g_xmod_repoLCDate",  XMOD_repoLCDate,  CVAR_ROM },
-    { NULL, "g_xmod_repoLCRev",   XMOD_repoLCRev,   CVAR_ROM },
-    { NULL, "g_xmod_repoUUID",    XMOD_repoUUID,    CVAR_ROM },
+    // Parazit CVARS
+    { NULL, "g_parazit_title",       PARAZIT_title,       CVAR_ROM },
+    { NULL, "g_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
+    { NULL, "g_parazit_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
+    { NULL, "g_parazit_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
+    { NULL, "g_parazit_repoUUID",    PARAZIT_repoUUID,    CVAR_ROM },
 
     { &sv_uptime,      "sv_uptime",      ""  , CVAR_ROM },
     { &sv_uptimeStamp, "sv_uptimeStamp", "-1", CVAR_ROM },
@@ -369,7 +369,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_dragCorpse,		"g_dragCorpse",			"0",		CVAR_ARCHIVE },
 	{ &g_shove,				"g_shove",				"0",		CVAR_ARCHIVE },
 	{ &g_classChange,		"g_classChange",		"0",		CVAR_ARCHIVE },
-	{ &team_maxArtillery,	"team_maxArtillery",	"6",		CVAR_ARCHIVE | CVAR_XMODINFO },
+	{ &team_maxArtillery,	"team_maxArtillery",	"6",		CVAR_ARCHIVE | CVAR_PARAZITINFO },
 	{ &g_artilleryHints,	"g_artilleryHints",		"1",		CVAR_ARCHIVE },
 	{ &g_xpSave,			"g_xpSave",				"0",		CVAR_ARCHIVE | CVAR_LATCH },
 	{ &g_xpSaveTimeout,		"g_xpSaveTimeout",		"1h",		CVAR_ARCHIVE },
@@ -398,7 +398,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_censor,			"g_censor",				"0",		0 },
 	{ &g_censorPenalty,		"g_censorPenalty",		"0",		0 },
 
-	{ &g_watermark,			"g_watermark",			"xmod",	CVAR_ARCHIVE },
+	{ &g_watermark,			"g_watermark",			"parazit",	CVAR_ARCHIVE },
 	{ &g_watermarkFadeAfter,"g_watermarkFadeAfter",	"60",		CVAR_ARCHIVE },
 	{ &g_watermarkFadeTime,	"g_watermarkFadeTime",	"60",		CVAR_ARCHIVE },
 	{ &g_goomba,			"g_goomba",				"0",		CVAR_ARCHIVE },
@@ -477,13 +477,13 @@ cvarTable_t		gameCvarTable[] = {
     { &g_spectatorNames,    "g_spectatorNames",     "1",        CVAR_ARCHIVE | CVAR_SERVERINFO },
     { &g_teamChangeDelay,   "g_teamChangeDelay",    "0",        CVAR_ARCHIVE },
     { &g_revenge,           "g_revenge",            "0",        CVAR_ARCHIVE },
-    // g_noReload/g_noCharge synced via XMODINFO - both gameCvarTable and static.cpp need CVAR_XMODINFO
-    { &g_noReload,          "g_noReload",           "0",        CVAR_ARCHIVE | CVAR_XMODINFO },
-    { &g_noCharge,          "g_noCharge",           "0",        CVAR_ARCHIVE | CVAR_XMODINFO },
+    // g_noReload/g_noCharge synced via PARAZITINFO - both gameCvarTable and static.cpp need CVAR_PARAZITINFO
+    { &g_noReload,          "g_noReload",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_noCharge,          "g_noCharge",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
     { &g_instantSpawn,      "g_instantSpawn",       "0",        CVAR_ARCHIVE },
     { &g_mapRecords,        "g_mapRecords",        "1",        CVAR_ARCHIVE },
     { &g_instantJoinTeam,   "g_instantJoinTeam",    "0",        CVAR_ARCHIVE },
-    { &g_spawnInvulNoClip,  "g_spawnInvulNoClip",   "0",        CVAR_ARCHIVE | CVAR_XMODINFO },
+    { &g_spawnInvulNoClip,  "g_spawnInvulNoClip",   "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
 
     // Kill Assistance
     { &g_killAssistances,   "g_killAssistances",    "1",        CVAR_ARCHIVE },
@@ -496,25 +496,25 @@ cvarTable_t		gameCvarTable[] = {
     { &g_adminChat,         "g_adminChat",          "1",        CVAR_ARCHIVE },
 
     // Missile Cameras
-    { &g_missileCams,       "g_missileCams",        "0",        CVAR_ARCHIVE | CVAR_XMODINFO },
+    { &g_missileCams,       "g_missileCams",        "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
 
     // Drop Objective / Drop Weapon
     { &g_dropObj,           "g_dropObj",            "0",        CVAR_ARCHIVE },
     { &g_allowDropWeapon,   "g_allowDropWeapon",    "0",        CVAR_ARCHIVE },
 
     // Some useful mod-info cvars.
-    { NULL, "mod_binary",  XMOD_buildTarget, CVAR_SERVERINFO | CVAR_ROM },
-    { NULL, "mod_url",     XMOD_website,     CVAR_SERVERINFO | CVAR_ROM },
-    { NULL, "mod_version", XMOD_version,     CVAR_SERVERINFO | CVAR_ROM },
+    { NULL, "mod_binary",  PARAZIT_buildTarget, CVAR_SERVERINFO | CVAR_ROM },
+    { NULL, "mod_url",     PARAZIT_website,     CVAR_SERVERINFO | CVAR_ROM },
+    { NULL, "mod_version", PARAZIT_version,     CVAR_SERVERINFO | CVAR_ROM },
 
     // OS/Architecture support for server browser
-    { &g_oss, "g_oss", XMOD_OSS_DEFAULT, CVAR_SERVERINFO },
+    { &g_oss, "g_oss", PARAZIT_OSS_DEFAULT, CVAR_SERVERINFO },
 
 	// don't override the cheat state set by the system
 	{ &g_cheats, "sv_cheats", "", 0, qfalse },
 
 	// noset vars
-	{ NULL, "gamename", XMOD_name , CVAR_SERVERINFO | CVAR_ROM, 0, qfalse  },
+	{ NULL, "gamename", PARAZIT_name , CVAR_SERVERINFO | CVAR_ROM, 0, qfalse  },
 	{ NULL, "gamedate", __DATE__ , CVAR_ROM, 0, qfalse  },
 	{ &g_restarted, "g_restarted", "0", CVAR_ROM, 0, qfalse  },
 	{ NULL, "sv_mapname", "", CVAR_SERVERINFO | CVAR_ROM, 0, qfalse  },
@@ -823,9 +823,9 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 	case GAME_SNAPSHOT_CALLBACK:
 		return G_SnapshotCallback( arg0, arg1 );
 	case GAME_MESSAGERECEIVED:
-		// JXAC: Handle binary messages from clients
+		// PRZAC: Handle binary messages from clients
 		// arg0 = clientNum, arg1 = buf, arg2 = buflen, arg3 = commandTime
-		jxac::Server::handleBinaryMessage( arg0, reinterpret_cast<const char*>(static_cast<intptr_t>(arg1)), arg2 );
+		przac::Server::handleBinaryMessage( arg0, reinterpret_cast<const char*>(static_cast<intptr_t>(arg1)), arg2 );
 		return 0;
 	}
 
@@ -1636,7 +1636,7 @@ void G_UpdateCvars( void )
 	bool fVoteFlags        = false;
 	bool remapped          = false;
 	bool chargetimechanged = false;
-	bool xmodChanged     = false;
+	bool parazitChanged     = false;
 
     Cvar::update();
 
@@ -1651,8 +1651,8 @@ void G_UpdateCvars( void )
 
         v.lastModificationCount = v.modificationCount;
 
-        if (v.flags & CVAR_XMODINFO)
-            xmodChanged = true;
+        if (v.flags & CVAR_PARAZITINFO)
+            parazitChanged = true;
     }
 
 	for ( i = 0, cv = gameCvarTable ; i < gameCvarTableSize ; i++, cv++ ) {
@@ -1770,8 +1770,8 @@ void G_UpdateCvars( void )
 					}
 				}
 	
-				if (cv->cvarFlags & CVAR_XMODINFO)
-					xmodChanged = qtrue;
+				if (cv->cvarFlags & CVAR_PARAZITINFO)
+					parazitChanged = qtrue;
 			}
 		}
 	}
@@ -1788,9 +1788,9 @@ void G_UpdateCvars( void )
 		G_RemapTeamShaders();
 	}
 
-	if( xmodChanged ) {
+	if( parazitChanged ) {
         ammoTableNeedsUpdate = true;
-		G_UpdateXmodCS();
+		G_UpdateParazitCS();
 	}
 
 	if( chargetimechanged ) {
@@ -1943,7 +1943,7 @@ G_InitGame
 ============
 */
 void G_InitGame( int levelTime, int randomSeed, int restart ) {
-	xmod::resetPlayerReconnects(restart != 0);
+	parazit::resetPlayerReconnects(restart != 0);
     BG_InitWeaponScriptState();
 
 	int					i;
@@ -1970,15 +1970,15 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
     }
 
 	/*
-     * Reference xmod-X.Y.Z.pk3 for pure-checks.
+     * Reference parazit-X.Y.Z.pk3 for pure-checks.
      */
-	if (trap_FS_FOpenFile( XMOD_packageBase ".dat", &i, FS_READ ) != -1) {
+	if (trap_FS_FOpenFile( PARAZIT_packageBase ".dat", &i, FS_READ ) != -1) {
         trap_FS_FCloseFile( i );
     }
     else {
         G_Printf( "-------\n");
-        G_Printf( "------- WARNING: unable to open %s .\n", XMOD_packageBase ".dat" );
-        G_Printf( "------- Please verify you have installed %s correctly.\n", XMOD_pk3 );
+        G_Printf( "------- WARNING: unable to open %s .\n", PARAZIT_packageBase ".dat" );
+        G_Printf( "------- Please verify you have installed %s correctly.\n", PARAZIT_pk3 );
         G_Printf( "-------\n");
     }
 
@@ -1993,7 +1993,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
     // Load users databases
 	levelDB.load();
-	// userDB.load( false );  // Disabled: Using xmod SQLite database instead of legacy user.db
+	// userDB.load( false );  // Disabled: Using parazit SQLite database instead of legacy user.db
 
     // Load maps database
     mapDB.load();
@@ -2053,7 +2053,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	level.time = levelTime;
 	level.startTime = levelTime;
 	level.server_settings = i;
-    jxac::Server::init();  // Timers use this map's initialized server time.
+    przac::Server::init();  // Timers use this map's initialized server time.
     vpnblocker::init();
 
 	// Initialize per-client NCS pending state (no pending sends)
@@ -2095,14 +2095,14 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	Info_SetValueForKey( cs, "ald_lnt", va("%i", level.lieutenantChargeTime[1]) );
 	Info_SetValueForKey( cs, "axs_cvo", va("%i", level.covertopsChargeTime[0]) );
 	Info_SetValueForKey( cs, "ald_cvo", va("%i", level.covertopsChargeTime[1]) );
-	// RPCS: Store charge times for connecting clients (sent in G_SendXmodCS)
+	// RPCS: Store charge times for connecting clients (sent in G_SendParazitCS)
 	Q_strncpyz( level.rpcsChargeTimes, cs, sizeof(level.rpcsChargeTimes) );
 
-	// RPCS: Store filtercams for connecting clients (sent in G_SendXmodCS)
+	// RPCS: Store filtercams for connecting clients (sent in G_SendParazitCS)
 	Q_strncpyz( level.rpcsFilterCams, va( "%i", g_filtercams.integer ), sizeof(level.rpcsFilterCams) );
 
-	// Xmod - Watermarking and XCS: Don't broadcast during init.
-	// Clients get this data via deferred G_SendXmodCS during ClientBegin.
+	// Parazit - Watermarking and XCS: Don't broadcast during init.
+	// Clients get this data via deferred G_SendParazitCS during ClientBegin.
 	// Broadcasting here during map_restart wastes reliable command buffer slots.
 
 	G_SoundIndex( "sound/misc/referee.wav"	);
@@ -2289,8 +2289,8 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// reset all XP in the SQLite database.
 	if (g_gametype.integer == GT_WOLF_CAMPAIGN && level.newCampaign)
 		if (g_xpSave.integer & XPSAVE_RESETCAMPAIGN)
-			if (xmod::g_database && xmod::g_database->isOpened())
-				xmod::g_database->resetAllXp();
+			if (parazit::g_database && parazit::g_database->isOpened())
+				parazit::g_database->resetAllXp();
 
 	numSplinePaths = 0 ;
 	numPathCorners = 0;
@@ -2386,8 +2386,8 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// Call Lua et_InitGame callback
 	G_LuaHook_InitGame(levelTime, randomSeed, restart);
 
-	// Initialize xmod SQLite database and sessions
-	xmod::initXmod();
+	// Initialize parazit SQLite database and sessions
+	parazit::initParazit();
     G_InitMapRecords();
     antirush::init();
 
@@ -2440,12 +2440,12 @@ void G_ShutdownGame( int restart ) {
 	// Shutdown Lua
 	G_LuaShutdown();
 
-    jxac::Server::shutdown();
+    przac::Server::shutdown();
     vpnblocker::shutdown();
 
-	// Shutdown xmod
+	// Shutdown parazit
     G_SaveMapRecords(qfalse);
-	xmod::shutdownXmod();
+	parazit::shutdownParazit();
 
     // Clear custom commands before further shutdown
     customCommandDB.clear();
@@ -2477,8 +2477,8 @@ void G_ShutdownGame( int restart ) {
 	mdx_cleanup();
 
 	levelDB.save();
-    // userDB.purge();  // Disabled: Using xmod SQLite database instead of legacy user.db
-	// userDB.save();   // Disabled: Using xmod SQLite database instead of legacy user.db
+    // userDB.purge();  // Disabled: Using parazit SQLite database instead of legacy user.db
+	// userDB.save();   // Disabled: Using parazit SQLite database instead of legacy user.db
     mapDB.save();
 
     // Close GeoIP database
@@ -3332,7 +3332,7 @@ void BeginIntermission( void ) {
 	char winnerInfo[MAX_STRING_CHARS];
 	trap_GetConfigstring(CS_MULTI_MAPWINNER, winnerInfo, sizeof(winnerInfo));
 	const char* winner = Info_ValueForKey(winnerInfo, "winner");
-	xmod::finishPlayerStatistics(!strcmp(winner, "0") ? TEAM_AXIS :
+	parazit::finishPlayerStatistics(!strcmp(winner, "0") ? TEAM_AXIS :
 	                            !strcmp(winner, "1") ? TEAM_ALLIES : TEAM_FREE);
     cvars::gameState.set( GS_INTERMISSION );
 
@@ -4619,8 +4619,8 @@ void G_RunFrame( int levelTime ) {
     // process molotov chunks
     molotov::runChunks();
 
-    // JXAC: Run frame update for anticheat system
-    jxac::Server::frame();
+    // PRZAC: Run frame update for anticheat system
+    przac::Server::frame();
 
 	// go through all allocated objects
 	for( i = 0; i < level.num_entities; i++ ) {
@@ -4645,8 +4645,8 @@ void G_RunFrame( int levelTime ) {
 	// update to team status?
 	CheckTeamStatus();
 	PRZRosterFrame();
-	xmod::samplePlayerStatistics();
-	xmod::runScheduledBackup();
+	parazit::samplePlayerStatistics();
+	parazit::runScheduledBackup();
 
 	// cancel vote if timed out
 	CheckVote();
@@ -4663,7 +4663,7 @@ void G_RunFrame( int levelTime ) {
 		level.gameManager->s.effect2Time = MAX_TEAM_TRIPMINES - G_CountTeamTripmines(TEAM_ALLIES);
 	}
 
-	// Jaybird - Xmod per-server-frame stuff.
+	// Jaybird - Parazit per-server-frame stuff.
 	G_Banners();
 	G_BinocWar(qfalse);
     cmd::CrazyGravity::run();

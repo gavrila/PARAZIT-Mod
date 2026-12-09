@@ -25,7 +25,7 @@
     <Filter Include="cvar">
       <UniqueIdentifier>{7E0C6C24-D03C-71D8-0000-000000000000}</UniqueIdentifier>
     </Filter>
-    <Filter Include="jxac">
+    <Filter Include="przac">
       <UniqueIdentifier>{B49433ED-7884-EA74-FFFF-FFFFFFFFFFFF}</UniqueIdentifier>
     </Filter>
     <Filter Include="str">
@@ -84,7 +84,7 @@
     <ClCompile Include="../bgame/bg_tracemap.cpp">
       <Filter>../bgame</Filter>
     </ClCompile>
-    <ClCompile Include="../bgame/bg_xmod.cpp">
+    <ClCompile Include="../bgame/bg_parazit.cpp">
       <Filter>../bgame</Filter>
     </ClCompile>
     <ClCompile Include="../bgame/cvar/Cvar.cpp">
@@ -212,16 +212,16 @@
     <ClCompile Include="cmd/Help.cpp">
       <Filter>cmd</Filter>
     </ClCompile>
-    <ClCompile Include="cmd/JxacScreenshot.cpp">
+    <ClCompile Include="cmd/PrzacScreenshot.cpp">
       <Filter>cmd</Filter>
     </ClCompile>
-    <ClCompile Include="cmd/JxacScreenshotAll.cpp">
+    <ClCompile Include="cmd/PrzacScreenshotAll.cpp">
       <Filter>cmd</Filter>
     </ClCompile>
-    <ClCompile Include="cmd/JxacStatus.cpp">
+    <ClCompile Include="cmd/PrzacStatus.cpp">
       <Filter>cmd</Filter>
     </ClCompile>
-    <ClCompile Include="cmd/JxacReload.cpp">
+    <ClCompile Include="cmd/PrzacReload.cpp">
       <Filter>cmd</Filter>
     </ClCompile>
     <ClCompile Include="cmd/Kick.cpp">
@@ -436,19 +436,19 @@
     <ClCompile Include="g_utils.cpp" />
     <ClCompile Include="g_vote.cpp" />
     <ClCompile Include="g_weapon.cpp" />
-    <ClCompile Include="g_xmod.cpp" />
-    <ClCompile Include="g_xmod_utils.cpp" />
-    <ClCompile Include="jxac/jxac_server.cpp">
-      <Filter>jxac</Filter>
+    <ClCompile Include="g_parazit.cpp" />
+    <ClCompile Include="g_parazit_utils.cpp" />
+    <ClCompile Include="przac/przac_server.cpp">
+      <Filter>przac</Filter>
     </ClCompile>
     <ClCompile Include="static.cpp" />
     <ClCompile Include="str/util.cpp">
       <Filter>str</Filter>
     </ClCompile>
     <ClCompile Include="xm_main_ext.cpp" />
-    <ClCompile Include="xmod_database.cpp" />
-    <ClCompile Include="xmod_globals.cpp" />
-    <ClCompile Include="xmod_session.cpp" />
+    <ClCompile Include="parazit_database.cpp" />
+    <ClCompile Include="parazit_globals.cpp" />
+    <ClCompile Include="parazit_session.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="../bgame/Engine.h">
@@ -478,7 +478,7 @@
     <ClInclude Include="../bgame/bg_public.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/bg_xmod.h">
+    <ClInclude Include="../bgame/bg_parazit.h">
       <Filter>../bgame</Filter>
     </ClInclude>
     <ClInclude Include="../bgame/cvar/Cvar.h">
@@ -490,10 +490,10 @@
     <ClInclude Include="../bgame/impl.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/jxac_common.h">
+    <ClInclude Include="../bgame/przac_common.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/jxac_memory_rules.h">
+    <ClInclude Include="../bgame/przac_memory_rules.h">
       <Filter>../bgame</Filter>
     </ClInclude>
     <ClInclude Include="../bgame/q_shared.h">
@@ -656,16 +656,16 @@
     <ClInclude Include="cmd/Help.h">
       <Filter>cmd</Filter>
     </ClInclude>
-    <ClInclude Include="cmd/JxacScreenshot.h">
+    <ClInclude Include="cmd/PrzacScreenshot.h">
       <Filter>cmd</Filter>
     </ClInclude>
-    <ClInclude Include="cmd/JxacScreenshotAll.h">
+    <ClInclude Include="cmd/PrzacScreenshotAll.h">
       <Filter>cmd</Filter>
     </ClInclude>
-    <ClInclude Include="cmd/JxacStatus.h">
+    <ClInclude Include="cmd/PrzacStatus.h">
       <Filter>cmd</Filter>
     </ClInclude>
-    <ClInclude Include="cmd/JxacReload.h">
+    <ClInclude Include="cmd/PrzacReload.h">
       <Filter>cmd</Filter>
     </ClInclude>
     <ClInclude Include="cmd/Kick.h">
@@ -852,15 +852,15 @@
     <ClInclude Include="g_molotov.h" />
     <ClInclude Include="g_public.h" />
     <ClInclude Include="g_team.h" />
-    <ClInclude Include="g_xmod.h" />
-    <ClInclude Include="jxac/jxac_screenshot.h">
-      <Filter>jxac</Filter>
+    <ClInclude Include="g_parazit.h" />
+    <ClInclude Include="przac/przac_screenshot.h">
+      <Filter>przac</Filter>
     </ClInclude>
-    <ClInclude Include="jxac/jxac_server.h">
-      <Filter>jxac</Filter>
+    <ClInclude Include="przac/przac_server.h">
+      <Filter>przac</Filter>
     </ClInclude>
-    <ClInclude Include="jxac/jpeg_validation.h">
-      <Filter>jxac</Filter>
+    <ClInclude Include="przac/jpeg_validation.h">
+      <Filter>przac</Filter>
     </ClInclude>
     <ClInclude Include="str/public.h">
       <Filter>str</Filter>
@@ -869,8 +869,8 @@
       <Filter>str</Filter>
     </ClInclude>
     <ClInclude Include="xm_main_ext.h" />
-    <ClInclude Include="xmod_database.h" />
-    <ClInclude Include="xmod_globals.h" />
-    <ClInclude Include="xmod_session.h" />
+    <ClInclude Include="parazit_database.h" />
+    <ClInclude Include="parazit_globals.h" />
+    <ClInclude Include="parazit_session.h" />
   </ItemGroup>
 </Project>

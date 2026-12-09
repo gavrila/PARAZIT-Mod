@@ -51,7 +51,7 @@ def main():
             if not source.is_file():
                 continue
             relative = source.relative_to(ROOT / "pak")
-            if relative.parts[0].lower() in ("antirush", "vpn", "jxac", "przac") or source.suffix.lower() in (".sqlite", ".db", ".log", ".cache", ".bak") or source.name.lower() in ("server.cfg", "server-private.cfg", "parazit.cfg", "xmod.cfg"):
+            if relative.parts[0].lower() in ("antirush", "vpn", "przac", "przac") or source.suffix.lower() in (".sqlite", ".db", ".log", ".cache", ".bak") or source.name.lower() in ("server.cfg", "server-private.cfg", "parazit.cfg", "parazit.cfg"):
                 raise ValueError(f"Server configuration/runtime data must not be packaged in a PK3: {relative}")
             if any(part.startswith(".") for part in relative.parts) or relative.as_posix() in ("pak.defs", "pak.rules"):
                 continue
@@ -68,7 +68,7 @@ def main():
         "EN: Stop the server/game and back up your configuration and databases. Replace the old PARAZIT-Mod PK3 "
         "with the new PK3 and install the matching qagame module. Update clients and servers together. "
         "Do not keep the old PARAZIT-Mod PK3 alongside the new one. For a browser client, update the separately hosted WASM modules too.\n\n"
-        "Copy the loose antirush/ and jxac/ folders beside qagame in your server's fs_game directory. "
+        "Copy the loose antirush/ and przac/ folders beside qagame in your server's fs_game directory. "
         "Antirush and PRZAC rules are server files and are deliberately absent from the PK3. "
         "The local MD5 denylist is przac/przac_md5.cfg; reload it with !przac_reload. "
         "Updated Windows clients also run the bundled compound memory check when przac_enable and przac_moduleScan are enabled. "
@@ -83,7 +83,7 @@ def main():
         "DE: Server/Spiel stoppen und Konfiguration sowie Datenbanken sichern. Alte PARAZIT-Mod-PK3 ersetzen und "
         "passendes qagame-Modul installieren. Server und Clients gemeinsam aktualisieren. Alte PK3 nicht parallel behalten. "
         "Beim Browserclient separat bereitgestellte WASM-Module aktualisieren.\n\n"
-        "Die losen Ordner antirush/ und jxac/ neben qagame in das fs_game-Verzeichnis des Servers kopieren. "
+        "Die losen Ordner antirush/ und przac/ neben qagame in das fs_game-Verzeichnis des Servers kopieren. "
         "Die lokale MD5-Sperrliste liegt unter przac/przac_md5.cfg; Neuladen mit !przac_reload. "
         "Aktualisierte Windows-Clients pruefen bei przac_enable und przac_moduleScan auch kombinierte Speichermerkmale. "
         "!przac_status zeigt den gemeldeten Pruefumfang; Grenzen der Validierung stehen in PRZAC.md. "
@@ -130,7 +130,7 @@ def main():
                 for source in musl_files))
     with zipfile.ZipFile(pk3) as archive:
         assert archive.testzip() is None
-        assert not any(name.startswith(("antirush/", "jxac/")) for name in archive.namelist())
+        assert not any(name.startswith(("antirush/", "przac/")) for name in archive.namelist())
         for source in modules:
             if not source.name.startswith("qagame"):
                 assert archive.read(source.name) == source.read_bytes()

@@ -83,7 +83,7 @@ qboolean BG_ParseWeaponScriptInfo(int weapon, const char* info) {
             memcpy(token, values, numberEnd - values);
             token[numberEnd - values] = 0;
             double value;
-            if (!XmodParseFiniteDecimal(token, value) || !(value >= 0.0 && value <= 65535.0)) return qfalse;
+            if (!ParazitParseFiniteDecimal(token, value) || !(value >= 0.0 && value <= 65535.0)) return qfalse;
             if (i >= WSF_HEADSHOT && i <= WSF_GIBBING && value != 0.0 && value != 1.0) return qfalse;
             if (i != WSF_SPREAD_RATIO && i != WSF_MOVESPEED && value != (int)value) return qfalse;
             parsed.values[i] = (float)value;

@@ -36,8 +36,8 @@
         Backup and copy new game server module into place.
     </para>
 <screen>&bash.prompt.et; cd ~etserver/server1/
-&bash.prompt.et; mv xmod/qagame.mp.i386.so BACKUP/.
-&bash.prompt.et; cp ~etserver/&project:packageBase;/qagame.mp.i386.so xmod/.
+&bash.prompt.et; mv parazit/qagame.mp.i386.so BACKUP/.
+&bash.prompt.et; cp ~etserver/&project:packageBase;/qagame.mp.i386.so parazit/.
 </screen>
     </listitem>
 
@@ -46,8 +46,8 @@
         Backup and copy new game server pak into place.
     </para>
 <screen>&bash.prompt.et; cd ~etserver/server1/
-&bash.prompt.et; mv xmod/xmod-*.pk3 BACKUP/.
-&bash.prompt.et; cp ~etserver/&project:packageBase;/&project:pk3; xmod/.
+&bash.prompt.et; mv parazit/parazit-*.pk3 BACKUP/.
+&bash.prompt.et; cp ~etserver/&project:packageBase;/&project:pk3; parazit/.
 </screen>
     </listitem>
 

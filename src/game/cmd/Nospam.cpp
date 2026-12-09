@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -46,7 +46,7 @@ Nospam::doExecute( Context& txt )
         return PA_ERROR;
 
     // bail if already nospammed
-    if (::xmod::isClientNospammed(target->slot)) {
+    if (::parazit::isClientNospammed(target->slot)) {
         txt._ebuf << "Player is already nospammed.";
         return PA_ERROR;
     }

@@ -32,9 +32,10 @@ be installed in the engine's search path.
 | `parazit.cfg` | Gameplay, administration, logging and other mod cvars. This is the file to edit for mod behavior. |
 | `server-private.cfg` | Passwords and VPN provider keys. Loaded last so public defaults cannot overwrite private values. |
 
-The seven credential fields in the supplied private template are empty:
+The credential fields in the supplied private template are empty:
 `rconpassword`, `g_password`, `refereePassword`, `sv_privatePassword`,
-`g_shoutcastpassword`, `g_vpnBlockerApiKey1` and `g_vpnBlockerApiKey2`.
+`g_shoutcastpassword`, `g_vpnBlockerApiKey1`, `g_vpnBlockerApiKey2`,
+`g_autoShoutcaster`, and `g_autoReferee`.
 Fill only the credentials needed by your server. Preserve this local file
 when installing updates and keep it out of Git and client PK3s.
 

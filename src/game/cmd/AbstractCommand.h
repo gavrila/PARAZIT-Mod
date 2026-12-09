@@ -76,8 +76,8 @@ protected:
 public:
     // Session-aware helpers (Phase 4 migration)
     // Public so utility functions outside the class can use them
-    // Uses global namespace ::xmod:: since this header is included within namespace cmd
-    static void* getSession( int clientNum );  // Returns ::xmod::Session* (use static_cast in cpp)
+    // Uses global namespace ::parazit:: since this header is included within namespace cmd
+    static void* getSession( int clientNum );  // Returns ::parazit::Session* (use static_cast in cpp)
     static const std::string& getPlayerName( int clientNum );
     static const std::string& getPlayerNamex( int clientNum );
     static int getPlayerLevel( int clientNum );

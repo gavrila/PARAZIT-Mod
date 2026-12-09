@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -26,7 +26,7 @@ UserDelete::doExecute( Context& txt )
     if (txt._args.size() != 2)
         return PA_USAGE;
 
-    if (!::xmod::g_database || !::xmod::g_database->isOpened()) {
+    if (!::parazit::g_database || !::parazit::g_database->isOpened()) {
         txt._ebuf << "Database not available.";
         return PA_ERROR;
     }
@@ -40,9 +40,9 @@ UserDelete::doExecute( Context& txt )
     bool deleted = false;
     if (userId > 0) {
         // Get user data to display name
-        ::xmod::UserData userData;
-        if (::xmod::g_database->getUserDataById(userId, userData)) {
-            deleted = ::xmod::g_database->deleteUser(userId);
+        ::parazit::UserData userData;
+        if (::parazit::g_database->getUserDataById(userId, userData)) {
+            deleted = ::parazit::g_database->deleteUser(userId);
             if (deleted) {
                 Buffer buf;
                 buf << _name << ": User ID " << xvalue( id ) << " (" << xvalue( userData.name ) << ") removed.";
@@ -54,9 +54,9 @@ UserDelete::doExecute( Context& txt )
     
     // Try as GUID
     if (!deleted) {
-        ::xmod::UserData userData;
-        if (::xmod::g_database->getUserData(id, userData)) {
-            deleted = ::xmod::g_database->deleteUserByGuid(id);
+        ::parazit::UserData userData;
+        if (::parazit::g_database->getUserData(id, userData)) {
+            deleted = ::parazit::g_database->deleteUserByGuid(id);
             if (deleted) {
                 Buffer buf;
                 buf << _name << ": User " << xvalue( id ) << " (" << xvalue( userData.name ) << ") removed.";

@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -26,7 +26,7 @@ Seen::doExecute( Context& txt )
     if (txt._args.size() != 2)
         return PA_USAGE;
 
-    if (!::xmod::g_database || !::xmod::g_database->isOpened()) {
+    if (!::parazit::g_database || !::parazit::g_database->isOpened()) {
         txt._ebuf << "Database not available.";
         return PA_ERROR;
     }
@@ -41,8 +41,8 @@ Seen::doExecute( Context& txt )
         return PA_ERROR;
     }
 
-    std::vector<::xmod::UserData> users;
-    if (!::xmod::g_database->searchUsersByName(name, users) || users.empty()) {
+    std::vector<::parazit::UserData> users;
+    if (!::parazit::g_database->searchUsersByName(name, users) || users.empty()) {
         Buffer buf;
         buf << _name << ": No match found.";
         printChat( txt._client, buf );
@@ -53,7 +53,7 @@ Seen::doExecute( Context& txt )
     static const int maxOutput = 4;
     int outputCount = 0;
 
-    for (std::vector<::xmod::UserData>::const_iterator it = users.begin(); it != users.end(); ++it) {
+    for (std::vector<::parazit::UserData>::const_iterator it = users.begin(); it != users.end(); ++it) {
         if (++outputCount > maxOutput)
             break;
 
@@ -61,14 +61,14 @@ Seen::doExecute( Context& txt )
             buf << '\n';
         buf << _name << ": ";
 
-        const ::xmod::UserData& user = *it;
+        const ::parazit::UserData& user = *it;
         
         // Check if user is currently online by matching GUID
         bool isOnline = false;
         for (int i = 0; i < level.numConnectedClients; i++) {
             int slot = level.sortedClients[i];
-            if (::xmod::g_sessions[slot] && ::xmod::g_sessions[slot]->isAuthenticated()) {
-                if (::xmod::g_sessions[slot]->getGuid() == user.guid) {
+            if (::parazit::g_sessions[slot] && ::parazit::g_sessions[slot]->isAuthenticated()) {
+                if (::parazit::g_sessions[slot]->getGuid() == user.guid) {
                     isOnline = true;
                     break;
                 }

@@ -95,7 +95,7 @@ void
 writeCrashLog( int num, siginfo_t* info, ucontext_t* context )
 {
     // Use async-signal-safe I/O to write crash log
-    int fd = open( "xmod_crash.log", O_WRONLY | O_CREAT | O_APPEND, 0644 );
+    int fd = open( "parazit_crash.log", O_WRONLY | O_CREAT | O_APPEND, 0644 );
     if (fd < 0)
         return;
 
@@ -107,7 +107,7 @@ writeCrashLog( int num, siginfo_t* info, ucontext_t* context )
 
     char buf[8192];
     int len = snprintf( buf, sizeof(buf),
-        "=== XMOD CRASH LOG ===\n"
+        "=== PARAZIT CRASH LOG ===\n"
         "Timestamp: %s\n"
         "Signal: %d\n"
         "si_errno: %d\n"

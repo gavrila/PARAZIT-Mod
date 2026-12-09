@@ -112,7 +112,7 @@
 			<Tool
 				Name="VCPostBuildEventTool"
 				Description="Copy to ET"
-				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(ETDIR)\xmod-dev\&quot;"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(ETDIR)\parazit-dev\&quot;"
 			/>
 		</Configuration>
 		<Configuration
@@ -211,7 +211,7 @@
 			<Tool
 				Name="VCPostBuildEventTool"
 				Description="Copy to ET"
-				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(ETDIR)\xmod-dev\&quot;"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(ETDIR)\parazit-dev\&quot;"
 			/>
 		</Configuration>
 		<Configuration
@@ -246,7 +246,7 @@
 				Name="VCCLCompilerTool"
 				InlineFunctionExpansion="1"
 				AdditionalIncludeDirectories="&quot;$(SolutionDir)&quot;;..\omnibot\;&quot;$(SolutionDir)\..\pak&quot;"
-				PreprocessorDefinitions="NDEBUG;_WINDOWS;GAMEDLL;_CRT_SECURE_NO_DEPRECATE;NO_BOT_SUPPORT;XMOD_WINDOWS64"
+				PreprocessorDefinitions="NDEBUG;_WINDOWS;GAMEDLL;_CRT_SECURE_NO_DEPRECATE;NO_BOT_SUPPORT;PARAZIT_WINDOWS64"
 				StringPooling="true"
 				RuntimeLibrary="0"
 				BufferSecurityCheck="false"
@@ -310,7 +310,7 @@
 			<Tool
 				Name="VCPostBuildEventTool"
 				Description="Copy to ET"
-				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(ETDIR)\xmod-dev\&quot;"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(ETDIR)\parazit-dev\&quot;"
 			/>
 		</Configuration>
 		<Configuration
@@ -345,7 +345,7 @@
 				Name="VCCLCompilerTool"
 				Optimization="0"
 				AdditionalIncludeDirectories="&quot;$(SolutionDir)&quot;;..\omnibot\;&quot;$(SolutionDir)\..\pak&quot;"
-				PreprocessorDefinitions="_DEBUG;_WINDOWS;BUILDING_REF_GL;DEBUG;GAMEDLL;_CRT_SECURE_NO_DEPRECATE;NO_BOT_SUPPORT;XMOD_WINDOWS64"
+				PreprocessorDefinitions="_DEBUG;_WINDOWS;BUILDING_REF_GL;DEBUG;GAMEDLL;_CRT_SECURE_NO_DEPRECATE;NO_BOT_SUPPORT;PARAZIT_WINDOWS64"
 				RuntimeLibrary="1"
 				UsePrecompiledHeader="2"
 				PrecompiledHeaderThrough="bgame/impl.h"
@@ -407,7 +407,7 @@
 			<Tool
 				Name="VCPostBuildEventTool"
 				Description="Copy to ET"
-				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(ETDIR)\xmod-dev\&quot;"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(ETDIR)\parazit-dev\&quot;"
 			/>
 		</Configuration>
 	</Configurations>
@@ -429,7 +429,7 @@
 					>
 				</File>
 				<File
-					RelativePath="..\bgame\bg_xmod.h"
+					RelativePath="..\bgame\bg_parazit.h"
 					>
 				</File>
 				<File
@@ -661,7 +661,7 @@
 					>
 				</File>
 				<File
-					RelativePath=".\g_xmod.h"
+					RelativePath=".\g_parazit.h"
 					>
 				</File>
 				<File
@@ -1137,7 +1137,7 @@
 					>
 				</File>
 				<File
-					RelativePath="..\bgame\bg_xmod.cpp"
+					RelativePath="..\bgame\bg_parazit.cpp"
 					>
 				</File>
 				<File
@@ -1389,11 +1389,11 @@
 					>
 				</File>
 				<File
-					RelativePath=".\g_xmod.cpp"
+					RelativePath=".\g_parazit.cpp"
 					>
 				</File>
 				<File
-					RelativePath=".\g_xmod_utils.cpp"
+					RelativePath=".\g_parazit_utils.cpp"
 					>
 				</File>
 				<File

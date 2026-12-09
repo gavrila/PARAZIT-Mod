@@ -118,7 +118,7 @@ bool HttpGet(const char* host, const std::string& path, const std::atomic<bool>&
 	diagnostic = "HTTPS request failed or timed out";
 	if (cancelled.load()) return false;
 	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-	HttpHandle session(WinHttpOpen(L"Xmod/2.0 VPN checker", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+	HttpHandle session(WinHttpOpen(L"Parazit/2.0 VPN checker", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
 		WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC));
 	if (!session.value) return false;
 	WinHttpSetTimeouts(session.value, 2000, 2000, 2000, 2000);
@@ -247,7 +247,7 @@ bool HttpGet(const char* host, const std::string& path, const std::atomic<bool>&
 	body.clear();
 	CurlBody response{&body};
 	curl_easy_setopt(handle.get(), CURLOPT_URL, url.c_str());
-	curl_easy_setopt(handle.get(), CURLOPT_USERAGENT, "Xmod/2.0 VPN checker");
+	curl_easy_setopt(handle.get(), CURLOPT_USERAGENT, "Parazit/2.0 VPN checker");
 	curl_easy_setopt(handle.get(), CURLOPT_CONNECTTIMEOUT_MS, 2000L);
 	curl_easy_setopt(handle.get(), CURLOPT_TIMEOUT_MS, 5000L);
 	curl_easy_setopt(handle.get(), CURLOPT_NOSIGNAL, 1L);

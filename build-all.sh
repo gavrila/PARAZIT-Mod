@@ -108,7 +108,7 @@ if [ $CLEAN_ONLY -eq 1 ]; then
     clean_all
     exit 0
 fi
-echo "=== xmod Multi-Platform Build Script ==="
+echo "=== parazit Multi-Platform Build Script ==="
 echo "Variant: $VARIANT"
 echo "Clean build: $([ $CLEAN_BUILD -eq 1 ] && echo 'yes' || echo 'no')"
 echo "Parallel jobs: $JOBS"
@@ -120,7 +120,7 @@ get_build_dir() {
 }
 
 # Export guard variable to prevent recursive calling of build-all.sh
-export XMOD_BUILD_SCRIPT=1
+export PARAZIT_BUILD_SCRIPT=1
 
 # Platform availability checks
 check_linux32_available() {
@@ -394,8 +394,8 @@ done
 echo "========================================"
 echo "=== Phase 4: Collecting pkg files ==="
 echo "========================================"
-# Copy package files from reference build (configs, mapscripts, jxac, etc.)
-# This includes server.cfg, xmod.cfg, README.txt (already processed from m4)
+# Copy package files from reference build (configs, mapscripts, przac, etc.)
+# This includes server.cfg, parazit.cfg, README.txt (already processed from m4)
 echo "Copying package files from $REFERENCE_BUILD/$PROJECT_PACKAGE/..."
 # Copy everything except binaries and pk3 (we create our own)
 rsync -av --exclude='*.so' --exclude='*.dll' --exclude='*.pk3' \

@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -31,16 +31,16 @@ Ban::doBan( User& user, const User& authority, int duration, const string& reaso
         << (duration ? str::toStringSecondsRemaining( duration, true ) : "permanently")
         << '.';
 
-    // Get HWID from xmod session if available
+    // Get HWID from parazit session if available
     string hwid = "";
-    if (client && ::xmod::g_sessions[client->slot] && ::xmod::g_sessions[client->slot]->isAuthenticated()) {
-        hwid = ::xmod::g_sessions[client->slot]->getHwid();
+    if (client && ::parazit::g_sessions[client->slot] && ::parazit::g_sessions[client->slot]->isAuthenticated()) {
+        hwid = ::parazit::g_sessions[client->slot]->getHwid();
     }
     
     // Add ban to SQLite database
     time_t expires = duration ? time(NULL) + duration : 0;
-    if (::xmod::g_database && ::xmod::g_database->isOpened()) {
-        ::xmod::g_database->banUser(user.guid, hwid, user.ip, user.name, authority.name, reason, expires);
+    if (::parazit::g_database && ::parazit::g_database->isOpened()) {
+        ::parazit::g_database->banUser(user.guid, hwid, user.ip, user.name, authority.name, reason, expires);
     }
 
     if (!client)
@@ -72,16 +72,16 @@ Ban::doBanSlot( int targetSlot, const string& authorityName, int duration, const
         << (duration ? str::toStringSecondsRemaining( duration, true ) : "permanently")
         << '.';
 
-    // Get HWID from xmod session if available
+    // Get HWID from parazit session if available
     string hwid = "";
-    if (::xmod::g_sessions[targetSlot] && ::xmod::g_sessions[targetSlot]->isAuthenticated()) {
-        hwid = ::xmod::g_sessions[targetSlot]->getHwid();
+    if (::parazit::g_sessions[targetSlot] && ::parazit::g_sessions[targetSlot]->isAuthenticated()) {
+        hwid = ::parazit::g_sessions[targetSlot]->getHwid();
     }
     
     // Add ban to SQLite database
     time_t expires = duration ? time(NULL) + duration : 0;
-    if (::xmod::g_database && ::xmod::g_database->isOpened()) {
-        ::xmod::g_database->banUser(targetGuid, hwid, targetIp, targetName, authorityName, reason, expires);
+    if (::parazit::g_database && ::parazit::g_database->isOpened()) {
+        ::parazit::g_database->banUser(targetGuid, hwid, targetIp, targetName, authorityName, reason, expires);
     }
 
     // Drop the client

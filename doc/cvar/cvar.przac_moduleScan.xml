@@ -1,0 +1,37 @@
+<refentry id="cvar.przac_moduleScan">
+
+<refmeta>
+    <refentrytitle>przac_moduleScan</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_moduleScan</refname>
+    <refpurpose>enables PRZAC module scanning to detect known cheat modules loaded by clients</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_moduleScan</command>
+        <arg><replaceable>mode</replaceable></arg>
+    </cmdsynopsis>
+	&boolean.mode;
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_moduleScan</command>
+        <arg choice="plain"><literal>1</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_moduleScan</command>
+    enables PRZAC module scanning to detect known cheat modules loaded by clients.
+</para>
+</refsection>
+
+</refentry>

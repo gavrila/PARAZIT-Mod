@@ -1,11 +1,11 @@
-#ifndef XMOD_CHAT_TEXT_H
-#define XMOD_CHAT_TEXT_H
+#ifndef PARAZIT_CHAT_TEXT_H
+#define PARAZIT_CHAT_TEXT_H
 
 #include <string>
 
 // Leave room for the command, closing quote, client/team fields and terminator.
 // Unlike MAX_SAY_TEXT this is the complete wire envelope, including the prefix.
-inline std::string XmodChatText(const std::string& input, size_t limit) {
+inline std::string ParazitChatText(const std::string& input, size_t limit) {
     std::string text = input;
     for (char& c : text) {
         if (c == '"') c = '\'';
@@ -33,22 +33,22 @@ inline std::string XmodChatText(const std::string& input, size_t limit) {
     return text;
 }
 
-inline std::string XmodChatCommand(const std::string& command, const std::string& prefix,
+inline std::string ParazitChatCommand(const std::string& command, const std::string& prefix,
                                    const std::string& message, const std::string& suffix) {
     const std::string before = command + " \"";
     const std::string after = "\"" + suffix;
     if (before.size() + after.size() > 1022) return "";
     const size_t available = 1022 - before.size() - after.size();
-    const std::string safePrefix = XmodChatText(prefix, available);
-    return before + safePrefix + XmodChatText(message, available - safePrefix.size()) + after;
+    const std::string safePrefix = ParazitChatText(prefix, available);
+    return before + safePrefix + ParazitChatText(message, available - safePrefix.size()) + after;
 }
 
-inline std::string XmodPrivateCommand(const std::string& from, const std::string& to,
+inline std::string ParazitPrivateCommand(const std::string& from, const std::string& to,
                                       int recipients, const std::string& message, bool sound) {
-    const std::string before = "pm \"" + XmodChatText(from, 63) + "\" \"" +
-                              XmodChatText(to, 63) + "\" " + std::to_string(recipients) + " \"";
+    const std::string before = "pm \"" + ParazitChatText(from, 63) + "\" \"" +
+                              ParazitChatText(to, 63) + "\" " + std::to_string(recipients) + " \"";
     const std::string after = sound ? "\" 1" : "\" 0";
-    return before + XmodChatText(message, 1022 - before.size() - after.size()) + after;
+    return before + ParazitChatText(message, 1022 - before.size() - after.size()) + after;
 }
 
 #endif

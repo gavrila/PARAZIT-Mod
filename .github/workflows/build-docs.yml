@@ -19,7 +19,7 @@ on:
       - 'CHANGELOG.md'
       - 'src/game/g_main.cpp'
       - 'src/game/static.cpp'
-      - 'src/game/g_xmod.h'
+      - 'src/game/g_parazit.h'
       - 'src/bgame/bg_public.h'
   push:
     branches: [master]
@@ -34,7 +34,7 @@ on:
       - 'CHANGELOG.md'
       - 'src/game/g_main.cpp'
       - 'src/game/static.cpp'
-      - 'src/game/g_xmod.h'
+      - 'src/game/g_parazit.h'
       - 'src/bgame/bg_public.h'
 
 permissions:

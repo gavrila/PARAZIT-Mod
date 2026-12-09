@@ -107,11 +107,11 @@ namespace objects {
     extern Cvar g_noReload;
     extern Cvar g_noCharge;
 
-    // JXAC enabled status - synced from server
-    extern Cvar bg_jxacEnabled;
-    extern Cvar bg_jxacModuleScan;
-    extern Cvar bg_jxacAntiTamper;
-    extern Cvar bg_jxacSpeedhack;
+    // PRZAC enabled status - synced from server
+    extern Cvar bg_przacEnabled;
+    extern Cvar bg_przacModuleScan;
+    extern Cvar bg_przacAntiTamper;
+    extern Cvar bg_przacSpeedhack;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

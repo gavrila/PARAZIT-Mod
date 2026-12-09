@@ -169,7 +169,8 @@ UserEdit::doExecute( Context& txt )
             str::toLower( s );
             const string pname = s.substr( 1 );
 
-            const PrivilegeSet::IndexName::const_iterator found = PrivilegeSet::REGISTRY._indexName.find( pname );
+            const PrivilegeSet::IndexName::const_iterator found = PrivilegeSet::REGISTRY._indexName.find(
+                PrivilegeSet::canonicalName(pname));
             if (found == PrivilegeSet::REGISTRY._indexName.end()) { 
                 txt._ebuf << "Invalid privilege: " << xvalue( pname );
                 return PA_ERROR;

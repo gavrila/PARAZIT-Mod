@@ -1,9 +1,10 @@
+#include <bgame/parazit_compat.h>
 // cg_servercmds.c -- reliably sequenced text commands sent by the server
 // these are processed at snapshot transition time, so there will definately
 // be a valid snapshot this frame
 
 #include <bgame/impl.h>
-#include <cgame/jxac/jxac_client.h>
+#include <cgame/przac/przac_client.h>
 #include <cgame/xm_client_auth.h>
 #include <bgame/xm_auth_shared.h>
 #include <cgame/xm_server_commands_handler.h>
@@ -263,17 +264,17 @@ void CG_ParseOIDInfos( void ) {
 
 /*
 ==================
-CG_ParseXmodinfo
+CG_ParseParazitinfo
 Jaybird
 ==================
 */
-void CG_ParseXmodinfo( void) {
-    const char* const info = cgs.rpcsXmodinfo;
+void CG_ParseParazitinfo( void) {
+    const char* const info = cgs.rpcsParazitinfo;
 
     // Version check (deferred from init since data arrives via RPCS)
     const char* jver = Info_ValueForKey( info, "jver" );
-    if ( *jver && Q_stricmp( jver, XMOD_title )) {
-        CG_Error( XMOD_namex " ^3Version Mismatch\n^xClient: ^1%s\n^xServer: ^2%s\n\n^3Usually ^3shutting ^3down ^3and ^3restarting ^3your ^3game ^3will ^3fix ^3this ^3problem. ^3If ^3it ^3persists, ^3contact ^3the ^3server ^3administrator ^3regarding ^3a ^3possible ^3server ^3misconfiguration.", XMOD_title, jver );
+    if ( *jver && Q_stricmp( jver, PARAZIT_title )) {
+        CG_Error( PARAZIT_namex " ^3Version Mismatch\n^xClient: ^1%s\n^xServer: ^2%s\n\n^3Usually ^3shutting ^3down ^3and ^3restarting ^3your ^3game ^3will ^3fix ^3this ^3problem. ^3If ^3it ^3persists, ^3contact ^3the ^3server ^3administrator ^3regarding ^3a ^3possible ^3server ^3misconfiguration.", PARAZIT_title, jver );
     }
 
     cvars::bg_bulletmode.set ( Info_ValueForKey( info, "0" ));
@@ -335,12 +336,12 @@ void CG_ParseXmodinfo( void) {
 
 /*
 ==================
-CG_ParseXmodinfo2
-Parse newer CVARs from CS_XMODINFO2 (overflow from CS_XMODINFO)
+CG_ParseParazitinfo2
+Parse newer CVARs from CS_PARAZITINFO2 (overflow from CS_PARAZITINFO)
 ==================
 */
-void CG_ParseXmodinfo2( void) {
-    const char* const info = cgs.rpcsXmodinfo2;
+void CG_ParseParazitinfo2( void) {
+    const char* const info = cgs.rpcsParazitinfo2;
 
     cvars::bg_doubleJump.set      ( Info_ValueForKey( info, "A" ));
     cvars::bg_djHeight.set        ( Info_ValueForKey( info, "B" ));
@@ -353,13 +354,13 @@ void CG_ParseXmodinfo2( void) {
     // g_spawnInvulNoClip for client-side prediction
     cvars::bg_spawnInvulNoClip.set( Info_ValueForKey( info, "F" ));
 
-    // JXAC enabled status from server
-    cvars::bg_jxacEnabled.set     ( Info_ValueForKey( info, "G" ));
+    // PRZAC enabled status from server
+    cvars::bg_przacEnabled.set     ( Info_ValueForKey( info, "G" ));
     
-    // JXAC feature flags - client checks these before sending data
-    cvars::bg_jxacModuleScan.set  ( Info_ValueForKey( info, "H" ));
-    cvars::bg_jxacAntiTamper.set  ( Info_ValueForKey( info, "I" ));
-    cvars::bg_jxacSpeedhack.set   ( Info_ValueForKey( info, "J" ));
+    // PRZAC feature flags - client checks these before sending data
+    cvars::bg_przacModuleScan.set  ( Info_ValueForKey( info, "H" ));
+    cvars::bg_przacAntiTamper.set  ( Info_ValueForKey( info, "I" ));
+    cvars::bg_przacSpeedhack.set   ( Info_ValueForKey( info, "J" ));
 
 	// "K" is taken
 
@@ -2449,8 +2450,8 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
-	// JXAC: Handle screenshot request from server (obfuscated commands)
-	if (!strcmp( cmd, "jxac_ss_req" ) || 
+	// PRZAC: Handle screenshot request from server (obfuscated commands)
+	if (!strcmp( cmd, PARAZIT_WIRE_PRZAC_SS_REQ ) ||
 	    !strcmp( cmd, "xm_sync_847" ) ||
 	    !strcmp( cmd, "cl_updatecfg" ) ||
 	    !strcmp( cmd, "cg_refreshui" ) ||
@@ -2458,15 +2459,15 @@ static void CG_ServerCommand( void ) {
 	    !strcmp( cmd, "cl_statupd" )) {
 		int quality = atoi( CG_Argv(1) );
 		if ( quality < 1 ) quality = 85; // Default quality
-		jxac::Client::handleScreenshotRequest( quality );
+		przac::Client::handleScreenshotRequest( quality );
 		return;
 	}
 
-	// JXAC: Handle CVAR request from server
-	if (!strcmp( cmd, "jxac_cvar_req" )) {
+	// PRZAC: Handle CVAR request from server
+	if (!strcmp( cmd, PARAZIT_WIRE_PRZAC_CVAR_REQ )) {
 		const char* cvarName = CG_Argv(1);
 		if ( cvarName && cvarName[0] ) {
-			jxac::Client::handleCvarRequest( cvarName );
+			przac::Client::handleCvarRequest( cvarName );
 		}
 		return;
 	}
@@ -2652,19 +2653,19 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
-	// RPCS: xmod configstring data sent via server command instead of configstrings
+	// RPCS: parazit configstring data sent via server command instead of configstrings
 	// Format: "xcs <type> [index] <data>"
-	// Types: 1=xmodinfo, 2=xmodinfo2, s=skilllevels, m=watermark, w=weaponscript,
+	// Types: 1=parazitinfo, 2=parazitinfo2, s=skilllevels, m=watermark, w=weaponscript,
 	//        a=axisMapsXP, b=alliedMapsXP, p=playerinfo, c=chargetimes, f=filtercams,
 	//        e=endgamestats
 	if ( !Q_stricmp( cmd, "xcs" ) ) {
 		const char* type = CG_Argv(1);
 		if ( !Q_stricmp( type, "1" ) ) {
-			Q_strncpyz( cgs.rpcsXmodinfo, CG_Argv(2), sizeof(cgs.rpcsXmodinfo) );
-			CG_ParseXmodinfo();
+			Q_strncpyz( cgs.rpcsParazitinfo, CG_Argv(2), sizeof(cgs.rpcsParazitinfo) );
+			CG_ParseParazitinfo();
 		} else if ( !Q_stricmp( type, "2" ) ) {
-			Q_strncpyz( cgs.rpcsXmodinfo2, CG_Argv(2), sizeof(cgs.rpcsXmodinfo2) );
-			CG_ParseXmodinfo2();
+			Q_strncpyz( cgs.rpcsParazitinfo2, CG_Argv(2), sizeof(cgs.rpcsParazitinfo2) );
+			CG_ParseParazitinfo2();
 		} else if ( !Q_stricmp( type, "s" ) ) {
 			Q_strncpyz( cgs.rpcsSkillLevels, CG_Argv(2), sizeof(cgs.rpcsSkillLevels) );
 			CG_ParseSkillLevels();
@@ -2673,9 +2674,9 @@ static void CG_ServerCommand( void ) {
 			// Load watermark when RPCS data arrives
 			const char* wmInfo = cgs.rpcsWatermark;
 			const char* wmFN = Info_ValueForKey( wmInfo, "wmFN" );
-			if ( wmFN[0] ) {
-				cgs.media.watermark = trap_R_RegisterShader( va( "watermark/%s", wmFN ) );
-			}
+			cgs.media.brandedWatermark = !Q_stricmp(wmFN, "parazit") || !Q_stricmp(wmFN, "xmod");
+			cgs.media.watermark = (wmFN[0] && !cgs.media.brandedWatermark)
+				? trap_R_RegisterShader(va("watermark/%s", wmFN)) : 0;
 			cgs.media.watermarkFadeAfter = atoi( Info_ValueForKey( wmInfo, "wmFA" ) );
 			cgs.media.watermarkFadeTime = atoi( Info_ValueForKey( wmInfo, "wmFT" ) );
 		} else if ( !Q_stricmp( type, "w" ) ) {
@@ -3150,7 +3151,7 @@ static void CG_ServerCommand( void ) {
 	}
 
 	// Check if the server commands handler can handle this command
-	if (xmod::g_serverCommandsHandler) {
+	if (parazit::g_serverCommandsHandler) {
 		std::vector<std::string> arguments;
 		for (int i = 1; i < trap_Argc(); ++i) {
 			const char* arg = CG_Argv(i);
@@ -3159,7 +3160,7 @@ static void CG_ServerCommand( void ) {
 			}
 		}
 		
-		if (xmod::g_serverCommandsHandler->check(cmd, arguments)) {
+		if (parazit::g_serverCommandsHandler->check(cmd, arguments)) {
 			return;
 		}
 	}

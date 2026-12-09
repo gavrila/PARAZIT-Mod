@@ -19,7 +19,7 @@
     <Filter Include="cvar">
       <UniqueIdentifier>{7E0C6C24-D03C-71D8-0000-000000000000}</UniqueIdentifier>
     </Filter>
-    <Filter Include="jxac">
+    <Filter Include="przac">
       <UniqueIdentifier>{B49433ED-7884-EA74-FFFF-FFFFFFFFFFFF}</UniqueIdentifier>
     </Filter>
     <Filter Include="linux">
@@ -78,7 +78,7 @@
     <ClCompile Include="../bgame/bg_tracemap.cpp">
       <Filter>../bgame</Filter>
     </ClCompile>
-    <ClCompile Include="../bgame/bg_xmod.cpp">
+    <ClCompile Include="../bgame/bg_parazit.cpp">
       <Filter>../bgame</Filter>
     </ClCompile>
     <ClCompile Include="../bgame/cvar/Cvar.cpp">
@@ -159,20 +159,20 @@
     <ClCompile Include="cvar/util.cpp">
       <Filter>cvar</Filter>
     </ClCompile>
-    <ClCompile Include="jxac/jxac_antitamper.cpp">
-      <Filter>jxac</Filter>
+    <ClCompile Include="przac/przac_antitamper.cpp">
+      <Filter>przac</Filter>
     </ClCompile>
-    <ClCompile Include="jxac/jxac_client.cpp">
-      <Filter>jxac</Filter>
+    <ClCompile Include="przac/przac_client.cpp">
+      <Filter>przac</Filter>
     </ClCompile>
-    <ClCompile Include="jxac/jxac_modules.cpp">
-      <Filter>jxac</Filter>
+    <ClCompile Include="przac/przac_modules.cpp">
+      <Filter>przac</Filter>
     </ClCompile>
-    <ClCompile Include="jxac/jxac_memory.cpp">
-      <Filter>jxac</Filter>
+    <ClCompile Include="przac/przac_memory.cpp">
+      <Filter>przac</Filter>
     </ClCompile>
-    <ClCompile Include="jxac/jxac_screenshot.cpp">
-      <Filter>jxac</Filter>
+    <ClCompile Include="przac/przac_screenshot.cpp">
+      <Filter>przac</Filter>
     </ClCompile>
     <ClCompile Include="linux/cg_hardware.cpp">
       <Filter>linux</Filter>
@@ -227,7 +227,7 @@
     <ClInclude Include="../bgame/bg_public.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/bg_xmod.h">
+    <ClInclude Include="../bgame/bg_parazit.h">
       <Filter>../bgame</Filter>
     </ClInclude>
     <ClInclude Include="../bgame/cvar/Cvar.h">
@@ -239,10 +239,10 @@
     <ClInclude Include="../bgame/impl.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/jxac_common.h">
+    <ClInclude Include="../bgame/przac_common.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/jxac_memory_rules.h">
+    <ClInclude Include="../bgame/przac_memory_rules.h">
       <Filter>../bgame</Filter>
     </ClInclude>
     <ClInclude Include="../bgame/q_shared.h">
@@ -288,20 +288,20 @@
     <ClInclude Include="cvar/util.h">
       <Filter>cvar</Filter>
     </ClInclude>
-    <ClInclude Include="jxac/jxac_antitamper.h">
-      <Filter>jxac</Filter>
+    <ClInclude Include="przac/przac_antitamper.h">
+      <Filter>przac</Filter>
     </ClInclude>
-    <ClInclude Include="jxac/jxac_client.h">
-      <Filter>jxac</Filter>
+    <ClInclude Include="przac/przac_client.h">
+      <Filter>przac</Filter>
     </ClInclude>
-    <ClInclude Include="jxac/jxac_modules.h">
-      <Filter>jxac</Filter>
+    <ClInclude Include="przac/przac_modules.h">
+      <Filter>przac</Filter>
     </ClInclude>
-    <ClInclude Include="jxac/jxac_memory.h">
-      <Filter>jxac</Filter>
+    <ClInclude Include="przac/przac_memory.h">
+      <Filter>przac</Filter>
     </ClInclude>
-    <ClInclude Include="jxac/jxac_screenshot.h">
-      <Filter>jxac</Filter>
+    <ClInclude Include="przac/przac_screenshot.h">
+      <Filter>przac</Filter>
     </ClInclude>
     <ClInclude Include="tr_types.h" />
     <ClInclude Include="xm_client_auth.h" />

@@ -12,13 +12,13 @@ static LPTOP_LEVEL_EXCEPTION_FILTER savedExceptionFilter = NULL;
 
 static LONG WINAPI CrashExceptionFilter( EXCEPTION_POINTERS* exInfo )
 {
-    FILE* f = fopen( "xmod_crash.log", "a" );
+    FILE* f = fopen( "parazit_crash.log", "a" );
     if (f) {
         time_t now = time( 0 );
         char fnow[32];
         strftime( fnow, sizeof(fnow), "%Y-%m-%d %H:%M:%S", localtime( &now ));
 
-        fprintf( f, "=== XMOD CRASH LOG ===\n" );
+        fprintf( f, "=== PARAZIT CRASH LOG ===\n" );
         fprintf( f, "Timestamp: %s\n", fnow );
         fprintf( f, "Exception Code: 0x%08lX\n", exInfo->ExceptionRecord->ExceptionCode );
         fprintf( f, "Exception Address: 0x%p\n", exInfo->ExceptionRecord->ExceptionAddress );

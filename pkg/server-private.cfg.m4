@@ -30,7 +30,7 @@ set sv_privatePassword ""
 // Shoutcaster-Passwort; leer deaktiviert den Passwort-Login.
 set g_shoutcastpassword ""
 
-// Automatic roles. Space-separated 40-hex Xmod GUID:32-hex private key pairs.
+// Automatic roles. Space-separated 40-hex Parazit GUID:32-hex private key pairs.
 // Empty disables automatic grants for that role. Use the same key for both roles for one player.
 set g_autoShoutcaster ""
 set g_autoReferee ""

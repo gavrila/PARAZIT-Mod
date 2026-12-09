@@ -115,7 +115,7 @@
     <ClCompile Include="../bgame/bg_campaign.cpp" />
     <ClCompile Include="../bgame/bg_classes.cpp" />
     <ClCompile Include="../bgame/bg_misc.cpp" />
-    <ClCompile Include="../bgame/bg_xmod.cpp" />
+    <ClCompile Include="../bgame/bg_parazit.cpp" />
     <ClCompile Include="../bgame/cvar/Cvar.cpp" />
     <ClCompile Include="../bgame/q_math.cpp" />
     <ClCompile Include="../bgame/q_shared.cpp" />
@@ -141,11 +141,11 @@
     <ClInclude Include="../bgame/bg_local.h" />
     <ClInclude Include="../bgame/bg_molotov.h" />
     <ClInclude Include="../bgame/bg_public.h" />
-    <ClInclude Include="../bgame/bg_xmod.h" />
+    <ClInclude Include="../bgame/bg_parazit.h" />
     <ClInclude Include="../bgame/cvar/Cvar.h" />
     <ClInclude Include="../bgame/cvar/public.h" />
     <ClInclude Include="../bgame/impl.h" />
-    <ClInclude Include="../bgame/jxac_common.h" />
+    <ClInclude Include="../bgame/przac_common.h" />
     <ClInclude Include="../bgame/q_shared.h" />
     <ClInclude Include="../bgame/str/PairDump.h" />
     <ClInclude Include="../bgame/str/public.h" />

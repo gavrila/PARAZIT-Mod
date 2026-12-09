@@ -1,0 +1,36 @@
+<refentry id="cvar.przac_forceCvarFile">
+
+<refmeta>
+    <refentrytitle>przac_forceCvarFile</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_forceCvarFile</refname>
+    <refpurpose>sets the configuration file containing CVARs that are forced on connected clients</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_forceCvarFile</command>
+        <arg><replaceable>"filename"</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_forceCvarFile</command>
+        <arg choice="plain"><literal>przac/przac_forcecvar.cfg</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_forceCvarFile</command>
+    sets the configuration file containing CVARs that are forced on connected clients.
+</para>
+</refsection>
+
+</refentry>

@@ -1,6 +1,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 //
-// g_lua.cpp - Lua integration for Xmod
+// g_lua.cpp - Lua integration for Parazit
 // Based on ETLegacy's Lua implementation
 //
 ///////////////////////////////////////////////////////////////////////////////
@@ -8,7 +8,7 @@
 #include <bgame/impl.h>
 #include <bgame/surfaceflags.h>
 #include <game/g_lua.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 // Forward declarations for external functions
 void GibEntity(gentity_t* self, int killer);
@@ -1604,8 +1604,8 @@ static int _et_G_GetClientLevel(lua_State* L)
         return 1;
     }
     
-    // Use xmod's session-aware getClientLevel function
-    int level = ::xmod::getClientLevel(clientnum);
+    // Use parazit's session-aware getClientLevel function
+    int level = ::parazit::getClientLevel(clientnum);
     lua_pushinteger(L, level);
     return 1;
 }
@@ -2736,7 +2736,7 @@ static int _et_MutePlayer(lua_State* L)
     }
     
     // Mute through session and User system
-    ::xmod::setClientMuted(clientNum, true);
+    ::parazit::setClientMuted(clientNum, true);
     
     // Notify player
     trap_SendServerCommand(clientNum, va("print \"You have been muted%s%s\n\"", 
@@ -2760,7 +2760,7 @@ static int _et_UnmutePlayer(lua_State* L)
     }
     
     // Unmute through session and User system
-    ::xmod::setClientMuted(clientNum, false);
+    ::parazit::setClientMuted(clientNum, false);
     
     trap_SendServerCommand(clientNum, "print \"You have been unmuted\n\"");
     
@@ -2784,7 +2784,7 @@ static int _et_G_IsPlayerMuted(lua_State* L)
     }
     
     // Check through session-aware helper
-    lua_pushboolean(L, ::xmod::isClientMuted(clientNum));
+    lua_pushboolean(L, ::parazit::isClientMuted(clientNum));
     return 1;
 }
 

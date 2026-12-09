@@ -1,4 +1,4 @@
-"""Sphinx configuration for the Xmod operator and developer documentation."""
+"""Sphinx configuration for the Parazit operator and developer documentation."""
 from pathlib import Path
 import re
 import sys
@@ -14,7 +14,7 @@ release = ".".join(re.search(rf"^version{part}\s*=\s*(\d+)", info, re.M)[1]
                    for part in ("Major", "Minor", "Point"))
 version = release
 
-extensions = ["myst_parser", "xmod_reference"]
+extensions = ["myst_parser", "parazit_reference"]
 source_suffix = {".md": "markdown", ".rst": "restructuredtext"}
 root_doc = "index"
 language = "en"

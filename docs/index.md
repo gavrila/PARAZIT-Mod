@@ -18,7 +18,6 @@ MAP_ROTATION_2.3.7
 ANTIRUSH
 VPN_BLOCKER
 PRZAC
-JXAC
 _generated/commands
 _generated/cvars
 _generated/registered-cvars
@@ -36,16 +35,9 @@ BUILD_VS2022
 BUILD_ANDROID
 BUILD_MACOS
 LUA_MIGRATION
-JXAC_IMPLEMENTATION
+PRZAC_IMPLEMENTATION
 README
 ```
 
 Source code and releases: [PARAZIT-Mod](https://github.com/gavrila/PARAZIT-Mod).
-Upstream project: [Xmod](https://github.com/jay1110/xmod).
-
-## Deutsch
-
-Die Server-Anleitung erklärt Installation, Konfigurationsreihenfolge und private
-Zugangsdaten. Antirush und VPN-Blocker sind jeweils auf Englisch und Deutsch
-dokumentiert. Die Befehls- und Cvar-Referenzen werden bei jedem Dokumentationsbuild
-aus diesem Projekt erzeugt; die Suche umfasst auch diese Referenzseiten.
+Upstream project: [Parazit](https://github.com/jay1110/xmod).

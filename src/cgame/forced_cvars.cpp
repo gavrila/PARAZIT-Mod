@@ -1,7 +1,7 @@
 #include <bgame/impl.h>
 #include <bgame/forced_cvars.h>
 
-static XmodForcedCvars forcedCvars;
+static ParazitForcedCvars forcedCvars;
 
 void CG_ClearForcedCvars() {
     forcedCvars.clear();

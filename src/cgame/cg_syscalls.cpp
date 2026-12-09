@@ -2,7 +2,7 @@
 // cg_syscalls.asm is included instead when building a qvm
 
 #include <bgame/impl.h> 
-#include <cgame/jxac/jxac_antitamper.h>
+#include <cgame/przac/przac_antitamper.h>
 
 extern "C" LF_PUBLIC void
 dllEntry( Engine::Ptr ptr ) {
@@ -131,8 +131,8 @@ clipHandle_t trap_CM_InlineModel( int index ) {
 	return Engine::ptr( CG_CM_INLINEMODEL, index );
 }
 
-clipHandle_t trap_CM_TempBoxModel( const vec3_t mins, const vec3_t maxs ) {
-	return Engine::ptr( CG_CM_TEMPBOXMODEL, mins, maxs );
+clipHandle_t trap_CM_TempBoparazitel( const vec3_t mins, const vec3_t maxs ) {
+	return Engine::ptr( CG_CM_TEMPBOPARAZITEL, mins, maxs );
 }
 
 clipHandle_t trap_CM_TempCapsuleModel( const vec3_t mins, const vec3_t maxs ) {
@@ -326,7 +326,7 @@ void	trap_R_ClearScene( void ) {
 void	trap_R_AddRefEntityToScene( const refEntity_t *re ) {
 	const int originalRenderfx = re->renderfx;
 	Engine::ptr( CG_R_ADDREFENTITYTOSCENE, re );
-	jxac::AntiTamper::observeRenderSubmission(originalRenderfx, re->renderfx);
+	przac::AntiTamper::observeRenderSubmission(originalRenderfx, re->renderfx);
 }
 
 void	trap_R_AddPolyToScene( qhandle_t hShader , int numVerts, const polyVert_t *verts ) {
@@ -859,7 +859,7 @@ void trap_R_Finish( void ) {
 	Engine::ptr( CG_R_FINISH );
 }
 
-// JXAC - screenshot capture
+// PRZAC - screenshot capture
 void trap_R_ReadPixels( int x, int y, int width, int height, unsigned char *buffer ) {
 	Engine::ptr( CG_R_READPIXELS, x, y, width, height, buffer );
 }

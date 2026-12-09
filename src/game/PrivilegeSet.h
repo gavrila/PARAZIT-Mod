@@ -31,6 +31,7 @@ public:
 
 public:
     static void canonicalize( PrivilegeSet&, PrivilegeSet& );
+    static string canonicalName(const string&);
 
     static void encode( const PrivilegeSet&, const PrivilegeSet&, ostream& );
     static void encode( const PrivilegeSet*, const PrivilegeSet*, ostream& );

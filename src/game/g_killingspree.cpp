@@ -428,7 +428,7 @@ void G_ProcessRevive( gentity_t *medic, gentity_t *patient ) {
 	}
 
 	// Play sound - paths: sound/multirevive/mr1.wav through mr4.wav
-	// These sounds are included in the xmod pk3
+	// These sounds are included in the parazit pk3
 	if (multiReviveLevel >= 1) {
 		switch (multiReviveLevel) {
 			case 1: soundPath = "sound/multirevive/mr1.wav"; break;

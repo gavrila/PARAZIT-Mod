@@ -1,0 +1,36 @@
+<refentry id="cvar.przac_cheatFile">
+
+<refmeta>
+    <refentrytitle>przac_cheatFile</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_cheatFile</refname>
+    <refpurpose>sets the configuration file containing cheat signature definitions for PRZAC detection</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_cheatFile</command>
+        <arg><replaceable>"filename"</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_cheatFile</command>
+        <arg choice="plain"><literal>przac/przac_cheats.cfg</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_cheatFile</command>
+    sets the configuration file containing cheat signature definitions for PRZAC detection.
+</para>
+</refsection>
+
+</refentry>

@@ -1,6 +1,6 @@
 // Background IP classification. This interface deliberately has no game/DB dependencies.
-#ifndef XMOD_VPN_SERVICE_H
-#define XMOD_VPN_SERVICE_H
+#ifndef PARAZIT_VPN_SERVICE_H
+#define PARAZIT_VPN_SERVICE_H
 
 #include <atomic>
 #include <cstdint>

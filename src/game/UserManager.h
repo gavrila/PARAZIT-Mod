@@ -12,7 +12,7 @@
  * without the legacy file-based database.
  * 
  * This class provides basic GUID-to-User mapping functionality needed by
- * the game code. Actual persistence is handled by the SQLite xmod.db system.
+ * the game code. Actual persistence is handled by the SQLite parazit.db system.
  */
 class UserManager {
 private:

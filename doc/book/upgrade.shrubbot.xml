@@ -7,7 +7,7 @@
 </para>
 
 <para>
-    &project:name; uses a SQLite database (<filename>xmod.db</filename>) for all persistent data.
+    &project:name; uses a SQLite database (<filename>parazit.db</filename>) for all persistent data.
     Legacy data from text-based <filename>user.db</filename> files can be imported using:
 </para>
 

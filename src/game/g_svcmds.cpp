@@ -7,7 +7,7 @@
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 /*
 ==============================================================================
@@ -1007,7 +1007,7 @@ qboolean	ConsoleCommand( void ) {
 	trap_Argv( 0, cmd, sizeof( cmd ) );
 
 	if (!Q_stricmp(cmd, "parazit_backup")) {
-		if (trap_Argc() == 1) xmod::createServerBackup();
+		if (trap_Argc() == 1) parazit::createServerBackup();
 		else G_Printf("Usage: parazit_backup\n");
 		return qtrue;
 	}
@@ -1220,8 +1220,8 @@ qboolean	ConsoleCommand( void ) {
 
 		if ( !Q_stricmp(cmd, "clearxp")) {
             // Reset XP in SQLite database
-            if (xmod::g_database && xmod::g_database->isOpened())
-                xmod::g_database->resetAllXp();
+            if (parazit::g_database && parazit::g_database->isOpened())
+                parazit::g_database->resetAllXp();
 
             for (int i = 0; i < level.numConnectedClients; i++)
                 g_clientObjects[ level.sortedClients[i] ].xpReset();

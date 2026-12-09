@@ -30,7 +30,7 @@
     <ClCompile Include="../bgame/bg_misc.cpp">
       <Filter>../bgame</Filter>
     </ClCompile>
-    <ClCompile Include="../bgame/bg_xmod.cpp">
+    <ClCompile Include="../bgame/bg_parazit.cpp">
       <Filter>../bgame</Filter>
     </ClCompile>
     <ClCompile Include="../bgame/cvar/Cvar.cpp">
@@ -88,7 +88,7 @@
     <ClInclude Include="../bgame/bg_public.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/bg_xmod.h">
+    <ClInclude Include="../bgame/bg_parazit.h">
       <Filter>../bgame</Filter>
     </ClInclude>
     <ClInclude Include="../bgame/cvar/Cvar.h">
@@ -100,7 +100,7 @@
     <ClInclude Include="../bgame/impl.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/jxac_common.h">
+    <ClInclude Include="../bgame/przac_common.h">
       <Filter>../bgame</Filter>
     </ClInclude>
     <ClInclude Include="../bgame/q_shared.h">

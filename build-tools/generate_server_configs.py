@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and check the complete Xmod server-cvar template from registrations."""
+"""Generate and check the complete Parazit server-cvar template from registrations."""
 
 import argparse
 import ast
@@ -82,7 +82,7 @@ def without_comments(text):
 def registrations():
     result = {}
     macros = {}
-    for source in ("src/bgame/bg_public.h", "src/game/g_xmod.h"):
+    for source in ("src/bgame/bg_public.h", "src/game/g_parazit.h"):
         for name, value in re.findall(r'^#define\s+(\w+)\s+(' + STRING + ')',
                                       (ROOT / source).read_text(encoding="utf-8"), re.M):
             macros[name] = ast.literal_eval(value)

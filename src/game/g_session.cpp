@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 /*
 =======================================================================
@@ -57,7 +57,7 @@ void G_WriteClientSessionData( gclient_t *client, qboolean restart )
 		client->sess.team_kills,
 		(mvc & 0xFFFF),
 		((mvc >> 16) & 0xFFFF), 
-		(int)(::xmod::isClientMuted(clientNum) ? 1 : 0),
+		(int)(::parazit::isClientMuted(clientNum) ? 1 : 0),
 		0,		// Jaybird - muteExpiry stored in SQLite now
 		client->sess.shoutcaster,
 		client->sess.ignoreClients[0],
@@ -226,7 +226,7 @@ void G_ReadSessionData( gclient_t *client )
 
 	// Apply muted status via session helper
 	if (tempMuted) {
-		::xmod::setClientMuted(client - level.clients, true);
+		::parazit::setClientMuted(client - level.clients, true);
 	}
 
 	// OSP -- reinstate MV clients

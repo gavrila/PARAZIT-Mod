@@ -1771,6 +1771,7 @@ typedef struct {
 
 	// Jaybird - Watermark
 	qhandle_t	watermark;
+	bool        brandedWatermark;
 	int			watermarkFadeAfter;
 	int			watermarkFadeTime;
 
@@ -2283,8 +2284,8 @@ typedef struct {
 	// RPCS (Reliable Per-Client Server Commands) storage
 	// These hold mod-specific data sent via "xcs" server commands
 	// instead of configstrings to avoid MAX_GAMESTATE_CHARS exceeded
-	char				rpcsXmodinfo[MAX_INFO_STRING];
-	char				rpcsXmodinfo2[MAX_INFO_STRING];
+	char				rpcsParazitinfo[MAX_INFO_STRING];
+	char				rpcsParazitinfo2[MAX_INFO_STRING];
 	char				rpcsSkillLevels[MAX_INFO_STRING];
 	char				rpcsWatermark[MAX_INFO_STRING];
 	char				rpcsAxisMapsXP[MAX_STRING_CHARS];
@@ -3141,8 +3142,8 @@ void CG_toggleSwing_f(void);
 //
 void CG_AddToTeamChat( const char *str, int clientnum, int teamnum );
 void CG_ExecuteNewServerCommands( int latestSequence );
-void CG_ParseXmodinfo( void );
-void CG_ParseXmodinfo2( void );
+void CG_ParseParazitinfo( void );
+void CG_ParseParazitinfo2( void );
 void CG_ParseServerinfo( void );
 void CG_ParseWolfinfo( void );			// NERVE - SMF
 void CG_ParseSpawns( void );
@@ -3241,7 +3242,7 @@ void		trap_UpdateScreen( void );
 void		trap_CM_LoadMap( const char *mapname );
 int			trap_CM_NumInlineModels( void );
 clipHandle_t trap_CM_InlineModel( int index );		// 0 = world, 1+ = bmodels
-clipHandle_t trap_CM_TempBoxModel( const vec3_t mins, const vec3_t maxs );
+clipHandle_t trap_CM_TempBoparazitel( const vec3_t mins, const vec3_t maxs );
 clipHandle_t trap_CM_TempCapsuleModel( const vec3_t mins, const vec3_t maxs );
 int			trap_CM_PointContents( const vec3_t p, clipHandle_t model );
 int			trap_CM_TransformedPointContents( const vec3_t p, clipHandle_t model, const vec3_t origin, const vec3_t angles );
@@ -3446,7 +3447,7 @@ void	trap_R_RenderToTexture( int textureid, int x, int y, int w, int h );
 int	trap_R_GetTextureId( const char *name );
 //bani - flush rendering buffer
 void	trap_R_Finish( void );
-//JXAC - screenshot capture
+//PRZAC - screenshot capture
 void	trap_R_ReadPixels( int x, int y, int width, int height, unsigned char *buffer );
 
 // Duffy, camera stuff

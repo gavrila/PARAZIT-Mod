@@ -1,6 +1,6 @@
 #include <bgame/impl.h>
 #include <omnibot/et/g_etbot_interface.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 #include <sstream>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -805,8 +805,8 @@ Client::xpBackup()
     if ((gentity.r.svFlags & SVF_BOT) && (g_OmniBotFlags.integer & OBF_DONT_XPSAVE))
         return;
 
-    // Save XP to xmod.db only (not legacy user.db)
-    if (xmod::g_database && xmod::g_database->isOpened()) {
+    // Save XP to parazit.db only (not legacy user.db)
+    if (parazit::g_database && parazit::g_database->isOpened()) {
         // Copy current XP to array
         float currentXp[SK_NUM_SKILLS];
         for (int i = 0; i < SK_NUM_SKILLS; i++) {
@@ -816,11 +816,11 @@ Client::xpBackup()
         // Encode XP skills using same format as legacy user.db (base64 + scramble + CRC)
         std::string encodedXp = User::encodeXpSkills(currentXp, user.guid);
 
-        // Find user in xmod.db by GUID and save XP
-        xmod::UserData userData;
-        if (xmod::g_database->getUserData(user.guid, userData)) {
-            xmod::g_database->setXpSkills(userData.id, encodedXp);
-            xmod::g_database->updateLastSeen(userData.id, time(NULL));
+        // Find user in parazit.db by GUID and save XP
+        parazit::UserData userData;
+        if (parazit::g_database->getUserData(user.guid, userData)) {
+            parazit::g_database->setXpSkills(userData.id, encodedXp);
+            parazit::g_database->updateLastSeen(userData.id, time(NULL));
         }
     }
     
@@ -889,19 +889,19 @@ Client::xpRestore()
 
     const int timeout = str::toSeconds( g_xpSaveTimeout.string );
 
-    // Restore from xmod.db only (no fallback to legacy user.db)
+    // Restore from parazit.db only (no fallback to legacy user.db)
     time_t lastSeen = 0;
     bool restored = false;
     
-    if (xmod::g_database && xmod::g_database->isOpened()) {
-        xmod::UserData userData;
-        if (xmod::g_database->getUserData(user.guid, userData)) {
+    if (parazit::g_database && parazit::g_database->isOpened()) {
+        parazit::UserData userData;
+        if (parazit::g_database->getUserData(user.guid, userData)) {
             if (!userData.xp_skills.empty()) {
                 // Decode XP skills using same format as legacy user.db (base64 + scramble + CRC)
                 float xpValues[SK_NUM_SKILLS] = {0};
                 
                 if (User::decodeXpSkills(userData.xp_skills, user.guid, xpValues)) {
-                    // Use xmod.db timestamp if available
+                    // Use parazit.db timestamp if available
                     lastSeen = userData.lastSeen;
                     
                     // Check timeout

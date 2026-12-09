@@ -17,7 +17,7 @@
 
 // the "gameversion" client command will print this plus compile date
 #ifndef PRE_RELEASE_DEMO
-#define GAMEVERSION			XMOD_namef
+#define GAMEVERSION			PARAZIT_namef
 #else
 //#define GAMEVERSION			"You look like you need a monkey!"
 #define GAMEVERSION			"ettest"
@@ -1325,7 +1325,7 @@ typedef struct {
 	char		csPlayersData[MAX_CLIENTS][MAX_INFO_STRING];
 	qboolean	csPlayersDirty[MAX_CLIENTS];
 
-	// Data for connecting clients (sent in G_SendXmodCS)
+	// Data for connecting clients (sent in G_SendParazitCS)
 	char		rpcsChargeTimes[MAX_INFO_STRING];
 	char		rpcsFilterCams[32];
 	char		rpcsEndgameStats[MAX_INFO_STRING];
@@ -2033,7 +2033,7 @@ extern vmCvar_t	bot_debug_movementAutonomy;	// movement autonomy of the bot bein
 extern vmCvar_t	bot_debug_cover_spot;		// What cover spot are we going to?
 extern vmCvar_t	bot_debug_anim;				// what animation is the bot playing?
 
-// xmod SQLite database
+// parazit SQLite database
 extern vmCvar_t	g_userConfig;
 
 void	trap_Print  ( const string& );
@@ -2734,7 +2734,7 @@ qboolean G_LandmineSnapshotCallback( int entityNum, int clientNum );
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <game/etpro_mdx.h>
-#include <game/g_xmod.h>
+#include <game/g_parazit.h>
 #include <game/g_molotov.h>
 
 ///////////////////////////////////////////////////////////////////////////////

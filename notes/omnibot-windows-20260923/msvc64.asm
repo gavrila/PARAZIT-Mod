@@ -19,7 +19,7 @@ $unwind$probe DD 010401H
 	DD	04204H
 xdata	ENDS
 ; Function compile flags: /Ogtpy
-; File C:\Users\micha\AppData\Local\Temp\xmod-omnibot-abi-20260923\probe.cpp
+; File C:\Users\micha\AppData\Local\Temp\parazit-omnibot-abi-20260923\probe.cpp
 ;	COMDAT probe
 _TEXT	SEGMENT
 p$ = 48
@@ -39,7 +39,7 @@ $LN6:
 probe	ENDP
 _TEXT	ENDS
 ; Function compile flags: /Ogtpy
-; File C:\Users\micha\AppData\Local\Temp\xmod-omnibot-abi-20260923\probe.cpp
+; File C:\Users\micha\AppData\Local\Temp\parazit-omnibot-abi-20260923\probe.cpp
 ;	COMDAT ?AsInt@GameEntity@@QEBAHXZ
 _TEXT	SEGMENT
 this$ = 8

@@ -759,7 +759,7 @@ void G_DebugAddSkillPoints( gentity_t *ent, skillType_t skill, float points, con
 	if( best ) { best->hasaward = qtrue; }										\
 	Q_strcat( buffer, 1024, va( ";%s; %i ", best ? best->pers.netname : "", best ? best->sess.sessionTeam : -1 ) )
 
-// Nitmod-style presentation, using xmod's round statistics and objective events.
+// Nitmod-style presentation, using parazit's round statistics and objective events.
 static double G_RoundAwardValue(const gclient_t* cl, int award) {
     const roundAwardCounters_t& a = cl->pers.roundAwards;
     switch (award) {
@@ -782,7 +782,7 @@ static double G_RoundAwardValue(const gclient_t* cl, int award) {
 void G_BuildRoundAwards() {
     char* buffer = level.rpcsRoundAwards;
     buffer[0] = 0;
-    for (int award = 0; award < XMOD_ROUND_AWARDS; ++award) {
+    for (int award = 0; award < PARAZIT_ROUND_AWARDS; ++award) {
         gclient_t* best = NULL;
         double value = 0;
         for (int i = 0; i < level.numConnectedClients; ++i) {

@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 Stats::Stats() : AbstractBuiltin("stats", true) {
@@ -11,8 +11,8 @@ Stats::Stats() : AbstractBuiltin("stats", true) {
 AbstractCommand::PostAction Stats::doExecute(Context& txt) {
     if (txt._args.size() == 2 && txt._args[1] == "--top") {
         std::vector<std::pair<std::string, int64_t>> leaders;
-        xmod::flushPlayerStatistics();
-        if (!xmod::g_database || !xmod::g_database->readPlayerLeaders(leaders)) {
+        parazit::flushPlayerStatistics();
+        if (!parazit::g_database || !parazit::g_database->readPlayerLeaders(leaders)) {
             txt._ebuf << "The statistics database is unavailable.";
             return PA_ERROR;
         }
@@ -34,7 +34,7 @@ AbstractCommand::PostAction Stats::doExecute(Context& txt) {
         }
         Client* target;
         if (lookupPLAYER(txt._args[2], txt, target)) return PA_ERROR;
-        if (!xmod::resetPlayerStatistics(target->slot)) {
+        if (!parazit::resetPlayerStatistics(target->slot)) {
             txt._ebuf << "Could not reset totals for this authenticated player.";
             return PA_ERROR;
         }
@@ -66,11 +66,11 @@ AbstractCommand::PostAction Stats::doExecute(Context& txt) {
         << '\n' << "Accuracy: " << xvalue(accuracy) << "% (" << xvalue(hits) << '/' << xvalue(shots) << ')'
         << '\n' << "Revives: " << xvalue(cl.sess.aWeaponStats[WS_SYRINGE].hits)
         << "  Best revive spree: " << xvalue(cl.pers.roundAwards.bestReviveSpree);
-    const int user = xmod::authenticatedPlayerId(target->slot);
-    xmod::PlayerTotals totals;
+    const int user = parazit::authenticatedPlayerId(target->slot);
+    parazit::PlayerTotals totals;
     if (user && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats") &&
-        xmod::g_database && xmod::g_database->readPlayerTotals(user, totals)) {
-        using P = xmod::PlayerTotals;
+        parazit::g_database && parazit::g_database->readPlayerTotals(user, totals)) {
+        using P = parazit::PlayerTotals;
         const auto& value = totals.values;
         std::ostringstream ratios;
         ratios << std::fixed << std::setprecision(2)

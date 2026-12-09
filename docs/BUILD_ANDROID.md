@@ -1,6 +1,6 @@
-# Kompilieren von xmod für Android
+# Kompilieren von parazit für Android
 
-Diese Anleitung beschreibt, wie Sie die Android-Binaries von xmod kompilieren können. Die Anleitung richtet sich an Entwickler, die unter **Ubuntu 24.04** mit **CLion** als IDE arbeiten.
+Diese Anleitung beschreibt, wie Sie die Android-Binaries von parazit kompilieren können. Die Anleitung richtet sich an Entwickler, die unter **Ubuntu 24.04** mit **CLion** als IDE arbeiten.
 
 ## Inhaltsverzeichnis
 
@@ -15,7 +15,7 @@ Diese Anleitung beschreibt, wie Sie die Android-Binaries von xmod kompilieren k�
 
 ## Übersicht
 
-Das xmod Build-System unterstützt die Kompilierung von Android-Binaries für Enemy Territory Android-Clients. Es werden drei Android-Architekturen unterstützt:
+Das parazit Build-System unterstützt die Kompilierung von Android-Binaries für Enemy Territory Android-Clients. Es werden drei Android-Architekturen unterstützt:
 
 - **ARM64-v8a** (64-bit ARM) - Die primäre Architektur für moderne Android-Geräte
 - **x86_64** (64-bit Intel/AMD) - Für Android-Emulatoren und x86-basierte Geräte
@@ -183,7 +183,7 @@ Beide Befehle sollten den vollständigen Pfad ausgeben, z.B.:
 
 ### Übersicht: Android-Plattformen
 
-Das xmod Build-System unterstützt folgende Android-Plattformen:
+Das parazit Build-System unterstützt folgende Android-Plattformen:
 
 | PLATFORM | Architektur | Output-Datei (Beispiel: qagame) |
 |----------|-------------|--------------------------------|
@@ -198,7 +198,7 @@ Das xmod Build-System unterstützt folgende Android-Plattformen:
 Wechseln Sie in das Repository-Verzeichnis:
 
 ```bash
-cd ~/xmod
+cd ~/parazit
 ```
 
 **Release Build:**
@@ -266,7 +266,7 @@ PLATFORM=android-arm64 make release -j4
 ### Beispiel: Kompletter Build-Workflow
 
 ```bash
-cd ~/xmod
+cd ~/parazit
 
 # Clean vorherige Builds
 PLATFORM=android-arm64 make clean
@@ -287,7 +287,7 @@ PLATFORM=android-x86 make release -j$(nproc)
 
 1. Starten Sie CLion
 2. **File → Open**
-3. Wählen Sie das xmod Repository-Verzeichnis
+3. Wählen Sie das parazit Repository-Verzeichnis
 4. CLion erkennt automatisch das Makefile-Projekt
 
 ### Umgebungsvariablen in CLion setzen
@@ -608,15 +608,15 @@ Aktualisieren Sie die Umgebungsvariablen entsprechend.
 
 - [BUILD.md](BUILD.md) - Allgemeine Build-Anleitung für alle Plattformen
 - [BUILD_VS2022.md](BUILD_VS2022.md) - Windows Build mit Visual Studio 2022
-- [README.md](https://github.com/jay1110/xmod/blob/master/README.md) - Projekt-Übersicht und Features
-- [notes/BuildSystem.txt](https://github.com/jay1110/xmod/blob/master/notes/BuildSystem.txt) - Detaillierte Build-System Dokumentation
+- [README.md](https://github.com/gavrila/PARAZIT-Mod/blob/main/README.md) - Projekt-Übersicht und Features
+- [notes/BuildSystem.txt](https://github.com/gavrila/PARAZIT-Mod/blob/main/notes/BuildSystem.txt) - Detaillierte Build-System Dokumentation
 
 ## Support
 
 Bei Problemen:
 
 1. Überprüfen Sie diese Dokumentation
-2. Suchen Sie in den [GitHub Issues](https://github.com/jay1110/xmod/issues)
+2. Suchen Sie in den [GitHub Issues](https://github.com/gavrila/PARAZIT-Mod/issues)
 3. Erstellen Sie ein neues Issue mit:
    - Ihrer Ubuntu-Version
    - NDK-Version (`ls ~/Android/Sdk/ndk/`)

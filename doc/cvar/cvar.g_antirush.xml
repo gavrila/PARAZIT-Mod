@@ -10,7 +10,7 @@ The protected duration is a configurable fraction of the map timelimit, excludin
 Trickplant areas remain active throughout the match. Native rules do not require Lua or game logs.</para>
 <para>Use !aa or /aa for the objective editor and !antirush status/on/off for native mode management.
 Both commands use the admin system, its help and logs, and require g_admin 1.
-Player access requires an authenticated internal Xmod GUID and C/aa or C/antirush respectively;
+Player access requires an authenticated internal Parazit GUID and C/aa or C/antirush respectively;
 configured legacy levels and editor GUID permissions remain supported unless an explicit ACL denies access.
 GUID permission management requires both rights. Enabling/disabling selects mode 2 and saves its switch.
 The server console also accepts aa commands and antirush status/on/off. The loose antirush directory

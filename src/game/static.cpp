@@ -32,58 +32,58 @@ namespace cvar {
 namespace objects {
     Cvar bg_cpu ( "sv_cpu", "", CVAR_ROM );
 
-    Cvar bg_dynamiteTime    ( "g_dynamiteTime",   "30", CVAR_XMODINFO );
-    Cvar bg_glow            ( "g_glow",           "0",  CVAR_XMODINFO );
-    Cvar bg_misc            ( "g_misc",           "0",  CVAR_XMODINFO );
-    Cvar bg_panzerWar       ( "g_panzerWar",      "0",  CVAR_XMODINFO );
-    Cvar bg_poisonSyringes  ( "g_poisonSyringes", "0",  CVAR_XMODINFO );
-    Cvar bg_skills          ( "g_skills",         "0",  CVAR_XMODINFO );
-    Cvar bg_sniperWar       ( "g_sniperWar",      "0",  CVAR_XMODINFO );
-    Cvar bg_weapons         ( "g_weapons",        "0",  CVAR_XMODINFO );
-    Cvar bg_wolfrof         ( "g_wolfrof",        "0",  CVAR_XMODINFO );
+    Cvar bg_dynamiteTime    ( "g_dynamiteTime",   "30", CVAR_PARAZITINFO );
+    Cvar bg_glow            ( "g_glow",           "0",  CVAR_PARAZITINFO );
+    Cvar bg_misc            ( "g_misc",           "0",  CVAR_PARAZITINFO );
+    Cvar bg_panzerWar       ( "g_panzerWar",      "0",  CVAR_PARAZITINFO );
+    Cvar bg_poisonSyringes  ( "g_poisonSyringes", "0",  CVAR_PARAZITINFO );
+    Cvar bg_skills          ( "g_skills",         "0",  CVAR_PARAZITINFO );
+    Cvar bg_sniperWar       ( "g_sniperWar",      "0",  CVAR_PARAZITINFO );
+    Cvar bg_weapons         ( "g_weapons",        "0",  CVAR_PARAZITINFO );
+    Cvar bg_wolfrof         ( "g_wolfrof",        "0",  CVAR_PARAZITINFO );
 
-    Cvar bg_maxEngineers    ( "team_maxEngineers","-1", CVAR_XMODINFO );
-    Cvar bg_maxMedics       ( "team_maxMedics",   "-1", CVAR_XMODINFO );
-    Cvar bg_maxFieldOps     ( "team_maxFieldOps", "-1", CVAR_XMODINFO );
-    Cvar bg_maxCovertOps    ( "team_maxCovertOps","-1", CVAR_XMODINFO );
+    Cvar bg_maxEngineers    ( "team_maxEngineers","-1", CVAR_PARAZITINFO );
+    Cvar bg_maxMedics       ( "team_maxMedics",   "-1", CVAR_PARAZITINFO );
+    Cvar bg_maxFieldOps     ( "team_maxFieldOps", "-1", CVAR_PARAZITINFO );
+    Cvar bg_maxCovertOps    ( "team_maxCovertOps","-1", CVAR_PARAZITINFO );
 
-    Cvar bg_maxFlamers      ( "team_maxFlamers",  "-1", CVAR_XMODINFO );
-    Cvar bg_maxPanzers      ( "team_maxPanzers",  "-1", CVAR_XMODINFO );
-    Cvar bg_maxMG42s        ( "team_maxMG42s",    "-1", CVAR_XMODINFO );
-    Cvar bg_maxMortars      ( "team_maxMortars",  "-1", CVAR_XMODINFO );
-    Cvar bg_maxGrenLaunchers( "team_maxGrenLaunchers", "-1", CVAR_XMODINFO );
-    Cvar bg_maxM97s         ( "team_maxM97s",     "-1", CVAR_XMODINFO );
-    Cvar bg_maxPPSHs        ( "team_maxPPSHs",    "-1", CVAR_XMODINFO );
+    Cvar bg_maxFlamers      ( "team_maxFlamers",  "-1", CVAR_PARAZITINFO );
+    Cvar bg_maxPanzers      ( "team_maxPanzers",  "-1", CVAR_PARAZITINFO );
+    Cvar bg_maxMG42s        ( "team_maxMG42s",    "-1", CVAR_PARAZITINFO );
+    Cvar bg_maxMortars      ( "team_maxMortars",  "-1", CVAR_PARAZITINFO );
+    Cvar bg_maxGrenLaunchers( "team_maxGrenLaunchers", "-1", CVAR_PARAZITINFO );
+    Cvar bg_maxM97s         ( "team_maxM97s",     "-1", CVAR_PARAZITINFO );
+    Cvar bg_maxPPSHs        ( "team_maxPPSHs",    "-1", CVAR_PARAZITINFO );
 
-    Cvar bg_sk5_battle    ( "g_sk5_battle",    "1",    CVAR_XMODINFO );
-    Cvar bg_sk5_lightweap ( "g_sk5_lightweap", "1",    CVAR_XMODINFO );
-    Cvar bg_sk5_cvops     ( "g_sk5_cvops",     "7",    CVAR_XMODINFO );
-    Cvar bg_sk5_eng       ( "g_sk5_eng",       "127",  CVAR_XMODINFO );
-    Cvar bg_sk5_fdops     ( "g_sk5_fdops",     "3",    CVAR_XMODINFO );
-    Cvar bg_sk5_medic     ( "g_sk5_medic",     "243",  CVAR_XMODINFO );
-    Cvar bg_sk5_soldier   ( "g_sk5_soldier",   "7",    CVAR_XMODINFO );
+    Cvar bg_sk5_battle    ( "g_sk5_battle",    "1",    CVAR_PARAZITINFO );
+    Cvar bg_sk5_lightweap ( "g_sk5_lightweap", "1",    CVAR_PARAZITINFO );
+    Cvar bg_sk5_cvops     ( "g_sk5_cvops",     "7",    CVAR_PARAZITINFO );
+    Cvar bg_sk5_eng       ( "g_sk5_eng",       "127",  CVAR_PARAZITINFO );
+    Cvar bg_sk5_fdops     ( "g_sk5_fdops",     "3",    CVAR_PARAZITINFO );
+    Cvar bg_sk5_medic     ( "g_sk5_medic",     "243",  CVAR_PARAZITINFO );
+    Cvar bg_sk5_soldier   ( "g_sk5_soldier",   "7",    CVAR_PARAZITINFO );
 
-    Cvar bg_bulletmode    ( "g_bulletmode",    "0",    CVAR_XMODINFO );
-    Cvar bg_hitmode       ( "g_hitmode",       "0",    CVAR_XMODINFO );
+    Cvar bg_bulletmode    ( "g_bulletmode",    "0",    CVAR_PARAZITINFO );
+    Cvar bg_hitmode       ( "g_hitmode",       "0",    CVAR_PARAZITINFO );
 
-    Cvar bg_ammoUnlimited      ( "g_ammoUnlimited",      "0", CVAR_XMODINFO );
-    Cvar bg_ammoFireDelayNudge ( "g_ammoFireDelayNudge", "0", CVAR_XMODINFO );
-    Cvar bg_ammoNextDelayNudge ( "g_ammoNextDelayNudge", "0", CVAR_XMODINFO );
+    Cvar bg_ammoUnlimited      ( "g_ammoUnlimited",      "0", CVAR_PARAZITINFO );
+    Cvar bg_ammoFireDelayNudge ( "g_ammoFireDelayNudge", "0", CVAR_PARAZITINFO );
+    Cvar bg_ammoNextDelayNudge ( "g_ammoNextDelayNudge", "0", CVAR_PARAZITINFO );
 
-    Cvar bg_covertops          ( "g_covertops",          "0", CVAR_ARCHIVE | CVAR_XMODINFO );
+    Cvar bg_covertops          ( "g_covertops",          "0", CVAR_ARCHIVE | CVAR_PARAZITINFO );
 
-    Cvar bg_fixedphysics       ( "g_fixedphysics",        "1",   CVAR_XMODINFO );
-    Cvar bg_fixedphysicsfps    ( "g_fixedphysicsfps",     "125", CVAR_XMODINFO );
+    Cvar bg_fixedphysics       ( "g_fixedphysics",        "1",   CVAR_PARAZITINFO );
+    Cvar bg_fixedphysicsfps    ( "g_fixedphysicsfps",     "125", CVAR_PARAZITINFO );
 
-    Cvar bg_proneDelay         ( "g_proneDelay",          "0",   CVAR_XMODINFO );
+    Cvar bg_proneDelay         ( "g_proneDelay",          "0",   CVAR_PARAZITINFO );
 
-    Cvar bg_doubleJump         ( "g_doubleJump",          "0",   CVAR_XMODINFO );
-    Cvar bg_djHeight           ( "g_djHeight",            "1.4", CVAR_XMODINFO );
-    Cvar bg_weaponsenable      ( "g_weaponsenable",       "0",   CVAR_XMODINFO );
+    Cvar bg_doubleJump         ( "g_doubleJump",          "0",   CVAR_PARAZITINFO );
+    Cvar bg_djHeight           ( "g_djHeight",            "1.4", CVAR_PARAZITINFO );
+    Cvar bg_weaponsenable      ( "g_weaponsenable",       "0",   CVAR_PARAZITINFO );
 
-    // g_noReload and g_noCharge are synced via CVAR_XMODINFO for bgame use
-    Cvar g_noReload            ( "g_noReload",            "0",   CVAR_XMODINFO );
-    Cvar g_noCharge            ( "g_noCharge",            "0",   CVAR_XMODINFO );
+    // g_noReload and g_noCharge are synced via CVAR_PARAZITINFO for bgame use
+    Cvar g_noReload            ( "g_noReload",            "0",   CVAR_PARAZITINFO );
+    Cvar g_noCharge            ( "g_noCharge",            "0",   CVAR_PARAZITINFO );
 
     Cvar gameState( "gameState", "-1", CVAR_WOLFINFO | CVAR_ROM );
 
@@ -104,35 +104,35 @@ namespace objects {
     Cvar g_hitmodeReference    ( "g_hitmodeReference",     "1", 0, NULL );
     Cvar g_hitmodeZone         ( "g_hitmodeZone",          "1", 0, AbstractHitModel::cvarZone );
 
-    Cvar g_jxacEnable             ( "przac_enable",             "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
-    Cvar g_jxacScreenshotQuality  ( "przac_screenshotQuality",  "85",             CVAR_ARCHIVE );
-    Cvar g_jxacScreenshotPath     ( "przac_screenshotPath",     "przac/screenshots/", CVAR_ARCHIVE );
-    Cvar g_jxacCheckCvars         ( "przac_checkCvars",         "1",              CVAR_ARCHIVE );
-    Cvar g_jxacCheckWallhack      ( "przac_checkWallhack",      "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
-    Cvar g_jxacAutoBan            ( "przac_autoBan",            "0",              CVAR_ARCHIVE );
-    Cvar g_jxacAutoKick           ( "przac_autoKick",           "1",              CVAR_ARCHIVE );
-    Cvar g_jxacLogFile            ( "przac_logFile",            "przac/przac.log",  CVAR_ARCHIVE );
-    Cvar g_jxacHeartbeatTimeout   ( "przac_heartbeatTimeout",   "60000",          CVAR_ARCHIVE );
-    Cvar g_jxacCvarFile           ( "przac_cvarFile",           "przac/przac_cvars.cfg", CVAR_ARCHIVE );
-    Cvar g_jxacCheatFile          ( "przac_cheatFile",          "przac/przac_cheats.cfg", CVAR_ARCHIVE );
+    Cvar g_przacEnable             ( "przac_enable",             "1",              CVAR_ARCHIVE | CVAR_PARAZITINFO );
+    Cvar g_przacScreenshotQuality  ( "przac_screenshotQuality",  "85",             CVAR_ARCHIVE );
+    Cvar g_przacScreenshotPath     ( "przac_screenshotPath",     "przac/screenshots/", CVAR_ARCHIVE );
+    Cvar g_przacCheckCvars         ( "przac_checkCvars",         "1",              CVAR_ARCHIVE );
+    Cvar g_przacCheckWallhack      ( "przac_checkWallhack",      "1",              CVAR_ARCHIVE | CVAR_PARAZITINFO );
+    Cvar g_przacAutoBan            ( "przac_autoBan",            "0",              CVAR_ARCHIVE );
+    Cvar g_przacAutoKick           ( "przac_autoKick",           "1",              CVAR_ARCHIVE );
+    Cvar g_przacLogFile            ( "przac_logFile",            "przac/przac.log",  CVAR_ARCHIVE );
+    Cvar g_przacHeartbeatTimeout   ( "przac_heartbeatTimeout",   "60000",          CVAR_ARCHIVE );
+    Cvar g_przacCvarFile           ( "przac_cvarFile",           "przac/przac_cvars.cfg", CVAR_ARCHIVE );
+    Cvar g_przacCheatFile          ( "przac_cheatFile",          "przac/przac_cheats.cfg", CVAR_ARCHIVE );
     
-    // JXAC Feature toggles (synced to client so they don't send useless data)
-    Cvar g_jxacModuleScan         ( "przac_moduleScan",         "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
-    Cvar g_jxacAntiTamper         ( "przac_antiTamper",         "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
-    Cvar g_jxacCheckSpeedhack     ( "przac_checkSpeedhack",     "0",              CVAR_ARCHIVE );
+    // PRZAC Feature toggles (synced to client so they don't send useless data)
+    Cvar g_przacModuleScan         ( "przac_moduleScan",         "1",              CVAR_ARCHIVE | CVAR_PARAZITINFO );
+    Cvar g_przacAntiTamper         ( "przac_antiTamper",         "1",              CVAR_ARCHIVE | CVAR_PARAZITINFO );
+    Cvar g_przacCheckSpeedhack     ( "przac_checkSpeedhack",     "0",              CVAR_ARCHIVE );
     
-    // JXAC CVAR Scanner CVARs
-    Cvar g_jxacCvarScan           ( "przac_cvarScan",           "0",              CVAR_ARCHIVE );
-    Cvar g_jxacCvarScanWait       ( "przac_cvarScanWait",       "10000",          CVAR_ARCHIVE );
-    Cvar g_jxacCvarScanDelay      ( "przac_cvarScanDelay",      "750",            CVAR_ARCHIVE );
-    Cvar g_jxacCvarScanInterval   ( "przac_cvarScanInterval",   "300000",         CVAR_ARCHIVE );
-    Cvar g_jxacCvarScanMaxWarnings( "przac_cvarScanMaxWarnings","1",              CVAR_ARCHIVE );
+    // PRZAC CVAR Scanner CVARs
+    Cvar g_przacCvarScan           ( "przac_cvarScan",           "0",              CVAR_ARCHIVE );
+    Cvar g_przacCvarScanWait       ( "przac_cvarScanWait",       "10000",          CVAR_ARCHIVE );
+    Cvar g_przacCvarScanDelay      ( "przac_cvarScanDelay",      "750",            CVAR_ARCHIVE );
+    Cvar g_przacCvarScanInterval   ( "przac_cvarScanInterval",   "300000",         CVAR_ARCHIVE );
+    Cvar g_przacCvarScanMaxWarnings( "przac_cvarScanMaxWarnings","1",              CVAR_ARCHIVE );
     
-    // JXAC Config Files
-    Cvar g_jxacForceCvarFile      ( "przac_forceCvarFile",      "przac/przac_forcecvar.cfg", CVAR_ARCHIVE );
-    Cvar g_jxacCheatCvarFile      ( "przac_cheatCvarFile",      "przac/przac_cvarscan.cfg",  CVAR_ARCHIVE );
-    Cvar g_jxacCheatDbFile        ( "przac_cheatDbFile",        "przac/przac_cheats.cfg",    CVAR_ARCHIVE );
-    Cvar g_jxacMd5File            ( "przac_md5File",            "przac/przac_md5.cfg",       CVAR_ARCHIVE );
+    // PRZAC Config Files
+    Cvar g_przacForceCvarFile      ( "przac_forceCvarFile",      "przac/przac_forcecvar.cfg", CVAR_ARCHIVE );
+    Cvar g_przacCheatCvarFile      ( "przac_cheatCvarFile",      "przac/przac_cvarscan.cfg",  CVAR_ARCHIVE );
+    Cvar g_przacCheatDbFile        ( "przac_cheatDbFile",        "przac/przac_cheats.cfg",    CVAR_ARCHIVE );
+    Cvar g_przacMd5File            ( "przac_md5File",            "przac/przac_md5.cfg",       CVAR_ARCHIVE );
 
     Cvar g_maxLandmines ( "team_maxLandmines", "10" );
     Cvar g_maxTripmines ( "team_maxTripmines", "3" );
@@ -141,7 +141,7 @@ namespace objects {
     Cvar g_warmup       ( "g_warmup",          "60", 0, cb_g_warmup );
 
     Cvar g_kickMessage    ( "g_kickMessage",    "You have been kicked for ^G$TIME^*." );
-    Cvar g_kickTime       ( "g_kickTime",       "2m", CVAR_XMODCB_INIT, cb_g_kickTime );
+    Cvar g_kickTime       ( "g_kickTime",       "2m", CVAR_PARAZITCB_INIT, cb_g_kickTime );
     Cvar g_protestMessage ( "g_protestMessage", "Visit ^/www.myserver.com^* to file a protest" );
 
     Cvar sv_tempBanMessage( "sv_tempBanMessage", "", CVAR_ROM );
@@ -253,10 +253,10 @@ namespace builtins {
     Freeze           freeze;
     Glow             glow;
     Help             help;
-    JxacScreenshot   jxacScreenshot;
-    JxacScreenshotAll jxacScreenshotAll;
-    JxacStatus       jxacStatus;
-    JxacReload       jxacReload;
+    PrzacScreenshot   przacScreenshot;
+    PrzacScreenshotAll przacScreenshotAll;
+    PrzacStatus       przacStatus;
+    PrzacReload       przacReload;
     Kick             kick;
     Launch           launch;
     Launcha          launcha;

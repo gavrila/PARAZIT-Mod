@@ -19,8 +19,8 @@ After builds complete successfully:
 4. Download the artifacts you need
 
 **Available artifacts:**
-- `xmod-linux64-quick` - Quick test build (Linux 64-bit only) - *Available for 7 days*
-- `xmod-multiplatform-release` - Complete multi-platform package - *Available for 90 days*
+- `parazit-linux64-quick` - Quick test build (Linux 64-bit only) - *Available for 7 days*
+- `parazit-multiplatform-release` - Complete multi-platform package - *Available for 90 days*
 
 ### 🚀 Manual Build Trigger
 

@@ -1,0 +1,36 @@
+<refentry id="cvar.przac_screenshotPath">
+
+<refmeta>
+    <refentrytitle>przac_screenshotPath</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_screenshotPath</refname>
+    <refpurpose>sets the directory where PRZAC anticheat screenshots are saved</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_screenshotPath</command>
+        <arg><replaceable>"path"</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_screenshotPath</command>
+        <arg choice="plain"><literal>przac/screenshots/</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_screenshotPath</command>
+    sets the directory where PRZAC anticheat screenshots are saved.
+</para>
+</refsection>
+
+</refentry>

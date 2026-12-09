@@ -1,6 +1,6 @@
 # Windows Omni-Bot: Untersuchung vom 23.09.2026
 
-Ausgangsstand der Untersuchung: xmod 196b652. Die folgende Analyse wurde vor der unten dokumentierten Behebung erstellt.
+Ausgangsstand der Untersuchung: parazit 196b652. Die folgende Analyse wurde vor der unten dokumentierten Behebung erstellt.
 
 ## Befund
 
@@ -63,7 +63,7 @@ Die vorhandene game.vcxproj enthält Win32- und x64-Konfigurationen sowie
 beide Omni-Bot-Quelldateien. Die Release-Workflows verwenden dieses Projekt
 jedoch nicht. Seine vollständige Buildfähigkeit wurde hier nicht geprüft.
 
-Grenze des Befunds: Im untersuchten xmod-Arbeitsordner lagen keine betroffenen
+Grenze des Befunds: Im untersuchten parazit-Arbeitsordner lagen keine betroffenen
 Windows-Binaries und keine Serverlogs. Deshalb ist nicht belegt, welche
 Bot-DLL der Nutzer tatsächlich lädt und ob der konkrete Fehler bereits beim
 Laden oder erst beim Callback eintritt. Es wurde keine vollständige

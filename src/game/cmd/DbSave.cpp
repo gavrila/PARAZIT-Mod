@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <game/xmod_globals.h>
+#include <game/parazit_globals.h>
 
 namespace cmd {
 
@@ -32,9 +32,9 @@ DbSave::doExecute( Context& txt )
     // SQLite database auto-saves, but we can report counts
     int userCount = 0;
     int banCount = 0;
-    if (::xmod::g_database && ::xmod::g_database->isOpened()) {
-        userCount = ::xmod::g_database->getUserCount();
-        banCount = ::xmod::g_database->getBanCount();
+    if (::parazit::g_database && ::parazit::g_database->isOpened()) {
+        userCount = ::parazit::g_database->getUserCount();
+        banCount = ::parazit::g_database->getBanCount();
     }
 
     Buffer buf;

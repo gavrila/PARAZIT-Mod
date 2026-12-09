@@ -48,15 +48,3 @@ source registrations are read.
 Configuration follows the official
 [Read the Docs v2 reference](https://docs.readthedocs.com/platform/stable/config-file/v2.html)
 and [Sphinx Markdown support](https://www.sphinx-doc.org/en/master/usage/markdown.html).
-
-## Deutsch
-
-Die Website wird mit Sphinx und MyST erzeugt. Der Einstieg ist `docs/index.md`,
-die Build-Konfiguration liegt in `docs/conf.py`. Die Befehls- und Cvar-Seiten
-werden automatisch aus den vorhandenen XML-Dateien und den aktuellen
-Server-Cvar-Registrierungen erzeugt.
-
-Die obigen Befehle im Projektverzeichnis ausführen und danach
-`docs/_build/html/index.html` öffnen. Generierte Dateien nicht bearbeiten oder
-einchecken. Für Read the Docs muss der ausgewählte Branch die neue
-Konfiguration enthalten; anschließend den Dokumentationsbuild neu starten.

@@ -5838,11 +5838,13 @@ static void UI_BuildServerDisplayList(qboolean force) {
 				}
 			}*/
 
-			trap_Cvar_Update( &ui_browserShowXmodOnly );
-			if( ui_browserShowXmodOnly.integer ) {
-				int cmp = Q_stricmp( Info_ValueForKey( info, "game" ), "xmod" );
-				if( ( cmp && ui_browserShowXmodOnly.integer == 1 ) ||
-					( !cmp && ui_browserShowXmodOnly.integer == 2 ) ) {
+			trap_Cvar_Update( &ui_browserShowParazitOnly );
+			if( ui_browserShowParazitOnly.integer ) {
+				const char* game = Info_ValueForKey(info, "game");
+				const bool different = Q_stricmp(game, "parazit") && Q_stricmp(game, "xmod");
+				const int cmp = different ? 1 : 0;
+				if( ( cmp && ui_browserShowParazitOnly.integer == 1 ) ||
+					( !cmp && ui_browserShowParazitOnly.integer == 2 ) ) {
 					trap_LAN_MarkServerVisible( ui_netSource.integer, i, qfalse );
 					continue;
 				}
@@ -6534,7 +6536,8 @@ const char *UI_FeederItemText( float feederID, int index, int column, qhandle_t 
 						weaponrestrictions = atoi( Info_ValueForKey( info, "weaprestrict" ) );
 						antilag = atoi( Info_ValueForKey( info, "g_antilag" ) );
 						balancedteams = atoi( Info_ValueForKey( info, "balancedteams" ) );
-						mod = (Q_stricmp(Info_ValueForKey(info, "game"), "xmod")) ? 0 : 1;
+						mod = !Q_stricmp(Info_ValueForKey(info, "game"), "parazit") ||
+						      !Q_stricmp(Info_ValueForKey(info, "game"), "xmod");
 
 						if( needpass ) handles[0] = uiInfo.passwordFilter; else handles[0] = -1;
 						if( friendlyfire ) handles[1] = uiInfo.friendlyFireFilter; else handles[1] = -1;
@@ -6543,7 +6546,7 @@ const char *UI_FeederItemText( float feederID, int index, int column, qhandle_t 
 						if( weaponrestrictions < 100 ) handles[4] = uiInfo.weaponRestrictionsFilter; else handles[4] = -1;
 						if( antilag ) handles[5] = uiInfo.antiLagFilter; else handles[5] = -1;
 						if( balancedteams ) handles[6] = uiInfo.teamBalanceFilter; else handles[6] = -1;
-						if( mod ) handles[7] = uiInfo.xmodOnlyFilter; else handles[7] = -1;
+						if( mod ) handles[7] = uiInfo.parazitOnlyFilter; else handles[7] = -1;
 						return "";
 					}
 				case SORT_FAVOURITES:
@@ -7542,7 +7545,7 @@ void _UI_Init( qboolean inGameLoad ) {
 	uiInfo.weaponRestrictionsFilter = trap_R_RegisterShaderNoMip( "ui/assets/filter_weap.tga" );
 	uiInfo.antiLagFilter = trap_R_RegisterShaderNoMip( "ui/assets/filter_antilag.tga" );
 	uiInfo.teamBalanceFilter = trap_R_RegisterShaderNoMip( "ui/assets/filter_balance.tga" );
-	uiInfo.xmodOnlyFilter = trap_R_RegisterShaderNoMip( "ui/assets/icon_xmod.tga" );
+	uiInfo.parazitOnlyFilter = trap_R_RegisterShaderNoMip( "ui/assets/icon_parazit" );
 
 	uiInfo.campaignMap = trap_R_RegisterShaderNoMip( "gfx/loading/camp_map.tga" );
 
@@ -7878,7 +7881,7 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			Menus_OpenByName( "ingame_privatemessage" );
 			return;
 
-		// xmod - admin chat
+		// parazit - admin chat
 		case UIMENU_INGAME_ADMINCHAT:
 			trap_Key_SetCatcher( KEYCATCH_UI );
 			Menus_OpenByName( "ingame_messagemode5" );
@@ -8271,7 +8274,7 @@ vmCvar_t	ui_browserShowPunkBuster;			// DHM - Nerve
 vmCvar_t	ui_browserShowAntilag;	// TTimo
 vmCvar_t	ui_browserShowWeaponsRestricted;
 vmCvar_t	ui_browserShowTeamBalanced;
-vmCvar_t	ui_browserShowXmodOnly;
+vmCvar_t	ui_browserShowParazitOnly;
 
 vmCvar_t	ui_serverStatusTimeOut;
 
@@ -8426,7 +8429,7 @@ cvarTable_t		cvarTable[] = {
 	{ &ui_browserShowAntilag, "ui_browserShowAntilag", "0", CVAR_ARCHIVE },
 	{ &ui_browserShowWeaponsRestricted, "ui_browserShowWeaponsRestricted", "0", CVAR_ARCHIVE },
 	{ &ui_browserShowTeamBalanced, "ui_browserShowTeamBalanced", "0", CVAR_ARCHIVE },
-	{ &ui_browserShowXmodOnly, "ui_browserShowXmodOnly", "0", CVAR_ARCHIVE },
+	{ &ui_browserShowParazitOnly, "ui_browserShowParazitOnly", "0", CVAR_ARCHIVE },
 
 	{ &ui_serverStatusTimeOut, "ui_serverStatusTimeOut", "7000", CVAR_ARCHIVE},
 
@@ -8578,12 +8581,12 @@ cvarTable_t		cvarTable[] = {
 	//bani
 	{ &ui_autoredirect, "ui_autoredirect", "0", CVAR_ARCHIVE },
 
-    // Xmod version tracking
-    { NULL, "ui_xmod_title",       XMOD_title,       CVAR_ROM },
-    { NULL, "ui_xmod_buildTarget", XMOD_buildTarget, CVAR_ROM },
-    { NULL, "ui_xmod_repoLCDate",  XMOD_repoLCDate,  CVAR_ROM },
-    { NULL, "ui_xmod_repoLCRev",   XMOD_repoLCRev,   CVAR_ROM },
-    { NULL, "ui_xmod_repoUUID",    XMOD_repoUUID,    CVAR_ROM },
+    // Parazit version tracking
+    { NULL, "ui_parazit_title",       PARAZIT_title,       CVAR_ROM },
+    { NULL, "ui_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
+    { NULL, "ui_parazit_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
+    { NULL, "ui_parazit_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
+    { NULL, "ui_parazit_repoUUID",    PARAZIT_repoUUID,    CVAR_ROM },
 };
 
 int		cvarTableSize = sizeof(cvarTable) / sizeof(cvarTable[0]);

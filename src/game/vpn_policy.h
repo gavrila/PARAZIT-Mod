@@ -19,7 +19,7 @@ struct IpEntry {
 struct GuidEntry {
     std::string guid;
     std::string reason;
-    bool legacy = false; // retained Nitmod 32-character GUIDs never authorize Xmod
+    bool legacy = false; // retained Nitmod 32-character GUIDs never authorize Parazit
 };
 struct Counts {
     bool available = false;

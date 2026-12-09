@@ -9,7 +9,7 @@
 
 #include <bgame/impl.h>
 #include <game/g_weaponscripts.h>
-#include <game/g_xmod.h>
+#include <game/g_parazit.h>
 #include <bgame/numeric_text.h>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -205,7 +205,7 @@ bool parseBoth(ScriptLexer& lexer, weaponScriptDef_t& script, const char* filena
                 lexer.cursor = saved; value = 1;
             }
         } else {
-            if (!XmodParseFiniteDecimal(token, value) || !(value >= 0 && value <= 65535)) return false;
+            if (!ParazitParseFiniteDecimal(token, value) || !(value >= 0 && value <= 65535)) return false;
             if (field != WSF_SPREAD_RATIO && field != WSF_MOVESPEED && value != (int)value) return false;
             if ((field == WSF_SPREAD_RATIO || field == WSF_MOVESPEED) && value > 100) return false;
         }
@@ -329,9 +329,9 @@ void G_BuildWeaponScriptInfo(int weapon, char* info, int size) {
 }
 
 void G_SendWeaponScripts(int clientNum) {
-    if (clientNum >= 0) G_SendXmodCS(clientNum);
+    if (clientNum >= 0) G_SendParazitCS(clientNum);
     else for (int i = 0; i < level.maxclients; ++i)
-        if (level.clients[i].pers.connected == CON_CONNECTED) G_SendXmodCS(i);
+        if (level.clients[i].pers.connected == CON_CONNECTED) G_SendParazitCS(i);
 }
 void G_BroadcastWeaponScripts() { G_SendWeaponScripts(-1); }
 

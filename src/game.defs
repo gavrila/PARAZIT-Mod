@@ -2,7 +2,7 @@ MODULE.GAME.srcs.pch = $(filter-out $(MODULE.GAME.srcs.nch),$(sort \
     $(wildcard $(PROJECT/)src/game/*.cpp) \
     $(wildcard $(PROJECT/)src/game/cmd/*.cpp) \
     $(wildcard $(PROJECT/)src/game/cvar/*.cpp) \
-    $(wildcard $(PROJECT/)src/game/jxac/*.cpp) \
+    $(wildcard $(PROJECT/)src/game/przac/*.cpp) \
     $(wildcard $(PROJECT/)src/game/str/*.cpp) \
     $(wildcard $(PROJECT/)src/game/$(PROJECT.platspecific)/*.cpp) \
 	\

@@ -6,7 +6,7 @@
 
 // Validate text before converting: -ffast-math can optimize away isfinite(),
 // including bit-based checks of a value already treated as floating point.
-inline bool XmodParseFiniteDecimal(const char* text, double& value) {
+inline bool ParazitParseFiniteDecimal(const char* text, double& value) {
     if (!text || !*text) return false;
     const char* p = text;
     if (*p == '+' || *p == '-') ++p;

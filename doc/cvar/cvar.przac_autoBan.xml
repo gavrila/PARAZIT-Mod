@@ -1,0 +1,37 @@
+<refentry id="cvar.przac_autoBan">
+
+<refmeta>
+    <refentrytitle>przac_autoBan</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_autoBan</refname>
+    <refpurpose>enables automatic banning of players detected cheating by PRZAC</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_autoBan</command>
+        <arg><replaceable>mode</replaceable></arg>
+    </cmdsynopsis>
+	&boolean.mode;
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_autoBan</command>
+        <arg choice="plain"><literal>0</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_autoBan</command>
+    enables automatic banning of players detected cheating by PRZAC.
+</para>
+</refsection>
+
+</refentry>

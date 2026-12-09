@@ -1,0 +1,28 @@
+<refentry id="cmd.przac_status">
+
+<refmeta>
+    <refentrytitle>przac_status</refentrytitle>
+    <manvolnum>1</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_status</refname>
+    <refpurpose>Show PRZAC status for all players or a specific player.</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>!przac_status</command>
+        <arg><replaceable>PLAYER</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_status</command>
+    Show PRZAC status for all players or a specific player.
+</para>
+</refsection>
+
+</refentry>

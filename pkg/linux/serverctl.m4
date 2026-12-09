@@ -20,11 +20,11 @@ dnl
 ##
 ##     /home/etserver/server1/
 ##     /home/etserver/server1/etmain/
-##     /home/etserver/server1/xmod/
-##     /home/etserver/server1/xmod/qagame.mp.i386.so
-##     /home/etserver/server1/xmod/__pk3
-##     /home/etserver/server1/xmod/parazit.cfg
-##     /home/etserver/server1/xmod/server.cfg
+##     /home/etserver/server1/parazit/
+##     /home/etserver/server1/parazit/qagame.mp.i386.so
+##     /home/etserver/server1/parazit/__pk3
+##     /home/etserver/server1/parazit/parazit.cfg
+##     /home/etserver/server1/parazit/server.cfg
 ##     /home/etserver/server1/log/
 ##     /home/etserver/server1/serverctl
 ##
@@ -36,8 +36,8 @@ dnl
 ## arbitrary and can be anything but keep it simple and without spaces.
 ##
 ## etmain/    is an empty dir but is a good place to put custom maps.
-## xmod/    is where all xmod-specific stuff goes. So copy the qagame
-##            module, PK3 and parazit.cfg (both found in Xmod's bundle).
+## parazit/    is where all parazit-specific stuff goes. So copy the qagame
+##            module, PK3 and parazit.cfg (both found in Parazit's bundle).
 ##            Also create a server.cfg that at some point exec's parazit.cfg .
 ## log/       is an empty dir where the server's output will be captured.
 ## serverctl  is THIS script. Make sure it has execute permissions.
@@ -226,7 +226,7 @@ server_loop()
             +set com_zonemegs   "48" \
             +set dedicated      "2" \
             +set fs_basepath    "$ET_BASE" \
-            +set fs_game        "xmod" \
+            +set fs_game        "parazit" \
             +set fs_homepath    "$ET_HOME" \
             +set net_ip         "$ET_IP" \
             +set net_port       "$ET_PORT" \

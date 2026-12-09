@@ -1,0 +1,37 @@
+<refentry id="cvar.przac_antiTamper">
+
+<refmeta>
+    <refentrytitle>przac_antiTamper</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_antiTamper</refname>
+    <refpurpose>enables PRZAC anti-tamper protection to detect modifications to the client game module</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_antiTamper</command>
+        <arg><replaceable>mode</replaceable></arg>
+    </cmdsynopsis>
+	&boolean.mode;
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_antiTamper</command>
+        <arg choice="plain"><literal>1</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_antiTamper</command>
+    enables PRZAC anti-tamper protection to detect modifications to the client game module.
+</para>
+</refsection>
+
+</refentry>

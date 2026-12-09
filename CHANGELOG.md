@@ -7,6 +7,11 @@
 - Add scheduled and console-triggered private server snapshots with SQLite verification and retention.
 - Document offline restoration for player data and server configuration.
 
+### Modified
+
+- Apply PARAZIT and PRZAC branding throughout the source, client menus, HUD, sound paths, and documentation.
+- Migrate the local client identity file without changing existing player GUID values.
+
 ## 2.4.4 (unreleased)
 
 ### Added

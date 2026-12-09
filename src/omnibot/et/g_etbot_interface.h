@@ -10,7 +10,7 @@
 
 #define OMNIBOT_NAME "xmod"
 #define OMNIBOT_MODNAME "xmod" // Preserve upstream bot compatibility
-#define OMNIBOT_MODVERSION XMOD_version
+#define OMNIBOT_MODVERSION PARAZIT_version
 
 //////////////////////////////////////////////////////////////////////////
 // g_OmniBotFlags bits

@@ -1,6 +1,6 @@
-# Building xmod with Visual Studio 2022 and WSL2
+# Building parazit with Visual Studio 2022 and WSL2
 
-This document describes how to build all platform variants of xmod (Windows 32-bit, Windows 64-bit, Linux 32-bit, Linux 64-bit) from a Windows development environment using Visual Studio 2022 and WSL2, and create a complete release package identical to the GitHub workflow output.
+This document describes how to build all platform variants of parazit (Windows 32-bit, Windows 64-bit, Linux 32-bit, Linux 64-bit) from a Windows development environment using Visual Studio 2022 and WSL2, and create a complete release package identical to the GitHub workflow output.
 
 ## Table of Contents
 
@@ -171,10 +171,10 @@ The local build produces identical output to GitHub Actions, with these differen
 
 For issues:
 1. Check this documentation
-2. Review GitHub issues: https://github.com/jay1110/xmod/issues
+2. Review GitHub issues: https://github.com/gavrila/PARAZIT-Mod/issues
 3. Create a new issue with error details
 
 ## See Also
 
 - [BUILD.md](BUILD.md) - Makefile-based build documentation
-- [README.md](https://github.com/jay1110/xmod/blob/master/README.md) - Project overview
+- [README.md](https://github.com/gavrila/PARAZIT-Mod/blob/main/README.md) - Project overview

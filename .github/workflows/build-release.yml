@@ -159,7 +159,7 @@ jobs:
           # Create the pk3 file (contains all pak data + cgame/ui for all platforms)
           # Editable server configuration must never be sent to clients in the PK3.
           test ! -d pak-combined/antirush
-          test ! -d pak-combined/jxac
+          test ! -d pak-combined/przac
           test ! -d pak-combined/przac
           cd pak-combined
           if [ "$(ls -A 2>/dev/null)" ]; then

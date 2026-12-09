@@ -8,7 +8,7 @@ About::About()
     : AbstractBuiltin( "about", true )
 {
     __usage << xvalue( "!" + _name );
-    __descr << "Shows information about the version of " << xnone( XMOD_namex ) << " that is currently installed.";
+    __descr << "Shows information about the version of " << xnone( PARAZIT_namex ) << " that is currently installed.";
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -33,10 +33,10 @@ About::doExecute( Context& txt )
     colA.suffix  = ":";
 
     Buffer buf;
-    buf << xnone(XMOD_titlex)
-        << '\n' << colA( "URL homepage" ) << colB( XMOD_website )
-        << '\n' << colA( "IRC channel" )  << colB( XMOD_irc )
-        << '\n' << colA( "build date" )   << colB( XMOD_buildDate );
+    buf << xnone(PARAZIT_titlex)
+        << '\n' << colA( "URL homepage" ) << colB( PARAZIT_website )
+        << '\n' << colA( "IRC channel" )  << colB( PARAZIT_irc )
+        << '\n' << colA( "build date" )   << colB( PARAZIT_buildDate );
 
     printCpm( txt._client, buf, true );
     return PA_NONE;

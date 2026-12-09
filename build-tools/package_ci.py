@@ -7,7 +7,7 @@ from stage_server_files import version
 root = Path('release/parazit-multiplatform')
 mod = root / 'parazit'
 assert (mod / 'parazit.cfg').is_file()
-assert not (mod / 'xmod.cfg').exists()
+assert not (mod / 'parazit.cfg').exists()
 platforms = ('windows-x86', 'windows-x64', 'linux-x86', 'linux-x64', 'linux-arm64', 'macos', 'wasm32', 'android/arm64-v8a', 'android/armeabi-v7a', 'android/x86', 'android/x86_64')
 pk3 = mod / ('parazit-' + version() + '.pk3')
 with zipfile.ZipFile(pk3, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -17,7 +17,7 @@ with zipfile.ZipFile(pk3, 'w', zipfile.ZIP_DEFLATED) as z:
         rel = p.relative_to('pak')
         if any(x.startswith('.') for x in rel.parts) or rel.name in ('pak.defs', 'pak.rules'):
             continue
-        if rel.parts[0].lower() in ('antirush', 'vpn', 'jxac', 'przac') or p.suffix.lower() in ('.db', '.sqlite', '.log', '.cache', '.bak') or p.name.lower() in ('server.cfg', 'server-private.cfg', 'xmod.cfg', 'parazit.cfg'):
+        if rel.parts[0].lower() in ('antirush', 'vpn', 'przac', 'przac') or p.suffix.lower() in ('.db', '.sqlite', '.log', '.cache', '.bak') or p.name.lower() in ('server.cfg', 'server-private.cfg', 'parazit.cfg', 'parazit.cfg'):
             raise ValueError(rel)
         z.write(p, rel.as_posix())
     z.writestr('parazit-' + version() + '.dat', '')

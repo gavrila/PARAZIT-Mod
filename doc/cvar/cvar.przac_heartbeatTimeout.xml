@@ -1,0 +1,36 @@
+<refentry id="cvar.przac_heartbeatTimeout">
+
+<refmeta>
+    <refentrytitle>przac_heartbeatTimeout</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_heartbeatTimeout</refname>
+    <refpurpose>sets the timeout in milliseconds for PRZAC client heartbeats</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_heartbeatTimeout</command>
+        <arg><replaceable>milliseconds</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_heartbeatTimeout</command>
+        <arg choice="plain"><literal>60000</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_heartbeatTimeout</command>
+    sets the timeout in milliseconds for PRZAC client heartbeats. Clients that fail to respond within this time are flagged.
+</para>
+</refsection>
+
+</refentry>

@@ -1,0 +1,40 @@
+<refentry id="cvar.przac_logFile">
+
+<refmeta>
+    <refentrytitle>przac_logFile</refentrytitle>
+    <manvolnum>cvar</manvolnum>
+</refmeta>
+
+<refnamediv>
+    <refname>przac_logFile</refname>
+    <refpurpose>sets the filename for the PRZAC anticheat log</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+    <cmdsynopsis>
+        <command>przac_logFile</command>
+        <arg><replaceable>"filename"</replaceable></arg>
+    </cmdsynopsis>
+</refsynopsisdiv>
+
+<refsection>
+<title>Default</title>
+    <cmdsynopsis>
+        <command>przac_logFile</command>
+        <arg choice="plain"><literal>przac/przac.log</literal></arg>
+    </cmdsynopsis>
+</refsection>
+
+<refsection>
+<title>Description</title>
+<para>
+    <command>przac_logFile</command>
+    sets the filename for the PRZAC anticheat log. Relative filenames are resolved
+    beneath <literal>fs_homepath/fs_game</literal>; the default is
+    <literal>fs_homepath/fs_game/przac/przac.log</literal>. Parent directories are
+    created automatically. Explicit absolute custom filenames remain supported.
+    Existing files are appended to; an empty filename disables this log.
+</para>
+</refsection>
+
+</refentry>

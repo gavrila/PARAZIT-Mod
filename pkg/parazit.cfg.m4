@@ -582,7 +582,7 @@ set g_warnDecay "1"
 set g_warnMuteLevel "50"
 
 // set server watermark used for client display.
-set g_watermark "xmod"
+set g_watermark "parazit"
 
 // set amount of time before watermark begins to fade.
 set g_watermarkFadeAfter "60"
@@ -780,45 +780,61 @@ set omnibot_path ""
 // PRZAC
 // ==========================================================================
 
+// enables PRZAC anti-tamper protection to detect modifications to the client game module.
 set przac_antiTamper "1"
 
 // Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database.
 set przac_autoBan "0"
 
+// enables automatic kicking of players detected cheating by PRZAC.
 set przac_autoKick "1"
 
+// sets the configuration file containing CVAR names to scan for on clients during CVAR scan cycles.
 set przac_cheatCvarFile "przac/przac_cvarscan.cfg"
 
+// sets the configuration file containing the cheat signature database for PRZAC module scanning.
 set przac_cheatDbFile "przac/przac_cheats.cfg"
 
+// sets the configuration file containing cheat signature definitions for PRZAC detection.
 set przac_cheatFile "przac/przac_cheats.cfg"
 
+// enables PRZAC CVAR checking to detect known cheat CVARs on clients.
 set przac_checkCvars "1"
 
+// enables PRZAC speedhack detection.
 set przac_checkSpeedhack "0"
 
+// enables PRZAC wallhack detection.
 set przac_checkWallhack "1"
 
 // Optional legacy PRZAC cvar-list file. See PRZAC.md for current rule files.
 set przac_cvarFile "przac/przac_cvars.cfg"
 
+// enables PRZAC CVAR scanning to detect cheat CVARs injected by external programs.
 set przac_cvarScan "0"
 
+// sets the delay in milliseconds between individual CVAR scan requests sent to the client.
 set przac_cvarScanDelay "750"
 
+// sets the interval in milliseconds between complete CVAR scan cycles.
 set przac_cvarScanInterval "300000"
 
+// sets the maximum number of CVAR scan warnings before a player is kicked or banned.
 set przac_cvarScanMaxWarnings "1"
 
+// sets the initial wait time in milliseconds before PRZAC begins CVAR scanning after a client connects.
 set przac_cvarScanWait "10000"
 
+// enables the PRZAC anticheat system.
 set przac_enable "1"
 
 // Forced client cvars; reload with !przac_reload after editing.
 set przac_forceCvarFile "przac/przac_forcecvar.cfg"
 
+// sets the timeout in milliseconds for PRZAC client heartbeats.
 set przac_heartbeatTimeout "60000"
 
+// sets the filename for the PRZAC anticheat log.
 set przac_logFile "przac/przac.log"
 
 // Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload.
@@ -827,8 +843,10 @@ set przac_md5File "przac/przac_md5.cfg"
 // Loaded-module hashes and Windows memory fingerprints. !przac_status shows reported scan coverage; see PRZAC.md.
 set przac_moduleScan "1"
 
+// sets the directory where PRZAC anticheat screenshots are saved.
 set przac_screenshotPath "przac/screenshots/"
 
+// sets the JPEG quality for anticheat screenshots.
 set przac_screenshotQuality "85"
 
 // ==========================================================================
@@ -949,17 +967,17 @@ set lua_allowedModules ""
 // g_needpass "0" (read-only)
 // g_nextTimeLimit "0" (engine/session state)
 // g_oldCampaign "" (read-only)
+// g_parazit_buildTarget "<build-dependent>" (read-only)
+// g_parazit_repoLCDate "<build-dependent>" (read-only)
+// g_parazit_repoLCRev "<build-dependent>" (read-only)
+// g_parazit_repoUUID "<build-dependent>" (read-only)
+// g_parazit_title "<build-dependent>" (read-only)
 // g_restarted "0" (read-only)
 // g_scriptDebug "0" (cheat/development)
 // g_scriptDebugLevel "0" (cheat/development)
 // g_scriptName "" (cheat/development)
 // g_swapteams "0" (read-only)
 // g_test "0" (engine/session state)
-// g_xmod_buildTarget "<build-dependent>" (read-only)
-// g_xmod_repoLCDate "<build-dependent>" (read-only)
-// g_xmod_repoLCRev "<build-dependent>" (read-only)
-// g_xmod_repoUUID "<build-dependent>" (read-only)
-// g_xmod_title "<build-dependent>" (read-only)
 // gamedate "<build-dependent>" (read-only)
 // gamename "<build-dependent>" (read-only)
 // gameState "-1" (read-only)
