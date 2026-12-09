@@ -1,5 +1,29 @@
 # PARAZIT-Mod changelog
 
+## 2.4.1 (unreleased)
+
+### English
+
+#### Added
+
+- Fill objective teams with managed Omni-Bot players while reserving slots for humans.
+- Optionally balance human teams during warmup or when an eligible player is in limbo.
+
+#### Fixed
+
+- Prevent bots using the loopback address from receiving local referee privileges.
+
+### Deutsch
+
+#### Added
+
+- Objective-Teams mit verwalteten Omni-Bots auffüllen und Plätze für Menschen freihalten.
+- Menschliche Teams optional im Warmup oder bei einem geeigneten Spieler im Limbo ausgleichen.
+
+#### Fixed
+
+- Bots mit Loopback-Adresse erhalten keine lokalen Schiedsrichterrechte.
+
 ## 2.4.0 (unreleased)
 
 ### English
