@@ -1212,6 +1212,10 @@ typedef struct {
 	float		covertopsChargeTimeModifier[2];
 
 	int			firstbloodTeam;
+	// PARAZIT match combat features. Bounty is a client slot and is cleared on disconnect.
+	int			parazitBountyClient;
+	int			parazitBountyStreak;
+	unsigned short parazitNemesisKills[MAX_CLIENTS][MAX_CLIENTS];
 	int			teamEliminateTime;
 	int			lmsWinningTeam;
 

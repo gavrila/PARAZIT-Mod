@@ -16,6 +16,24 @@
 - Generate the new server settings from native cvar registrations.
 - Require a server restart after changing the latched game-mode setting and document the verified runtime setup.
 
+## 2.5.1 (unreleased)
+
+### Added
+
+- Add optional human-only bounty, nemesis, and match MVP announcements and rewards.
+- Add a PARAZIT-styled Camera Options menu for the existing missile camera and optional private kill camera.
+- Add a graphical lifetime kill leaderboard to the authenticated Player Profile.
+- Add server cvars to configure combat reward thresholds and skill points.
+- Add an independent first-blood announcement toggle while preserving the legacy kill-spree behavior.
+- Add an optional private post-death camera that uses only the attacker's entity when it is present in the victim's normal snapshot.
+- Add native regression coverage for bounty, nemesis, MVP selection, reward setting bounds, and armed-dynamite protection.
+
+### Fixed
+
+- Replace the remaining legacy Xmod title in the PARAZIT main menu with the color-styled PARAZIT name.
+- Allow the existing canister-kick feature to move loose unarmed dynamite while leaving armed objectives fixed, and reject invalid touch entities safely.
+- Keep the optional kill camera unavailable to spectators and followed players, and maintain compatibility with older `xdeath` server commands.
+
 ## 2.5.0 (unreleased)
 
 ### Modified

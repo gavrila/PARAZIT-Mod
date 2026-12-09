@@ -1,4 +1,13 @@
 #include <bgame/impl.h>
+#include "parazit_combat_rewards.h"
+
+static void ParazitFormatCombatName(char *output, size_t outputSize, const char *input) {
+	Q_strncpyz(output, input ? input : "", outputSize);
+	for (unsigned char *character = reinterpret_cast<unsigned char *>(output); *character; ++character) {
+		if (*character < 32 || *character == 127 || *character == '"' ||
+		    *character == '\\' || *character == ';') *character = ' ';
+	}
+}
 
 /************************************************************
 *                                                           *
@@ -119,17 +128,82 @@ G_FirstBlood
 void G_FirstBlood( gentity_t *ent ) {
 	gentity_t *tent;
 
+	if (!g_killingSpree.integer && !g_parazitFirstBlood.integer)
+		return;
 	if ( *level.firstBloodPlayer )
 		return;
 
 	Q_strncpyz(level.firstBloodPlayer,ent->client->pers.netname, sizeof(level.firstBloodPlayer));
 
-	if( g_killingSpree.integer ) {
-		AP(va("cp \"%s ^fhad ^ffirst ^fblood!\n\" 2", ent->client->pers.netname));
+	AP(va("cp \"%s ^fhad ^ffirst ^fblood!\n\" 2", ent->client->pers.netname));
 
-		// Send sound
-		tent = G_TempEntity( vec3_origin, EV_FIRSTBLOOD );
-		tent->r.svFlags = SVF_BROADCAST;
+	// Send sound
+	tent = G_TempEntity( vec3_origin, EV_FIRSTBLOOD );
+	tent->r.svFlags = SVF_BROADCAST;
+}
+
+// PARAZIT combat rewards are intentionally map-local and human-versus-human.
+// This prevents bots, suicides and team kills from manufacturing rewards.
+void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
+	if (!attacker || !attacker->client || !victim || !victim->client ||
+	    cvars::gameState.ivalue != GS_PLAYING || OnSameTeam(attacker, victim) ||
+	    (attacker->r.svFlags & SVF_BOT) || (victim->r.svFlags & SVF_BOT)) return;
+
+	const int attackerSlot = attacker - g_entities;
+	const int victimSlot = victim - g_entities;
+	if (attackerSlot < 0 || attackerSlot >= MAX_CLIENTS || victimSlot < 0 || victimSlot >= MAX_CLIENTS) return;
+	char attackerName[MAX_NETNAME], victimName[MAX_NETNAME];
+	ParazitFormatCombatName(attackerName, sizeof(attackerName), attacker->client->pers.netname);
+	ParazitFormatCombatName(victimName, sizeof(victimName), victim->client->pers.netname);
+
+	if (g_parazitBounty.integer) {
+		const int minimum = ParazitClampCombatSetting(g_parazitBountyMinStreak.integer, 1, 100);
+		const parazitBountyUpdate_t update = ParazitUpdateBounty(
+			level.parazitBountyClient, level.parazitBountyStreak, attackerSlot, victimSlot,
+			attacker->client->pers.killspreekills, minimum);
+		if (update.claimed) {
+			const int reward = ParazitClampCombatSetting(g_parazitBountyXP.integer, 0, 100);
+			if (reward) G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
+			AP(va("cp \"^3BOUNTY CLAIMED!^7 %s ended %s's %d-kill streak.\n\" 2",
+			      attackerName, victimName,
+			      update.claimedStreak));
+		}
+		if (update.promoted) {
+			AP(va("cp \"^3BOUNTY: ^7%s is now wanted (%d-kill streak).\n\" 2",
+			      attackerName, attacker->client->pers.killspreekills));
+		}
+	}
+
+	if (g_parazitNemesis.integer) {
+		const int threshold = ParazitClampCombatSetting(g_parazitNemesisKills.integer, 2, 100);
+		if (ParazitRecordNemesisKill(level.parazitNemesisKills[attackerSlot][victimSlot], threshold)) {
+			const int reward = ParazitClampCombatSetting(g_parazitNemesisXP.integer, 0, 100);
+			if (reward) G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
+			AP(va("cp \"^1NEMESIS!^7 %s has defeated %s %d times.\n\" 2",
+			      attackerName, victimName, threshold));
+		}
+	}
+}
+
+void G_ParazitAnnounceMVP(void) {
+	if (!g_parazitMVP.integer || cvars::gameState.ivalue != GS_PLAYING) return;
+
+	int scores[MAX_CLIENTS] = { 0 };
+	bool eligible[MAX_CLIENTS] = { false };
+	for (int slot = 0; slot < level.maxclients; ++slot) {
+		gclient_t* client = &level.clients[slot];
+		if (client->pers.connected != CON_CONNECTED || client->sess.sessionTeam == TEAM_SPECTATOR ||
+		    (g_entities[slot].r.svFlags & SVF_BOT)) continue;
+		scores[slot] = client->sess.game_points;
+		eligible[slot] = true;
+	}
+	const int winnerSlot = ParazitSelectMVP(scores, eligible, level.maxclients);
+	if (winnerSlot >= 0) {
+		gentity_t* winner = &g_entities[winnerSlot];
+		char winnerName[MAX_NETNAME];
+		ParazitFormatCombatName(winnerName, sizeof(winnerName), winner->client->pers.netname);
+		AP(va("cp \"^3MATCH MVP: ^7%s (%d points)\n\" 3",
+		      winnerName, scores[winnerSlot]));
 	}
 }
 

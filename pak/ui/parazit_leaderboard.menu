@@ -1,0 +1,51 @@
+#include "ui/menudef.h"
+
+#define WINDOW_WIDTH 420
+#define WINDOW_HEIGHT 346
+#define GROUP_NAME "grpParazitLeaderboard"
+
+#define LEADER_ROW( NAME, Y, CVAR ) \
+	itemDef { name NAME rect 132 Y 350 18 type ITEM_TYPE_TEXT cvar CVAR textfont UI_FONT_ARIBLK_16 \
+		textscale .27 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+
+#include "ui/menumacros.h"
+
+menuDef {
+	name "parazit_leaderboard"
+	visible 0
+	rect 0 0 640 480
+	fullscreen 0
+
+	onOpen { uiScript parazitLeaderboardRequest }
+	onEsc { close parazit_leaderboard ; open parazit_playerprofile }
+
+	itemDef { name "frame" rect 110 67 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/przclean/panel_dock" visible 1 decoration }
+	itemDef { name "header" rect 130 79 380 36 style WINDOW_STYLE_SHADER background "ui/przclean/header" visible 1 decoration }
+	itemDef {
+		name "title"
+		rect 130 79 380 36
+		type ITEM_TYPE_TEXT
+		text "^1PA^3RA^4ZIT ^7LEADERBOARD"
+		textfont UI_FONT_ARIBLK_16
+		textalign ITEM_ALIGN_CENTER
+		textalignx 190
+		textaligny 24
+		textscale .34
+		forecolor 1 1 1 1
+		visible 1
+		decoration
+	}
+	itemDef { name "status" rect 132 123 350 18 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboardStatus" textfont UI_FONT_ARIBLK_16 textscale .20 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+	LEADER_ROW( "leader1", 148, "ui_parazitLeaderboard1" )
+	LEADER_ROW( "leader2", 170, "ui_parazitLeaderboard2" )
+	LEADER_ROW( "leader3", 192, "ui_parazitLeaderboard3" )
+	LEADER_ROW( "leader4", 214, "ui_parazitLeaderboard4" )
+	LEADER_ROW( "leader5", 236, "ui_parazitLeaderboard5" )
+	LEADER_ROW( "leader6", 258, "ui_parazitLeaderboard6" )
+	LEADER_ROW( "leader7", 280, "ui_parazitLeaderboard7" )
+	LEADER_ROW( "leader8", 302, "ui_parazitLeaderboard8" )
+	LEADER_ROW( "leader9", 324, "ui_parazitLeaderboard9" )
+	LEADER_ROW( "leader10", 346, "ui_parazitLeaderboard10" )
+	BUTTON( 145, 374, 116, 22, "^7REFRESH", .25, 16, uiScript parazitLeaderboardRequest )
+	BUTTON( 379, 374, 116, 22, "^7BACK", .25, 16, close parazit_leaderboard ; open parazit_playerprofile )
+}

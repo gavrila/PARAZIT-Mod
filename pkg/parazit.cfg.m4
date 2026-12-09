@@ -99,13 +99,13 @@ set g_bulletmodeTrail "0"
 // set campaign filename.
 set g_campaignFile ""
 
-// enables kicking of canisters (health and ammo packs).
+// Enable kicking eligible grenades, loose dynamite, smoke/gas canisters, and bombs (0: off, 1: on).
 set g_canisterKick "0"
 
-// sets the kick distance for canisters.
+// Projectile kick speed, clamped to 50-1000.
 set g_canisterKickDistance "250"
 
-// restricts canister kicking to the pack owner only.
+// Transfer kicked projectile ownership to the player; dynamite armed-state markers are preserved (0: off, 1: on).
 set g_canisterKickOwner "0"
 
 // enable/disable word-censor feature.
@@ -432,7 +432,6 @@ set g_packDistance "1"
 set g_panzerWar "0"
 
 // 0 = regular Objective gameplay, 1 = Gun Game, 2 = Zombie Mode. Latched; restart the server to apply reliably.
-// Latched: takes effect after restart / Wirksam nach Neustart.
 set g_parazitGameMode "0"
 
 // Enemy kills required to advance one Gun Game weapon stage (1-10).
@@ -452,6 +451,33 @@ set g_parazitRandomEventTypes "7"
 
 // Delay before an infected player changes to the zombie team (0-60 seconds).
 set g_parazitZombieRespawnDelay "0"
+
+// Optional live human kill-streak bounty announcements and rewards (0: off, 1: on).
+set g_parazitBounty "0"
+
+// Minimum human kill streak for becoming a bounty target (1-100).
+set g_parazitBountyMinStreak "5"
+
+// Battle Sense points for claiming a bounty (0-100).
+set g_parazitBountyXP "5"
+
+// Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).
+set g_parazitFirstBlood "0"
+
+// Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
+set g_parazitKillCam "0"
+
+// Announce the highest-scoring human player at live match end (0: off, 1: on).
+set g_parazitMVP "0"
+
+// Optional repeated-opponent kill announcements and rewards (0: off, 1: on).
+set g_parazitNemesis "0"
+
+// Human kills of the same opponent that trigger nemesis status (2-100 per map).
+set g_parazitNemesisKills "3"
+
+// Battle Sense points for reaching the nemesis threshold (0-100).
+set g_parazitNemesisXP "2"
 
 // allow players to pick up any weapon regardless of class.
 set g_pickAnyWeapon "0"

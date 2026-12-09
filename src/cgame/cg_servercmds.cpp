@@ -2445,6 +2445,37 @@ static void CG_PlayerProfile() {
     trap_Cvar_Set("ui_parazitRankList4", "PARAZIT Elite  |  Master  |  Legend");
 }
 
+static void CG_ParazitLeaderboardCommand() {
+    if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "clear")) {
+        for (int i = 1; i <= 10; ++i) trap_Cvar_Set(va("ui_parazitLeaderboard%d", i), "");
+        trap_Cvar_Set("ui_parazitLeaderboardStatus", "Loading authenticated lifetime leaderboard...");
+        return;
+    }
+    if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "empty")) {
+        trap_Cvar_Set("ui_parazitLeaderboardStatus", "No lifetime kills have been recorded yet.");
+        return;
+    }
+    if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "complete")) {
+        trap_Cvar_Set("ui_parazitLeaderboardStatus", "Top 10 authenticated players by lifetime kills");
+        return;
+    }
+    if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "unavailable")) {
+        trap_Cvar_Set("ui_parazitLeaderboardStatus", "Authenticated lifetime statistics are unavailable on this server.");
+        return;
+    }
+    if (trap_Argc() != 4) return;
+    const int place = atoi(CG_Argv(1));
+    const long long kills = strtoll(CG_Argv(2), nullptr, 10);
+    if (place < 1 || place > 10 || kills < 0) return;
+    char name[64];
+    Q_strncpyz(name, CG_Argv(3), sizeof(name));
+    for (char* ch = name; *ch; ++ch) {
+        if (static_cast<unsigned char>(*ch) < 32 || *ch == '^' || *ch == '"' ||
+            *ch == '\\' || *ch == ';') *ch = ' ';
+    }
+    trap_Cvar_Set(va("ui_parazitLeaderboard%d", place), va("%d.  %s  -  %lld kills", place, name, kills));
+}
+
 static void CG_ServerCommand( void ) {
 	const char	*cmd;
 	char		text[MAX_STRING_CHARS];
@@ -2457,6 +2488,7 @@ static void CG_ServerCommand( void ) {
 	}
 
     if (!strcmp(cmd, "parazitprofile")) { CG_PlayerProfile(); return; }
+    if (!strcmp(cmd, "parazitleaderboard")) { CG_ParazitLeaderboardCommand(); return; }
     if (!strcmp(cmd, "parazitmv")) { CG_ParazitMapVoteState(); return; }
     if (!strcmp( cmd, "pmR" )) {
         CG_TextPrint( TPRINT_PM, true );
@@ -2673,15 +2705,23 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
-	// xdeath: Custom death notification (includes if enemy got revenge and attacker HP)
-	// Format: xdeath <killer_clientNum> <wasRevenged (0/1)> <attackerHP>
+	// The final xdeath field is optional for compatibility with older servers.
 	if( !Q_stricmp( cmd, "xdeath" )) {
 		int killerNum = atoi(CG_Argv(1));
 		qboolean wasRevenged = (qboolean)(atoi(CG_Argv(2)) != 0);
 		int attackerHP = atoi(CG_Argv(3));
+		qboolean allowKillCam = (qboolean)(atoi(CG_Argv(4)) != 0);
+		cg.killCamClientNum = -1;
+		cg.killCamEndTime = 0;
 		
 		if( killerNum >= 0 && killerNum < MAX_CLIENTS && cgs.clientinfo[killerNum].infoValid ) {
 			CG_SetDeathNotification( cgs.clientinfo[killerNum].name, wasRevenged, attackerHP );
+			if (allowKillCam && cg_parazitKillCam.integer && cg.snap &&
+			    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR &&
+			    !(cg.snap->ps.pm_flags & PMF_FOLLOW) && killerNum != cg.clientNum) {
+				cg.killCamClientNum = killerNum;
+				cg.killCamEndTime = cg.time + 2500;
+			}
 		}
 		return;
 	}

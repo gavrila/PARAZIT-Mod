@@ -100,6 +100,10 @@ Player Profile opens from the main menu or with `parazitprofile`. A server with 
 
 The profile includes separate rank, challenge, achievement, and medal pages. Lifetime medals unlock at 1, 25, 100, 500, and 1,000 credited progression kills. They are calculated from the authenticated player's persistent progression counter, so duplicate rewards cannot be collected and reconnecting does not reset progress. Bots, unauthenticated players, teammates, warmup kills, and kills blocked by the per-opponent cooldown do not count toward rank or medal progression.
 
+The **Leaders** page shows the top ten authenticated players by lifetime kills,
+matching the `!stats --top` ranking. Only the authenticated player can access
+their private profile.
+
 `!stats [PLAYER]` shows current round statistics and saved totals when collection
 is enabled. `!stats --top` ranks up to ten players by kills, breaking ties by
 fewer deaths. The server console can reset an online authenticated player's
@@ -113,14 +117,29 @@ The database creates its statistics table on startup. A server restart retains
 saved totals. Recent samples are written periodically and when a round or
 server session ends.
 
+## Kickable projectiles
+
+| Cvar | Default | Valid values | Effect |
+| --- | --- | --- | --- |
+| `g_canisterKick` | `0` | `0` or `1` | Enables kicking eligible grenades, loose unarmed dynamite, smoke and gas canisters, and bombs with the existing activate action. Armed dynamite stays fixed. |
+| `g_canisterKickDistance` | `250` | `50`–`1000` | Sets the horizontal kick speed; values outside the range are clamped. |
+| `g_canisterKickOwner` | `0` | `0` or `1` | When enabled, attributes the kicked projectile to the kicker. Dynamite's armed/unarmed marker is preserved. |
+
+Kicking is disabled by default. A projectile must have slowed to a safe speed;
+the feature does not let players kick fast airborne explosives or armed
+dynamite. An unarmed charge keeps its original team-state marker when ownership
+is transferred.
+
 ## Client HUD and scoreboard
 
 These settings are archived locally by the client. Each accepts `0` for off or
-`1` for on and defaults to `0`.
+`1` for on. `cg_parazitKillCam` defaults to `1`; the other settings in this
+table default to `0`.
 
 | Setting | Effect |
 | --- | --- |
 | `cg_parazitKillDetails` | Adds lethal headshots, streaks of at least three, and qualifying multikills to the existing kill message. Enable `cg_drawKillNotifications` to see the text. |
+| `cg_parazitKillCam` | Draws the optional post-death camera when the server also enables `g_parazitKillCam`. Defaults to `1`; set to `0` to disable it locally. |
 | `cg_parazitHeadshotSound` | Plays the packaged headshot sound for a lethal headshot. |
 | `cg_parazitScoreboardRank` | Shows team rank in the scoreboard's current XP or kills order. |
 | `cg_parazitScoreboardRoles` | Shows `R` for referees and `SC` for shoutcasters. |
@@ -131,6 +150,35 @@ the PRZAC status command permission. The indicator describes a received
 heartbeat. Existing country flags, latency, and match statistics remain
 available. Old servers continue to display the original kill notification
 fields, and the server's existing `g_killingSpree` setting governs multikills.
+
+## PARAZIT combat rewards
+
+Combat reward features are optional and disabled by default. Rewards apply only
+to live human-versus-human kills; bots, team kills, suicides and warmup do not
+qualify.
+
+| Cvar | Default | Valid values | Effect |
+| --- | --- | --- | --- |
+| `g_parazitBounty` | `0` | `0` or `1` | Announce and reward the end of the current highest human kill streak. |
+| `g_parazitBountyMinStreak` | `5` | `1`–`100` kills | Minimum streak required to become the bounty target. |
+| `g_parazitBountyXP` | `5` | `0`–`100` skill points | Battle Sense points awarded for claiming a bounty. |
+| `g_parazitNemesis` | `0` | `0` or `1` | Announce a nemesis when one human reaches the configured opponent kill count on the current map. |
+| `g_parazitNemesisKills` | `3` | `2`–`100` kills | Opponent kill count that triggers the nemesis announcement. |
+| `g_parazitNemesisXP` | `2` | `0`–`100` skill points | Battle Sense points awarded when the threshold is reached. |
+| `g_parazitMVP` | `0` | `0` or `1` | Announce the highest-scoring human at live match end. |
+| `g_parazitFirstBlood` | `0` | `0` or `1` | Enable the first-blood announcement independently of the legacy kill-spree setting. |
+| `g_parazitKillCam` | `0` | `0` or `1` | Enable a 2.5-second private post-death camera, using only the attacker's entity if it remains in the victim's normal client snapshot. |
+
+Clients can disable the view with the archived `cg_parazitKillCam 0` setting.
+The camera is not a recorded replay: it cannot request extra entities or
+spectator-only state, and it stops for spectators, followed players, respawn,
+or when the attacker is no longer present in the ordinary snapshot.
+Clients can configure this view and the existing missile camera from
+**PARAZIT Options → Cameras**. Both settings are saved in the local client
+configuration; kill camera display also requires the server cvar above.
+
+Nemesis counters and bounty state reset when a player disconnects or the map
+changes. MVP selection uses match points and excludes bots and spectators.
 
 ## Server backup and recovery
 

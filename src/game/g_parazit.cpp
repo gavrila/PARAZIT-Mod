@@ -2,6 +2,7 @@
 #include <bgame/impl.h>
 #include <game/parazit_database.h>
 #include <game/parazit_globals.h>
+#include <game/parazit_projectile_rules.h>
 #include <game/g_weaponscripts.h>
 #include <game/przac/przac_server.h>
 #include <bgame/chat_text.h>
@@ -2190,6 +2191,7 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	vec3_t kickDir, kickVel;
 	float kickDistance;
 	float velocitySq;
+	(void)trace;
 
 	// Debug output
 	if( g_developer.integer ) {
@@ -2198,9 +2200,18 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 			other ? (int)(other - g_entities) : -1);
 	}
 
-	// Only clients can kick canisters
-	if( !other->client ) {
+	// Validate both entities before touching their client and trajectory state.
+	if( !ent || !ent->inuse || ent->s.eType != ET_MISSILE ||
+		!G_IsKickableCanister( ent->s.weapon ) ) {
+		if( g_developer.integer ) G_Printf("  -> Failed: invalid or non-kickable projectile\n");
+		return;
+	}
+	if( !other || !other->client ) {
 		if( g_developer.integer ) G_Printf("  -> Failed: other is not a client\n");
+		return;
+	}
+	if( ent->s.weapon == WP_DYNAMITE && !ParazitCanKickDynamite(ent->s.teamNum) ) {
+		if( g_developer.integer ) G_Printf("  -> Failed: armed dynamite cannot be kicked\n");
 		return;
 	}
 
@@ -2245,7 +2256,11 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	if( g_canisterKickOwner.integer && other->client ) {
 		ent->r.ownerNum = other->s.number;
 		ent->parent = other;
-		ent->s.teamNum = other->client->sess.sessionTeam;
+		// Dynamite uses teamNum + 4 to distinguish an unarmed charge. Keep that
+		// state when ownership changes so kicking it cannot arm the objective.
+		if( ent->s.weapon != WP_DYNAMITE ) {
+			ent->s.teamNum = other->client->sess.sessionTeam;
+		}
 	}
 
 	// Debug: Kick succeeded!
@@ -2269,6 +2284,7 @@ qboolean G_IsKickableCanister( int weapon ) {
 	switch( weapon ) {
 		case WP_GRENADE_LAUNCHER:
 		case WP_GRENADE_PINEAPPLE:
+		case WP_DYNAMITE:
 		case WP_SMOKE_MARKER:
 		case WP_SMOKE_BOMB:
 		case WP_POISON_GAS:

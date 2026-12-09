@@ -137,6 +137,15 @@ extern vmCvar_t g_noAttackInvul;     // Lose spawn protection when attacking
 extern vmCvar_t g_spectatorNames;    // Spectators see names above players
 extern vmCvar_t g_teamChangeDelay;   // Minimum delay in ms before team change
 extern vmCvar_t g_revenge;           // Show "REVENGE!" and award 1XP
+extern vmCvar_t g_parazitBounty;
+extern vmCvar_t g_parazitBountyMinStreak;
+extern vmCvar_t g_parazitBountyXP;
+extern vmCvar_t g_parazitNemesis;
+extern vmCvar_t g_parazitNemesisKills;
+extern vmCvar_t g_parazitNemesisXP;
+extern vmCvar_t g_parazitMVP;
+extern vmCvar_t g_parazitFirstBlood;
+extern vmCvar_t g_parazitKillCam;
 extern vmCvar_t g_noReload;          // Unlimited ammo, clips auto-refill
 extern vmCvar_t g_noCharge;          // No charge usage
 extern vmCvar_t g_instantSpawn;      // Players respawn instantly
@@ -417,6 +426,8 @@ extern	int losespreeLevels[6];
 
 // First/Last Kill
 void G_FirstBlood                ( gentity_t* );
+void G_ParazitCombatKill         ( gentity_t*, gentity_t* );
+void G_ParazitAnnounceMVP        ( void );
 void G_UpdateLastKill            ( gentity_t* );
 void G_DisplayLastKill           ( );
 

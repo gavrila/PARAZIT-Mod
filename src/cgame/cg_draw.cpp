@@ -6263,6 +6263,74 @@ CG_DrawActive
 Perform all drawing needed to completely fill the screen
 =====================
 */
+void CG_DrawKillCam( void ) {
+	if ( !cg_parazitKillCam.integer || cg.killCamClientNum < 0 ||
+		cg.killCamClientNum >= MAX_CLIENTS || cg.time >= cg.killCamEndTime ||
+		!cg.snap || cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ||
+		(cg.snap->ps.pm_flags & PMF_FOLLOW) ||
+		cg.snap->ps.stats[STAT_HEALTH] > 0 || cg.showGameView || cg.intermissionStarted ||
+		!cg.refdef_current ) {
+		return;
+	}
+
+	const int killerNum = cg.killCamClientNum;
+	centity_t *cent = &cg_entities[killerNum];
+	const team_t viewerTeam = (team_t)cg.snap->ps.persistant[PERS_TEAM];
+	const team_t killerTeam = cgs.clientinfo[killerNum].team;
+	if ( !cgs.clientinfo[killerNum].infoValid || !cent->currentValid ||
+		cent->currentState.eType != ET_PLAYER || killerNum == cg.clientNum ||
+		(killerTeam != TEAM_AXIS && killerTeam != TEAM_ALLIES) || killerTeam == viewerTeam ) {
+		cg.killCamClientNum = -1;
+		cg.killCamEndTime = 0;
+		return;
+	}
+
+	float x = 464, y = 160, w = 160, h = 120;
+	float ax = x, ay = y, aw = w, ah = h;
+	CG_AdjustFrom640( &ax, &ay, &aw, &ah );
+	refdef_t refdef;
+	memset( &refdef, 0, sizeof( refdef ) );
+	memcpy( refdef.areamask, cg.snap->areamask, sizeof( refdef.areamask ) );
+	AxisClear( refdef.viewaxis );
+	refdef.fov_x = cg.refdef_current->fov_x;
+	refdef.fov_y = cg.refdef_current->fov_y;
+	refdef.x = (int)ax;
+	refdef.y = (int)ay;
+	refdef.width = (int)aw;
+	refdef.height = (int)ah;
+	refdef.time = cg.time;
+	VectorCopy( cent->lerpOrigin, refdef.vieworg );
+	refdef.vieworg[2] += 40.0f;
+	AnglesToAxis( cent->lerpAngles, refdef.viewaxis );
+
+	refdef_t *savedRefdef = cg.refdef_current;
+	centity_t *savedMissile = cg.latestMissile;
+	centity_t *savedSatchel = cg.satchelCharge;
+	trap_R_SaveViewParms();
+	cg.refdef_current = &refdef;
+	trap_R_ClearScene();
+	CG_SetupFrustum();
+	if ( !cg.hyperspace ) {
+		CG_AddPacketEntities();
+		CG_AddMarks();
+		CG_AddParticles();
+		CG_AddLocalEntities();
+		CG_AddSmokeSprites();
+		CG_AddFlameChunks();
+		CG_AddTrails();
+	}
+	trap_R_RenderScene( &refdef );
+	cg.refdef_current = savedRefdef;
+	cg.latestMissile = savedMissile;
+	cg.satchelCharge = savedSatchel;
+	trap_R_RestoreViewParms();
+
+	vec4_t shade = { 0, 0, 0, 0.8f };
+	vec4_t foreground = { 1, 0.75f, 0.25f, 0.95f };
+	CG_DrawSmallStringColor( (int)x + 32, (int)y - 14, "KILL CAM", shade );
+	CG_DrawSmallStringColor( (int)x + 33, (int)y - 15, "KILL CAM", foreground );
+}
+
 void CG_DrawActive( stereoFrame_t stereoView ) {
 	float		separation;
 	vec3_t		baseOrg;
