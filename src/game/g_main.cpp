@@ -3007,7 +3007,9 @@ void PRZRosterFrame() {
     level.parazitRosterCheckTime = level.time + 5000;
 
     const int state = cvars::gameState.ivalue;
-    if (state != GS_WARMUP && state != GS_PLAYING) return;
+    const bool warmup = state == GS_WARMUP || state == GS_WARMUP_COUNTDOWN ||
+        state == GS_WAITING_FOR_PLAYERS;
+    if (!warmup && state != GS_PLAYING) return;
     const int botTarget = trap_Cvar_VariableIntegerValue("g_parazitBotTarget");
     const int balanceMode = trap_Cvar_VariableIntegerValue("g_parazitTeamBalance");
     if (botTarget <= 0 && balanceMode <= 0) return;
