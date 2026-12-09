@@ -1,6 +1,9 @@
 #include <bgame/impl.h>
-#include <algorithm>
 #include <climits>
+
+static int ParazitClampCombatSetting(int value, int minimum, int maximum) {
+	return value < minimum ? minimum : value > maximum ? maximum : value;
+}
 
 /************************************************************
 *                                                           *
@@ -148,7 +151,7 @@ void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
 
 	if (g_parazitBounty.integer) {
 		if (level.parazitBountyClient == victimSlot) {
-			const int reward = (std::max)(0, (std::min)(100, g_parazitBountyXP.integer));
+			const int reward = ParazitClampCombatSetting(g_parazitBountyXP.integer, 0, 100);
 			if (reward) G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
 			AP(va("cp \"^3BOUNTY CLAIMED!^7 %s ended %s's %d-kill streak.\n\" 2",
 			      attacker->client->pers.netname, victim->client->pers.netname,
@@ -156,7 +159,7 @@ void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
 			level.parazitBountyClient = -1;
 			level.parazitBountyStreak = 0;
 		}
-		const int minimum = (std::max)(1, (std::min)(100, g_parazitBountyMinStreak.integer));
+		const int minimum = ParazitClampCombatSetting(g_parazitBountyMinStreak.integer, 1, 100);
 		const int streak = attacker->client->pers.killspreekills;
 		if (streak >= minimum && streak > level.parazitBountyStreak) {
 			level.parazitBountyClient = attackerSlot;
@@ -169,9 +172,9 @@ void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
 	if (g_parazitNemesis.integer) {
 		unsigned short& count = level.parazitNemesisKills[attackerSlot][victimSlot];
 		if (count < USHRT_MAX) ++count;
-		const int threshold = (std::max)(2, (std::min)(100, g_parazitNemesisKills.integer));
+		const int threshold = ParazitClampCombatSetting(g_parazitNemesisKills.integer, 2, 100);
 		if (count == threshold) {
-			const int reward = (std::max)(0, (std::min)(100, g_parazitNemesisXP.integer));
+			const int reward = ParazitClampCombatSetting(g_parazitNemesisXP.integer, 0, 100);
 			if (reward) G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
 			AP(va("cp \"^1NEMESIS!^7 %s has defeated %s %d times.\n\" 2",
 			      attacker->client->pers.netname, victim->client->pers.netname, threshold));
