@@ -1679,7 +1679,8 @@ CG_SetKillNotification
 Set kill notification message when player kills someone
 ==============
 */
-void CG_SetKillNotification( const char *victimName, qboolean isRevenge ) {
+void CG_SetKillNotification( const char *victimName, qboolean isRevenge,
+                             bool headshot, int streak, int multikill ) {
 	if ( isRevenge ) {
 		Com_sprintf( cg.killNotifyText, sizeof(cg.killNotifyText), "^1Revenge^7: You killed %s^7", victimName );
 	} else {
@@ -1687,6 +1688,16 @@ void CG_SetKillNotification( const char *victimName, qboolean isRevenge ) {
 	}
 	cg.killNotifyTime = cg.time;
 	cg.killNotifyIsRevenge = isRevenge;
+	if (cg_parazitKillDetails.integer) {
+		if (headshot) Q_strcat(cg.killNotifyText, sizeof(cg.killNotifyText), " ^3Headshot^7");
+		if (streak >= 3)
+			Q_strcat(cg.killNotifyText, sizeof(cg.killNotifyText), va(" ^2Streak %d^7", streak));
+		if (multikill >= 2 && multikill <= 8)
+			Q_strcat(cg.killNotifyText, sizeof(cg.killNotifyText), va(" ^5Multi-kill x%d^7", multikill));
+	}
+	if (headshot && cg_parazitHeadshotSound.integer && cg.snap && cgs.media.headshot)
+		trap_S_StartSoundExVControl(nullptr, cg.snap->ps.clientNum, CHAN_VOICE_BG,
+		                           cgs.media.headshot, SND_CUTOFF_ALL, 255);
 }
 
 /*

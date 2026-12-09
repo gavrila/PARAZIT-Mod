@@ -719,8 +719,10 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
             gentity.enemy = &actor.gentity;
             gentity.deathType = meansOfDeath_t(mod);
 
-            if (gentity.die)
+            if (gentity.die) {
+                gentity.deathWasHeadshot = isHeadShot ? qtrue : qfalse;
                 gentity.die( &gentity, &actor.gentity, &actor.gentity, take, mod );
+            }
 
             // if we freed ourselves in death function
             if (!gentity.inuse)

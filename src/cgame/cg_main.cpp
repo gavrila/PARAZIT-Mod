@@ -347,6 +347,11 @@ vmCvar_t	cg_drawCam;
 
 // Kill/Death notifications
 vmCvar_t	cg_drawKillNotifications;
+vmCvar_t cg_parazitKillDetails;
+vmCvar_t cg_parazitHeadshotSound;
+vmCvar_t cg_parazitScoreboardRoles;
+vmCvar_t cg_parazitScoreboardIntegrity;
+vmCvar_t cg_parazitScoreboardRank;
 
 // Artillery Hints
 vmCvar_t	cg_artilleryHints;
@@ -619,6 +624,11 @@ cvarTable_t		cvarTable[] = {
 
 	// Kill/Death notifications
 	{ &cg_drawKillNotifications, "cg_drawKillNotifications", "1", CVAR_ARCHIVE },
+	{ &cg_parazitKillDetails, "cg_parazitKillDetails", "0", CVAR_ARCHIVE },
+	{ &cg_parazitHeadshotSound, "cg_parazitHeadshotSound", "0", CVAR_ARCHIVE },
+	{ &cg_parazitScoreboardRoles, "cg_parazitScoreboardRoles", "0", CVAR_ARCHIVE },
+	{ &cg_parazitScoreboardIntegrity, "cg_parazitScoreboardIntegrity", "0", CVAR_ARCHIVE },
+	{ &cg_parazitScoreboardRank, "cg_parazitScoreboardRank", "0", CVAR_ARCHIVE },
 
 	// Artillery Hints
 	{ &cg_artilleryHints, "cg_artilleryHints", "1", CVAR_ARCHIVE },
