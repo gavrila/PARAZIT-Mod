@@ -1044,6 +1044,21 @@ static void CG_UndoSpeaker_f( void )
 	}
 }
 
+static void CG_ParazitProfileFetch_f() {
+	trap_SendClientCommand("parazit_profile_request");
+}
+
+static void CG_ParazitProfileWrite_f() {
+	if (trap_Argc() != 3) return;
+	const int avatar = atoi(CG_Argv(1));
+	char title[33];
+	trap_Argv(2, title, sizeof(title));
+	for (char* ch = title; *ch; ++ch) {
+		if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\' || *ch == ';') *ch = ' ';
+	}
+	trap_SendClientCommand(va("parazit_profile_save %d \"%s\"", avatar, title));
+}
+
 void CG_ForceTapOut_f( void ) {
 	trap_SendClientCommand( "forcetapout" );
 }
