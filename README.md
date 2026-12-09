@@ -443,7 +443,7 @@ workflows build and check the Unix targets through `build-native-unix.yml`.
 .\build-all.ps1
 ```
 
-**Output:** `release/parazit-2.3.5.zip` with all platform binaries, pk3 file, and configs.
+**Output:** `release/parazit-<version>.zip` with all platform binaries, pk3 file, and configs.
 
 📖 **Full Documentation:** [docs/BUILD_VS2022.md](docs/BUILD_VS2022.md)
 

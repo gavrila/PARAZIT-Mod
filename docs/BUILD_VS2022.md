@@ -72,7 +72,7 @@ WSL2 is required to build the Linux variants. If you only need Windows builds, y
 
 4. **Find your release package:**
    ```
-   release/parazit-2.3.5.zip
+   release/parazit-<version>.zip
    ```
 
 ### Building Without Linux Support
@@ -111,11 +111,11 @@ wsl bash build-tools/build-linux.sh
 
 ## Release Package Structure
 
-The `parazit-2.3.5.zip` package contains:
+The `parazit-<version>.zip` package contains:
 
 ```
 parazit/
-├── parazit-2.3.5.pk3          # Client binaries + pak data (all platforms)
+├── parazit-<version>.pk3          # Client binaries + pak data (all platforms)
 ├── qagame_mp_x86.dll       # Windows 32-bit server
 ├── qagame_mp_x64.dll       # Windows 64-bit server
 ├── qagame.mp.i386.so       # Linux 32-bit server

@@ -15,6 +15,8 @@
 
 - Apply PARAZIT and PRZAC branding throughout the source, client menus, HUD, sound paths, and documentation.
 - Migrate the local client identity file without changing existing player GUID values.
+- Generate versioned Full, client PK3, server configuration, and platform archives with SHA-256 checksums.
+- Use the same multiplatform package pipeline for validation and release builds.
 
 ## 2.4.4 (unreleased)
 

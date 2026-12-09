@@ -36,7 +36,9 @@ try {
     $env:PARAZIT_LINUX_PLATFORM = $platform
     & $bash -lc 'cd "$PARAZIT_REPO" && make PLATFORM="$PARAZIT_LINUX_PLATFORM" VARIANT=release CXX="$PARAZIT_CXX" AR="$PARAZIT_AR" -j"$PARAZIT_JOBS" all'
     if ($LASTEXITCODE) { throw 'Linux build failed' }
-    $output = "release/$outputName-2.3.5"
+    $buildVersion = & $python -c "import sys; sys.path.insert(0, 'build-tools'); from stage_server_files import version; print(version())"
+    if ($LASTEXITCODE -ne 0 -or $buildVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Could not determine package version' }
+    $output = "release/$outputName-$buildVersion"
     New-Item -ItemType Directory -Force $output | Out-Null
     foreach ($module in @('cgame','game','ui')) {
         $files = @(Get-ChildItem "build.$platform-release/$module" -Filter $suffix)

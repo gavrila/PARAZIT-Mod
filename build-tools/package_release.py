@@ -51,7 +51,7 @@ def main():
             if not source.is_file():
                 continue
             relative = source.relative_to(ROOT / "pak")
-            if relative.parts[0].lower() in ("antirush", "vpn", "przac", "przac") or source.suffix.lower() in (".sqlite", ".db", ".log", ".cache", ".bak") or source.name.lower() in ("server.cfg", "server-private.cfg", "parazit.cfg", "parazit.cfg"):
+            if relative.parts[0].lower() in ("antirush", "vpn", "jxac", "przac") or source.suffix.lower() in (".sqlite", ".db", ".log", ".cache", ".bak") or source.name.lower() in ("server.cfg", "server-private.cfg", "parazit.cfg", "xmod.cfg"):
                 raise ValueError(f"Server configuration/runtime data must not be packaged in a PK3: {relative}")
             if any(part.startswith(".") for part in relative.parts) or relative.as_posix() in ("pak.defs", "pak.rules"):
                 continue
@@ -65,7 +65,7 @@ def main():
     install = folder / "INSTALL.txt"
     install.write_text(
         f"PARAZIT-Mod {release_version}\n\n"
-        "EN: Stop the server/game and back up your configuration and databases. Replace the old PARAZIT-Mod PK3 "
+        "Stop the server/game and back up your configuration and databases. Replace the old PARAZIT-Mod PK3 "
         "with the new PK3 and install the matching qagame module. Update clients and servers together. "
         "Do not keep the old PARAZIT-Mod PK3 alongside the new one. For a browser client, update the separately hosted WASM modules too.\n\n"
         "Copy the loose antirush/ and przac/ folders beside qagame in your server's fs_game directory. "
@@ -80,21 +80,7 @@ def main():
         "Each setting is assigned once. The private file is loaded automatically after parazit.cfg and before map startup. "
         "The shipped private file is always blank; preserve your existing credentials during updates. "
         "See SERVER_SETUP.md, ANTIRUSH.md, VPN_BLOCKER.md and PRZAC.md.\n\n"
-        "DE: Server/Spiel stoppen und Konfiguration sowie Datenbanken sichern. Alte PARAZIT-Mod-PK3 ersetzen und "
-        "passendes qagame-Modul installieren. Server und Clients gemeinsam aktualisieren. Alte PK3 nicht parallel behalten. "
-        "Beim Browserclient separat bereitgestellte WASM-Module aktualisieren.\n\n"
-        "Die losen Ordner antirush/ und przac/ neben qagame in das fs_game-Verzeichnis des Servers kopieren. "
-        "Die lokale MD5-Sperrliste liegt unter przac/przac_md5.cfg; Neuladen mit !przac_reload. "
-        "Aktualisierte Windows-Clients pruefen bei przac_enable und przac_moduleScan auch kombinierte Speichermerkmale. "
-        "!przac_status zeigt den gemeldeten Pruefumfang; Grenzen der Validierung stehen in PRZAC.md. "
-        "Die Regeln liegen absichtlich nicht in der PK3. Bei einem neuen Server auch server.cfg, parazit.cfg und die leere server-private.cfg kopieren. "
-        "Bestehende Servereinstellungen abgleichen und eigene Regeln, GUID-Rechte, Caches und Datenbanken erhalten. "
-        "Start mit +set fs_game parazit +set dedicated 2 +exec server.cfg. "
-        "server.cfg enthaelt Host-/Engine-Werte, parazit.cfg die Mod-Einstellungen, server-private.cfg nur Passwoerter und API-Keys. "
-        "Jede Einstellung steht nur in einer Datei. Die private Datei wird automatisch nach parazit.cfg und vor dem Mapstart geladen. "
-        "Die mitgelieferte private Datei ist immer leer; vorhandene Zugangsdaten bei Updates erhalten. "
-        "Siehe SERVER_SETUP.md, ANTIRUSH.md, VPN_BLOCKER.md und PRZAC.md.\n\n"
-        "Platforms / Plattformen: " + ", ".join(args.platforms) + ".\n"
+        "Platforms: " + ", ".join(args.platforms) + ".\n"
         "Linux glibc modules require matching libcurl.so.4 and CA certificates. WASM server builds do not perform VPN lookups. "
         "Optional linux-musl-x64 modules are separate replacements for a matching musl engine. "
         "macOS and Linux ARM64 builds are supplied by GitHub Actions, not this local packager.\n",

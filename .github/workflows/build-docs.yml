@@ -22,7 +22,7 @@ on:
       - 'src/game/g_parazit.h'
       - 'src/bgame/bg_public.h'
   push:
-    branches: [master]
+    branches: [main, master]
     paths:
       - 'docs/**'
       - 'doc/**'
