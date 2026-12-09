@@ -1,6 +1,6 @@
 # Server setup
 
-### Install the release
+## Install the release
 
 Copy the PARAZIT-Mod PK3 and the server module matching your engine's operating system
 and architecture into its `parazit` mod directory. Use the loose `server.cfg`,
@@ -24,7 +24,7 @@ Use your engine's actual executable name and set `fs_homepath` explicitly if
 you keep the writable data outside its default directory. The chosen map must
 be installed in the engine's search path.
 
-### Configuration order
+## Configuration order
 
 | File | Purpose |
 | --- | --- |
@@ -44,7 +44,7 @@ starter settings, such as enabling the admin system. Personal client settings
 (`cg_`, renderer settings and key bindings) belong to the client configuration.
 Latched cvars take effect after the required map/server restart.
 
-### Administration and logs
+## Administration and logs
 
 `set g_admin "1"` enables the admin system. `!help` lists commands available to
 the authenticated user; `!help COMMAND` shows syntax and its privilege name.
@@ -68,7 +68,7 @@ Existing explicit absolute log paths remain supported. Legacy paths beginning
 with the current mod folder, such as `parazit/admin.log`, are normalized to avoid
 an extra nested mod directory.
 
-### Lifetime statistics and reconnects
+## Lifetime statistics and reconnects
 
 | Setting | Default | Values |
 | --- | --- | --- |
