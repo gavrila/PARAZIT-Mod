@@ -934,6 +934,8 @@ typedef struct {
 	int			deathNotifyTime;         // Time when death notification was shown
 	char		deathNotifyText[256];    // Death notification text
 	qboolean	deathNotifyIsRevenged;   // Did enemy get revenge on me?
+	int			killCamClientNum;        // Private kill-cam target from the death command
+	int			killCamEndTime;          // Short camera lifetime; never used by spectators
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 
@@ -2560,6 +2562,7 @@ extern	vmCvar_t		cg_drawSpawnShieldTimer;
 
 // Missile Cameras
 extern	vmCvar_t		cg_drawCam;
+extern	vmCvar_t		cg_parazitKillCam;
 
 // Kill/Death notifications
 extern	vmCvar_t		cg_drawKillNotifications;
@@ -2725,6 +2728,7 @@ void CG_PriorityBPrint( const char *str, int y, int charWidth, int priority );		
 void CG_ObjectivePrint( const char *str, int charWidth );						// NERVE - SMF
 void CG_DrawActive( stereoFrame_t stereoView );
 void CG_DrawMissileCamera( void );
+void CG_DrawKillCam( void );
 void CG_GetHudBackgroundColor( vec4_t out );
 void CG_GetHudBorderColor( vec4_t out );
 void CG_CheckForCursorHints( void );

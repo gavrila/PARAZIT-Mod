@@ -345,6 +345,7 @@ vmCvar_t	cg_drawSpawnShieldTimer;
 
 // Missile Cameras
 vmCvar_t	cg_drawCam;
+vmCvar_t	cg_parazitKillCam;
 
 // Kill/Death notifications
 vmCvar_t	cg_drawKillNotifications;
@@ -622,6 +623,7 @@ cvarTable_t		cvarTable[] = {
 
 	// Missile Cameras
 	{ &cg_drawCam, "cg_drawCam", "1", CVAR_ARCHIVE },
+	{ &cg_parazitKillCam, "cg_parazitKillCam", "1", CVAR_ARCHIVE },
 
 	// Kill/Death notifications
 	{ &cg_drawKillNotifications, "cg_drawKillNotifications", "1", CVAR_ARCHIVE },

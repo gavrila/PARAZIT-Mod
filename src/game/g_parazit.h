@@ -145,6 +145,7 @@ extern vmCvar_t g_parazitNemesisKills;
 extern vmCvar_t g_parazitNemesisXP;
 extern vmCvar_t g_parazitMVP;
 extern vmCvar_t g_parazitFirstBlood;
+extern vmCvar_t g_parazitKillCam;
 extern vmCvar_t g_noReload;          // Unlimited ammo, clips auto-refill
 extern vmCvar_t g_noCharge;          // No charge usage
 extern vmCvar_t g_instantSpawn;      // Players respawn instantly

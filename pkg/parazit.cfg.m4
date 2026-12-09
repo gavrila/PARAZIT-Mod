@@ -443,6 +443,9 @@ set g_parazitBountyXP "5"
 // Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).
 set g_parazitFirstBlood "0"
 
+// Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
+set g_parazitKillCam "0"
+
 // Announce the highest-scoring human player at live match end (0: off, 1: on).
 set g_parazitMVP "0"
 

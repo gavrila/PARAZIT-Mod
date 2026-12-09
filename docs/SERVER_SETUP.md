@@ -127,6 +127,7 @@ These settings are archived locally by the client. Each accepts `0` for off or
 | Setting | Effect |
 | --- | --- |
 | `cg_parazitKillDetails` | Adds lethal headshots, streaks of at least three, and qualifying multikills to the existing kill message. Enable `cg_drawKillNotifications` to see the text. |
+| `cg_parazitKillCam` | Draws the optional post-death camera when the server also enables `g_parazitKillCam`. Defaults to `1`; set to `0` to disable it locally. |
 | `cg_parazitHeadshotSound` | Plays the packaged headshot sound for a lethal headshot. |
 | `cg_parazitScoreboardRank` | Shows team rank in the scoreboard's current XP or kills order. |
 | `cg_parazitScoreboardRoles` | Shows `R` for referees and `SC` for shoutcasters. |
@@ -154,6 +155,12 @@ qualify.
 | `g_parazitNemesisXP` | `2` | `0`–`100` skill points | Battle Sense points awarded when the threshold is reached. |
 | `g_parazitMVP` | `0` | `0` or `1` | Announce the highest-scoring human at live match end. |
 | `g_parazitFirstBlood` | `0` | `0` or `1` | Enable the first-blood announcement independently of the legacy kill-spree setting. |
+| `g_parazitKillCam` | `0` | `0` or `1` | Enable a 2.5-second private post-death camera, using only the attacker's entity if it remains in the victim's normal client snapshot. |
+
+Clients can disable the view with the archived `cg_parazitKillCam 0` setting.
+The camera is not a recorded replay: it cannot request extra entities or
+spectator-only state, and it stops for spectators, followed players, respawn,
+or when the attacker is no longer present in the ordinary snapshot.
 
 Nemesis counters and bounty state reset when a player disconnects or the map
 changes. MVP selection uses match points and excludes bots and spectators.
