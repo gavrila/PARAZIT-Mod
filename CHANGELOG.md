@@ -7,6 +7,7 @@
 - Add optional human-only bounty, nemesis, and match MVP announcements and rewards.
 - Add server cvars to configure combat reward thresholds and skill points.
 - Add an independent first-blood announcement toggle while preserving the legacy kill-spree behavior.
+- Add native regression coverage for bounty, nemesis, MVP selection, and reward setting bounds.
 
 ## 2.5.0 (unreleased)
 
