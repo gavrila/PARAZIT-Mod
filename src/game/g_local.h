@@ -837,6 +837,8 @@ typedef struct {
 	int			joinedTeamTime;
 
 	int			lastArtilleryHintTime;
+	bool		autoRolePending;
+	char		autoRoleNonce[33];
 } clientPersistant_t;
 
 typedef struct {

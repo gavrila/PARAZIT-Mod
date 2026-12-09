@@ -20,6 +20,7 @@ HOST_CVARS = {"sv_maxclients", "sv_fps", "sv_maxrate", "url"} | {
 PRIVATE_CVARS = {
     "rconpassword", "g_password", "refereepassword", "sv_privatepassword",
     "g_shoutcastpassword", "g_vpnblockerapikey1", "g_vpnblockerapikey2",
+    "g_autoshoutcaster", "g_autoreferee",
 }
 # Preserve the previous starter's practical choices in the file owning each
 # setting. Any difference from the registered default is explicitly annotated.
@@ -274,7 +275,7 @@ def validate_templates():
             owners[name] = filename
         if filename == "server-private.cfg":
             if set(values) != PRIVATE_CVARS or any(values.values()):
-                raise ValueError("Private release template must contain exactly the seven blank credentials")
+                raise ValueError("Private release template must contain the configured private settings with empty values")
     for cvar in registry:
         key = cvar.name.lower()
         if cvar.writable:

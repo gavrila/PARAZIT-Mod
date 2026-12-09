@@ -4,6 +4,16 @@
 
 PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. Version 2.3.6 is integrated into main and validated; GitHub release publication is pending.
 
+## What's new in 2.3.8 (development)
+
+Auto Shoutcaster and Auto Referee assign the existing in-game roles on connection without Lua.
+The new client PK3 responds to the server's one-time challenge after Xmod GUID authentication.
+Password logins and console role commands remain available.
+
+1. In `server-private.cfg`, set `g_autoShoutcaster` or `g_autoReferee` to a space-separated list of `GUID:KEY` pairs. Use the player's 40-character Xmod GUID from `!userinfo` and a unique, randomly generated 32-character hexadecimal key. Each setting supports up to three pairs.
+2. Share the key privately with the player. On the client, set `cg_parazitAutoRoleKey` to that key before connecting. If one player has both roles, use the same key in both lists.
+3. Keep both settings empty to disable automatic grants. Configuration changes apply on the next connection. To remove an active grant, use the existing server console role-removal command or have the player disconnect.
+
 ## What's new in 2.3.7 (development)
 
 V1 adds opt-in objective-mode population-aware fallback rotation: count connected human Axis/Allies players at match exit, choose the small or large administrator map list, select the next valid map in list order (wrap to first), exclude current map and configured voting exclusions, validate BSPs, preserve a valid map-vote winner and fall back to original nextmap if no eligible map exists. Build and runtime validation pending.
@@ -122,7 +132,7 @@ Full **Omnibot** integration for AI-controlled players:
 
 ```
 parazit/
-├── parazit-2.3.6.pk3      # Client-side assets (cgame, ui)
+├── parazit-2.3.8.pk3      # Client-side assets (cgame, ui)
 ├── qagame.mp.*.so      # Linux server module
 ├── qagame_mp_*.dll     # Windows server module
 ├── parazit.cfg            # Mod configuration

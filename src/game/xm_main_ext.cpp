@@ -7,6 +7,8 @@
 #include <game/xmod_globals.h>
 #include <game/Client.h>
 #include <game/UserManager.h>
+#include <sqlite3/sqlite3.h>
+#include <sstream>
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -27,12 +29,96 @@ static bool isValidHexString(const char* str, size_t expectedLen) {
 	return true;
 }
 
+static bool MatchesAutoRole(const char* entries, const std::string& guid,
+                            const std::string& nonce, const char* proof) {
+	std::istringstream configured(entries);
+	std::string entry;
+	while (configured >> entry) {
+		if (entry.size() != xm_auth::GUID_LENGTH + 1 + xm_auth::ROLE_KEY_LENGTH ||
+		    entry[xm_auth::GUID_LENGTH] != ':' ||
+		    Q_stricmp(entry.substr(0, xm_auth::GUID_LENGTH).c_str(), guid.c_str())) {
+			continue;
+		}
+
+		const std::string key = entry.substr(xm_auth::GUID_LENGTH + 1);
+		if (xm_auth::isRoleHex(key, xm_auth::ROLE_KEY_LENGTH)) {
+			const std::string expected = xm_auth::roleProof(key, nonce, guid);
+			unsigned int difference = 0;
+			for (size_t i = 0; i < expected.size(); ++i) {
+				difference |= expected[i] ^ proof[i];
+			}
+			if (!difference) return true;
+		}
+	}
+	return false;
+}
+
+void RequestAutoRoleProof(int clientNum) {
+	gentity_t& ent = g_entities[clientNum];
+	if (!ent.client || ent.client->pers.connected != CON_CONNECTED ||
+	    !ent.client->pers.autoRolePending || (ent.r.svFlags & SVF_BOT) ||
+	    !g_sessions[clientNum] || !g_sessions[clientNum]->isAuthenticated()) {
+		return;
+	}
+
+	auto& pers = ent.client->pers;
+	pers.autoRolePending = false;
+	if (!g_autoShoutcaster.string[0] && !g_autoReferee.string[0]) return;
+
+	uint8_t nonce[xm_auth::ROLE_NONCE_LENGTH / 2];
+	sqlite3_randomness(sizeof(nonce), nonce);
+	xm_sha1::toHex(nonce, sizeof(nonce), pers.autoRoleNonce);
+	trap_SendServerCommand(clientNum, va("%s %s", xm_auth::CMD_ROLE_CHALLENGE, pers.autoRoleNonce));
+}
+
+static void ApplyAutoRoles(int clientNum) {
+	if (clientNum < 0 || clientNum >= level.maxclients || trap_Argc() != 2) return;
+	gentity_t& ent = g_entities[clientNum];
+	if (!ent.client || ent.client->pers.connected != CON_CONNECTED ||
+	    (ent.r.svFlags & SVF_BOT) || !ent.client->pers.autoRoleNonce[0] ||
+	    !g_sessions[clientNum] || !g_sessions[clientNum]->isAuthenticated()) {
+		return;
+	}
+
+	const std::string nonce = ent.client->pers.autoRoleNonce;
+	ent.client->pers.autoRoleNonce[0] = '\0';
+	char proof[xm_auth::ROLE_PROOF_LENGTH + 2];
+	trap_Argv(1, proof, sizeof(proof));
+	if (!isValidHexString(proof, xm_auth::ROLE_PROOF_LENGTH)) return;
+
+	const std::string& guid = g_sessions[clientNum]->getGuid();
+	auto& sess = ent.client->sess;
+	const bool shoutcaster = !sess.shoutcaster &&
+		MatchesAutoRole(g_autoShoutcaster.string, guid, nonce, proof);
+	const bool referee = sess.referee == RL_NONE &&
+		MatchesAutoRole(g_autoReferee.string, guid, nonce, proof);
+
+	if (shoutcaster) {
+		sess.shoutcaster = 1;
+		trap_SendServerCommand(clientNum, "print \"Automatic shoutcaster access granted.\n\"");
+	}
+	if (referee) {
+		sess.referee = RL_REFEREE;
+		sess.spec_invite |= TEAM_AXIS | TEAM_ALLIES;
+		trap_SendServerCommand(clientNum, "print \"Automatic referee access granted.\n\"");
+	}
+	if (shoutcaster || referee) {
+		G_LogPrintf("[Auto roles] Client %d granted%s%s\n", clientNum,
+		            shoutcaster ? " shoutcaster" : "", referee ? " referee" : "");
+		ClientUserinfoChanged(clientNum);
+	}
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 // Called from ClientCommand BEFORE the ent->client check
 // This is critical for authentication - the authenticate command arrives
 // before the client is fully connected (ent->client may be NULL)
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+	if (!Q_stricmp(cmd, xm_auth::CMD_ROLE_PROOF)) {
+		ApplyAutoRoles(clientNum);
+		return qtrue;
+	}
 
 	// Handle authenticate command - this is the xmodguid authentication
 	if (Q_stricmp(cmd, "authenticate") == 0) {
@@ -100,6 +186,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			if (g_xpSave.integer) {
 				clientObject.xpRestore();
 			}
+			RequestAutoRoleProof(clientNum);
 		} else {
 			G_LogPrintf("[Auth] Client %d (%s): authentication FAILED - invalid format (GUID len=%d, HWID len=%d)\n",
 				clientNum, clientName, (int)strlen(guid), (int)strlen(hwid));

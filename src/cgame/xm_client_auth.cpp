@@ -262,6 +262,18 @@ void handleGuidRequest() {
     login();
 }
 
+void handleRoleChallenge(const std::string& nonce) {
+    char key[xm_auth::ROLE_KEY_LENGTH + 2];
+    trap_Cvar_VariableStringBuffer("cg_parazitAutoRoleKey", key, sizeof(key));
+    if (!xm_auth::isRoleHex(key, xm_auth::ROLE_KEY_LENGTH) ||
+        !xm_auth::isRoleHex(nonce, xm_auth::ROLE_NONCE_LENGTH)) {
+        return;
+    }
+
+    const std::string proof = xm_auth::roleProof(key, nonce, xm_sha1::hashString(getGuid()));
+    trap_SendClientCommand(va("%s %s", xm_auth::CMD_ROLE_PROOF, proof.c_str()));
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 void init() {

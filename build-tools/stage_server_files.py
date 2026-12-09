@@ -35,7 +35,7 @@ def private_template():
     result = render_config(ROOT / "pkg/server-private.cfg.m4")
     values = active_settings(result)
     if set(values) != PRIVATE_CVARS or any(values.values()):
-        raise ValueError("Private release template must contain exactly seven blank credentials")
+        raise ValueError("Private release template must contain the configured private settings with empty values")
     return result
 
 

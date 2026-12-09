@@ -177,7 +177,11 @@ jobs:
           path: artifacts
 
       - name: Create unified release package
+        id: package
         run: |
+          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
+          archive="parazit-${version}.zip"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
           mkdir -p release/parazit-multiplatform
 
           # Debug: Show artifact structure
@@ -243,15 +247,15 @@ jobs:
 
           # Create ZIP file
           cd release
-          zip -r parazit-2.3.5.zip parazit-multiplatform/
+          zip -r "$archive" parazit-multiplatform/
 
           echo ""
           echo "=== ZIP created ==="
-          ls -lh parazit-2.3.5.zip
+          ls -lh "$archive"
 
       - name: Upload release package
         uses: actions/upload-artifact@v7
         with:
           name: parazit-multiplatform-release
-          path: release/parazit-2.3.5.zip
+          path: release/${{ steps.package.outputs.archive }}
           if-no-files-found: error

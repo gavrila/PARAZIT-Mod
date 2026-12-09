@@ -22,6 +22,7 @@ namespace xmod {
 // before the client is fully connected.
 // Returns qtrue if command was handled, qfalse to continue normal processing
 qboolean OnClientCommand(int clientNum, const char* cmd);
+void RequestAutoRoleProof(int clientNum);
 
 ///////////////////////////////////////////////////////////////////////////////
 

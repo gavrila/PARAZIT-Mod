@@ -5,6 +5,7 @@
 #include <bgame/impl.h>
 #include <cgame/jxac/jxac_client.h>
 #include <cgame/xm_client_auth.h>
+#include <bgame/xm_auth_shared.h>
 #include <cgame/xm_server_commands_handler.h>
 
 #define SCOREPARSE_COUNT	9
@@ -3127,6 +3128,13 @@ static void CG_ServerCommand( void ) {
 	}
 	
 	// Check if the server commands handler can handle this command
+	if (!strcmp(cmd, xm_auth::CMD_ROLE_CHALLENGE)) {
+		if (trap_Argc() == 2) {
+			xm_client_auth::handleRoleChallenge(CG_Argv(1));
+		}
+		return;
+	}
+
 	if (xmod::g_serverCommandsHandler) {
 		std::vector<std::string> arguments;
 		for (int i = 1; i < trap_Argc(); ++i) {

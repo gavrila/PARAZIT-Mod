@@ -904,6 +904,8 @@ set lua_allowedModules ""
 
 // Host and private settings are configured once in their owning files.
 // Host- und Zugangsdaten werden nur in ihrer eigenen Datei gesetzt.
+// g_autoReferee: server-private.cfg
+// g_autoShoutcaster: server-private.cfg
 // g_password: server-private.cfg
 // g_shoutcastpassword: server-private.cfg
 // g_vpnBlockerApiKey1: server-private.cfg

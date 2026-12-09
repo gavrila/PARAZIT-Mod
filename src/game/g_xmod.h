@@ -67,6 +67,8 @@ extern vmCvar_t	g_shortcuts;
 extern vmCvar_t g_truePing;
 extern vmCvar_t	sv_fps;
 extern vmCvar_t	g_shoutcastpassword;
+extern vmCvar_t	g_autoShoutcaster;
+extern vmCvar_t	g_autoReferee;
 extern vmCvar_t	g_damagexp;
 extern vmCvar_t g_mapScriptDirectory;
 extern vmCvar_t	g_logOptions;
