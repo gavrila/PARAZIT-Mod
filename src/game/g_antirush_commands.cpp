@@ -249,7 +249,7 @@ void execute(int client, std::vector<std::string> args, bool mode) {
     args[0] = lower(args[0]);
     const std::string& cmd = args[0];
     if (cmd == "help") {
-        reply(client, "^3Xmod Antirush / AutoAdmin commands:");
+        reply(client, "^3PARAZIT Antirush / AutoAdmin commands:");
         reply(client, "/aa info | list | distance");
         reply(client, "/aa antirush [entity ID] | trickplant [entity ID]");
         reply(client, "/aa edit <point ID> <radius or name>");
@@ -367,7 +367,7 @@ bool dispatchAlias(int client, const std::string& name) {
     replies[index(client)].lines.clear();
     replies[index(client)].requiredAccess = 0;
     if (!cvars::g_admin.ivalue) {
-        reply(client, "The Xmod admin system is disabled (g_admin 0).");
+        reply(client, "The PARAZIT admin system is disabled (g_admin 0).");
         return true;
     }
     cmd::AbstractCommand::Context context(client < 0 ? nullptr : &g_clientObjects[client]);
