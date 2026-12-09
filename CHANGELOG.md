@@ -9,6 +9,7 @@
 ### Fixed
 
 - Auto-role verification waits for the connection command burst to clear and retries if the engine throttles the response.
+- Space out background JXAC status and module reports so the engine's flood protection can deliver them to the server.
 
 ## 2.3.7 — Advanced Map Rotation (unreleased)
 

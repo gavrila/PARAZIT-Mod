@@ -319,6 +319,9 @@ void Client::frame() {
                 screenshotTransferActive = screenshotPending = qfalse;
             }
         } else if (isModuleScanEnabled()) {
+            // The engine can acknowledge a reliable command but drop it before
+            // qagame sees it if another gameplay command was sent too recently.
+            if (now - CG_LastClientCommandTime() < CG_CLIENT_COMMAND_QUIET_TIME_MS) break;
             if (!processMemoryQueue() && !processModuleQueue()) break;
         } else {
             break;

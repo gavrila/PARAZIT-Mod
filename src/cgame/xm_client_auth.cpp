@@ -45,7 +45,6 @@ namespace {
     bool g_loginPending = false;  // Flag to defer login to first frame
     std::string g_pendingRoleProof;
     int g_roleProofAttempts = 0;
-    constexpr uint32_t ROLE_PROOF_QUIET_TIME_MS = 1000;
     constexpr int ROLE_PROOF_MAX_ATTEMPTS = 3;
 }
 
@@ -324,7 +323,7 @@ void frame() {
     // the initial JXAC reports. Retry after another quiet interval if needed.
     if (!g_pendingRoleProof.empty()) {
         const auto now = static_cast<uint32_t>(trap_Milliseconds());
-        if (now - CG_LastClientCommandTime() >= ROLE_PROOF_QUIET_TIME_MS) {
+        if (now - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
             trap_SendClientCommand(va("%s %s", xm_auth::CMD_ROLE_PROOF, g_pendingRoleProof.c_str()));
             if (++g_roleProofAttempts == ROLE_PROOF_MAX_ATTEMPTS) {
                 acknowledgeRoleProof();

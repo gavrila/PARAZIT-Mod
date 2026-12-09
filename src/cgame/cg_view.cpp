@@ -1762,11 +1762,10 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	// update cvars
 	CG_UpdateCvars();
 
-	// JXAC: Run frame update for client anticheat
-	jxac::Client::frame();
-
-	// Auth: Run frame update for authentication
+	// Give pending role proofs priority over background anticheat reports.
 	xm_client_auth::frame();
+
+	jxac::Client::frame();
 
 	DEBUGTIME
 
