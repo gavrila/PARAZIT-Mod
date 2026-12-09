@@ -52,11 +52,11 @@ NOTES = {
     "g_killSpreeLevels": "Space-separated kill counts; empty uses built-in spree thresholds.",
     "g_loseSpreeLevels": "Space-separated death counts; empty uses built-in losing-spree thresholds.",
     "g_defaultSkills": "Optional starting skill levels; leave empty for the built-in defaults.",
-    "jxac_cvarFile": "Optional legacy JXAC cvar-list file. See JXAC.md for current rule files.",
-    "jxac_forceCvarFile": "Forced client cvars; reload with !jxac_reload after editing.",
-    "jxac_md5File": "Local MD5 denylist; GAMEHACK screenshot then kick or jxac_autoBan, no masterserver. Reload: !jxac_reload.",
-    "jxac_autoBan": "Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database.",
-    "jxac_moduleScan": "Loaded-module hashes and Windows memory fingerprints. !jxac_status shows reported scan coverage; see JXAC.md.",
+    "przac_cvarFile": "Optional legacy PRZAC cvar-list file. See PRZAC.md for current rule files.",
+    "przac_forceCvarFile": "Forced client cvars; reload with !przac_reload after editing.",
+    "przac_md5File": "Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload.",
+    "przac_autoBan": "Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database.",
+    "przac_moduleScan": "Loaded-module hashes and Windows memory fingerprints. !przac_status shows reported scan coverage; see PRZAC.md.",
 }
 
 
@@ -169,14 +169,14 @@ def generate():
         "// This covers server/game cvars, not personal client (cg_ / r_) settings.",
         "// API keys/passwords belong only in server-private.cfg; never put real values in a PK3/ZIP.",
         "// CVAR_LATCH settings require a map/server restart. Restart after editing Antirush files.",
-        "// See ANTIRUSH.md, VPN_BLOCKER.md and JXAC.md for commands and detailed setup.",
+        "// See ANTIRUSH.md, VPN_BLOCKER.md and PRZAC.md for commands and detailed setup.",
         "",
     ]
     groups = [
-        ("Gameplay, administration and server defaults / Spiel, Verwaltung und Server", lambda c: c.writable and not c.name.lower().startswith(("jxac_", "g_vpn", "omnibot_", "vote_", "team_", "match_", "server_motd"))),
+        ("Gameplay, administration and server defaults / Spiel, Verwaltung und Server", lambda c: c.writable and not c.name.lower().startswith(("przac_", "g_vpn", "omnibot_", "vote_", "team_", "match_", "server_motd"))),
         ("Team, match and voting settings / Teams, Match und Abstimmungen", lambda c: c.writable and c.name.lower().startswith(("vote_", "team_", "match_", "server_motd"))),
         ("Omni-bot", lambda c: c.writable and c.name.lower().startswith("omnibot_")),
-        ("JXAC", lambda c: c.writable and c.name.lower().startswith("jxac_")),
+        ("PRZAC", lambda c: c.writable and c.name.lower().startswith("przac_")),
         ("VPN blocker / VPN-Blocker", lambda c: c.writable and c.name.lower().startswith("g_vpn")),
     ]
     owned_cvars = [c for c in cvars if c.name.lower() not in HOST_CVARS | PRIVATE_CVARS]

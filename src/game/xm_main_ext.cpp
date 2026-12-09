@@ -132,7 +132,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		
 		// Skip authentication for bots - they don't run cgame and shouldn't send this
 		if (ent->r.svFlags & SVF_BOT) {
-			G_LogPrintf("[Auth] Client %d: authenticate command from bot - ignoring\n", clientNum);
+			G_LogPrintf("[PARAZIT Authentication] Client %d: authenticate command from bot - ignoring\n", clientNum);
 			return qtrue;
 		}
 
@@ -144,7 +144,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		// Get client name if available
 		const char* clientName = (ent->client) ? ent->client->pers.netname : "connecting";
 
-		G_LogPrintf("[Auth] Client %d (%s): authenticate received\n", clientNum, clientName);
+		G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticate received\n", clientNum, clientName);
 
 		// Validate GUID and HWID format (SHA1 hex = 40 chars)
 		if (isValidHexString(guid, xm_auth::GUID_LENGTH) && isValidHexString(hwid, xm_auth::HWID_LENGTH)) {
@@ -155,7 +155,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 					continue;
 				if (g_clientObjects[otherNum].authenticated && !g_clientObjects[otherNum].authGuid.empty()) {
 					if (!Q_stricmp(guid, g_clientObjects[otherNum].authGuid.c_str())) {
-						G_LogPrintf("[Auth] Client %d (%s): DUPLICATE xmodguid detected (already in use by client %d)\n",
+						G_LogPrintf("[PARAZIT Authentication] Client %d (%s): Duplicate PARAZIT GUID detected (already in use by client %d)\n",
 							clientNum, clientName, otherNum);
 						trap_DropClient(clientNum, "Duplicate GUID detected.", 0);
 						return qtrue;
@@ -166,7 +166,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			// Session authentication binds connectedUsers to the confirmed GUID
 			// and applies the database level/mute state before reporting success.
 			if (!xmod::g_database || !xmod::g_sessions[clientNum]) {
-				G_LogPrintf("[Auth] Client %d: authentication service unavailable\n", clientNum);
+				G_LogPrintf("[PARAZIT Authentication] Client %d: authentication service unavailable\n", clientNum);
 				trap_DropClient(clientNum, "Authentication unavailable", 0);
 				return qtrue;
 			}
@@ -180,7 +180,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			clientObject.authenticated = true;
 			clientObject.authWarningShown = false;
 
-			G_LogPrintf("[Auth] Client %d (%s): authenticated successfully (GUID: %.8s..., level: %d)\n",
+			G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticated successfully (GUID: %.8s..., level: %d)\n",
 				clientNum, clientName, guid, connectedUsers[clientNum]->authLevel);
 
 			// G_InitSessionData may have tried restoring XP with a PENDING GUID.
@@ -189,7 +189,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			}
 			RequestAutoRoleProof(clientNum);
 		} else {
-			G_LogPrintf("[Auth] Client %d (%s): authentication FAILED - invalid format (GUID len=%d, HWID len=%d)\n",
+			G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authentication FAILED - invalid format (GUID len=%d, HWID len=%d)\n",
 				clientNum, clientName, (int)strlen(guid), (int)strlen(hwid));
 		}
 		return qtrue;

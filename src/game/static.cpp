@@ -104,35 +104,35 @@ namespace objects {
     Cvar g_hitmodeReference    ( "g_hitmodeReference",     "1", 0, NULL );
     Cvar g_hitmodeZone         ( "g_hitmodeZone",          "1", 0, AbstractHitModel::cvarZone );
 
-    Cvar g_jxacEnable             ( "jxac_enable",             "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
-    Cvar g_jxacScreenshotQuality  ( "jxac_screenshotQuality",  "85",             CVAR_ARCHIVE );
-    Cvar g_jxacScreenshotPath     ( "jxac_screenshotPath",     "jxac/screenshots/", CVAR_ARCHIVE );
-    Cvar g_jxacCheckCvars         ( "jxac_checkCvars",         "1",              CVAR_ARCHIVE );
-    Cvar g_jxacCheckWallhack      ( "jxac_checkWallhack",      "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
-    Cvar g_jxacAutoBan            ( "jxac_autoBan",            "0",              CVAR_ARCHIVE );
-    Cvar g_jxacAutoKick           ( "jxac_autoKick",           "1",              CVAR_ARCHIVE );
-    Cvar g_jxacLogFile            ( "jxac_logFile",            "jxac/jxac.log",  CVAR_ARCHIVE );
-    Cvar g_jxacHeartbeatTimeout   ( "jxac_heartbeatTimeout",   "60000",          CVAR_ARCHIVE );
-    Cvar g_jxacCvarFile           ( "jxac_cvarFile",           "jxac/jxac_cvars.cfg", CVAR_ARCHIVE );
-    Cvar g_jxacCheatFile          ( "jxac_cheatFile",          "jxac/jxac_cheats.cfg", CVAR_ARCHIVE );
+    Cvar g_jxacEnable             ( "przac_enable",             "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
+    Cvar g_jxacScreenshotQuality  ( "przac_screenshotQuality",  "85",             CVAR_ARCHIVE );
+    Cvar g_jxacScreenshotPath     ( "przac_screenshotPath",     "przac/screenshots/", CVAR_ARCHIVE );
+    Cvar g_jxacCheckCvars         ( "przac_checkCvars",         "1",              CVAR_ARCHIVE );
+    Cvar g_jxacCheckWallhack      ( "przac_checkWallhack",      "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
+    Cvar g_jxacAutoBan            ( "przac_autoBan",            "0",              CVAR_ARCHIVE );
+    Cvar g_jxacAutoKick           ( "przac_autoKick",           "1",              CVAR_ARCHIVE );
+    Cvar g_jxacLogFile            ( "przac_logFile",            "przac/przac.log",  CVAR_ARCHIVE );
+    Cvar g_jxacHeartbeatTimeout   ( "przac_heartbeatTimeout",   "60000",          CVAR_ARCHIVE );
+    Cvar g_jxacCvarFile           ( "przac_cvarFile",           "przac/przac_cvars.cfg", CVAR_ARCHIVE );
+    Cvar g_jxacCheatFile          ( "przac_cheatFile",          "przac/przac_cheats.cfg", CVAR_ARCHIVE );
     
     // JXAC Feature toggles (synced to client so they don't send useless data)
-    Cvar g_jxacModuleScan         ( "jxac_moduleScan",         "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
-    Cvar g_jxacAntiTamper         ( "jxac_antiTamper",         "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
-    Cvar g_jxacCheckSpeedhack     ( "jxac_checkSpeedhack",     "0",              CVAR_ARCHIVE );
+    Cvar g_jxacModuleScan         ( "przac_moduleScan",         "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
+    Cvar g_jxacAntiTamper         ( "przac_antiTamper",         "1",              CVAR_ARCHIVE | CVAR_XMODINFO );
+    Cvar g_jxacCheckSpeedhack     ( "przac_checkSpeedhack",     "0",              CVAR_ARCHIVE );
     
     // JXAC CVAR Scanner CVARs
-    Cvar g_jxacCvarScan           ( "jxac_cvarScan",           "0",              CVAR_ARCHIVE );
-    Cvar g_jxacCvarScanWait       ( "jxac_cvarScanWait",       "10000",          CVAR_ARCHIVE );
-    Cvar g_jxacCvarScanDelay      ( "jxac_cvarScanDelay",      "750",            CVAR_ARCHIVE );
-    Cvar g_jxacCvarScanInterval   ( "jxac_cvarScanInterval",   "300000",         CVAR_ARCHIVE );
-    Cvar g_jxacCvarScanMaxWarnings( "jxac_cvarScanMaxWarnings","1",              CVAR_ARCHIVE );
+    Cvar g_jxacCvarScan           ( "przac_cvarScan",           "0",              CVAR_ARCHIVE );
+    Cvar g_jxacCvarScanWait       ( "przac_cvarScanWait",       "10000",          CVAR_ARCHIVE );
+    Cvar g_jxacCvarScanDelay      ( "przac_cvarScanDelay",      "750",            CVAR_ARCHIVE );
+    Cvar g_jxacCvarScanInterval   ( "przac_cvarScanInterval",   "300000",         CVAR_ARCHIVE );
+    Cvar g_jxacCvarScanMaxWarnings( "przac_cvarScanMaxWarnings","1",              CVAR_ARCHIVE );
     
     // JXAC Config Files
-    Cvar g_jxacForceCvarFile      ( "jxac_forceCvarFile",      "jxac/jxac_forcecvar.cfg", CVAR_ARCHIVE );
-    Cvar g_jxacCheatCvarFile      ( "jxac_cheatCvarFile",      "jxac/jxac_cvarscan.cfg",  CVAR_ARCHIVE );
-    Cvar g_jxacCheatDbFile        ( "jxac_cheatDbFile",        "jxac/jxac_cheats.cfg",    CVAR_ARCHIVE );
-    Cvar g_jxacMd5File            ( "jxac_md5File",            "jxac/jxac_md5.cfg",       CVAR_ARCHIVE );
+    Cvar g_jxacForceCvarFile      ( "przac_forceCvarFile",      "przac/przac_forcecvar.cfg", CVAR_ARCHIVE );
+    Cvar g_jxacCheatCvarFile      ( "przac_cheatCvarFile",      "przac/przac_cvarscan.cfg",  CVAR_ARCHIVE );
+    Cvar g_jxacCheatDbFile        ( "przac_cheatDbFile",        "przac/przac_cheats.cfg",    CVAR_ARCHIVE );
+    Cvar g_jxacMd5File            ( "przac_md5File",            "przac/przac_md5.cfg",       CVAR_ARCHIVE );
 
     Cvar g_maxLandmines ( "team_maxLandmines", "10" );
     Cvar g_maxTripmines ( "team_maxTripmines", "3" );

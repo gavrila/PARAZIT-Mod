@@ -5,11 +5,17 @@
 ### Added
 
 - Native Auto Shoutcaster and Auto Referee grant roles after Xmod GUID authentication and a private key challenge. Both roles are disabled by default.
+- Display the remaining fuse seconds on the dynamite crosshair and keep the countdown tied to the fuse set when the charge was armed.
 
 ### Fixed
 
 - Auto-role verification waits for the connection command burst to clear and retries if the engine throttles the response.
 - Space out background JXAC status and module reports so the engine's flood protection can deliver them to the server.
+
+### Modified
+
+- Rename Xmod GUID, Authentication, and Database to PARAZIT. Migrate the default SQLite database to `parazit.db` with a backup and preserve existing GUIDs and authentication protocol.
+- Rename JXAC to PRZAC, import legacy configurations and screenshots, and retain legacy cvar and command aliases.
 
 ## 2.3.7 — Advanced Map Rotation (unreleased)
 

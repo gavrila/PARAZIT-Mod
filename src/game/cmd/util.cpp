@@ -76,6 +76,14 @@ commandForName( const string& name )
     Registry::iterator found = registry.find( key );
     if (found != registry.end())
         return found->second;
+    if (key == "przac_screenshot" || key == "jxac_screenshot") {
+        found = registry.find("ss");
+        if (found != registry.end()) return found->second;
+    }
+    if (key == "przac_status" || key == "przac_reload" || key == "przac_screenshotall") {
+        found = registry.find("jxac_" + key.substr(6));
+        if (found != registry.end()) return found->second;
+    }
 
     // exact match was not found so we search for unique partially-qualified
     int num = 0;

@@ -2804,7 +2804,7 @@ void ClientBegin( int clientNum )
 			g_clientObjects[clientNum].authGuid,
 			g_clientObjects[clientNum].authHwid
 		);
-		G_LogPrintf("[Auth] Restored session for client %d (%s) after map restart\n", 
+		G_LogPrintf("[PARAZIT Authentication] Restored session for client %d (%s) after map restart\n",
 		            clientNum, client->pers.netname);
 	}
 

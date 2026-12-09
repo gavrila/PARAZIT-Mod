@@ -9,7 +9,7 @@ JxacStatus::JxacStatus()
     : AbstractBuiltin( "jxac_status" )
 {
     __usage << xvalue( "!" + _name ) << ' ' << _ovalue( "PLAYER" );
-    __descr << "Show JXAC status for all players or a specific player.";
+    __descr << "Show PRZAC status for all players or a specific player.";
 }
 
 ///////////////////////////////////////////////////////////////////////////////

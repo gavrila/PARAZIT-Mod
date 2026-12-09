@@ -41,14 +41,14 @@ qboolean TcpServer::start(int port) {
     
     // Initialize socket library
     if (jxac_socket_init() != 0) {
-        Com_Printf("JXAC TCP: Failed to initialize socket library\n");
+        Com_Printf("PRZAC TCP: Failed to initialize socket library\n");
         return qfalse;
     }
     
     // Create listening socket
     listenSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (listenSocket == JXAC_INVALID_SOCKET) {
-        Com_Printf("JXAC TCP: Failed to create socket\n");
+        Com_Printf("PRZAC TCP: Failed to create socket\n");
         jxac_socket_cleanup();
         return qfalse;
     }
@@ -65,7 +65,7 @@ qboolean TcpServer::start(int port) {
     addr.sin_port = htons((unsigned short)port);
     
     if (::bind(listenSocket, (struct sockaddr*)&addr, sizeof(addr)) == JXAC_SOCKET_ERROR) {
-        Com_Printf("JXAC TCP: Failed to bind to port %d (errno %d)\n", port, jxac_socket_errno);
+        Com_Printf("PRZAC TCP: Failed to bind to port %d (errno %d)\n", port, jxac_socket_errno);
         jxac_closesocket(listenSocket);
         listenSocket = JXAC_INVALID_SOCKET;
         jxac_socket_cleanup();
@@ -74,7 +74,7 @@ qboolean TcpServer::start(int port) {
     
     // Start listening
     if (listen(listenSocket, 10) == JXAC_SOCKET_ERROR) {
-        Com_Printf("JXAC TCP: Failed to listen on port %d\n", port);
+        Com_Printf("PRZAC TCP: Failed to listen on port %d\n", port);
         jxac_closesocket(listenSocket);
         listenSocket = JXAC_INVALID_SOCKET;
         jxac_socket_cleanup();
@@ -192,7 +192,7 @@ void TcpServer::acceptConnections() {
     
     if (!conn) {
         // No free slots
-        Com_Printf("JXAC TCP: Max clients reached, rejecting connection\n");
+        Com_Printf("PRZAC TCP: Max clients reached, rejecting connection\n");
         jxac_closesocket(clientSocket);
         return;
     }
@@ -247,7 +247,7 @@ void TcpServer::processClients() {
         else {
             // Error or would block
             if (!jxac_socket_wouldblock()) {
-                Com_Printf("JXAC TCP: Error receiving from %s:%d (errno %d)\n", 
+                Com_Printf("PRZAC TCP: Error receiving from %s:%d (errno %d)\n",
                           conn->clientIP, conn->clientPort, jxac_socket_errno);
                 closeClient(conn);
             }
@@ -299,7 +299,7 @@ void TcpServer::processClientData(jxacTcpClientConn_t* conn) {
                 return;  // Connection closed
                 
             default:
-                Com_Printf("JXAC TCP: Unknown message type %d from %s:%d\n", 
+                Com_Printf("PRZAC TCP: Unknown message type %d from %s:%d\n",
                           header->type, conn->clientIP, conn->clientPort);
                 break;
         }
@@ -322,7 +322,7 @@ void TcpServer::processClientData(jxacTcpClientConn_t* conn) {
 void TcpServer::handleHandshake(jxacTcpClientConn_t* conn, const jxacTcpHandshake_t* handshake) {
     // Validate magic
     if (handshake->magic != JXAC_BINARY_MAGIC) {
-        Com_Printf("JXAC TCP: Invalid handshake magic from %s:%d\n", conn->clientIP, conn->clientPort);
+        Com_Printf("PRZAC TCP: Invalid handshake magic from %s:%d\n", conn->clientIP, conn->clientPort);
         closeClient(conn);
         return;
     }
@@ -341,7 +341,7 @@ void TcpServer::handleHandshake(jxacTcpClientConn_t* conn, const jxacTcpHandshak
 
 void TcpServer::handleScreenshotStart(jxacTcpClientConn_t* conn, const jxacTcpSsStart_t* ssStart) {
     if (conn->state != JXAC_TCP_STATE_READY) {
-        Com_Printf("JXAC TCP: Screenshot start in wrong state from %s:%d\n", 
+        Com_Printf("PRZAC TCP: Screenshot start in wrong state from %s:%d\n",
                   conn->clientIP, conn->clientPort);
         return;
     }
@@ -352,7 +352,7 @@ void TcpServer::handleScreenshotStart(jxacTcpClientConn_t* conn, const jxacTcpSs
     
     // Validate size
     if (!ssStart->totalSize || ssStart->totalSize > JXAC_TCP_MAX_SS_SIZE) {
-        Com_Printf("JXAC TCP: Screenshot too large (%u bytes) from client %d\n", 
+        Com_Printf("PRZAC TCP: Screenshot too large (%u bytes) from client %d\n",
                   ssStart->totalSize, conn->clientNum);
         return;
     }
@@ -361,7 +361,7 @@ void TcpServer::handleScreenshotStart(jxacTcpClientConn_t* conn, const jxacTcpSs
     clearScreenshotTransfer(conn);
     conn->ssBuffer = (unsigned char*)malloc(ssStart->totalSize);
     if (!conn->ssBuffer) {
-        Com_Printf("JXAC TCP: Failed to allocate screenshot buffer (%u bytes)\n", ssStart->totalSize);
+        Com_Printf("PRZAC TCP: Failed to allocate screenshot buffer (%u bytes)\n", ssStart->totalSize);
         return;
     }
     
@@ -411,7 +411,7 @@ void TcpServer::handleScreenshotEnd(jxacTcpClientConn_t* conn) {
     
     // Verify we received all data
     if (conn->ssReceived != conn->ssSize) {
-        Com_Printf("JXAC TCP: Screenshot incomplete from client %d (%u/%u bytes)\n",
+        Com_Printf("PRZAC TCP: Screenshot incomplete from client %d (%u/%u bytes)\n",
                   conn->clientNum, conn->ssReceived, conn->ssSize);
         clearScreenshotTransfer(conn);
         return;
@@ -441,7 +441,7 @@ void TcpServer::sendAck(jxacTcpClientConn_t* conn) {
     
     int sent = send(conn->socket, (const char*)&header, sizeof(header), 0);
     if (sent != sizeof(header)) {
-        Com_Printf("JXAC TCP: Failed to send ACK to %s:%d\n", conn->clientIP, conn->clientPort);
+        Com_Printf("PRZAC TCP: Failed to send ACK to %s:%d\n", conn->clientIP, conn->clientPort);
     }
 }
 

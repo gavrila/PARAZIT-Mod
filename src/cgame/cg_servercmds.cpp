@@ -7,6 +7,7 @@
 #include <cgame/xm_client_auth.h>
 #include <bgame/xm_auth_shared.h>
 #include <cgame/xm_server_commands_handler.h>
+#include <climits>
 
 #define SCOREPARSE_COUNT	9
 
@@ -328,7 +329,8 @@ void CG_ParseXmodinfo( void) {
     BG_updateAmmoTable();
 
 	// Dynamite arm time
-	cg.dynamiteTime = cvars::bg_dynamiteTime.ivalue * 1000;
+	const int seconds = cvars::bg_dynamiteTime.ivalue;
+	cg.dynamiteTime = (seconds > 0 && seconds <= INT_MAX / 1000 ? seconds : 30) * 1000;
 }
 
 /*

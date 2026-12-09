@@ -13,6 +13,8 @@
 #include <cstring>
 #include <cfloat>
 #include <climits>
+#include <filesystem>
+#include <iterator>
 
 namespace jxac {
 
@@ -92,7 +94,7 @@ static BanIdentity banIdentity(int clientNum) {
 static void logAction(int clientNum, const std::string& name, const std::string& message) {
     const std::string safeName = md5rules::safeText(name.c_str(), 63);
     const std::string safeMessage = md5rules::safeText(message.c_str(), 511);
-    Com_Printf("JXAC: Client %d (%s): %s\n", clientNum, safeName.c_str(), safeMessage.c_str());
+    Com_Printf("PRZAC: Client %d (%s): %s\n", clientNum, safeName.c_str(), safeMessage.c_str());
     std::string path;
     if (!cvar::objects::g_jxacLogFile.svalue[0] ||
         !serverlog::resolve(cvar::objects::g_jxacLogFile.svalue, path)) return;
@@ -102,13 +104,13 @@ static void logAction(int clientNum, const std::string& name, const std::string&
     strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", localtime(&now));
     file << '[' << timestamp << "] Client " << clientNum << " (" << safeName << "): " << safeMessage << '\n';
     file.flush();
-    if (!file.good()) Com_Printf("JXAC: Failed to write log file: %s\n", path.c_str());
+    if (!file.good()) Com_Printf("PRZAC: Failed to write log file: %s\n", path.c_str());
 }
 
 static bool persistBan(int clientNum, const BanIdentity& identity, const std::string& reason) {
     if (identity.guid.empty() || !::xmod::g_database || !::xmod::g_database->isOpened() ||
         !::xmod::g_database->banUser(identity.guid, identity.hwid, identity.ip,
-            identity.name, "JXAC", reason, 0)) {
+            identity.name, "PRZAC", reason, 0)) {
         logAction(clientNum, identity.name, "Permanent ban NOT saved (authenticated identity or writable SQLite database unavailable); kick only");
         return false;
     }
@@ -320,12 +322,88 @@ static void sendScreenshotRequest( int clientNum, int quality ) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
+static bool matchingPrzacFiles(const std::filesystem::path& path, const std::filesystem::path& reference) {
+    std::ifstream input(path, std::ios::binary);
+    std::ifstream factory(reference, std::ios::binary);
+    if (!input || !factory) return false;
+    const std::istreambuf_iterator<char> end;
+    return std::equal(std::istreambuf_iterator<char>(input), end,
+                      std::istreambuf_iterator<char>(factory), end);
+}
+
+static void migratePrzacFiles() {
+    namespace fs = std::filesystem;
+    char home[MAX_OSPATH], game[MAX_QPATH];
+    trap_Cvar_VariableStringBuffer("fs_homepath", home, sizeof(home));
+    trap_Cvar_VariableStringBuffer("fs_game", game, sizeof(game));
+    const auto mod = fs::path(home) / game;
+    const auto legacy = mod / "jxac";
+    const auto active = mod / "przac";
+    static fs::path checked;
+    if (checked == mod) return;
+
+    std::error_code error;
+    if (!fs::is_directory(legacy, error)) return;
+    fs::create_directories(active / "screenshots", error);
+    if (!error) fs::create_directories(active / "legacy", error);
+    if (error) {
+        G_Printf("PRZAC: Could not create the new data directory. Legacy files were retained.\n");
+        return;
+    }
+
+    bool complete = true;
+    const auto copy = [&](const fs::path& source, const fs::path& destination) {
+        std::error_code copyError;
+        if (!fs::is_regular_file(fs::symlink_status(source, copyError))) return;
+        fs::copy_file(source, destination, fs::copy_options::skip_existing, copyError);
+        if (copyError) complete = false;
+    };
+    const char* const files[] = {"log", "cheats.cfg", "cvars.cfg", "cvarscan.cfg", "forcecvar.cfg", "md5.cfg"};
+    for (const char* name : files) {
+        const char separator = !strcmp(name, "log") ? '.' : '_';
+        const auto source = legacy / (string("jxac") + separator + name);
+        const auto destination = active / (string("przac") + separator + name);
+        const auto retained = active / "legacy" / destination.filename();
+        copy(source, retained);
+        // Replace a shipped default with the previous live rules, but leave
+        // files already edited for PRZAC in place.
+        if (matchingPrzacFiles(destination, active / "defaults" / destination.filename()) &&
+            fs::is_regular_file(retained, error)) {
+            const auto staging = destination.string() + ".migration";
+            fs::copy_file(retained, staging, fs::copy_options::overwrite_existing, error);
+            if (!error) fs::rename(staging, destination, error);
+            if (error) complete = false;
+        }
+        copy(source, destination);
+    }
+    const auto oldShots = legacy / "screenshots";
+    if (fs::is_directory(oldShots, error)) {
+        fs::recursive_directory_iterator it(oldShots, error), end;
+        for (; !error && it != end; it.increment(error)) {
+            const auto target = active / "screenshots" / it->path().lexically_relative(oldShots);
+            if (fs::is_directory(it->symlink_status(error))) {
+                fs::create_directories(target, error);
+            } else if (!error) {
+                copy(it->path(), target);
+            }
+        }
+        if (error) complete = false;
+    }
+    if (complete) {
+        checked = mod;
+        G_Printf("PRZAC: Imported legacy data and retained the original jxac directory.\n");
+    } else {
+        G_Printf("PRZAC: Some legacy files could not be copied. Inspect the jxac directory.\n");
+    }
+}
+
 void Server::init() {
     if ( initialized ) {
         return;
     }
     
-    Com_Printf( "JXAC: Initializing JXAC Server v%s\n", JXAC_VERSION_STRING );
+    migratePrzacFiles();
+    Com_Printf( "PRZAC: Initializing server v%s\n", JXAC_VERSION_STRING );
     
     // Seed random number generator for obfuscated commands
     srand( (unsigned int)time( NULL ) ^ (unsigned int)clock() );
@@ -376,14 +454,14 @@ void Server::init() {
     }
     
     if ( TcpServer::start( port ) ) {
-        Com_Printf( "JXAC: TCP server started on port %d (same as net_port)\n", port );
+        Com_Printf( "PRZAC: TCP server started on port %d (same as net_port)\n", port );
     } else {
-        Com_Printf( "JXAC: Warning - TCP server failed to start, screenshot transfer disabled\n" );
+        Com_Printf( "PRZAC: Warning - TCP server failed to start, screenshot transfer disabled\n" );
     }
     
     initialized = qtrue;
     
-    Com_Printf( "JXAC: Server initialized successfully\n" );
+    Com_Printf( "PRZAC: Server initialized successfully\n" );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -393,7 +471,7 @@ void Server::shutdown() {
         return;
     }
     
-    Com_Printf( "JXAC: Shutting down JXAC Server\n" );
+    Com_Printf( "PRZAC: Shutting down JXAC Server\n" );
     
     // Stop TCP server
     TcpServer::stop();
@@ -630,14 +708,14 @@ void Server::requestScreenshot( int clientNum, int quality, const char* reason )
     
     // Skip bots - they don't run JXAC client module
     if ( ent->r.svFlags & SVF_BOT ) {
-        Com_Printf( "JXAC: Skipping screenshot request for bot (client %d)\n", clientNum );
+        Com_Printf( "PRZAC: Skipping screenshot request for bot (client %d)\n", clientNum );
         return;
     }
     
     jxacPlayerData_t* pd = &playerData[clientNum];
     
     if ( pd->screenshotPending || evidence[clientNum].pending || evidence[clientNum].finished ) {
-        Com_Printf( "JXAC: Screenshot already pending for client %d\n", clientNum );
+        Com_Printf( "PRZAC: Screenshot already pending for client %d\n", clientNum );
         return;
     }
     
@@ -646,7 +724,7 @@ void Server::requestScreenshot( int clientNum, int quality, const char* reason )
     if ( lastScreenshotTime[clientNum] > 0 && 
          level.time - lastScreenshotTime[clientNum] < JXAC_SS_MIN_INTERVAL ) {
         int remaining = JXAC_SS_MIN_INTERVAL - (level.time - lastScreenshotTime[clientNum]);
-        Com_Printf( "JXAC: Rate limited - screenshot for client %d rejected (wait %d ms)\n", 
+        Com_Printf( "PRZAC: Rate limited - screenshot for client %d rejected (wait %d ms)\n",
                    clientNum, remaining );
         return;
     }
@@ -659,7 +737,7 @@ void Server::requestScreenshot( int clientNum, int quality, const char* reason )
     }
     
     if ( screenshotsThisHour[clientNum] >= JXAC_SS_MAX_PER_HOUR ) {
-        Com_Printf( "JXAC: Rate limited - hourly quota exceeded for client %d (%d/%d)\n",
+        Com_Printf( "PRZAC: Rate limited - hourly quota exceeded for client %d (%d/%d)\n",
                    clientNum, screenshotsThisHour[clientNum], JXAC_SS_MAX_PER_HOUR );
         return;
     }
@@ -676,7 +754,7 @@ void Server::requestScreenshot( int clientNum, int quality, const char* reason )
     pd->scheduledScreenshotQuality = quality;
     Q_strncpyz( pd->screenshotReason, reason ? reason : "Requested by admin", sizeof( pd->screenshotReason ) );
     
-    Com_Printf( "JXAC: Scheduled screenshot for client %d in %d ms (quality: %d)\n", 
+    Com_Printf( "PRZAC: Scheduled screenshot for client %d in %d ms (quality: %d)\n",
                 clientNum, randomDelay, quality );
 }
 
@@ -687,7 +765,7 @@ void Server::requestScreenshotAll( int quality, const char* reason ) {
         return;
     }
     
-    Com_Printf( "JXAC: Requesting screenshots from all players\n" );
+    Com_Printf( "PRZAC: Requesting screenshots from all players\n" );
     
     for ( int i = 0; i < level.maxclients; i++ ) {
         gentity_t* ent = &g_entities[i];
@@ -819,7 +897,7 @@ void Server::handleScreenshotFailed(int clientNum, const char* reason) {
 
     const char* message = "Screenshot unavailable: reentrant capture (unverified)";
     const std::string name = md5rules::safeText(g_entities[clientNum].client->pers.netname, 63);
-    Com_Printf("JXAC: Client %d (%s): %s\n", clientNum, name.c_str(), message);
+    Com_Printf("PRZAC: Client %d (%s): %s\n", clientNum, name.c_str(), message);
     for (int i = 0; i < level.maxclients; ++i) {
         if (activeHuman(i) && ::xmod::hasClientPrivilege(i, priv::base::adminChat))
             trap_SendServerCommand(i, va("print \"^3[JXAC] ^7Client %d (%s): %s\n\"", clientNum, name.c_str(), message));
@@ -833,7 +911,7 @@ void Server::handleScreenshotFailed(int clientNum, const char* reason) {
             strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", localtime(&now));
             file << '[' << timestamp << "] Client " << clientNum << " (" << name << "): " << message << '\n';
             file.flush();
-            if (!file.good()) Com_Printf("JXAC: Failed to write log file: %s\n", path.c_str());
+            if (!file.good()) Com_Printf("PRZAC: Failed to write log file: %s\n", path.c_str());
         }
     }
     // Capture failure is not a cheat verdict. A previous independent detection
@@ -1023,7 +1101,7 @@ void Server::handleViolation( int clientNum, jxacViolationType_t type, const cha
 
     const bool ban = cvar::objects::g_jxacAutoBan.ivalue != 0;
     if (!ban && !cvar::objects::g_jxacAutoKick.ivalue) return;
-    const std::string reason = "JXAC Violation: " +
+    const std::string reason = "PRZAC Violation: " +
         md5rules::safeText(details ? details : "Cheating detected", 255);
     // A missing heartbeat/image is not a confirmed cheat. Preserve the former
     // disconnect policy without creating a permanent ban for a transport fault
@@ -1201,24 +1279,24 @@ public:
 void Server::printStatus( int clientNum, int recipient ) {
     StatusOutput output(recipient);
     if ( !initialized ) {
-        output.write( "JXAC: Not initialized\n" );
+        output.write( "PRZAC: Not initialized\n" );
         return;
     }
     
     if ( clientNum < 0 || clientNum >= MAX_CLIENTS ) {
-        output.write( "JXAC: Invalid client number\n" );
+        output.write( "PRZAC: Invalid client number\n" );
         return;
     }
     
     gentity_t* ent = &g_entities[clientNum];
     if ( !ent->client || ent->client->pers.connected != CON_CONNECTED ) {
-        output.write( "JXAC: Client not connected\n" );
+        output.write( "PRZAC: Client not connected\n" );
         return;
     }
     
     jxacPlayerData_t* pd = &playerData[clientNum];
     
-    output.write( "JXAC Status for client %d (%s):\n", clientNum, md5rules::safeText(ent->client->pers.netname).c_str() );
+    output.write( "PRZAC Status for client %d (%s):\n", clientNum, md5rules::safeText(ent->client->pers.netname).c_str() );
     output.write( "  Status: %s\n", getStatusString( clientNum ) );
     output.write( "  Violations: %d\n", pd->violations );
     output.write( "  MD5 module reports: %u, cached modules: %d%s\n", validMd5Reports[clientNum],
@@ -1236,11 +1314,11 @@ void Server::printStatus( int clientNum, int recipient ) {
 void Server::printStatusAll(int recipient) {
     StatusOutput output(recipient);
     if ( !initialized ) {
-        output.write( "JXAC: Not initialized\n" );
+        output.write( "PRZAC: Not initialized\n" );
         return;
     }
     
-    output.write( "JXAC Status (v%s) - Enabled: %s\n",
+    output.write( "PRZAC Status (v%s) - Enabled: %s\n",
                 JXAC_VERSION_STRING, cvar::objects::g_jxacEnable.ivalue ? "YES" : "NO" );
     output.write( "MD5 denylist: %d hashes; module scanning: %s (zero reports does not confirm client support)\n",
         getMd5RuleCount(), cvar::objects::g_jxacModuleScan.ivalue ? "YES" : "NO" );
@@ -1274,10 +1352,10 @@ void Server::kickPlayer( int clientNum, const char* reason ) {
         return;
     }
     
-    Com_Printf( "JXAC: Kicking client %d (%s): %s\n", 
-                clientNum, ent->client->pers.netname, reason ? reason : "JXAC Violation" );
+    Com_Printf( "PRZAC: Kicking client %d (%s): %s\n",
+                clientNum, ent->client->pers.netname, reason ? reason : "PRZAC Violation" );
     
-    trap_DropClient( clientNum, reason ? reason : "JXAC Violation", 0 );
+    trap_DropClient( clientNum, reason ? reason : "PRZAC Violation", 0 );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1292,12 +1370,12 @@ void Server::banPlayer( int clientNum, const char* reason ) {
         return;
     }
     
-    const std::string banReason = md5rules::safeText(reason ? reason : "JXAC Violation", 255);
+    const std::string banReason = md5rules::safeText(reason ? reason : "PRZAC Violation", 255);
     if (persistBan(clientNum, banIdentity(clientNum), banReason))
         playerData[clientNum].status |= JXAC_STATUS_BANNED;
     
     // Drop client
-    trap_DropClient( clientNum, reason ? reason : "JXAC Ban", 0 );
+    trap_DropClient( clientNum, reason ? reason : "PRZAC Ban", 0 );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1448,12 +1526,12 @@ void Server::logViolation( const jxacViolation_t* violation ) {
     // the default jxac/ directory and explicit absolute custom filenames.
     std::string path;
     if (!serverlog::resolve(cvar::objects::g_jxacLogFile.svalue, path)) {
-        Com_Printf( "JXAC: Failed to open log file: %s\n", cvar::objects::g_jxacLogFile.svalue );
+        Com_Printf( "PRZAC: Failed to open log file: %s\n", cvar::objects::g_jxacLogFile.svalue );
         return;
     }
     std::ofstream file(path.c_str(), std::ios::out | std::ios::app | std::ios::binary);
     if (!file.is_open()) {
-        Com_Printf("JXAC: Failed to open log file: %s\n", path.c_str());
+        Com_Printf("PRZAC: Failed to open log file: %s\n", path.c_str());
         return;
     }
     
@@ -1466,7 +1544,7 @@ void Server::logViolation( const jxacViolation_t* violation ) {
     
     file.write(logEntry, strlen(logEntry));
     file.flush();
-    if (!file.good()) Com_Printf("JXAC: Failed to write log file: %s\n", path.c_str());
+    if (!file.good()) Com_Printf("PRZAC: Failed to write log file: %s\n", path.c_str());
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1546,25 +1624,25 @@ void Server::checkTimeouts() {
 
 void Server::loadCvarConfig( const char* filename ) {
     if ( !filename || filename[0] == '\0' ) {
-        Com_Printf( "JXAC: No CVAR config file specified\n" );
+        Com_Printf( "PRZAC: No CVAR config file specified\n" );
         return;
     }
     
-    Com_Printf( "JXAC: Loading CVAR config from %s\n", filename );
+    Com_Printf( "PRZAC: Loading CVAR config from %s\n", filename );
     
     // TODO: Implement config file parsing
     // File format: cvar_name,expected_value,tolerance
     // Example: r_fullbright,0,0
     // For now, using hardcoded CVARs in protectedCvars array
     
-    Com_Printf( "JXAC: CVAR config loading not yet implemented - using defaults\n" );
+    Com_Printf( "PRZAC: CVAR config loading not yet implemented - using defaults\n" );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
 bool Server::reloadConfig() {
     if (!initialized) return false;
-    Com_Printf( "JXAC: Reloading configuration files\n" );
+    Com_Printf( "PRZAC: Reloading configuration files\n" );
     
     // Reload CVAR config
     loadCvarConfig( cvar::objects::g_jxacCvarFile.svalue );
@@ -1579,7 +1657,7 @@ bool Server::reloadConfig() {
     loadCheatDatabase( cvar::objects::g_jxacCheatDbFile.svalue );
     const bool md5Loaded = loadMd5Config( cvar::objects::g_jxacMd5File.svalue );
     
-    Com_Printf( "JXAC: Configuration reload complete\n" );
+    Com_Printf( "PRZAC: Configuration reload complete\n" );
     return md5Loaded;
 }
 
@@ -1597,7 +1675,7 @@ void Server::loadForceCvarConfig(const char* filename) {
         length = trap_FS_FOpenFile(filename, &file, FS_READ);
         if (!file || length < 0 || length > 65536) {
             if (file) trap_FS_FCloseFile(file);
-            Com_Printf("JXAC: Cannot load forced CVAR config %s; previous rules retained.\n", filename);
+            Com_Printf("PRZAC: Cannot load forced CVAR config %s; previous rules retained.\n", filename);
             return;
         }
     }
@@ -1639,14 +1717,14 @@ void Server::loadForceCvarConfig(const char* filename) {
             }
             if (!replaced && parsed.size() < 256) parsed.push_back(rule);
         } else if (!directive.empty()) {
-            Com_Printf("JXAC: Ignoring invalid forced CVAR rule: %s\n", line);
+            Com_Printf("PRZAC: Ignoring invalid forced CVAR rule: %s\n", line);
         }
         line = strtok(NULL, "\n");
     }
     forcedCvars.swap(parsed);
     for (int i = 0; i < level.maxclients; ++i)
         if (level.clients[i].pers.connected == CON_CONNECTED) queueForcedCvars(i);
-    Com_Printf("JXAC: Loaded %d forced CVARs.\n", (int)forcedCvars.size());
+    Com_Printf("PRZAC: Loaded %d forced CVARs.\n", (int)forcedCvars.size());
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1676,7 +1754,7 @@ void Server::checkForcedCvar( int clientNum, const char* cvarName, const char* v
 
 void Server::loadCheatCvarConfig( const char* filename ) {
     if ( !filename || filename[0] == '\0' ) {
-        Com_Printf( "JXAC: No cheat CVAR config file specified\n" );
+        Com_Printf( "PRZAC: No cheat CVAR config file specified\n" );
         return;
     }
     
@@ -1684,7 +1762,7 @@ void Server::loadCheatCvarConfig( const char* filename ) {
     int len = trap_FS_FOpenFile( filename, &f, FS_READ );
     
     if ( !f || len <= 0 ) {
-        Com_Printf( "JXAC: Failed to load cheat CVAR config: %s\n", filename );
+        Com_Printf( "PRZAC: Failed to load cheat CVAR config: %s\n", filename );
         return;
     }
     
@@ -1692,7 +1770,7 @@ void Server::loadCheatCvarConfig( const char* filename ) {
     
     char* buffer = (char*)malloc( len + 1 );
     if ( !buffer ) {
-        Com_Printf( "JXAC: Failed to allocate memory for cheat CVAR config\n" );
+        Com_Printf( "PRZAC: Failed to allocate memory for cheat CVAR config\n" );
         trap_FS_FCloseFile( f );
         return;
     }
@@ -1721,7 +1799,7 @@ void Server::loadCheatCvarConfig( const char* filename ) {
     }
     
     free( buffer );
-    Com_Printf( "JXAC: Loaded %d cheat CVARs from %s\n", (int)cheatCvars.size(), filename );
+    Com_Printf( "PRZAC: Loaded %d cheat CVARs from %s\n", (int)cheatCvars.size(), filename );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1783,7 +1861,7 @@ void Server::handleCheatCvarResponse( int clientNum, const char* cvarName, const
 
 void Server::loadCheatDatabase( const char* filename ) {
     if ( !filename || filename[0] == '\0' ) {
-        Com_Printf( "JXAC: No cheat database file specified\n" );
+        Com_Printf( "PRZAC: No cheat database file specified\n" );
         return;
     }
     
@@ -1791,7 +1869,7 @@ void Server::loadCheatDatabase( const char* filename ) {
     int len = trap_FS_FOpenFile( filename, &f, FS_READ );
     
     if ( !f || len <= 0 ) {
-        Com_Printf( "JXAC: Failed to load cheat database: %s\n", filename );
+        Com_Printf( "PRZAC: Failed to load cheat database: %s\n", filename );
         return;
     }
     
@@ -1799,7 +1877,7 @@ void Server::loadCheatDatabase( const char* filename ) {
     
     char* buffer = (char*)malloc( len + 1 );
     if ( !buffer ) {
-        Com_Printf( "JXAC: Failed to allocate memory for cheat database\n" );
+        Com_Printf( "PRZAC: Failed to allocate memory for cheat database\n" );
         trap_FS_FCloseFile( f );
         return;
     }
@@ -1829,7 +1907,7 @@ void Server::loadCheatDatabase( const char* filename ) {
     }
     
     free( buffer );
-    Com_Printf( "JXAC: Loaded %d cheat signatures from %s\n", 
+    Com_Printf( "PRZAC: Loaded %d cheat signatures from %s\n",
                (int)cheatSignatures.size(), filename );
 }
 
@@ -1837,14 +1915,14 @@ void Server::loadCheatDatabase( const char* filename ) {
 
 bool Server::loadMd5Config(const char* filename) {
     if (!filename || !*filename) {
-        Com_Printf("JXAC: MD5 list path is empty; keeping %d active hashes\n", (int)md5Denylist.size());
+        Com_Printf("PRZAC: MD5 list path is empty; keeping %d active hashes\n", (int)md5Denylist.size());
         return false;
     }
     fileHandle_t file = 0;
     const int length = trap_FS_FOpenFile(filename, &file, FS_READ);
     if (!file || length < 0 || (size_t)length > md5rules::MAX_FILE_BYTES) {
         if (file) trap_FS_FCloseFile(file);
-        Com_Printf("JXAC: Cannot read MD5 list %s (missing, unreadable or over 1 MiB); keeping %d active hashes\n",
+        Com_Printf("PRZAC: Cannot read MD5 list %s (missing, unreadable or over 1 MiB); keeping %d active hashes\n",
             filename, (int)md5Denylist.size());
         return false;
     }
@@ -1856,12 +1934,12 @@ bool Server::loadMd5Config(const char* filename) {
     size_t line = 0;
     std::string error;
     if (!md5rules::parse(contents, parsed, line, error)) {
-        Com_Printf("JXAC: Invalid MD5 list %s:%d: %s; keeping %d active hashes\n",
+        Com_Printf("PRZAC: Invalid MD5 list %s:%d: %s; keeping %d active hashes\n",
             filename, (int)line, error.c_str(), (int)md5Denylist.size());
         return false;
     }
     md5Denylist.swap(parsed);
-    Com_Printf("JXAC: Loaded %d MD5 hashes from %s\n", (int)md5Denylist.size(), filename);
+    Com_Printf("PRZAC: Loaded %d MD5 hashes from %s\n", (int)md5Denylist.size(), filename);
     for (int i = 0; i < MAX_CLIENTS; ++i) checkCachedModuleMd5(i);
     return true;
 }

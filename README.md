@@ -7,12 +7,23 @@ PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Terri
 ## What's new in 2.3.8 (development)
 
 Auto Shoutcaster and Auto Referee assign the existing in-game roles on connection without Lua.
-The new client PK3 responds to the server's one-time challenge after Xmod GUID authentication.
+The new client PK3 responds to the server's one-time challenge after PARAZIT GUID authentication.
 Password logins and console role commands remain available.
 
-1. In `server-private.cfg`, set `g_autoShoutcaster` or `g_autoReferee` to a space-separated list of `GUID:KEY` pairs. Use the player's 40-character Xmod GUID from `!userinfo` and a unique, randomly generated 32-character hexadecimal key. Each setting supports up to three pairs.
+1. In `server-private.cfg`, set `g_autoShoutcaster` or `g_autoReferee` to a space-separated list of `GUID:KEY` pairs. Use the player's 40-character PARAZIT GUID from `!userinfo` and a unique, randomly generated 32-character hexadecimal key. Each setting supports up to three pairs.
 2. Share the key privately with the player. On the client, set `cg_parazitAutoRoleKey` to that key before connecting. If one player has both roles, use the same key in both lists.
 3. Keep both settings empty to disable automatic grants. Configuration changes apply on the next connection. To remove an active grant, use the existing server console role-removal command or have the player disconnect.
+
+### Upgrading an existing server
+
+Stop the server before deploying the new build and keep its existing mod homepath.
+The first startup creates `parazit.db` from the default `xmod.db` and keeps both the
+original and an `xmod.db.bak` snapshot. Custom database filenames configured through
+`g_userConfig` stay in use. Player GUIDs, including those in role allowlists, keep their values.
+
+PRZAC is the new name for JXAC. The server imports the legacy rules, logs, and screenshots
+into `przac/`, and it continues to accept the old cvars and admin commands during the
+transition. See the [PRZAC migration guide](docs/PRZAC.md).
 
 ## What's new in 2.3.7 (development)
 

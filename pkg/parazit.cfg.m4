@@ -11,7 +11,7 @@ dnl
 // This covers server/game cvars, not personal client (cg_ / r_) settings.
 // API keys/passwords belong only in server-private.cfg; never put real values in a PK3/ZIP.
 // CVAR_LATCH settings require a map/server restart. Restart after editing Antirush files.
-// See ANTIRUSH.md, VPN_BLOCKER.md and JXAC.md for commands and detailed setup.
+// See ANTIRUSH.md, VPN_BLOCKER.md and PRZAC.md for commands and detailed setup.
 
 // ==========================================================================
 // Gameplay, administration and server defaults / Spiel, Verwaltung und Server
@@ -562,7 +562,7 @@ set g_userAlliedRespawnTime "0"
 set g_userAxisRespawnTime "0"
 
 // SQLite user database filename. Keep the existing database when updating.
-set g_userConfig "xmod.db"
+set g_userConfig "parazit.db"
 
 set g_userTimeLimit "0"
 
@@ -777,77 +777,59 @@ set omnibot_flags "0"
 set omnibot_path ""
 
 // ==========================================================================
-// JXAC
+// PRZAC
 // ==========================================================================
 
-// enables JXAC anti-tamper protection to detect modifications to the client game module.
-set jxac_antiTamper "1"
+set przac_antiTamper "1"
 
 // Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database.
-set jxac_autoBan "0"
+set przac_autoBan "0"
 
-// enables automatic kicking of players detected cheating by JXAC.
-set jxac_autoKick "1"
+set przac_autoKick "1"
 
-// sets the configuration file containing CVAR names to scan for on clients during CVAR scan cycles.
-set jxac_cheatCvarFile "jxac/jxac_cvarscan.cfg"
+set przac_cheatCvarFile "przac/przac_cvarscan.cfg"
 
-// sets the configuration file containing the cheat signature database for JXAC module scanning.
-set jxac_cheatDbFile "jxac/jxac_cheats.cfg"
+set przac_cheatDbFile "przac/przac_cheats.cfg"
 
-// sets the configuration file containing cheat signature definitions for JXAC detection.
-set jxac_cheatFile "jxac/jxac_cheats.cfg"
+set przac_cheatFile "przac/przac_cheats.cfg"
 
-// enables JXAC CVAR checking to detect known cheat CVARs on clients.
-set jxac_checkCvars "1"
+set przac_checkCvars "1"
 
-// enables JXAC speedhack detection.
-set jxac_checkSpeedhack "0"
+set przac_checkSpeedhack "0"
 
-// enables JXAC wallhack detection.
-set jxac_checkWallhack "1"
+set przac_checkWallhack "1"
 
-// Optional legacy JXAC cvar-list file. See JXAC.md for current rule files.
-set jxac_cvarFile "jxac/jxac_cvars.cfg"
+// Optional legacy PRZAC cvar-list file. See PRZAC.md for current rule files.
+set przac_cvarFile "przac/przac_cvars.cfg"
 
-// enables JXAC CVAR scanning to detect cheat CVARs injected by external programs.
-set jxac_cvarScan "0"
+set przac_cvarScan "0"
 
-// sets the delay in milliseconds between individual CVAR scan requests sent to the client.
-set jxac_cvarScanDelay "750"
+set przac_cvarScanDelay "750"
 
-// sets the interval in milliseconds between complete CVAR scan cycles.
-set jxac_cvarScanInterval "300000"
+set przac_cvarScanInterval "300000"
 
-// sets the maximum number of CVAR scan warnings before a player is kicked or banned.
-set jxac_cvarScanMaxWarnings "1"
+set przac_cvarScanMaxWarnings "1"
 
-// sets the initial wait time in milliseconds before JXAC begins CVAR scanning after a client connects.
-set jxac_cvarScanWait "10000"
+set przac_cvarScanWait "10000"
 
-// enables the JXAC anticheat system.
-set jxac_enable "1"
+set przac_enable "1"
 
-// Forced client cvars; reload with !jxac_reload after editing.
-set jxac_forceCvarFile "jxac/jxac_forcecvar.cfg"
+// Forced client cvars; reload with !przac_reload after editing.
+set przac_forceCvarFile "przac/przac_forcecvar.cfg"
 
-// sets the timeout in milliseconds for JXAC client heartbeats.
-set jxac_heartbeatTimeout "60000"
+set przac_heartbeatTimeout "60000"
 
-// sets the filename for the JXAC anticheat log.
-set jxac_logFile "jxac/jxac.log"
+set przac_logFile "przac/przac.log"
 
-// Local MD5 denylist; GAMEHACK screenshot then kick or jxac_autoBan, no masterserver. Reload: !jxac_reload.
-set jxac_md5File "jxac/jxac_md5.cfg"
+// Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload.
+set przac_md5File "przac/przac_md5.cfg"
 
-// Loaded-module hashes and Windows memory fingerprints. !jxac_status shows reported scan coverage; see JXAC.md.
-set jxac_moduleScan "1"
+// Loaded-module hashes and Windows memory fingerprints. !przac_status shows reported scan coverage; see PRZAC.md.
+set przac_moduleScan "1"
 
-// sets the directory where JXAC anticheat screenshots are saved.
-set jxac_screenshotPath "jxac/screenshots/"
+set przac_screenshotPath "przac/screenshots/"
 
-// sets the JPEG quality for anticheat screenshots.
-set jxac_screenshotQuality "85"
+set przac_screenshotQuality "85"
 
 // ==========================================================================
 // VPN blocker / VPN-Blocker

@@ -1268,7 +1268,7 @@ int Database::importFromLegacyUserDB() {
 
     G_Printf("^3[SQLite] Legacy UserDB migration is no longer supported.\n");
     G_Printf("^3[SQLite] The legacy user.db system has been removed.\n");
-    G_Printf("^3[SQLite] All user data should now be managed through xmod.db.\n");
+    G_Printf("^3[SQLite] User data is managed through the PARAZIT Database.\n");
     
     return 0;
 }

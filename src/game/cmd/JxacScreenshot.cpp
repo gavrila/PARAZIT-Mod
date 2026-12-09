@@ -9,7 +9,7 @@ JxacScreenshot::JxacScreenshot()
     : AbstractBuiltin( "ss" )
 {
     __usage << xvalue( "!" + _name ) << ' ' << xvalue( "PLAYER" ) << ' ' << _ovalue( "QUALITY" );
-    __descr << "Request screenshot from player (JXAC).";
+    __descr << "Request screenshot from player (PRZAC).";
 }
 
 ///////////////////////////////////////////////////////////////////////////////

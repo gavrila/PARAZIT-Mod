@@ -17,6 +17,7 @@ MAP_VOTING_2.3.6
 MAP_ROTATION_2.3.7
 ANTIRUSH
 VPN_BLOCKER
+PRZAC
 JXAC
 _generated/commands
 _generated/cvars

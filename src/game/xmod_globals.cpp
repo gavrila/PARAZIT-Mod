@@ -1,5 +1,7 @@
 #include <bgame/impl.h>
+#include <bgame/xm_sha1.h>
 #include "xmod_globals.h"
+#include <filesystem>
 
 // Reference to global CVAR
 extern vmCvar_t g_userConfig;
@@ -7,6 +9,79 @@ extern vmCvar_t g_userConfig;
 namespace xmod {
 
 ///////////////////////////////////////////////////////////////////////////////
+
+namespace {
+
+bool backupDatabase(const std::string& sourcePath, const std::string& destinationPath) {
+    sqlite3* source = nullptr;
+    sqlite3* destination = nullptr;
+    int result = sqlite3_open_v2(sourcePath.c_str(), &source, SQLITE_OPEN_READONLY, nullptr);
+    if (result == SQLITE_OK) {
+        result = sqlite3_open_v2(destinationPath.c_str(), &destination,
+                                SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nullptr);
+    }
+    if (result == SQLITE_OK) {
+        sqlite3_busy_timeout(source, 1000);
+        auto* backup = sqlite3_backup_init(destination, "main", source, "main");
+        if (backup) {
+            const int step = sqlite3_backup_step(backup, -1);
+            const int finish = sqlite3_backup_finish(backup);
+            result = step == SQLITE_DONE ? finish : step;
+        } else {
+            result = sqlite3_errcode(destination);
+        }
+    }
+    sqlite3_close(destination);
+    sqlite3_close(source);
+    return result == SQLITE_OK;
+}
+
+std::string selectDatabasePath(const std::string& directory, const std::string& filename) {
+    namespace fs = std::filesystem;
+    if (filename != "parazit.db" && filename != "xmod.db" && !filename.empty()) {
+        return directory + filename;
+    }
+
+    const std::string current = directory + "parazit.db";
+    const std::string legacy = directory + "xmod.db";
+    std::error_code error;
+    if (fs::exists(current, error) || error) return current;
+    if (!fs::exists(legacy, error) && !error) return current;
+
+    uint8_t bytes[12];
+    char suffix[sizeof(bytes) * 2 + 1];
+    sqlite3_randomness(sizeof(bytes), bytes);
+    xm_sha1::toHex(bytes, sizeof(bytes), suffix);
+    const std::string staging = current + ".migration-" + suffix;
+    const std::string stagedBackup = staging + ".bak";
+    const std::string backup = legacy + ".bak";
+    bool migrated = false;
+    if (!error && backupDatabase(legacy, staging)) {
+        // Keep a consistent snapshot in addition to the untouched legacy file.
+        if (!fs::exists(backup, error) && !error) {
+            fs::copy_file(staging, stagedBackup, error);
+            if (!error) fs::create_hard_link(stagedBackup, backup, error);
+            if (error == std::errc::file_exists) error.clear();
+        }
+        if (!error) {
+            // Both names are in the same directory. Publishing the completed
+            // snapshot this way cannot replace another server's database.
+            fs::create_hard_link(staging, current, error);
+            migrated = !error;
+        }
+    }
+    fs::remove(staging, error);
+    fs::remove(stagedBackup, error);
+    if (migrated) {
+        G_Printf("PARAZIT Database: migrated xmod.db to parazit.db (backup: xmod.db.bak)\n");
+        return current;
+    }
+    if (fs::exists(current, error)) return current;
+    G_Printf("^3PARAZIT Database: migration did not complete. Using the existing xmod.db.\n");
+    return legacy;
+}
+
+} // namespace
 
 // Global database instance
 Database* g_database = nullptr;
@@ -19,11 +94,11 @@ Session* g_sessions[MAX_CLIENTS] = { nullptr };
 void initXmod() {
     // Check if already initialized
     if (g_database && g_database->isOpened()) {
-        G_Printf("xmod already initialized, skipping re-initialization\n");
+        G_Printf("PARAZIT Database already initialized\n");
         return;
     }
     
-    G_Printf("Initializing xmod SQLite database...\n");
+    G_Printf("Initializing PARAZIT Database...\n");
     
     // Create database instance if needed
     if (!g_database) {
@@ -34,7 +109,7 @@ void initXmod() {
     const char* dbFilename = g_userConfig.string;
     
     if (!dbFilename || !dbFilename[0]) {
-        dbFilename = "xmod.db";
+        dbFilename = "parazit.db";
     }
     
     // Ensure filename is just a filename, not a path (security: prevent directory traversal)
@@ -46,9 +121,7 @@ void initXmod() {
         G_Printf("^3[SQLite] Stripped path from filename, using: %s\n", safeFilename.c_str());
     }
     
-    // Construct full path: fs_homepath/fs_game/xmod.db
-    // This places database in the mod directory (e.g., ~/.etwolf/xmod/xmod.db)
-    // This ensures 32-bit and 64-bit use the same database file
+    // Both architectures use the same writable server mod directory.
     char buffer[MAX_CVAR_VALUE_STRING];
     std::string dbPath;
     
@@ -59,13 +132,13 @@ void initXmod() {
     trap_Cvar_VariableStringBuffer("fs_game", buffer, sizeof(buffer));
     dbPath += buffer;
     dbPath += "/";
-    dbPath += safeFilename;
+    dbPath = selectDatabasePath(dbPath, safeFilename);
     
     G_Printf("^2[SQLite] Database will be created in mod folder: %s\n", dbPath.c_str());
     
     // Open database with full path
     if (!g_database->open(dbPath)) {
-        G_Printf("^1ERROR: Failed to open xmod database: %s\n", dbPath.c_str());
+        G_Printf("^1ERROR: Failed to open PARAZIT Database: %s\n", dbPath.c_str());
         delete g_database;
         g_database = nullptr;
         // Don't return here - still need to initialize sessions even without database
@@ -80,9 +153,9 @@ void initXmod() {
     }
     
     // Legacy userDB migration is no longer supported (removed)
-    // All user data is now managed through SQLite xmod.db database
+    // All user data is managed through the PARAZIT Database.
     if (g_database && g_database->isOpened()) {
-        G_Printf("xmod SQLite database initialized successfully\n");
+        G_Printf("PARAZIT Database initialized successfully\n");
     } else {
         G_Printf("^3[SQLite] Database unavailable, sessions will operate without persistence\n");
     }
@@ -91,7 +164,7 @@ void initXmod() {
 ///////////////////////////////////////////////////////////////////////////////
 
 void shutdownXmod() {
-    G_Printf("Shutting down xmod...\n");
+    G_Printf("Closing PARAZIT Database...\n");
     
     // Clean up sessions
     for (int i = 0; i < MAX_CLIENTS; i++) {
@@ -108,7 +181,7 @@ void shutdownXmod() {
         g_database = nullptr;
     }
     
-    G_Printf("xmod shutdown complete\n");
+    G_Printf("PARAZIT Database closed\n");
 }
 
 ///////////////////////////////////////////////////////////////////////////////

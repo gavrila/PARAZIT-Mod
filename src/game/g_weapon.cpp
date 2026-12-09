@@ -10,6 +10,7 @@
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_xmod.h>
 #include <game/g_weaponscripts.h>
+#include <climits>
 
 namespace {
 
@@ -2289,9 +2290,11 @@ evilbanigoto:
 
 				// ARM IT!
 				// Jaybird - Allow custom arm time.
-				if (cvars::bg_dynamiteTime.ivalue > 0)
+				if (cvars::bg_dynamiteTime.ivalue > 0 &&
+				    cvars::bg_dynamiteTime.ivalue <= (INT_MAX - level.time) / 1000)
 					dynamiteTime = cvars::bg_dynamiteTime.ivalue * 1000;
 				traceEnt->nextthink = level.time + dynamiteTime;
+				traceEnt->s.effect3Time = dynamiteTime; // Fuse length for the client countdown.
 				traceEnt->think = G_ExplodeMissile;
 
 				// Gordon: moved down here to prevent two prints when dynamite IS near objective
