@@ -23,16 +23,15 @@ menuDef {
 
 	// The same original PARAZIT Clan frame and controls used by public/admin chat.
 	itemDef { name "parazitPrivatePanel" rect 120 294 400 128 style WINDOW_STYLE_SHADER background "ui/przclean/panel_dock" visible 1 decoration }
-	itemDef { name "parazitPrivateBanner" rect 220 288 200 25 style WINDOW_STYLE_SHADER background "ui/przclean/chat_clan_header" visible 1 decoration }
-	itemDef { name "parazitPrivateAccent" rect 166 330 308 3 style WINDOW_STYLE_SHADER background "ui/przclean/accent" visible 1 decoration }
+	itemDef { name "parazitPrivateAccent" rect 166 304 308 3 style WINDOW_STYLE_SHADER background "ui/przclean/accent" visible 1 decoration }
 
-	LABELWHITE( 150, 333, 340, 12, "PRIVATE MESSAGE", .22, ITEM_ALIGN_CENTER, 170, 9 )
-	LABELWHITE( 154, 347, 44, 14, "MESSAGE:", .17, ITEM_ALIGN_LEFT, 2, 10 )
-	itemDef { name "privateMessageFieldFrame" rect 204 346 282 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
+	LABELWHITE( 150, 308, 340, 12, "PRIVATE MESSAGE", .22, ITEM_ALIGN_CENTER, 170, 9 )
+	LABELWHITE( 154, 322, 44, 14, "MESSAGE:", .17, ITEM_ALIGN_LEFT, 2, 10 )
+	itemDef { name "privateMessageFieldFrame" rect 204 321 282 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
 	itemDef {
 		name "efleftSay:"
 		group GROUP_NAME
-		rect 210 348 268 14
+		rect 210 323 268 14
 		type ITEM_TYPE_EDITFIELD
 		style WINDOW_STYLE_EMPTY
 		textfont UI_FONT_COURBD_21
@@ -48,12 +47,12 @@ menuDef {
 		onEsc { close ingame_privatemessage ; }
 	}
 
-	LABELWHITE( 154, 369, 36, 14, "TO:", .17, ITEM_ALIGN_LEFT, 2, 10 )
-	itemDef { name "privateRecipientFieldFrame" rect 204 368 282 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
+	LABELWHITE( 154, 344, 36, 14, "TO:", .17, ITEM_ALIGN_LEFT, 2, 10 )
+	itemDef { name "privateRecipientFieldFrame" rect 204 343 282 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
 	itemDef {
 		name "efleftTo: "
 		group GROUP_NAME
-		rect 210 370 268 14
+		rect 210 345 268 14
 		type ITEM_TYPE_EDITFIELD
 		style WINDOW_STYLE_EMPTY
 		textfont UI_FONT_COURBD_21
@@ -68,8 +67,8 @@ menuDef {
 		tooltip "Enter the player slot or part of their name"
 		onEsc { close ingame_privatemessage ; }
 	}
-	LABEL( 154, 389, 332, 10, "Enter a player slot or part of the name.", .16, ITEM_ALIGN_CENTER, 166, 8 )
+	LABEL( 154, 364, 332, 10, "Enter a player slot or part of the name.", .16, ITEM_ALIGN_CENTER, 166, 8 )
 
-	BUTTON( 154, 400, 158, 20, "CANCEL", .20, 15, close ingame_privatemessage ; )
-	BUTTON( 328, 400, 158, 20, "SEND", .20, 15, close ingame_privatemessage ; exec privateSend ; )
+	BUTTON( 154, 378, 158, 20, "CANCEL", .20, 15, close ingame_privatemessage ; )
+	BUTTON( 328, 378, 158, 20, "SEND", .20, 15, close ingame_privatemessage ; exec privateSend ; )
 }

@@ -8,7 +8,7 @@
 - Restored the PARAZIT Clan menu with links to the current website, Discord and credits menus.
 - Packaged the original Limbo background and frame art with the client.
 - Built matching public, private and administrator message panels with the original PARAZIT Clan frame, header, accent and button artwork.
-- Sized the PARAZIT Clan banner to sit clearly inside the message panel.
+- Removed the PARAZIT Clan logo from compact chat dialogs while retaining the original frame, accents and controls.
 - Retained the existing message entry, recipient, cancel and send actions in the restyled chat menus.
 - Updated in-game credits to PARAZIT Clan and the requested maintainer name while retaining the original upstream credits page.
 

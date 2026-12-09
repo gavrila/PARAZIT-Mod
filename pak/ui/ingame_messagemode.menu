@@ -23,16 +23,15 @@ menuDef {
 
 	// Use the original PARAZIT Clan visual assets for the in-game chat panel.
 	itemDef { name "parazitMessagePanel" rect 120 302 400 112 style WINDOW_STYLE_SHADER background "ui/przclean/panel_dock" visible 1 decoration }
-	itemDef { name "parazitMessageBanner" rect 220 296 200 25 style WINDOW_STYLE_SHADER background "ui/przclean/chat_clan_header" visible 1 decoration }
-	itemDef { name "parazitMessageAccent" rect 166 338 308 3 style WINDOW_STYLE_SHADER background "ui/przclean/accent" visible 1 decoration }
+	itemDef { name "parazitMessageAccent" rect 166 314 308 3 style WINDOW_STYLE_SHADER background "ui/przclean/accent" visible 1 decoration }
 
-	LABELWHITE( 150, 342, 340, 12, "SEND MESSAGE", .22, ITEM_ALIGN_CENTER, 170, 9 )
-	LABELWHITE( 154, 354, 72, 14, "MESSAGE:", .19, ITEM_ALIGN_LEFT, 2, 10 )
-	itemDef { name "messageFieldFrame" rect 218 353 268 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
+	LABELWHITE( 150, 318, 340, 12, "SEND MESSAGE", .22, ITEM_ALIGN_CENTER, 170, 9 )
+	LABELWHITE( 154, 334, 72, 14, "MESSAGE:", .19, ITEM_ALIGN_LEFT, 2, 10 )
+	itemDef { name "messageFieldFrame" rect 218 333 268 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
 	itemDef {
 		name "efleft"
 		group GROUP_NAME
-		rect 224 355 254 14
+		rect 224 335 254 14
 		type ITEM_TYPE_EDITFIELD
 		style WINDOW_STYLE_EMPTY
 		textfont UI_FONT_COURBD_21
@@ -47,8 +46,8 @@ menuDef {
 		tooltip "Enter message text - press ESCAPE to cancel"
 		onEsc { close ingame_messagemode ; }
 	}
-	LABEL( 154, 372, 332, 10, "256 characters maximum.", .16, ITEM_ALIGN_CENTER, 166, 8 )
+	LABEL( 154, 352, 332, 10, "256 characters maximum.", .16, ITEM_ALIGN_CENTER, 166, 8 )
 
-	BUTTON( 154, 386, 158, 20, "CANCEL", .20, 15, close ingame_messagemode ; )
-	BUTTON( 328, 386, 158, 20, "SEND", .20, 15, close ingame_messagemode ; exec messageSend ; )
+	BUTTON( 154, 367, 158, 20, "CANCEL", .20, 15, close ingame_messagemode ; )
+	BUTTON( 328, 367, 158, 20, "SEND", .20, 15, close ingame_messagemode ; exec messageSend ; )
 }
