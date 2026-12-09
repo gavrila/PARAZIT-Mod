@@ -12,6 +12,7 @@ on:
     branches:
       - main
       - develop
+      - 'parazit-*-development'
   workflow_dispatch:
 
 permissions:

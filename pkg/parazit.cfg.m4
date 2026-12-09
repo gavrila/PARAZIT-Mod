@@ -878,6 +878,10 @@ set g_parazitRotation "0"
 set g_parazitRotationThreshold "12"
 set g_parazitRotationSmallMaps ""
 set g_parazitRotationLargeMaps ""
+// Per-map inclusive human player ranges, for example oasis:0-16.
+set g_parazitRotationLimits ""
+// Also apply rotation population rules to objective map vote candidates.
+set g_parazitRotationFilterVotes "0"
 
 // Space-separated Lua scripts; native Antirush does not need a Lua module.
 set lua_modules ""
