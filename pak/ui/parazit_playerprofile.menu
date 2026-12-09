@@ -77,7 +77,8 @@ menuDef {
 	PROFILE_LINE( "ranks2", 164, "ui_parazitRankList2", .22 )
 	PROFILE_LINE( "ranks3", 185, "ui_parazitRankList3", .22 )
 	PROFILE_LINE( "ranks4", 206, "ui_parazitRankList4", .22 )
-	itemDef { rect 145 250 350 40 type ITEM_TYPE_TEXT text "Permanent rank points use eligible authenticated human kills. They are separate from round XP." textfont UI_FONT_ARIBLK_16 textscale .20 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 145 250 350 18 type ITEM_TYPE_TEXT text "Progress uses eligible authenticated human kills." textfont UI_FONT_ARIBLK_16 textscale .20 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 145 271 350 18 type ITEM_TYPE_TEXT text "It remains separate from round XP." textfont UI_FONT_ARIBLK_16 textscale .20 forecolor 1 1 1 1 visible 1 decoration }
 	BUTTON( 145, 374, 160, 22, "^7PLAYER PROFILE", .24, 16, close parazit_ranks ; open parazit_playerprofile )
 	BUTTON( 335, 374, 160, 22, "^7BACK", .25, 16, close parazit_ranks ; open parazit_playerprofile )
 }
@@ -94,7 +95,8 @@ menuDef {
 	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7CHALLENGES" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale .34 forecolor 1 1 1 1 visible 1 decoration }
 	PROFILE_LINE( "daily", 104, "ui_parazitProfileDaily", .29 )
 	PROFILE_LINE( "weekly", 140, "ui_parazitProfileWeekly", .29 )
-	itemDef { rect 145 188 350 48 type ITEM_TYPE_TEXT text "Challenges count eligible enemy kills during live play. Progress resets at 00:00 UTC daily and each Monday." textfont UI_FONT_ARIBLK_16 textscale .20 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 145 188 350 18 type ITEM_TYPE_TEXT text "Only eligible live human kills count." textfont UI_FONT_ARIBLK_16 textscale .20 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 145 209 350 18 type ITEM_TYPE_TEXT text "Resets daily and Monday at 00:00 UTC." textfont UI_FONT_ARIBLK_16 textscale .20 forecolor 1 1 1 1 visible 1 decoration }
 	BUTTON( 145, 374, 160, 22, "^7PLAYER PROFILE", .24, 16, close parazit_challenges ; open parazit_playerprofile )
 	BUTTON( 335, 374, 160, 22, "^7BACK", .25, 16, close parazit_challenges ; open parazit_playerprofile )
 }
@@ -114,7 +116,8 @@ menuDef {
 	PROFILE_LINE( "medal3", 165, "ui_parazitMedal3", .27 )
 	PROFILE_LINE( "medal4", 195, "ui_parazitMedal4", .27 )
 	PROFILE_LINE( "medal5", 225, "ui_parazitMedal5", .27 )
-	itemDef { rect 145 270 350 34 type ITEM_TYPE_TEXT text "Field Recruit 1  |  Field Veteran 25  |  Centurion 100  |  Elite 500  |  Legend 1000" textfont UI_FONT_ARIBLK_16 textscale .18 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 145 270 350 18 type ITEM_TYPE_TEXT text "Field Recruit 1  |  Field Veteran 25  |  Centurion 100" textfont UI_FONT_ARIBLK_16 textscale .18 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 145 291 350 18 type ITEM_TYPE_TEXT text "Elite 500  |  Legend 1000" textfont UI_FONT_ARIBLK_16 textscale .18 forecolor 1 1 1 1 visible 1 decoration }
 	BUTTON( 145, 374, 160, 22, "^7PLAYER PROFILE", .24, 16, close parazit_achievements ; open parazit_playerprofile )
 	BUTTON( 335, 374, 160, 22, "^7BACK", .25, 16, close parazit_achievements ; open parazit_playerprofile )
 }
