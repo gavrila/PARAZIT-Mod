@@ -8,6 +8,7 @@
 - Restored the PARAZIT Clan menu with links to the current website, Discord and credits menus.
 - Packaged the original Limbo background and frame art with the client.
 - Applied original PARAZIT artwork to the front-end, chat and voice chat while retaining the engine menu scripts.
+- Updated in-game credits to PARAZIT Clan and the requested maintainer name while retaining the original upstream credits page.
 
 ### Added
 

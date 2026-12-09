@@ -71,7 +71,7 @@ menuDef {
 		name		"headerDevTeam"
 		group		GROUP_NAME
 		rect		6 $evalfloat(CREDITS_Y) $evalfloat(WINDOW_WIDTH-12) 12
-		text		"EXXTREM TERROR CLAN"
+		text		"PARAZIT CLAN"
 		textfont	UI_FONT_ARIBLK_16
 		textstyle	ITEM_TEXTSTYLE_SHADOWED
 		textscale	.25
@@ -84,17 +84,17 @@ menuDef {
 	}
 
 
-	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+18, 200, 12, "Developed by:", .25, ITEM_ALIGN_CENTER, 100, 8 )
-	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+30, 200, 10, "^7ET^uc|^f#.^dJa^4y^9.#", .3, ITEM_ALIGN_CENTER, 100, 8 )
-	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+42, 200, 10, "ETc|nick", .3, ITEM_ALIGN_CENTER, 100, 8 )
-	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+54, 350, 10, "Axis and Allies Bomb by 71|OldMan", .3, ITEM_ALIGN_CENTER, 100, 8 )
-	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+94, 300, 12, "^dPARAZIT^7: is a fork of ^xJAY^4MOD", .25, ITEM_ALIGN_CENTER, 100, 8 )
-	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+106, 300, 12, "^7With additional features.", .25, ITEM_ALIGN_CENTER, 100, 8 )
+	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+18, 200, 12, "PARAZIT-Mod maintainer:", .25, ITEM_ALIGN_CENTER, 100, 8 )
+	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+30, 200, 10, "^2{PRZ}^1Ga^3vri^4la", .3, ITEM_ALIGN_CENTER, 100, 8 )
+	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+42, 200, 10, "^2{PRZ}^1Ga^3vri^4la", .3, ITEM_ALIGN_CENTER, 100, 8 )
+	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+54, 350, 10, "PARAZIT Clan and server development", .3, ITEM_ALIGN_CENTER, 100, 8 )
+	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+94, 300, 12, "^1PARAZIT-Mod^7: community development by PARAZIT Clan", .25, ITEM_ALIGN_CENTER, 100, 8 )
+	LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+106, 300, 12, "^7Built with contributions from the ET modding community.", .25, ITEM_ALIGN_CENTER, 100, 8 )
     LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+118, 350, 12, "^7Full details you can find at ^3www.parazit.ro", .25, ITEM_ALIGN_CENTER, 100, 8 )
     LABELWHITE( (0.5*WINDOW_WIDTH)-100, CREDITS_Y+130, 390, 12, "^7report bugs and features requests to ^3www.parazit.ro", .25, ITEM_ALIGN_CENTER, 100, 8 )
 
 
 // Buttons //
 	BUTTON( 6, WINDOW_HEIGHT-24, .33*(WINDOW_WIDTH-24), 18, "BACK", .3, 14, close credits_parazit ; open parazit_options )
-	BUTTON( 6+.33*(WINDOW_WIDTH-24)+6, WINDOW_HEIGHT-24, .34*(WINDOW_WIDTH-24), 18, "^xJAY^4MOD", .3, 14, close credits_parazit ; open credits_jaymod)
+	BUTTON( 6+.33*(WINDOW_WIDTH-24)+6, WINDOW_HEIGHT-24, .34*(WINDOW_WIDTH-24), 18, "UPSTREAM CREDITS", .3, 14, close credits_parazit ; open credits_jaymod)
 }

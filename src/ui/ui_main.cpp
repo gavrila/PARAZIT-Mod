@@ -1296,7 +1296,8 @@ static void UI_ApplyParazitMenuArt() {
 		const bool front = !Q_stricmp(name, "main");
 		const bool voice = !Q_stricmpn(name, "wm_quick", 8) || !Q_stricmpn(name, "wm_ftquick", 10);
 		const bool chat = !Q_stricmpn(name, "ingame_messagemode", 18);
-		if (!front && !voice && !chat) continue;
+		const bool adminChat = !Q_stricmp(name, "ingame_adminchat");
+		if (!front && !voice && !chat && !adminChat) continue;
 		for (int i = 0; i < menu->itemCount; ++i) {
 			auto& window = menu->items[i]->window;
 			if (!window.name) continue;
@@ -1309,7 +1310,7 @@ static void UI_ApplyParazitMenuArt() {
 			} else if (voice) {
 				if (!Q_stricmp(window.name, "window")) shader = "ui/przclean/chat_panel";
 				if (!Q_stricmp(window.name, "windowtitle")) shader = "ui/przclean/chat_clan_header";
-			} else {
+			} else if (chat || adminChat) {
 				if (!Q_stricmpn(window.name, "subwindowblacktitle", 19)) shader = "ui/przclean/header";
 				else if (!Q_stricmpn(window.name, "subwindowblack", 14)) shader = "ui/przclean/panel_dock";
 				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/przclean/button";
