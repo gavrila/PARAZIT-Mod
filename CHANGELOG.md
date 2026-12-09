@@ -18,6 +18,10 @@
 - Generate versioned Full, client PK3, server configuration, and platform archives with SHA-256 checksums.
 - Use the same multiplatform package pipeline for validation and release builds.
 
+### Fixed
+
+- Count previously played maps in rotation age and ignore duplicate entries in weighted selection.
+
 ## 2.4.4 (unreleased)
 
 ### Added

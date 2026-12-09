@@ -1,7 +1,7 @@
-# Projektregeln
+# Project rules
 
-- Bei Änderungen an Parazit die `CHANGELOG.md` im selben Arbeitsschritt pflegen.
-- Einträge kurz und bündig auf Englisch und Deutsch formulieren; GitHub-kompatibles Markdown verwenden. Pro Version zuerst einen Abschnitt `English`, danach `Deutsch` mit inhaltlich gleichen Einträgen pflegen.
-- Änderungen unter der passenden Version in `Fixed`, `Modified`, `Added` oder `Removed` einordnen. Aktuell: Parazit 2.0.4 (unveröffentlicht).
-- Nur tatsächlich umgesetzte Änderungen dokumentieren; bestehende Einträge ergänzen statt doppeln.
-- Lokale Screenshots, Logs, Testdateien und Build-Ausgaben nicht einchecken. Bereits versionierte Tests beibehalten.
+- Update `CHANGELOG.md` with PARAZIT-Mod changes.
+- Write concise English entries in GitHub-compatible Markdown.
+- Put each entry under the applicable version in `Fixed`, `Modified`, `Added`, or `Removed`.
+- Document implemented behavior and consolidate related entries.
+- Keep local screenshots, logs, scratch test data, and build outputs out of Git. Preserve tracked regression tests.

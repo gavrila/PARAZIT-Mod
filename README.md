@@ -531,7 +531,7 @@ Feel free to use this codebase as you please, as long as both licenses are bundl
 
 - [Documentation and server setup](docs/index.md)
 - [Build the searchable documentation locally](docs/README.md)
-- [Native Antirush setup and commands (English / Deutsch)](docs/ANTIRUSH.md)
+- [Native Antirush setup and commands](docs/ANTIRUSH.md)
 - [PARAZIT-Mod source and issues](https://github.com/gavrila/PARAZIT-Mod)
 - [Wolfenstein: Enemy Territory](https://www.splashdamage.com/games/wolfenstein-enemy-territory/)
 

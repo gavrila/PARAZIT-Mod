@@ -58,7 +58,7 @@ target-team locks and balance immunity. Both controls default to off.
 | `g_parazitBotDifficulty` | `0` | `0` leaves Omni-Bot settings as configured. `1`–`6` applies the Omni-Bot runtime difficulty command. |
 | `g_parazitBalanceCountBots` | `0` | Use `1` to count bots in team populations. Only humans are candidates for an automatic team move. |
 | `g_parazitBalanceThreshold` | `2` | Population difference required for a move, clamped to `2`–`64`. |
-| `g_parazitBalanceSkill` | `0` | Warmup skill balancing threshold, `0`–`100`. A nonzero value enables a pair swap when two equally populated human teams can improve their average round K/D score. |
+| `g_parazitBalanceSkill` | `0` | Warmup skill balancing threshold, `0`–`100`. A nonzero value enables a pair swap when two equally populated human teams can improve their average K/D score. Uses recorded lifetime kills and deaths when available, otherwise the round counters. |
 
 Managed bots fill the least represented class on the selected team. When vote
 filtering is enabled, the chosen population pool, per-map limits, and time

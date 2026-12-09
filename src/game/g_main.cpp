@@ -3141,7 +3141,18 @@ void PRZRosterFrame() {
         for (int i = 0; i < level.maxclients; ++i) {
             if (!MVEligible(i)) continue;
             const auto& session = level.clients[i].sess;
-            skill[i] = 100 * (session.kills + 2) / (session.kills + session.deaths + 4);
+            int64_t kills = session.kills;
+            int64_t deaths = session.deaths;
+            const int user = parazit::authenticatedPlayerId(i);
+            parazit::PlayerTotals totals;
+            if (user && parazit::g_database && parazit::g_database->readPlayerTotals(user, totals) &&
+                (totals.values[parazit::PlayerTotals::Kills] || totals.values[parazit::PlayerTotals::Deaths])) {
+                kills = totals.values[parazit::PlayerTotals::Kills];
+                deaths = totals.values[parazit::PlayerTotals::Deaths];
+            }
+            kills = std::clamp<int64_t>(kills, 0, 1000000000);
+            deaths = std::clamp<int64_t>(deaths, 0, 1000000000);
+            skill[i] = static_cast<int>(100 * (kills + 2) / (kills + deaths + 4));
             teamSkill[session.sessionTeam] += skill[i];
         }
         const int difference = teamSkill[TEAM_AXIS] - teamSkill[TEAM_ALLIES];
@@ -3351,10 +3362,12 @@ bool PRZRotationExit() {
     if (!*history) MVLoadHistory(history,sizeof(history));
     trap_Cvar_VariableStringBuffer("g_parazitRotationWeights",weights,sizeof(weights));
     const int minimumAge = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitRotationMinAge"), 0, 12);
+    const int historyCutoff = minimumAge + (MVContains(history, level.rawmapname) ? 1 : 0);
     const bool popularity = trap_Cvar_VariableIntegerValue("g_parazitRotationPopularity") != 0;
     const bool weighted = *weights || popularity;
     char first[MAX_QPATH]={}, next[MAX_QPATH]={};
     int cumulative = 0;
+    std::set<std::string> weightedMaps;
     bool afterCurrent=false;
     char* p=rotation.maps;
     while(*p) {
@@ -3365,12 +3378,16 @@ bool PRZRotationExit() {
         if(*p) *p++=0;
         if(!MVSafe(name)) continue;
         if(!Q_stricmp(name,level.rawmapname)) { afterCurrent=true; continue; }
-        if(MVContains(excluded,name) || !rotation.allows(name) || MVAge(history,name) <= minimumAge) continue;
+        if (MVContains(excluded,name) || !rotation.allows(name) ||
+            (minimumAge && MVAge(history,name) <= historyCutoff)) continue;
         fileHandle_t f=0;
         int len=trap_FS_FOpenFile(va("maps/%s.bsp",name),&f,FS_READ);
         if(f) trap_FS_FCloseFile(f);
         if(len<=0 || !f) continue;
         if (weighted) {
+            std::string key = name;
+            str::toLower(key);
+            if (!weightedMaps.insert(key).second) continue;
             int weight = 1;
             std::istringstream input(weights);
             std::string entry;
