@@ -38,6 +38,7 @@ static qboolean initialized = qfalse;
 static qboolean enabled = qtrue;
 static int lastHeartbeat = 0;
 static qboolean initialHeartbeatPending = qtrue;
+static std::deque<std::string> pendingCvarReplies;
 static qboolean screenshotPending = qfalse;
 static uint32_t lastModuleScan = 0;
 static qboolean initialModuleScanDone = qfalse;
@@ -121,6 +122,7 @@ void Client::init() {
     enabled = qtrue;
     lastHeartbeat = 0;
     initialHeartbeatPending = qtrue;
+    pendingCvarReplies.clear();
     screenshotPending = qfalse;
     chunkQueueHead = 0;
     chunkQueueTail = 0;
@@ -170,6 +172,7 @@ void Client::shutdown() {
     
     initialized = qfalse;
     enabled = qfalse;
+    pendingCvarReplies.clear();
     bulkCommandBudget.reset();
     clearModuleQueue();
     clearMemoryScan();
@@ -202,6 +205,7 @@ void Client::frame() {
         AntiTamper::shutdown();
         initialModuleScanDone = qfalse;
         initialHeartbeatPending = qtrue;
+        pendingCvarReplies.clear();
         bulkCommandBudget.reset();
     }
     lastClientFrameTime = cg.time;
@@ -222,6 +226,7 @@ void Client::frame() {
         AntiTamper::shutdown();
         initialModuleScanDone = qfalse;
         initialHeartbeatPending = qtrue;
+        pendingCvarReplies.clear();
         // Disconnect TCP if connected
         if (tcpConnected) {
             TcpClient::disconnect();
@@ -283,12 +288,17 @@ void Client::frame() {
         initialModuleScanDone = qfalse;
     }
     
-    // Send periodic heartbeat
-    if ( initialHeartbeatPending || cg.time < lastHeartbeat ||
-         cg.time - lastHeartbeat > JXAC_HEARTBEAT_INTERVAL ) {
-        sendHeartbeat();
-        lastHeartbeat = cg.time;
-        initialHeartbeatPending = qfalse;
+    // Reserve the next reliable-command slot for a due heartbeat. In
+    // particular, a long module scan must not cause a false timeout.
+    const bool heartbeatDue = initialHeartbeatPending || cg.time < lastHeartbeat ||
+        cg.time - lastHeartbeat > JXAC_HEARTBEAT_INTERVAL;
+    if (heartbeatDue) {
+        const auto heartbeatTime = static_cast<uint32_t>(trap_Milliseconds());
+        if (heartbeatTime - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
+            sendHeartbeat();
+            lastHeartbeat = cg.time;
+            initialHeartbeatPending = qfalse;
+        }
     }
     
     // Renderer callbacks only record evidence. Send at most one violation from
@@ -304,7 +314,7 @@ void Client::frame() {
     // FPS or cg.time (which can pause/restart). No catch-up burst after a stall.
     // A confirmed cheat must not wait behind an entire screenshot upload.
     // Screenshots otherwise retain priority over status/module reports.
-    while (bulkCommandBudget.take(now)) {
+    while (!heartbeatDue && bulkCommandBudget.take(now)) {
         if (isModuleScanEnabled() && processMemoryHitQueue()) {
             continue;
         } else if (screenshotTransferActive) {
@@ -318,12 +328,20 @@ void Client::frame() {
                 sendScreenshotComplete();
                 screenshotTransferActive = screenshotPending = qfalse;
             }
-        } else if (isModuleScanEnabled()) {
+        } else if (isModuleScanEnabled() || !pendingCvarReplies.empty()) {
             // The engine can acknowledge a reliable command but drop it before
             // qagame sees it if another gameplay command was sent too recently.
             const auto commandTime = static_cast<uint32_t>(trap_Milliseconds());
             if (commandTime - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
-                if (!processMemoryQueue()) processModuleQueue();
+                if (!pendingCvarReplies.empty()) {
+                    const auto& name = pendingCvarReplies.front();
+                    char value[256];
+                    trap_Cvar_VariableStringBuffer(name.c_str(), value, sizeof(value));
+                    trap_SendClientCommand(va("jxac_cvar_resp %s %s", name.c_str(), value));
+                    pendingCvarReplies.pop_front();
+                } else if (!processMemoryQueue()) {
+                    processModuleQueue();
+                }
             }
             break;
         } else {
@@ -579,28 +597,12 @@ void Client::sendScreenshotComplete() {
 ///////////////////////////////////////////////////////////////////////////////
 
 void Client::handleCvarRequest( const char* cvarName ) {
-    if ( !initialized || !enabled || !cvarName ) {
-        return;
+    if (!initialized || !enabled || !cvarName || !*cvarName ||
+        strlen(cvarName) >= 64 || pendingCvarReplies.size() >= 64) return;
+    for (const auto& queued : pendingCvarReplies) {
+        if (!Q_stricmp(queued.c_str(), cvarName)) return;
     }
-    
-    // Get CVAR value
-    char value[256];
-    trap_Cvar_VariableStringBuffer( cvarName, value, sizeof( value ) );
-    
-    // Send response to server
-    sendCvarResponse( cvarName, value );
-}
-
-///////////////////////////////////////////////////////////////////////////////
-
-void Client::sendCvarResponse( const char* cvarName, const char* value ) {
-    if ( !initialized || !enabled || !cvarName || !value ) {
-        return;
-    }
-    
-    // Send CVAR value to server (silent)
-    trap_SendClientCommand( va("jxac_cvar_resp %s %s", cvarName, value) );
-    // Silent - no console output
+    pendingCvarReplies.emplace_back(cvarName);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
