@@ -3031,7 +3031,10 @@ static void CG_DrawCrosshairNames( void ) {
 	if ( cg.crosshairDynamiteEntity ) {
 		color = CG_FadeColor( cg.crosshairDynamiteTime, 1000 );
 
-		if ( color ) {
+		if ( color && cg.crosshairDynamiteEntity->currentValid &&
+		     cg.crosshairDynamiteEntity->currentState.eType == ET_MISSILE &&
+		     cg.crosshairDynamiteEntity->currentState.weapon == WP_DYNAMITE &&
+		     cg.crosshairDynamiteEntity->currentState.teamNum < 4 ) {
 			centity_t *dynaEnt = cg.crosshairDynamiteEntity;
 			int ownerClientNum = cg.crosshairDynamite;
 			team_t dynaTeam = (team_t)dynaEnt->currentState.teamNum;
@@ -3052,7 +3055,7 @@ static void CG_DrawCrosshairNames( void ) {
 			const float timerFrac = static_cast<float>(remaining) / fuseTime;
 			s = va("%is", static_cast<int>((remaining + 999LL) / 1000));
 			w = CG_DrawStrlen(s) * SMALLCHAR_WIDTH;
-			CG_DrawSmallString(int((Ccg_WideX(SCREEN_WIDTH) - w) / 2), 180, s, color[3]);
+			CG_DrawSmallString(int((Ccg_WideX(SCREEN_WIDTH) - w) / 2), 202, s, color[3]);
 
 			vec4_t timerColor, timerBgColor;
 			timerColor[0] = 1.0f - timerFrac;
