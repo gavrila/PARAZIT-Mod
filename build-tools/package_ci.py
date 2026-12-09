@@ -35,6 +35,15 @@ def create_zip(target, entries):
             raise ValueError(f"Invalid archive: {target}")
 
 
+def module_bytes(path):
+    if path.name.endswith("_mac"):
+        with zipfile.ZipFile(path) as bundle:
+            if bundle.testzip() is not None:
+                raise ValueError(f"Invalid macOS bundle: {path}")
+            return bundle.read(f"{path.name}.bundle/Contents/MacOS/{path.name}")
+    return path.read_bytes()
+
+
 def package():
     output = Path("release")
     root = output / "parazit-multiplatform"
@@ -83,7 +92,7 @@ def package():
             if len(candidates) != 1:
                 raise ValueError((platform, stem, candidates))
             source = candidates[0]
-            if source.is_symlink() or release_version.encode("ascii") not in source.read_bytes():
+            if source.is_symlink() or release_version.encode("ascii") not in module_bytes(source):
                 raise ValueError(f"Missing expected version in {source}")
             modules.append(source)
             if platform == "linux-musl-x64":

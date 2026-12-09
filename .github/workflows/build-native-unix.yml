@@ -240,7 +240,7 @@ jobs:
   macos-universal:
     name: Package macOS Universal (Intel + Apple Silicon)
     needs: build
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -248,18 +248,30 @@ jobs:
           path: artifacts
       - name: Create universal modules and legacy bundles
         run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm-18 zip
           mkdir -p universal
           for name in qagame cgame ui; do
             file="${name}_mac"
             bundle="universal/${file}.bundle"
             mkdir -p "$bundle/Contents/MacOS"
-            lipo -create "artifacts/parazit-macos-x86_64/$file.binary" \
+            llvm-lipo-18 -create "artifacts/parazit-macos-x86_64/$file.binary" \
               "artifacts/parazit-macos-arm64/$file.binary" -output "$bundle/Contents/MacOS/$file"
-            lipo "$bundle/Contents/MacOS/$file" -verify_arch x86_64 arm64
-            /usr/libexec/PlistBuddy -c "Add :CFBundleExecutable string $file" "$bundle/Contents/Info.plist"
-            /usr/libexec/PlistBuddy -c "Add :CFBundleName string $file" "$bundle/Contents/Info.plist"
-            /usr/libexec/PlistBuddy -c 'Add :CFBundlePackageType string BNDL' "$bundle/Contents/Info.plist"
-            (cd universal && zip -rq - "$file.bundle") > "universal/$file"
+            arches=$(llvm-lipo-18 -archs "$bundle/Contents/MacOS/$file")
+            grep -qw x86_64 <<< "$arches"
+            grep -qw arm64 <<< "$arches"
+            chmod 755 "$bundle/Contents/MacOS/$file"
+            python3 - "$file" "$bundle/Contents/Info.plist" <<'PY'
+          import plistlib
+          import sys
+
+          executable, target = sys.argv[1:]
+          with open(target, "wb") as stream:
+              plistlib.dump({"CFBundleExecutable": executable, "CFBundleName": executable,
+                             "CFBundlePackageType": "BNDL"}, stream)
+          PY
+            touch -t 200001010000 "$bundle/Contents/MacOS/$file" "$bundle/Contents/Info.plist"
+            (cd universal && zip -Xq -D - "$file.bundle/Contents/Info.plist" "$file.bundle/Contents/MacOS/$file") > "universal/$file"
           done
       - uses: actions/upload-artifact@v7
         with:
