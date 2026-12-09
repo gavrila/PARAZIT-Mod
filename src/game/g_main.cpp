@@ -2951,6 +2951,45 @@ bool MVContains(const char* list, const char* name) {
     }
     return false;
 }
+
+struct RotationPolicy {
+    int humans = 0;
+    char maps[MAX_STRING_CHARS] = {};
+    char limits[MAX_STRING_CHARS] = {};
+
+    RotationPolicy() {
+        for (int i = 0; i < level.maxclients; ++i) {
+            if (MVEligible(i)) ++humans;
+        }
+        int threshold = trap_Cvar_VariableIntegerValue("g_parazitRotationThreshold");
+        if (threshold < 1) threshold = 1;
+        if (threshold > MAX_CLIENTS) threshold = MAX_CLIENTS;
+        trap_Cvar_VariableStringBuffer(humans < threshold ? "g_parazitRotationSmallMaps" :
+                                      "g_parazitRotationLargeMaps", maps, sizeof(maps));
+        trap_Cvar_VariableStringBuffer("g_parazitRotationLimits", limits, sizeof(limits));
+    }
+
+    bool allows(const char* map) const {
+        std::istringstream input(limits);
+        std::string entry;
+        while (input >> entry) {
+            const auto colon = entry.find(':');
+            if (colon == std::string::npos || Q_stricmp(entry.substr(0, colon).c_str(), map)) continue;
+            const auto dash = entry.find('-', colon + 1);
+            if (dash == std::string::npos) continue;
+            const auto lower = entry.substr(colon + 1, dash - colon - 1);
+            const auto upper = entry.substr(dash + 1);
+            if (lower.empty() || lower.size() > 2 || upper.empty() || upper.size() > 2 ||
+                lower.find_first_not_of("0123456789") != std::string::npos ||
+                upper.find_first_not_of("0123456789") != std::string::npos) continue;
+            const int minimum = atoi(lower.c_str());
+            const int maximum = atoi(upper.c_str());
+            if (minimum <= maximum && maximum <= MAX_CLIENTS) return humans >= minimum && humans <= maximum;
+        }
+        return true;
+    }
+};
+
 int MVAge(const char* history, const char* name) {
     char copy[MAX_STRING_CHARS];
     Q_strncpyz(copy,history,sizeof(copy));
@@ -3047,6 +3086,9 @@ void MVBegin() {
     char seen[MAX_STRING_CHARS]={};
     int eligible=0;
     const bool shuffle=trap_Cvar_VariableIntegerValue("g_parazitMapVoteRandom")!=0;
+    const bool populationFilter = trap_Cvar_VariableIntegerValue("g_parazitRotation") &&
+        trap_Cvar_VariableIntegerValue("g_parazitRotationFilterVotes");
+    const RotationPolicy rotation;
     char* p=list;
     while (*p && (shuffle || mvCount<maxMaps)) {
         while (*p && *p <= ' ') ++p;
@@ -3055,6 +3097,8 @@ void MVBegin() {
         while (*p && *p > ' ') ++p;
         if (*p) *p++=0;
         if (!MVSafe(start) || !Q_stricmp(start,level.rawmapname)) continue;
+        if (populationFilter && (!rotation.allows(start) ||
+            (*rotation.maps && !MVContains(rotation.maps, start)))) continue;
         int age=MVAge(updated,start);
         if (MVContains(excluded,start) || age<=minAge) continue;
         if (MVContains(seen,start)) continue;
@@ -3110,17 +3154,12 @@ bool MVWait() {
 // Population-aware fallback rotation; a valid map vote takes precedence.
 bool PRZRotationExit() {
     if(g_gametype.integer!=GT_WOLF || !trap_Cvar_VariableIntegerValue("g_parazitRotation")) return false;
-    int humans=0;
-    for(int i=0;i<level.maxclients;++i) if(MVEligible(i)) ++humans;
-    int threshold=trap_Cvar_VariableIntegerValue("g_parazitRotationThreshold");
-    if(threshold<1) threshold=1;
-    if(threshold>MAX_CLIENTS) threshold=MAX_CLIENTS;
-    char list[MAX_STRING_CHARS], excluded[MAX_STRING_CHARS];
-    trap_Cvar_VariableStringBuffer(humans<threshold?"g_parazitRotationSmallMaps":"g_parazitRotationLargeMaps",list,sizeof(list));
+    RotationPolicy rotation;
+    char excluded[MAX_STRING_CHARS];
     trap_Cvar_VariableStringBuffer("g_parazitMapVoteExclude",excluded,sizeof(excluded));
     char first[MAX_QPATH]={}, next[MAX_QPATH]={};
     bool afterCurrent=false;
-    char* p=list;
+    char* p=rotation.maps;
     while(*p) {
         while(*p && *p<=' ') ++p;
         if(!*p) break;
@@ -3129,7 +3168,7 @@ bool PRZRotationExit() {
         if(*p) *p++=0;
         if(!MVSafe(name)) continue;
         if(!Q_stricmp(name,level.rawmapname)) { afterCurrent=true; continue; }
-        if(MVContains(excluded,name)) continue;
+        if(MVContains(excluded,name) || !rotation.allows(name)) continue;
         fileHandle_t f=0;
         int len=trap_FS_FOpenFile(va("maps/%s.bsp",name),&f,FS_READ);
         if(f) trap_FS_FCloseFile(f);
@@ -3139,7 +3178,7 @@ bool PRZRotationExit() {
     }
     const char* chosen=*next?next:first;
     if(!*chosen) return false;
-    G_LogPrintf("PARAZIT Rotation: %d humans, next map %s\n",humans,chosen);
+    G_LogPrintf("PARAZIT Rotation: %d humans, next map %s\n",rotation.humans,chosen);
     trap_SendConsoleCommand(EXEC_APPEND,va("map %s\n",chosen));
     return true;
 }

@@ -19,6 +19,14 @@ Set rotation to 1 and populate both whitespace-separated map lists with installe
 
 Disabled behavior, below/equal/above threshold, bots and spectators, invalid and missing maps, current map, wrap, empty lists, vote winner priority, no-vote fallback, campaign and LMS, dedicated server and client testing.
 
-## Planned
+## 2.4.0 population rules
 
-V2 per-map population limits; V3 dynamic bots; V4 team balance; V5 voting integration; V6 final validation.
+Set `g_parazitRotationLimits` to space-separated `map:min-max` entries, such as
+`oasis:0-16 goldrush:8-24`. Both bounds include connected human Axis and Allies
+players. A map with no valid matching entry has no additional population limit.
+The first valid entry for a map takes precedence.
+
+Set `g_parazitRotationFilterVotes` to `1` to apply the limits and the selected
+rotation pool when objective voting begins. The voting allowlist and exclusions
+still apply. An empty rotation pool leaves the voting allowlist in use. If fewer
+than two maps qualify, rotation handles the transition using the normal fallback.

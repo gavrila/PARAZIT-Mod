@@ -1,5 +1,21 @@
 # PARAZIT-Mod changelog
 
+## 2.4.0 (unreleased)
+
+### English
+
+#### Added
+
+- Configure inclusive human-player limits per map for objective rotation.
+- Optionally filter objective vote candidates by the current population and rotation pool.
+
+### Deutsch
+
+#### Added
+
+- Inklusive Grenzen für menschliche Spieler pro Karte in der Objective-Rotation konfigurieren.
+- Kandidaten für Objective-Abstimmungen optional nach Spielerzahl und Rotationsliste filtern.
+
 ## 2.3.8 (unreleased)
 
 ### Added

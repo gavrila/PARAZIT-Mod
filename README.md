@@ -4,6 +4,12 @@
 
 PARAZIT-Mod is a popular server-side modification for **Wolfenstein: Enemy Territory** that adds extensive gameplay features, admin tools, and customization options. Version 2.3.6 is integrated into main and validated; GitHub release publication is pending.
 
+## What's new in 2.4.0 (development)
+
+Objective rotation can apply per-map limits to the number of human players.
+Servers can also use those limits and the selected rotation pool to filter objective
+map votes. See the [map rotation guide](docs/MAP_ROTATION_2.3.7.md).
+
 ## What's new in 2.3.8 (development)
 
 Auto Shoutcaster and Auto Referee assign the existing in-game roles on connection without Lua.
