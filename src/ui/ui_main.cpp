@@ -1306,17 +1306,20 @@ static void UI_ApplyParazitMenuArt() {
 				if (!Q_stricmp(window.name, "titlebar")) shader = "ui/przclean/header";
 				if (!Q_stricmp(window.name, "et_logo")) shader = "ui/przclean/logo";
 				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/przclean/button";
-			} else {
-				if (!Q_stricmp(window.name, "window") || !Q_stricmp(window.name, "efleftbackSay:")) {
-					shader = "ui/przclean/chat_panel";
-				}
+			} else if (voice) {
+				if (!Q_stricmp(window.name, "window")) shader = "ui/przclean/chat_panel";
 				if (!Q_stricmp(window.name, "windowtitle")) shader = "ui/przclean/chat_clan_header";
+			} else {
+				if (!Q_stricmpn(window.name, "subwindowblacktitle", 19)) shader = "ui/przclean/header";
+				else if (!Q_stricmpn(window.name, "subwindowblack", 14)) shader = "ui/przclean/panel_dock";
+				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/przclean/button";
 			}
 			if (shader) {
 				const qhandle_t art = trap_R_RegisterShaderNoMip(shader);
 				if (!art) continue;
 				window.background = art;
 				window.style = WINDOW_STYLE_SHADER;
+				if (voice && !Q_stricmp(window.name, "windowtitle")) menu->items[i]->text = nullptr;
 			}
 		}
 	}
