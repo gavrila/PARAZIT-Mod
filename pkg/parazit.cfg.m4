@@ -18,7 +18,7 @@ dnl
 set fraglimit "0"
 
 // Admin command system; set to 1 to enable (!help, !levedit, etc.).
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 // Starter choice / Startvorgabe; registered default / Quellcode-Default: ""
 set g_admin "1"
 
@@ -29,7 +29,7 @@ set g_adminChat "1"
 set g_adminLog "admin.log"
 
 // sets maximum number of lives for Allied players.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_alliedmaxlives "0"
 
 // allow players to drop their primary weapon.
@@ -66,7 +66,7 @@ set g_artilleryHints "1"
 set g_autoFireteams "1"
 
 // sets maximum number of lives for Axis players.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_axismaxlives "0"
 
 set g_banIPs ""
@@ -81,7 +81,7 @@ set g_banners "0"
 set g_bannerTime "5"
 
 // the amount of time between Allied team respawns.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_bluelimbotime "30000"
 
 // set active bulletmode.
@@ -130,7 +130,7 @@ set g_countryflags "1"
 set g_covertops "0"
 
 // set amount of time for covertops to recharge.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_covertopsChargeTime "30000"
 
 // controls weapon damage modifications.
@@ -184,7 +184,7 @@ set g_dynamiteTime "30"
 set g_enforcemaxlives "1"
 
 // set amount of time for engineer to recharge.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_engineerChargeTime "30000"
 
 // set bitflags for engineer behavior.
@@ -215,7 +215,7 @@ set g_forcerespawn "0"
 set g_friendlyFire "1"
 
 // set general mode of gameplay.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 // Starter choice / Startvorgabe; registered default / Quellcode-Default: "4"
 set g_gametype "2"
 
@@ -292,7 +292,7 @@ set g_kickTime "2m"
 set g_killAssistances "1"
 
 // set killing spree mode.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_killingSpree "0"
 
 // Space-separated kill counts; empty uses built-in spree thresholds.
@@ -358,7 +358,7 @@ set g_logSync "0"
 set g_loseSpreeLevels ""
 
 // set amount of time for fieldops to recharge.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_LTChargeTime "40000"
 
 // Optional directory for per-map cfg files; empty disables per-map overrides.
@@ -372,19 +372,19 @@ set g_mapRecords "1"
 set g_mapScriptDirectory "mapscripts"
 
 // sets the maximum number of players that can be in the game at one time.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_maxGameClients "0"
 
 // sets maximum number of lives for all players.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_maxlives "0"
 
 // sets the penalty for a player after their lives have run out.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_maxlivesRespawnPenalty "0"
 
 // set amount of time for medic to recharge.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_medicChargeTime "45000"
 
 // set bitflags for medic behavior.
@@ -431,27 +431,6 @@ set g_packDistance "1"
 // enable/disable panzer-war game mode.
 set g_panzerWar "0"
 
-// 0 = regular Objective gameplay, 1 = Gun Game, 2 = Zombie Mode. Latched; restart the server to apply reliably.
-set g_parazitGameMode "0"
-
-// Enemy kills required to advance one Gun Game weapon stage (1-10).
-set g_parazitGunGameKillsPerLevel "1"
-
-// Duration of each random event in seconds, clamped to 5-300.
-set g_parazitRandomEventDuration "30"
-
-// Seconds between random events, clamped to 60-3600.
-set g_parazitRandomEventInterval "180"
-
-// Enable timed random events; 0 disables and 1 enables.
-set g_parazitRandomEvents "0"
-
-// Bitmask: 1 = low gravity, 2 = speed boost, 4 = combined event; default 7 allows all.
-set g_parazitRandomEventTypes "7"
-
-// Delay before an infected player changes to the zombie team (0-60 seconds).
-set g_parazitZombieRespawnDelay "0"
-
 // Optional live human kill-streak bounty announcements and rewards (0: off, 1: on).
 set g_parazitBounty "0"
 
@@ -463,6 +442,13 @@ set g_parazitBountyXP "5"
 
 // Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).
 set g_parazitFirstBlood "0"
+
+// 0 = regular Objective gameplay, 1 = Gun Game, 2 = Zombie Mode. Latched; restart the server to apply reliably.
+// Latched: takes effect after a server restart.
+set g_parazitGameMode "0"
+
+// Enemy kills required to advance one Gun Game weapon stage (1-10).
+set g_parazitGunGameKillsPerLevel "1"
 
 // Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
 set g_parazitKillCam "0"
@@ -478,6 +464,21 @@ set g_parazitNemesisKills "3"
 
 // Battle Sense points for reaching the nemesis threshold (0-100).
 set g_parazitNemesisXP "2"
+
+// Duration of each random event in seconds, clamped to 5-300.
+set g_parazitRandomEventDuration "30"
+
+// Seconds between random events, clamped to 60-3600.
+set g_parazitRandomEventInterval "180"
+
+// Enable timed random events; 0 disables and 1 enables.
+set g_parazitRandomEvents "0"
+
+// Bitmask: 1 = low gravity, 2 = speed boost, 4 = combined event; default 7 allows all.
+set g_parazitRandomEventTypes "7"
+
+// Delay before an infected player changes to the zombie team (0-60 seconds).
+set g_parazitZombieRespawnDelay "0"
 
 // allow players to pick up any weapon regardless of class.
 set g_pickAnyWeapon "0"
@@ -498,7 +499,7 @@ set g_proneDelay "0"
 set g_protestMessage "Visit ^/www.myserver.com^* to file a protest"
 
 // the amount of time between Axis team respawns.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_redlimbotime "30000"
 
 // sets the percentage of friendly fire to reflect to the attacker.
@@ -561,7 +562,7 @@ set g_snap "7"
 set g_sniperWar "0"
 
 // set amount of time for soldier to recharge.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_soldierChargeTime "20000"
 
 // set bitflags for soldier behavior.
@@ -640,7 +641,7 @@ set g_watermarkFadeTime "60"
 set g_weapons "0"
 
 // Custom weapon script directory. Must be distributed to clients; restart the map after changing.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_weaponScriptsDir ""
 
 // enable/disable special weapons.
@@ -656,7 +657,7 @@ set g_xpCap "0"
 set g_xpMax "0"
 
 // enable/disable XP-save feature.
-// Latched: takes effect after restart / Wirksam nach Neustart.
+// Latched: takes effect after a server restart.
 set g_xpSave "0"
 
 // set XP-save duration.

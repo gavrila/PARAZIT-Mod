@@ -204,7 +204,7 @@ def generate():
             if note:
                 lines.append("// " + note)
             if "CVAR_LATCH" in cvar.flags:
-                lines.append("// Latched: takes effect after restart / Wirksam nach Neustart.")
+                lines.append("// Latched: takes effect after a server restart.")
             value = STARTER_OVERRIDES.get(cvar.name, cvar.default)
             if value != cvar.default:
                 lines.append("// Starter choice / Startvorgabe; registered default / Quellcode-Default: " + quote(cvar.default))
