@@ -122,7 +122,8 @@ objective cannot become armed just because it was kicked.
 ## Client HUD and scoreboard
 
 These settings are archived locally by the client. Each accepts `0` for off or
-`1` for on and defaults to `0`.
+`1` for on. `cg_parazitKillCam` defaults to `1`; the other settings in this
+table default to `0`.
 
 | Setting | Effect |
 | --- | --- |
