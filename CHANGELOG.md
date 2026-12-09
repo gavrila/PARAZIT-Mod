@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 2.4.5 (unreleased)
+## 2.4.5
 
 ### Added
 

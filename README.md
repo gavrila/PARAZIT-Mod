@@ -6,10 +6,19 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## What's new in 2.4.5 (development)
+## PARAZIT-Mod 2.4.5
 
-Servers can take private, verified SQLite snapshots with configuration and
-administration files. See the [backup and recovery guide](docs/SERVER_SETUP.md#server-backup-and-recovery).
+The Full package includes the client PK3, matching server modules, public
+configuration, and installation documentation. Upgrade the server and clients
+together. The release preserves authenticated player identities and migrates
+supported previous database and PRZAC files.
+
+- Use time windows, weights, persistent history, and MapVote popularity to configure objective rotation.
+- Manage Omni-Bot population, difficulty, and classes per map, with population and skill-based balancing.
+- Save lifetime player stats, enforce temporary punishments, and retain eligible reconnect cooldowns and round XP.
+- Configure kill notifications, optional scoreboard details, and private SQLite snapshots.
+
+[Installation and migration](docs/SERVER_SETUP.md) · [Changelog](CHANGELOG.md)
 
 ## What's new in 2.4.4 (development)
 
@@ -78,8 +87,6 @@ See the [Advanced Map Rotation guide](docs/MAP_ROTATION_2.3.7.md).
 - V6: optional disk-backed recent-map history (up to 13 distinct maps), restored after restart; incomplete writes are ignored.
 - Generated configuration includes result time, random selection and persistent history; voting remains opt-in.
 - Maintainer branding updated to `{PRZ}Gavrila`; upstream copyright and credits retained.
-
-Map Voting V1–V6 is merged into main (018f632). Multi-Platform #41 passed all 27 jobs on retry; Quick Linux and Mixed #37 passed. Documentation #9 passed on the feature branch. The maintainer confirmed V6 server testing. GitHub release publication is pending.
 
 See the [Map Voting guide](docs/MAP_VOTING_2.3.6.md) and [changelog](CHANGELOG.md).
 
