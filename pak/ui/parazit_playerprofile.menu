@@ -24,7 +24,7 @@ menuDef {
 
 	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
 	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
-	PROFILE_ART( "logo", 303, 52, 83, 83, "ui/przclean/logo" )
+	itemDef { rect 413 119 83 83 ownerdraw UI_PARAZIT_PROFILE_AVATAR visible 1 decoration }
 	itemDef {
 		name "title"
 		rect 130 79 380 36
@@ -53,7 +53,26 @@ menuDef {
 	PROFILE_LINE( "daily", 253, "ui_parazitProfileDaily", .28 )
 	PROFILE_LINE( "weekly", 277, "ui_parazitProfileWeekly", .28 )
 	BUTTON( 145, 374, 116, 22, "^7REFRESH", .25, 16, uiScript parazitProfileRequest )
+	BUTTON( 262, 374, 116, 22, "^7CUSTOMIZE", .25, 16, close parazit_playerprofile ; open parazit_profilecustomize )
 	BUTTON( 379, 374, 116, 22, "^7BACK", .25, 16, close parazit_playerprofile ; uiScript parazitProfileBack )
+}
+
+menuDef {
+	name "parazit_profilecustomize"
+	visible 0
+	fullscreen 1
+	rect 0 0 640 480
+	onEsc { close parazit_profilecustomize ; open parazit_playerprofile }
+
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
+	PROFILE_LINE( "status", 69, "ui_parazitProfileStatus", .22 )
+	itemDef { rect 272 155 96 96 ownerdraw UI_PARAZIT_PROFILE_AVATAR visible 1 decoration }
+	EDITFIELD( 145, 277, 350, 20, "Player title", .28, 16, "ui_parazitProfileEditTitle", 32, 32, "Profile title" )
+	MULTI( 145, 311, 300, 20, "Avatar", .28, 16, "ui_parazitProfileAvatar",
+		cvarFloatList { "Clan emblem" 0 "Field badge" 1 "Service badge" 2 }, "Profile avatar" )
+	BUTTON( 145, 374, 116, 22, "^7SAVE", .25, 16, uiScript parazitProfileSave )
+	BUTTON( 379, 374, 116, 22, "^7BACK", .25, 16, close parazit_profilecustomize ; open parazit_playerprofile )
 }
 
 // Source for the extra button appended to the engine front-end menu.

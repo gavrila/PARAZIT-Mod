@@ -292,12 +292,12 @@ void sendPlayerProfile(int slot) {
         command += ' ' + std::to_string(value);
     }
     command += ' ' + std::to_string(level.clients[slot].sess.uci);
-    UserData profile{};
-    if (g_database->getUserDataById(user, profile)) profile.title.resize((std::min)(profile.title.size(), size_t(48)));
-    for (auto& ch : profile.title) {
+    command += ' ' + std::to_string(std::clamp(progress.avatar, 0, 2));
+    progress.title.resize((std::min)(progress.title.size(), size_t(48)));
+    for (auto& ch : progress.title) {
         if (ch < 32 || ch == 127 || ch == '"' || ch == '\\') ch = ' ';
     }
-    command += " \"" + profile.title + "\"";
+    command += " \"" + progress.title + "\"";
     trap_SendServerCommand(slot, command.c_str());
 }
 

@@ -136,8 +136,11 @@ bool Database::recordProgressKill(int userId, int victimId, int64_t now) {
 bool Database::readPlayerProgress(int userId, int64_t now, PlayerProgress& progress) {
     if (!isOpen) return false;
     sqlite3_stmt* statement = nullptr;
-    const char* sql = "SELECT kills,CASE WHEN day=? THEN daily ELSE 0 END,"
-                      "CASE WHEN week=? THEN weekly ELSE 0 END FROM player_progress WHERE player=?;";
+    const char* sql = "SELECT COALESCE(p.kills,0),CASE WHEN p.day=? THEN p.daily ELSE 0 END,"
+                      "CASE WHEN p.week=? THEN p.weekly ELSE 0 END,COALESCE(c.avatar,0),"
+                      "COALESCE(c.title,u.title,'') FROM users u "
+                      "LEFT JOIN player_progress p ON p.player=u.id "
+                      "LEFT JOIN player_cosmetics c ON c.player=u.id WHERE u.id=?;";
     if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
     const int64_t day = now / daySeconds;
     sqlite3_bind_int64(statement, 1, day);
@@ -149,9 +152,25 @@ bool Database::readPlayerProgress(int userId, int64_t now, PlayerProgress& progr
         progress.kills = sqlite3_column_int64(statement, 0);
         progress.daily = sqlite3_column_int64(statement, 1);
         progress.weekly = sqlite3_column_int64(statement, 2);
+        progress.avatar = sqlite3_column_int(statement, 3);
+        progress.title = reinterpret_cast<const char*>(sqlite3_column_text(statement, 4));
     }
     sqlite3_finalize(statement);
     return result == SQLITE_ROW || result == SQLITE_DONE;
+}
+
+bool Database::setPlayerProfile(int userId, int avatar, const char* title) {
+    if (!isOpen) return false;
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "INSERT INTO player_cosmetics VALUES(?,?,?) ON CONFLICT(player) "
+                      "DO UPDATE SET avatar=excluded.avatar,title=excluded.title;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    sqlite3_bind_int(statement, 2, avatar);
+    sqlite3_bind_text(statement, 3, title, -1, SQLITE_TRANSIENT);
+    const bool ok = sqlite3_step(statement) == SQLITE_DONE;
+    sqlite3_finalize(statement);
+    return ok;
 }
 
 bool Database::resetPlayerTotals(int userId) {
@@ -316,6 +335,10 @@ bool Database::createTables() {
            executeSQL("CREATE TABLE IF NOT EXISTS player_progress (player INTEGER PRIMARY KEY,"
                       "kills INTEGER NOT NULL,day INTEGER NOT NULL,daily INTEGER NOT NULL,"
                       "week INTEGER NOT NULL,weekly INTEGER NOT NULL);"
+                      "CREATE TABLE IF NOT EXISTS player_cosmetics (player INTEGER PRIMARY KEY,"
+                      "avatar INTEGER NOT NULL,title TEXT NOT NULL);"
+                      "CREATE TRIGGER IF NOT EXISTS clear_player_cosmetics AFTER DELETE ON users BEGIN "
+                      "DELETE FROM player_cosmetics WHERE player=OLD.id; END;"
                       "CREATE TABLE IF NOT EXISTS progression_pairs (player INTEGER NOT NULL,"
                       "victim INTEGER NOT NULL,day INTEGER NOT NULL,kills INTEGER NOT NULL,"
                       "last_kill INTEGER NOT NULL,PRIMARY KEY(player,victim));"

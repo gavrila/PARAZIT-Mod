@@ -2389,7 +2389,7 @@ void CG_ForceTapOut_f( void );
 
 void CG_ParazitMapVoteState();
 static void CG_PlayerProfile() {
-    constexpr int fields = 17;
+    constexpr int fields = 18;
     if (trap_Argc() != fields + 2) {
         trap_Cvar_Set("ui_parazitProfileStatus", "Authenticated player statistics are unavailable on this server.");
         return;
@@ -2428,7 +2428,9 @@ static void CG_PlayerProfile() {
     trap_Cvar_Set("ui_parazitProfileWeekly", va("Weekly   %lld / %lld%s",
         weekly, weeklyGoal, weekly >= weeklyGoal ? "   ^3COMPLETE" : ""));
     trap_Cvar_Set("ui_parazitProfileFlag", va("%d", value[16] < 254 ? int(value[16]) : 0));
+    trap_Cvar_Set("ui_parazitProfileAvatar", va("%d", value[17] < 3 ? int(value[17]) : 0));
     trap_Cvar_Set("ui_parazitProfileTitle", CG_Argv(fields + 1));
+    trap_Cvar_Set("ui_parazitProfileEditTitle", CG_Argv(fields + 1));
     trap_Cvar_Set("ui_parazitProfileStatus", "Authenticated lifetime statistics");
 }
 

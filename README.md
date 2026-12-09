@@ -16,6 +16,7 @@ supported previous database and PRZAC files.
 - Use time windows, weights, persistent history, and MapVote popularity to configure objective rotation.
 - Manage Omni-Bot population, difficulty, and classes per map, with population and skill-based balancing.
 - Save lifetime player stats, enforce temporary punishments, and retain eligible reconnect cooldowns and round XP.
+- View the authenticated Player Profile from the main menu or bind `parazitprofile` to a key. The 2.5.0 development branch includes permanent ranks and UTC challenges when lifetime statistics are enabled.
 - Configure kill notifications, optional scoreboard details, and private SQLite snapshots.
 
 [Installation and migration](docs/SERVER_SETUP.md) · [Changelog](CHANGELOG.md)

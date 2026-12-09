@@ -3071,6 +3071,15 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
 			UI_FillRect(rect.x, rect.y, rect.w * fraction, rect.h, fill);
 			break;
 		}
+		case UI_PARAZIT_PROFILE_AVATAR: {
+			static const char* const icons[] = {
+				"ui/przclean/logo", "ui/przclean/icons/general.tga", "ui/przclean/icons/vote.tga"
+			};
+			const int avatar = int(trap_Cvar_VariableValue("ui_parazitProfileAvatar"));
+			UI_DrawHandlePic(rect.x, rect.y, rect.w, rect.h,
+				trap_R_RegisterShaderNoMip(icons[avatar >= 0 && avatar < 3 ? avatar : 0]));
+			break;
+		}
 		case UI_PARAZIT_PROFILE_FLAG: {
 			const int flag = int(trap_Cvar_VariableValue("ui_parazitProfileFlag"));
 			if (flag <= 0 || flag >= 254) break;
@@ -4408,10 +4417,24 @@ void UI_RunMenuScript(char **args) {
 			trap_GetClientState(&state);
 			if (state.connState == CA_ACTIVE) {
 				trap_Cvar_Set("ui_parazitProfileStatus", "Waiting for authenticated statistics...");
-				trap_Cmd_ExecuteText(EXEC_APPEND, "cmd parazit_profile_request\n");
+				trap_Cmd_ExecuteText(EXEC_INSERT, "parazitprofilefetch\n");
 			} else {
 				trap_Cvar_Set("ui_parazitProfileStatus", "Join a server to view your player profile.");
 			}
+			return;
+		}
+
+		if (!Q_stricmp(name, "parazitProfileSave")) {
+			uiClientState_t state;
+			trap_GetClientState(&state);
+			if (state.connState != CA_ACTIVE) return;
+			char title[33];
+			trap_Cvar_VariableStringBuffer("ui_parazitProfileEditTitle", title, sizeof(title));
+			for (char* ch = title; *ch; ++ch) {
+				if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\' || *ch == ';') *ch = ' ';
+			}
+			const int avatar = int(trap_Cvar_VariableValue("ui_parazitProfileAvatar"));
+			trap_Cmd_ExecuteText(EXEC_INSERT, va("parazitprofilewrite %d \"%s\"\n", avatar, title));
 			return;
 		}
 

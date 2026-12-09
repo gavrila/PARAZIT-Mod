@@ -1127,6 +1127,8 @@ static consoleCommand_t	commands[] =
 	// Jaybird
 	{ "textshortcuts", CG_PrintTextShortcuts_f },
 	{ "parazitinfo", CG_PrintParazitInfo_f },
+	{ "parazitprofilefetch", CG_ParazitProfileFetch_f },
+	{ "parazitprofilewrite", CG_ParazitProfileWrite_f },
 	{ "macinfo",	CG_MacInfo_f },
 	
 	{ "SetWeaponCrosshair", CG_SetWeaponCrosshair_f },
