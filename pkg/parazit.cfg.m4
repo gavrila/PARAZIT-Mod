@@ -431,6 +431,30 @@ set g_packDistance "1"
 // enable/disable panzer-war game mode.
 set g_panzerWar "0"
 
+// Optional live human kill-streak bounty announcements and rewards (0: off, 1: on).
+set g_parazitBounty "0"
+
+// Minimum human kill streak for becoming a bounty target (1-100).
+set g_parazitBountyMinStreak "5"
+
+// Battle Sense points for claiming a bounty (0-100).
+set g_parazitBountyXP "5"
+
+// Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).
+set g_parazitFirstBlood "0"
+
+// Announce the highest-scoring human player at live match end (0: off, 1: on).
+set g_parazitMVP "0"
+
+// Optional repeated-opponent kill announcements and rewards (0: off, 1: on).
+set g_parazitNemesis "0"
+
+// Human kills of the same opponent that trigger nemesis status (2-100 per map).
+set g_parazitNemesisKills "3"
+
+// Battle Sense points for reaching the nemesis threshold (0-100).
+set g_parazitNemesisXP "2"
+
 // allow players to pick up any weapon regardless of class.
 set g_pickAnyWeapon "0"
 
@@ -458,20 +482,6 @@ set g_reflectFriendlyFire "100"
 
 // enables the revenge feature which announces when a player kills someone who recently killed them.
 set g_revenge "0"
-// Enables the separate first-blood announcement. Legacy g_killingSpree also retains its original behavior.
-set g_parazitFirstBlood "0"
-
-// Optional PARAZIT combat rewards (disabled by default).
-// Bounties mark a human player after a minimum kill streak and reward a human who ends it.
-set g_parazitBounty "0"
-set g_parazitBountyMinStreak "5"
-set g_parazitBountyXP "5"
-// Nemesis rewards trigger after repeated human kills of the same opponent in one map.
-set g_parazitNemesis "0"
-set g_parazitNemesisKills "3"
-set g_parazitNemesisXP "2"
-// Announce the highest-scoring human player when a live match ends.
-set g_parazitMVP "0"
 
 // controls revive spree announcement options.
 set g_reviveSpreeOptions "1"
