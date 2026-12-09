@@ -81,6 +81,98 @@ bool Database::readPlayerTotals(int userId, PlayerTotals& totals) {
     return result == SQLITE_ROW || result == SQLITE_DONE;
 }
 
+namespace {
+constexpr int64_t daySeconds = 86400;
+constexpr int pairDailyLimit = 3;
+constexpr int pairCooldownSeconds = 60;
+
+// Unix day zero was Thursday. Weeks start at 00:00 UTC on Monday.
+int64_t weekOf(int64_t day) { return (day + 3) / 7; }
+}
+
+bool Database::recordProgressKill(int userId, int victimId, int64_t now) {
+    if (!isOpen || !executeSQL("BEGIN IMMEDIATE;")) return false;
+    const int64_t day = now / daySeconds;
+    sqlite3_stmt* statement = nullptr;
+    const char* pairSql =
+        "INSERT INTO progression_pairs VALUES(?,?,?,1,?) "
+        "ON CONFLICT(player,victim) DO UPDATE SET day=excluded.day,"
+        "kills=CASE WHEN day=excluded.day THEN kills+1 ELSE 1 END,last_kill=excluded.last_kill "
+        "WHERE excluded.day>=day AND excluded.last_kill>=last_kill+? "
+        "AND (excluded.day>day OR kills<?);";
+    bool ok = sqlite3_prepare_v2(db, pairSql, -1, &statement, nullptr) == SQLITE_OK;
+    if (ok) {
+        sqlite3_bind_int(statement, 1, userId);
+        sqlite3_bind_int(statement, 2, victimId);
+        sqlite3_bind_int64(statement, 3, day);
+        sqlite3_bind_int64(statement, 4, now);
+        sqlite3_bind_int(statement, 5, pairCooldownSeconds);
+        sqlite3_bind_int(statement, 6, pairDailyLimit);
+        ok = sqlite3_step(statement) == SQLITE_DONE;
+    }
+    const bool credited = ok && sqlite3_changes(db) == 1;
+    sqlite3_finalize(statement);
+    if (credited) {
+        statement = nullptr;
+        const char* sql =
+            "INSERT INTO player_progress VALUES(?,1,?,1,?,1) ON CONFLICT(player) DO UPDATE SET "
+            "kills=kills+1, daily=CASE WHEN day=excluded.day THEN daily+1 WHEN day<excluded.day THEN 1 ELSE daily END,"
+            "day=max(day,excluded.day), weekly=CASE WHEN week=excluded.week THEN weekly+1 "
+            "WHEN week<excluded.week THEN 1 ELSE weekly END,week=max(week,excluded.week);";
+        ok = sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) == SQLITE_OK;
+        if (ok) {
+            sqlite3_bind_int(statement, 1, userId);
+            sqlite3_bind_int64(statement, 2, day);
+            sqlite3_bind_int64(statement, 3, weekOf(day));
+            ok = sqlite3_step(statement) == SQLITE_DONE;
+        }
+        sqlite3_finalize(statement);
+    }
+    if (ok && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::readPlayerProgress(int userId, int64_t now, PlayerProgress& progress) {
+    if (!isOpen) return false;
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "SELECT COALESCE(p.kills,0),CASE WHEN p.day=? THEN p.daily ELSE 0 END,"
+                      "CASE WHEN p.week=? THEN p.weekly ELSE 0 END,COALESCE(c.avatar,0),"
+                      "COALESCE(c.title,u.title,'') FROM users u "
+                      "LEFT JOIN player_progress p ON p.player=u.id "
+                      "LEFT JOIN player_cosmetics c ON c.player=u.id WHERE u.id=?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    const int64_t day = now / daySeconds;
+    sqlite3_bind_int64(statement, 1, day);
+    sqlite3_bind_int64(statement, 2, weekOf(day));
+    sqlite3_bind_int(statement, 3, userId);
+    progress = {};
+    const int result = sqlite3_step(statement);
+    if (result == SQLITE_ROW) {
+        progress.kills = sqlite3_column_int64(statement, 0);
+        progress.daily = sqlite3_column_int64(statement, 1);
+        progress.weekly = sqlite3_column_int64(statement, 2);
+        progress.avatar = sqlite3_column_int(statement, 3);
+        progress.title = reinterpret_cast<const char*>(sqlite3_column_text(statement, 4));
+    }
+    sqlite3_finalize(statement);
+    return result == SQLITE_ROW || result == SQLITE_DONE;
+}
+
+bool Database::setPlayerProfile(int userId, int avatar, const char* title) {
+    if (!isOpen) return false;
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "INSERT INTO player_cosmetics VALUES(?,?,?) ON CONFLICT(player) "
+                      "DO UPDATE SET avatar=excluded.avatar,title=excluded.title;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    sqlite3_bind_int(statement, 2, avatar);
+    sqlite3_bind_text(statement, 3, title, -1, SQLITE_TRANSIENT);
+    const bool ok = sqlite3_step(statement) == SQLITE_DONE;
+    sqlite3_finalize(statement);
+    return ok;
+}
+
 bool Database::resetPlayerTotals(int userId) {
     if (!isOpen) return false;
     sqlite3_stmt* statement = nullptr;
@@ -239,7 +331,21 @@ bool Database::createTables() {
                       "xp INTEGER NOT NULL, play_ms INTEGER NOT NULL, wins INTEGER NOT NULL,"
                       "losses INTEGER NOT NULL, objectives INTEGER NOT NULL);"
                       "CREATE TRIGGER IF NOT EXISTS clear_player_stats AFTER DELETE ON users "
-                      "BEGIN DELETE FROM player_stats WHERE user_id = OLD.id; END;");
+                      "BEGIN DELETE FROM player_stats WHERE user_id = OLD.id; END;") &&
+           executeSQL("CREATE TABLE IF NOT EXISTS player_progress (player INTEGER PRIMARY KEY,"
+                      "kills INTEGER NOT NULL,day INTEGER NOT NULL,daily INTEGER NOT NULL,"
+                      "week INTEGER NOT NULL,weekly INTEGER NOT NULL);"
+                      "CREATE TABLE IF NOT EXISTS player_cosmetics (player INTEGER PRIMARY KEY,"
+                      "avatar INTEGER NOT NULL,title TEXT NOT NULL);"
+                      "CREATE TRIGGER IF NOT EXISTS clear_player_cosmetics AFTER DELETE ON users BEGIN "
+                      "DELETE FROM player_cosmetics WHERE player=OLD.id; END;"
+                      "CREATE TABLE IF NOT EXISTS progression_pairs (player INTEGER NOT NULL,"
+                      "victim INTEGER NOT NULL,day INTEGER NOT NULL,kills INTEGER NOT NULL,"
+                      "last_kill INTEGER NOT NULL,PRIMARY KEY(player,victim));"
+                      "CREATE INDEX IF NOT EXISTS progression_pairs_victim ON progression_pairs(victim);"
+                      "CREATE TRIGGER IF NOT EXISTS clear_player_progress AFTER DELETE ON users BEGIN "
+                      "DELETE FROM player_progress WHERE player=OLD.id;"
+                      "DELETE FROM progression_pairs WHERE player=OLD.id OR victim=OLD.id; END;");
     
     // Add mute columns if they don't exist (migration for existing databases)
     // Use silent execution since these columns are already in the schema for new databases

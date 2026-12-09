@@ -3001,6 +3001,7 @@ Will perform callbacks to make the loading info screen update.
 #define DEBUG_INITPROFILE_EXEC(f) if( developer.integer ) { CG_Printf("^5%s passed in %i msec\n", f, elapsed = trap_Milliseconds()-dbgTime );  dbgTime += elapsed; }
 #endif // _DEBUG
 void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qboolean demoPlayback ) {
+	CG_ResetParazitProfileCommand();
     BG_InitWeaponScriptState();
     CG_ClearForcedCvars();
 

@@ -68,6 +68,30 @@ int main()
 
     parazit::Database database;
     check(database.open(":memory:"), "open isolated SQLite database");
+    check(database.addUser(std::string(40, 'a'), std::string(40, 'c'), "Profile A"), "seed profile");
+    check(database.addUser(std::string(40, 'd'), std::string(40, 'e'), "Profile B"), "seed opponent");
+    parazit::UserData profile{}, opponent{};
+    check(database.getUserData(std::string(40, 'a'), profile), "read profile account");
+    check(database.getUserData(std::string(40, 'd'), opponent), "read opponent account");
+    constexpr int64_t monday = 4 * 86400;
+    for (const int seconds : {0, 5, 65, 130, 195}) {
+        check(database.recordProgressKill(profile.id, opponent.id, monday + seconds),
+              "write or limit eligible kill");
+    }
+    parazit::PlayerProgress progress;
+    check(database.readPlayerProgress(profile.id, monday + 195, progress) &&
+          progress.kills == 3 && progress.daily == 3 && progress.weekly == 3,
+          "repeat pair throttled to three per UTC day");
+    check(database.readPlayerProgress(profile.id, monday + 86400, progress) &&
+          progress.kills == 3 && progress.daily == 0 && progress.weekly == 3,
+          "UTC midnight clears daily progress");
+    check(database.recordProgressKill(profile.id, opponent.id, monday + 86400) &&
+          database.readPlayerProgress(profile.id, monday + 86400, progress) &&
+          progress.kills == 4 && progress.daily == 1 && progress.weekly == 4,
+          "new UTC day permits the pair to earn progression again");
+    check(database.readPlayerProgress(profile.id, monday + 7 * 86400, progress) &&
+          progress.kills == 4 && progress.daily == 0 && progress.weekly == 0,
+          "Monday UTC clears weekly progress without clearing permanent rank points");
     database.addMapVotes("Oasis", 2);
     database.addMapVotes("oasis", 3);
     check(database.mapPopularity("OASIS") == 5, "map popularity preserves case-insensitive vote totals");

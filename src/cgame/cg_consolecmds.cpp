@@ -1044,6 +1044,33 @@ static void CG_UndoSpeaker_f( void )
 	}
 }
 
+// Reserve a quiet slot before PRZAC's periodic reports. The engine can
+// discard a reliable gameplay command sent during its flood interval.
+void CG_ResetParazitProfileCommand() {
+	trap_Cvar_Set("ui_parazitProfileAction", "");
+}
+
+void CG_SendPendingParazitProfileCommand() {
+	if (cg.demoPlayback || !cg.snap) return;
+	const auto now = static_cast<uint32_t>(trap_Milliseconds());
+	if (now - CG_LastClientCommandTime() < CG_CLIENT_COMMAND_QUIET_TIME_MS) return;
+	char action[8];
+	trap_Cvar_VariableStringBuffer("ui_parazitProfileAction", action, sizeof(action));
+	if (!action[0]) return;
+	CG_ResetParazitProfileCommand();
+	if (!strcmp(action, "fetch")) {
+		trap_SendClientCommand("parazit_profile_request");
+	} else if (!strcmp(action, "save")) {
+		char title[33], selected[8];
+		trap_Cvar_VariableStringBuffer("ui_parazitProfileEditTitle", title, sizeof(title));
+		trap_Cvar_VariableStringBuffer("ui_parazitProfileAvatar", selected, sizeof(selected));
+		for (char* ch = title; *ch; ++ch) {
+			if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\' || *ch == ';') *ch = ' ';
+		}
+		trap_SendClientCommand(va("parazit_profile_save %d \"%s\"", atoi(selected), title));
+	}
+}
+
 void CG_ForceTapOut_f( void ) {
 	trap_SendClientCommand( "forcetapout" );
 }

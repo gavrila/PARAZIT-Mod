@@ -1,0 +1,53 @@
+#include "ui/menudef.h"
+
+#define WINDOW_WIDTH 640
+#define WINDOW_HEIGHT 480
+#define GROUP_NAME "grpParazitMessage"
+
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
+#include "ui/menumacros.h"
+
+menuDef {
+	name "ingame_messagemode"
+	visible 0
+	fullscreen 0
+	rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT
+	style WINDOW_STYLE_FILLED
+
+	onOpen {
+		closeAllOtherMenus ;
+		setEditFocus "efleft"
+	}
+	onEsc { close ingame_messagemode ; }
+	onEnter { close ingame_messagemode ; exec messageSend ; }
+
+	// Use the original PARAZIT Clan visual assets for the in-game chat panel.
+	itemDef { name "parazitMessagePanel" rect 120 302 400 112 style WINDOW_STYLE_SHADER background "ui/przclean/panel_dock" visible 1 decoration }
+	itemDef { name "parazitMessageAccent" rect 166 314 308 3 style WINDOW_STYLE_SHADER background "ui/przclean/accent" visible 1 decoration }
+
+	LABELWHITE( 150, 318, 340, 12, "SEND MESSAGE", .22, ITEM_ALIGN_CENTER, 170, 9 )
+	LABELWHITE( 154, 334, 72, 14, "MESSAGE:", .19, ITEM_ALIGN_LEFT, 2, 10 )
+	itemDef { name "messageFieldFrame" rect 218 333 268 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
+	itemDef {
+		name "efleft"
+		group GROUP_NAME
+		rect 224 335 254 14
+		type ITEM_TYPE_EDITFIELD
+		style WINDOW_STYLE_EMPTY
+		textfont UI_FONT_COURBD_21
+		textstyle ITEM_TEXTSTYLE_SHADOWED
+		textscale .20
+		textaligny 11
+		forecolor 1 1 1 1
+		cvar "cg_messageText"
+		maxChars 256
+		maxPaintChars 256
+		visible 1
+		tooltip "Enter message text - press ESCAPE to cancel"
+		onEsc { close ingame_messagemode ; }
+	}
+	LABEL( 154, 352, 332, 10, "256 characters maximum.", .16, ITEM_ALIGN_CENTER, 166, 8 )
+
+	BUTTON( 154, 367, 158, 20, "CANCEL", .20, 15, close ingame_messagemode ; )
+	BUTTON( 328, 367, 158, 20, "SEND", .20, 15, close ingame_messagemode ; exec messageSend ; )
+}

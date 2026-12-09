@@ -117,6 +117,32 @@ static void ApplyAutoRoles(int clientNum) {
 // This is critical for authentication - the authenticate command arrives
 // before the client is fully connected (ent->client may be NULL)
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+	const bool profileRequest = !Q_stricmp(cmd, "parazit_profile_request");
+	const bool profileSave = !Q_stricmp(cmd, "parazit_profile_save");
+	if (profileRequest || profileSave) {
+		if (clientNum >= 0 && clientNum < level.maxclients &&
+		    level.clients[clientNum].pers.connected == CON_CONNECTED) {
+			int& previous = level.clients[clientNum].pers.lastProfileRequestTime;
+			if (previous && level.time >= previous && level.time - previous < 250) return qtrue;
+			previous = level.time;
+			const int user = authenticatedPlayerId(clientNum);
+			if (user && profileSave && g_database && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats") &&
+			    trap_Argc() == 3) {
+				char avatar[4], title[33];
+				trap_Argv(1, avatar, sizeof(avatar));
+				trap_Argv(2, title, sizeof(title));
+				for (char* ch = title; *ch; ++ch) {
+					if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\') *ch = ' ';
+				}
+				if (avatar[0] >= '0' && avatar[0] <= '2' && !avatar[1]) {
+					g_database->setPlayerProfile(user, avatar[0] - '0', title);
+				}
+			}
+			sendPlayerProfile(clientNum);
+		}
+		return qtrue;
+	}
+
 	if (!Q_stricmp(cmd, xm_auth::CMD_ROLE_PROOF)) {
 		ApplyAutoRoles(clientNum);
 		return qtrue;

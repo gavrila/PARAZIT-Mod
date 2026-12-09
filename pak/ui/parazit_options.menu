@@ -11,6 +11,7 @@
 
 // Macros //
 
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
 #include "ui/menumacros.h"
 
 // Main Menu //
@@ -36,7 +37,22 @@ menuDef {
 
 // Window //
 
-	WINDOW( "^dPARAZIT", 50 )
+	itemDef { name "parazitPanel" rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/przclean/panel" visible 1 decoration }
+	itemDef { name "parazitHeader" rect 6 4 148 24 style WINDOW_STYLE_SHADER background "ui/przclean/header" visible 1 decoration }
+	itemDef {
+		name "parazitOptionsTitle"
+		rect 6 4 148 24
+		type ITEM_TYPE_TEXT
+		text "^1PA^3RA^4ZIT ^7OPTIONS"
+		textfont UI_FONT_ARIBLK_16
+		textalign ITEM_ALIGN_CENTER
+		textalignx 74
+		textaligny 16
+		textscale .22
+		forecolor 1 1 1 1
+		visible 1
+		decoration
+	}
 	
 // Buttons //
 

@@ -782,6 +782,7 @@ typedef struct {
 	int			lastHQMineReportTime;
 	int			lastCCPulseTime;
 
+	int             lastProfileRequestTime;
 	int			lastSpawnTime;
 
 	char		botScriptName[MAX_NETNAME];

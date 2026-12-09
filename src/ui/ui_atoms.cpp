@@ -154,6 +154,13 @@ qboolean UI_ConsoleCommand( int realTime ) {
 	// ensure minimum menu data is available
 	//Menu_Cache();
 
+	if (!Q_stricmp(cmd, "parazitprofile")) {
+		Menus_CloseAll();
+		trap_Key_SetCatcher(KEYCATCH_UI);
+		Menus_ActivateByName("parazit_playerprofile", qtrue);
+		return qtrue;
+	}
+
 	if ( Q_stricmp (cmd, "ui_test") == 0 ) {
 		UI_ShowPostGame(qtrue);
 	}

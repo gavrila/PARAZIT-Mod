@@ -101,7 +101,7 @@ panel_button_text_t objectivePanelTxt = {
 
 
 panel_button_t rightLimboPannel = {
-	"gfx/limbo/limbo_back",
+	"gfx/parazit_limbo/limbo_back",
 	NULL,
 	{ 440, 0, 200, 480 },
 	{ 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -324,17 +324,17 @@ panel_button_t leftFrame0##number = {	\
 #define LF_H2 (LF_Y2 - LF_Y1)
 #define LF_H3 (LF_Y3 - LF_Y2)
 
-LEFT_FRAME( "gfx/limbo/limbo_frame01",	1, 0,		0,		LF_W1,	LF_H1 );
-LEFT_FRAME( "gfx/limbo/limbo_frame02",	2, LF_X1,	0,		LF_W2,	LF_H1 );
-LEFT_FRAME( "gfx/limbo/limbo_frame03",	3, LF_X2,	0,		LF_W3,	LF_H1 );
+LEFT_FRAME( "gfx/parazit_limbo/limbo_frame01",	1, 0,		0,		LF_W1,	LF_H1 );
+LEFT_FRAME( "gfx/parazit_limbo/limbo_frame02",	2, LF_X1,	0,		LF_W2,	LF_H1 );
+LEFT_FRAME( "gfx/parazit_limbo/limbo_frame03",	3, LF_X2,	0,		LF_W3,	LF_H1 );
 
-LEFT_FRAME( "gfx/limbo/limbo_frame04",	4, LF_X2,	LF_Y1,	LF_W3,	LF_H2 );
+LEFT_FRAME( "gfx/parazit_limbo/limbo_frame04",	4, LF_X2,	LF_Y1,	LF_W3,	LF_H2 );
 
-LEFT_FRAME( "gfx/limbo/limbo_frame05",	5, LF_X2,	LF_Y2,	LF_W3,	LF_H3 );
-LEFT_FRAME( "gfx/limbo/limbo_frame06",	6, LF_X1,	LF_Y2,	LF_W2,	LF_H3 );
-LEFT_FRAME( "gfx/limbo/limbo_frame07",	7, 0,		LF_Y2,	LF_W1,	LF_H3 );
+LEFT_FRAME( "gfx/parazit_limbo/limbo_frame05",	5, LF_X2,	LF_Y2,	LF_W3,	LF_H3 );
+LEFT_FRAME( "gfx/parazit_limbo/limbo_frame06",	6, LF_X1,	LF_Y2,	LF_W2,	LF_H3 );
+LEFT_FRAME( "gfx/parazit_limbo/limbo_frame07",	7, 0,		LF_Y2,	LF_W1,	LF_H3 );
 
-LEFT_FRAME( "gfx/limbo/limbo_frame08",	8, 0,		LF_Y1,	LF_W1,	LF_H2 );
+LEFT_FRAME( "gfx/parazit_limbo/limbo_frame08",	8, 0,		LF_Y1,	LF_W1,	LF_H2 );
 
 panel_button_t playerLimboHead = {
 	NULL,

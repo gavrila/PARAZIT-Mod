@@ -73,6 +73,8 @@
 
 	// parazit
 	loadMenu { "ui/parazit_options.menu" }
+	loadMenu { "ui/parazit_clan.menu" }
+	loadMenu { "ui/parazit_playerprofile.menu" }
 	loadMenu { "ui/parazit_sound.menu" }
 	loadMenu { "ui/parazit_display.menu" }
 	loadMenu { "ui/parazit_misc.menu" }
