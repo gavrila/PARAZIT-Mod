@@ -8,7 +8,7 @@ irc       =
 
 versionMajor = 2
 versionMinor = 5
-versionPoint = 0
+versionPoint = 1
 
 buildDate    = enable
 buildRelease = enable
