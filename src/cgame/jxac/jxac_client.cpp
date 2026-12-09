@@ -599,6 +599,9 @@ void Client::sendScreenshotComplete() {
 void Client::handleCvarRequest( const char* cvarName ) {
     if (!initialized || !enabled || !cvarName || !*cvarName ||
         strlen(cvarName) >= 64 || pendingCvarReplies.size() >= 64) return;
+    if (!Q_stricmp(cvarName, "cg_parazitAutoRoleKey") ||
+        !Q_stricmp(cvarName, "rconPassword") || !Q_stricmp(cvarName, "password") ||
+        !Q_stricmp(cvarName, "sv_privatePassword")) return;
     for (const auto& queued : pendingCvarReplies) {
         if (!Q_stricmp(queued.c_str(), cvarName)) return;
     }

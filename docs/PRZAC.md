@@ -133,6 +133,7 @@ For a selected player the status output distinguishes reports accepted by the
 server from the number the client claimed when completing its last scan. A
 difference can indicate dropped commands or an incomplete scan. Neither a
 completion report nor matching counts certify a clean client.
+Client cvar replies exclude the local auto-role key and engine passwords.
 
 **Note:** The `!przac_kick` and `!przac_ban` commands have been removed. Use the standard xmod `!kick` and `!ban` commands instead.
 

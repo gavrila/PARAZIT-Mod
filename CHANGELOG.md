@@ -12,6 +12,7 @@
 #### Fixed
 
 - Give PRZAC heartbeats and paced cvar replies reliable command slots during module scans.
+- Exclude the auto-role key and engine passwords from PRZAC cvar replies.
 
 ### Deutsch
 
@@ -23,6 +24,7 @@
 #### Fixed
 
 - PRZAC-Heartbeats und dosierten Cvar-Antworten während Modulscans Platz für zuverlässige Befehle geben.
+- Auto-Rollenschlüssel und Engine-Passwörter von PRZAC-Cvar-Antworten ausschließen.
 
 ## 2.4.1 (unreleased)
 
