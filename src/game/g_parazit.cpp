@@ -2,6 +2,7 @@
 #include <bgame/impl.h>
 #include <game/parazit_database.h>
 #include <game/parazit_globals.h>
+#include <game/parazit_projectile_rules.h>
 #include <game/g_weaponscripts.h>
 #include <game/przac/przac_server.h>
 #include <bgame/chat_text.h>
@@ -2207,6 +2208,10 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	}
 	if( !other || !other->client ) {
 		if( g_developer.integer ) G_Printf("  -> Failed: other is not a client\n");
+		return;
+	}
+	if( ent->s.weapon == WP_DYNAMITE && !ParazitCanKickDynamite(ent->s.teamNum) ) {
+		if( g_developer.integer ) G_Printf("  -> Failed: armed dynamite cannot be kicked\n");
 		return;
 	}
 

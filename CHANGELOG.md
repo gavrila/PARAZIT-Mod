@@ -14,7 +14,7 @@
 ### Fixed
 
 - Replace the remaining legacy Xmod title in the PARAZIT main menu with the color-styled PARAZIT name.
-- Allow the existing canister-kick feature to affect loose dynamite without changing its armed-state marker, and reject invalid touch entities safely.
+- Allow the existing canister-kick feature to move loose unarmed dynamite while leaving armed objectives fixed, and reject invalid touch entities safely.
 - Keep the optional kill camera unavailable to spectators and followed players, and maintain compatibility with older `xdeath` server commands.
 
 ## 2.5.0 (unreleased)

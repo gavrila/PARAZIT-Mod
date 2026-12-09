@@ -1,4 +1,5 @@
 #include "../src/game/parazit_combat_rewards.h"
+#include "../src/game/parazit_projectile_rules.h"
 #include <cstdio>
 #include <cstdlib>
 
@@ -10,6 +11,11 @@ static void check(bool condition, const char* message) {
 }
 
 int main() {
+	check(!ParazitCanKickDynamite(1) && !ParazitCanKickDynamite(3),
+	      "armed dynamite stays fixed as an objective");
+	check(ParazitCanKickDynamite(5) && ParazitCanKickDynamite(6),
+	      "only loose unarmed dynamite can be kicked");
+
 	int target = -1;
 	int highestStreak = 0;
 	auto update = ParazitUpdateBounty(target, highestStreak, 2, 1, 5, 5);
