@@ -344,7 +344,7 @@ bool listGuids(int page, std::vector<GuidEntry>& entries, int& total, std::strin
 }
 bool addGuid(const std::string& guid, const std::string& reason, std::string& error) {
     const std::string normalized = normalizeGuid(guid);
-    if (normalized.empty()) return fail(error, "Use an authenticated 40-hex Xmod GUID; Nitmod GUIDs cannot authorize Xmod players.");
+    if (normalized.empty()) return fail(error, "Use an authenticated 40-hex PARAZIT GUID; Nitmod GUIDs cannot authorize PARAZIT players.");
     if (!validReason(reason)) return fail(error, "A reason of 1 to 100 printable bytes is required.");
     if (!begin(error)) return false;
     Statement insert(database, "INSERT INTO nguid_list(nguid,reason) SELECT ?1,?2 WHERE NOT EXISTS(SELECT 1 FROM nguid_list WHERE lower(nguid)=?1)");

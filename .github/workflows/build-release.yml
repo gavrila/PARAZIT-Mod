@@ -110,7 +110,11 @@ jobs:
           path: artifacts
 
       - name: Create unified release package
+        id: package
         run: |
+          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
+          package="parazit-${version}"
+          echo "archive=$package.zip" >> "$GITHUB_OUTPUT"
           mkdir -p release/parazit
           mkdir -p pak-combined
 
@@ -150,14 +154,16 @@ jobs:
           ls -la pak-combined/
 
           # Create the .dat file (marker file required by the mod)
-          touch pak-combined/parazit-2.3.5.dat
+          touch "pak-combined/$package.dat"
 
           # Create the pk3 file (contains all pak data + cgame/ui for all platforms)
           # Editable server configuration must never be sent to clients in the PK3.
           test ! -d pak-combined/antirush
+          test ! -d pak-combined/jxac
+          test ! -d pak-combined/przac
           cd pak-combined
           if [ "$(ls -A 2>/dev/null)" ]; then
-            zip -r ../release/parazit/parazit-2.3.5.pk3 *
+            zip -r "../release/parazit/$package.pk3" *
           else
             echo "WARNING: No pak data found to package!"
           fi
@@ -198,20 +204,17 @@ jobs:
 
           # Create single release zip
           cd release
-          zip -r parazit-2.3.5.zip parazit/ linux-musl-x64/ VPN_BLOCKER.md
+          zip -r "$package.zip" parazit/ linux-musl-x64/ VPN_BLOCKER.md
 
           # Show what we created
           echo "=== Release package contents ==="
-          unzip -l parazit-2.3.5.zip
+          unzip -t "$package.zip"
 
           echo "=== pk3 contents ==="
-          if [ -f "parazit/parazit-2.3.5.pk3" ]; then
-            unzip -l parazit/parazit-2.3.5.pk3
-          else
-            echo "WARNING: pk3 not found"
-          fi
+          unzip -t "parazit/$package.pk3"
 
       - name: Create GitHub Release
+        if: inputs.create_release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && format('dev-{0}', github.run_number) || github.ref_name }}
@@ -219,6 +222,6 @@ jobs:
           prerelease: ${{ github.event_name == 'workflow_dispatch' }}
           generate_release_notes: true
           files: |
-            release/parazit-2.3.5.zip
+            release/${{ steps.package.outputs.archive }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

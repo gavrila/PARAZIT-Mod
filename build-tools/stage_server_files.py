@@ -35,7 +35,7 @@ def private_template():
     result = render_config(ROOT / "pkg/server-private.cfg.m4")
     values = active_settings(result)
     if set(values) != PRIVATE_CVARS or any(values.values()):
-        raise ValueError("Private release template must contain exactly seven blank credentials")
+        raise ValueError("Private release template must contain the configured private settings with empty values")
     return result
 
 
@@ -78,7 +78,7 @@ def stage(destination, strict_private=False):
     # edited rules, caches, logs, databases or backup files into a release.
     inputs = [ROOT / "pkg/antirush/antirush.cfg"]
     inputs += sorted((ROOT / "pkg/antirush/maps").glob("*.cfg"))
-    inputs += sorted((ROOT / "pkg/jxac").glob("*.cfg"))
+    inputs += sorted((ROOT / "pkg/przac").glob("*.cfg"))
     inputs += sorted((ROOT / "pkg/mapscripts").glob("*.script"))
     inputs += [ROOT / "pkg/commands.db.sample"]
     for source in inputs:
@@ -86,8 +86,13 @@ def stage(destination, strict_private=False):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
         files.append(target)
+        if source.parent.name == "przac":
+            factory = target.parent / "defaults" / target.name
+            factory.parent.mkdir(exist_ok=True)
+            shutil.copy2(source, factory)
+            files.append(factory)
     for source in (ROOT / "CHANGELOG.md", ROOT / "docs/ANTIRUSH.md",
-                   ROOT / "docs/VPN_BLOCKER.md", ROOT / "docs/JXAC.md",
+                   ROOT / "docs/VPN_BLOCKER.md", ROOT / "docs/PRZAC.md",
                    ROOT / "docs/SERVER_SETUP.md"):
         target = destination / source.name
         shutil.copy2(source, target)

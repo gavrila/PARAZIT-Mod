@@ -54,14 +54,14 @@ The server console/RCON is trusted. Player permissions use confirmed internal
 PARAZIT-Mod GUIDs.
 
 Use the dedicated guides for [Antirush](ANTIRUSH.md), the
-[VPN blocker and persistent lists](VPN_BLOCKER.md) and [JXAC](JXAC.md).
+[VPN blocker and persistent lists](VPN_BLOCKER.md) and [PRZAC](PRZAC.md).
 These commands are part of the normal admin system, with individual `C/...`
 privileges and admin logging.
 
 The relative log defaults resolve inside the writable mod directory:
 
 - `g_adminLog "admin.log"` writes `<fs_homepath>/<fs_game>/admin.log`.
-- `jxac_logFile "jxac/jxac.log"` writes the JXAC log in its `jxac` subdirectory.
+- `przac_logFile "przac/przac.log"` writes the PRZAC log in its `przac` subdirectory.
 
 Existing explicit absolute log paths remain supported. Legacy paths beginning
 with the current mod folder, such as `parazit/admin.log`, are normalized to avoid
@@ -98,9 +98,9 @@ die Release-Vorlagen enthalten zusätzlich dokumentierte Starteinstellungen.
 
 `g_admin 1` aktiviert das Adminsystem. `!help` und `!help BEFEHL` zeigen die
 verfügbaren Befehle und Rechte. Spieler benötigen eine bestätigte interne
-GUID; Serverkonsole/RCON sind vertrauenswürdig. Antirush, VPN und JXAC sind
+GUID; Serverkonsole/RCON sind vertrauenswürdig. Antirush, VPN und PRZAC sind
 in den verlinkten Anleitungen beschrieben.
 
-`admin.log` und `jxac/jxac.log` liegen relativ zu `<fs_homepath>/<fs_game>`.
+`admin.log` und `przac/przac.log` liegen relativ zu `<fs_homepath>/<fs_game>`.
 Explizite absolute Pfade funktionieren weiterhin. Ein alter führender
 Mod-Ordner wie `parazit/admin.log` erzeugt keinen zusätzlichen `xmod`-Unterordner.

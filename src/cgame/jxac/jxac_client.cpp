@@ -319,7 +319,13 @@ void Client::frame() {
                 screenshotTransferActive = screenshotPending = qfalse;
             }
         } else if (isModuleScanEnabled()) {
-            if (!processMemoryQueue() && !processModuleQueue()) break;
+            // The engine can acknowledge a reliable command but drop it before
+            // qagame sees it if another gameplay command was sent too recently.
+            const auto commandTime = static_cast<uint32_t>(trap_Milliseconds());
+            if (commandTime - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
+                if (!processMemoryQueue()) processModuleQueue();
+            }
+            break;
         } else {
             break;
         }
@@ -363,7 +369,7 @@ void Client::handleScreenshotRequest( int quality ) {
 
 #ifdef __ANDROID__
     // Android: Screenshots not supported - no working GL capture method
-    CG_Printf("JXAC: Screenshots not supported on Android\n");
+    CG_Printf("PRZAC: Screenshots not supported on Android\n");
     return;
 #endif
     
@@ -439,7 +445,7 @@ void Client::captureScreenshot( int quality ) {
         free(framebuffer);
         screenshotPending = screenshotTransferActive = screenshotCaptureDeferred = qfalse;
         chunkQueueHead = chunkQueueTail = chunkQueueCount = 0;
-        CG_Printf("JXAC: Screenshot discarded: game redrew during capture; image is unverified.\n");
+        CG_Printf("PRZAC: Screenshot discarded: game redrew during capture; image is unverified.\n");
         if (!interrupted) trap_SendClientCommand("jxac_ss_failed reentrant");
         return;
     }
@@ -523,7 +529,7 @@ void Client::sendScreenshotData( const void* data, int size ) {
 
     if (!data || size <= 0 || size > XMOD_JXAC_UDP_MAX_BYTES) {
         screenshotTransferActive = screenshotPending = qfalse;
-        CG_Printf("JXAC: Screenshot exceeds UDP capacity; use TCP or a lower screenshot quality.\n");
+        CG_Printf("PRZAC: Screenshot exceeds UDP capacity; use TCP or a lower screenshot quality.\n");
         return;
     }
     

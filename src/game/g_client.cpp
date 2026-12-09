@@ -5,6 +5,7 @@
 #include <bgame/xm_auth_shared.h>
 #include <bgame/xm_sha1.h>
 #include <game/xmod_globals.h>
+#include <game/xm_main_ext.h>
 #include <game/g_geoip.h>
 #include <game/jxac/jxac_server.h>
 #include <game/vpn_globals.h>
@@ -2400,6 +2401,8 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	clientObject.reset();
 
 	client->pers.connected = CON_CONNECTING;
+	client->pers.autoRolePending = firstTime && !isBot;
+	client->pers.autoRoleNonce[0] = '\0';
 	client->pers.connectTime = level.time;			// DHM - Nerve
 
 	if( firstTime )
@@ -2801,9 +2804,11 @@ void ClientBegin( int clientNum )
 			g_clientObjects[clientNum].authGuid,
 			g_clientObjects[clientNum].authHwid
 		);
-		G_LogPrintf("[Auth] Restored session for client %d (%s) after map restart\n", 
+		G_LogPrintf("[PARAZIT Authentication] Restored session for client %d (%s) after map restart\n",
 		            clientNum, client->pers.netname);
 	}
+
+	xmod::RequestAutoRoleProof(clientNum);
 
 	// Xian - Check for maxlives enforcement
 	if( g_gametype.integer != GT_WOLF_LMS ) {

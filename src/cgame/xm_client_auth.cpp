@@ -43,6 +43,9 @@ namespace {
     std::string g_hwid;
     bool g_initialized = false;
     bool g_loginPending = false;  // Flag to defer login to first frame
+    std::string g_pendingRoleProof;
+    int g_roleProofAttempts = 0;
+    constexpr int ROLE_PROOF_MAX_ATTEMPTS = 3;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -262,6 +265,22 @@ void handleGuidRequest() {
     login();
 }
 
+void handleRoleChallenge(const std::string& nonce) {
+    char key[xm_auth::ROLE_KEY_LENGTH + 2];
+    trap_Cvar_VariableStringBuffer("cg_parazitAutoRoleKey", key, sizeof(key));
+    if (!xm_auth::isRoleHex(key, xm_auth::ROLE_KEY_LENGTH) ||
+        !xm_auth::isRoleHex(nonce, xm_auth::ROLE_NONCE_LENGTH)) {
+        return;
+    }
+
+    g_pendingRoleProof = xm_auth::roleProof(key, nonce, xm_sha1::hashString(getGuid()));
+    g_roleProofAttempts = 0;
+}
+
+void acknowledgeRoleProof() {
+    g_pendingRoleProof.clear();
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 void init() {
@@ -299,12 +318,25 @@ void frame() {
         g_loginPending = false;
         login();
     }
+
+    // Let the engine's flood interval elapse after startup commands, including
+    // the initial JXAC reports. Retry after another quiet interval if needed.
+    if (!g_pendingRoleProof.empty()) {
+        const auto now = static_cast<uint32_t>(trap_Milliseconds());
+        if (now - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
+            trap_SendClientCommand(va("%s %s", xm_auth::CMD_ROLE_PROOF, g_pendingRoleProof.c_str()));
+            if (++g_roleProofAttempts == ROLE_PROOF_MAX_ATTEMPTS) {
+                acknowledgeRoleProof();
+            }
+        }
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
 void shutdown() {
     g_initialized = false;
+    acknowledgeRoleProof();
     g_guid.clear();
     g_hwid.clear();
 }

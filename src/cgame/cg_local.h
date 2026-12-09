@@ -3223,6 +3223,8 @@ void		trap_AddCommand( const char *cmdName );
 
 // send a string to the server over the network
 void		trap_SendClientCommand( const char *s );
+uint32_t	CG_LastClientCommandTime();
+constexpr uint32_t CG_CLIENT_COMMAND_QUIET_TIME_MS = 1000;
 
 // force a screen update, only used during gamestate load
 void		trap_UpdateScreen( void );

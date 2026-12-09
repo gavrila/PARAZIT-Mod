@@ -14,6 +14,9 @@ ifneq ($(VARIANT),)
 include $(PROJECT/)make/variant/$(PROJECT.platformNamef)-$(VARIANT)
 endif
 
+# Match the CMake build's language level across compiler defaults.
+CXX.opt.std += -std=gnu++17
+
 include $(MODULES:%=$(PROJECT/)%.defs)
 
 ###############################################################################

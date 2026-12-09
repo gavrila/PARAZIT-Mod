@@ -9,7 +9,7 @@ JxacScreenshotAll::JxacScreenshotAll()
     : AbstractBuiltin( "jxac_screenshotall" )
 {
     __usage << xvalue( "!" + _name ) << ' ' << _ovalue( "QUALITY" );
-    __descr << "Request screenshot from all connected players (JXAC).";
+    __descr << "Request screenshot from all connected players (PRZAC).";
 }
 
 ///////////////////////////////////////////////////////////////////////////////

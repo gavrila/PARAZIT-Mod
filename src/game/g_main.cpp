@@ -243,6 +243,8 @@ vmCvar_t		g_campaignFile;
 vmCvar_t		g_truePing;
 vmCvar_t		sv_fps;
 vmCvar_t		g_shoutcastpassword;
+vmCvar_t		g_autoShoutcaster;
+vmCvar_t		g_autoReferee;
 vmCvar_t		g_damagexp;
 vmCvar_t		g_mapScriptDirectory;
 vmCvar_t		g_logOptions;
@@ -406,10 +408,12 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_truePing,			"g_truePing",			"1",		0 },
 	{ &sv_fps,				"sv_fps",				"20",		CVAR_SYSTEMINFO | CVAR_ARCHIVE },
 	{ &g_shoutcastpassword,	"g_shoutcastpassword",	"",			0 },
+	{ &g_autoShoutcaster, "g_autoShoutcaster", "", 0 },
+	{ &g_autoReferee, "g_autoReferee", "", 0 },
 	{ &g_damagexp,			"g_damagexp",			"0",		0 },
 	{ &g_mapScriptDirectory,"g_mapScriptDirectory",	"",			0 },
 	{ &g_logOptions,		"g_logOptions",			"0",		0 },
-	{ &g_userConfig,		"g_userConfig",			"xmod.db",	CVAR_ARCHIVE },
+	{ &g_userConfig,		"g_userConfig",			"parazit.db",	CVAR_ARCHIVE },
     { &g_muteTime,          "g_muteTime",           "0",        0 },
     { &g_antiwarp,          "g_antiwarp",           "1",        0 },
     { &g_antirush,          "g_antirush",           "0",        CVAR_ARCHIVE },
@@ -1570,9 +1574,12 @@ void G_RemapTeamShaders() {
 G_RegisterCvars
 =================
 */
+void G_InitPrzacAliases();
+
 void G_RegisterCvars( void )
 {
     Cvar::init();
+    G_InitPrzacAliases();
 
 	int i;
 	cvarTable_t	*cv;

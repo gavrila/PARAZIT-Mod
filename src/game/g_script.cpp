@@ -819,9 +819,9 @@ void G_Script_ScriptEvent( gentity_t *ent, const char* eventStr, const char* par
     if (ent && (g_logOptions.integer & LOGOPTS_OBJECTIVE)) {
         if (!Q_stricmp(eventStr, "trigger") && params && !Q_stricmp(params, "dropped") && ent->item && ent->item->giType == IT_TEAM) {
             const char* team = ent->item->giTag == PW_REDFLAG ? "allies" : "axis";
-            G_LogPrintf("xmod popup: %s dropped \"%s\"\n", team, G_ObjectiveLogName(ent));
+            G_LogPrintf("PARAZIT popup: %s dropped \"%s\"\n", team, G_ObjectiveLogName(ent));
         } else if (!Q_stricmp(eventStr, "destroyed") || !Q_stricmp(eventStr, "exploded")) {
-            G_LogPrintf("xmod objective: %s \"%s\"\n", eventStr, G_ObjectiveLogName(ent));
+            G_LogPrintf("PARAZIT objective: %s \"%s\"\n", eventStr, G_ObjectiveLogName(ent));
         }
     }
 

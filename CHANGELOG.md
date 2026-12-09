@@ -1,5 +1,22 @@
 # PARAZIT-Mod changelog
 
+## 2.3.8 (unreleased)
+
+### Added
+
+- Native Auto Shoutcaster and Auto Referee grant roles after Xmod GUID authentication and a private key challenge. Both roles are disabled by default.
+- Display the remaining fuse seconds on the dynamite crosshair and keep the countdown tied to the fuse set when the charge was armed.
+
+### Fixed
+
+- Auto-role verification waits for the connection command burst to clear and retries if the engine throttles the response.
+- Space out background JXAC status and module reports so the engine's flood protection can deliver them to the server.
+
+### Modified
+
+- Rename Xmod GUID, Authentication, and Database to PARAZIT. Migrate the default SQLite database to `parazit.db` with a backup and preserve existing GUIDs and authentication protocol.
+- Rename JXAC to PRZAC, import legacy configurations and screenshots, and retain legacy cvar and command aliases.
+
 ## 2.3.7 — Advanced Map Rotation (unreleased)
 
 V1 adds opt-in objective-mode population-aware fallback rotation: count connected human Axis/Allies players at match exit, choose the small or large administrator map list, select the next valid map in list order (wrap to first), exclude current map and configured voting exclusions, validate BSPs, preserve a valid map-vote winner and fall back to original nextmap if no eligible map exists. Build and runtime validation pending.

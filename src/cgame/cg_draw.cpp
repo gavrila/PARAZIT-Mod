@@ -2718,6 +2718,16 @@ void CG_ScanForCrosshairDynamite(centity_t *cent) {
 	}
 }
 
+static int CG_DynamiteFuseTime(const entityState_t& charge) {
+	return charge.effect3Time > 0 ? charge.effect3Time : cg.dynamiteTime;
+}
+
+static int CG_DynamiteRemaining(const entityState_t& charge, int fuseTime) {
+	const int64_t elapsed = static_cast<int64_t>(cg.time) - charge.effect1Time;
+	if (elapsed <= 0) return fuseTime;
+	return elapsed >= fuseTime ? 0 : fuseTime - static_cast<int>(elapsed);
+}
+
 /*
 =================
 CG_ScanForCrosshairEntity
@@ -3021,7 +3031,10 @@ static void CG_DrawCrosshairNames( void ) {
 	if ( cg.crosshairDynamiteEntity ) {
 		color = CG_FadeColor( cg.crosshairDynamiteTime, 1000 );
 
-		if ( color ) {
+		if ( color && cg.crosshairDynamiteEntity->currentValid &&
+		     cg.crosshairDynamiteEntity->currentState.eType == ET_MISSILE &&
+		     cg.crosshairDynamiteEntity->currentState.weapon == WP_DYNAMITE &&
+		     cg.crosshairDynamiteEntity->currentState.teamNum < 4 ) {
 			centity_t *dynaEnt = cg.crosshairDynamiteEntity;
 			int ownerClientNum = cg.crosshairDynamite;
 			team_t dynaTeam = (team_t)dynaEnt->currentState.teamNum;
@@ -3030,17 +3043,19 @@ static void CG_DrawCrosshairNames( void ) {
 			qboolean isSpectator = (qboolean)(playerTeam == TEAM_SPECTATOR);
 
 			// Show owner name for teammates and spectators
-			if ( isTeammate || isSpectator ) {
+			if ( (isTeammate || isSpectator) && ownerClientNum >= 0 && ownerClientNum < MAX_CLIENTS ) {
 				s = va("%s^7's dynamite", cgs.clientinfo[ownerClientNum].name);
 				w = CG_DrawStrlen( s ) * SMALLCHAR_WIDTH;
 				CG_DrawSmallString( int((Ccg_WideX(SCREEN_WIDTH) / 2) - w / 2), 170, s, color[3] );
 			}
 
 			// Draw timer bar for everyone
-			float timeRemaining = (float)(cg.dynamiteTime - cg.time + dynaEnt->currentState.effect1Time);
-			float timerFrac = timeRemaining / (float)cg.dynamiteTime;
-			if ( timerFrac > 1.0f ) timerFrac = 1.0f;
-			else if ( timerFrac < 0.0f ) timerFrac = 0.0f;
+			const int fuseTime = CG_DynamiteFuseTime(dynaEnt->currentState);
+			const int remaining = CG_DynamiteRemaining(dynaEnt->currentState, fuseTime);
+			const float timerFrac = static_cast<float>(remaining) / fuseTime;
+			s = va("%is", static_cast<int>((remaining + 999LL) / 1000));
+			w = CG_DrawStrlen(s) * SMALLCHAR_WIDTH;
+			CG_DrawSmallString(int((Ccg_WideX(SCREEN_WIDTH) - w) / 2), 202, s, color[3]);
 
 			vec4_t timerColor, timerBgColor;
 			timerColor[0] = 1.0f - timerFrac;
@@ -6447,11 +6462,13 @@ void CG_ShoutcasterDynamite( int num ) {
 	cg.scItems[cg.numSCItems].scale = 600 / cg.scItems[cg.numSCItems].dist * 0.2f;
 
 	// Figure out color
-	CG_ColorForPercent(100*(cg.dynamiteTime-cg.time+cent->currentState.effect1Time+1000)/cg.dynamiteTime, cg.scItems[cg.numSCItems].color);
+	const int fuseTime = CG_DynamiteFuseTime(cent->currentState);
+	const int remaining = CG_DynamiteRemaining(cent->currentState, fuseTime);
+	CG_ColorForPercent(static_cast<int>(100LL * remaining / fuseTime), cg.scItems[cg.numSCItems].color);
 	cg.scItems[cg.numSCItems].color[3] = 1 - ((float)(cg.time - cent->lastSeenTime)/1000.f);
 
 	// Center text
-	cg.scItems[cg.numSCItems].text = va("%i",((cg.dynamiteTime-cg.time+cent->currentState.effect1Time)/1000)+1);
+	cg.scItems[cg.numSCItems].text = va("%i", static_cast<int>((remaining + 999LL) / 1000));
 	cg.scItems[cg.numSCItems].position[0] -= CG_Text_Width_Ext( cg.scItems[cg.numSCItems].text, cg.scItems[cg.numSCItems].scale, 0, &cgs.media.limboFont1 ) / 2;
 
 	// Paint the text.

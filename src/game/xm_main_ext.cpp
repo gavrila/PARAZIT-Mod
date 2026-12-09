@@ -7,6 +7,8 @@
 #include <game/xmod_globals.h>
 #include <game/Client.h>
 #include <game/UserManager.h>
+#include <sqlite3/sqlite3.h>
+#include <sstream>
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -27,12 +29,97 @@ static bool isValidHexString(const char* str, size_t expectedLen) {
 	return true;
 }
 
+static bool MatchesAutoRole(const char* entries, const std::string& guid,
+                            const std::string& nonce, const char* proof) {
+	std::istringstream configured(entries);
+	std::string entry;
+	while (configured >> entry) {
+		if (entry.size() != xm_auth::GUID_LENGTH + 1 + xm_auth::ROLE_KEY_LENGTH ||
+		    entry[xm_auth::GUID_LENGTH] != ':' ||
+		    Q_stricmp(entry.substr(0, xm_auth::GUID_LENGTH).c_str(), guid.c_str())) {
+			continue;
+		}
+
+		const std::string key = entry.substr(xm_auth::GUID_LENGTH + 1);
+		if (xm_auth::isRoleHex(key, xm_auth::ROLE_KEY_LENGTH)) {
+			const std::string expected = xm_auth::roleProof(key, nonce, guid);
+			unsigned int difference = 0;
+			for (size_t i = 0; i < expected.size(); ++i) {
+				difference |= expected[i] ^ proof[i];
+			}
+			if (!difference) return true;
+		}
+	}
+	return false;
+}
+
+void RequestAutoRoleProof(int clientNum) {
+	gentity_t& ent = g_entities[clientNum];
+	if (!ent.client || ent.client->pers.connected != CON_CONNECTED ||
+	    !ent.client->pers.autoRolePending || (ent.r.svFlags & SVF_BOT) ||
+	    !g_sessions[clientNum] || !g_sessions[clientNum]->isAuthenticated()) {
+		return;
+	}
+
+	auto& pers = ent.client->pers;
+	pers.autoRolePending = false;
+	if (!g_autoShoutcaster.string[0] && !g_autoReferee.string[0]) return;
+
+	uint8_t nonce[xm_auth::ROLE_NONCE_LENGTH / 2];
+	sqlite3_randomness(sizeof(nonce), nonce);
+	xm_sha1::toHex(nonce, sizeof(nonce), pers.autoRoleNonce);
+	trap_SendServerCommand(clientNum, va("%s %s", xm_auth::CMD_ROLE_CHALLENGE, pers.autoRoleNonce));
+}
+
+static void ApplyAutoRoles(int clientNum) {
+	if (clientNum < 0 || clientNum >= level.maxclients || trap_Argc() != 2) return;
+	gentity_t& ent = g_entities[clientNum];
+	if (!ent.client || ent.client->pers.connected != CON_CONNECTED ||
+	    (ent.r.svFlags & SVF_BOT) || !ent.client->pers.autoRoleNonce[0] ||
+	    !g_sessions[clientNum] || !g_sessions[clientNum]->isAuthenticated()) {
+		return;
+	}
+
+	const std::string nonce = ent.client->pers.autoRoleNonce;
+	ent.client->pers.autoRoleNonce[0] = '\0';
+	char proof[xm_auth::ROLE_PROOF_LENGTH + 2];
+	trap_Argv(1, proof, sizeof(proof));
+	if (!isValidHexString(proof, xm_auth::ROLE_PROOF_LENGTH)) return;
+	trap_SendServerCommand(clientNum, xm_auth::CMD_ROLE_ACK);
+
+	const std::string& guid = g_sessions[clientNum]->getGuid();
+	auto& sess = ent.client->sess;
+	const bool shoutcaster = !sess.shoutcaster &&
+		MatchesAutoRole(g_autoShoutcaster.string, guid, nonce, proof);
+	const bool referee = sess.referee == RL_NONE &&
+		MatchesAutoRole(g_autoReferee.string, guid, nonce, proof);
+
+	if (shoutcaster) {
+		sess.shoutcaster = 1;
+		trap_SendServerCommand(clientNum, "print \"Automatic shoutcaster access granted.\n\"");
+	}
+	if (referee) {
+		sess.referee = RL_REFEREE;
+		sess.spec_invite |= TEAM_AXIS | TEAM_ALLIES;
+		trap_SendServerCommand(clientNum, "print \"Automatic referee access granted.\n\"");
+	}
+	if (shoutcaster || referee) {
+		G_LogPrintf("[Auto roles] Client %d granted%s%s\n", clientNum,
+		            shoutcaster ? " shoutcaster" : "", referee ? " referee" : "");
+		ClientUserinfoChanged(clientNum);
+	}
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 // Called from ClientCommand BEFORE the ent->client check
 // This is critical for authentication - the authenticate command arrives
 // before the client is fully connected (ent->client may be NULL)
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+	if (!Q_stricmp(cmd, xm_auth::CMD_ROLE_PROOF)) {
+		ApplyAutoRoles(clientNum);
+		return qtrue;
+	}
 
 	// Handle authenticate command - this is the xmodguid authentication
 	if (Q_stricmp(cmd, "authenticate") == 0) {
@@ -45,7 +132,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		
 		// Skip authentication for bots - they don't run cgame and shouldn't send this
 		if (ent->r.svFlags & SVF_BOT) {
-			G_LogPrintf("[Auth] Client %d: authenticate command from bot - ignoring\n", clientNum);
+			G_LogPrintf("[PARAZIT Authentication] Client %d: authenticate command from bot - ignoring\n", clientNum);
 			return qtrue;
 		}
 
@@ -57,7 +144,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		// Get client name if available
 		const char* clientName = (ent->client) ? ent->client->pers.netname : "connecting";
 
-		G_LogPrintf("[Auth] Client %d (%s): authenticate received\n", clientNum, clientName);
+		G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticate received\n", clientNum, clientName);
 
 		// Validate GUID and HWID format (SHA1 hex = 40 chars)
 		if (isValidHexString(guid, xm_auth::GUID_LENGTH) && isValidHexString(hwid, xm_auth::HWID_LENGTH)) {
@@ -68,7 +155,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 					continue;
 				if (g_clientObjects[otherNum].authenticated && !g_clientObjects[otherNum].authGuid.empty()) {
 					if (!Q_stricmp(guid, g_clientObjects[otherNum].authGuid.c_str())) {
-						G_LogPrintf("[Auth] Client %d (%s): DUPLICATE xmodguid detected (already in use by client %d)\n",
+						G_LogPrintf("[PARAZIT Authentication] Client %d (%s): Duplicate PARAZIT GUID detected (already in use by client %d)\n",
 							clientNum, clientName, otherNum);
 						trap_DropClient(clientNum, "Duplicate GUID detected.", 0);
 						return qtrue;
@@ -79,7 +166,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			// Session authentication binds connectedUsers to the confirmed GUID
 			// and applies the database level/mute state before reporting success.
 			if (!xmod::g_database || !xmod::g_sessions[clientNum]) {
-				G_LogPrintf("[Auth] Client %d: authentication service unavailable\n", clientNum);
+				G_LogPrintf("[PARAZIT Authentication] Client %d: authentication service unavailable\n", clientNum);
 				trap_DropClient(clientNum, "Authentication unavailable", 0);
 				return qtrue;
 			}
@@ -93,15 +180,16 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			clientObject.authenticated = true;
 			clientObject.authWarningShown = false;
 
-			G_LogPrintf("[Auth] Client %d (%s): authenticated successfully (GUID: %.8s..., level: %d)\n",
+			G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticated successfully (GUID: %.8s..., level: %d)\n",
 				clientNum, clientName, guid, connectedUsers[clientNum]->authLevel);
 
 			// G_InitSessionData may have tried restoring XP with a PENDING GUID.
 			if (g_xpSave.integer) {
 				clientObject.xpRestore();
 			}
+			RequestAutoRoleProof(clientNum);
 		} else {
-			G_LogPrintf("[Auth] Client %d (%s): authentication FAILED - invalid format (GUID len=%d, HWID len=%d)\n",
+			G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authentication FAILED - invalid format (GUID len=%d, HWID len=%d)\n",
 				clientNum, clientName, (int)strlen(guid), (int)strlen(hwid));
 		}
 		return qtrue;

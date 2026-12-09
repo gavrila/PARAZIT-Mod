@@ -132,8 +132,8 @@ NguidList::NguidList() : VpnListCommand("nguidlist")
     __usage << xvalue("!nguidlist show") << ' ' << _ovalue("PAGE")
         << '\n' << xvalue("!nguidlist add-nguid GUID REASON")
         << '\n' << xvalue("!nguidlist remove-nguid GUID");
-    __descr << "Manage persistent VPN exemptions for confirmed 40-character Xmod GUIDs. "
-        "Imported 32-character Nitmod GUIDs remain visible but cannot exempt Xmod players.";
+    __descr << "Manage persistent VPN exemptions for confirmed 40-character PARAZIT GUIDs. "
+        "Imported 32-character Nitmod GUIDs remain visible but cannot exempt PARAZIT players.";
 }
 
 AbstractCommand::PostAction NguidList::doExecute(Context& txt)
@@ -165,7 +165,7 @@ AbstractCommand::PostAction NguidList::doExecute(Context& txt)
             txt._ebuf << error; return PA_ERROR;
         }
         Buffer buf;
-        buf << "nguidlist: saved Xmod GUID exemption.";
+        buf << "nguidlist: saved PARAZIT GUID exemption.";
         printChat(txt._client, buf);
         return PA_NONE;
     }

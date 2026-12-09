@@ -29,6 +29,8 @@ void shutdown();
 
 // Handle server command for GUID request
 void handleGuidRequest();
+void handleRoleChallenge(const std::string& nonce);
+void acknowledgeRoleProof();
 
 // Login function - sends authentication to server
 void login();

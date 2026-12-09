@@ -10,6 +10,7 @@
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_xmod.h>
 #include <game/g_weaponscripts.h>
+#include <climits>
 
 namespace {
 
@@ -2289,9 +2290,11 @@ evilbanigoto:
 
 				// ARM IT!
 				// Jaybird - Allow custom arm time.
-				if (cvars::bg_dynamiteTime.ivalue > 0)
+				if (cvars::bg_dynamiteTime.ivalue > 0 &&
+				    cvars::bg_dynamiteTime.ivalue <= (INT_MAX - level.time) / 1000)
 					dynamiteTime = cvars::bg_dynamiteTime.ivalue * 1000;
 				traceEnt->nextthink = level.time + dynamiteTime;
+				traceEnt->s.effect3Time = dynamiteTime; // Fuse length for the client countdown.
 				traceEnt->think = G_ExplodeMissile;
 
 				// Gordon: moved down here to prevent two prints when dynamite IS near objective
@@ -2358,7 +2361,7 @@ evilbanigoto:
 
 							if ( g_logOptions.integer & LOGOPTS_OBJECTIVE ) {
 								const char *teamStr = (ent->client->sess.sessionTeam == TEAM_ALLIES) ? "allies" : "axis";
-								G_LogPrintf("xmod popup: %s planted \"%s\"\n", teamStr, G_ObjectiveLogName(hit));
+								G_LogPrintf("PARAZIT popup: %s planted \"%s\"\n", teamStr, G_ObjectiveLogName(hit));
 							}
 
 							G_Script_ScriptEvent( hit, "dynamited", "" );
@@ -2444,7 +2447,7 @@ evilbanigoto:
 
 							if ( g_logOptions.integer & LOGOPTS_OBJECTIVE ) {
 								const char *teamStr = (ent->client->sess.sessionTeam == TEAM_ALLIES) ? "allies" : "axis";
-								G_LogPrintf("xmod popup: %s planted \"%s\"\n", teamStr, G_ObjectiveLogName(hit->parent));
+								G_LogPrintf("PARAZIT popup: %s planted \"%s\"\n", teamStr, G_ObjectiveLogName(hit->parent));
 							}
 
 							G_Script_ScriptEvent( hit, "dynamited", "" );
@@ -2614,7 +2617,7 @@ evilbanigoto:
 									scored++;
 								}
 								if ( g_logOptions.integer & LOGOPTS_OBJECTIVE ) {
-									G_LogPrintf("xmod popup: axis defused \"%s\"\n", G_ObjectiveLogName(hit));
+									G_LogPrintf("PARAZIT popup: axis defused \"%s\"\n", G_ObjectiveLogName(hit));
 								}
 								if(hit->target_ent) {
 									G_Script_ScriptEvent( hit->target_ent, "defused", "" );
@@ -2640,7 +2643,7 @@ evilbanigoto:
 									hit->spawnflags &= ~OBJECTIVE_DESTROYED; // "re-activate" objective since it wasn't destroyed
 								}
 								if ( g_logOptions.integer & LOGOPTS_OBJECTIVE ) {
-									G_LogPrintf("xmod popup: allies defused \"%s\"\n", G_ObjectiveLogName(hit));
+									G_LogPrintf("PARAZIT popup: allies defused \"%s\"\n", G_ObjectiveLogName(hit));
 								}
 								if(hit->target_ent) {
 									G_Script_ScriptEvent( hit->target_ent, "defused", "" );
@@ -2706,7 +2709,7 @@ evilbanigoto:
 									scored++;
 								}
 								if ( g_logOptions.integer & LOGOPTS_OBJECTIVE ) {
-									G_LogPrintf("xmod popup: axis defused \"%s\"\n", G_ObjectiveLogName(hit));
+									G_LogPrintf("PARAZIT popup: axis defused \"%s\"\n", G_ObjectiveLogName(hit));
 								}
 								G_Script_ScriptEvent( hit, "defused", "" );
 
@@ -2728,7 +2731,7 @@ evilbanigoto:
 									scored++; 
 								}
 								if ( g_logOptions.integer & LOGOPTS_OBJECTIVE ) {
-									G_LogPrintf("xmod popup: allies defused \"%s\"\n", G_ObjectiveLogName(hit));
+									G_LogPrintf("PARAZIT popup: allies defused \"%s\"\n", G_ObjectiveLogName(hit));
 								}
 								G_Script_ScriptEvent( hit, "defused", "" );
 

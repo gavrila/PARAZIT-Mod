@@ -17,7 +17,7 @@ with zipfile.ZipFile(pk3, 'w', zipfile.ZIP_DEFLATED) as z:
         rel = p.relative_to('pak')
         if any(x.startswith('.') for x in rel.parts) or rel.name in ('pak.defs', 'pak.rules'):
             continue
-        if rel.parts[0].lower() in ('antirush', 'vpn', 'jxac') or p.suffix.lower() in ('.db', '.sqlite', '.log', '.cache', '.bak') or p.name.lower() in ('server.cfg', 'server-private.cfg', 'xmod.cfg', 'parazit.cfg'):
+        if rel.parts[0].lower() in ('antirush', 'vpn', 'jxac', 'przac') or p.suffix.lower() in ('.db', '.sqlite', '.log', '.cache', '.bak') or p.name.lower() in ('server.cfg', 'server-private.cfg', 'xmod.cfg', 'parazit.cfg'):
             raise ValueError(rel)
         z.write(p, rel.as_posix())
     z.writestr('parazit-' + version() + '.dat', '')

@@ -5,7 +5,9 @@
 #include <bgame/impl.h>
 #include <cgame/jxac/jxac_client.h>
 #include <cgame/xm_client_auth.h>
+#include <bgame/xm_auth_shared.h>
 #include <cgame/xm_server_commands_handler.h>
+#include <climits>
 
 #define SCOREPARSE_COUNT	9
 
@@ -327,7 +329,8 @@ void CG_ParseXmodinfo( void) {
     BG_updateAmmoTable();
 
 	// Dynamite arm time
-	cg.dynamiteTime = cvars::bg_dynamiteTime.ivalue * 1000;
+	const int seconds = cvars::bg_dynamiteTime.ivalue;
+	cg.dynamiteTime = (seconds > 0 && seconds <= INT_MAX / 1000 ? seconds : 30) * 1000;
 }
 
 /*
@@ -3126,6 +3129,17 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 	
+	if (!strcmp(cmd, xm_auth::CMD_ROLE_CHALLENGE)) {
+		if (trap_Argc() == 2) {
+			xm_client_auth::handleRoleChallenge(CG_Argv(1));
+		}
+		return;
+	}
+	if (!strcmp(cmd, xm_auth::CMD_ROLE_ACK)) {
+		xm_client_auth::acknowledgeRoleProof();
+		return;
+	}
+
 	// Check if the server commands handler can handle this command
 	if (xmod::g_serverCommandsHandler) {
 		std::vector<std::string> arguments;

@@ -66,7 +66,7 @@ UserInfo::doUser( Buffer& buf, const User& user, InlineText& cA, InlineText& cB 
     else
         buf << '\n' << cA( "level" ) << cB( lev.level ) << " (" << xvalue( lev.namex ) << ')';
 
-    buf << '\n' << cA( "XMODGUID" ) << cB( user.guid )
+    buf << '\n' << cA( "PARAZIT GUID" ) << cB( user.guid )
         << " (USERID: " << xvalue( user.guid.length() == 40 ? user.guid.substr( 32 ) : "" ) << ')';
 
     // For bots, also show cl_guid (32-char format used in userinfo)

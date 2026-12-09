@@ -357,7 +357,7 @@ void loadGuids() {
         if (guid.empty() || !validText(name, 256) || state.guids.size() >= MAX_ENTRIES) { ++rejected; guidsWritable = false; continue; }
         if (seen.insert(guid).second) state.guids.push_back({guid, sanitizeText(name)});
     }
-    if (rejected) G_Printf("AntiRush: ignored %d invalid GUID entries; authenticated 40-character Xmod GUIDs are required. Editing disabled until the file is repaired and reloaded.\n", rejected);
+    if (rejected) G_Printf("AntiRush: ignored %d invalid GUID entries; authenticated 40-character PARAZIT GUIDs are required. Editing disabled until the file is repaired and reloaded.\n", rejected);
 }
 }
 
@@ -434,7 +434,7 @@ bool saveGuids(const std::vector<GuidEntry>& replacement) {
     if (!guidsWritable || replacement.size() > MAX_ENTRIES) return false;
     std::vector<GuidEntry> canonical;
     std::set<std::string> seen;
-    std::string data = "# Authenticated Xmod GUIDs. N!tmod GUIDs are not interchangeable.\n";
+    std::string data = "# Authenticated PARAZIT GUIDs. N!tmod GUIDs are not interchangeable.\n";
     for (const GuidEntry& entry : replacement) {
         const std::string guid = normalizeGuid(entry.guid);
         if (guid.empty() || !validText(entry.name, 256) || !seen.insert(guid).second) return false;
@@ -448,7 +448,7 @@ bool saveGuids(const std::vector<GuidEntry>& replacement) {
 }
 bool saveMode(bool enabled) {
     if (!modeWritable) return false;
-    if (!write(MODE_PATH, std::string("# Managed by Xmod AntiRush. Use !antirush on/off.\nantirush_mode = ") + (enabled ? "on\n" : "off\n"))) return false;
+    if (!write(MODE_PATH, std::string("# Managed by PARAZIT AntiRush. Use !antirush on/off.\nantirush_mode = ") + (enabled ? "on\n" : "off\n"))) return false;
     state.mode = enabled;
     return true;
 }
