@@ -30,3 +30,18 @@ Set `g_parazitRotationFilterVotes` to `1` to apply the limits and the selected
 rotation pool when objective voting begins. The voting allowlist and exclusions
 still apply. An empty rotation pool leaves the voting allowlist in use. If fewer
 than two maps qualify, rotation handles the transition using the normal fallback.
+
+## 2.4.1 dynamic bots and team balance
+
+Set `g_parazitBotTarget` to the desired total number of playing clients in
+objective mode. The server adds Omni-Bot players to the smaller team when
+space permits. It removes its own `PRZ-Fill-00` through `PRZ-Fill-99` bots when
+the target is exceeded or a reserved connection slot is needed. Keep that
+name range for managed bots. Manual bots count toward the target.
+`g_parazitBotReserve` sets the number of open connection slots to preserve.
+Omni-Bot needs to be loaded, and `0` leaves bot management to the administrator.
+
+Set `g_parazitTeamBalance` to `1` for warmup balancing or `2` to also consider
+players already in limbo during a live match. The server moves at most one
+eligible human per check when teams differ by at least two humans. It respects
+target-team locks and balance immunity. Both controls default to off.

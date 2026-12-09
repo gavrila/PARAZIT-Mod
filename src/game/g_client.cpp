@@ -1871,7 +1871,7 @@ void ClientUserinfoChanged( int clientNum ) {
 
     // check for local client
     s = Info_ValueForKey( userinfo, "ip" );
-    if ( *s && !strcmp( s, "localhost" ) ) {
+    if ( *s && !strcmp( s, "localhost" ) && !(ent->r.svFlags & SVF_BOT) ) {
         client->pers.localClient = qtrue;
         level.fLocalHost = qtrue;
         client->sess.referee = RL_REFEREE;

@@ -5071,6 +5071,18 @@ void Bot_Interface_ConsoleCommand()
 
 }
 
+bool Bot_Interface_AddManagedBot(const char* team, const char* name)
+{
+	if (!IsOmnibotLoaded()) return false;
+	Arguments args = {};
+	const char* const values[] = {"bot", "addbot", team, "1", name};
+	for (const char* value : values) {
+		Q_strncpyz(args.m_Args[args.m_NumArgs++], value, Arguments::MaxArgLength);
+	}
+	g_BotFunctions.pfnConsoleCommand(args);
+	return true;
+}
+
 void script_mover_spawn(gentity_t *ent);
 void Bot_Interface_Update()
 {

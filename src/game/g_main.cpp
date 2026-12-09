@@ -2990,6 +2990,102 @@ struct RotationPolicy {
     }
 };
 
+constexpr char FILL_BOT_PREFIX[] = "PRZ-Fill-";
+
+bool IsRotationFillBot(int slot) {
+    const auto& client = level.clients[slot];
+    if (!(g_entities[slot].r.svFlags & SVF_BOT)) return false;
+    const std::string name = client.pers.netname;
+    const size_t prefixLength = sizeof(FILL_BOT_PREFIX) - 1;
+    return name.size() == prefixLength + 2 && name.compare(0, prefixLength, FILL_BOT_PREFIX) == 0 &&
+        name.find_first_not_of("0123456789", prefixLength) == std::string::npos;
+}
+
+void PRZRosterFrame() {
+    if (g_gametype.integer != GT_WOLF || level.match_pause != PAUSE_NONE ||
+        level.time < level.parazitRosterCheckTime || level.time - level.startTime < 10000) return;
+    level.parazitRosterCheckTime = level.time + 5000;
+
+    const int state = cvars::gameState.ivalue;
+    if (state != GS_WARMUP && state != GS_PLAYING) return;
+    const int botTarget = trap_Cvar_VariableIntegerValue("g_parazitBotTarget");
+    const int balanceMode = trap_Cvar_VariableIntegerValue("g_parazitTeamBalance");
+    if (botTarget <= 0 && balanceMode <= 0) return;
+
+    int humans[TEAM_NUM_TEAMS] = {};
+    int playing[TEAM_NUM_TEAMS] = {};
+    int occupied = 0;
+    int fillBot[TEAM_NUM_TEAMS] = {-1, -1, -1, -1};
+    bool usedNames[100] = {};
+    for (int i = 0; i < level.maxclients; ++i) {
+        const auto& client = level.clients[i];
+        if (client.pers.connected == CON_DISCONNECTED && !g_entities[i].inuse) continue;
+        ++occupied;
+        const auto team = client.sess.sessionTeam;
+        if (IsRotationFillBot(i)) {
+            usedNames[atoi(client.pers.netname + sizeof(FILL_BOT_PREFIX) - 1)] = true;
+            if (team >= TEAM_FREE && team < TEAM_NUM_TEAMS) fillBot[team] = i;
+        }
+        if (client.pers.connected != CON_CONNECTED || (team != TEAM_AXIS && team != TEAM_ALLIES)) continue;
+        ++playing[team];
+        if (MVEligible(i)) ++humans[team];
+    }
+
+    const int total = playing[TEAM_AXIS] + playing[TEAM_ALLIES];
+    if (botTarget > 0 && g_OmniBotEnable.integer) {
+        int reserve = trap_Cvar_VariableIntegerValue("g_parazitBotReserve");
+        if (reserve < 1) reserve = 1;
+        if (reserve > level.maxclients) reserve = level.maxclients;
+        const int slots = level.maxclients - reserve;
+        int target = botTarget < slots ? botTarget : slots;
+        if (g_maxGameClients.integer > 0 && target > g_maxGameClients.integer) {
+            target = g_maxGameClients.integer;
+        }
+        const team_t small = playing[TEAM_AXIS] <= playing[TEAM_ALLIES] ? TEAM_AXIS : TEAM_ALLIES;
+        const team_t large = small == TEAM_AXIS ? TEAM_ALLIES : TEAM_AXIS;
+        if (occupied > slots || total > target) {
+            const int slot = fillBot[TEAM_SPECTATOR] >= 0 ? fillBot[TEAM_SPECTATOR] :
+                fillBot[large] >= 0 ? fillBot[large] : fillBot[small];
+            if (slot >= 0) {
+                trap_DropClient(slot, "PARAZIT reserved player slot", 0);
+                return;
+            }
+        } else if (occupied < slots && total < target &&
+                   fillBot[TEAM_SPECTATOR] < 0 && !teamInfo[small].team_lock) {
+            for (int id = 0; id < 100; ++id) {
+                if (!usedNames[id]) {
+                    if (Bot_Interface_AddManagedBot(small == TEAM_AXIS ? "axis" : "allies",
+                                                   va("%s%02d", FILL_BOT_PREFIX, id))) return;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (balanceMode <= 0 || (state == GS_PLAYING && balanceMode < 2) ||
+        (g_maxGameClients.integer > 0 && total >= g_maxGameClients.integer)) return;
+    const team_t larger = humans[TEAM_AXIS] >= humans[TEAM_ALLIES] ? TEAM_AXIS : TEAM_ALLIES;
+    const team_t smaller = larger == TEAM_AXIS ? TEAM_ALLIES : TEAM_AXIS;
+    if (humans[larger] - humans[smaller] < 2 || teamInfo[smaller].team_lock) return;
+    int candidate = -1;
+    for (int i = 0; i < level.maxclients; ++i) {
+        if (!MVEligible(i)) continue;
+        const auto& client = level.clients[i];
+        if (client.sess.sessionTeam != larger ||
+            (state == GS_PLAYING && !(client.ps.pm_flags & PMF_LIMBO)) ||
+            cmd::entityHasPermission(&g_entities[i], priv::base::balanceImmunity)) continue;
+        if (candidate == -1 || client.pers.joinedTeamTime > level.clients[candidate].pers.joinedTeamTime) {
+            candidate = i;
+        }
+    }
+    if (candidate >= 0 && SetTeam(&g_entities[candidate], smaller == TEAM_AXIS ? "axis" : "allies",
+                                  qtrue, WP_NONE, WP_NONE, qfalse)) {
+        trap_SendServerCommand(candidate, "print \"PARAZIT moved you to balance the teams.\n\"");
+        G_LogPrintf("PARAZIT Team Balance: moved client %d to %s\n", candidate,
+                    smaller == TEAM_AXIS ? "Axis" : "Allies");
+    }
+}
+
 int MVAge(const char* history, const char* name) {
     char copy[MAX_STRING_CHARS];
     Q_strncpyz(copy,history,sizeof(copy));
@@ -4541,6 +4637,7 @@ void G_RunFrame( int levelTime ) {
 
 	// update to team status?
 	CheckTeamStatus();
+	PRZRosterFrame();
 
 	// cancel vote if timed out
 	CheckVote();

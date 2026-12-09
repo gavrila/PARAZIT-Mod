@@ -1334,6 +1334,7 @@ typedef struct {
 	int         redFlagCounter;
 	int         blueFlagCounter;
 
+	int parazitRosterCheckTime;
 } level_locals_t;
 
 typedef struct {
