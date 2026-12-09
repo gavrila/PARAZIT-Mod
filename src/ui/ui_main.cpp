@@ -4417,6 +4417,12 @@ void UI_RunMenuScript(char **args) {
 			for (const char* field : {"Rank", "XP", "Combat", "Accuracy", "Matches", "Playtime", "Daily", "Weekly", "Title", "Flag", "Fraction"}) {
 				trap_Cvar_Set(va("ui_parazitProfile%s", field), "");
 			}
+			for (int medal = 1; medal <= 5; ++medal) {
+				trap_Cvar_Set(va("ui_parazitMedal%d", medal), "");
+			}
+			for (int row = 1; row <= 4; ++row) {
+				trap_Cvar_Set(va("ui_parazitRankList%d", row), "");
+			}
 			uiClientState_t state;
 			trap_GetClientState(&state);
 			if (state.connState == CA_ACTIVE) {

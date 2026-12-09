@@ -89,11 +89,11 @@ message omits the location.
 | `g_parazitRankStep` | `100` | Eligible kills per rank, from 1 to 100000. |
 | `g_parazitDailyGoal` | `10` | Eligible kills for the daily challenge, from 1 to 1000. |
 | `g_parazitWeeklyGoal` | `40` | Eligible kills for the weekly challenge, from 1 to 10000. |
+| `g_parazitReconnectWindow` | `0` | `0` disables protection. Set `1`–`300` seconds to preserve the team-switch cooldown during an authenticated reconnect on the current map. |
 
 Player Profile opens from the main menu or with `parazitprofile`. A server with lifetime statistics enabled records rank points and challenge progress for kills against authenticated humans on the opposing team during live play. An opponent can contribute up to three points per UTC day with at least 60 seconds between credited kills against that opponent. Daily progress resets at UTC midnight and weekly progress resets on Monday at UTC midnight. Rank points are independent of round XP. Title and avatar changes apply only to the authenticated player making the request.
 
 The profile includes separate rank, challenge, achievement, and medal pages. Lifetime medals unlock at 1, 25, 100, 500, and 1,000 credited progression kills. They are calculated from the authenticated player's persistent progression counter, so duplicate rewards cannot be collected and reconnecting does not reset progress. Bots, unauthenticated players, teammates, warmup kills, and kills blocked by the per-opponent cooldown do not count toward rank or medal progression.
-| `g_parazitReconnectWindow` | `0` | `0` disables protection. Set `1`–`300` seconds to preserve the team-switch cooldown during an authenticated reconnect on the current map. |
 
 `!stats [PLAYER]` shows current round statistics and saved totals when collection
 is enabled. `!stats --top` ranks up to ten players by kills, breaking ties by
