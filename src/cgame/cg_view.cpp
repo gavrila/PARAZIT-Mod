@@ -1765,6 +1765,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	// Give pending role proofs priority over background anticheat reports.
 	xm_client_auth::frame();
 
+	CG_SendPendingParazitProfileCommand();
 	przac::Client::frame();
 
 	DEBUGTIME
