@@ -4417,7 +4417,7 @@ void UI_RunMenuScript(char **args) {
 			trap_GetClientState(&state);
 			if (state.connState == CA_ACTIVE) {
 				trap_Cvar_Set("ui_parazitProfileStatus", "Waiting for authenticated statistics...");
-				trap_Cmd_ExecuteText(EXEC_INSERT, "parazitprofilefetch\n");
+				trap_Cvar_Set("ui_parazitProfileAction", "fetch");
 			} else {
 				trap_Cvar_Set("ui_parazitProfileStatus", "Join a server to view your player profile.");
 			}
@@ -4428,13 +4428,7 @@ void UI_RunMenuScript(char **args) {
 			uiClientState_t state;
 			trap_GetClientState(&state);
 			if (state.connState != CA_ACTIVE) return;
-			char title[33];
-			trap_Cvar_VariableStringBuffer("ui_parazitProfileEditTitle", title, sizeof(title));
-			for (char* ch = title; *ch; ++ch) {
-				if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\' || *ch == ';') *ch = ' ';
-			}
-			const int avatar = int(trap_Cvar_VariableValue("ui_parazitProfileAvatar"));
-			trap_Cmd_ExecuteText(EXEC_INSERT, va("parazitprofilewrite %d \"%s\"\n", avatar, title));
+			trap_Cvar_Set("ui_parazitProfileAction", "save");
 			return;
 		}
 

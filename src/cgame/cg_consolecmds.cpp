@@ -1046,33 +1046,29 @@ static void CG_UndoSpeaker_f( void )
 
 // Reserve a quiet slot before PRZAC's periodic reports. The engine can
 // discard a reliable gameplay command sent during its flood interval.
-static char pendingProfileCommand[96];
-
 void CG_ResetParazitProfileCommand() {
-	pendingProfileCommand[0] = 0;
+	trap_Cvar_Set("ui_parazitProfileAction", "");
 }
 
 void CG_SendPendingParazitProfileCommand() {
-	if (!pendingProfileCommand[0]) return;
+	if (cg.demoPlayback || !cg.snap) return;
 	const auto now = static_cast<uint32_t>(trap_Milliseconds());
 	if (now - CG_LastClientCommandTime() < CG_CLIENT_COMMAND_QUIET_TIME_MS) return;
-	trap_SendClientCommand(pendingProfileCommand);
+	char action[8];
+	trap_Cvar_VariableStringBuffer("ui_parazitProfileAction", action, sizeof(action));
+	if (!action[0]) return;
 	CG_ResetParazitProfileCommand();
-}
-
-static void CG_ParazitProfileFetch_f() {
-	Q_strncpyz(pendingProfileCommand, "parazit_profile_request", sizeof(pendingProfileCommand));
-}
-
-static void CG_ParazitProfileWrite_f() {
-	if (trap_Argc() != 3) return;
-	const int avatar = atoi(CG_Argv(1));
-	char title[33];
-	trap_Argv(2, title, sizeof(title));
-	for (char* ch = title; *ch; ++ch) {
-		if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\' || *ch == ';') *ch = ' ';
+	if (!strcmp(action, "fetch")) {
+		trap_SendClientCommand("parazit_profile_request");
+	} else if (!strcmp(action, "save")) {
+		char title[33], selected[8];
+		trap_Cvar_VariableStringBuffer("ui_parazitProfileEditTitle", title, sizeof(title));
+		trap_Cvar_VariableStringBuffer("ui_parazitProfileAvatar", selected, sizeof(selected));
+		for (char* ch = title; *ch; ++ch) {
+			if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\' || *ch == ';') *ch = ' ';
+		}
+		trap_SendClientCommand(va("parazit_profile_save %d \"%s\"", atoi(selected), title));
 	}
-	Com_sprintf(pendingProfileCommand, sizeof(pendingProfileCommand), "parazit_profile_save %d \"%s\"", avatar, title);
 }
 
 void CG_ForceTapOut_f( void ) {
@@ -1158,8 +1154,6 @@ static consoleCommand_t	commands[] =
 	// Jaybird
 	{ "textshortcuts", CG_PrintTextShortcuts_f },
 	{ "parazitinfo", CG_PrintParazitInfo_f },
-	{ "parazitprofilefetch", CG_ParazitProfileFetch_f },
-	{ "parazitprofilewrite", CG_ParazitProfileWrite_f },
 	{ "macinfo",	CG_MacInfo_f },
 	
 	{ "SetWeaponCrosshair", CG_SetWeaponCrosshair_f },
