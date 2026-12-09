@@ -431,7 +431,7 @@ set g_packDistance "1"
 // enable/disable panzer-war game mode.
 set g_panzerWar "0"
 
-// 0 = regular Objective gameplay, 1 = Gun Game, 2 = Zombie Mode. Latched; restart the map to apply.
+// 0 = regular Objective gameplay, 1 = Gun Game, 2 = Zombie Mode. Latched; restart the server to apply reliably.
 // Latched: takes effect after restart / Wirksam nach Neustart.
 set g_parazitGameMode "0"
 

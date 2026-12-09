@@ -7,13 +7,14 @@
 - Add native, opt-in Gun Game with per-stage enemy kill thresholds, a fixed weapon progression, death reset, pickup restrictions, and a final knife win condition.
 - Add native Zombie Mode with an announced starting zombie, role-locked team changes, delayed infection, knife-only zombie loadouts, and match completion when no humans remain.
 - Add configurable timed low-gravity, speed-boost, and combined events with bounded intervals and durations; random events remain disabled by default.
-- Add automated coverage for mode progression helpers and a manual graphical/gameplay validation checklist.
+- Add automated coverage for mode progression helpers and a manual 2.5.0–2.5.2 graphical/gameplay checklist covering profile progression, combat notifications, camera privacy, alternative modes, and transitions.
 - Document game-mode settings, configuration, defaults, valid ranges, installation, and runtime checks in English.
 
 ### Modified
 
 - Keep Objective gameplay unchanged by default and reuse the engine's existing Last Man Standing implementation.
 - Generate the new server settings from native cvar registrations.
+- Require a server restart after changing the latched game-mode setting and document the verified runtime setup.
 
 ## 2.5.0 (unreleased)
 

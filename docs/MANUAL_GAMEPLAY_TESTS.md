@@ -5,6 +5,11 @@ replace automated tests, dedicated-server checks, or package verification. Use
 the matching PARAZIT-Mod client PK3 and server modules, and record the engine
 version, package SHA-256, map, resolution, and result for each run.
 
+Run the matching dedicated server and client modules from the same package.
+Use at least two human clients for combat modes and three for infection and
+team-balance scenarios. Keep Objective mode as the control case, then restart
+the server after changing the latched `g_parazitGameMode` setting.
+
 ## Clean install and menu layout
 
 - [ ] Start ET Legacy with a new writable homepath containing only the base
@@ -21,6 +26,36 @@ version, package SHA-256, map, resolution, and result for each run.
   buttons, fonts, and text remain inside the message panel.
 - [ ] Check profile data with lifetime stats disabled and enabled. Confirm
   unauthenticated clients see no private identity data.
+- [ ] Open Player Profile from the main menu and in game. Check player name,
+  selectable built-in avatar, title, country flag when available, permanent
+  rank, level progress, KD, headshots, accuracy, wins/losses, playtime, and
+  objective totals against the server's authenticated SQLite records.
+- [ ] Open rank, challenge, achievement, medal, profile customization, and
+  leaderboard pages. Check navigation/back/cancel behavior and confirm daily
+  and weekly progress survives a reconnect without granting duplicate rewards.
+- [ ] Change avatar and title, reconnect with the same authenticated GUID, and
+  verify the settings persist. Use a second GUID and confirm the first profile
+  cannot be read or changed through the UI.
+
+## Combat experience (2.5.1)
+
+- [ ] Verify ordinary kills, First Blood, revenge, headshot, streak, and
+  multikill notifications with each client preference enabled and disabled.
+- [ ] Enable the post-death camera and verify only the killer already present
+  in the victim's normal client snapshot can be shown. Check disabled/server
+  gated behavior, timeout, respawn, disconnect, and spectator transitions.
+  Confirm no free spectator view, hidden player location, or historical enemy
+  position is revealed.
+- [ ] Trigger bounty and nemesis states with authenticated human opponents.
+  Verify the correct notification/reward and duplicate/repeat-kill limits;
+  confirm bots and unauthenticated clients cannot farm permanent rewards.
+- [ ] Finish a match with several eligible players and verify the MVP is
+  announced once using the documented match contribution rules. Check ties,
+  draws, disconnects, and a match with no eligible human.
+- [ ] Test the PARAZIT-styled camera options and lifetime leaderboard menus
+  with mouse and keyboard; confirm missile-camera behavior remains intact.
+- [ ] Test loose dynamite interaction and confirm armed objective dynamite
+  remains fixed and cannot be moved or kicked.
 
 ## Baseline and Last Man Standing
 
@@ -33,7 +68,7 @@ version, package SHA-256, map, resolution, and result for each run.
 
 ## Gun Game
 
-- [ ] Set `g_parazitGameMode 1`, restart the map, and join with two human clients
+- [ ] Set `g_parazitGameMode 1`, restart the server, and join with two human clients
   plus optional Omni-Bots.
 - [ ] Verify the ten-stage sequence, correct team sidearm/SMG, one- and
   two-kill stage settings, and stage notice after each progression.
@@ -45,7 +80,7 @@ version, package SHA-256, map, resolution, and result for each run.
 
 ## Zombie Mode
 
-- [ ] Set `g_parazitGameMode 2`, restart the map, and connect at least two
+- [ ] Set `g_parazitGameMode 2`, restart the server, and connect at least two
   players. Verify the initial zombie is announced and other players join the
   human team.
 - [ ] Verify team switching cannot escape the assigned zombie/human role and

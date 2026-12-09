@@ -8,7 +8,7 @@ mode before starting a map because `g_parazitGameMode` is latched.
 
 | Setting | Default | Values |
 | --- | --- | --- |
-| `g_parazitGameMode` | `0` | `0` Objective rules, `1` Gun Game, `2` Zombie Mode. Latched; restart the map to apply. |
+| `g_parazitGameMode` | `0` | `0` Objective rules, `1` Gun Game, `2` Zombie Mode. Latched; restart the server to apply reliably. |
 | `g_parazitGunGameKillsPerLevel` | `1` | `1`–`10` eligible kills to advance each weapon stage. |
 | `g_parazitZombieRespawnDelay` | `0` | `0`–`60` seconds before an infected player changes to the zombie team. |
 | `g_parazitRandomEvents` | `0` | `0` disables timed events; `1` enables them. |
@@ -69,5 +69,5 @@ set g_parazitRandomEventDuration "30"
 set g_parazitRandomEventTypes "7"
 ```
 
-Restart the map after changing the game mode. The other settings are read at
-runtime. Match server and client module versions when hosting PARAZIT-Mod.
+Restart the server after changing the game mode. The other settings are read
+at runtime. Match server and client module versions when hosting PARAZIT-Mod.
