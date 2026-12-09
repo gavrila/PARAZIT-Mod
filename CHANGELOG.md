@@ -5,6 +5,7 @@
 ### Added
 
 - Add optional human-only bounty, nemesis, and match MVP announcements and rewards.
+- Add a PARAZIT-styled Camera Options menu for the existing missile camera and optional private kill camera.
 - Add server cvars to configure combat reward thresholds and skill points.
 - Add an independent first-blood announcement toggle while preserving the legacy kill-spree behavior.
 - Add an optional private post-death camera that uses only the attacker's entity when it is present in the victim's normal snapshot.
@@ -12,6 +13,7 @@
 
 ### Fixed
 
+- Replace the remaining legacy Xmod title in the PARAZIT main menu with the color-styled PARAZIT name.
 - Allow the existing canister-kick feature to affect loose dynamite without changing its armed-state marker, and reject invalid touch entities safely.
 - Keep the optional kill camera unavailable to spectators and followed players, and maintain compatibility with older `xdeath` server commands.
 

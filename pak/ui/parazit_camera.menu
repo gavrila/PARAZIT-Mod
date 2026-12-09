@@ -1,0 +1,35 @@
+#include "ui/menudef.h"
+
+#define WINDOW_X        16
+#define WINDOW_Y        16
+#define WINDOW_WIDTH    380
+#define WINDOW_HEIGHT   178
+#define GROUP_NAME      "grpParazitCamera"
+
+#include "ui/menumacros.h"
+
+menuDef {
+	name        "parazit_camera"
+	visible     0
+	fullscreen  0
+	rect        WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+	style       WINDOW_STYLE_FILLED
+
+	onESC {
+		close parazit_camera ;
+		open parazit_options ;
+	}
+
+	WINDOW( "^1PA^3RA^4ZIT ^7Cameras", 94 )
+
+	SUBWINDOW( 6, 32, WINDOW_WIDTH-12, 72, "^oCAMERA SETTINGS" )
+	YESNO( 8, 48, WINDOW_WIDTH-16, 10, "^7Kill Camera:", .2, 8,
+	       "cg_parazitKillCam", "Private post-death view; also requires server permission" )
+	YESNO( 8, 64, WINDOW_WIDTH-16, 10, "^7Missile Camera:", .2, 8,
+	       "cg_drawCam", "Existing Panzerfaust, mortar, and rifle-grenade camera" )
+
+	BUTTON( 6, 112, WINDOW_WIDTH-12, 18, "^7RESTORE DEFAULTS", .25, 14,
+	        set cg_parazitKillCam 1 ; set cg_drawCam 1 )
+	BUTTON( 6, 142, WINDOW_WIDTH-12, 18, "BACK", .3, 14,
+	        close parazit_camera ; open parazit_options )
+}

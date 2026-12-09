@@ -162,6 +162,9 @@ Clients can disable the view with the archived `cg_parazitKillCam 0` setting.
 The camera is not a recorded replay: it cannot request extra entities or
 spectator-only state, and it stops for spectators, followed players, respawn,
 or when the attacker is no longer present in the ordinary snapshot.
+Clients can configure this view and the existing missile camera from
+**PARAZIT Options → Cameras**. Both settings are saved in the local client
+configuration; kill camera display also requires the server cvar above.
 
 Nemesis counters and bounty state reset when a player disconnects or the map
 changes. MVP selection uses match points and excludes bots and spectators.
