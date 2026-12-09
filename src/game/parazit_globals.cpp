@@ -291,6 +291,13 @@ void sendPlayerProfile(int slot) {
                              int64_t(step), int64_t(daily), int64_t(weekly)}) {
         command += ' ' + std::to_string(value);
     }
+    command += ' ' + std::to_string(level.clients[slot].sess.uci);
+    UserData profile{};
+    if (g_database->getUserDataById(user, profile)) profile.title.resize((std::min)(profile.title.size(), size_t(48)));
+    for (auto& ch : profile.title) {
+        if (ch < 32 || ch == 127 || ch == '"' || ch == '\\') ch = ' ';
+    }
+    command += " \"" + profile.title + "\"";
     trap_SendServerCommand(slot, command.c_str());
 }
 

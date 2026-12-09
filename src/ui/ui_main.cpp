@@ -1330,7 +1330,7 @@ static void UI_ApplyParazitMenuArt() {
 	button->window.rectClient.w = main->window.rect.w - 12;
 	button->textalignx = button->window.rectClient.w / 2;
 	main->items[main->itemCount++] = button;
-	Menu_PostParse(main);
+	Item_SetScreenCoords(button, main->window.rect.x, main->window.rect.y);
 }
 
 void UI_LoadMenus( const char *menuFile, qboolean reset ) {
@@ -3062,6 +3062,25 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
 /*		case UI_TEAMFLAG:
 			UI_DrawFlag( &rect );
 			break;*/
+		case UI_PARAZIT_PROFILE_BAR: {
+			const float fraction = trap_Cvar_VariableValue("ui_parazitProfileFraction");
+			if (fraction < 0.f || fraction > 1.f) break;
+			static const vec4_t track = {0.06f, 0.05f, 0.04f, 1.f};
+			static const vec4_t fill = {0.89f, 0.63f, 0.22f, 1.f};
+			UI_FillRect(rect.x, rect.y, rect.w, rect.h, track);
+			UI_FillRect(rect.x, rect.y, rect.w * fraction, rect.h, fill);
+			break;
+		}
+		case UI_PARAZIT_PROFILE_FLAG: {
+			const int flag = int(trap_Cvar_VariableValue("ui_parazitProfileFlag"));
+			if (flag <= 0 || flag >= 254) break;
+			const float s = (flag % 16) / 16.f;
+			const float t = (flag / 16) / 16.f;
+			UI_AdjustFrom640(&rect.x, &rect.y, &rect.w, &rect.h);
+			trap_R_DrawStretchPic(rect.x, rect.y, rect.w, rect.h, s, t, s + 1.f / 16.f,
+				t + 1.f / 16.f, trap_R_RegisterShaderNoMip("gfx/flags/world_flags"));
+			break;
+		}
 		case UI_HANDICAP:
 			UI_DrawHandicap(&rect, scale, color, textStyle);
 			break;
@@ -4382,7 +4401,7 @@ void UI_RunMenuScript(char **args) {
 	if (String_Parse(args, &name)) {
 
 		if (!Q_stricmp(name, "parazitProfileRequest")) {
-			for (const char* field : {"Rank", "XP", "Combat", "Accuracy", "Matches", "Playtime", "Daily", "Weekly"}) {
+			for (const char* field : {"Rank", "XP", "Combat", "Accuracy", "Matches", "Playtime", "Daily", "Weekly", "Title", "Flag", "Fraction"}) {
 				trap_Cvar_Set(va("ui_parazitProfile%s", field), "");
 			}
 			uiClientState_t state;
