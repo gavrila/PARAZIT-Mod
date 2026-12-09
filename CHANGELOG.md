@@ -1,5 +1,13 @@
 # PARAZIT-Mod changelog
 
+## 2.5.0 (unreleased)
+
+### Modified
+
+- Restored original PARAZIT panel, header, button, and logo art in the in-game main and options menus.
+- Restored the PARAZIT Clan menu with links to the current website, Discord and credits menus.
+- Packaged the original Limbo background and frame art with the client.
+
 ## 2.4.5
 
 ### Added

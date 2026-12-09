@@ -160,6 +160,10 @@
 		decoration																								\
 	}
 
+#ifndef PARAZIT_MENU_BUTTON_STYLE
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_FILLED
+#endif
+
 #define BUTTON( BUTTON_X, BUTTON_Y, BUTTON_W, BUTTON_H, BUTTON_TEXT, BUTTON_TEXT_SCALE, BUTTON_TEXT_ALIGN_Y, BUTTON_ACTION )					\
 	itemDef {															\
 		name		"bttn"##BUTTON_TEXT									\
@@ -172,7 +176,7 @@
 		textalign	ITEM_ALIGN_CENTER									\
 		textalignx	$evalfloat(0.5*(BUTTON_W))							\
 		textaligny	BUTTON_TEXT_ALIGN_Y									\
-		style		WINDOW_STYLE_FILLED									\
+		style		PARAZIT_MENU_BUTTON_STYLE									\
 		backcolor	.3 .3 .3 .4											\
 		forecolor	.6 .6 .6 1											\
 		border		WINDOW_BORDER_FULL									\

@@ -1,0 +1,94 @@
+ui/przclean/panel_main
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/panel_main.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+  alphaGen identity
+ }
+}
+
+ui/przclean/main_header
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/main_header.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+  alphaGen identity
+ }
+}
+
+ui/przclean/logo
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/logo.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+  alphaGen identity
+ }
+}
+
+ui/przclean/panel
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/panel.tga
+  rgbGen identity
+  alphaGen identity
+ }
+}
+
+ui/przclean/button
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/button.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen vertex
+  alphaGen identity
+ }
+}
+
+ui/przclean/clan_header
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/clan_header.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+  alphaGen identity
+ }
+}
+
+ui/przclean/panel_dock
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/panel_dock.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+  alphaGen identity
+ }
+}
+
+ui/przclean/header
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/header.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen identity
+  alphaGen identity
+ }
+}
