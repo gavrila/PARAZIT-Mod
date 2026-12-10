@@ -1342,6 +1342,7 @@ typedef struct {
 	char		rpcsFilterCams[32];
 	char		rpcsEndgameStats[MAX_INFO_STRING];
     char rpcsRoundAwards[MAX_INFO_STRING];
+    char rpcsCombatAwards[MAX_INFO_STRING];
 
 	int         flagIndicator;
 	int         redFlagCounter;

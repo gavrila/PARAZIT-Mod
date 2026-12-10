@@ -812,6 +812,38 @@ void G_BuildRoundAwards() {
         else Q_strcat(buffer, sizeof(level.rpcsRoundAwards), va(";%s ^7(%i); %i ", name, (int)value, best->sess.sessionTeam));
     }
     trap_SendServerCommand(-1, va("xcs awards \"%s\"", buffer));
+
+    char* combat = level.rpcsCombatAwards;
+    combat[0] = 0;
+    for (int award = 0; award < ROUNDAWARD_COMBAT_COUNT; ++award) {
+        const gclient_t* winner = NULL;
+        int score = 0;
+        for (int slot = 0; slot < level.maxclients; ++slot) {
+            const gclient_t* client = &level.clients[slot];
+            if (client->pers.connected != CON_CONNECTED ||
+                (client->sess.sessionTeam != TEAM_AXIS && client->sess.sessionTeam != TEAM_ALLIES) ||
+                (g_entities[slot].r.svFlags & SVF_BOT)) continue;
+            const int candidate = client->pers.roundAwards.combatKills[award];
+            if (candidate > score) {
+                winner = client;
+                score = candidate;
+            }
+        }
+        if (!winner) {
+            Q_strcat(combat, sizeof(level.rpcsCombatAwards), ";; 0 ");
+            continue;
+        }
+        char name[MAX_NETNAME];
+        Q_strncpyz(name, winner->pers.netname, sizeof(name));
+        for (char* p = name; *p; ++p) {
+            if (*p == ';' || *p == '"' || *p == 92 || (unsigned char)*p < 32) *p = ' ';
+        }
+        Q_strcat(combat, sizeof(level.rpcsCombatAwards),
+                 va(";%s ^7(%i); %i ", name, score, winner->sess.sessionTeam));
+    }
+    // Keep the payload compatible with the existing fixed-size award parser.
+    Q_strcat(combat, sizeof(level.rpcsCombatAwards), ";; 0 ");
+    trap_SendServerCommand(-1, va("xcs combatawards \"%s\"", combat));
 }
 
 void G_BuildEndgameStats( void ) {

@@ -687,6 +687,23 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			G_UpdateLastKill(attacker);
 			G_AddMultiKill(attacker);
 			G_ParazitCombatKill(attacker, self);
+			if (cvars::gameState.ivalue == GS_PLAYING && (attacker->r.svFlags & SVF_BOT) == 0) {
+				int award = -1;
+				switch (meansOfDeath) {
+				case MOD_GOOMBA: award = ROUNDAWARD_GOOMBA; break;
+				case MOD_KNIFE: case MOD_THROWING_KNIFE: award = ROUNDAWARD_KNIFE; break;
+				case MOD_POISON_SYRINGE: case MOD_POISON_GAS: award = ROUNDAWARD_POISON; break;
+				case MOD_PANZERFAUST: award = ROUNDAWARD_PANZER; break;
+				case MOD_GPG40: case MOD_M7: award = ROUNDAWARD_RIFLE_GRENADE; break;
+				case MOD_MORTAR: award = ROUNDAWARD_MORTAR; break;
+				case MOD_GRENADE_LAUNCHER: case MOD_GRENADE_PINEAPPLE: award = ROUNDAWARD_HAND_GRENADE; break;
+				case MOD_LANDMINE: award = ROUNDAWARD_LANDMINE; break;
+				case MOD_ARTY: award = ROUNDAWARD_ARTILLERY; break;
+				case MOD_DYNAMITE: award = ROUNDAWARD_DYNAMITE; break;
+				default: break;
+				}
+				if (award >= 0) ++attacker->client->pers.roundAwards.combatKills[award];
+			}
 
 			qboolean isRevenge = qfalse;
 			if (g_revenge.integer && cvars::gameState.ivalue == GS_PLAYING &&
@@ -694,6 +711,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				isRevenge = ParazitConsumeRevengeTarget(attacker->client->lastkilledby_client,
 					self->s.number) ? qtrue : qfalse;
 				self->client->lastkilledby_client = attacker->s.number;
+				if (isRevenge) ++attacker->client->pers.roundAwards.combatKills[ROUNDAWARD_REVENGE];
 				const int reward = ParazitClampCombatSetting(g_parazitRevengeXP.integer, 0, 100);
 				if (isRevenge && reward) {
 					G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));

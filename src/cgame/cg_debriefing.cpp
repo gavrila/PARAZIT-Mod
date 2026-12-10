@@ -357,13 +357,21 @@ panel_button_t debriefMissionAwardsWindow = {
 	NULL,	
 };
 
+static bool showCombatAwards;
+static qboolean CG_Debriefing_Awards_KeyDown(panel_button_t*, int key) {
+    roundAwardDisplay_t awards[PARAZIT_ROUND_AWARDS];
+    if (key != K_MOUSE1 || !ParseRoundAwards(cgs.rpcsCombatAwards, awards)) return qfalse;
+    showCombatAwards = !showCombatAwards;
+    return qtrue;
+}
+
 panel_button_t debriefMissionAwardsList = {
 	NULL,
 	NULL,
 	{ 215, 44, 413, 220 },
 	{ ITEM_ALIGN_CENTER, 0, 0, 0, 0, 0, 0, 0 },
 	NULL,	/* font		*/
-	NULL,	/* keyDown	*/
+	CG_Debriefing_Awards_KeyDown,
 	NULL,	/* keyUp	*/
 	CG_Debreifing2_Awards_Draw,
 	NULL,	
@@ -1235,6 +1243,7 @@ void CG_Debriefing_Startup( void ) {
 	cgs.dbSelectedClient = cg.clientNum;
 
 	cgs.dbAwardsParsed = qfalse;
+	showCombatAwards = false;
 
 	s = CG_ConfigString( CS_MULTI_MAPWINNER );
 	buf = Info_ValueForKey( s, "winner" );
@@ -2525,22 +2534,32 @@ void CG_Debreifing2_Awards_Draw( panel_button_t* button ) {
 	}
 
     roundAwardDisplay_t awards[PARAZIT_ROUND_AWARDS];
-    if (cgs.rpcsRoundAwards[0] && ParseRoundAwards(cgs.rpcsRoundAwards, awards)) {
+    roundAwardDisplay_t combatAwards[PARAZIT_ROUND_AWARDS];
+    const bool hasCombat = ParseRoundAwards(cgs.rpcsCombatAwards, combatAwards);
+    const bool combatPage = hasCombat && showCombatAwards;
+    if (hasCombat) {
+        CG_Text_Paint_Ext(button->rect.x + 20, button->rect.y + button->rect.h - 4,
+            .18f, .18f, clrTxtBck, combatPage ? "Click for round awards" : "Click for combat awards",
+            0, 0, 0, &cgs.media.limboFont2);
+    }
+    if (combatPage || ParseRoundAwards(cgs.rpcsRoundAwards, awards)) {
+        const auto* displayed = combatPage ? combatAwards : awards;
+        const auto* titles = combatPage ? combatAwardTitles : roundAwardTitles;
         for (int i = 0; i < PARAZIT_ROUND_AWARDS; ++i) {
-            if (!awards[i].team || !awards[i].name[0]) continue;
+            if (!displayed[i].team || !displayed[i].name[0]) continue;
             CG_DrawPic(button->rect.x + 4, y + 2, 12, 12,
                 trap_R_RegisterShaderNoMip(va("gfx/awards/%d", roundAwardIconIds[i])));
             CG_Text_Paint_Ext(button->rect.x + 20, y + 12, .18f, .18f, clrTxtBck,
-                roundAwardTitles[i], 0, 0, 0, &cgs.media.limboFont2);
+                titles[i], 0, 0, 0, &cgs.media.limboFont2);
             CG_DrawPic(button->rect.x + 208, y + 4, 13, 9,
-                awards[i].team == TEAM_AXIS ? cgs.media.axisFlag : cgs.media.alliedFlag);
+                displayed[i].team == TEAM_AXIS ? cgs.media.axisFlag : cgs.media.alliedFlag);
             // Fit long colored names and values inside the existing panel.
             float scale = .18f;
-            float width = CG_Text_Width_Ext(awards[i].name, scale, 0, &cgs.media.limboFont2);
+            float width = CG_Text_Width_Ext(displayed[i].name, scale, 0, &cgs.media.limboFont2);
             float available = button->rect.w - 230;
             if (width > available && width > 0) scale *= available / width;
             CG_Text_Paint_Ext(button->rect.x + 226, y + 12, scale, scale, clrTxtBck,
-                awards[i].name, 0, 0, 0, &cgs.media.limboFont2);
+                displayed[i].name, 0, 0, 0, &cgs.media.limboFont2);
             y += 12;
         }
         return;

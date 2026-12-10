@@ -1,5 +1,6 @@
 #include "../src/game/parazit_combat_rewards.h"
 #include "../src/game/parazit_projectile_rules.h"
+#include "../src/bgame/round_awards.h"
 #include <cstdio>
 #include <cstdlib>
 
@@ -11,6 +12,12 @@ static void check(bool condition, const char* message) {
 }
 
 int main() {
+	roundAwardDisplay_t awards[PARAZIT_ROUND_AWARDS];
+	const char valid[] = ";Player ^7(2); 1 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ";
+	check(ParseRoundAwards(valid, awards) && awards[0].team == 1 && awards[1].team == 0,
+	      "the combat page accepts valid winners and empty rows");
+	check(!ParseRoundAwards(";Player; 1 ", awards) && !awards[0].name[0],
+	      "an incomplete awards message is rejected and clears stale rows");
 	check(ParazitGrenadeKickCooldown(-1) == 0 &&
 	      ParazitGrenadeKickCooldown(500) == 500 &&
 	      ParazitGrenadeKickCooldown(5001) == 5000,
