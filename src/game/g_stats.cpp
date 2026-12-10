@@ -1,4 +1,5 @@
 #include <bgame/impl.h>
+#include <bgame/parazit_gamemodes.h>
 
 void G_LogDeath( gentity_t* ent, weapon_t weap ) {
 	weap = BG_DuplicateWeapon(weap);
@@ -263,6 +264,8 @@ void G_AddSkillPoints( gentity_t *ent, skillType_t skill, float points ) {
 	if( g_gametype.integer == GT_WOLF_LMS ) {
 		return; // Gordon: no xp in LMS
 	}
+
+	points = parazit::applyRandomEventXP(points, g_parazitDoubleXPActive != qfalse);
 
 	// Jaybird - capped XP
 	if( g_xpMax.integer > 0 ) {

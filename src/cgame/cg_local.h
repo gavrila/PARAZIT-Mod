@@ -1742,6 +1742,7 @@ typedef struct {
 	sfxHandle_t killingSpree[6];
 	sfxHandle_t	losingSpree[6];
 	sfxHandle_t	firstblood;
+	sfxHandle_t	parazitBulletWhizz[3];
 	sfxHandle_t	headshot;
 	sfxHandle_t	pmsound;
 	sfxHandle_t	counterTickSound;
@@ -2563,6 +2564,7 @@ extern	vmCvar_t		cg_drawSpawnShieldTimer;
 // Missile Cameras
 extern	vmCvar_t		cg_drawCam;
 extern	vmCvar_t		cg_parazitKillCam;
+extern	vmCvar_t		cg_parazitBulletWhizz;
 
 // Kill/Death notifications
 extern	vmCvar_t		cg_drawKillNotifications;

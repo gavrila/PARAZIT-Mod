@@ -474,8 +474,9 @@ set g_parazitRandomEventInterval "180"
 // Enable timed random events; 0 disables and 1 enables.
 set g_parazitRandomEvents "0"
 
-// Bitmask: 1 = low gravity, 2 = speed boost, 4 = combined event; default 7 allows all.
-set g_parazitRandomEventTypes "7"
+// Bitmask 1-1023: 1 low gravity, 2 speed, 4 combined, 8 knife party, 16 sniper war,
+// 32 panzer madness, 64 unlimited ammo, 128 headshot only, 256 random weapon, 512 double XP.
+set g_parazitRandomEventTypes "1023"
 
 // Delay before an infected player changes to the zombie team (0-60 seconds).
 set g_parazitZombieRespawnDelay "0"

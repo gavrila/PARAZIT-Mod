@@ -6,6 +6,21 @@ namespace parazit {
 constexpr int gunGameStageCount = 10;
 constexpr int gunGameFinalStage = gunGameStageCount - 1;
 
+enum randomEventType_t {
+    PARAZIT_EVENT_NONE = 0,
+    PARAZIT_EVENT_LOW_GRAVITY = 1,
+    PARAZIT_EVENT_SPEED_MADNESS = 2,
+    PARAZIT_EVENT_GRAVITY_AND_SPEED = 3,
+    PARAZIT_EVENT_KNIFE_PARTY = 4,
+    PARAZIT_EVENT_SNIPER_WAR = 5,
+    PARAZIT_EVENT_PANZER_MADNESS = 6,
+    PARAZIT_EVENT_UNLIMITED_AMMO = 7,
+    PARAZIT_EVENT_HEADSHOT_ONLY = 8,
+    PARAZIT_EVENT_RANDOM_WEAPON = 9,
+    PARAZIT_EVENT_DOUBLE_XP = 10,
+    PARAZIT_EVENT_COUNT = 10
+};
+
 inline int clampGunGameStage(int stage) {
     return stage < 0 ? 0 : stage >= gunGameStageCount ? gunGameFinalStage : stage;
 }
@@ -20,14 +35,14 @@ inline int zombieInfectionDeadline(int now, int delaySeconds) {
 }
 
 inline int randomEventTypeForChoice(int mask, int choice) {
-    const int allowed[3] = { mask & 1 ? 1 : 0, mask & 2 ? 2 : 0, mask & 4 ? 3 : 0 };
     int count = 0;
-    for (int type : allowed) if (type) ++count;
+    for (int type = 1; type <= PARAZIT_EVENT_COUNT; ++type)
+        if (mask & (1 << (type - 1))) ++count;
     if (!count) return 0;
     int selected = choice % count;
     if (selected < 0) selected += count;
-    for (int type : allowed) {
-        if (type && selected-- == 0) return type;
+    for (int type = 1; type <= PARAZIT_EVENT_COUNT; ++type) {
+        if ((mask & (1 << (type - 1))) && selected-- == 0) return type;
     }
     return 0;
 }
@@ -38,6 +53,10 @@ inline int clampRandomEventInterval(int seconds) {
 
 inline int clampRandomEventDuration(int seconds) {
     return seconds < 5 ? 5 : seconds > 300 ? 300 : seconds;
+}
+
+inline float applyRandomEventXP(float points, bool doubleXP) {
+    return doubleXP ? points * 2.0f : points;
 }
 
 } // namespace parazit

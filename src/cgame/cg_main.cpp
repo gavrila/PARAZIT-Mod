@@ -346,6 +346,7 @@ vmCvar_t	cg_drawSpawnShieldTimer;
 // Missile Cameras
 vmCvar_t	cg_drawCam;
 vmCvar_t	cg_parazitKillCam;
+vmCvar_t	cg_parazitBulletWhizz;
 
 // Kill/Death notifications
 vmCvar_t	cg_drawKillNotifications;
@@ -624,6 +625,7 @@ cvarTable_t		cvarTable[] = {
 	// Missile Cameras
 	{ &cg_drawCam, "cg_drawCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitKillCam, "cg_parazitKillCam", "1", CVAR_ARCHIVE },
+	{ &cg_parazitBulletWhizz, "cg_parazitBulletWhizz", "1", CVAR_ARCHIVE },
 
 	// Kill/Death notifications
 	{ &cg_drawKillNotifications, "cg_drawKillNotifications", "1", CVAR_ARCHIVE },
@@ -1454,6 +1456,9 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.multikill[6] = trap_S_RegisterSound( "sound/multikill/holyshit.wav", qfalse );
 
 	cgs.media.firstblood = trap_S_RegisterSound( "sound/parazit/firstblood.wav", qfalse );
+	cgs.media.parazitBulletWhizz[0] = trap_S_RegisterSound( "sound/parazit/bulletwhizz1.wav", qfalse );
+	cgs.media.parazitBulletWhizz[1] = trap_S_RegisterSound( "sound/parazit/bulletwhizz2.wav", qfalse );
+	cgs.media.parazitBulletWhizz[2] = trap_S_RegisterSound( "sound/parazit/bulletwhizz3.wav", qfalse );
 	cgs.media.headshot = trap_S_RegisterSound( "sound/parazit/headshot.wav", qfalse );
 	cgs.media.pmsound = trap_S_RegisterSound( "sound/parazit/privatemessage.wav", qfalse );
 	cgs.media.counterTickSound = trap_S_RegisterSound( "sound/parazit/countertick.wav", qfalse );

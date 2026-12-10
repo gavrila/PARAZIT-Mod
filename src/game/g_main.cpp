@@ -266,6 +266,87 @@ static int parazitNextRandomEventTime = 0;
 static int parazitRandomEventEndTime = 0;
 static int parazitRandomEventType = 0;
 static qboolean parazitRandomEventActive = qfalse;
+qboolean g_parazitDoubleXPActive = qfalse;
+static struct {
+	const char *name;
+	char value[MAX_CVAR_VALUE_STRING];
+} parazitEventSavedCvars[2];
+static int parazitEventSavedCvarCount = 0;
+
+int G_ParazitRandomEventType( void ) {
+	return parazitRandomEventType;
+}
+
+static void G_ParazitRestoreRandomEventSettings( void ) {
+	for (int i = 0; i < parazitEventSavedCvarCount; ++i)
+		trap_Cvar_Set( parazitEventSavedCvars[i].name, parazitEventSavedCvars[i].value );
+	parazitEventSavedCvarCount = 0;
+	g_parazitDoubleXPActive = qfalse;
+}
+
+static void G_ParazitBeginRandomEvent( int type ) {
+	const char *overrides[2] = { NULL, NULL };
+	G_ParazitRestoreRandomEventSettings();
+	switch (type) {
+	case parazit::PARAZIT_EVENT_KNIFE_PARTY: overrides[0] = "g_knifeonly"; break;
+	case parazit::PARAZIT_EVENT_SNIPER_WAR: overrides[0] = "g_sniperWar"; break;
+	case parazit::PARAZIT_EVENT_PANZER_MADNESS: overrides[0] = "g_panzerWar"; break;
+	case parazit::PARAZIT_EVENT_UNLIMITED_AMMO:
+		overrides[0] = "g_noReload";
+		overrides[1] = "g_noCharge";
+		break;
+	case parazit::PARAZIT_EVENT_HEADSHOT_ONLY: overrides[0] = "g_headshot"; break;
+	case parazit::PARAZIT_EVENT_DOUBLE_XP:
+		g_parazitDoubleXPActive = qtrue;
+		break;
+	default:
+		break;
+	}
+	for (int i = 0; i < 2 && overrides[i]; ++i) {
+		parazitEventSavedCvars[i].name = overrides[i];
+		trap_Cvar_VariableStringBuffer( overrides[i], parazitEventSavedCvars[i].value,
+										 sizeof(parazitEventSavedCvars[i].value) );
+		trap_Cvar_Set( overrides[i], "1" );
+		++parazitEventSavedCvarCount;
+	}
+	if (type == parazit::PARAZIT_EVENT_RANDOM_WEAPON) {
+		for (int i = 0; i < level.maxclients; ++i) {
+			gentity_t *ent = &g_entities[i];
+			if (ent->client && ent->client->pers.connected == CON_CONNECTED && ent->health > 0)
+				G_ParazitSelectEventWeapon( ent );
+		}
+	}
+}
+
+static void G_ParazitEndRandomEvent( void ) {
+	G_ParazitRestoreRandomEventSettings();
+	for (int i = 0; i < level.maxclients; ++i) {
+		gclient_t *client = &level.clients[i];
+		if (client->pers.connected == CON_CONNECTED) {
+			client->ps.gravity = g_gravity.integer;
+			client->ps.speed = g_speed.integer;
+			client->pers.parazitEventWeapon = WP_NONE;
+		}
+	}
+	parazitRandomEventType = parazit::PARAZIT_EVENT_NONE;
+	parazitRandomEventActive = qfalse;
+}
+
+static const char *G_ParazitRandomEventName( int type ) {
+	switch (type) {
+	case parazit::PARAZIT_EVENT_LOW_GRAVITY: return "Low Gravity";
+	case parazit::PARAZIT_EVENT_SPEED_MADNESS: return "Speed Madness";
+	case parazit::PARAZIT_EVENT_GRAVITY_AND_SPEED: return "Low Gravity and Speed Madness";
+	case parazit::PARAZIT_EVENT_KNIFE_PARTY: return "Knife Party";
+	case parazit::PARAZIT_EVENT_SNIPER_WAR: return "Sniper War";
+	case parazit::PARAZIT_EVENT_PANZER_MADNESS: return "Panzer Madness";
+	case parazit::PARAZIT_EVENT_UNLIMITED_AMMO: return "Unlimited Ammo";
+	case parazit::PARAZIT_EVENT_HEADSHOT_ONLY: return "Headshot Only";
+	case parazit::PARAZIT_EVENT_RANDOM_WEAPON: return "Random Weapon";
+	case parazit::PARAZIT_EVENT_DOUBLE_XP: return "Double XP";
+	default: return "Unknown";
+	}
+}
 vmCvar_t		g_reflectFriendlyFire;
 vmCvar_t		g_teamDamageRestriction;
 vmCvar_t		g_teamDamageMinHits;
@@ -445,7 +526,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitRandomEvents, "g_parazitRandomEvents", "0", CVAR_ARCHIVE },
     { &g_parazitRandomEventInterval, "g_parazitRandomEventInterval", "180", CVAR_ARCHIVE },
     { &g_parazitRandomEventDuration, "g_parazitRandomEventDuration", "30", CVAR_ARCHIVE },
-    { &g_parazitRandomEventTypes, "g_parazitRandomEventTypes", "7", CVAR_ARCHIVE },
+    { &g_parazitRandomEventTypes, "g_parazitRandomEventTypes", "1023", CVAR_ARCHIVE },
     { &g_muteTime,          "g_muteTime",           "0",        0 },
     { &g_antiwarp,          "g_antiwarp",           "1",        0 },
     { &g_antirush,          "g_antirush",           "0",        CVAR_ARCHIVE },
@@ -2462,6 +2543,7 @@ G_ShutdownGame
 =================
 */
 void G_ShutdownGame( int restart ) {
+	G_ParazitEndRandomEvent();
 
     antirush::shutdown();
 
@@ -4715,11 +4797,12 @@ static void G_ParazitGameModesFrame( void ) {
 	int i;
 
 	if (mode != parazitGameModeLast) {
+		G_ParazitEndRandomEvent();
 		parazitGameModeLast = mode;
 		parazitZombieRoundReady = qfalse;
 		parazitNextRandomEventTime = 0;
 		parazitRandomEventEndTime = 0;
-		parazitRandomEventType = 0;
+		parazitRandomEventType = parazit::PARAZIT_EVENT_NONE;
 		parazitRandomEventActive = qfalse;
 		for (i = 0; i < MAX_CLIENTS; ++i) {
 			level.clients[i].pers.parazitGunGameLevel = 0;
@@ -4727,6 +4810,7 @@ static void G_ParazitGameModesFrame( void ) {
 			level.clients[i].pers.parazitZombie = qfalse;
 			level.clients[i].pers.parazitZombiePending = qfalse;
 			level.clients[i].pers.parazitZombieInfectTime = 0;
+			level.clients[i].pers.parazitEventWeapon = WP_NONE;
 		}
 	}
 
@@ -4805,17 +4889,8 @@ static void G_ParazitGameModesFrame( void ) {
 
 	if (!g_parazitRandomEvents.integer || cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE) {
 		parazitRandomEventEndTime = 0;
-		parazitRandomEventType = 0;
-		if (parazitRandomEventActive) {
-			for (i = 0; i < level.maxclients; ++i) {
-				gclient_t *client = &level.clients[i];
-				if (client->pers.connected == CON_CONNECTED) {
-					client->ps.gravity = g_gravity.integer;
-					client->ps.speed = g_speed.integer;
-				}
-			}
-			parazitRandomEventActive = qfalse;
-		}
+		if (parazitRandomEventActive || parazitEventSavedCvarCount || g_parazitDoubleXPActive)
+			G_ParazitEndRandomEvent();
 		parazitNextRandomEventTime = 0;
 		return;
 	}
@@ -4824,17 +4899,18 @@ static void G_ParazitGameModesFrame( void ) {
 		parazitNextRandomEventTime = level.time + parazit::clampRandomEventInterval(g_parazitRandomEventInterval.integer) * 1000;
 	if (parazitRandomEventEndTime && level.time >= parazitRandomEventEndTime) {
 		parazitRandomEventEndTime = 0;
-		parazitRandomEventType = 0;
+		G_ParazitEndRandomEvent();
 		parazitNextRandomEventTime = level.time + parazit::clampRandomEventInterval(g_parazitRandomEventInterval.integer) * 1000;
 	}
 	if (!parazitRandomEventEndTime && level.time >= parazitNextRandomEventTime) {
-		const int mask = g_parazitRandomEventTypes.integer & 7;
+		const int mask = g_parazitRandomEventTypes.integer & ((1 << parazit::PARAZIT_EVENT_COUNT) - 1);
 		parazitRandomEventType = parazit::randomEventTypeForChoice(mask, rand());
 		if (parazitRandomEventType) {
+			G_ParazitBeginRandomEvent( parazitRandomEventType );
 			const int duration = parazit::clampRandomEventDuration(g_parazitRandomEventDuration.integer);
 			parazitRandomEventEndTime = level.time + duration * 1000;
 			trap_SendServerCommand(-1, va("print \"PARAZIT event: %s for %d seconds.\n\"",
-				parazitRandomEventType == 1 ? "Low Gravity" : parazitRandomEventType == 2 ? "Speed Boost" : "Gravity and Speed Boost", duration));
+				G_ParazitRandomEventName(parazitRandomEventType), duration));
 		}
 		parazitNextRandomEventTime = level.time + parazit::clampRandomEventInterval(g_parazitRandomEventInterval.integer) * 1000;
 	}
@@ -4843,8 +4919,19 @@ static void G_ParazitGameModesFrame( void ) {
 		for (i = 0; i < level.maxclients; ++i) {
 			gclient_t *client = &level.clients[i];
 			if (client->pers.connected != CON_CONNECTED) continue;
-			client->ps.gravity = (parazitRandomEventType == 1 || parazitRandomEventType == 3) ? g_gravity.integer / 2 : g_gravity.integer;
-			client->ps.speed = (parazitRandomEventType == 2 || parazitRandomEventType == 3) ? g_speed.integer * 3 / 2 : g_speed.integer;
+			client->ps.gravity = (parazitRandomEventType == parazit::PARAZIT_EVENT_LOW_GRAVITY ||
+				parazitRandomEventType == parazit::PARAZIT_EVENT_GRAVITY_AND_SPEED) ? g_gravity.integer / 2 : g_gravity.integer;
+			client->ps.speed = (parazitRandomEventType == parazit::PARAZIT_EVENT_SPEED_MADNESS ||
+				parazitRandomEventType == parazit::PARAZIT_EVENT_GRAVITY_AND_SPEED) ? g_speed.integer * 3 / 2 : g_speed.integer;
+			if (parazitRandomEventType == parazit::PARAZIT_EVENT_RANDOM_WEAPON && client->ps.stats[STAT_HEALTH] > 0) {
+				gentity_t *ent = &g_entities[i];
+				if (client->pers.parazitEventWeapon <= WP_NONE)
+					G_ParazitSelectEventWeapon( ent );
+				if (client->pers.parazitEventWeapon > WP_NONE && client->ps.weapon != client->pers.parazitEventWeapon) {
+					client->ps.weapon = (weapon_t)client->pers.parazitEventWeapon;
+					client->ps.weaponstate = WEAPON_READY;
+				}
+			}
 		}
 		parazitRandomEventActive = qtrue;
 	} else if (parazitRandomEventActive) {

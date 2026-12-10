@@ -47,6 +47,8 @@ the server after changing the latched `g_parazitGameMode` setting.
   Confirm no free spectator view, hidden player location, or historical enemy
   position is revealed.
 - [ ] Trigger bounty and nemesis states with authenticated human opponents.
+- [ ] Enable `cg_parazitBulletWhizz`, confirm nearby enemy bullets play all
+  three sound variants, then disable it and confirm silence.
   Verify the correct notification/reward and duplicate/repeat-kill limits;
   confirm bots and unauthenticated clients cannot farm permanent rewards.
 - [ ] Finish a match with several eligible players and verify the MVP is
@@ -96,8 +98,13 @@ the server after changing the latched `g_parazitGameMode` setting.
 
 - [ ] With events disabled, confirm movement speed and gravity match server
   settings over several minutes.
-- [ ] Enable each individual mask bit (`1`, `2`, `4`) and `7`; confirm the
-  announcement, effect, configured duration, and restoration afterward.
+- [ ] Enable each of the ten event mask bits individually; confirm the
+  announcement, expected effect, configured duration, and restoration.
+- [ ] Verify Random Weapon selects a class-primary weapon on spawn and blocks
+  weapon pickups or switches to other weapons until the event ends.
+- [ ] Verify Double XP doubles skill awards for the event duration only.
+- [ ] Confirm temporary weapon cvars return to their prior values when an event
+  ends, is disabled, the match pauses, or the map shuts down.
 - [ ] Check interval clamps (59, 60, 3600, 3601), duration clamps (4, 5, 300,
   301), and an empty mask (`0`).
 - [ ] Test warmup, pause, intermission, map restart, bot balancing, PRZAC,

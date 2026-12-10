@@ -55,7 +55,7 @@ NOTES = {
     "g_parazitRandomEvents": "Enable timed random events; 0 disables and 1 enables.",
     "g_parazitRandomEventInterval": "Seconds between random events, clamped to 60-3600.",
     "g_parazitRandomEventDuration": "Duration of each random event in seconds, clamped to 5-300.",
-    "g_parazitRandomEventTypes": "Bitmask: 1 = low gravity, 2 = speed boost, 4 = combined event; default 7 allows all.",
+    "g_parazitRandomEventTypes": "Bitmask 1-1023: 1 low gravity, 2 speed, 4 combined, 8 knife party, 16 sniper war, 32 panzer madness, 64 unlimited ammo, 128 headshot only, 256 random weapon, 512 double XP; default 1023 enables all.",
     "g_killSpreeLevels": "Space-separated kill counts; empty uses built-in spree thresholds.",
     "g_loseSpreeLevels": "Space-separated death counts; empty uses built-in losing-spree thresholds.",
     "g_parazitBounty": "Optional live human kill-streak bounty announcements and rewards (0: off, 1: on).",

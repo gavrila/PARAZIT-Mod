@@ -428,6 +428,8 @@ extern	int losespreeLevels[6];
 void G_FirstBlood                ( gentity_t* );
 void G_ParazitCombatKill         ( gentity_t*, gentity_t* );
 void G_ParazitAnnounceMVP        ( void );
+int  G_ParazitRandomEventType    ( void );
+void G_ParazitSelectEventWeapon ( gentity_t* );
 void G_UpdateLastKill            ( gentity_t* );
 void G_DisplayLastKill           ( );
 

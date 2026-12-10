@@ -2936,6 +2936,28 @@ gentity_t *SelectSpawnPointFromList( char *list, vec3_t spawn_origin, vec3_t spa
 // TAT 1/14/2003 - init the bot's movement autonomy pos to it's current position
 void BotInitMovementAutonomyPos(gentity_t *bot);
 
+void G_ParazitSelectEventWeapon( gentity_t *ent ) {
+	if (!ent || !ent->client) return;
+	gclient_t *client = ent->client;
+	int choices[WP_NUM_WEAPONS];
+	int count = 0;
+	for (int weapon = WP_KNIFE + 1; weapon < WP_NUM_WEAPONS; ++weapon) {
+		if (COM_BitCheck(client->ps.weapons, weapon) &&
+			BG_WeaponIsPrimaryForClassAndTeam(client->sess.playerType,
+				client->sess.sessionTeam, (weapon_t)weapon)) {
+			choices[count++] = weapon;
+		}
+	}
+	if (count == 0) {
+		client->pers.parazitEventWeapon = client->ps.weapon > WP_KNIFE ? client->ps.weapon : WP_KNIFE;
+	} else {
+		client->pers.parazitEventWeapon = choices[rand() % count];
+	}
+	client->ps.weapon = (weapon_t)client->pers.parazitEventWeapon;
+	client->ps.weaponstate = WEAPON_READY;
+	client->ps.weaponTime = 0;
+}
+
 #if 0 // rain - not used
 static char *G_CheckVersion( gentity_t *ent )
 {
@@ -3326,6 +3348,9 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 
 	// run the presend to set anything else
 	ClientEndFrame( ent );
+
+	if (G_ParazitRandomEventType() == parazit::PARAZIT_EVENT_RANDOM_WEAPON)
+		G_ParazitSelectEventWeapon( ent );
 
 	// set idle animation on weapon
 	ent->client->ps.weapAnim = ( ( ent->client->ps.weapAnim & ANIM_TOGGLEBIT ) ^ ANIM_TOGGLEBIT ) | PM_IdleAnimForWeapon( ent->client->ps.weapon );

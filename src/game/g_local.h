@@ -846,6 +846,7 @@ typedef struct {
 	qboolean	parazitZombie;
 	qboolean	parazitZombiePending;
 	int		parazitZombieInfectTime;
+	int		parazitEventWeapon;
 } clientPersistant_t;
 
 typedef struct {
@@ -1861,6 +1862,7 @@ void Props_Chair_Skyboxtouch (gentity_t *ent);
 #include "g_team.h" // teamplay specific stuff
 
 extern	level_locals_t	level;
+extern qboolean g_parazitDoubleXPActive;
 extern	gentity_t		g_entities[];
 extern	gclient_t		g_clients[];
 extern g_campaignInfo_t g_campaigns[];

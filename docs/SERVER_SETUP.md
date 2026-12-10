@@ -133,13 +133,14 @@ is transferred.
 ## Client HUD and scoreboard
 
 These settings are archived locally by the client. Each accepts `0` for off or
-`1` for on. `cg_parazitKillCam` defaults to `1`; the other settings in this
-table default to `0`.
+`1` for on. `cg_parazitKillCam` and `cg_parazitBulletWhizz` default to `1`; the
+other settings in this table default to `0`.
 
 | Setting | Effect |
 | --- | --- |
 | `cg_parazitKillDetails` | Adds lethal headshots, streaks of at least three, and qualifying multikills to the existing kill message. Enable `cg_drawKillNotifications` to see the text. |
 | `cg_parazitKillCam` | Draws the optional post-death camera when the server also enables `g_parazitKillCam`. Defaults to `1`; set to `0` to disable it locally. |
+| `cg_parazitBulletWhizz` | Plays one of three packaged original near-miss sounds when an enemy bullet passes within 96 game units. Defaults to `1`; set to `0` to disable. |
 | `cg_parazitHeadshotSound` | Plays the packaged headshot sound for a lethal headshot. |
 | `cg_parazitScoreboardRank` | Shows team rank in the scoreboard's current XP or kills order. |
 | `cg_parazitScoreboardRoles` | Shows `R` for referees and `SC` for shoutcasters. |

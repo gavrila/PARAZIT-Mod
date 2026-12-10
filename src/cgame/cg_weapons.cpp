@@ -6151,6 +6151,36 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 		return;
 	}
 
+	// A local, rate-limited near-miss cue. It uses only the bullet segment that
+	// the client already receives and never changes hit registration or reports.
+	if (cg_parazitBulletWhizz.integer && cg.snap && sourceEntityNum >= 0 &&
+		sourceEntityNum < MAX_CLIENTS && sourceEntityNum != cg.snap->ps.clientNum &&
+		fleshEntityNum != cg.snap->ps.clientNum && cgs.clientinfo[sourceEntityNum].infoValid &&
+		cgs.clientinfo[sourceEntityNum].team != cg.snap->ps.persistant[PERS_TEAM]) {
+		static int lastParazitWhizzTime = 0;
+		if (cg.time - lastParazitWhizzTime >= 200) {
+			vec3_t muzzle, segment, toPlayer, closest, delta;
+			if (CG_CalcMuzzlePoint(sourceEntityNum, muzzle)) {
+				VectorSubtract(end, muzzle, segment);
+				VectorSubtract(cg.predictedPlayerState.origin, muzzle, toPlayer);
+				const float segmentLengthSquared = DotProduct(segment, segment);
+				if (segmentLengthSquared > 1.0f) {
+					float along = DotProduct(toPlayer, segment) / segmentLengthSquared;
+					along = along < 0.0f ? 0.0f : along > 1.0f ? 1.0f : along;
+					VectorMA(muzzle, along, segment, closest);
+					VectorSubtract(cg.predictedPlayerState.origin, closest, delta);
+					if (VectorLength(delta) <= 96.0f) {
+						const int variant = rand() % 3;
+						if (cgs.media.parazitBulletWhizz[variant]) {
+							trap_S_StartLocalSound(cgs.media.parazitBulletWhizz[variant], CHAN_AUTO);
+							lastParazitWhizzTime = cg.time;
+						}
+					}
+				}
+			}
+		}
+	}
+
 	// Arnout: snap tracers for MG42 to viewangle of client when antilag is enabled
 	if( cgs.antilag && otherEntNum2 == cg.snap->ps.clientNum && cg_entities[otherEntNum2].currentState.eFlags & EF_MG42_ACTIVE ) {
 		vec3_t muzzle, forward, right, up;

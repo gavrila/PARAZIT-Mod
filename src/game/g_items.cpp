@@ -11,6 +11,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_gamemodes.h>
 #include <omnibot/et/g_etbot_interface.h>
 
 
@@ -923,6 +924,11 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 
     if (!other->client)
         return;
+
+	if (G_ParazitRandomEventType() == parazit::PARAZIT_EVENT_RANDOM_WEAPON &&
+		ent->item->giType == IT_WEAPON &&
+		ent->item->giTag != other->client->pers.parazitEventWeapon)
+		return;
 
     // dead people can't pickup
     if (other->health <= 0)

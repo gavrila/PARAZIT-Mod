@@ -4,9 +4,11 @@
 
 ### Added
 
+- Implement all nine requested native random events: Knife Party, Sniper War, Panzer Madness, Low Gravity, Speed Madness, Unlimited Ammo, Headshot Only, Random Weapon, and Double XP; restore overridden server settings when events end or stop.
 - Add native, opt-in Gun Game with per-stage enemy kill thresholds, a fixed weapon progression, death reset, pickup restrictions, and a final knife win condition.
 - Add native Zombie Mode with an announced starting zombie, role-locked team changes, delayed infection, knife-only zombie loadouts, and match completion when no humans remain.
-- Add configurable timed low-gravity, speed-boost, and combined events with bounded intervals and durations; random events remain disabled by default.
+- Add nine configurable random events for knife, sniper, panzer, movement, ammo, headshot, weapon, and XP gameplay; random events remain disabled by default and restore temporary settings.
+- Add three original Bullet Whizz sound variants, near-miss playback, and an archived client sound preference.
 - Add automated coverage for mode progression helpers and a manual 2.5.0–2.5.2 graphical/gameplay checklist covering profile progression, combat notifications, camera privacy, alternative modes, and transitions.
 - Document game-mode settings, configuration, defaults, valid ranges, installation, and runtime checks in English.
 
@@ -32,6 +34,7 @@
 - Add server cvars to configure combat reward thresholds and skill points.
 - Add an independent first-blood announcement toggle while preserving the legacy kill-spree behavior.
 - Add an optional private post-death camera that uses only the attacker's entity when it is present in the victim's normal snapshot.
+- Reuse the native attacker-health, oxygen HUD, missile-camera, intermission award, and round-award systems rather than duplicating engine features.
 - Add native regression coverage for bounty, nemesis, MVP selection, reward setting bounds, and armed-dynamite protection.
 
 ### Fixed
