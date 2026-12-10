@@ -16,7 +16,6 @@
 #include <cstring>
 #include <cfloat>
 #include <climits>
-#include <cmath>
 #include <sstream>
 
 namespace przac {
@@ -1724,7 +1723,8 @@ void Server::loadCvarConfig( const char* filename ) {
         double expected = 0, tolerance = 0;
         if (!ParazitCvarNameValid(name) || !ParazitCvarNumber(expectedText, expected) ||
             !ParazitCvarNumber(toleranceText, tolerance) || tolerance < 0 ||
-            !std::isfinite(expected - tolerance) || !std::isfinite(expected + tolerance)) {
+            (expected > 0 && tolerance > DBL_MAX - expected) ||
+            (expected < 0 && tolerance > DBL_MAX + expected)) {
             Com_Printf("PRZAC: Ignoring invalid CVAR rule at line %d.\n", lineNumber);
             continue;
         }
