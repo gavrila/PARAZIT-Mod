@@ -656,7 +656,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				self->client->pers.parazitZombieInfectTime = parazit::zombieInfectionDeadline(level.time, g_parazitZombieRespawnDelay.integer);
 			}
 
-			if (g_parazitGameMode.integer == 1 && cvars::gameState.ivalue == GS_PLAYING) {
+			if (g_parazitGameMode.integer == 1 && attacker->health > 0 &&
+				cvars::gameState.ivalue == GS_PLAYING) {
 				const int finalStage = parazit::gunGameFinalStage;
 				if (attacker->client->pers.parazitGunGameLevel >= finalStage) {
 					if (meansOfDeath == MOD_KNIFE || meansOfDeath == MOD_THROWING_KNIFE) {
@@ -666,6 +667,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				} else {
 					if (parazit::recordGunGameKill(attacker->client->pers.parazitGunGameLevel,
 						attacker->client->pers.parazitGunGameKills, g_parazitGunGameKillsPerLevel.integer)) {
+						G_ParazitSetGunGameLoadout(attacker->client);
+						attacker->client->ps.weaponstate = WEAPON_READY;
+						attacker->client->ps.weaponTime = 0;
 						trap_SendServerCommand(attacker->s.number,
 							va("cp \"Gun Game: weapon stage %d/%d\"", attacker->client->pers.parazitGunGameLevel + 1, finalStage + 1));
 					}

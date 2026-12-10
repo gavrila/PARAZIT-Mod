@@ -1818,12 +1818,11 @@ static void ClientCleanName( const char *in, char *out, int outSize )
 	}
 }
 
-static void G_ParazitSetGunGameLoadout( gclient_t *client ) {
+void G_ParazitSetGunGameLoadout( gclient_t *client ) {
 	static const weapon_t progression[] = {
 		WP_KNIFE, WP_NONE, WP_NONE, WP_STEN, WP_M97,
 		WP_PPSH, WP_GARAND, WP_FG42, WP_PANZERFAUST, WP_KNIFE
 	};
-	const int lastStage = parazit::gunGameFinalStage;
 	int stage = parazit::clampGunGameStage(client->pers.parazitGunGameLevel);
 	weapon_t weapon;
 	weapon = progression[stage];
