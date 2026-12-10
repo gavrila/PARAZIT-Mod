@@ -7,6 +7,7 @@
 #include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_main_ext.h>
+#include <game/parazit_camera_rules.h>
 
 void BotDebug(int clientNum);
 void GetBotAutonomies(int clientNum, int *weapAutonomy, int *moveAutonomy);	
@@ -3517,11 +3518,9 @@ void Cmd_SelectedObjective_f ( gentity_t* ent ) {
 
 	// Objective portal feeds are an optional, server-authorized camera type.
 	// Permit the -1 request to clear a previously selected feed at any time.
-	if ( val > 0 && !g_parazitObjectiveCam.integer ) {
-		return;
-	}
-	if ( val > 0 && ent->client->sess.sessionTeam != TEAM_SPECTATOR &&
-		!( ent->client->ps.pm_flags & PMF_LIMBO ) ) {
+	if ( !PARAZIT_ObjectiveCameraRequestAllowed( g_parazitObjectiveCam.integer != 0,
+			ent->client->sess.sessionTeam == TEAM_SPECTATOR,
+			(ent->client->ps.pm_flags & PMF_LIMBO) != 0, val - 1 ) ) {
 		return;
 	}
 
