@@ -6,7 +6,7 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## PARAZIT-Mod 2.4.5
+## PARAZIT-Mod 2.4.5 Stable
 
 The Full package includes the client PK3, matching server modules, public
 configuration, and installation documentation. Upgrade the server and clients
@@ -33,6 +33,10 @@ default. See the [game modes guide](docs/GAME_MODES.md) and the
 [manual graphical test checklist](docs/MANUAL_GAMEPLAY_TESTS.md). These
 features are not part of a stable release until their automated and manual
 validation is complete.
+
+PRZAC loaded-module reporting remains independently configurable. The Windows
+process-memory fingerprint scanner is a separate opt-in (`przac_memoryScan`,
+default `0`) and does not transmit memory contents. See the [PRZAC guide](docs/PRZAC.md).
 
 ## What's new in 2.4.4 (development)
 

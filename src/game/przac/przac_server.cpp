@@ -143,6 +143,10 @@ static bool moduleScanActive(int clientNum) {
     return activeHuman(clientNum) && cvar::objects::g_przacModuleScan.ivalue && !gamehackReported[clientNum];
 }
 
+static bool memoryScanActive(int clientNum) {
+    return activeHuman(clientNum) && cvar::objects::g_przacMemoryScan.ivalue && !gamehackReported[clientNum];
+}
+
 // Protected CVARs to check - organized in batches
 // Batch 1: Renderer CVARs (wallhack related)
 static const char* cvarBatch1[] = {
@@ -431,7 +435,7 @@ void Server::init() {
     memset(validMd5Reports, 0, sizeof(validMd5Reports));
     for (auto& coverage : moduleCoverage) coverage = {};
     for (int i = 0; i < MAX_CLIENTS; ++i) memoryScanState[i] = MemoryScanState::NotReported;
-    memoryScanEnabled = cvar::objects::g_przacEnable.ivalue && cvar::objects::g_przacModuleScan.ivalue;
+    memoryScanEnabled = cvar::objects::g_przacEnable.ivalue && cvar::objects::g_przacMemoryScan.ivalue;
     for (int i = 0; i < MAX_CLIENTS; ++i) moduleDigests[i].clear();
     
     // Initialize CVAR batch indexes
@@ -510,7 +514,7 @@ void Server::frame() {
         for (int i = 0; i < MAX_CLIENTS; ++i)
             finishEvidence(i, "Screenshot interrupted: PRZAC disabled");
     }
-    const bool memoryEnabled = enabled && cvar::objects::g_przacModuleScan.ivalue;
+    const bool memoryEnabled = enabled && cvar::objects::g_przacMemoryScan.ivalue;
     if (memoryEnabled != memoryScanEnabled) {
         memoryScanEnabled = memoryEnabled;
         for (int i = 0; i < MAX_CLIENTS; ++i) memoryScanState[i] = MemoryScanState::NotReported;
@@ -2087,7 +2091,7 @@ const char* Server::getMemoryStatusString(int clientNum) {
 }
 
 void Server::handleMemoryStatus(int clientNum, const char* status) {
-    if (!moduleScanActive(clientNum) || !status) return;
+    if (!memoryScanActive(clientNum) || !status) return;
     MemoryScanState state;
     if (!strcmp(status, "scanning")) state = MemoryScanState::Scanning;
     else if (!strcmp(status, "complete")) state = MemoryScanState::Complete;
@@ -2100,7 +2104,7 @@ void Server::handleMemoryStatus(int clientNum, const char* status) {
 }
 
 void Server::handleMemoryHit(int clientNum, const char* ruleId) {
-    if (!moduleScanActive(clientNum) || !ruleId || strlen(ruleId) > 31) return;
+    if (!memoryScanActive(clientNum) || !ruleId || strlen(ruleId) > 31) return;
     const char* label = memoryrules::knownRuleLabel(ruleId);
     if (!label) return;
     // Only fixed rule identifiers cross the protocol. All diagnostic text is

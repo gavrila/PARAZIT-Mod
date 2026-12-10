@@ -360,6 +360,7 @@ void CG_ParseParazitinfo2( void) {
     
     // PRZAC feature flags - client checks these before sending data
     cvars::bg_przacModuleScan.set  ( Info_ValueForKey( info, "H" ));
+    cvars::bg_przacMemoryScan.set  ( Info_ValueForKey( info, "N" ));
     cvars::bg_przacAntiTamper.set  ( Info_ValueForKey( info, "I" ));
     cvars::bg_przacSpeedhack.set   ( Info_ValueForKey( info, "J" ));
 

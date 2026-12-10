@@ -32,6 +32,7 @@ namespace objects {
     extern Cvar g_przacCheatFile;
     
     extern Cvar g_przacModuleScan;
+    extern Cvar g_przacMemoryScan;
     extern Cvar g_przacAntiTamper;
     extern Cvar g_przacCheckSpeedhack;
     

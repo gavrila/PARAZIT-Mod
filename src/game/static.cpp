@@ -118,6 +118,7 @@ namespace objects {
     
     // PRZAC Feature toggles (synced to client so they don't send useless data)
     Cvar g_przacModuleScan         ( "przac_moduleScan",         "1",              CVAR_ARCHIVE | CVAR_PARAZITINFO );
+    Cvar g_przacMemoryScan         ( "przac_memoryScan",         "0",              CVAR_ARCHIVE | CVAR_PARAZITINFO );
     Cvar g_przacAntiTamper         ( "przac_antiTamper",         "1",              CVAR_ARCHIVE | CVAR_PARAZITINFO );
     Cvar g_przacCheckSpeedhack     ( "przac_checkSpeedhack",     "0",              CVAR_ARCHIVE );
     

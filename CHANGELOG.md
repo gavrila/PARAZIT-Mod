@@ -14,6 +14,7 @@
 
 ### Modified
 
+- Separate optional Windows process-memory fingerprint scanning from loaded-module reporting; memory scanning now defaults to disabled and requires `przac_memoryScan 1`.
 - Keep Objective gameplay unchanged by default and reuse the engine's existing Last Man Standing implementation.
 - Generate the new server settings from native cvar registrations.
 - Require a server restart after changing the latched game-mode setting and document the verified runtime setup.

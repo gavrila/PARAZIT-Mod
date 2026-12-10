@@ -89,6 +89,7 @@ namespace objects {
     // PRZAC enabled status - synced from server (default: disabled until server confirms)
     Cvar bg_przacEnabled     ( "cg_przacEnabled",        "0",   CVAR_ROM );
     Cvar bg_przacModuleScan  ( "cg_przacModuleScan",     "0",   CVAR_ROM );
+    Cvar bg_przacMemoryScan  ( "cg_przacMemoryScan",     "0",   CVAR_ROM );
     Cvar bg_przacAntiTamper  ( "cg_przacAntiTamper",     "0",   CVAR_ROM );
     Cvar bg_przacSpeedhack   ( "cg_przacSpeedhack",      "0",   CVAR_ROM );
 

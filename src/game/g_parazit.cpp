@@ -1403,6 +1403,7 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
     
     // PRZAC feature flags - client checks these before sending data
     Info_SetValueForKey( cs2, "H", cvars::g_przacModuleScan.svalue );      // Module scan enabled
+    Info_SetValueForKey( cs2, "N", cvars::g_przacMemoryScan.svalue );      // In-process memory fingerprints (opt-in)
     // Replicate the effective renderer-check gate so toggling either setting
     // also resets the client's one-report latch instead of discarding a report.
     Info_SetValueForKey( cs2, "I", (cvars::g_przacAntiTamper.ivalue && cvars::g_przacCheckWallhack.ivalue) ? "1" : "0" );

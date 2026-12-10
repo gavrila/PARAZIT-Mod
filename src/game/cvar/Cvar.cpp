@@ -13,6 +13,7 @@ PrzacAlias aliases[] = {
     {&g_przacCheckCvars, {}}, {&g_przacCheckWallhack, {}}, {&g_przacAutoBan, {}},
     {&g_przacAutoKick, {}}, {&g_przacLogFile, {}}, {&g_przacHeartbeatTimeout, {}},
     {&g_przacCvarFile, {}}, {&g_przacCheatFile, {}}, {&g_przacModuleScan, {}},
+    {&g_przacMemoryScan, {}},
     {&g_przacAntiTamper, {}}, {&g_przacCheckSpeedhack, {}}, {&g_przacCvarScan, {}},
     {&g_przacCvarScanWait, {}}, {&g_przacCvarScanDelay, {}}, {&g_przacCvarScanInterval, {}},
     {&g_przacCvarScanMaxWarnings, {}}, {&g_przacForceCvarFile, {}}, {&g_przacCheatCvarFile, {}},

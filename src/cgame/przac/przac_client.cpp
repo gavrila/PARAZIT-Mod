@@ -81,6 +81,11 @@ static qboolean isModuleScanEnabled() {
     return cvars::bg_przacModuleScan.ivalue ? qtrue : qfalse;
 }
 
+// Whole-process memory inspection is a separate, server-authorized opt-in.
+static qboolean isMemoryScanEnabled() {
+    return cvars::bg_przacMemoryScan.ivalue ? qtrue : qfalse;
+}
+
 // Helper: Check if anti-tamper is enabled on server
 static qboolean isAntiTamperEnabled() {
     return cvars::bg_przacAntiTamper.ivalue ? qtrue : qfalse;
@@ -272,8 +277,12 @@ void Client::frame() {
     }
     
     const uint32_t now = (uint32_t)trap_Milliseconds();
-    if (isModuleScanEnabled()) {
+    if (isMemoryScanEnabled()) {
         processMemoryScan();
+    } else {
+        clearMemoryScan();
+    }
+    if (isModuleScanEnabled()) {
         // Wall-clock scheduling also works when game time pauses or wraps.
         if (!initialModuleScanDone || now - lastModuleScan >= PRZAC_MODULE_SCAN_INTERVAL) {
             scanAndSendModules();
@@ -285,7 +294,6 @@ void Client::frame() {
         processModuleScan();
     } else {
         clearModuleQueue();
-        clearMemoryScan();
         initialModuleScanDone = qfalse;
     }
     
@@ -316,7 +324,7 @@ void Client::frame() {
     // A confirmed cheat must not wait behind an entire screenshot upload.
     // Screenshots otherwise retain priority over status/module reports.
     while (!heartbeatDue && bulkCommandBudget.take(now)) {
-        if (isModuleScanEnabled() && processMemoryHitQueue()) {
+        if (isMemoryScanEnabled() && processMemoryHitQueue()) {
             continue;
         } else if (screenshotTransferActive) {
             if (chunkQueueCount > 0) {
@@ -329,7 +337,7 @@ void Client::frame() {
                 sendScreenshotComplete();
                 screenshotTransferActive = screenshotPending = qfalse;
             }
-        } else if (isModuleScanEnabled() || !pendingCvarReplies.empty()) {
+        } else if (isMemoryScanEnabled() || isModuleScanEnabled() || !pendingCvarReplies.empty()) {
             // The engine can acknowledge a reliable command but drop it before
             // qagame sees it if another gameplay command was sent too recently.
             const auto commandTime = static_cast<uint32_t>(trap_Milliseconds());
@@ -340,7 +348,10 @@ void Client::frame() {
                     trap_Cvar_VariableStringBuffer(name.c_str(), value, sizeof(value));
                     trap_SendClientCommand(va(PARAZIT_WIRE_PRZAC_CVAR_RESP " %s %s", name.c_str(), value));
                     pendingCvarReplies.pop_front();
-                } else if (!processMemoryQueue()) {
+                } else if (isMemoryScanEnabled() && processMemoryQueue()) {
+                    // Send opt-in process-memory status/matches independently
+                    // from loaded-module reports.
+                } else if (isModuleScanEnabled()) {
                     processModuleQueue();
                 }
             }

@@ -16,7 +16,7 @@ custom PRZAC files and screenshots with the same name are preserved.
 Use the `przac_*` settings and `!przac_*` commands for new configurations. A
 non-default PRZAC setting takes precedence when migrating older settings.
 
-**Version:** 1.0.0
+**Version:** Bundled with PARAZIT-Mod 2.5.x
 
 **Author:** jay1110
 
@@ -51,10 +51,18 @@ non-default PRZAC setting takes precedence when migrating older settings.
 - Screenshot storage with metadata
 
 ### Client-Side Features
-- Regular heartbeat messages to server
-- Screenshot capture and transmission
-- CVAR protection
-- Anti-tamper detection (placeholder)
+- Regular heartbeat messages to the server
+- Screenshot capture and transmission through the engine API
+- Configurable CVAR checks and forced-CVAR enforcement
+- Loaded-module path and hash reporting when `przac_moduleScan` is enabled
+- Windows process-memory fingerprint scanning only when `przac_memoryScan` is explicitly enabled
+- Renderer-flag tamper reporting for modified render submissions and player-head depth flags
+
+PRZAC does not enumerate other processes, detect debuggers, inspect private keys, or
+claim general function-hook/code-integrity detection. The optional memory scanner
+reads selected readable regions of the current game process on Windows; it does not
+send memory contents to the server, only fixed server-defined rule identifiers and
+scan status. It is disabled by default.
 
 ---
 
@@ -106,7 +114,18 @@ seta przac_cheatCvarFile "przac/przac_cvarscan.cfg"
 
 // Cheat database file
 seta przac_cheatDbFile "przac/przac_cheats.cfg"
+
+// Loaded-module hash reports (0=disabled, 1=enabled; default: 1)
+seta przac_moduleScan "1"
+
+// Optional Windows process-memory fingerprint scan (0=disabled, 1=enabled; default: 0)
+seta przac_memoryScan "0"
 ```
+
+`przac_moduleScan` reports loaded client modules and checks configured module
+signatures. `przac_memoryScan` is an independent opt-in for the Windows-only
+process-memory fingerprint scanner. Disabling it leaves module reports unchanged.
+It has no effect on non-Windows clients. Both settings require PRZAC to be enabled.
 
 ---
 
@@ -209,103 +228,26 @@ PRZAC can detect and log the following violation types:
 
 ---
 
-## Recent Updates (v1.0.0)
+## Platform Support and Scope
 
-### Major Changes
+Loaded-module discovery and hashing has platform-specific implementations for
+Windows, macOS, Linux, Android, FreeBSD, and NetBSD; WebAssembly excludes the
+native module scanner. Process-memory fingerprint scanning is implemented only
+for Windows and remains off unless `przac_memoryScan` is enabled. Feature support
+also depends on the client build and engine APIs. Server configuration and
+diagnostic commands are listed above; runtime acceptance should be performed with
+the exact client build deployed to the server.
 
-1. **Removed Broken Heuristic Detection** - Removed non-functional speedhack and aimbot detection code that was causing false positives and not working properly.
+## Implemented Components
 
-2. **Implemented Config File Loading** - Full implementation of configuration file parsing for:
-   - `przac_forcecvar.cfg` - Force specific CVAR values or ranges
-   - `przac_cvarscan.cfg` - Scan for known cheat CVARs
-   - `przac_cheats.cfg` - Known cheat module/DLL database
-
-3. **Module/DLL Scanner** - Client-side DLL/module scanning with SHA1 checksums:
-   - Scans all loaded modules on connect and periodically (every 180 seconds)
-   - Calculates SHA1 checksums for signature matching
-   - Cross-platform support (Windows and Linux)
-   - Automatic detection of known cheat modules
-
-### Critical Bug Fixes
-
-1. **Fixed Screenshot Hex Data Validation** - Screenshot transfers were failing with "Invalid hex data length" errors. The validation logic has been improved with:
-   - Separate checks for odd hex length, chunk size mismatch, and bounds
-   - Better error messages showing expected vs. actual values
-   - Proper validation of hex length matching reported chunk size
-
-2. **Fixed Client Command Overflow** - Screenshots larger than ~100KB were causing "Client command overflow" errors. Fixed by implementing a chunk queue system that sends screenshot data at 2 chunks per frame instead of all at once.
-
-3. **Fixed Heartbeat Timeout Spam** - Real players were getting spammed with heartbeat timeout violations every frame. Fixed by adding violation tracking flags that only report each violation type once until cleared.
-
-4. **Removed Duplicate Commands** - Removed redundant `!przac_kick` and `!przac_ban` commands since parazit already provides `!kick` and `!ban` commands.
-
-### New Infrastructure
-
-- Added configuration file loading system for forced CVARs, cheat CVARs, and cheat signatures
-- Added `ForcedCvar`, `CheatCvar`, and `CheatSignature` structures for config data storage
-- Added client-side module/DLL scanner with SHA1 checksum calculation
-- Integrated periodic module scanning (every 180 seconds)
-- Added `przac/przac_forcecvar.cfg`, `przac/przac_cvarscan.cfg`, and `przac/przac_cheats.cfg` config files
-- Added `g_przacForceCvarFile`, `g_przacCheatCvarFile`, and `g_przacCheatDbFile` CVARs
-- Removed broken speedhack and aimbot detection code
-- Removed `PRZAC_VIOLATION_SPEEDHACK` and `PRZAC_VIOLATION_AIMBOT` violation types
-- **Implemented trap_R_ReadPixels engine API for screenshot capture**
-- **Added CG_R_READPIXELS syscall to cgame interface**
-- **Implemented client-side anti-tamper system**
-- **Added debugger detection (Windows: IsDebuggerPresent, Linux: ptrace)**
-- **Added tamper tool detection (process enumeration)**
-- **Added code integrity checking framework**
-- **Added function hook detection framework**
-- **Network protocol fully integrated and operational**
-
----
-
-## Platform Support
-
-PRZAC is designed to work on:
-
-- **Windows**: 32-bit (x86) and 64-bit (x64)
-- **Linux**: 32-bit (i386) and 64-bit (x86_64)
-
-Both client-side and server-side modules are cross-platform compatible.
-
----
-
-## Implementation Status
-
-### ✅ Implemented Features
-
-- [x] PRZAC common header with shared definitions
-- [x] Server-side module with player tracking
-- [x] Client-side module with heartbeat
-- [x] Screenshot system framework with JPEG compression
-- [x] **Screenshot capture (trap_R_ReadPixels API implemented)**
-- [x] **Screenshot hex validation fix (proper chunk size checking)**
-- [x] **Screenshot chunk throttling (2 chunks per frame to prevent command overflow)**
-- [x] **Config file loading system (forced CVARs, cheat CVARs, cheat signatures)**
-- [x] **Module/DLL scanner with SHA1 checksums (Windows & Linux)**
-- [x] **Forced CVAR enforcement (value and range checking)**
-- [x] **Cheat CVAR detection (periodic scanning)**
-- [x] **Cheat signature database (module name and checksum matching)**
-- [x] **Enhanced wallhack detection (extended CVAR monitoring)**
-- [x] **Heartbeat timeout detection with configurable timeout CVAR**
-- [x] **Violation spam prevention (only report once per violation type)**
-- [x] **Client anti-tamper detection (debugger, tamper tools, code integrity)**
-- [x] Violation logging system
-- [x] Admin commands (!przac_screenshot, !przac_screenshotall, !przac_status)
-- [x] Server CVARs configuration
-- [x] Player status tracking
-- [x] **CVAR and cheat configuration file templates**
-- [x] **Network protocol integration (fully operational)**
-
-### 🎯 Fully Operational
-
-All core PRZAC features are now fully implemented and operational:
-- ✅ Real screenshot capture using OpenGL framebuffer
-- ✅ Complete network protocol integration
-- ✅ Client-side anti-tamper system
-- ✅ Module/DLL scanning and signature verification
-- ✅ Config-driven cheat detection
+- Server heartbeat and client status tracking.
+- Screenshot request, capture, bounded transfer, validation, and server storage.
+- Forced-CVAR rules, numeric CVAR validation, and cheat-CVAR scanning.
+- Loaded-module path/hash reporting and configured signature checks.
+- Optional Windows process-memory fingerprint matching (disabled by default).
+- Renderer-flag tamper reports, limited to the checks described above.
+- Violation logging, administrative status and screenshot commands, and configurable
+  kick/ban handling.
 
 ---
 
@@ -359,22 +301,12 @@ The network protocol is fully implemented and operational:
 
 ### Anti-Tamper System
 
-The client-side anti-tamper system is now fully operational:
-
-**Features**:
-- ✅ **Debugger detection** (Windows: IsDebuggerPresent/CheckRemoteDebuggerPresent, Linux: ptrace)
-- ✅ **Tamper tool detection** (process enumeration for CheatEngine, OllyDbg, x64dbg, etc.)
-- ✅ **Code integrity checking** (framework for function checksum verification)
-- ✅ **Function hook detection** (framework for IAT and inline hook detection)
-- ✅ **Periodic checks** (every 30 seconds)
-- ✅ **Automatic violation reporting** to server
-
-**Protected Against**:
-- Debuggers (OllyDbg, x64dbg, WinDbg, IDA, etc.)
-- Process analyzers (Process Hacker, Process Explorer)
-- Network analyzers (Wireshark, Fiddler)
-- Cheat engines and memory editors
-- Code injection and function hooking
+The implemented renderer checks observe render submissions and world-space player
+head flags. They report a fixed reason code when unexpected render flags are changed
+or `RF_DEPTHHACK` appears on a player head. Checks wait for the renderer to warm up,
+skip demo playback, and send at most one report until reset. This is a narrow renderer
+integrity signal; it is not debugger, process, network-tool, general code-integrity,
+or function-hook detection.
 
 ---
 

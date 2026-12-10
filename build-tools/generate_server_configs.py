@@ -76,7 +76,8 @@ NOTES = {
     "przac_forceCvarFile": "Forced client cvars; reload with !przac_reload after editing.",
     "przac_md5File": "Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload.",
     "przac_autoBan": "Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database.",
-    "przac_moduleScan": "Loaded-module hashes and Windows memory fingerprints. !przac_status shows reported scan coverage; see PRZAC.md.",
+    "przac_moduleScan": "Loaded-module hashes and SHA-1/MD5 reports. !przac_status shows module scan coverage; see PRZAC.md.",
+    "przac_memoryScan": "Opt-in Windows process-memory fingerprint scan (0 = disabled, 1 = enabled; default 0).",
 }
 
 

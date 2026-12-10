@@ -887,7 +887,10 @@ set przac_logFile "przac/przac.log"
 // Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload.
 set przac_md5File "przac/przac_md5.cfg"
 
-// Loaded-module hashes and Windows memory fingerprints. !przac_status shows reported scan coverage; see PRZAC.md.
+// Opt-in Windows process-memory fingerprint scan (0 = disabled, 1 = enabled; default 0).
+set przac_memoryScan "0"
+
+// Loaded-module hashes and SHA-1/MD5 reports. !przac_status shows module scan coverage; see PRZAC.md.
 set przac_moduleScan "1"
 
 // sets the directory where PRZAC anticheat screenshots are saved.
