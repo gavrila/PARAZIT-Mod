@@ -34,6 +34,7 @@
 - Add server cvars to configure combat reward thresholds and skill points.
 - Add an independent first-blood announcement toggle while preserving the legacy kill-spree behavior.
 - Add an optional private post-death camera that uses only the attacker's entity when it is present in the victim's normal snapshot.
+- Extend server-authorized missile cameras to hand grenades, deployed landmines, and artillery, with client feed selection and the existing Limbo objective camera.
 - Reuse the native attacker-health, oxygen HUD, missile-camera, intermission award, and round-award systems rather than duplicating engine features.
 - Add native regression coverage for bounty, nemesis, MVP selection, reward setting bounds, and armed-dynamite protection.
 

@@ -1010,6 +1010,24 @@ static void CG_DrawMineMarkerFlag( centity_t *cent, refEntity_t *ent, const weap
 
 extern void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi );
 
+int CG_MissileCameraBitForWeapon( weapon_t weapon ) {
+	switch (weapon) {
+	case WP_PANZERFAUST: return 1;
+	case WP_MORTAR_SET:
+	case WP_MORTAR: return 2;
+	case WP_GPG40:
+	case WP_M7: return 4;
+	case WP_GRENADE_LAUNCHER:
+	case WP_GRENADE_PINEAPPLE: return 8;
+	case WP_LANDMINE:
+	case WP_LANDMINE_BBETTY:
+	case WP_LANDMINE_PGAS:
+	case WP_POISON_GAS: return 16;
+	case WP_ARTY: return 32;
+	default: return 0;
+	}
+}
+
 void CG_Missile( centity_t *cent ) {
     entityState_t* const s1 = &cent->currentState;
     if (s1->weapon > WP_NUM_WEAPONS)
@@ -1050,13 +1068,14 @@ void CG_Missile( centity_t *cent ) {
             break;
     }
 
-    // Missile camera tracking
+    // Missile camera tracking. The server allow-list and the local preference
+    // mask must both contain the category bit. Existing bits 1/2/4 stay stable.
     if ( s1->clientNum == cg.predictedPlayerState.clientNum && cg.snap->ps.clientNum == cg.clientNum ) {
-        if ( (cgs.sv_missileCams & 1) && s1->weapon == WP_PANZERFAUST && s1->eType != ET_FLAMEBARREL ) {
-            cg.latestMissile = cent;
-        } else if ( (cgs.sv_missileCams & 2) && (s1->weapon == WP_MORTAR_SET || s1->weapon == WP_MORTAR) ) {
-            cg.latestMissile = cent;
-        } else if ( (cgs.sv_missileCams & 4) && (s1->weapon == WP_GPG40 || s1->weapon == WP_M7) ) {
+        const int serverMask = cgs.sv_missileCams;
+        const int clientMask = cg_parazitMissileCamTypes.integer;
+		const int cameraBit = CG_MissileCameraBitForWeapon((weapon_t)s1->weapon);
+		if ( cameraBit && (serverMask & clientMask & cameraBit) &&
+			 (s1->weapon != WP_PANZERFAUST || s1->eType != ET_FLAMEBARREL) ) {
             cg.latestMissile = cent;
         }
     }

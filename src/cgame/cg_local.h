@@ -2563,6 +2563,7 @@ extern	vmCvar_t		cg_drawSpawnShieldTimer;
 
 // Missile Cameras
 extern	vmCvar_t		cg_drawCam;
+extern	vmCvar_t		cg_parazitMissileCamTypes;
 extern	vmCvar_t		cg_parazitKillCam;
 extern	vmCvar_t		cg_parazitBulletWhizz;
 
@@ -2730,6 +2731,7 @@ void CG_PriorityBPrint( const char *str, int y, int charWidth, int priority );		
 void CG_ObjectivePrint( const char *str, int charWidth );						// NERVE - SMF
 void CG_DrawActive( stereoFrame_t stereoView );
 void CG_DrawMissileCamera( void );
+int CG_MissileCameraBitForWeapon( weapon_t weapon );
 void CG_DrawKillCam( void );
 void CG_GetHudBackgroundColor( vec4_t out );
 void CG_GetHudBorderColor( vec4_t out );

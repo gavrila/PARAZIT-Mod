@@ -163,7 +163,7 @@ extern vmCvar_t g_multiReviveTime;   // Max delay between revives for multi-revi
 extern vmCvar_t g_adminChat;         // Enable admin chat
 
 // Missile Cameras
-extern vmCvar_t g_missileCams;       // Bitflag: 1=Panzer, 2=Mortar, 4=Rifle Grenade
+extern vmCvar_t g_missileCams;       // Bitmask: 1=Panzer, 2=Mortar, 4=Rifle, 8=Grenade, 16=Mine, 32=Artillery
 
 // Drop Objective / Drop Weapon
 extern vmCvar_t g_dropObj;           // Max times per life a player can drop the objective (0=disabled)

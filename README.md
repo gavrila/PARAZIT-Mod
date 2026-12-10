@@ -19,7 +19,7 @@ supported previous database and PRZAC files.
 - View the authenticated Player Profile from the main menu or bind `parazitprofile` to a key. The 2.5.0 development branch includes permanent ranks and UTC challenges when lifetime statistics are enabled.
 - Browse permanent ranks, UTC challenges, and five lifetime progression medals from the Player Profile. Medal unlocks use credited kills against authenticated human opponents and survive reconnects.
 - View the authenticated lifetime kill leaderboard from the Player Profile or `!stats --top`.
-- Configure the existing missile camera and optional server-gated post-death camera in **PARAZIT Options → Cameras**.
+- Configure server-authorized Panzer, mortar, rifle-grenade, hand-grenade, landmine, artillery, Limbo objective, and optional post-death camera views in **PARAZIT Options → Cameras**.
 - Configure kill notifications, optional scoreboard details, and private SQLite snapshots.
 
 [Installation and migration](docs/SERVER_SETUP.md) · [Changelog](CHANGELOG.md)

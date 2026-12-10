@@ -39,7 +39,7 @@ menuDef {
 	YESNO(  LEFT_X+2, 120, (SUBWINDOW_WIDTH)-4, 10, "^7Player Shadows:",   .2, 8, "cg_shadows",         "^0Toggle player shadows" )
 	MULTI(  LEFT_X+2, 132, (SUBWINDOW_WIDTH)-4, 10, "^7Draw Gun Color:",   .2, 8, "cg_drawgun",         cvarFloatList { "^1Remove gun" 0 "^dEnable Gun" 1 "^0black" 2 "^1red" 3 "^2green" 4 "^3yellow" 5 "^4blue" 6 "^5cyan" 7 "^6magenta" 8 "^7white" 9 "^8orange" 10 "^9gray" 11 "^:light gray" 12 "^<dark green" 13 "^=olive" 14 "^>dark blue" 15 "^?dark red" 16 "^@brown" 17 "^alight orange" 18 "^bteal" 19 "^cpurple" 20 "^dsky blue" 21 "^eviolet" 22 "^fsteel blue" 23 "^glight green" 24 "^hforest green" 25 "^ired-pink" 26 "^jdark red" 27 "^ltan" 29 "^molive" 30 "^nlight yellow" 31 }, "Gun Alpha Color" )
 	SLIDER( LEFT_X+2, 144, (SUBWINDOW_WIDTH)-4, 10, "^7Drawgun Alpha:",     .2, 8, "cg_drawgunalpha" 1 0 255, "Change visibility of the gun" )
-	YESNO(  LEFT_X+2, 156,  (SUBWINDOW_WIDTH)-4, 10, "^7Missile Cam:",     .2, 8, "cg_drawcam",     "^0Toggle Missile Cam for panzerfaust, mortar and rifle." )
+	YESNO(  LEFT_X+2, 156,  (SUBWINDOW_WIDTH)-4, 10, "^7Missile Cam:",     .2, 8, "cg_drawcam",     "^0Toggle missile camera; configure feeds in PARAZIT Options > Cameras." )
 
 	
 

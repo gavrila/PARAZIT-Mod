@@ -55,9 +55,15 @@ the server after changing the latched `g_parazitGameMode` setting.
   announced once using the documented match contribution rules. Check ties,
   draws, disconnects, and a match with no eligible human.
 - [ ] Test the PARAZIT-styled camera options and lifetime leaderboard menus
-  with mouse and keyboard; confirm missile-camera behavior remains intact.
+  with mouse and keyboard; confirm Panzer, mortar, rifle grenade, hand grenade,
+  landmine, artillery, and Limbo objective views appear only when permitted by
+  the server and selected by the client. Verify feeds stop when their entities
+  leave the normal client snapshot.
 - [ ] Test loose dynamite interaction and confirm armed objective dynamite
   remains fixed and cannot be moved or kicked.
+- [ ] Enable server camera bits 1, 2, 4, 8, 16, and 32 one at a time; check
+  client feed masks 0, each individual bit, and 63. A client must not see a
+  server-disabled feed, and stale/deleted projectile entities must stop drawing.
 
 ## Baseline and Last Man Standing
 

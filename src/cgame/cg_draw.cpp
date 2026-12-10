@@ -6136,7 +6136,14 @@ Controlled by server cvar g_missileCams and client cvar cg_drawCam.
 =====================
 */
 void CG_DrawMissileCamera( void ) {
-	if ( !cg.latestMissile || !cg_drawCam.integer || !cgs.sv_missileCams ) {
+	if ( !cg.latestMissile || !cg.latestMissile->currentValid ||
+		 cg.latestMissile->currentState.eType != ET_MISSILE || !cg_drawCam.integer ) {
+		return;
+	}
+	const entityState_t *missileState = &cg.latestMissile->currentState;
+	const int cameraBit = CG_MissileCameraBitForWeapon((weapon_t)missileState->weapon);
+	if ( !cameraBit || !(cgs.sv_missileCams & cg_parazitMissileCamTypes.integer & cameraBit) ||
+		 (missileState->weapon == WP_PANZERFAUST && missileState->eType == ET_FLAMEBARREL) ) {
 		return;
 	}
 
@@ -6246,6 +6253,13 @@ void CG_DrawMissileCamera( void ) {
 		label = "MISSILE CAM";
 	} else if ( s1->weapon == WP_GPG40 || s1->weapon == WP_M7 ) {
 		label = "RIFLENADE CAM";
+	} else if ( s1->weapon == WP_GRENADE_LAUNCHER || s1->weapon == WP_GRENADE_PINEAPPLE ) {
+		label = "GRENADE CAM";
+	} else if ( s1->weapon == WP_LANDMINE || s1->weapon == WP_LANDMINE_BBETTY ||
+			   s1->weapon == WP_LANDMINE_PGAS || s1->weapon == WP_POISON_GAS ) {
+		label = "LANDMINE CAM";
+	} else if ( s1->weapon == WP_ARTY ) {
+		label = "ARTILLERY CAM";
 	} else {
 		label = "MORTAR CAM";
 	}

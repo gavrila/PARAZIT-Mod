@@ -3,7 +3,7 @@
 #define WINDOW_X        16
 #define WINDOW_Y        16
 #define WINDOW_WIDTH    380
-#define WINDOW_HEIGHT   178
+#define WINDOW_HEIGHT   198
 #define GROUP_NAME      "grpParazitCamera"
 
 #include "ui/menumacros.h"
@@ -20,16 +20,19 @@ menuDef {
 		open parazit_options ;
 	}
 
-	WINDOW( "^1PA^3RA^4ZIT ^7Cameras", 94 )
+	WINDOW( "^1PA^3RA^4ZIT ^7Cameras", 108 )
 
-	SUBWINDOW( 6, 32, WINDOW_WIDTH-12, 72, "^oCAMERA SETTINGS" )
+	SUBWINDOW( 6, 32, WINDOW_WIDTH-12, 88, "^oCAMERA SETTINGS" )
 	YESNO( 8, 48, WINDOW_WIDTH-16, 10, "^7Kill Camera:", .2, 8,
 	       "cg_parazitKillCam", "Private post-death view; also requires server permission" )
 	YESNO( 8, 64, WINDOW_WIDTH-16, 10, "^7Missile Camera:", .2, 8,
-	       "cg_drawCam", "Existing Panzerfaust, mortar, and rifle-grenade camera" )
+	       "cg_drawCam", "Show server-authorized projectile camera feeds" )
+	MULTI( 8, 80, WINDOW_WIDTH-16, 10, "^7Camera Feed:", .2, 8,
+	       "cg_parazitMissileCamTypes", cvarFloatList { "^7All allowed" 63 "^7Panzer" 1 "^7Mortar" 2 "^7Rifle grenade" 4 "^7Grenade" 8 "^7Landmine" 16 "^7Artillery" 32 },
+	       "Choose a feed category. Objective view remains in Limbo; the server decides which feeds are allowed." )
 
-	BUTTON( 6, 112, WINDOW_WIDTH-12, 18, "^7RESTORE DEFAULTS", .25, 14,
-	        set cg_parazitKillCam 1 ; set cg_drawCam 1 )
-	BUTTON( 6, 142, WINDOW_WIDTH-12, 18, "BACK", .3, 14,
+	BUTTON( 6, 132, WINDOW_WIDTH-12, 18, "^7RESTORE DEFAULTS", .25, 14,
+	        set cg_parazitKillCam 1 ; set cg_drawCam 1 ; set cg_parazitMissileCamTypes 63 )
+	BUTTON( 6, 162, WINDOW_WIDTH-12, 18, "BACK", .3, 14,
 	        close parazit_camera ; open parazit_options )
 }

@@ -398,7 +398,7 @@ set g_minGameClients "8"
 // set various bitflags.
 set g_misc "0"
 
-// enable picture-in-picture missile cameras for projectile weapons.
+// Server allow-list bitmask (0-63): 1 Panzer, 2 mortar, 4 rifle grenade, 8 hand grenade, 16 landmine, 32 artillery. Objective camera remains in the Limbo panel.
 set g_missileCams "0"
 
 // adjusts the speed of movers.
