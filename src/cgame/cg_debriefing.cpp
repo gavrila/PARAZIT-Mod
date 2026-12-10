@@ -2524,9 +2524,8 @@ void CG_Debreifing2_Awards_Draw( panel_button_t* button ) {
 		CG_Debreifing2_Awards_Parse();
 	}
 
-    if (cgs.rpcsRoundAwards[0]) {
-        roundAwardDisplay_t awards[PARAZIT_ROUND_AWARDS];
-        if (!ParseRoundAwards(cgs.rpcsRoundAwards, awards)) return;
+    roundAwardDisplay_t awards[PARAZIT_ROUND_AWARDS];
+    if (cgs.rpcsRoundAwards[0] && ParseRoundAwards(cgs.rpcsRoundAwards, awards)) {
         for (int i = 0; i < PARAZIT_ROUND_AWARDS; ++i) {
             if (!awards[i].team || !awards[i].name[0]) continue;
             CG_DrawPic(button->rect.x + 4, y + 2, 12, 12,

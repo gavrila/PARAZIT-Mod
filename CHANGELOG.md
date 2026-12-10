@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- Show legacy intermission awards if the extended awards message cannot be parsed.
+
 - Add configurable revenge XP and an optional revenge notification sound.
 - Preserve hand grenade ownership and fuse when kicked and add a per-grenade kick cooldown.
 - Clear stale revenge targets on disconnect and team changes, and grant revenge only for live kills between human opponents.
