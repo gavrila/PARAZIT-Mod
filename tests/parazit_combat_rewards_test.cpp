@@ -11,6 +11,14 @@ static void check(bool condition, const char* message) {
 }
 
 int main() {
+	int revengeTarget = 7;
+	check(!ParazitConsumeRevengeTarget(revengeTarget, 5) && revengeTarget == 7,
+	      "an unrelated kill preserves the revenge target");
+	check(ParazitConsumeRevengeTarget(revengeTarget, 7) && revengeTarget == -1,
+	      "a revenge kill consumes the target");
+	check(!ParazitConsumeRevengeTarget(revengeTarget, 7),
+	      "a consumed revenge target cannot be rewarded again");
+
 	check(!ParazitCanKickDynamite(1) && !ParazitCanKickDynamite(3),
 	      "armed dynamite stays fixed as an objective");
 	check(ParazitCanKickDynamite(5) && ParazitCanKickDynamite(6),

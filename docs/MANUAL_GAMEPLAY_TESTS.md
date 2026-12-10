@@ -133,3 +133,10 @@ the server after changing the latched `g_parazitGameMode` setting.
   random events, match end, and map transitions.
 - [ ] Report any missing assets, HUD overlap, client/server mismatch, warnings,
   crashes, or team/score inconsistencies before approving a stable release.
+
+## Revenge target lifetime
+
+- [ ] With `g_revenge 1`, have a human opponent kill another during live play.
+  Verify the target survives respawn and grants one Battle Sense XP on revenge.
+- [ ] Verify a team change, disconnect, slot reuse, or map restart clears the
+  target. Warmup kills, team kills, and bot kills must not create revenge.

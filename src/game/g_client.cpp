@@ -3405,7 +3405,17 @@ server system housekeeping.
 ============
 */
 void G_ParazitMapVoteClear(int clientNum);
+void G_ClearRevengeTargets( int clientNum ) {
+	if (clientNum < 0 || clientNum >= level.maxclients) return;
+	level.clients[clientNum].lastkilledby_client = -1;
+	for (int i = 0; i < level.maxclients; ++i) {
+		if (level.clients[i].lastkilledby_client == clientNum)
+			level.clients[i].lastkilledby_client = -1;
+	}
+}
+
 void ClientDisconnect( int clientNum ) {
+	G_ClearRevengeTargets(clientNum);
 	G_ParazitMapVoteClear(clientNum);
     antirush::clientReset(clientNum);
 

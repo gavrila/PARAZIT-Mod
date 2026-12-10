@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- Clear stale revenge targets on disconnect and team changes, and grant revenge only for live kills between human opponents.
+
 - Equip the next Gun Game weapon immediately on stage advancement and exclude posthumous kills from progression.
 
 - Declare the replicated PRZAC memory-scan flag in the shared client cvar interface so cgame builds compile.

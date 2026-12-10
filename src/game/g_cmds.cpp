@@ -827,6 +827,7 @@ qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t
 		}
 	}
 	client->sess.spec_team = 0;
+	if (team != oldTeam) G_ClearRevengeTargets(clientNum);
 	client->sess.sessionTeam = team;
 	client->sess.spectatorState = specState;
 	client->sess.spectatorClient = specClient;

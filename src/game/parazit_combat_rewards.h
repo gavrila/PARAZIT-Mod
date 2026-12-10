@@ -3,6 +3,12 @@
 
 #include <climits>
 
+inline bool ParazitConsumeRevengeTarget(int& target, int victimSlot) {
+	if (target < 0 || target != victimSlot) return false;
+	target = -1;
+	return true;
+}
+
 struct parazitBountyUpdate_t {
 	bool claimed;
 	int claimedStreak;
