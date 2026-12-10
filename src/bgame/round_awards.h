@@ -7,7 +7,7 @@ enum roundCombatAward_t {
     ROUNDAWARD_GOOMBA, ROUNDAWARD_KNIFE, ROUNDAWARD_POISON, ROUNDAWARD_PANZER,
     ROUNDAWARD_RIFLE_GRENADE, ROUNDAWARD_MORTAR, ROUNDAWARD_HAND_GRENADE,
     ROUNDAWARD_LANDMINE, ROUNDAWARD_ARTILLERY, ROUNDAWARD_DYNAMITE,
-    ROUNDAWARD_REVENGE, ROUNDAWARD_COMBAT_COUNT
+    ROUNDAWARD_REVENGE, ROUNDAWARD_MULTIKILL, ROUNDAWARD_COMBAT_COUNT
 };
 struct roundAwardCounters_t {
     int combatKills[ROUNDAWARD_COMBAT_COUNT];
@@ -22,7 +22,7 @@ static const char* const roundAwardTitles[PARAZIT_ROUND_AWARDS] = {
 static const char* const combatAwardTitles[PARAZIT_ROUND_AWARDS] = {
     "Goomba King", "Knife King", "Poison Master", "Panzer King",
     "Rifle Grenade King", "Mortar King", "Grenade King", "Landmine King",
-    "Artillery King", "Dynamite Master", "Revenge King", ""
+    "Artillery King", "Dynamite Master", "Revenge King", "Best Multikill"
 };
 static const int roundAwardIconIds[PARAZIT_ROUND_AWARDS] = {0,1,3,4,5,7,9,10,11,13,14,15};
 #include <cstring>

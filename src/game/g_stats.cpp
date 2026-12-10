@@ -841,8 +841,6 @@ void G_BuildRoundAwards() {
         Q_strcat(combat, sizeof(level.rpcsCombatAwards),
                  va(";%s ^7(%i); %i ", name, score, winner->sess.sessionTeam));
     }
-    // Keep the payload compatible with the existing fixed-size award parser.
-    Q_strcat(combat, sizeof(level.rpcsCombatAwards), ";; 0 ");
     trap_SendServerCommand(-1, va("xcs combatawards \"%s\"", combat));
 }
 

@@ -324,6 +324,12 @@ void G_AddMultiKill( gentity_t *ent ) {
 	}
 
 	ent->client->pers.multikills++;
+	if (cvars::gameState.ivalue == GS_PLAYING && !(ent->r.svFlags & SVF_BOT) &&
+	    ent->client->pers.multikills >= 2) {
+		int& best = ent->client->pers.roundAwards.combatKills[ROUNDAWARD_MULTIKILL];
+		if (ent->client->pers.multikills > best)
+			best = ent->client->pers.multikills;
+	}
 	ent->client->pers.multikilltime = level.time;
 
 	if (ent->client->pers.multikills > MK_NUMLEVELS + 1 || ent->client->pers.multikills < 2)

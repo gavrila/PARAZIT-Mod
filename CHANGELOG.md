@@ -4,7 +4,7 @@
 
 ### Added
 
-- Add a combat page to the Roll of Honor with ten weapon awards and Revenge King. Existing round awards remain available.
+- Add a combat page to the Roll of Honor with ten weapon awards, Revenge King, and Best Multikill. Existing round awards remain available.
 
 - Implement all nine requested native random events: Knife Party, Sniper War, Panzer Madness, Low Gravity, Speed Madness, Unlimited Ammo, Headshot Only, Random Weapon, and Double XP; restore overridden server settings when events end or stop.
 - Add native, opt-in Gun Game with per-stage enemy kill thresholds, a fixed weapon progression, death reset, pickup restrictions, and a final knife win condition.
