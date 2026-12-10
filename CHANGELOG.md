@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- Update the authentication/map-change regression test to include the renamed PARAZIT helper header so Windows builds remain valid.
 - Ignore the descriptive `configname` header in PRZAC forced-cvar files instead of logging it as an invalid rule.
 - Load bounded numeric PRZAC CVAR rules from `przac_cvarFile` and retain built-in protections when the optional file is empty or unavailable.
 

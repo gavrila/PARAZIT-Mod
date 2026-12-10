@@ -1,6 +1,6 @@
 #include <bgame/impl.h>
 #include <game/parazit_globals.h>
-#include <game/xm_main_ext.h>
+#include <game/parazit_main_ext.h>
 #include <cstdio>
 #include <cstdlib>
 
