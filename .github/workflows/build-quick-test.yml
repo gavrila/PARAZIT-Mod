@@ -22,7 +22,7 @@ permissions:
 jobs:
   build-linux64-quick:
     name: Quick Test Build - Linux 64-bit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
