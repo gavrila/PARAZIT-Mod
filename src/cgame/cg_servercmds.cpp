@@ -375,7 +375,7 @@ void CG_ParseParazitinfo2( void) {
     // Older servers omit O; retain their native Limbo camera behavior.
     {
         const char* const objectiveCam = Info_ValueForKey( info, "O" );
-        cgs.sv_objectiveCam = objectiveCam[0] ? ( atoi( objectiveCam ) != 0 ) : qtrue;
+        cgs.sv_objectiveCam = objectiveCam[0] ? ( atoi( objectiveCam ) != 0 ? qtrue : qfalse ) : qtrue;
     }
 
 }
