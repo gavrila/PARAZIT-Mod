@@ -24,7 +24,7 @@ permissions:
 jobs:
   build-linux64-qagame:
     name: Build Linux 64-bit qagame (Server)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -52,7 +52,7 @@ jobs:
 
   build-windows-cgame-ui:
     name: Build Windows 32/64-bit cgame/ui (Client)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -96,7 +96,7 @@ jobs:
   build-summary:
     name: Build Summary
     needs: [build-linux64-qagame, build-windows-cgame-ui]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: always()
     steps:
       - name: Generate build summary
