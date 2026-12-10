@@ -21,6 +21,7 @@
 - Generate the new server settings from native cvar registrations.
 - Require a server restart after changing the latched game-mode setting and document the verified runtime setup.
 - Generate English-only comments in server configuration templates.
+- Document the Omni-Bot 0.92 team-balancing setting for Zombie Mode.
 
 ### Fixed
 

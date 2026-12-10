@@ -46,6 +46,12 @@ team selection logic. When a zombie kills a human, the victim becomes a zombie
 after the configured delay and joins the zombie team. The round ends when no
 connected humans remain. Bots can join either side and can infect players.
 
+For Zombie Mode with Omni-Bot 0.92, set `BalanceTeams = 0` in the active
+Omni-Bot configuration. Zombie Mode assigns teams by infection status. With
+Omni-Bot balancing enabled, the bot manager can repeatedly request moves
+that the game rejects to preserve those roles. Restore the original bot
+setting when returning to a mode that uses normal team balancing.
+
 Choose a map whose teams, spawns, and round flow suit this team-based mode.
 Objective-specific construction and map scripts remain present, but are not
 converted into zombie objectives.

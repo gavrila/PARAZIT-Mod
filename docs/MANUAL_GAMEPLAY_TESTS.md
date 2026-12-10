@@ -100,6 +100,9 @@ the server after changing the latched `g_parazitGameMode` setting.
   that zombies spawn with a knife and cannot pick up weapons or ammo.
 - [ ] Check immediate infection and delays of 1 and 60 seconds. Confirm a
   victim joins the zombie side only when the delay expires.
+- [ ] For the Omni-Bot 0.92 Zombie test, set `BalanceTeams = 0` in the
+  isolated bot configuration. Confirm the console does not repeatedly report
+  attempted bot moves between role-locked teams.
 - [ ] Test zombies and humans with Omni-Bots, disconnects, reconnects,
   spectators, limbo, and map restart.
 - [ ] Verify the round ends after all connected humans become zombies and does
