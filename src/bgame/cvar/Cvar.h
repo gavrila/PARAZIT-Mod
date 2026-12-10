@@ -110,6 +110,7 @@ namespace objects {
     // PRZAC enabled status - synced from server
     extern Cvar bg_przacEnabled;
     extern Cvar bg_przacModuleScan;
+    extern Cvar bg_przacMemoryScan;
     extern Cvar bg_przacAntiTamper;
     extern Cvar bg_przacSpeedhack;
 }

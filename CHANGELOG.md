@@ -22,6 +22,7 @@
 
 ### Fixed
 
+- Declare the replicated PRZAC memory-scan flag in the shared client cvar interface so cgame builds compile.
 - Route Gun Game stage progression and Zombie role, infection-delay, and round-end decisions through native helpers covered by deterministic regression tests.
 - Update the authentication/map-change regression test to include the renamed PARAZIT helper header so Windows builds remain valid.
 - Pin the mixed-platform quick build to Ubuntu 24.04 after the rolling Ubuntu image could not install its declared build dependencies.
