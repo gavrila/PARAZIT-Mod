@@ -15,7 +15,7 @@
 #include <unistd.h>
 #endif
 #include <bgame/impl.h>
-#include <bgame/xm_sha1.h>
+#include <bgame/parazit_sha1.h>
 #include "parazit_globals.h"
 
 // Reference to global CVAR
@@ -145,7 +145,7 @@ std::string selectDatabasePath(const std::string& directory, const std::string& 
     uint8_t bytes[12];
     char suffix[sizeof(bytes) * 2 + 1];
     sqlite3_randomness(sizeof(bytes), bytes);
-    xm_sha1::toHex(bytes, sizeof(bytes), suffix);
+    parazit_sha1::toHex(bytes, sizeof(bytes), suffix);
     const std::string staging = current + ".migration-" + suffix;
     const std::string stagedBackup = staging + ".bak";
     const std::string backup = legacy + ".bak";
@@ -350,7 +350,7 @@ void createServerBackup() {
     uint8_t bytes[4];
     char suffix[sizeof(bytes) * 2 + 1];
     sqlite3_randomness(sizeof(bytes), bytes);
-    xm_sha1::toHex(bytes, sizeof(bytes), suffix);
+    parazit_sha1::toHex(bytes, sizeof(bytes), suffix);
     const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now().time_since_epoch()).count();
     const std::string name = "backup-" + std::to_string(now) + "-0" + suffix;

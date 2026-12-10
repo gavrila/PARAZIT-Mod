@@ -1,5 +1,5 @@
-#ifndef CGAME_XM_SERVER_COMMANDS_HANDLER_H
-#define CGAME_XM_SERVER_COMMANDS_HANDLER_H
+#ifndef CGAME_PARAZIT_SERVER_COMMANDS_HANDLER_H
+#define CGAME_PARAZIT_SERVER_COMMANDS_HANDLER_H
 
 #include <string>
 #include <vector>
@@ -48,4 +48,4 @@ extern std::shared_ptr<ServerCommandsHandler> g_serverCommandsHandler;
 
 } // namespace parazit
 
-#endif // CGAME_XM_SERVER_COMMANDS_HANDLER_H
+#endif // CGAME_PARAZIT_SERVER_COMMANDS_HANDLER_H

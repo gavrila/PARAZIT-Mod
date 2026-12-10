@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_compat.h>
 
 void CG_CampaignInfo_f( void ) {
 	int i;
@@ -1232,7 +1233,7 @@ qboolean CG_ConsoleCommand( void ) {
 
 	cmd = CG_Argv(0);
 
-	if (!Q_stricmp(cmd, "xmodinfo")) cmd = "parazitinfo";
+	if (!Q_stricmp(cmd, PARAZIT_LEGACY_INFO_COMMAND)) cmd = "parazitinfo";
 	for ( i = 0 ; i < int(sizeof( commands ) / sizeof( commands[0] )) ; i++ ) {
 		if ( !Q_stricmp( cmd, commands[i].cmd ) ) {
 			commands[i].function();

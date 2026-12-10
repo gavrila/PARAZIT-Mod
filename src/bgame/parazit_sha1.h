@@ -1,5 +1,5 @@
-#ifndef BGAME_XM_SHA1_H
-#define BGAME_XM_SHA1_H
+#ifndef BGAME_PARAZIT_SHA1_H
+#define BGAME_PARAZIT_SHA1_H
 
 #include <cstdint>
 #include <cstring>
@@ -9,7 +9,7 @@
 // Simple SHA1 implementation for authentication
 ///////////////////////////////////////////////////////////////////////////////
 
-namespace xm_sha1 {
+namespace parazit_sha1 {
 
 class SHA1 {
 private:
@@ -166,6 +166,6 @@ inline std::string hashString(const std::string& input) {
     return std::string(hexOutput);
 }
 
-} // namespace xm_sha1
+} // namespace parazit_sha1
 
-#endif // BGAME_XM_SHA1_H
+#endif // BGAME_PARAZIT_SHA1_H

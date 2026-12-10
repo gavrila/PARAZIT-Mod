@@ -200,8 +200,8 @@
     <ClCompile Include="win32/cg_hardware.cpp" />
     <ClCompile Include="win32/cg_hardware.cpp" />
     <ClCompile Include="win32/cg_minimize.cpp" />
-    <ClCompile Include="xm_client_auth.cpp" />
-    <ClCompile Include="xm_server_commands_handler.cpp" />
+    <ClCompile Include="parazit_client_auth.cpp" />
+    <ClCompile Include="parazit_server_commands_handler.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="../bgame/Engine.h" />
@@ -224,8 +224,8 @@
     <ClInclude Include="../bgame/str/public.h" />
     <ClInclude Include="../bgame/str/util.h" />
     <ClInclude Include="../bgame/surfaceflags.h" />
-    <ClInclude Include="../bgame/xm_auth_shared.h" />
-    <ClInclude Include="../bgame/xm_sha1.h" />
+    <ClInclude Include="../bgame/parazit_auth_shared.h" />
+    <ClInclude Include="../bgame/parazit_sha1.h" />
     <ClInclude Include="../ui/ui_shared.h" />
     <ClInclude Include="CBulletVolume.h" />
     <ClInclude Include="CHitVolume.h" />
@@ -246,8 +246,8 @@
     <ClInclude Include="przac/przac_memory.h" />
     <ClInclude Include="przac/przac_screenshot.h" />
     <ClInclude Include="tr_types.h" />
-    <ClInclude Include="xm_client_auth.h" />
-    <ClInclude Include="xm_server_commands_handler.h" />
+    <ClInclude Include="parazit_client_auth.h" />
+    <ClInclude Include="parazit_server_commands_handler.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

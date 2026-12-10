@@ -4,9 +4,9 @@
 #include <game/g_lua.h>
 #include <game/g_antirush.h>
 #include <game/przac/przac_server.h>
-#include <bgame/xm_auth_shared.h>
+#include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
-#include <game/xm_main_ext.h>
+#include <game/parazit_main_ext.h>
 
 void BotDebug(int clientNum);
 void GetBotAutonomies(int clientNum, int *weapAutonomy, int *moveAutonomy);	

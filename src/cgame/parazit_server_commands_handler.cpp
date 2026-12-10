@@ -1,4 +1,4 @@
-#include "xm_server_commands_handler.h"
+#include "parazit_server_commands_handler.h"
 #include <cgame/cg_local.h>
 
 namespace parazit {

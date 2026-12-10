@@ -1,14 +1,14 @@
-#ifndef BGAME_XM_AUTH_SHARED_H
-#define BGAME_XM_AUTH_SHARED_H
+#ifndef BGAME_PARAZIT_AUTH_SHARED_H
+#define BGAME_PARAZIT_AUTH_SHARED_H
 
-#include <bgame/xm_sha1.h>
+#include <bgame/parazit_sha1.h>
 
 ///////////////////////////////////////////////////////////////////////////////
 // Authentication constants shared between client (cgame) and server (game)
 // Based on ETJump implementation
 ///////////////////////////////////////////////////////////////////////////////
 
-namespace xm_auth {
+namespace parazit_auth {
     // Server -> Client commands
     const char* const CMD_GUID_REQUEST = "guid_request";
     
@@ -45,12 +45,12 @@ namespace xm_auth {
 
         const std::string message = innerPad + "PARAZIT auto roles v1:" + nonce + guid;
         uint8_t digest[20];
-        xm_sha1::SHA1 inner;
+        parazit_sha1::SHA1 inner;
         inner.update(reinterpret_cast<const uint8_t*>(message.data()), message.size());
         inner.finalize(digest);
         outerPad.append(reinterpret_cast<const char*>(digest), sizeof(digest));
-        return xm_sha1::hashString(outerPad);
+        return parazit_sha1::hashString(outerPad);
     }
 }
 
-#endif // BGAME_XM_AUTH_SHARED_H
+#endif // BGAME_PARAZIT_AUTH_SHARED_H

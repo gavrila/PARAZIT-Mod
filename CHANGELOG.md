@@ -48,6 +48,8 @@
 
 ### Modified
 
+- Rename authentication, hashing, server-command and privilege-helper files and namespaces to PARAZIT while retaining legacy GUID filenames and protocol values for compatibility.
+
 - Restored original PARAZIT panel, header, button, and logo art in the in-game main and options menus.
 - Restored the PARAZIT Clan menu with links to the current website, Discord and credits menus.
 - Packaged the original Limbo background and frame art with the client.

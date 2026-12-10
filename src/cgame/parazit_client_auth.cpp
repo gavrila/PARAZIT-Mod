@@ -1,8 +1,8 @@
 #include <bgame/parazit_compat.h>
-#include "xm_client_auth.h"
-#include "xm_server_commands_handler.h"
-#include <bgame/xm_auth_shared.h>
-#include <bgame/xm_sha1.h>
+#include "parazit_client_auth.h"
+#include "parazit_server_commands_handler.h"
+#include <bgame/parazit_auth_shared.h>
+#include <bgame/parazit_sha1.h>
 #include <cgame/cg_local.h>
 
 #ifdef _WIN32
@@ -37,7 +37,7 @@
 #undef max
 #endif
 
-namespace xm_client_auth {
+namespace parazit_client_auth {
 
 namespace {
     std::string g_guid;
@@ -72,7 +72,7 @@ std::string generateUUID() {
 
 namespace {
 constexpr const char* guidFilename = "parazitguid.dat";
-constexpr const char* legacyGuidFilename = "xmodguid.dat";
+constexpr const char* legacyGuidFilename = PARAZIT_LEGACY_GUID_FILENAME;
 
 std::string readGuidFile(const char* filename) {
     fileHandle_t f = 0;
@@ -261,12 +261,12 @@ void login() {
     std::string hwid = getHwid();
 
     // Hash both with SHA1
-    std::string hashedGuid = xm_sha1::hashString(guid);
-    std::string hashedHwid = xm_sha1::hashString(hwid);
+    std::string hashedGuid = parazit_sha1::hashString(guid);
+    std::string hashedHwid = parazit_sha1::hashString(hwid);
     
     // Build command string
     std::stringstream cmd;
-    cmd << xm_auth::CMD_AUTHENTICATE << " " << hashedGuid << " " << hashedHwid;
+    cmd << parazit_auth::CMD_AUTHENTICATE << " " << hashedGuid << " " << hashedHwid;
     std::string cmdStr = cmd.str();
 
     // Send authenticate command to server
@@ -280,14 +280,14 @@ void handleGuidRequest() {
 }
 
 void handleRoleChallenge(const std::string& nonce) {
-    char key[xm_auth::ROLE_KEY_LENGTH + 2];
+    char key[parazit_auth::ROLE_KEY_LENGTH + 2];
     trap_Cvar_VariableStringBuffer("cg_parazitAutoRoleKey", key, sizeof(key));
-    if (!xm_auth::isRoleHex(key, xm_auth::ROLE_KEY_LENGTH) ||
-        !xm_auth::isRoleHex(nonce, xm_auth::ROLE_NONCE_LENGTH)) {
+    if (!parazit_auth::isRoleHex(key, parazit_auth::ROLE_KEY_LENGTH) ||
+        !parazit_auth::isRoleHex(nonce, parazit_auth::ROLE_NONCE_LENGTH)) {
         return;
     }
 
-    g_pendingRoleProof = xm_auth::roleProof(key, nonce, xm_sha1::hashString(getGuid()));
+    g_pendingRoleProof = parazit_auth::roleProof(key, nonce, parazit_sha1::hashString(getGuid()));
     g_roleProofAttempts = 0;
 }
 
@@ -338,7 +338,7 @@ void frame() {
     if (!g_pendingRoleProof.empty()) {
         const auto now = static_cast<uint32_t>(trap_Milliseconds());
         if (now - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
-            trap_SendClientCommand(va("%s %s", xm_auth::CMD_ROLE_PROOF, g_pendingRoleProof.c_str()));
+            trap_SendClientCommand(va("%s %s", parazit_auth::CMD_ROLE_PROOF, g_pendingRoleProof.c_str()));
             if (++g_roleProofAttempts == ROLE_PROOF_MAX_ATTEMPTS) {
                 acknowledgeRoleProof();
             }
@@ -357,4 +357,4 @@ void shutdown() {
 
 ///////////////////////////////////////////////////////////////////////////////
 
-} // namespace xm_client_auth
+} // namespace parazit_client_auth

@@ -118,10 +118,10 @@
     <ClInclude Include="../bgame/surfaceflags.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/xm_auth_shared.h">
+    <ClInclude Include="../bgame/parazit_auth_shared.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/xm_sha1.h">
+    <ClInclude Include="../bgame/parazit_sha1.h">
       <Filter>../bgame</Filter>
     </ClInclude>
     <ClInclude Include="keycodes.h" />

@@ -1,5 +1,5 @@
-#ifndef CGAME_XM_CLIENT_AUTH_H
-#define CGAME_XM_CLIENT_AUTH_H
+#ifndef CGAME_PARAZIT_CLIENT_AUTH_H
+#define CGAME_PARAZIT_CLIENT_AUTH_H
 
 #include <string>
 
@@ -16,7 +16,7 @@
 // Client-side authentication module
 ///////////////////////////////////////////////////////////////////////////////
 
-namespace xm_client_auth {
+namespace parazit_client_auth {
 
 // Initialize authentication system
 void init();
@@ -41,6 +41,6 @@ std::string getGuid();
 // Collect hardware ID
 std::string getHwid();
 
-} // namespace xm_client_auth
+} // namespace parazit_client_auth
 
-#endif // CGAME_XM_CLIENT_AUTH_H
+#endif // CGAME_PARAZIT_CLIENT_AUTH_H

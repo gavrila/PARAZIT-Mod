@@ -1,9 +1,9 @@
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
 #include <game/g_local.h>
-#include <game/xm_main_ext.h>
+#include <game/parazit_main_ext.h>
 #include <game/przac/przac_server.h>
-#include <bgame/xm_auth_shared.h>
+#include <bgame/parazit_auth_shared.h>
 #include <bgame/przac_common.h>
 #include <game/parazit_globals.h>
 #include <game/Client.h>
@@ -35,15 +35,15 @@ static bool MatchesAutoRole(const char* entries, const std::string& guid,
 	std::istringstream configured(entries);
 	std::string entry;
 	while (configured >> entry) {
-		if (entry.size() != xm_auth::GUID_LENGTH + 1 + xm_auth::ROLE_KEY_LENGTH ||
-		    entry[xm_auth::GUID_LENGTH] != ':' ||
-		    Q_stricmp(entry.substr(0, xm_auth::GUID_LENGTH).c_str(), guid.c_str())) {
+		if (entry.size() != parazit_auth::GUID_LENGTH + 1 + parazit_auth::ROLE_KEY_LENGTH ||
+		    entry[parazit_auth::GUID_LENGTH] != ':' ||
+		    Q_stricmp(entry.substr(0, parazit_auth::GUID_LENGTH).c_str(), guid.c_str())) {
 			continue;
 		}
 
-		const std::string key = entry.substr(xm_auth::GUID_LENGTH + 1);
-		if (xm_auth::isRoleHex(key, xm_auth::ROLE_KEY_LENGTH)) {
-			const std::string expected = xm_auth::roleProof(key, nonce, guid);
+		const std::string key = entry.substr(parazit_auth::GUID_LENGTH + 1);
+		if (parazit_auth::isRoleHex(key, parazit_auth::ROLE_KEY_LENGTH)) {
+			const std::string expected = parazit_auth::roleProof(key, nonce, guid);
 			unsigned int difference = 0;
 			for (size_t i = 0; i < expected.size(); ++i) {
 				difference |= expected[i] ^ proof[i];
@@ -66,10 +66,10 @@ void RequestAutoRoleProof(int clientNum) {
 	pers.autoRolePending = false;
 	if (!g_autoShoutcaster.string[0] && !g_autoReferee.string[0]) return;
 
-	uint8_t nonce[xm_auth::ROLE_NONCE_LENGTH / 2];
+	uint8_t nonce[parazit_auth::ROLE_NONCE_LENGTH / 2];
 	sqlite3_randomness(sizeof(nonce), nonce);
-	xm_sha1::toHex(nonce, sizeof(nonce), pers.autoRoleNonce);
-	trap_SendServerCommand(clientNum, va("%s %s", xm_auth::CMD_ROLE_CHALLENGE, pers.autoRoleNonce));
+	parazit_sha1::toHex(nonce, sizeof(nonce), pers.autoRoleNonce);
+	trap_SendServerCommand(clientNum, va("%s %s", parazit_auth::CMD_ROLE_CHALLENGE, pers.autoRoleNonce));
 }
 
 static void ApplyAutoRoles(int clientNum) {
@@ -83,10 +83,10 @@ static void ApplyAutoRoles(int clientNum) {
 
 	const std::string nonce = ent.client->pers.autoRoleNonce;
 	ent.client->pers.autoRoleNonce[0] = '\0';
-	char proof[xm_auth::ROLE_PROOF_LENGTH + 2];
+	char proof[parazit_auth::ROLE_PROOF_LENGTH + 2];
 	trap_Argv(1, proof, sizeof(proof));
-	if (!isValidHexString(proof, xm_auth::ROLE_PROOF_LENGTH)) return;
-	trap_SendServerCommand(clientNum, xm_auth::CMD_ROLE_ACK);
+	if (!isValidHexString(proof, parazit_auth::ROLE_PROOF_LENGTH)) return;
+	trap_SendServerCommand(clientNum, parazit_auth::CMD_ROLE_ACK);
 
 	const std::string& guid = g_sessions[clientNum]->getGuid();
 	auto& sess = ent.client->sess;
@@ -143,7 +143,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		return qtrue;
 	}
 
-	if (!Q_stricmp(cmd, xm_auth::CMD_ROLE_PROOF)) {
+	if (!Q_stricmp(cmd, parazit_auth::CMD_ROLE_PROOF)) {
 		ApplyAutoRoles(clientNum);
 		return qtrue;
 	}
@@ -174,7 +174,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticate received\n", clientNum, clientName);
 
 		// Validate GUID and HWID format (SHA1 hex = 40 chars)
-		if (isValidHexString(guid, xm_auth::GUID_LENGTH) && isValidHexString(hwid, xm_auth::HWID_LENGTH)) {
+		if (isValidHexString(guid, parazit_auth::GUID_LENGTH) && isValidHexString(hwid, parazit_auth::HWID_LENGTH)) {
 			// Check for duplicate parazitguid - reject if another client already authenticated with the same GUID
 			for (int i = 0; i < level.numConnectedClients; i++) {
 				int otherNum = level.sortedClients[i];

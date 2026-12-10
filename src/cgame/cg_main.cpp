@@ -8,8 +8,8 @@
 
 #include <bgame/impl.h>
 #include <cgame/przac/przac_client.h>
-#include <cgame/xm_client_auth.h>
-#include <cgame/xm_server_commands_handler.h>
+#include <cgame/parazit_client_auth.h>
+#include <cgame/parazit_server_commands_handler.h>
 
 displayContextDef_t cgDC;
 
@@ -3113,7 +3113,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
     parazit::g_serverCommandsHandler = std::make_shared<parazit::ServerCommandsHandler>();
     
     przac::Client::init();  // Initialize PRZAC client module
-    xm_client_auth::init(); // Initialize authentication module
+    parazit_client_auth::init(); // Initialize authentication module
 
 	// load a few needed things before we do any screen updates
 	cgs.media.charsetShader		= trap_R_RegisterShader( "gfx/2d/hudchars" ); //trap_R_RegisterShader( "gfx/2d/bigchars" );
@@ -3359,7 +3359,7 @@ void CG_Shutdown( void ) {
     molotov::shutdown();
 	process.shutdown();
 	przac::Client::shutdown(); // Shutdown PRZAC client module
-	xm_client_auth::shutdown(); // Shutdown authentication module
+	parazit_client_auth::shutdown(); // Shutdown authentication module
 	
 	// Cleanup server commands handler
 	if (parazit::g_serverCommandsHandler) {

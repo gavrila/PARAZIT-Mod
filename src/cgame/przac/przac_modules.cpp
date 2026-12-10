@@ -1,7 +1,7 @@
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
-#include <bgame/xm_md5.h>
-#include <bgame/xm_sha1.h>
+#include <bgame/parazit_md5.h>
+#include <bgame/parazit_sha1.h>
 #include <cgame/przac/przac_modules.h>
 
 #ifdef min
@@ -58,8 +58,8 @@ static size_t nextModule = 0;
 static std::deque<ModuleReport> readyReports;
 static unsigned sentReports = 0;
 static bool transferActive = false;
-static xm_md5::MD5 md5;
-static xm_sha1::SHA1 sha1;
+static parazit_md5::MD5 md5;
+static parazit_sha1::SHA1 sha1;
 static uint64_t expectedBytes = 0;
 static uint64_t readBytes = 0;
 static std::string activeBasename;
@@ -268,10 +268,10 @@ static void finishFile() {
         ModuleReport report;
         uint8_t digest[20];
         md5.finalize(digest);
-        xm_md5::toHex(digest, report.md5);
+        parazit_md5::toHex(digest, report.md5);
         // Keep the existing checksum algorithm for legacy server rules.
         sha1.finalize(digest);
-        xm_sha1::toHex(digest, 20, report.sha1);
+        parazit_sha1::toHex(digest, 20, report.sha1);
         size_t length = activeBasename.size();
         if (length > MAX_BASENAME_BYTES) {
             length = MAX_BASENAME_BYTES;
@@ -285,7 +285,7 @@ static void finishFile() {
             const unsigned char c = static_cast<unsigned char>(activeBasename[i]);
             if (c < 32 || c == 127 || c == '/' || c == '\\' || c == ':') activeBasename[i] = '_';
         }
-        xm_sha1::toHex(reinterpret_cast<const uint8_t*>(activeBasename.data()),
+        parazit_sha1::toHex(reinterpret_cast<const uint8_t*>(activeBasename.data()),
                        length, report.basenameHex);
         readyReports.push_back(report);
     }

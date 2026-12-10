@@ -4,10 +4,10 @@
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
-#include <bgame/xm_auth_shared.h>
-#include <bgame/xm_sha1.h>
+#include <bgame/parazit_auth_shared.h>
+#include <bgame/parazit_sha1.h>
 #include <game/parazit_globals.h>
-#include <game/xm_main_ext.h>
+#include <game/parazit_main_ext.h>
 #include <game/g_geoip.h>
 #include <game/przac/przac_server.h>
 #include <game/vpn_globals.h>
@@ -115,7 +115,7 @@ static std::string collectServerHwid() {
     }
 #endif
 
-    g_serverHwid = xm_sha1::hashString(ss.str());
+    g_serverHwid = parazit_sha1::hashString(ss.str());
     return g_serverHwid;
 }
 
@@ -2586,7 +2586,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 			// Generate a unique bot GUID using SHA1 hash of bot name + identifier
 			// This ensures each bot has a consistent, unique GUID
 			std::string botIdentifier = PARAZIT_LEGACY_BOT_HASH_PREFIX + std::string(client->pers.netname);
-			std::string botGuid = xm_sha1::hashString(botIdentifier);
+			std::string botGuid = parazit_sha1::hashString(botIdentifier);
 			
 			// Use the server's hardware ID for bots instead of generating a unique one per slot
 			std::string botHwid = collectServerHwid();
@@ -2638,7 +2638,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 			// Restore XP for bot now that we have the correct SHA1 GUID
 			// G_InitSessionData() was called earlier (line ~2452) with the initial
 			// BOT GUID before the SHA1 GUID was set up, so xpRestore() failed.
-			// This mirrors the regular player flow in xm_main_ext.cpp where
+			// This mirrors the regular player flow in parazit_main_ext.cpp where
 			// xpRestore() is called again after authentication provides the real GUID.
 			if (g_xpSave.integer) {
 				g_clientObjects[clientNum].xpRestore();

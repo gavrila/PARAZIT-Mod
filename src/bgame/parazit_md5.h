@@ -1,12 +1,12 @@
-#ifndef BGAME_XM_MD5_H
-#define BGAME_XM_MD5_H
+#ifndef BGAME_PARAZIT_MD5_H
+#define BGAME_PARAZIT_MD5_H
 
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 
 // MD5 identifies known module files; it is not used for authentication.
-namespace xm_md5 {
+namespace parazit_md5 {
 
 class MD5 {
 public:
@@ -126,6 +126,6 @@ inline void toHex(const uint8_t digest[16], char output[33]) {
     output[32] = '\0';
 }
 
-} // namespace xm_md5
+} // namespace parazit_md5
 
-#endif // BGAME_XM_MD5_H
+#endif // BGAME_PARAZIT_MD5_H

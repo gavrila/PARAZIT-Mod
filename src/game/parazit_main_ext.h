@@ -1,5 +1,5 @@
-#ifndef GAME_XM_MAIN_EXT_H
-#define GAME_XM_MAIN_EXT_H
+#ifndef GAME_PARAZIT_MAIN_EXT_H
+#define GAME_PARAZIT_MAIN_EXT_H
 
 ///////////////////////////////////////////////////////////////////////////////
 // PARAZIT Main Extensions
@@ -28,4 +28,4 @@ void RequestAutoRoleProof(int clientNum);
 
 } // namespace parazit
 
-#endif // GAME_XM_MAIN_EXT_H
+#endif // GAME_PARAZIT_MAIN_EXT_H

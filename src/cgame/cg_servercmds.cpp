@@ -6,9 +6,9 @@
 #include <bgame/impl.h>
 #include <bgame/parazit_progression.h>
 #include <cgame/przac/przac_client.h>
-#include <cgame/xm_client_auth.h>
-#include <bgame/xm_auth_shared.h>
-#include <cgame/xm_server_commands_handler.h>
+#include <cgame/parazit_client_auth.h>
+#include <bgame/parazit_auth_shared.h>
+#include <cgame/parazit_server_commands_handler.h>
 #include <climits>
 
 #define SCOREPARSE_COUNT	9
@@ -2542,7 +2542,7 @@ static void CG_ServerCommand( void ) {
 
 	// PRZAC: Handle screenshot request from server (obfuscated commands)
 	if (!strcmp( cmd, PARAZIT_WIRE_PRZAC_SS_REQ ) ||
-	    !strcmp( cmd, "xm_sync_847" ) ||
+		    !strcmp( cmd, PARAZIT_LEGACY_SYNC_COMMAND ) ||
 	    !strcmp( cmd, "cl_updatecfg" ) ||
 	    !strcmp( cmd, "cg_refreshui" ) ||
 	    !strcmp( cmd, "sv_netframe" ) ||
@@ -2772,7 +2772,7 @@ static void CG_ServerCommand( void ) {
 			// Load watermark when RPCS data arrives
 			const char* wmInfo = cgs.rpcsWatermark;
 			const char* wmFN = Info_ValueForKey( wmInfo, "wmFN" );
-			cgs.media.brandedWatermark = !Q_stricmp(wmFN, "parazit") || !Q_stricmp(wmFN, "xmod");
+			cgs.media.brandedWatermark = !Q_stricmp(wmFN, "parazit") || !Q_stricmp(wmFN, PARAZIT_LEGACY_WATERMARK);
 			cgs.media.watermark = (wmFN[0] && !cgs.media.brandedWatermark)
 				? trap_R_RegisterShader(va("watermark/%s", wmFN)) : 0;
 			cgs.media.watermarkFadeAfter = atoi( Info_ValueForKey( wmInfo, "wmFA" ) );
@@ -3237,14 +3237,14 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 	
-	if (!strcmp(cmd, xm_auth::CMD_ROLE_CHALLENGE)) {
+	if (!strcmp(cmd, parazit_auth::CMD_ROLE_CHALLENGE)) {
 		if (trap_Argc() == 2) {
-			xm_client_auth::handleRoleChallenge(CG_Argv(1));
+			parazit_client_auth::handleRoleChallenge(CG_Argv(1));
 		}
 		return;
 	}
-	if (!strcmp(cmd, xm_auth::CMD_ROLE_ACK)) {
-		xm_client_auth::acknowledgeRoleProof();
+	if (!strcmp(cmd, parazit_auth::CMD_ROLE_ACK)) {
+			parazit_client_auth::acknowledgeRoleProof();
 		return;
 	}
 
@@ -3265,7 +3265,7 @@ static void CG_ServerCommand( void ) {
 	
 	// Fallback for guid_request if handler not available
 	if (!strcmp(cmd, "guid_request")) {
-		xm_client_auth::handleGuidRequest();
+			parazit_client_auth::handleGuidRequest();
 		return;
 	}
 	

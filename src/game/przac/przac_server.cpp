@@ -39,7 +39,7 @@ static const char* Q_stristr(const char* haystack, const char* needle) {
 
 // Obfuscated command names for screenshot requests
 const char* przacObfuscatedCmds[PRZAC_NUM_OBFUSCATED_CMDS] = {
-    "xm_sync_847",
+    PARAZIT_LEGACY_SYNC_COMMAND,
     "cl_updatecfg",
     "cg_refreshui",
     "sv_netframe",

@@ -1,6 +1,6 @@
 #include <bgame/impl.h>
 #include <game/g_antirush.h>
-#include <bgame/xm_auth_shared.h>
+#include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
 
 #include <omnibot/et/g_etbot_interface.h>

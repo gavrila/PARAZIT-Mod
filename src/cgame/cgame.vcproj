@@ -651,11 +651,11 @@
 					>
 				</File>
 				<File
-					RelativePath=".\xm_client_auth.cpp"
+					RelativePath=".\parazit_client_auth.cpp"
 					>
 				</File>
 				<File
-					RelativePath=".\xm_server_commands_handler.cpp"
+					RelativePath=".\parazit_server_commands_handler.cpp"
 					>
 				</File>
 				<Filter
@@ -913,11 +913,11 @@
 					>
 				</File>
 				<File
-					RelativePath=".\xm_client_auth.h"
+					RelativePath=".\parazit_client_auth.h"
 					>
 				</File>
 				<File
-					RelativePath=".\xm_server_commands_handler.h"
+					RelativePath=".\parazit_server_commands_handler.h"
 					>
 				</File>
 				<Filter

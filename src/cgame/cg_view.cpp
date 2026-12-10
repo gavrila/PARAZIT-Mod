@@ -3,7 +3,7 @@
 
 #include <bgame/impl.h>
 #include <cgame/przac/przac_client.h>
-#include <cgame/xm_client_auth.h>
+#include <cgame/parazit_client_auth.h>
 
 //========================
 extern 	pmove_t		cg_pmove;
@@ -1763,7 +1763,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	CG_UpdateCvars();
 
 	// Give pending role proofs priority over background anticheat reports.
-	xm_client_auth::frame();
+	parazit_client_auth::frame();
 
 	CG_SendPendingParazitProfileCommand();
 	przac::Client::frame();

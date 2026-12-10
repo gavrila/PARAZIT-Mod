@@ -20,5 +20,9 @@
 #define PARAZIT_LEGACY_CLIENT_HASH_SALT "xmod-unix-client"
 #define PARAZIT_LEGACY_SERVER_HASH_SALT "xmod-server"
 #define PARAZIT_LEGACY_BOT_HASH_PREFIX "XMOD_BOT_"
+#define PARAZIT_LEGACY_GUID_FILENAME "xmodguid.dat"
+#define PARAZIT_LEGACY_INFO_COMMAND "xmodinfo"
+#define PARAZIT_LEGACY_WATERMARK "xmod"
+#define PARAZIT_LEGACY_SYNC_COMMAND "xm_sync_847"
 
 #endif

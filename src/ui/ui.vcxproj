@@ -151,8 +151,8 @@
     <ClInclude Include="../bgame/str/public.h" />
     <ClInclude Include="../bgame/str/util.h" />
     <ClInclude Include="../bgame/surfaceflags.h" />
-    <ClInclude Include="../bgame/xm_auth_shared.h" />
-    <ClInclude Include="../bgame/xm_sha1.h" />
+    <ClInclude Include="../bgame/parazit_auth_shared.h" />
+    <ClInclude Include="../bgame/parazit_sha1.h" />
     <ClInclude Include="keycodes.h" />
     <ClInclude Include="ui_local.h" />
     <ClInclude Include="ui_public.h" />

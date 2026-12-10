@@ -445,7 +445,7 @@
     <ClCompile Include="str/util.cpp">
       <Filter>str</Filter>
     </ClCompile>
-    <ClCompile Include="xm_main_ext.cpp" />
+    <ClCompile Include="parazit_main_ext.cpp" />
     <ClCompile Include="parazit_database.cpp" />
     <ClCompile Include="parazit_globals.cpp" />
     <ClCompile Include="parazit_session.cpp" />
@@ -511,10 +511,10 @@
     <ClInclude Include="../bgame/surfaceflags.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/xm_auth_shared.h">
+    <ClInclude Include="../bgame/parazit_auth_shared.h">
       <Filter>../bgame</Filter>
     </ClInclude>
-    <ClInclude Include="../bgame/xm_sha1.h">
+    <ClInclude Include="../bgame/parazit_sha1.h">
       <Filter>../bgame</Filter>
     </ClInclude>
     <ClInclude Include="../omnibot/common/Base_Messages.h">
@@ -868,7 +868,7 @@
     <ClInclude Include="str/util.h">
       <Filter>str</Filter>
     </ClInclude>
-    <ClInclude Include="xm_main_ext.h" />
+    <ClInclude Include="parazit_main_ext.h" />
     <ClInclude Include="parazit_database.h" />
     <ClInclude Include="parazit_globals.h" />
     <ClInclude Include="parazit_session.h" />
