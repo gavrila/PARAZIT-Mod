@@ -105,7 +105,7 @@ set g_canisterKick "0"
 // Projectile kick speed, clamped to 50-1000.
 set g_canisterKickDistance "250"
 
-// Transfer kicked projectile ownership to the player; dynamite armed-state markers are preserved (0: off, 1: on).
+// Transfer eligible projectile ownership to the kicker (0: off, 1: on). Hand grenades always retain their original owner.
 set g_canisterKickOwner "0"
 
 // enable/disable word-censor feature.
@@ -447,6 +447,9 @@ set g_parazitFirstBlood "0"
 // Latched: takes effect after a server restart.
 set g_parazitGameMode "0"
 
+// Minimum milliseconds between kicks of the same hand grenade (0-5000).
+set g_parazitGrenadeKickCooldown "500"
+
 // Enemy kills required to advance one Gun Game weapon stage (1-10).
 set g_parazitGunGameKillsPerLevel "1"
 
@@ -479,6 +482,9 @@ set g_parazitRandomEvents "0"
 
 // Bitmask 1-1023: 1 low gravity, 2 speed, 4 combined, 8 knife party, 16 sniper war, 32 panzer madness, 64 unlimited ammo, 128 headshot only, 256 random weapon, 512 double XP; default 1023 enables all.
 set g_parazitRandomEventTypes "1023"
+
+// Battle Sense points for a revenge kill (0-100).
+set g_parazitRevengeXP "1"
 
 // Delay before an infected player changes to the zombie team (0-60 seconds).
 set g_parazitZombieRespawnDelay "0"

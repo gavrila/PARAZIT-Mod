@@ -356,6 +356,7 @@ struct gentity_s {
 	vec3_t		gDeltaBack;
 
 	int			nextthink;
+	int			grenadeKickReadyTime;
 	void		(*free)(gentity_t *self);
 	void		(*think)(gentity_t *self);
 	void		(*reached)(gentity_t *self);	// movers call this when hitting endpoint

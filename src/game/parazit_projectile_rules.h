@@ -6,4 +6,8 @@ inline bool ParazitCanKickDynamite(int teamState) {
 	return teamState >= 4;
 }
 
+inline int ParazitGrenadeKickCooldown(int milliseconds) {
+	return milliseconds < 0 ? 0 : milliseconds > 5000 ? 5000 : milliseconds;
+}
+
 #endif

@@ -1697,6 +1697,8 @@ void CG_SetKillNotification( const char *victimName, qboolean isRevenge,
 	}
 	cg.killNotifyTime = cg.time;
 	cg.killNotifyIsRevenge = isRevenge;
+	if (isRevenge && cg_killspreesounds.integer && cgs.media.sndSkillUp)
+		trap_S_StartLocalSound(cgs.media.sndSkillUp, CHAN_ANNOUNCER);
 	if (cg_parazitKillDetails.integer) {
 		if (headshot) Q_strcat(cg.killNotifyText, sizeof(cg.killNotifyText), " ^3Headshot^7");
 		if (streak >= 3)

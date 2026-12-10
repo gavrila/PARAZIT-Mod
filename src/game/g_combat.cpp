@@ -694,9 +694,10 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				isRevenge = ParazitConsumeRevengeTarget(attacker->client->lastkilledby_client,
 					self->s.number) ? qtrue : qfalse;
 				self->client->lastkilledby_client = attacker->s.number;
-				if (isRevenge) {
-					G_AddSkillPoints(attacker, SK_BATTLE_SENSE, 1.f);
-					G_DebugAddSkillPoints(attacker, SK_BATTLE_SENSE, 1.f, "revenge kill");
+				const int reward = ParazitClampCombatSetting(g_parazitRevengeXP.integer, 0, 100);
+				if (isRevenge && reward) {
+					G_AddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward));
+					G_DebugAddSkillPoints(attacker, SK_BATTLE_SENSE, static_cast<float>(reward), "revenge kill");
 				}
 			}
 

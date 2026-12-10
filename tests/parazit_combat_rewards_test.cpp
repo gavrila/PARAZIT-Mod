@@ -11,6 +11,10 @@ static void check(bool condition, const char* message) {
 }
 
 int main() {
+	check(ParazitGrenadeKickCooldown(-1) == 0 &&
+	      ParazitGrenadeKickCooldown(500) == 500 &&
+	      ParazitGrenadeKickCooldown(5001) == 5000,
+	      "grenade kick cooldown stays within its documented range");
 	int revengeTarget = 7;
 	check(!ParazitConsumeRevengeTarget(revengeTarget, 5) && revengeTarget == 7,
 	      "an unrelated kill preserves the revenge target");

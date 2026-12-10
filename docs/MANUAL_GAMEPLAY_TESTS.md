@@ -140,3 +140,8 @@ the server after changing the latched `g_parazitGameMode` setting.
   Verify the target survives respawn and grants one Battle Sense XP on revenge.
 - [ ] Verify a team change, disconnect, slot reuse, or map restart clears the
   target. Warmup kills, team kills, and bot kills must not create revenge.
+
+## Revenge rewards and hand grenades
+
+- [ ] With `g_revenge 1`, test `g_parazitRevengeXP` at 0 and 1. Confirm the HUD notice in both cases and toggle the audio with `cg_killspreesounds`.
+- [ ] With `g_canisterKick 1`, kick one Axis and one Allied hand grenade. Test the default 500 ms cooldown and values 0 and 5000 using `g_parazitGrenadeKickCooldown`. Confirm the original fuse, thrower damage credit and camera remain intact even with `g_canisterKickOwner 1`. Recheck armed objective dynamite.

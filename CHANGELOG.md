@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- Add configurable revenge XP and an optional revenge notification sound.
+- Preserve hand grenade ownership and fuse when kicked and add a per-grenade kick cooldown.
 - Clear stale revenge targets on disconnect and team changes, and grant revenge only for live kills between human opponents.
 
 - Equip the next Gun Game weapon immediately on stage advancement and exclude posthumous kills from progression.

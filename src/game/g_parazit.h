@@ -119,6 +119,8 @@ extern vmCvar_t g_banners;
 extern vmCvar_t g_canisterKick;
 extern vmCvar_t g_canisterKickOwner;
 extern vmCvar_t g_canisterKickDistance;
+extern vmCvar_t g_parazitGrenadeKickCooldown;
+extern vmCvar_t g_parazitRevengeXP;
 
 // Dual SMG
 extern vmCvar_t g_dualSMG;

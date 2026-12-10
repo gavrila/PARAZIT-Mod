@@ -2232,6 +2232,10 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 		return;
 	}
 
+	const bool handGrenade = ent->s.weapon == WP_GRENADE_LAUNCHER ||
+	                         ent->s.weapon == WP_GRENADE_PINEAPPLE;
+	if (handGrenade && level.time < ent->grenadeKickReadyTime) return;
+
 	// Get the kick direction based on player's facing direction
 	VectorCopy( other->client->ps.viewangles, kickDir );
 	kickDir[PITCH] = 0;  // Only use yaw for horizontal direction
@@ -2255,8 +2259,13 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 	ent->s.pos.trType = TR_GRAVITY;
 	ent->s.pos.trTime = level.time;
 
-	// Set new owner if enabled
-	if( g_canisterKickOwner.integer && other->client ) {
+	if (handGrenade) {
+		const int cooldown = ParazitGrenadeKickCooldown(g_parazitGrenadeKickCooldown.integer);
+		ent->grenadeKickReadyTime = level.time + cooldown;
+	}
+
+	// Hand grenades retain damage attribution and their original camera owner.
+	if( g_canisterKickOwner.integer && !handGrenade ) {
 		ent->r.ownerNum = other->s.number;
 		ent->parent = other;
 		// Dynamite uses teamNum + 4 to distinguish an unarmed charge. Keep that
