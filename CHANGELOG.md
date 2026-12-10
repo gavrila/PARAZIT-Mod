@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- Keep Gun Game and zombie loadouts when Omni-Bot refreshes class weapons after spawning.
+
 - Show legacy intermission awards if the extended awards message cannot be parsed.
 
 - Add configurable revenge XP and an optional revenge notification sound.

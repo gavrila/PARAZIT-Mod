@@ -1569,6 +1569,8 @@ qboolean _SetCovertSpawnWeapons(gclient_t *client)
 SetWolfSpawnWeapons
 ===========
 */
+static void G_ParazitSetZombieLoadout( gclient_t *client );
+
 void SetWolfSpawnWeapons( gclient_t *client ) 
 {
 	int		pc = client->sess.playerType;
@@ -1615,6 +1617,17 @@ void SetWolfSpawnWeapons( gclient_t *client )
 	// Abuse teamNum to store player class as well (can't see stats 
 	// for all clients in cgame)
 	client->ps.teamNum = pc;
+
+	if (g_parazitGameMode.integer == 1) {
+		G_ParazitSetGunGameLoadout(client);
+		client->ps.weaponstate = WEAPON_READY;
+		return;
+	}
+	if (g_parazitGameMode.integer == 2 && client->pers.parazitZombie) {
+		G_ParazitSetZombieLoadout(client);
+		client->ps.weaponstate = WEAPON_READY;
+		return;
+	}
 
 	// JPW NERVE -- zero out all ammo counts
 	memset(client->ps.ammo, 0, MAX_WEAPONS * sizeof(int));
@@ -3243,11 +3256,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	//		Bot_Event_Spawn(client->ps.clientNum);
 	//}
 
-	SetWolfSpawnWeapons( client ); 
-	if (g_parazitGameMode.integer == 1)
-		G_ParazitSetGunGameLoadout(client);
-	else if (g_parazitGameMode.integer == 2 && client->pers.parazitZombie)
-		G_ParazitSetZombieLoadout(client);
+	SetWolfSpawnWeapons( client );
 	
 	// START	Mad Doctor I changes, 8/17/2002
 
