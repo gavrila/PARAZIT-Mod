@@ -2304,6 +2304,7 @@ typedef struct {
 	char				rpcsFilterCams[32]; // Filtercams via RPCS
 	char				rpcsEndgameStats[MAX_INFO_STRING];
     char rpcsCombatAwards[MAX_INFO_STRING];
+    char rpcsPerformanceAwards[MAX_INFO_STRING];
     char rpcsRoundAwards[MAX_INFO_STRING]; // Endgame stats via RPCS
 
 	int					sv_missileCams;     // g_missileCams from server (bitflags)

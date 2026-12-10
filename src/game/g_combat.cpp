@@ -563,6 +563,14 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	// G_endKillSpree(self, attacker, meansOfDeath);
 	G_AddLoseSpree( self );
     self->client->pers.roundAwards.reviveSpree = 0;
+    if (cvars::gameState.ivalue == GS_PLAYING && !(self->r.svFlags & SVF_BOT)) {
+        auto& awards = self->client->pers.roundAwards;
+        const int life = level.time - self->client->pers.lastSpawnTime;
+        if (self->client->pers.lastSpawnTime > 0 && life > awards.longestLife)
+            awards.longestLife = life;
+        if (meansOfDeath == MOD_SUICIDE || (attacker == self && meansOfDeath != MOD_SWITCHTEAM))
+            ++awards.selfKills;
+    }
 
 	self->enemy = attacker;
 	// Jaybird - shrubbot shortcuts
@@ -688,6 +696,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			G_AddMultiKill(attacker);
 			G_ParazitCombatKill(attacker, self);
 			if (cvars::gameState.ivalue == GS_PLAYING && (attacker->r.svFlags & SVF_BOT) == 0) {
+				auto& awards = attacker->client->pers.roundAwards;
+				const int distance = static_cast<int>(Distance(attacker->r.currentOrigin, self->r.currentOrigin));
+				if (distance > awards.longestKill) awards.longestKill = distance;
 				int award = -1;
 				switch (meansOfDeath) {
 				case MOD_GOOMBA: award = ROUNDAWARD_GOOMBA; break;

@@ -357,11 +357,12 @@ panel_button_t debriefMissionAwardsWindow = {
 	NULL,	
 };
 
-static bool showCombatAwards;
+static int awardPage;
 static qboolean CG_Debriefing_Awards_KeyDown(panel_button_t*, int key) {
     roundAwardDisplay_t awards[PARAZIT_ROUND_AWARDS];
     if (key != K_MOUSE1 || !ParseRoundAwards(cgs.rpcsCombatAwards, awards)) return qfalse;
-    showCombatAwards = !showCombatAwards;
+    const int pageCount = ParseRoundAwards(cgs.rpcsPerformanceAwards, awards) ? 3 : 2;
+    awardPage = (awardPage + 1) % pageCount;
     return qtrue;
 }
 
@@ -1243,7 +1244,7 @@ void CG_Debriefing_Startup( void ) {
 	cgs.dbSelectedClient = cg.clientNum;
 
 	cgs.dbAwardsParsed = qfalse;
-	showCombatAwards = false;
+	awardPage = 0;
 
 	s = CG_ConfigString( CS_MULTI_MAPWINNER );
 	buf = Info_ValueForKey( s, "winner" );
@@ -2536,15 +2537,19 @@ void CG_Debreifing2_Awards_Draw( panel_button_t* button ) {
     roundAwardDisplay_t awards[PARAZIT_ROUND_AWARDS];
     roundAwardDisplay_t combatAwards[PARAZIT_ROUND_AWARDS];
     const bool hasCombat = ParseRoundAwards(cgs.rpcsCombatAwards, combatAwards);
-    const bool combatPage = hasCombat && showCombatAwards;
+    roundAwardDisplay_t performanceAwards[PARAZIT_ROUND_AWARDS];
+    const bool hasPerformance = ParseRoundAwards(cgs.rpcsPerformanceAwards, performanceAwards);
+    const bool combatPage = hasCombat && awardPage == 1;
+    const bool performancePage = hasPerformance && awardPage == 2;
     if (hasCombat) {
         CG_Text_Paint_Ext(button->rect.x + 20, button->rect.y + button->rect.h - 4,
-            .18f, .18f, clrTxtBck, combatPage ? "Click for round awards" : "Click for combat awards",
+            .18f, .18f, clrTxtBck, performancePage || (combatPage && !hasPerformance) ? "Click for round awards" :
+                combatPage ? "Click for performance awards" : "Click for combat awards",
             0, 0, 0, &cgs.media.limboFont2);
     }
-    if (combatPage || ParseRoundAwards(cgs.rpcsRoundAwards, awards)) {
-        const auto* displayed = combatPage ? combatAwards : awards;
-        const auto* titles = combatPage ? combatAwardTitles : roundAwardTitles;
+    if (combatPage || performancePage || ParseRoundAwards(cgs.rpcsRoundAwards, awards)) {
+        const auto* displayed = performancePage ? performanceAwards : combatPage ? combatAwards : awards;
+        const auto* titles = performancePage ? performanceAwardTitles : combatPage ? combatAwardTitles : roundAwardTitles;
         for (int i = 0; i < PARAZIT_ROUND_AWARDS; ++i) {
             if (!displayed[i].team || !displayed[i].name[0]) continue;
             CG_DrawPic(button->rect.x + 4, y + 2, 12, 12,

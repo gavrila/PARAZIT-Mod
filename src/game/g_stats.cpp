@@ -813,35 +813,62 @@ void G_BuildRoundAwards() {
     }
     trap_SendServerCommand(-1, va("xcs awards \"%s\"", buffer));
 
-    char* combat = level.rpcsCombatAwards;
-    combat[0] = 0;
-    for (int award = 0; award < ROUNDAWARD_COMBAT_COUNT; ++award) {
-        const gclient_t* winner = NULL;
-        int score = 0;
-        for (int slot = 0; slot < level.maxclients; ++slot) {
-            const gclient_t* client = &level.clients[slot];
-            if (client->pers.connected != CON_CONNECTED ||
-                (client->sess.sessionTeam != TEAM_AXIS && client->sess.sessionTeam != TEAM_ALLIES) ||
-                (g_entities[slot].r.svFlags & SVF_BOT)) continue;
-            const int candidate = client->pers.roundAwards.combatKills[award];
-            if (candidate > score) {
-                winner = client;
-                score = candidate;
+    for (int page = 0; page < 2; ++page) {
+        char* combat = page == 0 ? level.rpcsCombatAwards : level.rpcsPerformanceAwards;
+        combat[0] = 0;
+        for (int award = 0; award < PARAZIT_ROUND_AWARDS; ++award) {
+            const gclient_t* winner = NULL;
+            int score = 0;
+            for (int slot = 0; slot < level.maxclients; ++slot) {
+                const gclient_t* client = &level.clients[slot];
+                if (client->pers.connected != CON_CONNECTED ||
+                    (client->sess.sessionTeam != TEAM_AXIS && client->sess.sessionTeam != TEAM_ALLIES) ||
+                    (g_entities[slot].r.svFlags & SVF_BOT)) continue;
+                const auto& stats = client->pers.roundAwards;
+                int candidate = 0;
+                if (page == 0) {
+                    candidate = stats.combatKills[award];
+                } else {
+                    switch (award) {
+                    case 0: candidate = client->sess.deaths; break;
+                    case 1: candidate = stats.selfKills; break;
+                    case 2: candidate = stats.longestKill; break;
+                    case 3: {
+                        int life = stats.longestLife;
+                        if (g_entities[slot].health > 0 && client->pers.lastSpawnTime > 0 &&
+                            !(client->ps.pm_flags & PMF_LIMBO)) {
+                            const int current = level.time - client->pers.lastSpawnTime;
+                            if (current > life) life = current;
+                        }
+                        candidate = life / 1000;
+                        break;
+                    }
+                    case 4: candidate = stats.heals + client->sess.aWeaponStats[WS_SYRINGE].hits; break;
+                    case 5: candidate = stats.heals + stats.ammo + stats.engineerObjectives +
+                                        client->sess.aWeaponStats[WS_SYRINGE].hits; break;
+                    case 6: candidate = g_parazitMVP.integer ? client->sess.game_points : 0; break;
+                    default: break;
+                    }
+                }
+                if (candidate > score) {
+                    winner = client;
+                    score = candidate;
+                }
             }
+            if (!winner) {
+                Q_strcat(combat, sizeof(level.rpcsCombatAwards), ";; 0 ");
+                continue;
+            }
+            char name[MAX_NETNAME];
+            Q_strncpyz(name, winner->pers.netname, sizeof(name));
+            for (char* p = name; *p; ++p) {
+                if (*p == ';' || *p == '"' || *p == 92 || (unsigned char)*p < 32) *p = ' ';
+            }
+            Q_strcat(combat, sizeof(level.rpcsCombatAwards),
+                     va(";%s ^7(%i); %i ", name, score, winner->sess.sessionTeam));
         }
-        if (!winner) {
-            Q_strcat(combat, sizeof(level.rpcsCombatAwards), ";; 0 ");
-            continue;
-        }
-        char name[MAX_NETNAME];
-        Q_strncpyz(name, winner->pers.netname, sizeof(name));
-        for (char* p = name; *p; ++p) {
-            if (*p == ';' || *p == '"' || *p == 92 || (unsigned char)*p < 32) *p = ' ';
-        }
-        Q_strcat(combat, sizeof(level.rpcsCombatAwards),
-                 va(";%s ^7(%i); %i ", name, score, winner->sess.sessionTeam));
+        trap_SendServerCommand(-1, va("xcs %s \"%s\"", page == 0 ? "combatawards" : "performanceawards", combat));
     }
-    trap_SendServerCommand(-1, va("xcs combatawards \"%s\"", combat));
 }
 
 void G_BuildEndgameStats( void ) {

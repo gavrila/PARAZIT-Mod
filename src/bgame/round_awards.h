@@ -11,6 +11,7 @@ enum roundCombatAward_t {
 };
 struct roundAwardCounters_t {
     int combatKills[ROUNDAWARD_COMBAT_COUNT];
+    int longestKill, longestLife, selfKills;
     int bestSpree, reviveSpree, bestReviveSpree;
     int heals, engineerObjectives, uniforms, ammo;
 };
@@ -23,6 +24,10 @@ static const char* const combatAwardTitles[PARAZIT_ROUND_AWARDS] = {
     "Goomba King", "Knife King", "Poison Master", "Panzer King",
     "Rifle Grenade King", "Mortar King", "Grenade King", "Landmine King",
     "Artillery King", "Dynamite Master", "Revenge King", "Best Multikill"
+};
+static const char* const performanceAwardTitles[PARAZIT_ROUND_AWARDS] = {
+    "Most Unlucky Player", "Selfkill King", "Longest Kill (units)", "Longest Survival (s)",
+    "Best Medic", "Best Team Player", "Match MVP", "", "", "", "", ""
 };
 static const int roundAwardIconIds[PARAZIT_ROUND_AWARDS] = {0,1,3,4,5,7,9,10,11,13,14,15};
 #include <cstring>

@@ -1567,6 +1567,10 @@ static int G_SendXcsPhased( int clientNum ) {
         }
         break;
     case XCS_PHASE_ENDGAME:
+        if (level.rpcsPerformanceAwards[0]) {
+            trap_SendServerCommand(clientNum, va("xcs performanceawards \"%s\"", level.rpcsPerformanceAwards));
+            sent = 1;
+        }
         if (level.rpcsCombatAwards[0]) {
             trap_SendServerCommand(clientNum, va("xcs combatawards \"%s\"", level.rpcsCombatAwards));
             sent = 1;

@@ -1286,6 +1286,7 @@ static void CG_MapRestart( void ) {
 	cg.mapRestart = qtrue;
     cgs.rpcsRoundAwards[0] = 0;
     cgs.rpcsCombatAwards[0] = 0;
+    cgs.rpcsPerformanceAwards[0] = 0;
 	cg.timelimitWarnings = 0;
 	cgs.voteTime = 0;
 	cgs.dumpStatsTime = 0;
@@ -2811,6 +2812,8 @@ static void CG_ServerCommand( void ) {
 			cg.filtercams = atoi( cgs.rpcsFilterCams ) ? qtrue : qfalse;
 		} else if ( !Q_stricmp( type, "awards" ) ) {
             Q_strncpyz(cgs.rpcsRoundAwards, CG_Argv(2), sizeof(cgs.rpcsRoundAwards));
+        } else if ( !Q_stricmp( type, "performanceawards" ) ) {
+            Q_strncpyz(cgs.rpcsPerformanceAwards, CG_Argv(2), sizeof(cgs.rpcsPerformanceAwards));
         } else if ( !Q_stricmp( type, "combatawards" ) ) {
             Q_strncpyz(cgs.rpcsCombatAwards, CG_Argv(2), sizeof(cgs.rpcsCombatAwards));
         } else if ( !Q_stricmp( type, "e" ) ) {
