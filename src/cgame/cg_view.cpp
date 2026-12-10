@@ -1234,14 +1234,21 @@ int CG_CalcViewValues( void ) {
 
 
 	if( cg.showGameView ) {
-		VectorCopy( cgs.ccPortalPos, cg.refdef_current->vieworg );
-		if( cg.showGameView && cgs.ccPortalEnt != -1 ) {
-			vec3_t vec;
-			VectorSubtract( cg_entities[cgs.ccPortalEnt].lerpOrigin, cg.refdef_current->vieworg, vec );
-			vectoangles( vec, cg.refdefViewAngles );
+		if ( !cg_parazitObjectiveCam.integer || !cgs.sv_objectiveCam ) {
+			// A local opt-out or server revocation must also stop an already
+			// cached Limbo feed from rendering.
+			VectorCopy( ps->origin, cg.refdef_current->vieworg );
+			VectorCopy( ps->viewangles, cg.refdefViewAngles );
 		} else {
-			VectorCopy( cgs.ccPortalAngles, cg.refdefViewAngles );	
-		}		
+			VectorCopy( cgs.ccPortalPos, cg.refdef_current->vieworg );
+			if( cgs.ccPortalEnt != -1 ) {
+				vec3_t vec;
+				VectorSubtract( cg_entities[cgs.ccPortalEnt].lerpOrigin, cg.refdef_current->vieworg, vec );
+				vectoangles( vec, cg.refdefViewAngles );
+			} else {
+				VectorCopy( cgs.ccPortalAngles, cg.refdefViewAngles );
+			}
+		}
 	} else if( cg.renderingThirdPerson && (ps->eFlags & EF_MG42_ACTIVE || ps->eFlags & EF_AAGUN_ACTIVE )) { // Arnout: see if we're attached to a gun
 		centity_t *mg42 = &cg_entities[ps->viewlocked_entNum];
 		vec3_t	forward;
