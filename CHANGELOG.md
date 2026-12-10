@@ -17,6 +17,10 @@
 - Require a server restart after changing the latched game-mode setting and document the verified runtime setup.
 - Generate English-only comments in server configuration templates.
 
+### Fixed
+
+- Ignore the descriptive `configname` header in PRZAC forced-cvar files instead of logging it as an invalid rule.
+
 ## 2.5.1 (unreleased)
 
 ### Added

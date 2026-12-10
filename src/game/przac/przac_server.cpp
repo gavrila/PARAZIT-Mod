@@ -1706,6 +1706,12 @@ void Server::loadForceCvarConfig(const char* filename) {
     while (line) {
         char* cursor = line;
         const std::string directive = COM_ParseExt(&cursor, qfalse);
+        // The shipped rule file uses a configname header for humans. It is
+        // metadata, not a rule, so do not report it as invalid input.
+        if (directive.empty() || directive == "configname") {
+            line = strtok(NULL, "\n");
+            continue;
+        }
         const std::string name = COM_ParseExt(&cursor, qfalse);
         const std::string operation = COM_ParseExt(&cursor, qfalse);
         std::string value, maximum;
