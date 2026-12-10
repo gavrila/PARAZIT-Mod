@@ -399,7 +399,7 @@ set g_minGameClients "8"
 set g_misc "0"
 
 // Server allow-list bitmask (0-63): 1 Panzer, 2 mortar, 4 rifle grenade, 8 hand grenade, 16 landmine, 32 artillery. Objective camera remains in the Limbo panel.
-set g_missileCams "0"
+set g_missileCams "63"
 
 // adjusts the speed of movers.
 set g_moverScale "1.0"
@@ -451,7 +451,7 @@ set g_parazitGameMode "0"
 set g_parazitGunGameKillsPerLevel "1"
 
 // Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
-set g_parazitKillCam "0"
+set g_parazitKillCam "1"
 
 // Announce the highest-scoring human player at live match end (0: off, 1: on).
 set g_parazitMVP "0"

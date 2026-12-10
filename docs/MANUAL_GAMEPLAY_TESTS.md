@@ -61,7 +61,9 @@ the server after changing the latched `g_parazitGameMode` setting.
   leave the normal client snapshot.
 - [ ] Test loose dynamite interaction and confirm armed objective dynamite
   remains fixed and cannot be moved or kicked.
-- [ ] Enable server camera bits 1, 2, 4, 8, 16, and 32 one at a time; check
+- [ ] Confirm the distributed server defaults are `g_missileCams 63` and
+  `g_parazitKillCam 1`; disable each server bit and kill camera independently.
+  Enable server camera bits 1, 2, 4, 8, 16, and 32 one at a time; check
   client feed masks 0, each individual bit, and 63. A client must not see a
   server-disabled feed, and stale/deleted projectile entities must stop drawing.
 

@@ -598,7 +598,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitNemesisXP,  "g_parazitNemesisXP",   "2",        CVAR_ARCHIVE },
     { &g_parazitMVP,        "g_parazitMVP",         "0",        CVAR_ARCHIVE },
     { &g_parazitFirstBlood, "g_parazitFirstBlood",  "0",        CVAR_ARCHIVE },
-    { &g_parazitKillCam,    "g_parazitKillCam",     "0",        CVAR_ARCHIVE },
+    { &g_parazitKillCam,    "g_parazitKillCam",     "1",        CVAR_ARCHIVE },
     // g_noReload/g_noCharge synced via PARAZITINFO - both gameCvarTable and static.cpp need CVAR_PARAZITINFO
     { &g_noReload,          "g_noReload",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
     { &g_noCharge,          "g_noCharge",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
@@ -618,7 +618,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_adminChat,         "g_adminChat",          "1",        CVAR_ARCHIVE },
 
     // Missile Cameras
-    { &g_missileCams,       "g_missileCams",        "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_missileCams,       "g_missileCams",        "63",       CVAR_ARCHIVE | CVAR_PARAZITINFO },
 
     // Drop Objective / Drop Weapon
     { &g_dropObj,           "g_dropObj",            "0",        CVAR_ARCHIVE },
