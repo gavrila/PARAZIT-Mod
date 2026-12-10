@@ -63,6 +63,9 @@ the server after changing the latched `g_parazitGameMode` setting.
   remains fixed and cannot be moved or kicked.
 - [ ] Confirm the distributed server defaults are `g_missileCams 63` and
   `g_parazitKillCam 1`; disable each server bit and kill camera independently.
+  Verify `g_parazitObjectiveCam 1` allows eligible Limbo objective views, then
+  set it to `0` and confirm the server rejects requests. Test the client opt-out
+  `cg_parazitObjectiveCam 0` as well.
   Enable server camera bits 1, 2, 4, 8, 16, and 32 one at a time; check
   client feed masks 0, each individual bit, and 63. A client must not see a
   server-disabled feed, and stale/deleted projectile entities must stop drawing.

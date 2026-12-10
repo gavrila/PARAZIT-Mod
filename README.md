@@ -31,8 +31,9 @@ retains ET's built-in Last Man Standing mode, and provides nine configurable
 random events. Objective gameplay and random events remain unchanged by
 default. Its distributed server template enables all six server-authorized
 projectile camera feeds and the private post-death camera; administrators can
-disable feeds through `g_missileCams` and the kill camera through
-`g_parazitKillCam`. See the [game modes guide](docs/GAME_MODES.md) and the
+disable feeds through `g_missileCams`, the kill camera through
+`g_parazitKillCam`, and the Limbo objective camera through
+`g_parazitObjectiveCam`. See the [game modes guide](docs/GAME_MODES.md) and the
 [manual graphical test checklist](docs/MANUAL_GAMEPLAY_TESTS.md). These
 features are not part of a stable release until their automated and manual
 validation is complete.

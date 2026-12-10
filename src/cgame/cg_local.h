@@ -2306,6 +2306,7 @@ typedef struct {
     char rpcsRoundAwards[MAX_INFO_STRING]; // Endgame stats via RPCS
 
 	int					sv_missileCams;     // g_missileCams from server (bitflags)
+	qboolean				sv_objectiveCam;    // g_parazitObjectiveCam server authorization
 	int					sv_customClassMaxHP; // g_classesMaxHP active (any class has non-zero)
 } cgs_t;
 
@@ -2565,6 +2566,7 @@ extern	vmCvar_t		cg_drawSpawnShieldTimer;
 extern	vmCvar_t		cg_drawCam;
 extern	vmCvar_t		cg_parazitMissileCamTypes;
 extern	vmCvar_t		cg_parazitKillCam;
+extern	vmCvar_t		cg_parazitObjectiveCam;
 extern	vmCvar_t		cg_parazitBulletWhizz;
 
 // Kill/Death notifications

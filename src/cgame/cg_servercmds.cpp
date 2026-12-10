@@ -372,6 +372,12 @@ void CG_ParseParazitinfo2( void) {
     // Custom class max HP
     cgs.sv_customClassMaxHP = atoi( Info_ValueForKey( info, "M" ) );
 
+    // Older servers omit O; retain their native Limbo camera behavior.
+    {
+        const char* const objectiveCam = Info_ValueForKey( info, "O" );
+        cgs.sv_objectiveCam = objectiveCam[0] ? ( atoi( objectiveCam ) != 0 ) : qtrue;
+    }
+
 }
 
 /*
@@ -1938,6 +1944,12 @@ void CG_ParseWeaponStats( void ) {
 
 void CG_ParsePortalPos( void ) {
 	int i;
+
+	if ( !cg_parazitObjectiveCam.integer || !cgs.sv_objectiveCam ) {
+		cgs.ccCurrentCamObjective = -1;
+		cgs.ccPortalEnt = -1;
+		return;
+	}
 
 	cgs.ccCurrentCamObjective = atoi( CG_Argv( 1 ) );
 	cgs.ccPortalEnt =			atoi( CG_Argv( 8 ) );

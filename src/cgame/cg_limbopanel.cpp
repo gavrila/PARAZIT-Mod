@@ -2949,6 +2949,13 @@ void CG_LimboPanel_RequestWeaponStats( void ) {
 
 void CG_LimboPanel_RequestObjective( void ) {
 	int max = CG_LimboPanel_GetMaxObjectives();
+	if ( !cg_parazitObjectiveCam.integer || !cgs.sv_objectiveCam ) {
+		trap_SendClientCommand( "obj -1" );
+		cgs.ccRequestedObjective = CG_LimboPanel_GetMaxObjectives();
+		cgs.ccCurrentCamObjective = -1;
+		cgs.ccLastObjectiveRequestTime = cg.time;
+		return;
+	}
 
 	if( cgs.ccSelectedObjective != max && CG_LimboPanel_GetTeam() != TEAM_SPECTATOR ) {
 		trap_SendClientCommand( va("obj %i", cgs.ccSelectedObjective) );

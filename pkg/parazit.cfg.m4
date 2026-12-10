@@ -465,6 +465,9 @@ set g_parazitNemesisKills "3"
 // Battle Sense points for reaching the nemesis threshold (0-100).
 set g_parazitNemesisXP "2"
 
+// Enable the native Limbo objective camera (0: off, 1: on). Clients also control this view with cg_parazitObjectiveCam.
+set g_parazitObjectiveCam "1"
+
 // Duration of each random event in seconds, clamped to 5-300.
 set g_parazitRandomEventDuration "30"
 

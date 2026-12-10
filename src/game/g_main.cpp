@@ -427,6 +427,7 @@ vmCvar_t        g_parazitNemesisXP;
 vmCvar_t        g_parazitMVP;
 vmCvar_t        g_parazitFirstBlood;
 vmCvar_t        g_parazitKillCam;
+vmCvar_t        g_parazitObjectiveCam;
 vmCvar_t        g_noReload;          // Unlimited ammo, clips auto-refill
 vmCvar_t        g_noCharge;          // No charge usage
 vmCvar_t        g_instantSpawn;      // Players respawn instantly
@@ -599,6 +600,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitMVP,        "g_parazitMVP",         "0",        CVAR_ARCHIVE },
     { &g_parazitFirstBlood, "g_parazitFirstBlood",  "0",        CVAR_ARCHIVE },
     { &g_parazitKillCam,    "g_parazitKillCam",     "1",        CVAR_ARCHIVE },
+    { &g_parazitObjectiveCam, "g_parazitObjectiveCam", "1",     CVAR_ARCHIVE | CVAR_PARAZITINFO },
     // g_noReload/g_noCharge synced via PARAZITINFO - both gameCvarTable and static.cpp need CVAR_PARAZITINFO
     { &g_noReload,          "g_noReload",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
     { &g_noCharge,          "g_noCharge",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },

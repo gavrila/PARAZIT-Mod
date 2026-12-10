@@ -3515,6 +3515,16 @@ void Cmd_SelectedObjective_f ( gentity_t* ent ) {
 	trap_Argv( 1, buffer, 16 );
 	val = atoi(buffer) + 1;
 
+	// Objective portal feeds are an optional, server-authorized camera type.
+	// Permit the -1 request to clear a previously selected feed at any time.
+	if ( val > 0 && !g_parazitObjectiveCam.integer ) {
+		return;
+	}
+	if ( val > 0 && ent->client->sess.sessionTeam != TEAM_SPECTATOR &&
+		!( ent->client->ps.pm_flags & PMF_LIMBO ) ) {
+		return;
+	}
+
 
 	for( i = 0; i < level.numLimboCams; i++ ) {
 		if( !level.limboCams[i].spawn && level.limboCams[i].info == val ) {			
