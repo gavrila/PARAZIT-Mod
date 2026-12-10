@@ -4825,21 +4825,22 @@ static void G_ParazitGameModesFrame( void ) {
 			candidates[candidateCount++] = i;
 			if (!(g_entities[i].r.svFlags & SVF_BOT)) humans[humanCount++] = i;
 		}
-		if (candidateCount >= 2) {
-			const int *pool = humanCount ? humans : candidates;
-			const int count = humanCount ? humanCount : candidateCount;
-			zombie = pool[rand() % count];
-			for (i = 0; i < candidateCount; ++i) {
-				gentity_t *ent = &g_entities[candidates[i]];
-				ent->client->pers.parazitZombie = qfalse;
-				if (ent->client->sess.sessionTeam != TEAM_ALLIES)
-					SetTeam(ent, "allies", qtrue, (weapon_t)-1, (weapon_t)-1, qfalse);
+		if (parazit::zombieRoundCanStart(candidateCount)) {
+			zombie = parazit::selectInitialZombie(candidates, candidateCount,
+				humans, humanCount, rand());
+			if (zombie >= 0) {
+				for (i = 0; i < candidateCount; ++i) {
+					gentity_t *ent = &g_entities[candidates[i]];
+					ent->client->pers.parazitZombie = qfalse;
+					if (ent->client->sess.sessionTeam != TEAM_ALLIES)
+						SetTeam(ent, "allies", qtrue, (weapon_t)-1, (weapon_t)-1, qfalse);
+				}
+				g_entities[zombie].client->pers.parazitZombie = qtrue;
+				if (g_entities[zombie].client->sess.sessionTeam != TEAM_AXIS)
+					SetTeam(&g_entities[zombie], "axis", qtrue, (weapon_t)-1, (weapon_t)-1, qfalse);
+				trap_SendServerCommand(-1, va("print \"%s is the first PARAZIT Zombie.\n\"", level.clients[zombie].pers.netname));
+				parazitZombieRoundReady = qtrue;
 			}
-			g_entities[zombie].client->pers.parazitZombie = qtrue;
-			if (g_entities[zombie].client->sess.sessionTeam != TEAM_AXIS)
-				SetTeam(&g_entities[zombie], "axis", qtrue, (weapon_t)-1, (weapon_t)-1, qfalse);
-			trap_SendServerCommand(-1, va("print \"%s is the first PARAZIT Zombie.\n\"", level.clients[zombie].pers.netname));
-			parazitZombieRoundReady = qtrue;
 		}
 	}
 
@@ -4852,8 +4853,8 @@ static void G_ParazitGameModesFrame( void ) {
 				if (client->pers.parazitZombie) ++zombieCount;
 				else ++humanCount;
 			}
-			if (!client->pers.parazitZombiePending || client->pers.connected != CON_CONNECTED ||
-				level.time < client->pers.parazitZombieInfectTime) continue;
+			if (!parazit::shouldApplyZombieInfection(client->pers.connected == CON_CONNECTED,
+				client->pers.parazitZombiePending, level.time, client->pers.parazitZombieInfectTime)) continue;
 			client->pers.parazitZombiePending = qfalse;
 			client->pers.parazitZombie = qtrue;
 			if (client->sess.sessionTeam != TEAM_AXIS)
@@ -4883,7 +4884,8 @@ static void G_ParazitGameModesFrame( void ) {
 				++zombieCount;
 			}
 		}
-		if (humanCount == 0 && zombieCount > 0 && cvars::gameState.ivalue == GS_PLAYING)
+		if (parazit::shouldEndZombieRound(humanCount, zombieCount,
+			cvars::gameState.ivalue == GS_PLAYING))
 			LogExit("All surviving players have joined the zombies.");
 	}
 

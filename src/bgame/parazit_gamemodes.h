@@ -29,6 +29,47 @@ inline int clampGunGameKillsPerLevel(int kills) {
     return kills < 1 ? 1 : kills > 10 ? 10 : kills;
 }
 
+inline bool recordGunGameKill(int& stage, int& kills, int killsPerLevel) {
+    stage = clampGunGameStage(stage);
+    killsPerLevel = clampGunGameKillsPerLevel(killsPerLevel);
+    if (stage >= gunGameFinalStage) {
+        kills = 0;
+        return false;
+    }
+    if (kills < 0 || kills >= killsPerLevel) kills = 0;
+    if (++kills < killsPerLevel) return false;
+    kills = 0;
+    ++stage;
+    return true;
+}
+
+inline bool zombieRoundCanStart(int connectedPlayers) {
+    return connectedPlayers >= 2;
+}
+
+inline int selectInitialZombie(const int* candidates, int candidateCount,
+                               const int* humans, int humanCount, int choice) {
+    const int* pool = humanCount > 0 ? humans : candidates;
+    const int count = humanCount > 0 ? humanCount : candidateCount;
+    if (!pool || count <= 0) return -1;
+    int selected = choice % count;
+    if (selected < 0) selected += count;
+    return pool[selected];
+}
+
+inline bool shouldQueueZombieInfection(bool gameModeActive, bool attackerIsZombie,
+                                       bool victimIsZombie, bool gamePlaying) {
+    return gameModeActive && attackerIsZombie && !victimIsZombie && gamePlaying;
+}
+
+inline bool shouldApplyZombieInfection(bool connected, bool pending, int now, int deadline) {
+    return connected && pending && now >= deadline;
+}
+
+inline bool shouldEndZombieRound(int humans, int zombies, bool gamePlaying) {
+    return gamePlaying && humans <= 0 && zombies > 0;
+}
+
 inline int zombieInfectionDeadline(int now, int delaySeconds) {
     const int delay = delaySeconds < 0 ? 0 : delaySeconds > 60 ? 60 : delaySeconds;
     return now + delay * 1000;

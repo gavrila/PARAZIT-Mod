@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- Route Gun Game stage progression and Zombie role, infection-delay, and round-end decisions through native helpers covered by deterministic regression tests.
 - Update the authentication/map-change regression test to include the renamed PARAZIT helper header so Windows builds remain valid.
 - Pin the mixed-platform quick build to Ubuntu 24.04 after the rolling Ubuntu image could not install its declared build dependencies.
 - Ignore the descriptive `configname` header in PRZAC forced-cvar files instead of logging it as an invalid rule.

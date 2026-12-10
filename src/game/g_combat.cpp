@@ -649,8 +649,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				AddKillScore( attacker, WOLF_FRIENDLY_PENALTY );
 			}
 		} else {
-			if (g_parazitGameMode.integer == 2 && attacker->client->pers.parazitZombie &&
-				!self->client->pers.parazitZombie && cvars::gameState.ivalue == GS_PLAYING) {
+			if (parazit::shouldQueueZombieInfection(g_parazitGameMode.integer == 2,
+				attacker->client->pers.parazitZombie, self->client->pers.parazitZombie,
+				cvars::gameState.ivalue == GS_PLAYING)) {
 				self->client->pers.parazitZombiePending = qtrue;
 				self->client->pers.parazitZombieInfectTime = parazit::zombieInfectionDeadline(level.time, g_parazitZombieRespawnDelay.integer);
 			}
@@ -663,10 +664,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 						LogExit(va("%s wins PARAZIT Gun Game.", attacker->client->pers.netname));
 					}
 				} else {
-					const int killsPerLevel = parazit::clampGunGameKillsPerLevel(g_parazitGunGameKillsPerLevel.integer);
-					if (++attacker->client->pers.parazitGunGameKills >= killsPerLevel) {
-						attacker->client->pers.parazitGunGameKills = 0;
-						++attacker->client->pers.parazitGunGameLevel;
+					if (parazit::recordGunGameKill(attacker->client->pers.parazitGunGameLevel,
+						attacker->client->pers.parazitGunGameKills, g_parazitGunGameKillsPerLevel.integer)) {
 						trap_SendServerCommand(attacker->s.number,
 							va("cp \"Gun Game: weapon stage %d/%d\"", attacker->client->pers.parazitGunGameLevel + 1, finalStage + 1));
 					}
