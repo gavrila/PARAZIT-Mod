@@ -128,6 +128,23 @@ All PRZAC commands require admin privileges. Use the `!` prefix in-game chat.
 | `!przac_status` | Show PRZAC status for all or specific player | `!przac_status [player]` |
 | `!przac_reload` | Reload the rule files | `!przac_reload` |
 
+### Numeric CVAR rules
+
+`przac_cvarFile` loads optional numeric validation rules. Each non-comment line
+uses `cvar_name,expected_value,tolerance`; the accepted inclusive range is
+`expected_value - tolerance` through `expected_value + tolerance`. For example,
+`r_fullbright,0,0` requires exactly `0`. Names may contain only ASCII letters,
+digits, underscores and periods. Values and tolerances must be finite decimal
+numbers, tolerance cannot be negative, and the loader accepts at most 128
+unique rules from a file no larger than 64 KiB. Duplicate names replace earlier
+entries. Invalid lines are skipped with a line-number diagnostic. A successfully
+loaded rule overrides the built-in range for that CVAR. The shipped file
+contains the conservative `r_fullbright,0,0` rule, which matches the built-in
+policy; additional rules should be added only after validation on the supported
+client and renderer versions. Built-in protection remains active when the file
+is empty.
+If the file cannot be read, the previously loaded custom rules are retained.
+
 For a selected player the status output distinguishes reports accepted by the
 server from the number the client claimed when completing its last scan. A
 difference can indicate dropped commands or an incomplete scan. Neither a

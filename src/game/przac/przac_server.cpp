@@ -16,6 +16,8 @@
 #include <cstring>
 #include <cfloat>
 #include <climits>
+#include <cmath>
+#include <sstream>
 
 namespace przac {
 
@@ -196,6 +198,11 @@ struct ProtectedCvar {
     const char* name;
     double minimum, maximum;
 };
+struct ConfiguredProtectedCvar {
+    std::string name;
+    double minimum, maximum;
+};
+static std::vector<ConfiguredProtectedCvar> configuredProtectedCvars;
 static const ProtectedCvar protectedCvars[] = {
     // Batch 1 - Wallhack related (critical)
     { "r_drawentities", 1, 1 },
@@ -224,6 +231,7 @@ static const ProtectedCvar protectedCvars[] = {
 
 // Current batch index per client for rotating checks
 static int currentCvarBatch[MAX_CLIENTS];
+static size_t currentConfiguredCvar[MAX_CLIENTS];
 
 // Per-client batch offset for forced CVAR checks (rotates through forcedCvars vector)
 #define FORCED_CVAR_BATCH_SIZE 8
@@ -429,6 +437,7 @@ void Server::init() {
     
     // Initialize CVAR batch indexes
     memset( currentCvarBatch, 0, sizeof( currentCvarBatch ) );
+    memset( currentConfiguredCvar, 0, sizeof( currentConfiguredCvar ) );
     memset( currentForcedCvarOffset, 0, sizeof( currentForcedCvarOffset ) );
     for (int i = 0; i < MAX_CLIENTS; ++i) pendingForcedCvar[i] = -1;
     forcedCvarsEnabled = cvar::objects::g_przacEnable.ivalue != 0;
@@ -987,6 +996,15 @@ void Server::requestCvarCheck( int clientNum ) {
         trap_SendServerCommand( clientNum, va(PARAZIT_WIRE_PRZAC_CVAR_REQ " %s", *cvarList) );
         cvarList++;
     }
+
+    // Scan administrator-defined numeric CVARs gradually to avoid a command
+    // burst when a config contains many rules.
+    if (!configuredProtectedCvars.empty()) {
+        if (currentConfiguredCvar[clientNum] >= configuredProtectedCvars.size())
+            currentConfiguredCvar[clientNum] = 0;
+        const auto& rule = configuredProtectedCvars[currentConfiguredCvar[clientNum]++];
+        trap_SendServerCommand(clientNum, va(PARAZIT_WIRE_PRZAC_CVAR_REQ " %s", rule.name.c_str()));
+    }
     
     // Rotate to next batch
     currentCvarBatch[clientNum] = (batch + 1) % 4;
@@ -1054,6 +1072,22 @@ void Server::handleCvarResponse( int clientNum, const char* cvarName, const char
     // has no r_fullbright). An empty reply cannot prove an illegal setting.
     // Explicit administrator rules still run above and resend required values.
     if (!value[0]) return;
+
+    // Explicit administrator policy takes precedence over built-in defaults.
+    for (const auto& rule : configuredProtectedCvars) {
+        if (Q_stricmp(rule.name.c_str(), cvarName) == 0) {
+            double actual;
+            if (!ParazitCvarNumber(value, actual) || actual < rule.minimum || actual > rule.maximum) {
+                char expected[96];
+                Com_sprintf(expected, sizeof(expected), "%.9g..%.9g", rule.minimum, rule.maximum);
+                char details[256];
+                Com_sprintf(details, sizeof(details), "Illegal CVAR: %s=%s (configured range %s)",
+                            cvarName, value, expected);
+                reportViolation(clientNum, PRZAC_VIOLATION_CVAR, details);
+            }
+            return;
+        }
+    }
     
     // Check against protected CVARs list
     for ( int i = 0; protectedCvars[i].name[0] != '\0'; i++ ) {
@@ -1646,14 +1680,75 @@ void Server::loadCvarConfig( const char* filename ) {
         return;
     }
     
-    Com_Printf( "PRZAC: Loading CVAR config from %s\n", filename );
-    
-    // TODO: Implement config file parsing
-    // File format: cvar_name,expected_value,tolerance
-    // Example: r_fullbright,0,0
-    // For now, using hardcoded CVARs in protectedCvars array
-    
-    Com_Printf( "PRZAC: CVAR config loading not yet implemented - using defaults\n" );
+    fileHandle_t file = 0;
+    const int length = trap_FS_FOpenFile(filename, &file, FS_READ);
+    if (!file || length < 0 || length > 65536) {
+        if (file) trap_FS_FCloseFile(file);
+        Com_Printf("PRZAC: Cannot load CVAR config %s; previous rules retained.\n", filename);
+        return;
+    }
+
+    std::vector<char> buffer(static_cast<size_t>(length) + 1, 0);
+    if (length) trap_FS_Read(buffer.data(), length, file);
+    trap_FS_FCloseFile(file);
+
+    std::vector<ConfiguredProtectedCvar> parsed;
+    std::istringstream input(buffer.data());
+    std::string line;
+    int lineNumber = 0;
+    while (std::getline(input, line)) {
+        ++lineNumber;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        const size_t comment = line.find_first_of("#;");
+        if (comment != std::string::npos) line.resize(comment);
+        auto trim = [](std::string& value) {
+            const size_t first = value.find_first_not_of(" \t");
+            if (first == std::string::npos) { value.clear(); return; }
+            const size_t last = value.find_last_not_of(" \t");
+            value = value.substr(first, last - first + 1);
+        };
+        trim(line);
+        if (line.empty()) continue;
+
+        const size_t firstComma = line.find(',');
+        const size_t secondComma = firstComma == std::string::npos ? std::string::npos : line.find(',', firstComma + 1);
+        const bool extraComma = secondComma != std::string::npos && line.find(',', secondComma + 1) != std::string::npos;
+        if (firstComma == std::string::npos || secondComma == std::string::npos || extraComma) {
+            Com_Printf("PRZAC: Ignoring malformed CVAR rule at line %d.\n", lineNumber);
+            continue;
+        }
+        std::string name = line.substr(0, firstComma);
+        std::string expectedText = line.substr(firstComma + 1, secondComma - firstComma - 1);
+        std::string toleranceText = line.substr(secondComma + 1);
+        trim(name); trim(expectedText); trim(toleranceText);
+        double expected = 0, tolerance = 0;
+        if (!ParazitCvarNameValid(name) || !ParazitCvarNumber(expectedText, expected) ||
+            !ParazitCvarNumber(toleranceText, tolerance) || tolerance < 0 ||
+            !std::isfinite(expected - tolerance) || !std::isfinite(expected + tolerance)) {
+            Com_Printf("PRZAC: Ignoring invalid CVAR rule at line %d.\n", lineNumber);
+            continue;
+        }
+        ConfiguredProtectedCvar rule = {name, expected - tolerance, expected + tolerance};
+        bool replaced = false;
+        for (auto& previous : parsed) {
+            if (!Q_stricmp(previous.name.c_str(), name.c_str())) {
+                previous = rule;
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) {
+            if (parsed.size() >= 128) {
+                Com_Printf("PRZAC: CVAR rule limit reached at line %d.\n", lineNumber);
+                continue;
+            }
+            parsed.push_back(rule);
+        }
+    }
+
+    configuredProtectedCvars.swap(parsed);
+    memset(currentConfiguredCvar, 0, sizeof(currentConfiguredCvar));
+    Com_Printf("PRZAC: Loaded %d configured CVAR rules.\n", static_cast<int>(configuredProtectedCvars.size()));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
