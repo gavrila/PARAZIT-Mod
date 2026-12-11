@@ -4,7 +4,7 @@ Unchecked items require source, assets, configuration, integration, automated an
 
 ## 2.6.x and 2.7.x
 
-- [ ] 2.5.3 runtime release gate
+- [x] 2.5.3 two-client connection-announcement runtime gate
 - [ ] 2.6.0–2.6.9 arsenal, equipment, combat systems, and release validation
 - [ ] 2.7.0–2.7.9 web API, administration, player data, theme, and packaging
 
