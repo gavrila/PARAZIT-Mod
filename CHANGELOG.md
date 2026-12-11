@@ -4,7 +4,7 @@
 
 ### Added
 
-- Show a directional marker and distance for Medic, Need Ammo, and Need Engineer voice requests to teammates in the matching class, with an optional two-second inset for visible teammates.
+- Show a directional marker and distance for Medic, Need Ammo, and Need Engineer voice requests to teammates in the matching class, with an optional two-second inset for visible teammates. Engineers also receive the requesting teammate's marker for primary, secondary, and fireteam objective demolition calls.
 - Add configurable Panzerfaust rocket speed, aim guidance, and line-of-sight homing. Default rocket behavior stays the same.
 - Let players share one full magazine from their own reserves with a nearby teammate and let Field Ops see the primary-weapon ammo status of the teammate under their crosshair.
 

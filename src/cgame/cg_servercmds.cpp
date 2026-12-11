@@ -1783,6 +1783,15 @@ static void CG_ReceiveSupportRequest( int mode, int sender, int team, const char
 	} else if ( !Q_stricmp(command, "NeedEngineer") ) {
 		playerClass = PC_ENGINEER;
 		label = "Engineer needed";
+	} else if ( !Q_stricmp(command, "DestroyPrimary") ) {
+		playerClass = PC_ENGINEER;
+		label = "Primary objective support";
+	} else if ( !Q_stricmp(command, "DestroySecondary") ) {
+		playerClass = PC_ENGINEER;
+		label = "Secondary objective support";
+	} else if ( !Q_stricmp(command, "FTDestroyObjective") ) {
+		playerClass = PC_ENGINEER;
+		label = "Objective support";
 	} else {
 		return;
 	}
