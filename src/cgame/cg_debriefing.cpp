@@ -2550,8 +2550,10 @@ void CG_Debreifing2_Awards_Draw( panel_button_t* button ) {
     if (combatPage || performancePage || ParseRoundAwards(cgs.rpcsRoundAwards, awards)) {
         const auto* displayed = performancePage ? performanceAwards : combatPage ? combatAwards : awards;
         const auto* titles = performancePage ? performanceAwardTitles : combatPage ? combatAwardTitles : roundAwardTitles;
+        bool hasWinner = false;
         for (int i = 0; i < PARAZIT_ROUND_AWARDS; ++i) {
             if (!displayed[i].team || !displayed[i].name[0]) continue;
+            hasWinner = true;
             CG_DrawPic(button->rect.x + 4, y + 2, 12, 12,
                 trap_R_RegisterShaderNoMip(va("gfx/awards/%d", roundAwardIconIds[i])));
             CG_Text_Paint_Ext(button->rect.x + 20, y + 12, .18f, .18f, clrTxtBck,
@@ -2566,6 +2568,10 @@ void CG_Debreifing2_Awards_Draw( panel_button_t* button ) {
             CG_Text_Paint_Ext(button->rect.x + 226, y + 12, scale, scale, clrTxtBck,
                 displayed[i].name, 0, 0, 0, &cgs.media.limboFont2);
             y += 12;
+        }
+        if (!hasWinner) {
+            CG_Text_Paint_Ext(button->rect.x + 20, y + 12, .18f, .18f, clrTxtBck,
+                "No eligible awards this round", 0, 0, 0, &cgs.media.limboFont2);
         }
         return;
     }

@@ -28,6 +28,8 @@
 
 ### Fixed
 
+- Show an explicit message when a Roll of Honor page has no eligible awards.
+
 
 
 - Show legacy intermission awards if the extended awards message cannot be parsed.
