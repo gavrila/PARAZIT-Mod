@@ -28,6 +28,9 @@
 
 ### Fixed
 
+- Restart the client PRZAC module scan when the server restarts the map, so completion totals exclude reports sent to the previous round.
+
+
 - Show an explicit message when a Roll of Honor page has no eligible awards.
 
 

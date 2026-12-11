@@ -1199,6 +1199,9 @@ require a reload of all the media
 ===============
 */
 static void CG_MapRestart( void ) {
+	// The server resets its PRZAC counters even when client time stays monotonic.
+	przac::Client::onMapRestart();
+
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );
 	}

@@ -22,6 +22,7 @@ public:
     
     // Frame update (called every client frame)
     static void frame();
+    static void onMapRestart();
     
     // Heartbeat
     static void sendHeartbeat();

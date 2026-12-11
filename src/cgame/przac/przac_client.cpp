@@ -192,6 +192,18 @@ void Client::shutdown() {
 
 ///////////////////////////////////////////////////////////////////////////////
 
+void Client::onMapRestart() {
+    if (!initialized) return;
+    clearModuleQueue();
+    clearMemoryScan();
+    AntiTamper::shutdown();
+    initialModuleScanDone = qfalse;
+    initialHeartbeatPending = qtrue;
+    pendingCvarReplies.clear();
+    bulkCommandBudget.reset();
+    clientFrameTimeKnown = qfalse;
+}
+
 void Client::frame() {
     // A capture hook can redraw the game recursively to substitute a clean
     // image. Do not multiply scanner/heartbeat work inside that nested frame.
@@ -206,13 +218,7 @@ void Client::frame() {
     // Native/wasm clients can retain static state across map and renderer
     // restarts. A new game timeline must not retain queued detections/reports.
     if (clientFrameTimeKnown && cg.time < lastClientFrameTime) {
-        clearModuleQueue();
-        clearMemoryScan();
-        AntiTamper::shutdown();
-        initialModuleScanDone = qfalse;
-        initialHeartbeatPending = qtrue;
-        pendingCvarReplies.clear();
-        bulkCommandBudget.reset();
+        onMapRestart();
     }
     lastClientFrameTime = cg.time;
     clientFrameTimeKnown = qtrue;
