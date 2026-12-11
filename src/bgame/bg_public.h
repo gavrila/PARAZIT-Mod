@@ -2119,7 +2119,7 @@ void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float *deltaTime
 
 int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill );
 
-constexpr char PARAZIT_AMMO_STATUS_CAPABILITY[] = "cg_parazitAmmoInfo";
+#define PARAZIT_AMMO_STATUS_CAPABILITY "cg_parazitAmmoInfo"
 constexpr char PARAZIT_AMMO_STATUS_COMMAND[] = "parazit_ammo_status";
 
 enum parazitAmmoStatus {
