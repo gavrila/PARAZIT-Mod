@@ -139,3 +139,8 @@ team-balance scenarios.
 
 - [ ] Enable g_parazitAmmoDrop and start live play. Use /dropmagazine while holding an eligible weapon with a full spare magazine. Verify reserve decreases, clip stays unchanged, and the same player cannot drop a second pack before pickup or expiration.
 - [ ] Verify compatible teammate pickup consumes the pack once without XP. Try incompatible ammo, insufficient reserve capacity, an enemy, warmup, knife-only mode, and the default disabled setting. Verify the pack expires at the configured lifetime.
+
+## Unarmed dynamite appearances
+
+- [ ] Set cg_parazitDynamiteVariant to 0, 1, then 2 while viewing unarmed charges. Confirm stock, canvas and waxed-paper appearances. Invalid values should use the stock appearance.
+- [ ] Arm and disarm the charge on an objective. Confirm armed appearance, fuse cues, defuse HUD, collision and objective behavior remain correct with each client setting.

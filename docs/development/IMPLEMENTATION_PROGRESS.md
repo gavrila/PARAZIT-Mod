@@ -29,3 +29,7 @@ Primary reserve rounds now follow ordinary dropped weapons. A reserve shared by 
 ## Ammo drop
 
 Added the optional native /dropmagazine command. A pack uses the existing ammunition pickup model. It carries one full magazine from the donor's reserve, expires at the configured lifetime, and can be collected once by a compatible teammate with sufficient capacity. No XP is generated. The local C++ capacity test and generated configuration validation passed; multiplayer and CI validation are pending.
+
+## Dynamite variants
+
+Added two original unarmed charge models and textures with the archived client preference cg_parazitDynamiteVariant. The armed charge retains the base model and fuse signaling. MD3 and TGA structure and deterministic regeneration passed local checks. Renderer and gameplay verification remain pending.
