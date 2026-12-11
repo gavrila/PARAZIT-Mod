@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 2.5.2 (unreleased)
+## 2.5.2 (2026-12-10)
 
 ### Removed
 
