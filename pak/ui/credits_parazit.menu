@@ -1,7 +1,7 @@
 #include "ui/menudef.h"
 
 #define WINDOW_WIDTH 384
-#define WINDOW_HEIGHT 284
+#define WINDOW_HEIGHT 251
 #define GROUP_NAME "grpParazitCredits"
 #define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
 #include "ui/menumacros.h"
@@ -48,7 +48,4 @@ menuDef {
             setcvar ui_finalURL "https://www.parazit.ro/" ; uiScript validate_openURL )
     BUTTON( 196, 209, 172, 22, "GITHUB", .27, 16,
             setcvar ui_finalURL "https://github.com/gavrila/PARAZIT-Mod" ; uiScript validate_openURL )
-    BUTTON( 16, 242, 172, 22, "BACK", .27, 16, CREDITS_BACK )
-    BUTTON( 196, 242, 172, 22, "UPSTREAM CREDITS", .25, 16,
-            close credits_parazit ; open credits_jaymod )
 }
