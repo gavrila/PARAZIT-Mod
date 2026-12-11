@@ -2750,6 +2750,29 @@ static int CG_DynamiteRemaining(const entityState_t& charge, int fuseTime) {
 	return elapsed >= fuseTime ? 0 : fuseTime - static_cast<int>(elapsed);
 }
 
+static void CG_DrawObjectiveDynamiteCountdown() {
+	const auto& ps = cg.snap->ps;
+	if (cg.cameraMode || cg.showGameView || ps.clientNum != cg.clientNum ||
+	    ps.pm_type != PM_NORMAL || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO))) return;
+
+	int nextFuse = 0;
+	for (int i = 0; i < cg.snap->numEntities; ++i) {
+		const auto& charge = cg.snap->entities[i];
+		if (charge.eType != ET_MISSILE || charge.weapon != WP_DYNAMITE ||
+		    charge.teamNum != ps.persistant[PERS_TEAM] ||
+		    charge.otherEntityNum2 != cg.clientNum + 1) continue;
+
+		const int remaining = CG_DynamiteRemaining(charge, CG_DynamiteFuseTime(charge));
+		if (remaining > 0 && (!nextFuse || remaining < nextFuse)) nextFuse = remaining;
+	}
+	if (!nextFuse) return;
+
+	const char* text = va("Objective dynamite: %is", static_cast<int>((nextFuse + 999LL) / 1000));
+	const int width = CG_DrawStrlen(text) * SMALLCHAR_WIDTH;
+	CG_DrawSmallStringColor(static_cast<int>((Ccg_WideX(SCREEN_WIDTH) - width) / 2),
+	                        130, text, colorWhite);
+}
+
 /*
 =================
 CG_ScanForCrosshairEntity
@@ -5931,6 +5954,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawPlayerStatusHead();
 				CG_DrawPlayerStatus();
 				CG_DrawObjectiveStatus();
+				CG_DrawObjectiveDynamiteCountdown();
 				CG_DrawPlayerStats();
 			}
 

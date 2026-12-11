@@ -2352,6 +2352,8 @@ evilbanigoto:
 								return;
 							}
 
+							// Zero means the charge has no objective countdown owner.
+							traceEnt->s.otherEntityNum2 = ent->s.number + 1;
 							gentity_t* pm = G_PopupMessage( PM_DYNAMITE );
 							const char *Goalname = _GetEntityName( hit );
 							if ( !Goalname ) Goalname = "unknown";
@@ -2438,6 +2440,7 @@ evilbanigoto:
 								return;
 							}
 
+							traceEnt->s.otherEntityNum2 = ent->s.number + 1;
 							const char *Goalname = _GetEntityName( hit->parent );
 							if ( !Goalname ) Goalname = "unknown";
 							gentity_t* pm = G_PopupMessage( PM_DYNAMITE );

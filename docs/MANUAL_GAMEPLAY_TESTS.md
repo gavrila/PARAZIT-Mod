@@ -113,6 +113,7 @@ team-balance scenarios.
 ## Revenge rewards and hand grenades
 
 - [ ] With `g_revenge 1`, test `g_parazitRevengeXP` at 0 and 1. Confirm the HUD notice in both cases and toggle the audio with `cg_killspreesounds`.
+- [ ] Arm dynamite at a primary objective and at a destructible objective construction. Look away and confirm that the engineer sees the remaining seconds while the charge is in range. Repeat with a custom fuse length, then verify the timer disappears on defuse or explosion.
 - [ ] With `g_canisterKick 1`, kick one Axis and one Allied hand grenade. Test the default 500 ms cooldown and values 0 and 5000 using `g_parazitGrenadeKickCooldown`. Confirm the original fuse, thrower damage credit and camera remain intact even with `g_canisterKickOwner 1`. Recheck armed objective dynamite.
 
 ## Combat awards

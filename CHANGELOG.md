@@ -29,6 +29,7 @@
 
 ### Fixed
 
+- Show a numeric HUD countdown for the engineer who arms dynamite on an objective while the charge is in their snapshot.
 - Restart the client PRZAC module scan when the server restarts the map, so completion totals exclude reports sent to the previous round. Delimit new scans so late reports from the previous round do not affect their totals.
 
 
