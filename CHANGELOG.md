@@ -4,6 +4,7 @@
 
 ### Removed
 
+- Remove the obsolete ETClan development-server entry.
 - Remove Landmine Cam and reserve its former mask bit for compatibility.
 - Remove the unreleased Gun Game and Zombie Mode prototypes and their settings.
 
@@ -19,6 +20,8 @@
 - Document game-mode settings, configuration, defaults, valid ranges, installation, and runtime checks in English.
 
 ### Modified
+
+- Replace the clan submenu with PARAZIT-Mod Credits, including project attribution, the official website, GitHub, and an upstream credits page.
 
 - Enable the five server-authorized projectile camera feeds and private kill camera in the native defaults and distributed `parazit.cfg`; administrators can still disable each category.
 - Add separate server authorization and a client preference for the native Limbo objective camera; it is enabled by default and restricted to dead players or spectators.

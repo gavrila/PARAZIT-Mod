@@ -57,6 +57,6 @@ menuDef {
 	BUTTON( 6, 200, WINDOW_WIDTH-12, 18, "^7CLOSE MENU", .3, 14, close ingame_main  )
 	BUTTON( 6, 224, WINDOW_WIDTH-12, 18, "^9DISCONNECT", .3, 14, clearFocus ; open ingame_disconnect )
 	BUTTON( 6, 248, WINDOW_WIDTH-12, 18, "^9EXIT GAME", .3, 14, close ingame_main ; open quit )
-	BUTTON( 6, 272, WINDOW_WIDTH-12, 18, "^7PARAZIT CLAN", .3, 14, close ingame_main ; open parazit_clan )
+	BUTTON( 6, 272, WINDOW_WIDTH-12, 18, "^7CREDITS", .3, 14, setcvar ui_przCreditsBack 1 ; close ingame_main ; open credits_parazit )
 	BUTTON( 6, 296, WINDOW_WIDTH-12, 18, "^7PLAYER PROFILE", .3, 14, close ingame_main ; open parazit_playerprofile )
 }

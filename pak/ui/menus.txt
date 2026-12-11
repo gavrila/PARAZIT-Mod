@@ -74,7 +74,6 @@
 	// parazit
 	loadMenu { "ui/parazit_options.menu" }
 	loadMenu { "ui/parazit_camera.menu" }
-	loadMenu { "ui/parazit_clan.menu" }
 	loadMenu { "ui/parazit_playerprofile.menu" }
 	loadMenu { "ui/parazit_leaderboard.menu" }
 	loadMenu { "ui/parazit_sound.menu" }
@@ -85,7 +84,6 @@
 	loadMenu { "ui/credits_parazit.menu" }
 	loadMenu { "ui/credits_jaymod.menu" }
 	loadMenu { "ui/parazit_adminchat.menu" }
-	loadMenu { "ui/parazit_devserver.menu" }
 	loadMenu { "ui/parazit_discord.menu" }
 	loadMenu { "ui/parazit_website.menu" }
 }
