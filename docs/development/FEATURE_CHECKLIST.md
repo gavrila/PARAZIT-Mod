@@ -1,0 +1,42 @@
+# Feature checklist
+
+Unchecked items require source, assets, configuration, integration, automated and runtime evidence, compatibility review, documentation, and packaging where applicable.
+
+## 2.6.x and 2.7.x
+
+- [ ] 2.5.3 runtime release gate
+- [ ] 2.6.0–2.6.9 arsenal, equipment, combat systems, and release validation
+- [ ] 2.7.0–2.7.9 web API, administration, player data, theme, and packaging
+
+## 2.8.0
+
+- [ ] 136 — Suppression Effect
+- [ ] 137 — Shell Shock
+- [ ] 138 — Destructible Helmets
+- [ ] 139 — Bleeding System
+- [ ] 142 — Weapon Melee
+- [ ] 147 — Advanced Health Indicator
+- [ ] 151 — Construction Progress HUD
+- [ ] 155 — Artillery Warning HUD
+- [ ] 158 — Sniper Breath Control
+- [ ] 160 — Disguise Indicator
+- [ ] 165 — Cinematic Death Camera
+- [ ] 168 — Spectator MultiView
+- [ ] 169 — Best Kill of the Match
+- [ ] 173 — Advanced Damage Indicator
+- [ ] 174 — Advanced Hitmarker
+- [ ] 175 — Animated Kill Feed
+- [ ] 176 — Objective Progress HUD
+- [ ] 204 — Welcome Menu
+- [ ] 205 — Player Report System
+- [ ] 209 — Suspicious Gameplay Statistics
+- [ ] 210 — Anti-Cheat Evidence Dashboard
+- [ ] 223 — Dynamic Rain Effects
+- [ ] 224 — Improved Muzzle Flash
+- [ ] 225 — Bullet Impact Effects
+- [ ] 226 — Improved Smoke Grenades
+- [ ] 227 — Weapon Sound Overhaul
+- [ ] 228 — Indoor and Outdoor Sound Effects
+- [ ] 230 — Custom PARAZIT Announcer
+- [ ] 231 — Animated PARAZIT Logo
+- [ ] 232 — Dynamic Main Menu Background
