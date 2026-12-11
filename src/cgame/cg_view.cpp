@@ -1988,6 +1988,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		// Missile camera overlay
 		CG_DrawMissileCamera();
 		CG_DrawKillCam();
+		CG_DrawSupportCamera();
 	}
 
 	if ( cg_stats.integer ) {

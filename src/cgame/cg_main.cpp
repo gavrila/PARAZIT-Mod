@@ -347,6 +347,7 @@ vmCvar_t	cg_drawSpawnShieldTimer;
 vmCvar_t	cg_drawCam;
 vmCvar_t	cg_parazitMissileCamTypes;
 vmCvar_t	cg_parazitKillCam;
+vmCvar_t	cg_parazitSupportCam;
 vmCvar_t	cg_parazitObjectiveCam;
 vmCvar_t	cg_parazitBulletWhizz;
 
@@ -628,6 +629,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_drawCam, "cg_drawCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitMissileCamTypes, "cg_parazitMissileCamTypes", "47", CVAR_ARCHIVE },
 	{ &cg_parazitKillCam, "cg_parazitKillCam", "1", CVAR_ARCHIVE },
+	{ &cg_parazitSupportCam, "cg_parazitSupportCam", "0", CVAR_ARCHIVE },
 	{ &cg_parazitObjectiveCam, "cg_parazitObjectiveCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitBulletWhizz, "cg_parazitBulletWhizz", "1", CVAR_ARCHIVE },
 
