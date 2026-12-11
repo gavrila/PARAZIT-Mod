@@ -665,7 +665,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				cvars::gameState.ivalue == GS_PLAYING) {
 				const int finalStage = parazit::gunGameFinalStage;
 				if (attacker->client->pers.parazitGunGameLevel >= finalStage) {
-					if (meansOfDeath == MOD_KNIFE || meansOfDeath == MOD_THROWING_KNIFE) {
+					if (parazit::isGunGameWinningKill(attacker->client->pers.parazitGunGameLevel,
+						meansOfDeath == MOD_KNIFE || meansOfDeath == MOD_THROWING_KNIFE,
+						level.intermissionQueued != 0)) {
 						trap_SendServerCommand(-1, va("print \"%s wins Gun Game!\n\"", attacker->client->pers.netname));
 						LogExit(va("%s wins PARAZIT Gun Game.", attacker->client->pers.netname));
 					}

@@ -17,6 +17,11 @@ int main() {
     if (recordGunGameKill(stage, stageKills, 1) || stage != gunGameFinalStage || stageKills != 0)
         return EXIT_FAILURE;
 
+    if (!isGunGameWinningKill(gunGameFinalStage, true, false) ||
+        isGunGameWinningKill(gunGameFinalStage, false, false) ||
+        isGunGameWinningKill(gunGameFinalStage - 1, true, false) ||
+        isGunGameWinningKill(gunGameFinalStage, true, true)) return EXIT_FAILURE;
+
     const int candidates[] = {2, 4, 6};
     const int humans[] = {4, 6};
     if (zombieRoundCanStart(1) || !zombieRoundCanStart(2) ||

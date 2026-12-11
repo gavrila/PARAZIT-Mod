@@ -21,6 +21,10 @@ enum randomEventType_t {
     PARAZIT_EVENT_COUNT = 10
 };
 
+inline bool isGunGameWinningKill(int stage, bool knifeKill, bool matchEnding) {
+    return stage >= gunGameFinalStage && knifeKill && !matchEnding;
+}
+
 inline int clampGunGameStage(int stage) {
     return stage < 0 ? 0 : stage >= gunGameStageCount ? gunGameFinalStage : stage;
 }

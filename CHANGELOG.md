@@ -28,6 +28,8 @@
 
 ### Fixed
 
+- Prevent additional Gun Game winners once intermission is queued.
+
 - Keep Gun Game and zombie loadouts when Omni-Bot refreshes class weapons after spawning.
 
 - Show legacy intermission awards if the extended awards message cannot be parsed.
