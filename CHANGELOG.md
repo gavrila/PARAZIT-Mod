@@ -2,14 +2,16 @@
 
 ## 2.5.2 (unreleased)
 
+### Removed
+
+- Remove the unreleased Gun Game and Zombie Mode prototypes and their settings.
+
 ### Added
 
 - Add a combat page to the Roll of Honor with ten weapon awards, Revenge King, and Best Multikill. Existing round awards remain available.
 - Add a performance page for survival, kill distance, deaths, selfkills, team support, medic contribution, and Match MVP.
 
 - Implement all nine requested native random events: Knife Party, Sniper War, Panzer Madness, Low Gravity, Speed Madness, Unlimited Ammo, Headshot Only, Random Weapon, and Double XP; restore overridden server settings when events end or stop.
-- Add native, opt-in Gun Game with per-stage enemy kill thresholds, a fixed weapon progression, death reset, pickup restrictions, and a final knife win condition.
-- Add native Zombie Mode with an announced starting zombie, role-locked team changes, delayed infection, knife-only zombie loadouts, and match completion when no humans remain.
 - Add nine configurable random events for knife, sniper, panzer, movement, ammo, headshot, weapon, and XP gameplay; random events remain disabled by default and restore temporary settings.
 - Add three original Bullet Whizz sound variants, near-miss playback, and an archived client sound preference.
 - Add automated coverage for mode progression helpers and a manual 2.5.0–2.5.2 graphical/gameplay checklist covering profile progression, combat notifications, camera privacy, alternative modes, and transitions.
@@ -22,15 +24,11 @@
 - Separate optional Windows process-memory fingerprint scanning from loaded-module reporting; memory scanning now defaults to disabled and requires `przac_memoryScan 1`.
 - Keep Objective gameplay unchanged by default and reuse the engine's existing Last Man Standing implementation.
 - Generate the new server settings from native cvar registrations.
-- Require a server restart after changing the latched game-mode setting and document the verified runtime setup.
 - Generate English-only comments in server configuration templates.
-- Document the Omni-Bot 0.92 team-balancing setting for Zombie Mode.
 
 ### Fixed
 
-- Prevent additional Gun Game winners once intermission is queued.
 
-- Keep Gun Game and zombie loadouts when Omni-Bot refreshes class weapons after spawning.
 
 - Show legacy intermission awards if the extended awards message cannot be parsed.
 
@@ -38,10 +36,8 @@
 - Preserve hand grenade ownership and fuse when kicked and add a per-grenade kick cooldown.
 - Clear stale revenge targets on disconnect and team changes, and grant revenge only for live kills between human opponents.
 
-- Equip the next Gun Game weapon immediately on stage advancement and exclude posthumous kills from progression.
 
 - Declare the replicated PRZAC memory-scan flag in the shared client cvar interface so cgame builds compile.
-- Route Gun Game stage progression and Zombie role, infection-delay, and round-end decisions through native helpers covered by deterministic regression tests.
 - Update the authentication/map-change regression test to include the renamed PARAZIT helper header so Windows builds remain valid.
 - Pin the mixed-platform quick build to Ubuntu 24.04 after the rolling Ubuntu image could not install its declared build dependencies.
 - Pin Android, WebAssembly, and release-packaging jobs to Ubuntu 24.04 so the multi-platform build does not inherit incompatible package changes from `ubuntu-latest`.

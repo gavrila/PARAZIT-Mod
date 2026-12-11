@@ -842,11 +842,6 @@ typedef struct {
 	int			lastArtilleryHintTime;
 	bool		autoRolePending;
 	char		autoRoleNonce[33];
-	int		parazitGunGameLevel;
-	int		parazitGunGameKills;
-	qboolean	parazitZombie;
-	qboolean	parazitZombiePending;
-	int		parazitZombieInfectTime;
 	int		parazitEventWeapon;
 } clientPersistant_t;
 
@@ -1630,7 +1625,6 @@ void InitClientResp (gclient_t *client);
 void InitBodyQue (void);
 void ClientSpawn( gentity_t *ent, qboolean revived );
 void G_ClearRevengeTargets( int clientNum );
-void G_ParazitSetGunGameLoadout( gclient_t *client );
 void player_die (gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int mod);
 void AddScore( gentity_t *ent, int score );
 void AddKillScore( gentity_t *ent, int score );
@@ -2054,9 +2048,6 @@ extern vmCvar_t	bot_debug_anim;				// what animation is the bot playing?
 
 // parazit SQLite database
 extern vmCvar_t	g_userConfig;
-extern vmCvar_t g_parazitGameMode;
-extern vmCvar_t g_parazitGunGameKillsPerLevel;
-extern vmCvar_t g_parazitZombieRespawnDelay;
 extern vmCvar_t g_parazitRandomEvents;
 extern vmCvar_t g_parazitRandomEventInterval;
 extern vmCvar_t g_parazitRandomEventDuration;

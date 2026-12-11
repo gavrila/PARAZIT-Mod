@@ -443,15 +443,8 @@ set g_parazitBountyXP "5"
 // Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).
 set g_parazitFirstBlood "0"
 
-// 0 = regular Objective gameplay, 1 = Gun Game, 2 = Zombie Mode. Latched; restart the server to apply reliably.
-// Latched: takes effect after a server restart.
-set g_parazitGameMode "0"
-
 // Minimum milliseconds between kicks of the same hand grenade (0-5000).
 set g_parazitGrenadeKickCooldown "500"
-
-// Enemy kills required to advance one Gun Game weapon stage (1-10).
-set g_parazitGunGameKillsPerLevel "1"
 
 // Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
 set g_parazitKillCam "1"
@@ -485,9 +478,6 @@ set g_parazitRandomEventTypes "1023"
 
 // Battle Sense points for a revenge kill (0-100).
 set g_parazitRevengeXP "1"
-
-// Delay before an infected player changes to the zombie team (0-60 seconds).
-set g_parazitZombieRespawnDelay "0"
 
 // allow players to pick up any weapon regardless of class.
 set g_pickAnyWeapon "0"

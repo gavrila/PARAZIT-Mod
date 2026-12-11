@@ -596,8 +596,6 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 	int			quantity;
 	qboolean	alreadyHave = qfalse;
 	if (!other || !other->client) return 0;
-	if (g_parazitGameMode.integer == 1 ||
-		(g_parazitGameMode.integer == 2 && other->client->pers.parazitZombie)) return 0;
 
 	// JPW NERVE -- magic ammo for any two-handed weapon
 	if( ent->item->giTag == WP_AMMO ) {

@@ -26,10 +26,8 @@ supported previous database and PRZAC files.
 
 ## 2.5.2 game modes (development)
 
-The 2.5.2 development branch adds opt-in native Gun Game and Zombie Mode,
-retains ET's built-in Last Man Standing mode, and provides nine configurable
-random events. Objective gameplay and random events remain unchanged by
-default. Its distributed server template enables all six server-authorized
+The 2.5.2 development branch retains Objective and Last Man Standing and
+provides nine configurable random events. Random events are off by default. Its distributed server template enables all six server-authorized
 projectile camera feeds and the private post-death camera; administrators can
 disable feeds through `g_missileCams`, the kill camera through
 `g_parazitKillCam`, and the Limbo objective camera through

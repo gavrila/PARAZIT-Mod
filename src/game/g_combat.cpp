@@ -6,7 +6,6 @@
 */
 
 #include <bgame/impl.h>
-#include <bgame/parazit_gamemodes.h>
 #include "parazit_globals.h"
 #include "parazit_combat_rewards.h"
 #include <omnibot/et/g_etbot_interface.h>
@@ -488,11 +487,6 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	if( self->client->ps.pm_type == PM_DEAD || cvars::gameState.ivalue == GS_INTERMISSION ) {
 		return;
 	}
-	if (g_parazitGameMode.integer == 1) {
-		self->client->pers.parazitGunGameLevel = 0;
-		self->client->pers.parazitGunGameKills = 0;
-	}
-
 	// Player isn't playing dead now, he really is dead!
 	self->client->ps.eFlags &= ~EF_PLAYDEAD;
 
@@ -654,35 +648,6 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				AddKillScore( attacker, WOLF_FRIENDLY_PENALTY );
 			}
 		} else {
-			if (parazit::shouldQueueZombieInfection(g_parazitGameMode.integer == 2,
-				attacker->client->pers.parazitZombie, self->client->pers.parazitZombie,
-				cvars::gameState.ivalue == GS_PLAYING)) {
-				self->client->pers.parazitZombiePending = qtrue;
-				self->client->pers.parazitZombieInfectTime = parazit::zombieInfectionDeadline(level.time, g_parazitZombieRespawnDelay.integer);
-			}
-
-			if (g_parazitGameMode.integer == 1 && attacker->health > 0 &&
-				cvars::gameState.ivalue == GS_PLAYING) {
-				const int finalStage = parazit::gunGameFinalStage;
-				if (attacker->client->pers.parazitGunGameLevel >= finalStage) {
-					if (parazit::isGunGameWinningKill(attacker->client->pers.parazitGunGameLevel,
-						meansOfDeath == MOD_KNIFE || meansOfDeath == MOD_THROWING_KNIFE,
-						level.intermissionQueued != 0)) {
-						trap_SendServerCommand(-1, va("print \"%s wins Gun Game!\n\"", attacker->client->pers.netname));
-						LogExit(va("%s wins PARAZIT Gun Game.", attacker->client->pers.netname));
-					}
-				} else {
-					if (parazit::recordGunGameKill(attacker->client->pers.parazitGunGameLevel,
-						attacker->client->pers.parazitGunGameKills, g_parazitGunGameKillsPerLevel.integer)) {
-						G_ParazitSetGunGameLoadout(attacker->client);
-						attacker->client->ps.weaponstate = WEAPON_READY;
-						attacker->client->ps.weaponTime = 0;
-						trap_SendServerCommand(attacker->s.number,
-							va("cp \"Gun Game: weapon stage %d/%d\"", attacker->client->pers.parazitGunGameLevel + 1, finalStage + 1));
-					}
-				}
-			}
-
 			//G_AddExperience( attacker, 1 );
 
 			// JPW NERVE -- mostly added as conveneience so we can tweak from the #defines all in one place
