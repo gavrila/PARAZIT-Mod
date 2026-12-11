@@ -21,7 +21,7 @@
 
 ### Modified
 
-- Replace the clan submenu with PARAZIT-Mod Credits, including project attribution, the official website, GitHub, and an upstream credits page.
+- Replace the clan submenu with PARAZIT-Mod Credits, including project attribution, the official website, and GitHub.
 
 - Enable the five server-authorized projectile camera feeds and private kill camera in the native defaults and distributed `parazit.cfg`; administrators can still disable each category.
 - Add separate server authorization and a client preference for the native Limbo objective camera; it is enabled by default and restricted to dead players or spectators.
