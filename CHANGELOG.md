@@ -4,7 +4,6 @@
 
 ### Removed
 
-- Remove the obsolete ETClan development-server entry.
 - Remove Landmine Cam and reserve its former mask bit for compatibility.
 - Remove the unreleased Gun Game and Zombie Mode prototypes and their settings.
 
