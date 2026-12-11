@@ -55,12 +55,12 @@ team-balance scenarios.
   draws, disconnects, and a match with no eligible human.
 - [ ] Test the PARAZIT-styled camera options and lifetime leaderboard menus
   with mouse and keyboard; confirm Panzer, mortar, rifle grenade, hand grenade,
-  landmine, artillery, and Limbo objective views appear only when permitted by
+  artillery and Limbo objective views appear only when permitted by
   the server and selected by the client. Verify feeds stop when their entities
   leave the normal client snapshot.
 - [ ] Test loose dynamite interaction and confirm armed objective dynamite
   remains fixed and cannot be moved or kicked.
-- [ ] Confirm the distributed server defaults are `g_missileCams 63` and
+- [ ] Confirm the distributed server defaults are `g_missileCams 47` and
   `g_parazitKillCam 1`; disable each server bit and kill camera independently.
   Verify `g_parazitObjectiveCam 1` allows eligible Limbo objective views, then
   set it to `0` and confirm the server rejects requests. Test the client opt-out

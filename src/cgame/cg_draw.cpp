@@ -6252,14 +6252,11 @@ void CG_DrawMissileCamera( void ) {
 	// Draw label text
 	const char *label;
 	if ( s1->weapon == WP_PANZERFAUST ) {
-		label = "MISSILE CAM";
+		label = "PANZER CAM";
 	} else if ( s1->weapon == WP_GPG40 || s1->weapon == WP_M7 ) {
 		label = "RIFLENADE CAM";
 	} else if ( s1->weapon == WP_GRENADE_LAUNCHER || s1->weapon == WP_GRENADE_PINEAPPLE ) {
 		label = "GRENADE CAM";
-	} else if ( s1->weapon == WP_LANDMINE || s1->weapon == WP_LANDMINE_BBETTY ||
-			   s1->weapon == WP_LANDMINE_PGAS || s1->weapon == WP_POISON_GAS ) {
-		label = "LANDMINE CAM";
 	} else if ( s1->weapon == WP_ARTY ) {
 		label = "ARTILLERY CAM";
 	} else {

@@ -2113,6 +2113,13 @@ void Server::handleMemoryHit(int clientNum, const char* ruleId) {
     reportGamehack(clientNum, details.c_str());
 }
 
+void Server::handleModuleStart(int clientNum) {
+    if (!moduleScanActive(clientNum)) return;
+    // Reliable commands queued before a map restart may arrive before the
+    // new scan starts. Keep checking those digests but exclude them here.
+    moduleCoverage[clientNum].baseline = validMd5Reports[clientNum];
+}
+
 void Server::handleModuleComplete(int clientNum, unsigned int sent) {
     if (!moduleScanActive(clientNum)) return;
     auto& coverage = moduleCoverage[clientNum];

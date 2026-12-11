@@ -57,6 +57,7 @@ static std::vector<ModulePath> modulePaths;
 static size_t nextModule = 0;
 static std::deque<ModuleReport> readyReports;
 static unsigned sentReports = 0;
+static bool scanStartPending = false;
 static bool transferActive = false;
 static parazit_md5::MD5 md5;
 static parazit_sha1::SHA1 sha1;
@@ -301,6 +302,7 @@ void scanAndSendModules() {
 #if !defined(__EMSCRIPTEN__)
     discoverModules();
     transferActive = true;
+    scanStartPending = true;
 #endif
     // Browser clients cannot inspect native DLLs. Do not claim a native scan
     // completed successfully or fabricate an empty native module report.
@@ -312,6 +314,7 @@ void clearModuleQueue() {
     nextModule = 0;
     readyReports.clear();
     sentReports = 0;
+    scanStartPending = false;
     transferActive = false;
     md5.reset();
     sha1.reset();
@@ -365,6 +368,11 @@ void processModuleScan() {
 
 bool processModuleQueue() {
     if (!transferActive) return false;
+    if (scanStartPending) {
+        trap_SendClientCommand(PARAZIT_WIRE_PRZAC_MODULE_COMPLETE " begin");
+        scanStartPending = false;
+        return true;
+    }
     if (!readyReports.empty()) {
         const ModuleReport& report = readyReports.front();
         trap_SendClientCommand(va(PARAZIT_WIRE_PRZAC_MODULE_MD5 " %s %s %s",

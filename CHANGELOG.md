@@ -4,6 +4,7 @@
 
 ### Removed
 
+- Remove Landmine Cam and reserve its former mask bit for compatibility.
 - Remove the unreleased Gun Game and Zombie Mode prototypes and their settings.
 
 ### Added
@@ -19,7 +20,7 @@
 
 ### Modified
 
-- Enable the six server-authorized projectile camera feeds and private kill camera in the native defaults and distributed `parazit.cfg`; administrators can still disable each category.
+- Enable the five server-authorized projectile camera feeds, including Panzer Cam, and private kill camera in the native defaults and distributed `parazit.cfg`; administrators can still disable each category.
 - Add separate server authorization and a client preference for the native Limbo objective camera; it is enabled by default and restricted to dead players or spectators.
 - Separate optional Windows process-memory fingerprint scanning from loaded-module reporting; memory scanning now defaults to disabled and requires `przac_memoryScan 1`.
 - Keep Objective gameplay unchanged by default and reuse the engine's existing Last Man Standing implementation.
@@ -28,7 +29,7 @@
 
 ### Fixed
 
-- Restart the client PRZAC module scan when the server restarts the map, so completion totals exclude reports sent to the previous round.
+- Restart the client PRZAC module scan when the server restarts the map, so completion totals exclude reports sent to the previous round. Delimit new scans so late reports from the previous round do not affect their totals.
 
 
 - Show an explicit message when a Roll of Honor page has no eligible awards.

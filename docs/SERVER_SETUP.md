@@ -140,7 +140,7 @@ other settings in this table default to `0`.
 | --- | --- |
 | `cg_parazitKillDetails` | Adds lethal headshots, streaks of at least three, and qualifying multikills to the existing kill message. Enable `cg_drawKillNotifications` to see the text. |
 | `cg_parazitKillCam` | Draws the optional post-death camera when the server also enables `g_parazitKillCam`. Defaults to `1`; set to `0` to disable it locally. |
-| `cg_parazitMissileCamTypes` | Client feed preference bitmask (`0`–`63`, default `63`): Panzer `1`, mortar `2`, rifle grenade `4`, hand grenade `8`, landmine `16`, artillery `32`. Server authorization still applies. |
+| `cg_parazitMissileCamTypes` | Client feed preference bitmask (`0`–`63`, default `47`): Panzer `1`, mortar `2`, rifle grenade `4`, hand grenade `8`, artillery `32`. Bit `16` is ignored. Server authorization still applies. |
 | `cg_parazitBulletWhizz` | Plays one of three packaged original near-miss sounds when an enemy bullet passes within 96 game units. Defaults to `1`; set to `0` to disable. |
 | `cg_parazitHeadshotSound` | Plays the packaged headshot sound for a lethal headshot. |
 | `cg_parazitScoreboardRank` | Shows team rank in the scoreboard's current XP or kills order. |
@@ -171,7 +171,7 @@ qualify.
 | `g_parazitFirstBlood` | `0` | `0` or `1` | Enable the first-blood announcement independently of the legacy kill-spree setting. |
 | `g_parazitKillCam` | `1` | `0` or `1` | Enable a 2.5-second private post-death camera, using only the attacker's entity if it remains in the victim's normal client snapshot. |
 | `g_parazitObjectiveCam` | `1` | `0` or `1` | Allow the native Limbo objective camera for eligible dead players and spectators. |
-| `g_missileCams` | `63` | `0`–`63` bitmask | Server allow-list: `1` Panzer, `2` mortar, `4` rifle grenade, `8` hand grenade, `16` landmine, `32` artillery. Add values to allow several feeds. |
+| `g_missileCams` | `47` | `0`–`63` bitmask | Server allow-list: `1` Panzer, `2` mortar, `4` rifle grenade, `8` hand grenade, `32` artillery. Bit `16` is ignored. Add values to allow several feeds. |
 
 Clients can disable the kill camera with the archived `cg_parazitKillCam 0`
 setting and the Limbo objective camera with `cg_parazitObjectiveCam 0`.
@@ -181,7 +181,7 @@ or when the attacker is no longer present in the ordinary snapshot.
 Clients can configure this view and the missile camera from **PARAZIT Options
 → Cameras**. The kill-camera setting is saved locally and also requires the
 server cvar above. Missile feed selection is saved as
-`cg_parazitMissileCamTypes` (`63` by default; bit values match the server list)
+`cg_parazitMissileCamTypes` (`47` by default; bit values match the server list)
 and cannot enable a feed the server has not authorized. All six projectile feeds
 and the private kill camera are enabled in the distributed configuration; set
 `g_missileCams 0`, `g_parazitKillCam 0`, or `g_parazitObjectiveCam 0` to disable

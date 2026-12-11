@@ -398,8 +398,8 @@ set g_minGameClients "8"
 // set various bitflags.
 set g_misc "0"
 
-// Server allow-list bitmask (0-63): 1 Panzer, 2 mortar, 4 rifle grenade, 8 hand grenade, 16 landmine, 32 artillery. Objective camera remains in the Limbo panel.
-set g_missileCams "63"
+// Server allow-list bitmask (0-63): 1 Panzer, 2 mortar, 4 rifle grenade, 8 hand grenade, 32 artillery. Bit 16 is ignored. Default: 47. Objective camera remains in the Limbo panel.
+set g_missileCams "47"
 
 // adjusts the speed of movers.
 set g_moverScale "1.0"

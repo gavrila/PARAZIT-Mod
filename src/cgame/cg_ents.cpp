@@ -1019,10 +1019,6 @@ int CG_MissileCameraBitForWeapon( weapon_t weapon ) {
 	case WP_M7: return 4;
 	case WP_GRENADE_LAUNCHER:
 	case WP_GRENADE_PINEAPPLE: return 8;
-	case WP_LANDMINE:
-	case WP_LANDMINE_BBETTY:
-	case WP_LANDMINE_PGAS:
-	case WP_POISON_GAS: return 16;
 	case WP_ARTY: return 32;
 	default: return 0;
 	}

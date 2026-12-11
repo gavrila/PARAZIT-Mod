@@ -278,7 +278,9 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		if (trap_Argc() == 2) {
 			char value[7];
 			trap_Argv(1, value, sizeof(value));
-			if (value[0] && strlen(value) <= 4 && strspn(value, "0123456789") == strlen(value)) {
+			if (strcmp(value, "begin") == 0) {
+				przac::Server::handleModuleStart(clientNum);
+			} else if (value[0] && strlen(value) <= 4 && strspn(value, "0123456789") == strlen(value)) {
 				const auto count = static_cast<unsigned int>(atoi(value));
 				if (count <= 4096) przac::Server::handleModuleComplete(clientNum, count);
 			}

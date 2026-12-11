@@ -1412,7 +1412,7 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
 	// "K" is taken!!! (shit code -> shit fixes)
 
     // Missile Cameras
-    Info_SetValueForKey( cs2, "L", va("%i", g_missileCams.integer) );
+    Info_SetValueForKey( cs2, "L", va("%i", g_missileCams.integer & 47) );
     // Engine Limbo objective camera authorization
     Info_SetValueForKey( cs2, "O", va("%i", g_parazitObjectiveCam.integer != 0) );
 

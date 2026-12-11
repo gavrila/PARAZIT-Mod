@@ -626,7 +626,7 @@ cvarTable_t		cvarTable[] = {
 
 	// Missile Cameras
 	{ &cg_drawCam, "cg_drawCam", "1", CVAR_ARCHIVE },
-	{ &cg_parazitMissileCamTypes, "cg_parazitMissileCamTypes", "63", CVAR_ARCHIVE },
+	{ &cg_parazitMissileCamTypes, "cg_parazitMissileCamTypes", "47", CVAR_ARCHIVE },
 	{ &cg_parazitKillCam, "cg_parazitKillCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitObjectiveCam, "cg_parazitObjectiveCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitBulletWhizz, "cg_parazitBulletWhizz", "1", CVAR_ARCHIVE },

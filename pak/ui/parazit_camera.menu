@@ -30,11 +30,11 @@ menuDef {
 	YESNO( 8, 96, WINDOW_WIDTH-16, 10, "^7Objective Camera:", .2, 8,
 	       "cg_parazitObjectiveCam", "Show Limbo objective camera when the server allows it" )
 	MULTI( 8, 80, WINDOW_WIDTH-16, 10, "^7Camera Feed:", .2, 8,
-	       "cg_parazitMissileCamTypes", cvarFloatList { "^7All allowed" 63 "^7Panzer" 1 "^7Mortar" 2 "^7Rifle grenade" 4 "^7Grenade" 8 "^7Landmine" 16 "^7Artillery" 32 },
+	       "cg_parazitMissileCamTypes", cvarFloatList { "^7All allowed" 47 "^7Panzer Cam" 1 "^7Mortar" 2 "^7Rifle grenade" 4 "^7Grenade" 8 "^7Artillery" 32 },
 	       "Choose a feed category. Objective view remains in Limbo; the server decides which feeds are allowed." )
 
 	BUTTON( 6, 132, WINDOW_WIDTH-12, 18, "^7RESTORE DEFAULTS", .25, 14,
-	        set cg_parazitKillCam 1 ; set cg_drawCam 1 ; set cg_parazitMissileCamTypes 63 ; set cg_parazitObjectiveCam 1 )
+	        set cg_parazitKillCam 1 ; set cg_drawCam 1 ; set cg_parazitMissileCamTypes 47 ; set cg_parazitObjectiveCam 1 )
 	BUTTON( 6, 162, WINDOW_WIDTH-12, 18, "BACK", .3, 14,
 	        close parazit_camera ; open parazit_options )
 }
