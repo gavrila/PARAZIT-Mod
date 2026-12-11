@@ -1271,6 +1271,7 @@ typedef struct {
 
 	// Jaybird - grabbed from server, 30000 by default
 	int				dynamiteTime;
+	int				lastDetailedExplosionTime;
 
 	// Jaybird - Shoutcaster items
 	scItem_t		scItems[MAX_SCITEMS]; // [MAX_SCITEMS]
@@ -2587,6 +2588,7 @@ extern	vmCvar_t		cg_parazitSupportCam;
 extern	vmCvar_t		cg_parazitObjectiveCam;
 extern	vmCvar_t		cg_parazitBulletWhizz;
 extern	vmCvar_t		cg_parazitDynamiteVariant;
+extern	vmCvar_t		cg_parazitExplosionDetail;
 
 // Kill/Death notifications
 extern	vmCvar_t		cg_drawKillNotifications;

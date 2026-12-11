@@ -351,6 +351,7 @@ vmCvar_t	cg_parazitSupportCam;
 vmCvar_t	cg_parazitObjectiveCam;
 vmCvar_t	cg_parazitBulletWhizz;
 vmCvar_t	cg_parazitDynamiteVariant;
+vmCvar_t	cg_parazitExplosionDetail;
 
 // Kill/Death notifications
 vmCvar_t	cg_drawKillNotifications;
@@ -635,6 +636,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitObjectiveCam, "cg_parazitObjectiveCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitBulletWhizz, "cg_parazitBulletWhizz", "1", CVAR_ARCHIVE },
 	{ &cg_parazitDynamiteVariant, "cg_parazitDynamiteVariant", "0", CVAR_ARCHIVE },
+	{ &cg_parazitExplosionDetail, "cg_parazitExplosionDetail", "0", CVAR_ARCHIVE },
 
 	// Kill/Death notifications
 	{ &cg_drawKillNotifications, "cg_drawKillNotifications", "1", CVAR_ARCHIVE },

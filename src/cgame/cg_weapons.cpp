@@ -5210,6 +5210,33 @@ Caused by an EV_MISSILE_MISS event, or directly by local bullet tracing
 ClientNum is a dummy field used to define what sort of effect to spawn
 =================
 */
+static void CG_AddDetailedExplosion( vec3_t origin, vec3_t normal ) {
+	const int detail = cg_parazitExplosionDetail.integer;
+	if ( detail <= 0 || !cg.snap || !cg.refdef_current ||
+		DistanceSquared( origin, cg.refdef_current->vieworg ) > 1600.0f * 1600.0f ||
+		(CG_PointContents( origin, 0 ) & MASK_WATER) ) {
+		return;
+	}
+	const int elapsed = cg.time - cg.lastDetailedExplosionTime;
+	if ( elapsed >= 0 && elapsed < 125 ) {
+		return;
+	}
+	cg.lastDetailedExplosionTime = cg.time;
+
+	vec3_t center;
+	VectorMA( origin, 12.0f, normal, center );
+	const int count = detail == 1 ? 2 : 4;
+	for ( int i = 0; i < count; ++i ) {
+		vec3_t velocity;
+		VectorSet( velocity, 16.0f * crandom(), 16.0f * crandom(), 36.0f + 6.0f * i );
+		CG_SmokePuff( center, velocity, 10.0f + i * 3.0f, 0.62f, 0.55f, 0.46f, 0.28f,
+			650.0f + 100.0f * i, cg.time, 0, 0, cgs.media.smokePuffShader );
+	}
+	if ( detail >= 2 ) {
+		CG_AddDebris( center, normal, 145, 600, 4 );
+	}
+}
+
 void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, int surfFlags ) {	//	(SA) modified to send missilehitwall surface parameters
 	qhandle_t		mod, mark, shader;
 	sfxHandle_t		sfx, sfx2;
@@ -5635,7 +5662,9 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, in
 		return;
 		break;
 	}
-	// done.
+	if ( light > 0.0f ) {
+		CG_AddDetailedExplosion( origin, dir );
+	}
 
 	if ( sfx ) {
 		trap_S_StartSoundVControl( origin, -1, CHAN_AUTO, sfx, volume );

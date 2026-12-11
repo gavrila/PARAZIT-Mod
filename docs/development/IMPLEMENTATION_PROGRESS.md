@@ -33,3 +33,7 @@ Added the optional native /dropmagazine command. A pack uses the existing ammuni
 ## Dynamite variants
 
 Added two original unarmed charge models and textures with the archived client preference cg_parazitDynamiteVariant. The armed charge retains the base model and fuse signaling. MD3 and TGA structure and deterministic regeneration passed local checks. Renderer and gameplay verification remain pending.
+
+## Explosion effects
+
+Added optional bounded close-range smoke and debris. cg_parazitExplosionDetail defaults to 0 for stock effects. Level 1 adds two smoke puffs, and level 2 adds up to four puffs and four debris fragments. Renderer validation, lighting, and audio improvements remain open.

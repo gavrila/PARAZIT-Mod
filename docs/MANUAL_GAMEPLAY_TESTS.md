@@ -144,3 +144,7 @@ team-balance scenarios.
 
 - [ ] Set cg_parazitDynamiteVariant to 0, 1, then 2 while viewing unarmed charges. Confirm stock, canvas and waxed-paper appearances. Invalid values should use the stock appearance.
 - [ ] Arm and disarm the charge on an objective. Confirm armed appearance, fuse cues, defuse HUD, collision and objective behavior remain correct with each client setting.
+
+## Explosion detail
+
+- [ ] Compare cg_parazitExplosionDetail 0, 1, and 2 at close range. Confirm the extra effects stop beyond 1600 units and underwater. Repeat with simultaneous explosions, on map change, and in demo playback.
