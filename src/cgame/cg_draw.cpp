@@ -6252,7 +6252,7 @@ void CG_DrawMissileCamera( void ) {
 	// Draw label text
 	const char *label;
 	if ( s1->weapon == WP_PANZERFAUST ) {
-		label = "PANZER CAM";
+		label = "MISSILE CAM";
 	} else if ( s1->weapon == WP_GPG40 || s1->weapon == WP_M7 ) {
 		label = "RIFLENADE CAM";
 	} else if ( s1->weapon == WP_GRENADE_LAUNCHER || s1->weapon == WP_GRENADE_PINEAPPLE ) {
