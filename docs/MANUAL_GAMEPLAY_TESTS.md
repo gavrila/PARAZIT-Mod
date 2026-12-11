@@ -133,3 +133,4 @@ team-balance scenarios.
 
 - [ ] With weapon dropping enabled, equip a Kar98 or Carbine with loaded and reserve rifle grenades. Drop it and check both launcher pools are cleared for the original holder. Check the recipient inherits the original loaded and reserve amounts. Repeat the drop and pickup to catch duplicated rounds.
 - [ ] Repeat with a recipient who already holds the rifle. Check that launcher rounds go into reserve subject to the existing ammo cap. Verify that manually dropping while mounted or deployed has no effect.
+- [ ] Drop and recover a primary weapon with a partial clip and a non-empty reserve. Compare both pools before and after pickup with compatible pickup permissions. Repeat with a shared reserve and with a recipient already at the reserve cap.

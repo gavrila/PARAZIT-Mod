@@ -12,6 +12,8 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_gamemodes.h>
+
+#include <algorithm>
 #include <omnibot/et/g_etbot_interface.h>
 
 
@@ -371,6 +373,16 @@ weapon_t G_GetPrimaryWeaponForClient( gclient_t *client )
 	return WP_NONE;
 }
 
+static bool G_HasWeaponUsingReserve( const playerState_t &ps, weapon_t reserve ) {
+	for ( int weapon = WP_KNIFE; weapon < WP_NUM_WEAPONS; ++weapon ) {
+		if ( COM_BitCheck( ps.weapons, weapon ) &&
+			BG_FindAmmoForWeapon( static_cast<weapon_t>(weapon) ) == reserve ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 {
 	vec3_t		angles, velocity, org, offset, mins, maxs;
@@ -433,10 +445,16 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	if( weapon == client->ps.weapon )
 		client->ps.weapon = 0;
 
-	if( weapon == WP_MORTAR ) {
-		ent2->count = client->ps.ammo[BG_FindAmmoForWeapon(weapon)] + client->ps.ammoclip[BG_FindClipForWeapon(weapon)];
-	} else {
-		ent2->count = client->ps.ammoclip[BG_FindClipForWeapon(weapon)];
+	const auto reserve = BG_FindAmmoForWeapon( weapon );
+	const auto clip = BG_FindClipForWeapon( weapon );
+	ent2->count = client->ps.ammoclip[clip];
+	if ( !G_HasWeaponUsingReserve( client->ps, reserve ) ) {
+		if ( weapon == WP_MORTAR ) {
+			ent2->count += client->ps.ammo[reserve];
+		} else {
+			ent2->droppedWeaponReserve = client->ps.ammo[reserve];
+		}
+		client->ps.ammo[reserve] = 0;
 	}
 
 	if( weapon == WP_KAR98 || weapon == WP_CARBINE ) {
@@ -451,9 +469,7 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 		ent2->delay = 0;
 	}
 
-//	ent2->item->quantity = client->ps.ammoclip[BG_FindClipForWeapon(weapon)]; // Gordon: um, modifying an item is not a good idea
-	client->ps.ammoclip[BG_FindClipForWeapon(weapon)] = 0;
-	client->ps.ammo[BG_FindAmmoForWeapon(weapon)] = 0;
+	client->ps.ammoclip[clip] = 0;
 
 	Bot_Event_RemoveWeapon(client->ps.clientNum, Bot_WeaponGameToBot(weapon));
 }
@@ -648,7 +664,7 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 
 	// JPW NERVE  prevents drop/pickup weapon "quick reload" exploit
 	if( alreadyHave ) {
-		Add_Ammo( other, ent->item->giTag, quantity, qfalse );
+		Add_Ammo( other, ent->item->giTag, quantity + ent->droppedWeaponReserve, qfalse );
 
 		// Gordon: secondary weapon ammo
 		if ( ent->delay || ((ent->flags & FL_DROPPED_ITEM) && ent->count2) ) {
@@ -712,6 +728,10 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 				// now pickup the other one
 				other->client->dropWeaponTime = level.time;
 
+				const auto reserve = BG_FindAmmoForWeapon( pickupWeapon );
+				int &reserveAmmo = other->client->ps.ammo[reserve];
+				const bool sharedReserve = G_HasWeaponUsingReserve( other->client->ps, reserve );
+
 				// add the weapon
 				COM_BitSet( other->client->ps.weapons, ent->item->giTag );
 
@@ -733,7 +753,9 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 				}
 
 				other->client->ps.ammoclip[BG_FindClipForWeapon( (weapon_t)ent->item->giTag )] = 0;
-				other->client->ps.ammo[BG_FindAmmoForWeapon( (weapon_t)ent->item->giTag )] = 0;
+				if ( !sharedReserve ) {
+					reserveAmmo = 0;
+				}
 
 				if( ent->item->giTag == WP_MORTAR ) {
 					other->client->ps.ammo[BG_FindClipForWeapon( (weapon_t)ent->item->giTag )] = quantity;
@@ -743,7 +765,13 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 						Add_Ammo( other, weapAlts[ ent->item->giTag ], int( ent->delay ), qfalse );
 					}
 				} else {
-					other->client->ps.ammoclip[BG_FindClipForWeapon( (weapon_t)ent->item->giTag )] = quantity;
+					other->client->ps.ammoclip[BG_FindClipForWeapon( pickupWeapon )] = quantity;
+					if ( ent->droppedWeaponReserve > 0 ) {
+						const int maximum = BG_MaxAmmoForWeapon( reserve, other->client->sess.skill );
+						if ( reserveAmmo < maximum ) {
+							reserveAmmo += std::min( ent->droppedWeaponReserve, maximum - reserveAmmo );
+						}
+					}
 
 					// Gordon: secondary weapon ammo
 					const auto alternate = static_cast<weapon_t>(weapAlts[ent->item->giTag]);
