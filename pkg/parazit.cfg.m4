@@ -437,6 +437,12 @@ set g_packDistance "1"
 // enable/disable panzer-war game mode.
 set g_panzerWar "0"
 
+// Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on).
+set g_parazitAmmoDrop "0"
+
+// Lifetime of a dropped player magazine in seconds (3-30).
+set g_parazitAmmoDropLifetime "15"
+
 // Optional live human kill-streak bounty announcements and rewards (0: off, 1: on).
 set g_parazitBounty "0"
 

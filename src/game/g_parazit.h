@@ -174,6 +174,8 @@ extern vmCvar_t g_missileCams;       // Bitmask: 1=Panzer, 2=Mortar, 4=Rifle, 8=
 // Drop Objective / Drop Weapon
 extern vmCvar_t g_dropObj;           // Max times per life a player can drop the objective (0=disabled)
 extern vmCvar_t g_allowShareClip;
+extern vmCvar_t g_parazitAmmoDrop;
+extern vmCvar_t g_parazitAmmoDropLifetime;
 extern vmCvar_t g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support

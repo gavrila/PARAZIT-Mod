@@ -12,6 +12,7 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_gamemodes.h>
+#include <game/parazit_ammo_drop_rules.h>
 
 #include <algorithm>
 #include <omnibot/et/g_etbot_interface.h>
@@ -620,6 +621,27 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 	qboolean	alreadyHave = qfalse;
 	if (!other || !other->client) return 0;
 
+	if ( ent->droppedMagazineAmmo != WP_NONE ) {
+		auto &recipient = *other->client;
+		const weapon_t ammo = ent->droppedMagazineAmmo;
+		if ( !g_parazitAmmoDrop.integer || g_knifeonly.integer ||
+			cvars::gameState.ivalue != GS_PLAYING ||
+			recipient.sess.sessionTeam != ent->droppedMagazineTeam ||
+			recipient.ps.pm_type != PM_NORMAL || (recipient.ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ) {
+			return 0;
+		}
+		for ( int i = WP_KNIFE; i < WP_NUM_WEAPONS; ++i ) {
+			const auto weapon = static_cast<weapon_t>(i);
+			if ( IS_AUTORELOAD_WEAPON(weapon) && COM_BitCheck(recipient.ps.weapons, weapon) &&
+				BG_FindAmmoForWeapon(weapon) == ammo &&
+				ParazitMagazineFits(recipient.ps.ammo[ammo], BG_MaxAmmoForWeapon(ammo, recipient.sess.skill), ent->count) ) {
+				recipient.ps.ammo[ammo] += ent->count;
+				return -1;
+			}
+		}
+		return 0;
+	}
+
 	// JPW NERVE -- magic ammo for any two-handed weapon
 	if( ent->item->giTag == WP_AMMO ) {
 
@@ -999,7 +1021,8 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
     }
 
 	// the same pickup rules are used for client side and server side
-	if ( !BG_CanItemBeGrabbed( &ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam ) ) {
+	if ( ent->droppedMagazineAmmo == WP_NONE &&
+		 !BG_CanItemBeGrabbed( &ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam ) ) {
 		return;
 	}
 

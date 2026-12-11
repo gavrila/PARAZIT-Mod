@@ -25,3 +25,7 @@ This gates the connection announcement on the tested engine pair. The wider 2.5.
 Dropped Kar98 and Carbine weapons now transfer both rifle-grenade pools and clear those pools on the donor. An ownership check rejects attempts to spawn duplicate drops. Mounted and deployed state blocks manual drops. Runtime validation and broader primary reserve preservation remain open.
 
 Primary reserve rounds now follow ordinary dropped weapons. A reserve shared by another held weapon stays with its holder. Pickup observes the existing reserve cap. This state is server-side; stock snapshots are unchanged. Retest ordinary and shared-ammo cases along with the rifle-grenade fix.
+
+## Ammo drop
+
+Added the optional native /dropmagazine command. A pack uses the existing ammunition pickup model. It carries one full magazine from the donor's reserve, expires at the configured lifetime, and can be collected once by a compatible teammate with sufficient capacity. No XP is generated. The local C++ capacity test and generated configuration validation passed; multiplayer and CI validation are pending.

@@ -458,6 +458,8 @@ struct gentity_s {
 
 	int			count2;
 	int			droppedWeaponReserve;
+	weapon_t	droppedMagazineAmmo;
+	int			droppedMagazineTeam;
 
 	int			grenadeExplodeTime;	// we've caught a grenade, which was due to explode at this time
 	int			grenadeFired;		// the grenade entity we last fired

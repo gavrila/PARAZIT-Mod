@@ -5,6 +5,7 @@
 ### Added
 
 - Add an optional hand-grenade throwback command using the existing kick speed and cooldown. Redirected grenades keep their original fuse and damage attribution.
+- Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
 
 ### Fixed
 
