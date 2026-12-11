@@ -8,6 +8,11 @@
 - Add configurable Panzerfaust rocket speed, aim guidance, and line-of-sight homing. Default rocket behavior stays the same.
 - Let players share one full magazine from their own reserves with a nearby teammate and let Field Ops see the primary-weapon ammo status of the teammate under their crosshair.
 
+### Fixed
+
+- Deliver native connection announcements to the joining player and existing clients after the player enters the game.
+- Align country names with legacy GeoIP IDs and preserve IPv4 masking when the country is unavailable.
+
 ## 2.5.2 (2026-12-10)
 
 ### Removed

@@ -10,8 +10,6 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 
-#define MAX_COUNTRY_NUM 256
-
 typedef struct GeoIPTag {
     fileHandle_t GeoIPDatabase;
     unsigned char *cache;
@@ -19,7 +17,6 @@ typedef struct GeoIPTag {
 } GeoIP;
 
 extern GeoIP *gidb;
-extern const char *country_name[MAX_COUNTRY_NUM];
 
 // GeoIP functions
 unsigned long GeoIP_addr_to_num(const char *addr);

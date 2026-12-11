@@ -10,6 +10,7 @@
 #include <bgame/q_shared.h>
 #include <bgame/bg_public.h>
 #include <game/g_public.h>
+#include <game/parazit_connection_announcement.h>
 
 #include <ui/menudef.h>
 
@@ -749,6 +750,7 @@ typedef struct {
 	int			maxHealth;			// for handicapping
 	int			enterTime;			// level.time the client entered the game
 	int			connectTime;		// DHM - Nerve :: level.time the client first connected to the server
+	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
