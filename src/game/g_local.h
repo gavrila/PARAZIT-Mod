@@ -498,6 +498,9 @@ struct gentity_s {
 
 	gentity_t	*dmgparent;
 
+	int rocketGuidance;
+	int rocketOwnerConnectTime;
+
 	// RF, used for linking of static entities for faster searching
 	gentity_t	*botNextStaticEntity;
 	int			spawnCount;					// incremented each time this entity is spawned

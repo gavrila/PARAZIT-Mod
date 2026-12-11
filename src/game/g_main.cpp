@@ -406,6 +406,8 @@ vmCvar_t        g_pickAnyWeapon;
 
 // Damage weapons (shoot to destroy)
 vmCvar_t        g_damageweapons;
+vmCvar_t        g_missileSpeed;
+vmCvar_t        g_rockets;
 
 // Weapon scripts directory
 vmCvar_t        g_weaponScriptsDir;
@@ -576,6 +578,8 @@ cvarTable_t		gameCvarTable[] = {
 
     // Damage weapons (shoot to destroy)
     { &g_damageweapons,     "g_damageweapons",      "0",        CVAR_ARCHIVE },
+    { &g_missileSpeed,      "g_missileSpeed",       "0",        CVAR_ARCHIVE },
+    { &g_rockets,           "g_rockets",            "0",        CVAR_ARCHIVE },
 
     // Clients need the directory in SERVERINFO to load matching weapon media.
     { &g_weaponScriptsDir,  "g_weaponScriptsDir",   "",         CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_LATCH },

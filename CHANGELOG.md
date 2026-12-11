@@ -5,6 +5,7 @@
 ### Added
 
 - Show a directional marker and distance for Medic, Need Ammo, and Need Engineer voice requests to teammates in the matching class, with an optional two-second inset for visible teammates.
+- Add configurable Panzerfaust rocket speed, aim guidance, and line-of-sight homing. Default rocket behavior stays the same.
 
 ## 2.5.2 (2026-12-10)
 

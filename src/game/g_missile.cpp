@@ -5,6 +5,12 @@
 
 #define	MISSILE_PRESTEP_TIME	50
 
+static constexpr int ROCKET_GUIDED = 1;
+static constexpr int ROCKET_HOMING = 2;
+static constexpr float ROCKET_DEFAULT_SPEED = 2500.0f;
+static constexpr float ROCKET_GUIDED_SPEED = 300.0f;
+static constexpr float ROCKET_HOMING_RANGE = 1200.0f;
+
 
 extern void gas_think (gentity_t *gas);
 extern void gas_touch (gentity_t *gas, gentity_t *other, trace_t *trace);
@@ -714,6 +720,76 @@ void Landmine_Check_Ground (gentity_t *self)
 }
 
 
+static bool G_FindRocketTarget( gentity_t *rocket, const vec3_t forward, vec3_t direction ) {
+	float bestDistance = ROCKET_HOMING_RANGE;
+	bool found = false;
+	for ( int i = 0; i < level.numConnectedClients; ++i ) {
+		const int clientNum = level.sortedClients[i];
+		const gentity_t &enemy = g_entities[clientNum];
+		if ( !enemy.inuse || !enemy.client || enemy.client->pers.connected != CON_CONNECTED ||
+			enemy.health <= 0 || (enemy.client->ps.pm_flags & PMF_LIMBO) ||
+			(enemy.client->sess.sessionTeam != TEAM_AXIS && enemy.client->sess.sessionTeam != TEAM_ALLIES) ||
+			enemy.client->sess.sessionTeam == rocket->s.teamNum ) {
+			continue;
+		}
+
+		vec3_t target, aim;
+		VectorCopy( enemy.r.currentOrigin, target );
+		target[2] += enemy.client->ps.viewheight * 0.5f;
+		VectorSubtract( target, rocket->r.currentOrigin, aim );
+		const float distance = VectorNormalize( aim );
+		if ( distance <= 0 || distance >= bestDistance || DotProduct(aim, forward) < 0.85f ) {
+			continue;
+		}
+
+		trace_t trace;
+		trap_Trace( &trace, rocket->r.currentOrigin, nullptr, nullptr, target,
+			rocket->s.number, MASK_SOLID );
+		if ( trace.fraction == 1.0f ) {
+			bestDistance = distance;
+			VectorCopy( aim, direction );
+			found = true;
+		}
+	}
+	return found;
+}
+
+static void G_SteerRocket( gentity_t *rocket ) {
+	const gentity_t &owner = g_entities[rocket->r.ownerNum];
+	if ( !owner.inuse || !owner.client || owner.client->pers.connected != CON_CONNECTED ||
+		owner.client->pers.connectTime != rocket->rocketOwnerConnectTime ||
+		owner.client->sess.sessionTeam != rocket->s.teamNum ) {
+		rocket->rocketGuidance = 0;
+		return;
+	}
+
+	vec3_t forward, desired;
+	VectorCopy( rocket->s.pos.trDelta, forward );
+	const float speed = VectorNormalize( forward );
+	if ( speed <= 0 ) {
+		return;
+	}
+
+	if ( !(rocket->rocketGuidance & ROCKET_HOMING) || !G_FindRocketTarget(rocket, forward, desired) ) {
+		if ( !(rocket->rocketGuidance & ROCKET_GUIDED) || owner.health <= 0 ||
+			owner.client->ps.weapon != WP_PANZERFAUST || (owner.client->ps.pm_flags & PMF_LIMBO) ) {
+			return;
+		}
+		AngleVectors( owner.client->ps.viewangles, desired, nullptr, nullptr );
+	}
+
+	vec3_t angles, targetAngles;
+	vectoangles( forward, angles );
+	vectoangles( desired, targetAngles );
+	const float maxTurn = Com_Clamp(0.0f, 20.0f, (level.time - level.previousTime) * 0.18f);
+	angles[PITCH] += Com_Clamp(-maxTurn, maxTurn, AngleSubtract(targetAngles[PITCH], angles[PITCH]));
+	angles[YAW] += Com_Clamp(-maxTurn, maxTurn, AngleSubtract(targetAngles[YAW], angles[YAW]));
+	AngleVectors( angles, forward, nullptr, nullptr );
+	VectorCopy( rocket->r.currentOrigin, rocket->s.pos.trBase );
+	VectorScale( forward, speed, rocket->s.pos.trDelta );
+	rocket->s.pos.trTime = level.time;
+}
+
 /*
 ================
 G_RunMissile
@@ -968,6 +1044,10 @@ void G_RunMissile( gentity_t *ent ) {
 
 		G_FreeEntity( ent );
 		return;
+	}
+
+	if ( ent->rocketGuidance && ent->s.pos.trType == TR_LINEAR ) {
+		G_SteerRocket( ent );
 	}
 
 	// check think function after bouncing
@@ -2554,12 +2634,24 @@ gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir) {
 //	bolt->clipmask = MASK_SHOT;
 	bolt->clipmask = MASK_MISSILESHOT;
 
-	bolt->s.pos.trType = ( g_soldiers.integer & SDR_PANZERGRAV ) ? TR_GRAVITY_LOW : TR_LINEAR;
-	bolt->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;		// move a bit on the very first frame
+	float speed = ROCKET_DEFAULT_SPEED;
+	if ( self->client && bolt->s.weapon == WP_PANZERFAUST ) {
+		bolt->rocketGuidance = g_rockets.integer & (ROCKET_GUIDED | ROCKET_HOMING);
+		bolt->rocketOwnerConnectTime = self->client->pers.connectTime;
+		if ( g_missileSpeed.integer > 0 ) {
+			speed = Com_Clamp(100.0f, 5000.0f, g_missileSpeed.integer);
+		}
+		if ( bolt->rocketGuidance & ROCKET_GUIDED ) {
+			speed = Com_Clamp(100.0f, ROCKET_GUIDED_SPEED,
+				g_missileSpeed.integer > 0 ? speed : ROCKET_GUIDED_SPEED);
+		}
+	}
+
+	bolt->s.pos.trType = !bolt->rocketGuidance && (g_soldiers.integer & SDR_PANZERGRAV)
+		? TR_GRAVITY_LOW : TR_LINEAR;
+	bolt->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;
 	VectorCopy( start, bolt->s.pos.trBase );
-// JPW NERVE
-	VectorScale(dir,2500,bolt->s.pos.trDelta);
-// jpw
+	VectorScale( dir, speed, bolt->s.pos.trDelta );
 	SnapVector( bolt->s.pos.trDelta );			// save net bandwidth
 	VectorCopy (start, bolt->r.currentOrigin);
 

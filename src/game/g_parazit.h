@@ -130,6 +130,8 @@ extern vmCvar_t g_pickAnyWeapon;
 
 // Damage weapons (shoot to destroy)
 extern vmCvar_t g_damageweapons;
+extern vmCvar_t g_missileSpeed;
+extern vmCvar_t g_rockets;
 
 // Weapon scripts directory
 extern vmCvar_t g_weaponScriptsDir;

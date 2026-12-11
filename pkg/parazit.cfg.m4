@@ -401,6 +401,9 @@ set g_misc "0"
 // Server allow-list bitmask (0-63): 1 Panzer, 2 mortar, 4 rifle grenade, 8 hand grenade, 32 artillery. Bit 16 is ignored. Default: 47. Objective camera remains in the Limbo panel.
 set g_missileCams "47"
 
+// Panzerfaust rocket speed in game units per second; 0 uses 2500, or 300 in guided mode. Positive values are clamped to 100-5000, with a guided maximum of 300.
+set g_missileSpeed "0"
+
 // adjusts the speed of movers.
 set g_moverScale "1.0"
 
@@ -509,6 +512,9 @@ set g_revenge "0"
 
 // controls revive spree announcement options.
 set g_reviveSpreeOptions "1"
+
+// Panzerfaust behavior bitmask: 1 steer with the shooter's aim, 2 seek visible enemies ahead, 3 combine both. Default: 0. Guidance takes precedence over rocket gravity.
+set g_rockets "0"
 
 // enables persistent stats across all the maps in a campaign.
 set g_saveCampaignStats "1"
