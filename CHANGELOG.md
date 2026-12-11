@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 2.5.3 (unreleased)
+## 2.5.3 (2026-12-11)
 
 ### Added
 
