@@ -3996,6 +3996,8 @@ void ClientCommand( int clientNum ) {
 		Cmd_DropWeapon_f(ent);
 	} else if (!Q_stricmp(cmd, "shareclip")) {
 		Cmd_ShareClip_f(ent);
+	} else if (!Q_stricmp(cmd, "throwback")) {
+		G_ThrowBackGrenade(ent);
 	} else if (!Q_stricmp(cmd, "sclogin") || !Q_stricmp(cmd, "shoutcastlogin")) {
 		G_ShoutcasterLogin(ent);
 	} else if (!Q_stricmp(cmd, "sclogout") || !Q_stricmp(cmd, "shoutcastlogout")) {

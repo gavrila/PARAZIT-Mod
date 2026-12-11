@@ -73,6 +73,7 @@ NOTES = {
     "g_canisterKickDistance": "Projectile kick speed, clamped to 50-1000.",
     "g_canisterKickOwner": "Transfer eligible projectile ownership to the kicker (0: off, 1: on). Hand grenades always retain their original owner.",
     "g_parazitGrenadeKickCooldown": "Minimum milliseconds between kicks of the same hand grenade (0-5000).",
+    "g_parazitGrenadeThrowback": "Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick.",
     "g_parazitRevengeXP": "Battle Sense points for a revenge kill (0-100).",
     "g_defaultSkills": "Optional starting skill levels; leave empty for the built-in defaults.",
     "przac_cvarFile": "Optional legacy PRZAC cvar-list file. See PRZAC.md for current rule files.",

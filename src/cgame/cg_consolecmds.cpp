@@ -1264,6 +1264,7 @@ void CG_InitConsoleCommands( void ) {
 	// forwarded to the server after they are not recognized locally
 	//
 	trap_AddCommand ("kill");
+	trap_AddCommand ("throwback");
 	trap_AddCommand ("say");
 	trap_AddCommand ("listbotgoals");
 	trap_AddCommand ("give");

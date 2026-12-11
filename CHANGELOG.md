@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## 2.6.x (unreleased)
+
+### Added
+
+- Add an optional hand-grenade throwback command using the existing kick speed and cooldown. Redirected grenades keep their original fuse and damage attribution.
+
 ## 2.5.3 (2026-12-11)
 
 ### Added

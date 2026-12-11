@@ -120,6 +120,7 @@ extern vmCvar_t g_canisterKick;
 extern vmCvar_t g_canisterKickOwner;
 extern vmCvar_t g_canisterKickDistance;
 extern vmCvar_t g_parazitGrenadeKickCooldown;
+extern vmCvar_t g_parazitGrenadeThrowback;
 extern vmCvar_t g_parazitRevengeXP;
 
 // Dual SMG
@@ -354,6 +355,7 @@ int      G_TeamMaxLandMines      ( );
 int      G_TeamMaxTripmines      ( );
 void     ThrowingKnifeTouch      ( gentity_t*, gentity_t*, trace_t* );
 void     G_CanisterKickTouch    ( gentity_t*, gentity_t*, trace_t* );
+void     G_ThrowBackGrenade     ( gentity_t* );
 qboolean G_IsKickableCanister   ( int );
 void     G_Update_CS_Airstrikes  ( );
 void     G_UpdateParazitCS        ( );

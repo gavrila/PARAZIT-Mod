@@ -987,6 +987,7 @@ struct gclient_s {
 	int			dropWeaponTime; // JPW NERVE last time a weapon was dropped
 	int			nextTacticalAmmoStatus;
 	int			nextShareClip;
+	int			nextGrenadeThrowback;
 	int			limboDropWeapon; // JPW NERVE weapon to drop in limbo
 	int			deployQueueNumber; // JPW NERVE player order in reinforcement FIFO queue
 	int			lastBurnTime; // JPW NERVE last time index for flamethrower burn

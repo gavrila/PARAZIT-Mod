@@ -452,6 +452,9 @@ set g_parazitFirstBlood "0"
 // Minimum milliseconds between kicks of the same hand grenade (0-5000).
 set g_parazitGrenadeKickCooldown "500"
 
+// Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick.
+set g_parazitGrenadeThrowback "0"
+
 // Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
 set g_parazitKillCam "1"
 
