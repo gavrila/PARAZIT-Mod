@@ -6377,7 +6377,7 @@ CG_DrawActive
 Perform all drawing needed to completely fill the screen
 =====================
 */
-static void CG_RenderSnapshotInset( refdef_t *refdef ) {
+static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget = nullptr ) {
 	refdef_t *savedRefdef = cg.refdef_current;
 	centity_t *savedMissile = cg.latestMissile;
 	centity_t *savedSatchel = cg.satchelCharge;
@@ -6385,7 +6385,11 @@ static void CG_RenderSnapshotInset( refdef_t *refdef ) {
 	cg.refdef_current = refdef;
 	trap_R_ClearScene();
 	CG_SetupFrustum();
-	if ( !cg.hyperspace ) {
+	if ( supportTarget ) {
+		// The main view already processed the snapshot this frame. Add the
+		// requested player explicitly instead of reusing the packet filter.
+		CG_Player( supportTarget );
+	} else if ( !cg.hyperspace ) {
 		CG_AddPacketEntities();
 		CG_AddMarks();
 		CG_AddParticles();
@@ -6414,7 +6418,7 @@ void CG_DrawSupportCamera( void ) {
 		return;
 	}
 
-	const centity_t &teammate = cg_entities[cg.supportRequest.sender];
+	centity_t &teammate = cg_entities[cg.supportRequest.sender];
 	vec2_t projected;
 	if ( !teammate.currentValid || teammate.currentState.eType != ET_PLAYER ||
 		!WorldToScreen(position, projected) ||
@@ -6446,7 +6450,7 @@ void CG_DrawSupportCamera( void ) {
 	VectorSubtract( position, refdef.vieworg, direction );
 	vectoangles( direction, angles );
 	AnglesToAxis( angles, refdef.viewaxis );
-	CG_RenderSnapshotInset( &refdef );
+	CG_RenderSnapshotInset( &refdef, &teammate );
 
 	vec4_t color = { 0.42f, 0.90f, 1.0f, 1.0f };
 	CG_DrawSmallStringColor( static_cast<int>(x), static_cast<int>(y) - 16,
