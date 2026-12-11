@@ -4837,7 +4837,7 @@ static void G_ParazitRandomEventsFrame( void ) {
 		}
 		parazitRandomEventActive = qtrue;
 	} else if (parazitRandomEventActive) {
-		for (i = 0; i < level.maxclients; ++i) {
+		for (int i = 0; i < level.maxclients; ++i) {
 			gclient_t *client = &level.clients[i];
 			if (client->pers.connected != CON_CONNECTED) continue;
 			client->ps.gravity = g_gravity.integer;
