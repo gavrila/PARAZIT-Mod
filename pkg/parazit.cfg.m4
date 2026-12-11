@@ -35,6 +35,9 @@ set g_alliedmaxlives "0"
 // allow players to drop their primary weapon.
 set g_allowDropWeapon "0"
 
+// Allow players to share a full spare magazine with a nearby teammate who can use it (0: off, 1: on).
+set g_allowShareClip "1"
+
 // enable/disable alternative stopwatch gametype.
 set g_altStopwatchMode "0"
 

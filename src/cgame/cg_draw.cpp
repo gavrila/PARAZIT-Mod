@@ -3336,6 +3336,24 @@ static void CG_DrawCrosshairNames( void ) {
 
     // Reset color
 	trap_R_SetColor( NULL );
+
+	const auto &ammo = cg.tacticalAmmo;
+	const playerState_t &ps = cg.snap->ps;
+	if ( hitClient && ammo.expires > cg.time && ammo.clientNum == cg.crosshairClientNum &&
+		ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
+		!(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) && ps.stats[STAT_PLAYER_CLASS] == PC_FIELDOPS &&
+		cgs.clientinfo[ammo.clientNum].team == ps.persistant[PERS_TEAM] ) {
+		const char *label = ammo.status == PARAZIT_AMMO_FULL ? "Ammo: Full" :
+			ammo.status == PARAZIT_AMMO_LOW ? "Ammo: Low" : "Ammo: Sufficient";
+		const char *text = CG_TranslateString( label );
+		const int width = CG_DrawStrlen(text) * SMALLCHAR_WIDTH;
+		vec4_t tint = { 0.42f, 0.90f, 1.0f, 1.0f };
+		if ( ammo.status == PARAZIT_AMMO_LOW ) {
+			Vector4Set( tint, 1.0f, 0.72f, 0.30f, 1.0f );
+		}
+		CG_DrawSmallStringColor( static_cast<int>((Ccg_WideX(SCREEN_WIDTH) - width) / 2),
+			204, text, tint );
+	}
 }
 
 

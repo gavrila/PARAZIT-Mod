@@ -945,6 +945,11 @@ typedef struct {
 		int previewEnds;
 		vec3_t origin;
 	} supportRequest;
+	struct {
+		int clientNum;
+		int status;
+		int expires;
+	} tacticalAmmo;
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 

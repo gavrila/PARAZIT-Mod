@@ -1760,6 +1760,8 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 		ent->client->ps.identifyClientHealth = 0;
 	}
 
+	G_UpdateTacticalAmmoStatus( ent );
+
 	// Omni-bot: used for class changes, bot will /kill 2 seconds before spawn
 	Bot_Util_CheckForSuicide(ent);
 

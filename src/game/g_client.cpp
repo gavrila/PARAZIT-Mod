@@ -1871,6 +1871,8 @@ void ClientUserinfoChanged( int clientNum ) {
         G_LogPrintf("Userinfo: %s\n", userinfo);
     }
 
+    client->pers.tacticalAmmoInfo = !strcmp(Info_ValueForKey(userinfo, PARAZIT_AMMO_STATUS_CAPABILITY), "1");
+
     // check for local client
     s = Info_ValueForKey( userinfo, "ip" );
     if ( *s && !strcmp( s, "localhost" ) && !(ent->r.svFlags & SVF_BOT) ) {

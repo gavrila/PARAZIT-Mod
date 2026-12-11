@@ -1202,6 +1202,7 @@ static void CG_MapRestart( void ) {
 	// The server resets its PRZAC counters even when client time stays monotonic.
 	przac::Client::onMapRestart();
 	cg.supportRequest = {};
+	cg.tacticalAmmo = {};
 
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );
@@ -2692,6 +2693,16 @@ static void CG_ServerCommand( void ) {
 			cgs.teamobjectiveStats[i] = atoi(CG_Argv(start++));
 		}
 
+		return;
+	}
+
+	if ( !Q_stricmp( cmd, PARAZIT_AMMO_STATUS_COMMAND ) ) {
+		const int clientNum = atoi( CG_Argv(1) );
+		const int status = atoi( CG_Argv(2) );
+		if ( trap_Argc() == 3 && clientNum >= 0 && clientNum < MAX_CLIENTS &&
+			status >= PARAZIT_AMMO_LOW && status <= PARAZIT_AMMO_FULL ) {
+			cg.tacticalAmmo = {clientNum, status, cg.time + 750};
+		}
 		return;
 	}
 

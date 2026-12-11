@@ -749,6 +749,7 @@ typedef struct {
 	int			maxHealth;			// for handicapping
 	int			enterTime;			// level.time the client entered the game
 	int			connectTime;		// DHM - Nerve :: level.time the client first connected to the server
+	bool		tacticalAmmoInfo;
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
 	int			teamVoteCount;		// to prevent people from constantly calling votes
@@ -982,6 +983,8 @@ struct gclient_s {
 	vec3_t		cameraOrigin;
 
 	int			dropWeaponTime; // JPW NERVE last time a weapon was dropped
+	int			nextTacticalAmmoStatus;
+	int			nextShareClip;
 	int			limboDropWeapon; // JPW NERVE weapon to drop in limbo
 	int			deployQueueNumber; // JPW NERVE player order in reinforcement FIFO queue
 	int			lastBurnTime; // JPW NERVE last time index for flamethrower burn
@@ -1428,6 +1431,7 @@ int Add_Ammo (gentity_t *ent, int weapon, int count, qboolean fillClip);
 void Touch_Item (gentity_t *ent, gentity_t *other, trace_t *trace);
 qboolean AddMagicAmmo(gentity_t *receiver, int numOfClips);
 weapon_t G_GetPrimaryWeaponForClient( gclient_t *client );
+void G_UpdateTacticalAmmoStatus( gentity_t *ent );
 void G_DropWeapon( gentity_t *ent, weapon_t weapon );
 
 // Touch_Item_Auto is bound by the rules of autoactivation (if cg_autoactivate is 0, only touch on "activate")
