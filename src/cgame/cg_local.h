@@ -936,6 +936,20 @@ typedef struct {
 	qboolean	deathNotifyIsRevenged;   // Did enemy get revenge on me?
 	int			killCamClientNum;        // Private kill-cam target from the death command
 	int			killCamEndTime;          // Short camera lifetime; never used by spectators
+	struct {
+		const char *label;
+		int sender;
+		int team;
+		int playerClass;
+		int expires;
+		int previewEnds;
+		vec3_t origin;
+	} supportRequest;
+	struct {
+		int clientNum;
+		int status;
+		int expires;
+	} tacticalAmmo;
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 
@@ -2568,6 +2582,7 @@ extern	vmCvar_t		cg_drawSpawnShieldTimer;
 extern	vmCvar_t		cg_drawCam;
 extern	vmCvar_t		cg_parazitMissileCamTypes;
 extern	vmCvar_t		cg_parazitKillCam;
+extern	vmCvar_t		cg_parazitSupportCam;
 extern	vmCvar_t		cg_parazitObjectiveCam;
 extern	vmCvar_t		cg_parazitBulletWhizz;
 
@@ -2737,6 +2752,7 @@ void CG_DrawActive( stereoFrame_t stereoView );
 void CG_DrawMissileCamera( void );
 int CG_MissileCameraBitForWeapon( weapon_t weapon );
 void CG_DrawKillCam( void );
+void CG_DrawSupportCamera( void );
 void CG_GetHudBackgroundColor( vec4_t out );
 void CG_GetHudBorderColor( vec4_t out );
 void CG_CheckForCursorHints( void );

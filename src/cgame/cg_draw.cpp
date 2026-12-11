@@ -3336,6 +3336,24 @@ static void CG_DrawCrosshairNames( void ) {
 
     // Reset color
 	trap_R_SetColor( NULL );
+
+	const auto &ammo = cg.tacticalAmmo;
+	const playerState_t &ps = cg.snap->ps;
+	if ( hitClient && ammo.expires > cg.time && ammo.clientNum == cg.crosshairClientNum &&
+		ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
+		!(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) && ps.stats[STAT_PLAYER_CLASS] == PC_FIELDOPS &&
+		cgs.clientinfo[ammo.clientNum].team == ps.persistant[PERS_TEAM] ) {
+		const char *label = ammo.status == PARAZIT_AMMO_FULL ? "Ammo: Full" :
+			ammo.status == PARAZIT_AMMO_LOW ? "Ammo: Low" : "Ammo: Sufficient";
+		const char *text = CG_TranslateString( label );
+		const int width = CG_DrawStrlen(text) * SMALLCHAR_WIDTH;
+		vec4_t tint = { 0.42f, 0.90f, 1.0f, 1.0f };
+		if ( ammo.status == PARAZIT_AMMO_LOW ) {
+			Vector4Set( tint, 1.0f, 0.72f, 0.30f, 1.0f );
+		}
+		CG_DrawSmallStringColor( static_cast<int>((Ccg_WideX(SCREEN_WIDTH) - width) / 2),
+			204, text, tint );
+	}
 }
 
 
@@ -5877,6 +5895,64 @@ void CG_DrawDemoRecording( void ) {
 CG_Draw2D
 =================
 */
+static bool CG_SupportPosition( vec3_t position ) {
+	const auto &request = cg.supportRequest;
+	if ( request.expires <= cg.time || !cg.snap || cg.showGameView ||
+		cg.cameraMode || cg.intermissionStarted ) {
+		return false;
+	}
+
+	const playerState_t &ps = cg.snap->ps;
+	const clientInfo_t &sender = cgs.clientinfo[request.sender];
+	if ( ps.clientNum != cg.clientNum || ps.persistant[PERS_TEAM] != request.team ||
+		ps.stats[STAT_PLAYER_CLASS] != request.playerClass || ps.pm_type != PM_NORMAL ||
+		(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) || !sender.infoValid ||
+		sender.team != request.team ) {
+		cg.supportRequest = {};
+		return false;
+	}
+
+	const centity_t &teammate = cg_entities[request.sender];
+	if ( teammate.currentValid && teammate.currentState.eType == ET_PLAYER ) {
+		VectorCopy( teammate.lerpOrigin, position );
+	} else {
+		VectorCopy( request.origin, position );
+	}
+	position[2] += 36.0f;
+	return true;
+}
+
+static void CG_DrawSupportMarker() {
+	vec3_t position;
+	if ( !CG_SupportPosition(position) ) {
+		return;
+	}
+
+	const float screenWidth = Ccg_WideX(SCREEN_WIDTH);
+	vec2_t point;
+	const bool projected = WorldToScreen( position, point );
+	const float x = projected ? point[0] * screenWidth / cg.refdef.width : 0.0f;
+	const float y = projected ? point[1] * SCREEN_HEIGHT / cg.refdef.height : 0.0f;
+	const bool onScreen = projected && x >= 0.0f && x <= screenWidth &&
+		y >= 0.0f && y <= SCREEN_HEIGHT;
+
+	vec3_t direction;
+	VectorSubtract( position, cg.refdef.vieworg, direction );
+	const bool left = DotProduct(direction, cg.refdef.viewaxis[1]) > 0;
+	const int distance = static_cast<int>(Distance(cg.snap->ps.origin, position) / OBJIND_UNITS_PER_METER + 0.5f);
+	const char *label = va("%s%s  %d m%s", !onScreen && left ? "< " : "",
+		CG_TranslateString(cg.supportRequest.label), distance, !onScreen && !left ? " >" : "");
+	const int width = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
+	const float center = onScreen ? x : (left ? 16.0f : screenWidth - 16.0f);
+	const int textX = static_cast<int>(Com_Clamp(12.0f, screenWidth - width - 12.0f, center - width * 0.5f));
+	const int textY = onScreen ? static_cast<int>(Com_Clamp(54.0f, 388.0f, y - 16.0f)) : 152;
+	vec4_t background = { 0.04f, 0.08f, 0.10f, 0.86f };
+	vec4_t accent = { 0.42f, 0.90f, 1.0f, 1.0f };
+	CG_FillRect( textX - 5, textY - 3, width + 10, SMALLCHAR_HEIGHT + 6, background );
+	CG_FillRect( textX - 5, textY - 3, 2, SMALLCHAR_HEIGHT + 6, accent );
+	CG_DrawSmallStringColor( textX, textY, label, accent );
+}
+
 static void CG_Draw2D( void ) {
 	CG_ScreenFade();
 
@@ -5955,6 +6031,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawPlayerStatus();
 				CG_DrawObjectiveStatus();
 				CG_DrawObjectiveDynamiteCountdown();
+				CG_DrawSupportMarker();
 				CG_DrawPlayerStats();
 			}
 
@@ -6300,6 +6377,86 @@ CG_DrawActive
 Perform all drawing needed to completely fill the screen
 =====================
 */
+static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget = nullptr ) {
+	refdef_t *savedRefdef = cg.refdef_current;
+	centity_t *savedMissile = cg.latestMissile;
+	centity_t *savedSatchel = cg.satchelCharge;
+	trap_R_SaveViewParms();
+	cg.refdef_current = refdef;
+	trap_R_ClearScene();
+	CG_SetupFrustum();
+	if ( supportTarget ) {
+		// The main view already processed the snapshot this frame. Add the
+		// requested player explicitly instead of reusing the packet filter.
+		CG_Player( supportTarget );
+	} else if ( !cg.hyperspace ) {
+		CG_AddPacketEntities();
+		CG_AddMarks();
+		CG_AddParticles();
+		CG_AddLocalEntities();
+		CG_AddSmokeSprites();
+		CG_AddFlameChunks();
+		CG_AddTrails();
+	}
+	trap_R_RenderScene( refdef );
+	cg.refdef_current = savedRefdef;
+	cg.latestMissile = savedMissile;
+	cg.satchelCharge = savedSatchel;
+	trap_R_RestoreViewParms();
+	CG_SetupFrustum();
+}
+
+void CG_DrawSupportCamera( void ) {
+	if ( !cg_parazitSupportCam.integer || !cg_draw2D.integer ||
+		cg.supportRequest.previewEnds <= cg.time || cg.scoreBoardShowing ||
+		(cg_drawCam.integer && cg.latestMissile) || !cg.refdef_current ) {
+		return;
+	}
+
+	vec3_t position;
+	if ( !CG_SupportPosition(position) ) {
+		return;
+	}
+
+	centity_t &teammate = cg_entities[cg.supportRequest.sender];
+	vec2_t projected;
+	if ( !teammate.currentValid || teammate.currentState.eType != ET_PLAYER ||
+		!WorldToScreen(position, projected) ||
+		projected[0] < cg.refdef.width * 0.30f || projected[0] > cg.refdef.width * 0.70f ||
+		projected[1] < cg.refdef.height * 0.30f || projected[1] > cg.refdef.height * 0.70f ) {
+		return;
+	}
+
+	trace_t trace;
+	CG_Trace( &trace, cg.refdef.vieworg, nullptr, nullptr, position, cg.clientNum, MASK_SOLID );
+	if ( trace.fraction < 1.0f ) {
+		return;
+	}
+
+	// Aim an inset from the recipient's existing viewpoint. Never move the
+	// eye position to the teammate or request a different server snapshot.
+	const float x = Ccg_WideX(SCREEN_WIDTH) - 184.0f;
+	const float y = 158.0f;
+	float ax = x, ay = y, aw = 160.0f, ah = 96.0f;
+	CG_AdjustFrom640( &ax, &ay, &aw, &ah );
+	refdef_t refdef = cg.refdef;
+	refdef.x = static_cast<int>(ax);
+	refdef.y = static_cast<int>(ay);
+	refdef.width = static_cast<int>(aw);
+	refdef.height = static_cast<int>(ah);
+	refdef.fov_x *= 0.40f;
+	refdef.fov_y *= 0.40f;
+	vec3_t direction, angles;
+	VectorSubtract( position, refdef.vieworg, direction );
+	vectoangles( direction, angles );
+	AnglesToAxis( angles, refdef.viewaxis );
+	CG_RenderSnapshotInset( &refdef, &teammate );
+
+	vec4_t color = { 0.42f, 0.90f, 1.0f, 1.0f };
+	CG_DrawSmallStringColor( static_cast<int>(x), static_cast<int>(y) - 16,
+		CG_TranslateString("Support request"), color );
+}
+
 void CG_DrawKillCam( void ) {
 	if ( !cg_parazitKillCam.integer || cg.killCamClientNum < 0 ||
 		cg.killCamClientNum >= MAX_CLIENTS || cg.time >= cg.killCamEndTime ||
@@ -6340,27 +6497,7 @@ void CG_DrawKillCam( void ) {
 	refdef.vieworg[2] += 40.0f;
 	AnglesToAxis( cent->lerpAngles, refdef.viewaxis );
 
-	refdef_t *savedRefdef = cg.refdef_current;
-	centity_t *savedMissile = cg.latestMissile;
-	centity_t *savedSatchel = cg.satchelCharge;
-	trap_R_SaveViewParms();
-	cg.refdef_current = &refdef;
-	trap_R_ClearScene();
-	CG_SetupFrustum();
-	if ( !cg.hyperspace ) {
-		CG_AddPacketEntities();
-		CG_AddMarks();
-		CG_AddParticles();
-		CG_AddLocalEntities();
-		CG_AddSmokeSprites();
-		CG_AddFlameChunks();
-		CG_AddTrails();
-	}
-	trap_R_RenderScene( &refdef );
-	cg.refdef_current = savedRefdef;
-	cg.latestMissile = savedMissile;
-	cg.satchelCharge = savedSatchel;
-	trap_R_RestoreViewParms();
+	CG_RenderSnapshotInset( &refdef );
 
 	vec4_t shade = { 0, 0, 0, 0.8f };
 	vec4_t foreground = { 1, 0.75f, 0.25f, 0.95f };

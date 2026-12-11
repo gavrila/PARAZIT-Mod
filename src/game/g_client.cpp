@@ -9,6 +9,7 @@
 #include <game/parazit_globals.h>
 #include <game/parazit_main_ext.h>
 #include <game/g_geoip.h>
+#include <game/parazit_geoip_names.h>
 #include <game/przac/przac_server.h>
 #include <game/vpn_globals.h>
 
@@ -1871,6 +1872,8 @@ void ClientUserinfoChanged( int clientNum ) {
         G_LogPrintf("Userinfo: %s\n", userinfo);
     }
 
+    client->pers.tacticalAmmoInfo = !strcmp(Info_ValueForKey(userinfo, PARAZIT_AMMO_STATUS_CAPABILITY), "1");
+
     // check for local client
     s = Info_ValueForKey( userinfo, "ip" );
     if ( *s && !strcmp( s, "localhost" ) && !(ent->r.svFlags & SVF_BOT) ) {
@@ -2519,31 +2522,13 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	Bot_Event_ClientConnected(clientNum, isBot);
 	ClientUserinfoChanged( clientNum );
 
-	// don't do the "xxx connected" messages if they were carried over from previous level
-	//		TAT 12/10/2002 - Don't display connected messages in single player
-	if ( firstTime && !isBot )
-	{
-        // Never expose a full address in a public connection announcement.
-        unsigned int a, b, c, d;
-        char trailing;
-        char maskedIP[32] = "Hidden";
-        if (sscanf(user.ip.c_str(), "%u.%u.%u.%u%c", &a, &b, &c, &d, &trailing) == 4 &&
-            a <= 255 && b <= 255 && c <= 255 && d <= 255) {
-            Com_sprintf(maskedIP, sizeof(maskedIP), "%u.%u.xxx.xxx", a, b);
-        }
-        const unsigned int country = client->sess.uci;
-        if (loopback || privateNetwork) {
-            const char* location = loopback ? "the local machine" : "the local network";
-            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"",
-                client->pers.netname, location, maskedIP));
-        } else if (country > 0 && country < 254 && country_name[country]) {
-            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected from %s (%s)\n\"",
-                client->pers.netname, country_name[country], maskedIP));
-        } else {
-            trap_SendServerCommand(-1, va("cpm \"%s" S_COLOR_WHITE " connected (%s)\n\"",
-                client->pers.netname, maskedIP));
-        }
-	}
+	// A new client is not yet a broadcast recipient during ClientConnect.
+	const unsigned int country = client->sess.uci;
+	const char *location = loopback ? "the local machine" :
+		privateNetwork ? "the local network" :
+		parazit::legacyGeoIPCountryName(country);
+	client->pers.connectionAnnouncement.prepare(firstTime != qfalse, isBot != qfalse,
+		client->pers.netname, Info_ValueForKey(userinfo, "ip"), location);
 
 	// Jaybird - announce admin level entry.
 	clientObject.notifyConnecting( firstTime );
@@ -2787,6 +2772,10 @@ void ClientBegin( int clientNum )
 	}
 
 	G_LogPrintf( "ClientBegin: %i\n", clientNum );
+
+	if ( const char *announcement = client->pers.connectionAnnouncement.take() ) {
+		trap_SendServerCommand( -1, va("cpm \"%s\n\"", announcement) );
+	}
 
 	// AntiRush: notify connecting player about antirush
 	G_AntiRushNotify( clientNum );

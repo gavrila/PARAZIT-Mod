@@ -1201,6 +1201,8 @@ require a reload of all the media
 static void CG_MapRestart( void ) {
 	// The server resets its PRZAC counters even when client time stays monotonic.
 	przac::Client::onMapRestart();
+	cg.supportRequest = {};
+	cg.tacticalAmmo = {};
 
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );
@@ -1756,12 +1758,67 @@ void CG_VoiceChatLocal( int mode, qboolean voiceOnly, int clientNum, int teamNum
 CG_VoiceChat
 =================
 */
+static void CG_ReceiveSupportRequest( int mode, int sender, int team, const char *command, const vec3_t origin ) {
+	if ( (mode != SAY_TEAM && mode != SAY_BUDDY) || !cg.snap ||
+		cg.intermissionStarted || sender < 0 || sender >= MAX_CLIENTS ||
+		sender == cg.clientNum || !cgs.clientinfo[sender].infoValid ||
+		cgs.clientinfo[sender].team != team || (team != TEAM_AXIS && team != TEAM_ALLIES) ) {
+		return;
+	}
+
+	const playerState_t &ps = cg.snap->ps;
+	if ( ps.clientNum != cg.clientNum || ps.persistant[PERS_TEAM] != team ||
+		ps.pm_type != PM_NORMAL || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ) {
+		return;
+	}
+
+	int playerClass;
+	const char *label;
+	if ( !Q_stricmp(command, "Medic") ) {
+		playerClass = PC_MEDIC;
+		label = "Medic needed";
+	} else if ( !Q_stricmp(command, "NeedAmmo") ) {
+		playerClass = PC_FIELDOPS;
+		label = "Ammo needed";
+	} else if ( !Q_stricmp(command, "NeedEngineer") ) {
+		playerClass = PC_ENGINEER;
+		label = "Engineer needed";
+	} else if ( !Q_stricmp(command, "DestroyPrimary") ) {
+		playerClass = PC_ENGINEER;
+		label = "Primary objective support";
+	} else if ( !Q_stricmp(command, "DestroySecondary") ) {
+		playerClass = PC_ENGINEER;
+		label = "Secondary objective support";
+	} else if ( !Q_stricmp(command, "FTDestroyObjective") ) {
+		playerClass = PC_ENGINEER;
+		label = "Objective support";
+	} else {
+		return;
+	}
+
+	auto &request = cg.supportRequest;
+	if ( ps.stats[STAT_PLAYER_CLASS] != playerClass ||
+		(request.expires > cg.time && request.sender == sender) ) {
+		return;
+	}
+
+	// Do not queue or extend camera time when requests arrive in quick succession.
+	const bool previewReady = request.expires <= cg.time;
+	request.label = label;
+	request.sender = sender;
+	request.team = team;
+	request.playerClass = playerClass;
+	request.expires = cg.time + 8000;
+	request.previewEnds = previewReady && cg_parazitSupportCam.integer ? cg.time + 2000 : 0;
+	VectorCopy( origin, request.origin );
+}
+
 void CG_VoiceChat( int mode ) {
 	char cmd[MAX_SAY_TEXT];
 	char msg[MAX_SAY_TEXT];
 	int clientNum, color, teamNum;
 	qboolean voiceOnly;
-	vec3_t origin;			// NERVE - SMF
+	vec3_t origin = {};		// NERVE - SMF
 
 	voiceOnly = (qboolean)atoi(CG_Argv(1));
 	clientNum = atoi(CG_Argv(2));
@@ -1786,6 +1843,9 @@ void CG_VoiceChat( int mode ) {
 		}
 	}
 
+	if ( trap_Argc() >= 10 ) {
+		CG_ReceiveSupportRequest( mode, clientNum, teamNum, cmd, origin );
+	}
 	CG_VoiceChatLocal( mode, voiceOnly, clientNum, teamNum, color, cmd, origin, msg );
 }
 // -NERVE - SMF
@@ -2642,6 +2702,16 @@ static void CG_ServerCommand( void ) {
 			cgs.teamobjectiveStats[i] = atoi(CG_Argv(start++));
 		}
 
+		return;
+	}
+
+	if ( !Q_stricmp( cmd, PARAZIT_AMMO_STATUS_COMMAND ) ) {
+		const int clientNum = atoi( CG_Argv(1) );
+		const int status = atoi( CG_Argv(2) );
+		if ( trap_Argc() == 3 && clientNum >= 0 && clientNum < MAX_CLIENTS &&
+			status >= PARAZIT_AMMO_LOW && status <= PARAZIT_AMMO_FULL ) {
+			cg.tacticalAmmo = {clientNum, status, cg.time + 750};
+		}
 		return;
 	}
 

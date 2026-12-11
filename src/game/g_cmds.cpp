@@ -3667,6 +3667,127 @@ ClientCommand
 =================
 */
 void G_ParazitMapVoteCommand(int clientNum);
+static bool G_CanShareAmmo( const gentity_t *ent ) {
+	return ent->inuse && ent->client && ent->client->pers.connected == CON_CONNECTED &&
+		ent->health > 0 && ent->client->ps.pm_type == PM_NORMAL &&
+		!(ent->client->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) &&
+		(ent->client->sess.sessionTeam == TEAM_AXIS || ent->client->sess.sessionTeam == TEAM_ALLIES);
+}
+
+static gentity_t *G_AimedAmmoTeammate( gentity_t *ent, float range ) {
+	vec3_t eye, forward, end;
+	VectorCopy( ent->client->ps.origin, eye );
+	eye[2] += ent->client->ps.viewheight;
+	AngleVectors( ent->client->ps.viewangles, forward, nullptr, nullptr );
+	VectorMA( eye, range, forward, end );
+
+	trace_t trace;
+	trap_Trace( &trace, eye, nullptr, nullptr, end, ent->s.number, MASK_SHOT );
+	if ( trace.entityNum < 0 || trace.entityNum >= level.maxclients ||
+		trace.entityNum == ent->s.number ) {
+		return nullptr;
+	}
+
+	gentity_t *teammate = &g_entities[trace.entityNum];
+	return G_CanShareAmmo(teammate) && OnSameTeam(ent, teammate) ? teammate : nullptr;
+}
+
+void G_UpdateTacticalAmmoStatus( gentity_t *ent ) {
+	gclient_t &viewer = *ent->client;
+	const int identified = viewer.ps.identifyClient;
+	if ( !viewer.pers.tacticalAmmoInfo || viewer.sess.playerType != PC_FIELDOPS ||
+		identified < 0 || identified >= level.maxclients || level.time < viewer.nextTacticalAmmoStatus ||
+		!G_CanShareAmmo(ent) ) {
+		return;
+	}
+
+	viewer.nextTacticalAmmoStatus = level.time + 250;
+	gentity_t *teammate = G_AimedAmmoTeammate( ent, 2048.0f );
+	if ( !teammate || teammate->s.number != identified ) {
+		return;
+	}
+
+	gclient_t &target = *teammate->client;
+	const weapon_t weapon = G_GetPrimaryWeaponForClient( &target );
+	if ( weapon == WP_NONE ) {
+		return;
+	}
+
+	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
+	const int clipSize = GetAmmoTableData(weapon)->maxclip;
+	const int reserveCapacity = BG_MaxAmmoForWeapon( ammo, target.sess.skill );
+	// Panzerfaust rockets and flamethrower fuel are stored in the loaded slot.
+	const bool loadedOnly = ammo == WP_PANZERFAUST || ammo == WP_FLAMETHROWER;
+	const int capacity = loadedOnly ? reserveCapacity : reserveCapacity + clipSize;
+	if ( capacity <= 0 ) {
+		return;
+	}
+
+	const int loaded = target.ps.ammoclip[BG_FindClipForWeapon(weapon)];
+	const int available = loaded + (loadedOnly ? 0 : target.ps.ammo[ammo]);
+	const auto status = available >= capacity ? PARAZIT_AMMO_FULL :
+		available <= (loadedOnly ? capacity / 4 : clipSize) ? PARAZIT_AMMO_LOW : PARAZIT_AMMO_READY;
+	trap_SendServerCommand( ent->s.number, va("%s %d %d", PARAZIT_AMMO_STATUS_COMMAND, identified, status) );
+}
+
+static void Cmd_ShareClip_f( gentity_t *ent ) {
+	gclient_t &donor = *ent->client;
+	if ( !G_CanShareAmmo(ent) || level.time < donor.nextShareClip ) {
+		return;
+	}
+	donor.nextShareClip = level.time + 750;
+
+	if ( !g_allowShareClip.integer ) {
+		trap_SendServerCommand( ent->s.number, "cp \"Ammo sharing is disabled on this server.\"" );
+		return;
+	}
+
+	const weapon_t weapon = static_cast<weapon_t>(donor.ps.weapon);
+	if ( !IS_AUTORELOAD_WEAPON(weapon) || !COM_BitCheck(donor.ps.weapons, weapon) ) {
+		trap_SendServerCommand( ent->s.number, "cp \"Equip a magazine-fed weapon to share ammo.\"" );
+		return;
+	}
+
+	gentity_t *teammate = G_AimedAmmoTeammate( ent, 192.0f );
+	if ( !teammate ) {
+		trap_SendServerCommand( ent->s.number, "cp \"Aim at a nearby teammate to share ammo.\"" );
+		return;
+	}
+
+	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
+	const int clipSize = GetAmmoTableData(weapon)->maxclip;
+	if ( clipSize <= 0 || donor.ps.ammo[ammo] < clipSize ) {
+		trap_SendServerCommand( ent->s.number, "cp \"You need a full spare magazine.\"" );
+		return;
+	}
+
+	gclient_t &recipient = *teammate->client;
+	bool compatible = false;
+	for ( int i = WP_NONE + 1; i < WP_NUM_WEAPONS; ++i ) {
+		const weapon_t candidate = static_cast<weapon_t>(i);
+		if ( IS_AUTORELOAD_WEAPON(candidate) && COM_BitCheck(recipient.ps.weapons, candidate) &&
+			BG_FindAmmoForWeapon(candidate) == ammo ) {
+			compatible = true;
+			break;
+		}
+	}
+	if ( !compatible ) {
+		trap_SendServerCommand( ent->s.number, "cp \"That teammate cannot use this ammunition.\"" );
+		return;
+	}
+
+	const int capacity = BG_MaxAmmoForWeapon( ammo, recipient.sess.skill );
+	if ( capacity - recipient.ps.ammo[ammo] < clipSize ) {
+		trap_SendServerCommand( ent->s.number, "cp \"That teammate has no room for a full magazine.\"" );
+		return;
+	}
+
+	donor.ps.ammo[ammo] -= clipSize;
+	recipient.ps.ammo[ammo] += clipSize;
+	trap_SendServerCommand( ent->s.number, "cp \"Shared one magazine.\"" );
+	trap_SendServerCommand( teammate->s.number, "cp \"A teammate shared one magazine.\"" );
+}
+
 void ClientCommand( int clientNum ) {
 	gentity_t *ent;
 	char	cmd[MAX_TOKEN_CHARS];
@@ -3873,6 +3994,8 @@ void ClientCommand( int clientNum ) {
 		Cmd_DropObj_f(ent);
 	} else if (!Q_stricmp(cmd, "dropweapon")) {
 		Cmd_DropWeapon_f(ent);
+	} else if (!Q_stricmp(cmd, "shareclip")) {
+		Cmd_ShareClip_f(ent);
 	} else if (!Q_stricmp(cmd, "sclogin") || !Q_stricmp(cmd, "shoutcastlogin")) {
 		G_ShoutcasterLogin(ent);
 	} else if (!Q_stricmp(cmd, "sclogout") || !Q_stricmp(cmd, "shoutcastlogout")) {

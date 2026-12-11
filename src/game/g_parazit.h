@@ -130,6 +130,8 @@ extern vmCvar_t g_pickAnyWeapon;
 
 // Damage weapons (shoot to destroy)
 extern vmCvar_t g_damageweapons;
+extern vmCvar_t g_missileSpeed;
+extern vmCvar_t g_rockets;
 
 // Weapon scripts directory
 extern vmCvar_t g_weaponScriptsDir;
@@ -170,6 +172,7 @@ extern vmCvar_t g_missileCams;       // Bitmask: 1=Panzer, 2=Mortar, 4=Rifle, 8=
 
 // Drop Objective / Drop Weapon
 extern vmCvar_t g_dropObj;           // Max times per life a player can drop the objective (0=disabled)
+extern vmCvar_t g_allowShareClip;
 extern vmCvar_t g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support

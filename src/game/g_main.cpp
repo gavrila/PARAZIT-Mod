@@ -406,6 +406,8 @@ vmCvar_t        g_pickAnyWeapon;
 
 // Damage weapons (shoot to destroy)
 vmCvar_t        g_damageweapons;
+vmCvar_t        g_missileSpeed;
+vmCvar_t        g_rockets;
 
 // Weapon scripts directory
 vmCvar_t        g_weaponScriptsDir;
@@ -447,6 +449,7 @@ vmCvar_t        g_missileCams;       // Bitmask: 1=Panzer, 2=Mortar, 4=Rifle, 8=
 
 // Drop Objective / Drop Weapon
 vmCvar_t        g_dropObj;           // Max times per life a player can drop the objective (0=disabled)
+vmCvar_t        g_allowShareClip;
 vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support
@@ -576,6 +579,8 @@ cvarTable_t		gameCvarTable[] = {
 
     // Damage weapons (shoot to destroy)
     { &g_damageweapons,     "g_damageweapons",      "0",        CVAR_ARCHIVE },
+    { &g_missileSpeed,      "g_missileSpeed",       "0",        CVAR_ARCHIVE },
+    { &g_rockets,           "g_rockets",            "0",        CVAR_ARCHIVE },
 
     // Clients need the directory in SERVERINFO to load matching weapon media.
     { &g_weaponScriptsDir,  "g_weaponScriptsDir",   "",         CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_LATCH },
@@ -621,6 +626,7 @@ cvarTable_t		gameCvarTable[] = {
     // Drop Objective / Drop Weapon
     { &g_dropObj,           "g_dropObj",            "0",        CVAR_ARCHIVE },
     { &g_allowDropWeapon,   "g_allowDropWeapon",    "0",        CVAR_ARCHIVE },
+    { &g_allowShareClip,    "g_allowShareClip",     "1",        CVAR_ARCHIVE },
 
     // Some useful mod-info cvars.
     { NULL, "mod_binary",  PARAZIT_buildTarget, CVAR_SERVERINFO | CVAR_ROM },

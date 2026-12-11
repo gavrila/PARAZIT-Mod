@@ -347,6 +347,7 @@ vmCvar_t	cg_drawSpawnShieldTimer;
 vmCvar_t	cg_drawCam;
 vmCvar_t	cg_parazitMissileCamTypes;
 vmCvar_t	cg_parazitKillCam;
+vmCvar_t	cg_parazitSupportCam;
 vmCvar_t	cg_parazitObjectiveCam;
 vmCvar_t	cg_parazitBulletWhizz;
 
@@ -371,6 +372,7 @@ typedef struct {
 
 cvarTable_t		cvarTable[] = {
     { NULL, PARAZIT_WIRE_CLIENT_TITLE,       PARAZIT_title,       CVAR_ROM | CVAR_USERINFO },
+    { NULL, PARAZIT_AMMO_STATUS_CAPABILITY,  "1",                CVAR_ROM | CVAR_USERINFO },
     { NULL, "cg_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
     { NULL, "cg_parazit_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
     { NULL, "cg_parazit_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
@@ -628,6 +630,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_drawCam, "cg_drawCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitMissileCamTypes, "cg_parazitMissileCamTypes", "47", CVAR_ARCHIVE },
 	{ &cg_parazitKillCam, "cg_parazitKillCam", "1", CVAR_ARCHIVE },
+	{ &cg_parazitSupportCam, "cg_parazitSupportCam", "0", CVAR_ARCHIVE },
 	{ &cg_parazitObjectiveCam, "cg_parazitObjectiveCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitBulletWhizz, "cg_parazitBulletWhizz", "1", CVAR_ARCHIVE },
 
