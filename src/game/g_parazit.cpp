@@ -713,7 +713,10 @@ void Cmd_DropWeapon_f(gentity_t *ent)
 	if (ent->client->sess.sessionTeam != TEAM_AXIS && ent->client->sess.sessionTeam != TEAM_ALLIES)
 		return;
 
-	if (ent->client->ps.stats[STAT_HEALTH] <= 0)
+	const auto &ps = ent->client->ps;
+	if (ps.stats[STAT_HEALTH] <= 0 || ps.pm_type != PM_NORMAL ||
+		(ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) || ps.persistant[PERS_HWEAPON_USE] ||
+		(ps.eFlags & EF_MOUNTEDTANK) || ps.weapon == WP_MORTAR_SET || ps.weapon == WP_MOBILE_MG42_SET)
 		return;
 
 	weapon_t primaryWeapon = G_GetPrimaryWeaponForClient(ent->client);
@@ -723,6 +726,7 @@ void Cmd_DropWeapon_f(gentity_t *ent)
 		return;
 	}
 
+	ent->client->dropWeaponTime = level.time;
 	G_DropWeapon(ent, primaryWeapon);
 }
 

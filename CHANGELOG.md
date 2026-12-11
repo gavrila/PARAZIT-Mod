@@ -6,6 +6,10 @@
 
 - Add an optional hand-grenade throwback command using the existing kick speed and cooldown. Redirected grenades keep their original fuse and damage attribution.
 
+### Fixed
+
+- Move rifle-grenade reserve and loaded rounds with dropped rifles and block manual drops while using deployed or mounted weapons.
+
 ## 2.5.3 (2026-12-11)
 
 ### Added

@@ -19,3 +19,7 @@ Verified the release SHA-256 manifest for the official Linux x64 and Windows x86
 - With country flags disabled on the fixture, the observer and the newly joining client each logged one masked IPv4 announcement with no country text.
 
 This gates the connection announcement on the tested engine pair. The wider 2.5.x compatibility matrix and 2.6.x throwback gameplay validation remain open. No production service was used.
+
+## Weapon drop
+
+Dropped Kar98 and Carbine weapons now transfer both rifle-grenade pools and clear those pools on the donor. An ownership check rejects attempts to spawn duplicate drops. Mounted and deployed state blocks manual drops. Runtime validation and broader primary reserve preservation remain open.

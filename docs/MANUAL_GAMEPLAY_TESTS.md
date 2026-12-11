@@ -128,3 +128,8 @@ team-balance scenarios.
 - [ ] With `g_canisterKick 1` and `g_parazitGrenadeThrowback 1`, aim at a slow live hand grenade within reach and use `/throwback`. Verify it changes direction, keeps its fuse, and credits its original thrower.
 - [ ] Try a grenade behind a wall, above or behind the player, beyond reach, still moving quickly, already redirected during cooldown, and a non-hand-grenade projectile. Verify those attempts leave the projectile unchanged.
 - [ ] Disable either switch, then try while dead, in limbo, spectating, or using a mounted gun. Verify the command has no effect and normal grenade kicks still work when enabled.
+
+## Rifle-grenade weapon drops
+
+- [ ] With weapon dropping enabled, equip a Kar98 or Carbine with loaded and reserve rifle grenades. Drop it and check both launcher pools are cleared for the original holder. Check the recipient inherits the original loaded and reserve amounts. Repeat the drop and pickup to catch duplicated rounds.
+- [ ] Repeat with a recipient who already holds the rifle. Check that launcher rounds go into reserve subject to the existing ammo cap. Verify that manually dropping while mounted or deployed has no effect.

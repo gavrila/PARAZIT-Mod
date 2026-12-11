@@ -379,8 +379,9 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	gitem_t		*item;
 	trace_t		tr;
 
-	// Don't drop invalid weapons (ET Legacy fix refs #208)
-	if ( weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ) {
+	// Only transfer weapons still held by this player.
+	if ( !client || weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ||
+		!COM_BitCheck( client->ps.weapons, weapon ) ) {
 		return;
 	}
 
@@ -439,7 +440,13 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	}
 
 	if( weapon == WP_KAR98 || weapon == WP_CARBINE ) {
-		ent2->delay = client->ps.ammo[BG_FindAmmoForWeapon( (weapon_t)weapAlts[weapon] )];
+		const auto alternate = static_cast<weapon_t>(weapAlts[weapon]);
+		const auto reserve = BG_FindAmmoForWeapon( alternate );
+		const auto clip = BG_FindClipForWeapon( alternate );
+		ent2->delay = client->ps.ammo[reserve];
+		ent2->count2 = client->ps.ammoclip[clip];
+		client->ps.ammo[reserve] = 0;
+		client->ps.ammoclip[clip] = 0;
 	} else {
 		ent2->delay = 0;
 	}
@@ -644,8 +651,9 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 		Add_Ammo( other, ent->item->giTag, quantity, qfalse );
 
 		// Gordon: secondary weapon ammo
-		if( ent->delay ) {
-			Add_Ammo( other, weapAlts[ ent->item->giTag ], int( ent->delay ), qfalse );
+		if ( ent->delay || ((ent->flags & FL_DROPPED_ITEM) && ent->count2) ) {
+			const int transferredClip = (ent->flags & FL_DROPPED_ITEM) ? ent->count2 : 0;
+			Add_Ammo( other, weapAlts[ent->item->giTag], int(ent->delay) + transferredClip, qfalse );
 		}
 	} else {
 		if( level.time - other->client->dropWeaponTime < 1000 ) {
@@ -738,8 +746,12 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 					other->client->ps.ammoclip[BG_FindClipForWeapon( (weapon_t)ent->item->giTag )] = quantity;
 
 					// Gordon: secondary weapon ammo
-					if( ent->delay ) {
-						other->client->ps.ammo[ weapAlts[ ent->item->giTag ] ] = int(ent->delay);
+					const auto alternate = static_cast<weapon_t>(weapAlts[ent->item->giTag]);
+					if ( ent->delay ) {
+						other->client->ps.ammo[BG_FindAmmoForWeapon(alternate)] = int(ent->delay);
+					}
+					if ( (ent->flags & FL_DROPPED_ITEM) && ent->count2 ) {
+						other->client->ps.ammoclip[BG_FindClipForWeapon(alternate)] = ent->count2;
 					}
 				}
 			}
