@@ -43,3 +43,22 @@ README
 
 Source code and releases: [PARAZIT-Mod](https://github.com/gavrila/PARAZIT-Mod).
 Upstream source and attribution are recorded in the project credits.
+
+
+```{toctree}
+:maxdepth: 1
+:caption: Development milestones
+
+development/MASTER_ROADMAP
+development/IMPLEMENTATION_PROGRESS
+development/FEATURE_CHECKLIST
+development/TEST_MATRIX
+development/KNOWN_ISSUES
+development/RESUME
+development/ASSET_MANIFEST
+development/RELEASE_CHECKLIST
+development/ADVANCED_COMBAT_PLAN
+development/ADVANCED_COMBAT_PROGRESS
+development/ADVANCED_COMBAT_RESUME
+development/ADVANCED_COMBAT_TEST_MATRIX
+```
