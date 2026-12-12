@@ -14,7 +14,6 @@
 #include <bgame/parazit_gamemodes.h>
 #include <game/parazit_ammo_drop_rules.h>
 
-#include <algorithm>
 #include <omnibot/et/g_etbot_interface.h>
 
 
@@ -791,7 +790,7 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 					if ( ent->droppedWeaponReserve > 0 ) {
 						const int maximum = BG_MaxAmmoForWeapon( reserve, other->client->sess.skill );
 						if ( reserveAmmo < maximum ) {
-							reserveAmmo += std::min( ent->droppedWeaponReserve, maximum - reserveAmmo );
+							reserveAmmo += min( ent->droppedWeaponReserve, maximum - reserveAmmo );
 						}
 					}
 
