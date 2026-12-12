@@ -150,3 +150,7 @@ team-balance scenarios.
 - [ ] Compare cg_parazitExplosionDetail 0, 1, and 2 at close range. Confirm the extra effects stop beyond 1600 units and underwater. Repeat with simultaneous explosions, on map change, and in demo playback.
 
 - [ ] Compare explosion detail 2 and 3. Only level 3 adds the brief warm scene light. Check with dynamic lighting enabled and disabled, on map restart, and while replaying a demo.
+
+## Wounded-player dragging
+
+- [ ] Enable g_dragCorpse. Use secondary activate on a wounded teammate, then revive them. Try an enemy, a limbo player, an objective carrier, a teammate on another floor, and a teammate behind a wall or another player.

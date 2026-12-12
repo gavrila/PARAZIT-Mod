@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- Restrict dragging of wounded players to nearby teammates and prevent pulls through intervening geometry.
 - Preserve primary reserve rounds and rifle grenades when weapons are dropped. Block manual drops while using deployed or mounted weapons.
 
 ## 2.5.3 (2026-12-11)

@@ -3122,12 +3122,10 @@ void Cmd_Activate2_f( gentity_t *ent ) {
 	CalcMuzzlePointForActivate (ent, forward, right, up, offset);
 	VectorMA (offset, 96, forward, end);
 
-	trap_Trace (&tr, offset, NULL, NULL, end, ent->s.number, (CONTENTS_SOLID|CONTENTS_BODY|CONTENTS_CORPSE));
-
-	// Jaybird
-	// look for a corpse to drag
-	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, CONTENTS_CORPSE);
-	if (tr.entityNum >= 0) {
+	// A solid surface or another player can block access to the wounded player.
+	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, CONTENTS_SOLID | CONTENTS_BODY | CONTENTS_CORPSE);
+	if (tr.entityNum >= 0 && tr.entityNum < level.maxclients &&
+		(g_entities[tr.entityNum].r.contents & CONTENTS_CORPSE)) {
 		traceEnt = &g_entities[tr.entityNum];
 		if (traceEnt->client) {
 			G_DragCorpse(ent, traceEnt);

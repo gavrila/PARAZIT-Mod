@@ -740,10 +740,29 @@ qboolean G_DragCorpse(gentity_t *dragger, gentity_t *corpse)
 	vec3_t	dir, pull, res;
 	float dist;
 
-	if (!g_dragCorpse.integer)
-        return qfalse;
+	if ( !g_dragCorpse.integer || !dragger->client || !corpse->client ||
+		dragger->health <= 0 || dragger->client->ps.pm_type != PM_NORMAL ||
+		(dragger->client->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ) {
+		return qfalse;
+	}
+
+	const auto &target = corpse->client->ps;
+	if ( !(target.eFlags & EF_PLAYDEAD) ) {
+		const auto team = dragger->client->sess.sessionTeam;
+		if ( target.pm_type != PM_DEAD || corpse->health <= GIB_HEALTH ||
+			(target.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+			(team != TEAM_AXIS && team != TEAM_ALLIES) ||
+			corpse->client->sess.sessionTeam != team ||
+			target.powerups[PW_REDFLAG] || target.powerups[PW_BLUEFLAG] ||
+			dragger->client->ps.powerups[PW_REDFLAG] || dragger->client->ps.powerups[PW_BLUEFLAG] ) {
+			return qfalse;
+		}
+	}
 
 	VectorSubtract(dragger->r.currentOrigin, corpse->r.currentOrigin, dir);
+	if ( dir[2] < -32.0f || dir[2] > 32.0f ) {
+		return qfalse;
+	}
 	dir[2] = 0;
 	dist = VectorNormalize(dir);
 
