@@ -17,6 +17,8 @@ on:
       - 'build-tools/generate_charge_variants.py'
       - 'build-tools/generate_explosion_audio.py'
       - 'build-tools/check_generated_combat_media.py'
+      - 'build-tools/package_ci.py'
+      - 'tests/combat_media_package_test.py'
       - 'pak/models/parazit/charges/**'
       - 'pak/sound/parazit/alarm_trap.wav'
       - 'pak/sound/parazit/explosion_tail.wav'
@@ -38,6 +40,8 @@ on:
       - 'build-tools/generate_charge_variants.py'
       - 'build-tools/generate_explosion_audio.py'
       - 'build-tools/check_generated_combat_media.py'
+      - 'build-tools/package_ci.py'
+      - 'tests/combat_media_package_test.py'
       - 'pak/models/parazit/charges/**'
       - 'pak/sound/parazit/alarm_trap.wav'
       - 'pak/sound/parazit/explosion_tail.wav'
@@ -67,7 +71,9 @@ jobs:
       - name: Check public configuration templates
         run: python build-tools/generate_server_configs.py --check
       - name: Check generated combat media
-        run: python build-tools/check_generated_combat_media.py
+        run: |
+          python build-tools/check_generated_combat_media.py
+          python tests/combat_media_package_test.py
       - name: Build searchable documentation with warnings treated as errors
         run: python -m sphinx -n -W --keep-going -b html docs docs/_build/html
       - name: Upload complete HTML site
