@@ -159,3 +159,7 @@ team-balance scenarios.
 ## Alarm traps
 
 - [ ] Enable g_parazitAlarmTrap, enter live play as Engineer, and use /deployalarm. Check placement, arming delay, one trap per player, enemy-only line-of-sight activation, and cleanup when expired, disconnected, switching teams, or changing maps. Check that the sound does not identify or mark an enemy.
+
+## Objective trigger without a resolved target
+
+- [ ] In an isolated map fixture, detonate armed dynamite overlapping an opposing objective trigger whose target chain has no resolved explosive. Confirm the trigger path completes without a crash and no destruction XP is granted for a missing explosive.

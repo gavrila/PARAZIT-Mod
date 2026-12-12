@@ -65,3 +65,5 @@ Isolated runtime smoke check for f556e3a passed module startup: ET Legacy 2.86.2
 Rapid CI checks now supersede older runs of the same workflow and Git ref when new commits arrive. Manual dispatches keep independent runs. Release workflows are outside these groups.
 
 The native equipment limits test passed locally. It covers the optional entity reserve and the configured alarm distance and lifetime bounds.
+
+The Bangalore obstacle-path audit found that ordinary dynamite scoring could dereference a missing resolved explosive on some custom objective trigger layouts. The scoring guard now checks the target before reading its weapon class. This preserves the existing trigger script path.
