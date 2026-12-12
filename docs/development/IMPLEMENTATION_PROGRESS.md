@@ -57,3 +57,5 @@ Linux x64 and documentation passed through ed162aa. Alarm traps now expire when 
 Linux x64 and documentation passed for the initial alarm implementation f556e3a. Alarm detection radius is now configurable from 48 to 160 game units, and deployment gives feedback to the deploying Engineer. Runtime verification remains open.
 
 Release packaging verifies all eight generated combat assets and their shader inside the PK3. Local fixture checks passed for complete, missing, and altered entries.
+
+Alarm and magazine deployment now reserve eight entity slots for core gameplay. An alarm reuses its own entity for the positional sound instead of allocating a second entity on activation. Verify both operations under entity pressure and confirm rejected magazine drops leave reserve ammo intact.

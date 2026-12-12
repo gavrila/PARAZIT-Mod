@@ -3752,8 +3752,11 @@ static void G_AlarmTrapThink( gentity_t *alarm ) {
 		trace_t trace;
 		trap_Trace( &trace, alarm->r.currentOrigin, nullptr, nullptr, eye, alarm->s.number, MASK_SOLID );
 		if ( !trace.startsolid && trace.fraction == 1.0f ) {
-			G_Sound( alarm, alarm->count );
-			G_FreeEntity( alarm );
+			// Turn the trap itself into the positional sound event.
+			G_AddEvent( alarm, EV_GENERAL_SOUND, alarm->count );
+			alarm->s.modelindex = 0;
+			alarm->freeAfterEvent = qtrue;
+			alarm->nextthink = 0;
 			return;
 		}
 	}
@@ -3798,6 +3801,9 @@ static void Cmd_DeployAlarm_f( gentity_t *player ) {
 		return;
 	}
 
+	if ( !G_CanSpawnOptionalEntity() ) {
+		return;
+	}
 	gentity_t *alarm = G_Spawn();
 	alarm->classname = "parazit_alarm_trap";
 	alarm->s.eType = ET_GENERAL;
@@ -3844,6 +3850,9 @@ static void Cmd_DropMagazine_f( gentity_t *ent ) {
 		}
 	}
 
+	if ( !G_CanSpawnOptionalEntity() ) {
+		return;
+	}
 	gentity_t *pack = Drop_Item( ent, BG_FindItemForWeapon(WP_AMMO), 0.0f, qfalse );
 	pack->parent = ent;
 	pack->count = rounds;

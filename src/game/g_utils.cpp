@@ -661,6 +661,12 @@ void G_InitGentity( gentity_t *e ) {
  * We now use a linked-list and avoid re-using an entity as long as possible
  * since we add free entities to back of list, and pull from front.
  */
+bool G_CanSpawnOptionalEntity() {
+    // Leave slots for map scripts, projectiles, and their events.
+    constexpr int reserve = 8;
+    return __entitiesFreeSize + (ENTITYNUM_MAX_NORMAL - level.num_entities) > reserve;
+}
+
 gentity_t*
 G_Spawn()
 {
