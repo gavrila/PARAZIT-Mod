@@ -5,6 +5,7 @@
  *
 */
 
+#include <game/parazit_equipment_rules.h>
 #include <bgame/impl.h>
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -663,8 +664,8 @@ void G_InitGentity( gentity_t *e ) {
  */
 bool G_CanSpawnOptionalEntity() {
     // Leave slots for map scripts, projectiles, and their events.
-    constexpr int reserve = 8;
-    return __entitiesFreeSize + (ENTITYNUM_MAX_NORMAL - level.num_entities) > reserve;
+    const int available = static_cast<int>(__entitiesFreeSize) + ENTITYNUM_MAX_NORMAL - level.num_entities;
+    return ParazitHasOptionalEntityCapacity( available );
 }
 
 gentity_t*

@@ -63,3 +63,5 @@ Alarm and magazine deployment now reserve eight entity slots for core gameplay. 
 Isolated runtime smoke check for f556e3a passed module startup: ET Legacy 2.86.2 on Debian loaded the Linux x64 build and the combat fixture PK3 on Oasis. A Windows client connected and entered as Axis Engineer. The scripted follow-up did not establish trap placement or activation, so those checks remain open.
 
 Rapid CI checks now supersede older runs of the same workflow and Git ref when new commits arrive. Manual dispatches keep independent runs. Release workflows are outside these groups.
+
+The native equipment limits test passed locally. It covers the optional entity reserve and the configured alarm distance and lifetime bounds.

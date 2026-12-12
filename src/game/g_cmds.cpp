@@ -1,3 +1,4 @@
+#include <game/parazit_equipment_rules.h>
 #include <bgame/impl.h>
 #include <bgame/chat_text.h>
 #include <omnibot/et/g_etbot_interface.h>
@@ -3738,7 +3739,7 @@ static void G_AlarmTrapThink( gentity_t *alarm ) {
 		return;
 	}
 
-	const float radius = Com_Clamp(48.0f, 160.0f, g_parazitAlarmRadius.value);
+	const float radius = ParazitAlarmRadius(g_parazitAlarmRadius.integer);
 	for ( int i = 0; i < level.maxclients; ++i ) {
 		gentity_t *player = &g_entities[i];
 		if ( !G_CanShareAmmo(player) || player->client->sess.sessionTeam == alarm->s.teamNum ||
@@ -3815,7 +3816,7 @@ static void Cmd_DeployAlarm_f( gentity_t *player ) {
 	alarm->spawnTime = client.pers.connectTime;
 	alarm->think = G_AlarmTrapThink;
 	alarm->nextthink = level.time + 1500;
-	alarm->timestamp = level.time + 1000 * static_cast<int>(Com_Clamp(5, 120, g_parazitAlarmLifetime.integer));
+	alarm->timestamp = level.time + 1000 * ParazitAlarmLifetime(g_parazitAlarmLifetime.integer);
 	trace.endpos[2] += 2.0f;
 	G_SetOrigin( alarm, trace.endpos );
 	trap_LinkEntity( alarm );
