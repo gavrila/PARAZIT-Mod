@@ -57,7 +57,7 @@ void BG_InitWeaponScriptState() {
         memcpy(ammoTableMP_BACKUP, ammoTableMP, sizeof(ammoTableMP_BACKUP));
         savedDefaults = true;
     }
-    memcpy(ammoTableMP, ammoTableMP_BACKUP, sizeof(ammoTableMP));
+    memcpy(ammoTableMP, ammoTableMP_BACKUP, sizeof(ammoTableMP_BACKUP));
     ammoTableNeedsUpdate = true;
 #endif
     memset(bg_weaponScripts, 0, sizeof(bg_weaponScripts));
@@ -243,7 +243,7 @@ ammotable_t ammoTableMP_BACKUP[WP_NUM_WEAPONS];
 // weapons separately for each game.
 // Gordon: changed to actually use the maxammo values
 
-ammotable_t ammoTableMP[WP_NUM_WEAPONS] = {
+ammotable_t ammoTableMP[] = {
 	//	MAX				USES	MAX		START	START  RELOAD	FIRE			NEXT	HEAT,	COOL,	MOD,	...
 	//	AMMO			AMT.	CLIP	AMMO	CLIP	TIME	DELAY			SHOT
 	{	0,				0,		0,		0,		0,		0,		50,				0,		0,		0,		0						},	// WP_NONE					// 0
@@ -311,6 +311,8 @@ ammotable_t ammoTableMP[WP_NUM_WEAPONS] = {
 	{	90,				1,		30,		30,		30,		2400,	DELAY_LOW,		150,	0,		0,		MOD_PPSH				},	// WP_PPSH					// 58
 	{	1,				1,		1,		0,		1,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_BOMB				},	// WP_BOMB_ALLIES					// 59
 };
+static_assert(sizeof(ammoTableMP) / sizeof(ammoTableMP[0]) == WP_NUM_WEAPONS,
+              "Every native weapon ID needs ammunition defaults");
 
 //----(SA)	moved in here so both games can get to it
 int weapAlts[] = {
