@@ -7,3 +7,11 @@ The isolated v2.5.3 connection-announcement gate passed. Grenade Throwback and d
 Keep production outside development and release validation.
 
 Check CI for the explosion audio commit. In isolated runtime, compare explosion detail 0 and 2, check sound attenuation and verify the default mix. Then continue the lighting work and weapon serialization audit.
+
+## Arsenal protocol implementation order
+
+Use stable logical variant IDs distinct from engine weapon IDs. Reserve wire slots 60–63 for carrier classes only after verifying all class-specific prediction paths. Camera, ammunition sharing, limbo, statistics, and inventory must distinguish the logical variant from the carrier.
+
+Prototype rifle variants on a single carrier. Resolve the equipped variant on the server before damage, ammunition grants, drops, or bot decisions. Carry the variant with dropped items and missiles for their full lifetime, independently of the current owner. Send capability-checked variant metadata using the existing mod messaging infrastructure. Treat missing or stale metadata as unsupported and fall back to stock selection. Preserve the existing player-state layout, database weapon indices, and map entity behavior.
+
+The first compatibility gate is a stock player and two different variants firing, dropping, and recovering their weapons during one match. Repeat after reconnect, slot reuse, and Campaign transition. Add launcher and scope carrier logic only after that gate passes.

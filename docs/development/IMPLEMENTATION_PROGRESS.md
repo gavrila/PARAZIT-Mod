@@ -45,3 +45,5 @@ Level 3 adds a 140 ms scene light using the same proximity, water, and rate limi
 ## Wounded-player dragging
 
 Extended the existing g_dragCorpse path with team, wound-state, objective, height, and line-of-sight checks. It still applies horizontal velocity through the existing movement path. Runtime collision and revive tests are pending.
+
+Linux x64 quick build and documentation passed at 622fc76. The subsequent dragging changes through ed162aa still need the native build and runtime verification. The proposed arsenal carrier approach and its first compatibility gate are recorded in RESUME.md.
