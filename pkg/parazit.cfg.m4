@@ -440,6 +440,9 @@ set g_panzerWar "0"
 // Lifetime of deployed alarms in seconds (5-120).
 set g_parazitAlarmLifetime "30"
 
+// Enemy detection range in game units (48-160), with clear line of sight required.
+set g_parazitAlarmRadius "96"
+
 // Permit Engineers to deploy a one-use sound alarm during live play.
 set g_parazitAlarmTrap "0"
 

@@ -53,3 +53,5 @@ Linux x64 quick build and documentation passed at 622fc76. The subsequent draggi
 Added optional live-play Engineer alarm traps with one active trap per player, configurable lifetime, line-of-sight activation, and a positional sound. Traps provide no player identity or tracking marker. Generated configuration validation passed; gameplay and CI are pending.
 
 Linux x64 and documentation passed through ed162aa. Alarm traps now expire when their original owner's client slot is reused, even if the new connection joins the same team. Verify that scenario on the isolated server.
+
+Linux x64 and documentation passed for the initial alarm implementation f556e3a. Alarm detection radius is now configurable from 48 to 160 game units, and deployment gives feedback to the deploying Engineer. Runtime verification remains open.

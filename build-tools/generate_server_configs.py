@@ -78,6 +78,7 @@ NOTES = {
     "g_parazitGrenadeThrowback": "Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick.",
     "g_parazitAlarmTrap": "Permit Engineers to deploy a one-use sound alarm during live play.",
     "g_parazitAlarmLifetime": "Lifetime of deployed alarms in seconds (5-120).",
+    "g_parazitAlarmRadius": "Enemy detection range in game units (48-160), with clear line of sight required.",
     "g_parazitRevengeXP": "Battle Sense points for a revenge kill (0-100).",
     "g_defaultSkills": "Optional starting skill levels; leave empty for the built-in defaults.",
     "przac_cvarFile": "Optional legacy PRZAC cvar-list file. See PRZAC.md for current rule files.",

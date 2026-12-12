@@ -3738,10 +3738,11 @@ static void G_AlarmTrapThink( gentity_t *alarm ) {
 		return;
 	}
 
+	const float radius = Com_Clamp(48.0f, 160.0f, g_parazitAlarmRadius.value);
 	for ( int i = 0; i < level.maxclients; ++i ) {
 		gentity_t *player = &g_entities[i];
 		if ( !G_CanShareAmmo(player) || player->client->sess.sessionTeam == alarm->s.teamNum ||
-			DistanceSquared(player->r.currentOrigin, alarm->r.currentOrigin) > 96.0f * 96.0f ) {
+			DistanceSquared(player->r.currentOrigin, alarm->r.currentOrigin) > radius * radius ) {
 			continue;
 		}
 
@@ -3812,6 +3813,7 @@ static void Cmd_DeployAlarm_f( gentity_t *player ) {
 	trace.endpos[2] += 2.0f;
 	G_SetOrigin( alarm, trace.endpos );
 	trap_LinkEntity( alarm );
+	trap_SendServerCommand( player->s.number, "cp \"Alarm deployed.\"" );
 }
 
 static void Cmd_DropMagazine_f( gentity_t *ent ) {
