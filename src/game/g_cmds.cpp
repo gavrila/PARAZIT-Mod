@@ -3730,6 +3730,43 @@ void G_UpdateTacticalAmmoStatus( gentity_t *ent ) {
 	trap_SendServerCommand( ent->s.number, va("%s %d %d", PARAZIT_AMMO_STATUS_COMMAND, identified, status) );
 }
 
+static void Cmd_DropMagazine_f( gentity_t *ent ) {
+	gclient_t &donor = *ent->client;
+	if ( !g_parazitAmmoDrop.integer || g_knifeonly.integer ||
+		cvars::gameState.ivalue != GS_PLAYING || !G_CanShareAmmo(ent) ||
+		level.time < donor.nextShareClip ) {
+		return;
+	}
+	donor.nextShareClip = level.time + 750;
+
+	const auto weapon = static_cast<weapon_t>(donor.ps.weapon);
+	if ( weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ||
+		!IS_AUTORELOAD_WEAPON(weapon) || !COM_BitCheck(donor.ps.weapons, weapon) ) {
+		return;
+	}
+	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
+	const int rounds = GetAmmoTableData(weapon)->maxclip;
+	if ( ammo == WP_NONE || rounds <= 0 || donor.ps.ammo[ammo] < rounds ) {
+		return;
+	}
+
+	// Limit each player to one outstanding pack, even across a respawn.
+	for ( int i = level.maxclients; i < level.num_entities; ++i ) {
+		const gentity_t &other = g_entities[i];
+		if ( other.inuse && other.droppedMagazineAmmo != WP_NONE && other.parent == ent ) {
+			return;
+		}
+	}
+
+	gentity_t *pack = Drop_Item( ent, BG_FindItemForWeapon(WP_AMMO), 0.0f, qfalse );
+	pack->parent = ent;
+	pack->count = rounds;
+	pack->droppedMagazineAmmo = ammo;
+	pack->droppedMagazineTeam = donor.sess.sessionTeam;
+	pack->nextthink = level.time + 1000 * static_cast<int>(Com_Clamp(3, 30, g_parazitAmmoDropLifetime.integer));
+	donor.ps.ammo[ammo] -= rounds;
+}
+
 static void Cmd_ShareClip_f( gentity_t *ent ) {
 	gclient_t &donor = *ent->client;
 	if ( !G_CanShareAmmo(ent) || level.time < donor.nextShareClip ) {
@@ -3996,6 +4033,10 @@ void ClientCommand( int clientNum ) {
 		Cmd_DropWeapon_f(ent);
 	} else if (!Q_stricmp(cmd, "shareclip")) {
 		Cmd_ShareClip_f(ent);
+	} else if (!Q_stricmp(cmd, "dropmagazine")) {
+		Cmd_DropMagazine_f(ent);
+	} else if (!Q_stricmp(cmd, "throwback")) {
+		G_ThrowBackGrenade(ent);
 	} else if (!Q_stricmp(cmd, "sclogin") || !Q_stricmp(cmd, "shoutcastlogin")) {
 		G_ShoutcasterLogin(ent);
 	} else if (!Q_stricmp(cmd, "sclogout") || !Q_stricmp(cmd, "shoutcastlogout")) {

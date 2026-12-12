@@ -396,6 +396,7 @@ vmCvar_t        g_canisterKick;
 vmCvar_t        g_canisterKickOwner;
 vmCvar_t        g_canisterKickDistance;
 vmCvar_t        g_parazitGrenadeKickCooldown;
+vmCvar_t        g_parazitGrenadeThrowback;
 vmCvar_t        g_parazitRevengeXP;
 
 // Dual SMG
@@ -450,6 +451,8 @@ vmCvar_t        g_missileCams;       // Bitmask: 1=Panzer, 2=Mortar, 4=Rifle, 8=
 // Drop Objective / Drop Weapon
 vmCvar_t        g_dropObj;           // Max times per life a player can drop the objective (0=disabled)
 vmCvar_t        g_allowShareClip;
+vmCvar_t        g_parazitAmmoDrop;
+vmCvar_t        g_parazitAmmoDropLifetime;
 vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support
@@ -593,6 +596,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitBounty,     "g_parazitBounty",      "0",        CVAR_ARCHIVE },
     { &g_parazitBountyMinStreak, "g_parazitBountyMinStreak", "5", CVAR_ARCHIVE },
     { &g_parazitGrenadeKickCooldown, "g_parazitGrenadeKickCooldown", "500", CVAR_ARCHIVE },
+    { &g_parazitGrenadeThrowback, "g_parazitGrenadeThrowback", "0", CVAR_ARCHIVE },
     { &g_parazitRevengeXP, "g_parazitRevengeXP", "1", CVAR_ARCHIVE },
     { &g_parazitBountyXP,   "g_parazitBountyXP",    "5",        CVAR_ARCHIVE },
     { &g_parazitNemesis,    "g_parazitNemesis",     "0",        CVAR_ARCHIVE },
@@ -627,6 +631,8 @@ cvarTable_t		gameCvarTable[] = {
     { &g_dropObj,           "g_dropObj",            "0",        CVAR_ARCHIVE },
     { &g_allowDropWeapon,   "g_allowDropWeapon",    "0",        CVAR_ARCHIVE },
     { &g_allowShareClip,    "g_allowShareClip",     "1",        CVAR_ARCHIVE },
+    { &g_parazitAmmoDrop, "g_parazitAmmoDrop", "0", CVAR_ARCHIVE },
+    { &g_parazitAmmoDropLifetime, "g_parazitAmmoDropLifetime", "15", CVAR_ARCHIVE },
 
     // Some useful mod-info cvars.
     { NULL, "mod_binary",  PARAZIT_buildTarget, CVAR_SERVERINFO | CVAR_ROM },

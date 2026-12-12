@@ -713,7 +713,10 @@ void Cmd_DropWeapon_f(gentity_t *ent)
 	if (ent->client->sess.sessionTeam != TEAM_AXIS && ent->client->sess.sessionTeam != TEAM_ALLIES)
 		return;
 
-	if (ent->client->ps.stats[STAT_HEALTH] <= 0)
+	const auto &ps = ent->client->ps;
+	if (ps.stats[STAT_HEALTH] <= 0 || ps.pm_type != PM_NORMAL ||
+		(ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) || ps.persistant[PERS_HWEAPON_USE] ||
+		(ps.eFlags & EF_MOUNTEDTANK) || ps.weapon == WP_MORTAR_SET || ps.weapon == WP_MOBILE_MG42_SET)
 		return;
 
 	weapon_t primaryWeapon = G_GetPrimaryWeaponForClient(ent->client);
@@ -723,6 +726,7 @@ void Cmd_DropWeapon_f(gentity_t *ent)
 		return;
 	}
 
+	ent->client->dropWeaponTime = level.time;
 	G_DropWeapon(ent, primaryWeapon);
 }
 
@@ -2198,11 +2202,10 @@ Touch handler for kicking canisters (grenades, airstrikes, smokegrenades)
 when g_canisterKick is enabled.
 ==================
 */
-void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
+static void G_RedirectCanister( gentity_t *ent, gentity_t *other, bool throwback ) {
 	vec3_t kickDir, kickVel;
 	float kickDistance;
 	float velocitySq;
-	(void)trace;
 
 	// Debug output
 	if( g_developer.integer ) {
@@ -2246,7 +2249,7 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 
 	// Get the kick direction based on player's facing direction
 	VectorCopy( other->client->ps.viewangles, kickDir );
-	kickDir[PITCH] = 0;  // Only use yaw for horizontal direction
+	if ( !throwback ) kickDir[PITCH] = 0;
 	AngleVectors( kickDir, kickVel, NULL, NULL );
 
 	// Get kick distance from cvar (default 250)
@@ -2259,7 +2262,7 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 
 	// Apply kick velocity
 	VectorScale( kickVel, kickDistance, kickVel );
-	kickVel[2] = kickDistance * 0.4f;  // Give it some height proportional to distance
+	kickVel[2] += kickDistance * 0.4f;
 
 	// Update the trajectory
 	VectorCopy( ent->r.currentOrigin, ent->s.pos.trBase );
@@ -2291,6 +2294,66 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 
 	// Play kick sound
 	G_AddEvent( ent, EV_GENERAL_SOUND, G_SoundIndex("sound/parazit/push.wav" ));
+}
+
+void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t * ) {
+	G_RedirectCanister( ent, other, false );
+}
+
+void G_ThrowBackGrenade( gentity_t *player ) {
+	gclient_t &client = *player->client;
+	if ( level.time < client.nextGrenadeThrowback || !g_canisterKick.integer || !g_parazitGrenadeThrowback.integer ||
+		level.intermissiontime || player->health <= 0 || player->active ||
+		(client.sess.sessionTeam != TEAM_AXIS && client.sess.sessionTeam != TEAM_ALLIES) ||
+		client.ps.pm_type != PM_NORMAL ||
+		(client.ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+		(client.ps.eFlags & EF_MOUNTEDTANK) ) {
+		return;
+	}
+
+	client.nextGrenadeThrowback = level.time + 200;
+	constexpr float reach = 96.0f;
+	vec3_t eye, forward, mins, maxs;
+	VectorCopy( client.ps.origin, eye );
+	eye[2] += client.ps.viewheight;
+	AngleVectors( client.ps.viewangles, forward, nullptr, nullptr );
+	for ( int i = 0; i < 3; ++i ) {
+		mins[i] = eye[i] - reach;
+		maxs[i] = eye[i] + reach;
+	}
+
+	int candidates[MAX_GENTITIES];
+	const int count = trap_EntitiesInBox( mins, maxs, candidates, MAX_GENTITIES );
+	gentity_t *target = nullptr;
+	float closest = reach;
+	for ( int i = 0; i < count; ++i ) {
+		gentity_t &grenade = g_entities[candidates[i]];
+		if ( !grenade.inuse || grenade.s.eType != ET_MISSILE ||
+			(grenade.s.weapon != WP_GRENADE_LAUNCHER && grenade.s.weapon != WP_GRENADE_PINEAPPLE) ||
+			!ParazitCanThrowBackGrenade( level.time, grenade.nextthink, grenade.grenadeKickReadyTime,
+				VectorLengthSquared(grenade.s.pos.trDelta) ) ) {
+			continue;
+		}
+
+		vec3_t direction;
+		VectorSubtract( grenade.r.currentOrigin, eye, direction );
+		const float distance = VectorNormalize( direction );
+		if ( distance >= closest || DotProduct( direction, forward ) < 0.75f ) {
+			continue;
+		}
+
+		trace_t trace;
+		trap_Trace( &trace, eye, nullptr, nullptr, grenade.r.currentOrigin, player->s.number, MASK_SHOT );
+		if ( trace.startsolid || (trace.fraction < 1.0f && trace.entityNum != grenade.s.number) ) {
+			continue;
+		}
+
+		target = &grenade;
+		closest = distance;
+	}
+	if ( target ) {
+		G_RedirectCanister( target, player, true );
+	}
 }
 
 /*

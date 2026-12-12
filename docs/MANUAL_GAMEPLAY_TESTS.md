@@ -121,3 +121,30 @@ team-balance scenarios.
 - [ ] Finish a round with eligible weapon and Revenge kills. Click in the Roll of Honor to switch between round and combat awards. Check names, teams, counts, ties, map resets and the absence of empty entries. Older clients should retain their normal round awards.
 
 - [ ] Open the performance page. Compare distance (game units), survival (seconds), deaths and selfkills against the round. Check medic and team support counts, and confirm the displayed Match MVP matches the announcement when enabled.
+
+
+## Grenade Throwback
+
+- [ ] With `g_canisterKick 1` and `g_parazitGrenadeThrowback 1`, aim at a slow live hand grenade within reach and use `/throwback`. Verify it changes direction, keeps its fuse, and credits its original thrower.
+- [ ] Try a grenade behind a wall, above or behind the player, beyond reach, still moving quickly, already redirected during cooldown, and a non-hand-grenade projectile. Verify those attempts leave the projectile unchanged.
+- [ ] Disable either switch, then try while dead, in limbo, spectating, or using a mounted gun. Verify the command has no effect and normal grenade kicks still work when enabled.
+
+## Rifle-grenade weapon drops
+
+- [ ] With weapon dropping enabled, equip a Kar98 or Carbine with loaded and reserve rifle grenades. Drop it and check both launcher pools are cleared for the original holder. Check the recipient inherits the original loaded and reserve amounts. Repeat the drop and pickup to catch duplicated rounds.
+- [ ] Repeat with a recipient who already holds the rifle. Check that launcher rounds go into reserve subject to the existing ammo cap. Verify that manually dropping while mounted or deployed has no effect.
+- [ ] Drop and recover a primary weapon with a partial clip and a non-empty reserve. Compare both pools before and after pickup with compatible pickup permissions. Repeat with a shared reserve and with a recipient already at the reserve cap.
+
+## Magazine drops
+
+- [ ] Enable g_parazitAmmoDrop and start live play. Use /dropmagazine while holding an eligible weapon with a full spare magazine. Verify reserve decreases, clip stays unchanged, and the same player cannot drop a second pack before pickup or expiration.
+- [ ] Verify compatible teammate pickup consumes the pack once without XP. Try incompatible ammo, insufficient reserve capacity, an enemy, warmup, knife-only mode, and the default disabled setting. Verify the pack expires at the configured lifetime.
+
+## Unarmed dynamite appearances
+
+- [ ] Set cg_parazitDynamiteVariant to 0, 1, then 2 while viewing unarmed charges. Confirm stock, canvas and waxed-paper appearances. Invalid values should use the stock appearance.
+- [ ] Arm and disarm the charge on an objective. Confirm armed appearance, fuse cues, defuse HUD, collision and objective behavior remain correct with each client setting.
+
+## Explosion detail
+
+- [ ] Compare cg_parazitExplosionDetail 0, 1, and 2 at close range. Confirm the extra effects stop beyond 1600 units and underwater. Repeat with simultaneous explosions, on map change, and in demo playback.

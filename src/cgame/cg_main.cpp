@@ -350,6 +350,8 @@ vmCvar_t	cg_parazitKillCam;
 vmCvar_t	cg_parazitSupportCam;
 vmCvar_t	cg_parazitObjectiveCam;
 vmCvar_t	cg_parazitBulletWhizz;
+vmCvar_t	cg_parazitDynamiteVariant;
+vmCvar_t	cg_parazitExplosionDetail;
 
 // Kill/Death notifications
 vmCvar_t	cg_drawKillNotifications;
@@ -633,6 +635,8 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitSupportCam, "cg_parazitSupportCam", "0", CVAR_ARCHIVE },
 	{ &cg_parazitObjectiveCam, "cg_parazitObjectiveCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitBulletWhizz, "cg_parazitBulletWhizz", "1", CVAR_ARCHIVE },
+	{ &cg_parazitDynamiteVariant, "cg_parazitDynamiteVariant", "0", CVAR_ARCHIVE },
+	{ &cg_parazitExplosionDetail, "cg_parazitExplosionDetail", "0", CVAR_ARCHIVE },
 
 	// Kill/Death notifications
 	{ &cg_drawKillNotifications, "cg_drawKillNotifications", "1", CVAR_ARCHIVE },
@@ -1853,6 +1857,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.dirtParticle2Shader = trap_R_RegisterShader( "water_splash" );
 	//cgs.media.dirtParticle3Shader = trap_R_RegisterShader( "dirtParticle3" );
 
+	cgs.media.dynamiteVariants[0] = trap_R_RegisterModel( "models/parazit/charges/canvas.md3" );
+	cgs.media.dynamiteVariants[1] = trap_R_RegisterModel( "models/parazit/charges/waxed.md3" );
 	cgs.media.colorConstructionShader =			trap_R_RegisterShader( "etpro/color_construction" );
 	cgs.media.genericConstructionShader =		trap_R_RegisterShader( "textures/sfx/construction" );
 	//cgs.media.genericConstructionShaderBrush =	trap_R_RegisterShader( "textures/sfx/construction" );

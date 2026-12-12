@@ -437,6 +437,12 @@ set g_packDistance "1"
 // enable/disable panzer-war game mode.
 set g_panzerWar "0"
 
+// Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on).
+set g_parazitAmmoDrop "0"
+
+// Lifetime of a dropped player magazine in seconds (3-30).
+set g_parazitAmmoDropLifetime "15"
+
 // Optional live human kill-streak bounty announcements and rewards (0: off, 1: on).
 set g_parazitBounty "0"
 
@@ -451,6 +457,9 @@ set g_parazitFirstBlood "0"
 
 // Minimum milliseconds between kicks of the same hand grenade (0-5000).
 set g_parazitGrenadeKickCooldown "500"
+
+// Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick.
+set g_parazitGrenadeThrowback "0"
 
 // Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
 set g_parazitKillCam "1"

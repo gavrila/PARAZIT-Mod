@@ -1183,6 +1183,12 @@ void CG_Missile( centity_t *cent ) {
 		}
 
 		ent.hModel = weapon->missileModel;
+		const int chargeVariant = cg_parazitDynamiteVariant.integer;
+		if ( cent->currentState.eType == ET_MISSILE && cent->currentState.weapon == WP_DYNAMITE &&
+			cent->currentState.teamNum >= 4 && chargeVariant >= 1 && chargeVariant <= 2 &&
+			cgs.media.dynamiteVariants[chargeVariant - 1] ) {
+			ent.hModel = cgs.media.dynamiteVariants[chargeVariant - 1];
+		}
 
 		if( missileTeam == TEAM_ALLIES ) {
 			ent.customSkin = weapon->missileAlliedSkin;

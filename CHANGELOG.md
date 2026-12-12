@@ -1,5 +1,18 @@
 # PARAZIT-Mod changelog
 
+## 2.6.x (unreleased)
+
+### Added
+
+- Add an optional hand-grenade throwback command using the existing kick speed and cooldown. Redirected grenades keep their original fuse and damage attribution.
+- Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
+- Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
+- Add optional close-range explosion smoke and debris with distance and time limits.
+
+### Fixed
+
+- Preserve primary reserve rounds and rifle grenades when weapons are dropped. Block manual drops while using deployed or mounted weapons.
+
 ## 2.5.3 (2026-12-11)
 
 ### Added

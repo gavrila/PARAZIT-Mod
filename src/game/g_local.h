@@ -457,6 +457,9 @@ struct gentity_s {
 	int			flameQuota, flameQuotaTime, flameBurnEnt;
 
 	int			count2;
+	int			droppedWeaponReserve;
+	weapon_t	droppedMagazineAmmo;
+	int			droppedMagazineTeam;
 
 	int			grenadeExplodeTime;	// we've caught a grenade, which was due to explode at this time
 	int			grenadeFired;		// the grenade entity we last fired
@@ -987,6 +990,7 @@ struct gclient_s {
 	int			dropWeaponTime; // JPW NERVE last time a weapon was dropped
 	int			nextTacticalAmmoStatus;
 	int			nextShareClip;
+	int			nextGrenadeThrowback;
 	int			limboDropWeapon; // JPW NERVE weapon to drop in limbo
 	int			deployQueueNumber; // JPW NERVE player order in reinforcement FIFO queue
 	int			lastBurnTime; // JPW NERVE last time index for flamethrower burn
