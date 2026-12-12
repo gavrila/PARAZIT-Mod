@@ -3732,6 +3732,7 @@ static void G_AlarmTrapThink( gentity_t *alarm ) {
 	if ( !g_parazitAlarmTrap.integer || level.time >= alarm->timestamp ||
 		cvars::gameState.ivalue != GS_PLAYING || !alarm->parent->inuse ||
 		!alarm->parent->client || alarm->parent->client->pers.connected != CON_CONNECTED ||
+		alarm->parent->client->pers.connectTime != alarm->spawnTime ||
 		alarm->parent->client->sess.sessionTeam != alarm->s.teamNum ) {
 		G_FreeEntity( alarm );
 		return;
@@ -3797,12 +3798,14 @@ static void Cmd_DeployAlarm_f( gentity_t *player ) {
 	}
 
 	gentity_t *alarm = G_Spawn();
+	alarm->classname = "parazit_alarm_trap";
 	alarm->s.eType = ET_GENERAL;
 	alarm->s.teamNum = client.sess.sessionTeam;
 	char model[] = "models/parazit/charges/alarm.md3";
 	alarm->s.modelindex = G_ModelIndex( model );
 	alarm->count = G_SoundIndex( "sound/parazit/alarm_trap.wav" );
 	alarm->parent = player;
+	alarm->spawnTime = client.pers.connectTime;
 	alarm->think = G_AlarmTrapThink;
 	alarm->nextthink = level.time + 1500;
 	alarm->timestamp = level.time + 1000 * static_cast<int>(Com_Clamp(5, 120, g_parazitAlarmLifetime.integer));
