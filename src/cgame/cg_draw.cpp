@@ -2750,6 +2750,43 @@ static int CG_DynamiteRemaining(const entityState_t& charge, int fuseTime) {
 	return elapsed >= fuseTime ? 0 : fuseTime - static_cast<int>(elapsed);
 }
 
+static void CG_DrawAlarmHint() {
+	const auto &ps = cg.snap->ps;
+	if ( cg.showGameView || cg.renderingThirdPerson || ps.clientNum != cg.clientNum ||
+		ps.pm_type != PM_NORMAL || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ) return;
+
+	const auto team = ps.persistant[PERS_TEAM];
+	if ( team != TEAM_AXIS && team != TEAM_ALLIES ) return;
+
+	const auto &eye = cg.refdef.vieworg;
+	const auto &forward = cg.refdef.viewaxis[0];
+	for ( int i = 0; i < cg.snap->numEntities; ++i ) {
+		const auto &alarm = cg.snap->entities[i];
+		if ( alarm.eType != ET_GENERAL || alarm.teamNum != team ||
+			alarm.modelindex <= 0 || alarm.modelindex >= MAX_MODELS ) continue;
+
+		vec3_t center, offset, closest;
+		VectorCopy( alarm.pos.trBase, center );
+		center[2] += 4;
+		VectorSubtract( center, eye, offset );
+		const float depth = DotProduct( offset, forward );
+		if ( depth <= 0 || depth > 128 ) continue;
+		VectorMA( eye, depth, forward, closest );
+		if ( DistanceSquared( closest, center ) > SQR(6) ) continue;
+		if ( Q_stricmp( CG_ConfigString(CS_MODELS + alarm.modelindex),
+			"models/parazit/charges/alarm.md3" ) ) continue;
+
+		trace_t trace;
+		CG_Trace( &trace, eye, nullptr, nullptr, center, cg.clientNum, MASK_SHOT );
+		if ( trace.startsolid || trace.fraction < 1.0f ) continue;
+
+		trap_R_SetColor( nullptr );
+		CG_DrawPic( Ccg_WideX(SCREEN_WIDTH) / 2 - 12, SCREEN_HEIGHT / 2 + 18,
+			24, 24, cgs.media.alarmTrapHintShader );
+		return;
+	}
+}
+
 static void CG_DrawObjectiveDynamiteCountdown() {
 	const auto& ps = cg.snap->ps;
 	if (cg.cameraMode || cg.showGameView || ps.clientNum != cg.clientNum ||
@@ -6008,6 +6045,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawCrosshair();
 
 				CG_DrawNoShootIcon();
+				CG_DrawAlarmHint();
 			}
 
 			CG_DrawTeamInfo();

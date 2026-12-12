@@ -87,6 +87,30 @@ def texture(name, palette, weave):
     (OUT / f"{name}.tga").write_bytes(header + pixels)
 
 
+def alarm_hint():
+    size = 32
+    pixels = bytearray()
+
+    def bell(x, y):
+        dome = 8 <= y <= 21 and (x - 16)**2 + (y - 16)**2 <= 7**2
+        lip = 7 <= x <= 25 and 19 <= y <= 22
+        clapper = (x - 16)**2 + (y - 24)**2 <= 2**2
+        ring = 12**2 <= (x - 16)**2 + (y - 15)**2 <= 14**2 and 8 <= y <= 17
+        return dome or lip or clapper or ring
+
+    for y in range(size):
+        for x in range(size):
+            coverage = sum(
+                bell(x + (sx + 0.5) / 4, y + (sy + 0.5) / 4)
+                for sy in range(4) for sx in range(4)
+            )
+            pixels.extend((86, 214, 255, round(255 * coverage / 16)))
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, size, size, 32, 40)
+    path = OUT.parents[2] / "sprites" / "parazit_alarm_hint.tga"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(header + pixels)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     crate = Mesh()
@@ -109,6 +133,7 @@ def main():
     alarm.box((-3,-3,3), (3,3,4), 1)
     alarm.box((-1,-1,4), (1,1,7), 2)
     alarm.write("alarm")
+    alarm_hint()
     texture("alarm", [(70,75,58), (102,97,74), (140,62,32), (46,43,32)], False)
 
 

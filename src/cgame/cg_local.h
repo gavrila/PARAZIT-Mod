@@ -1389,6 +1389,7 @@ typedef struct {
 	qhandle_t	lightningShader;
 
 	qhandle_t	friendShader;
+	qhandle_t	alarmTrapHintShader;
 
 	qhandle_t	spawnInvincibleShader;
 	qhandle_t	scoreEliminatedShader;

@@ -12,7 +12,7 @@ ASSETS = {
         f"pak/models/parazit/charges/{name}.{extension}"
         for name in ("alarm", "canvas", "waxed")
         for extension in ("md3", "tga")
-    ),
+    ) + ("pak/sprites/parazit_alarm_hint.tga",),
     "generate_explosion_audio.py": (
         "pak/sound/parazit/alarm_trap.wav",
         "pak/sound/parazit/explosion_tail.wav",

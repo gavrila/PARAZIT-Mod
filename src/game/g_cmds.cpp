@@ -3739,6 +3739,12 @@ static void G_AlarmTrapThink( gentity_t *alarm ) {
 		return;
 	}
 
+	// The first think runs after the arming delay and after owner validation.
+	if ( !alarm->count2 ) {
+		alarm->count2 = 1;
+		trap_SendServerCommand( alarm->parent->s.number, "cp \"Alarm armed.\"" );
+	}
+
 	const float radius = ParazitAlarmRadius(g_parazitAlarmRadius.integer);
 	for ( int i = 0; i < level.maxclients; ++i ) {
 		gentity_t *player = &g_entities[i];
