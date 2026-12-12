@@ -82,4 +82,4 @@ Two Windows probes reached ClientBegin on Oasis. Each logged the second probe's 
 
 ## Engineer alarm deployment on Oasis
 
-An isolated ET Legacy dedicated-engine check ran the native deployalarm client command with a test Engineer. Placement on the real Oasis floor created one alarm and scheduled arming after 1500 ms. A second command from the same owner did not create a duplicate. Audible playback, enemy triggering and cleanup still require separate validation.
+An isolated ET Legacy dedicated-engine check ran the native deployalarm client command with a test Engineer. Placement on the real Oasis floor created one alarm and scheduled arming after 1500 ms. A second command from the same owner did not create a duplicate. A dedicated-engine follow-up with the alarm radius set to 192 verified that a teammate and a wall-obstructed enemy do not trigger it. A visible enemy produced the one-shot positional sound event and hid the model. Expiry and owner disconnect removed the alarm. Audible playback on a graphical client remains open.
