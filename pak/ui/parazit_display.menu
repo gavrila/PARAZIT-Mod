@@ -95,6 +95,10 @@ menuDef {
 	MULTI(  RIGHT_X+2, 316, (SUBWINDOW_WIDTH)-4, 10, "^7Location Justify:",       .2, 8, "cg_locationJustify",  cvarFloatList { "^dLeft no padding" 0 "^dLeft with padding" -1 "^dRight with padding" 1 }, "^dLocation text justification" )
 	YESNO(  RIGHT_X+2, 328, (SUBWINDOW_WIDTH)-4, 10, "^7Auto Select FT Buddies:", .2, 8, "cg_FTAutoSelect",     "Auto-select fireteam buddies" )
 
+	SUBWINDOW( RIGHT_X, 342, (SUBWINDOW_WIDTH), 43, "^oCOMBAT EFFECTS" )
+	MULTI( RIGHT_X+2, 357, (SUBWINDOW_WIDTH)-4, 10, "^7Explosion Detail:", .2, 8, "cg_parazitExplosionDetail", cvarFloatList { "^dStock" 0 "^dSmoke" 1 "^dSmoke, debris and sound" 2 "^dFull with lighting" 3 }, "Add nearby effects; use Stock for the original effects" )
+	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dCanvas" 1 "^dWaxed Paper" 2 }, "Choose how unarmed dynamite looks" )
+
 	// Back Button
 	BUTTON( 6, 378, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )
 }
