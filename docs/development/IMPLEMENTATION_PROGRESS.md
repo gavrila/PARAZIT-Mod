@@ -67,3 +67,5 @@ Rapid CI checks now supersede older runs of the same workflow and Git ref when n
 The native equipment limits test passed locally. It covers the optional entity reserve and the configured alarm distance and lifetime bounds.
 
 The Bangalore obstacle-path audit found that ordinary dynamite scoring could dereference a missing resolved explosive on some custom objective trigger layouts. The scoring guard now checks the target before reading its weapon class. This preserves the existing trigger script path.
+
+The native alternate-weapon and weapon script filename tables now enforce complete coverage of wire weapon IDs at compile time. This catches omitted entries before a new carrier can read a missing filename or alternate slot.

@@ -380,6 +380,8 @@ int weapAlts[] = {
 	WP_NONE,			// 58 WP_PPSH
 	WP_NONE,			// 59 WP_BOMB_ALLIES
 };
+static_assert(sizeof(weapAlts) / sizeof(weapAlts[0]) == WP_NUM_WEAPONS,
+              "Every native weapon ID needs an alternate weapon table entry");
 
 
 // new (10/18/00)
