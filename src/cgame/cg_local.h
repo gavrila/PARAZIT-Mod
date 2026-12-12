@@ -1684,6 +1684,7 @@ typedef struct {
 	sfxHandle_t	sfx_bullet_waterhit[5];
 
 	sfxHandle_t	sfx_dynamiteexp;
+	sfxHandle_t	sfx_parazitExplosionTail;
 	sfxHandle_t sfx_dynamiteexpDist;
 	sfxHandle_t	sfx_spearhit;
 	sfxHandle_t	sfx_knifehit[5];

@@ -5234,6 +5234,9 @@ static void CG_AddDetailedExplosion( vec3_t origin, vec3_t normal ) {
 	}
 	if ( detail >= 2 ) {
 		CG_AddDebris( center, normal, 145, 600, 4 );
+		if ( cgs.media.sfx_parazitExplosionTail ) {
+			trap_S_StartSoundVControl( origin, -1, CHAN_AUTO, cgs.media.sfx_parazitExplosionTail, 96 );
+		}
 	}
 }
 

@@ -1372,6 +1372,7 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.sfx_airstrikeExp[2] =	trap_S_RegisterSound( "sound/weapons/airstrike/airstrike_expl_3.wav", qfalse );
 	cgs.media.sfx_airstrikeDist =	trap_S_RegisterSound( "sound/weapons/airstrike/airstrike_expl_far.wav", qfalse );
 
+	cgs.media.sfx_parazitExplosionTail = trap_S_RegisterSound( "sound/parazit/explosion_tail.wav", qfalse );
 	cgs.media.sfx_dynamiteexp =		trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl.wav", qfalse );
 	cgs.media.sfx_dynamiteexpDist = trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl_far.wav", qfalse );
 
