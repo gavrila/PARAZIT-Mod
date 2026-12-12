@@ -5225,20 +5225,21 @@ static void CG_AddDetailedExplosion( vec3_t origin, vec3_t normal ) {
 
 	vec3_t center;
 	VectorMA( origin, 12.0f, normal, center );
-	const int count = detail == 1 ? 2 : 4;
+	const bool showParticles = cg_wolfparticles.integer != 0;
+	const int count = showParticles ? (detail == 1 ? 2 : 4) : 0;
 	for ( int i = 0; i < count; ++i ) {
 		vec3_t velocity;
 		VectorSet( velocity, 16.0f * crandom(), 16.0f * crandom(), 36.0f + 6.0f * i );
 		CG_SmokePuff( center, velocity, 10.0f + i * 3.0f, 0.62f, 0.55f, 0.46f, 0.28f,
 			650.0f + 100.0f * i, cg.time, 0, 0, cgs.media.smokePuffShader );
 	}
-	if ( detail >= 2 ) {
+	if ( detail >= 2 && showParticles ) {
 		CG_AddDebris( center, normal, 145, 600, 4 );
-		if ( cgs.media.sfx_parazitExplosionTail ) {
-			trap_S_StartSoundVControl( origin, -1, CHAN_AUTO, cgs.media.sfx_parazitExplosionTail, 96 );
-		}
 	}
-	if ( detail >= 3 ) {
+	if ( detail >= 2 && cgs.media.sfx_parazitExplosionTail ) {
+		trap_S_StartSoundVControl( origin, -1, CHAN_AUTO, cgs.media.sfx_parazitExplosionTail, 96 );
+	}
+	if ( detail >= 3 && showParticles ) {
 		localEntity_t *flash = CG_AllocLocalEntity();
 		flash->leType = LE_EXPLOSION_LIGHT;
 		flash->startTime = cg.time;

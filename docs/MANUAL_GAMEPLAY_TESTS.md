@@ -163,3 +163,4 @@ team-balance scenarios.
 ## Objective trigger without a resolved target
 
 - [ ] In an isolated map fixture, detonate armed dynamite overlapping an opposing objective trigger whose target chain has no resolved explosive. Confirm the trigger path completes without a crash and no destruction XP is granted for a missing explosive.
+- [ ] With high explosion detail selected, disable Explosions in the Display menu. Verify the added smoke, debris, and light are disabled while the positional audio remains available.
