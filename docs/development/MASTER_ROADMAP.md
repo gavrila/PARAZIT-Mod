@@ -269,6 +269,14 @@ Do not exceed weapon ID or protocol limits without implementing a compatible sol
 
 Do not introduce mandatory engine modifications.
 
+### Arsenal protocol decision
+
+The shared player state uses 64 engine weapon IDs across its ownership, reserve, and clip fields. The existing enum ends at ID 59. Keep the four unused IDs available until the first carrier prototype passes the gameplay gate. Logical variant IDs are separate from weapon IDs and must never be used as indices into the engine ammunition or ownership fields.
+
+Keep stock behavior when no valid variant metadata is present. Use an opt-in capability and reliable mod messages for presentation data. For an equipped weapon, tie the association to the client slot and its connection lifetime. For a pickup or projectile, tie it to the entity lifetime so drops, existing missiles, and delayed events retain the original variant after the owner changes weapons or disconnects. Never trust a client-supplied variant as damage input.
+
+The first implementation slice is one rifle carrier with one server-owned variant. Start with a single team/class selection and verify ammunition grants, drops, pickup, and kill attribution against the stock path. Verify two simultaneous variants on a shared carrier before enabling that carrier in general gameplay. Audit the client HUD, prediction, stats, and bots before allocating any additional carrier.
+
 ## 7. VERSION 2.6.1 — ADDITIONAL EQUIPMENT
 
 Implement:

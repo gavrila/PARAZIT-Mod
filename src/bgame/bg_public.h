@@ -1048,6 +1048,8 @@ typedef enum {
 } weapon_t;
 
 #ifdef __cplusplus
+static_assert(MAX_WEAPONS == 64, "Changing the weapon capacity changes the engine player-state ABI");
+static_assert(WP_BOMB_ALLIES == 59, "New weapons must preserve existing wire IDs");
 static_assert(WP_NUM_WEAPONS <= MAX_WEAPONS, "Weapon IDs must fit the engine player-state ABI");
 #endif
 

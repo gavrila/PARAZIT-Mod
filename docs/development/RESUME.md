@@ -8,6 +8,8 @@ Keep production outside development and release validation.
 
 Check CI for the explosion audio commit. In isolated runtime, compare explosion detail 0 and 2, check sound attenuation and verify the default mix. Then continue the lighting work and weapon serialization audit.
 
+The Linux build at `12012c5` passed. The isolated Windows clients verified country and masked IPv4 announcements through reconnect and Oasis `map_restart`. The real Oasis dedicated-engine collision test passed both clear and blocked secondary shove cases. Native Linux graphical and interactive equipment checks are still pending.
+
 ## Arsenal protocol implementation order
 
 Use stable logical variant IDs distinct from engine weapon IDs. Reserve wire slots 60–63 for carrier classes only after verifying all class-specific prediction paths. Camera, ammunition sharing, limbo, statistics, and inventory must distinguish the logical variant from the carrier.
