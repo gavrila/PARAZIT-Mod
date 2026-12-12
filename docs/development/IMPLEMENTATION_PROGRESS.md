@@ -6,7 +6,7 @@ The full scope is recorded in MASTER_ROADMAP.md. Production coordinates were omi
 
 ## Grenade Throwback
 
-Added the optional native /throwback command, with the original projectile, owner, fuse, and shared redirect cooldown. The C++ throwback rules test and v2.5.3 connection announcement unit test passed locally. Generated server configuration has 364 unique registered CVARs. Multiplayer runtime and CI results are pending.
+Added the optional native /throwback command, with the original projectile, owner, fuse, and shared redirect cooldown. The C++ throwback rules test and v2.5.3 connection announcement unit test passed locally. Generated server configuration has 364 unique registered CVARs. An isolated ET Legacy dedicated-engine check on real Oasis geometry redirected a visible hand grenade and blocked the same command through a wall. Both cases preserved the original fuse and owner in the rebuilt Linux module. Interactive multiplayer validation remains open.
 
 ## Stable 2.5.3 connection-announcement runtime gate
 
