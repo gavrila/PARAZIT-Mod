@@ -12,3 +12,5 @@
 - C++ tests passed for connection announcements, grenade eligibility, magazine capacity, and equipment limits.
 - Media regeneration and the complete, missing, and altered PK3 cases passed locally.
 - The Linux x64 build f556e3a loaded on isolated Oasis and accepted a Windows Engineer client. The newer module and gameplay interactions still require runtime verification.
+
+- At fb763aa, six server/shared translation units and five client translation units compiled into Linux x64 objects locally using the PARAZIT_LINUX64 define. Module linking and runtime behavior are separate, still-open checks for this revision.
