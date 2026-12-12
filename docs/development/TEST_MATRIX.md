@@ -6,3 +6,9 @@
 | 2.6.x | Arsenal, inventory, throwback, lifecycle, bots, and legacy clients | Open |
 | 2.7.x | API authentication, authorization, privacy, migrations and responsive layouts | Open |
 | 2.8.0 | Per-feature regressions, compatibility, assets and packaging | Open |
+
+## 2.6.x verified subsets
+
+- C++ tests passed for connection announcements, grenade eligibility, magazine capacity, and equipment limits.
+- Media regeneration and the complete, missing, and altered PK3 cases passed locally.
+- The Linux x64 build f556e3a loaded on isolated Oasis and accepted a Windows Engineer client. The newer module and gameplay interactions still require runtime verification.
