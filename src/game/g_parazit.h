@@ -121,6 +121,8 @@ extern vmCvar_t g_canisterKickOwner;
 extern vmCvar_t g_canisterKickDistance;
 extern vmCvar_t g_parazitGrenadeKickCooldown;
 extern vmCvar_t g_parazitGrenadeThrowback;
+extern vmCvar_t g_parazitAlarmTrap;
+extern vmCvar_t g_parazitAlarmLifetime;
 extern vmCvar_t g_parazitRevengeXP;
 
 // Dual SMG

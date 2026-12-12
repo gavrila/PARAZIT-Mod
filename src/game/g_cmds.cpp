@@ -3728,6 +3728,89 @@ void G_UpdateTacticalAmmoStatus( gentity_t *ent ) {
 	trap_SendServerCommand( ent->s.number, va("%s %d %d", PARAZIT_AMMO_STATUS_COMMAND, identified, status) );
 }
 
+static void G_AlarmTrapThink( gentity_t *alarm ) {
+	if ( !g_parazitAlarmTrap.integer || level.time >= alarm->timestamp ||
+		cvars::gameState.ivalue != GS_PLAYING || !alarm->parent->inuse ||
+		!alarm->parent->client || alarm->parent->client->pers.connected != CON_CONNECTED ||
+		alarm->parent->client->sess.sessionTeam != alarm->s.teamNum ) {
+		G_FreeEntity( alarm );
+		return;
+	}
+
+	for ( int i = 0; i < level.maxclients; ++i ) {
+		gentity_t *player = &g_entities[i];
+		if ( !G_CanShareAmmo(player) || player->client->sess.sessionTeam == alarm->s.teamNum ||
+			DistanceSquared(player->r.currentOrigin, alarm->r.currentOrigin) > 96.0f * 96.0f ) {
+			continue;
+		}
+
+		vec3_t eye;
+		VectorCopy( player->r.currentOrigin, eye );
+		eye[2] += player->client->ps.viewheight;
+		trace_t trace;
+		trap_Trace( &trace, alarm->r.currentOrigin, nullptr, nullptr, eye, alarm->s.number, MASK_SOLID );
+		if ( !trace.startsolid && trace.fraction == 1.0f ) {
+			G_Sound( alarm, alarm->count );
+			G_FreeEntity( alarm );
+			return;
+		}
+	}
+	alarm->nextthink = level.time + 200;
+}
+
+static void Cmd_DeployAlarm_f( gentity_t *player ) {
+	auto &client = *player->client;
+	if ( !g_parazitAlarmTrap.integer || cvars::gameState.ivalue != GS_PLAYING ||
+		!G_CanShareAmmo(player) || client.sess.playerType != PC_ENGINEER ||
+		player->active || (client.ps.eFlags & EF_MOUNTEDTANK) || level.time < client.nextAlarmDeploy ) {
+		return;
+	}
+	client.nextAlarmDeploy = level.time + 1000;
+
+	for ( int i = MAX_CLIENTS; i < level.num_entities; ++i ) {
+		const gentity_t &other = g_entities[i];
+		if ( other.inuse && other.think == G_AlarmTrapThink && other.parent == player ) {
+			return;
+		}
+	}
+
+	vec3_t origin, forward, destination;
+	VectorCopy( player->r.currentOrigin, origin );
+	origin[2] += 12.0f;
+	AngleVectors( client.ps.viewangles, forward, nullptr, nullptr );
+	forward[2] = 0.0f;
+	VectorNormalize( forward );
+	VectorMA( origin, 32.0f, forward, destination );
+
+	trace_t trace;
+	trap_Trace( &trace, origin, nullptr, nullptr, destination, player->s.number, MASK_SOLID );
+	if ( trace.startsolid || trace.fraction < 1.0f ) {
+		return;
+	}
+	VectorCopy( destination, origin );
+	destination[2] -= 72.0f;
+	trap_Trace( &trace, origin, nullptr, nullptr, destination, player->s.number, MASK_SOLID );
+	if ( trace.startsolid || trace.entityNum != ENTITYNUM_WORLD || trace.plane.normal[2] < 0.7f ||
+		(trace.surfaceFlags & SURF_NOIMPACT) ||
+		(trap_PointContents( trace.endpos, player->s.number ) & (CONTENTS_NODROP | CONTENTS_LAVA | CONTENTS_SLIME | CONTENTS_WATER)) ) {
+		return;
+	}
+
+	gentity_t *alarm = G_Spawn();
+	alarm->s.eType = ET_GENERAL;
+	alarm->s.teamNum = client.sess.sessionTeam;
+	char model[] = "models/parazit/charges/alarm.md3";
+	alarm->s.modelindex = G_ModelIndex( model );
+	alarm->count = G_SoundIndex( "sound/parazit/alarm_trap.wav" );
+	alarm->parent = player;
+	alarm->think = G_AlarmTrapThink;
+	alarm->nextthink = level.time + 1500;
+	alarm->timestamp = level.time + 1000 * static_cast<int>(Com_Clamp(5, 120, g_parazitAlarmLifetime.integer));
+	trace.endpos[2] += 2.0f;
+	G_SetOrigin( alarm, trace.endpos );
+	trap_LinkEntity( alarm );
+}
+
 static void Cmd_DropMagazine_f( gentity_t *ent ) {
 	gclient_t &donor = *ent->client;
 	if ( !g_parazitAmmoDrop.integer || g_knifeonly.integer ||
@@ -4035,6 +4118,8 @@ void ClientCommand( int clientNum ) {
 		Cmd_DropMagazine_f(ent);
 	} else if (!Q_stricmp(cmd, "throwback")) {
 		G_ThrowBackGrenade(ent);
+	} else if (!Q_stricmp(cmd, "deployalarm")) {
+		Cmd_DeployAlarm_f(ent);
 	} else if (!Q_stricmp(cmd, "sclogin") || !Q_stricmp(cmd, "shoutcastlogin")) {
 		G_ShoutcasterLogin(ent);
 	} else if (!Q_stricmp(cmd, "sclogout") || !Q_stricmp(cmd, "shoutcastlogout")) {

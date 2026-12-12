@@ -15,3 +15,12 @@ models/parazit/charges/waxed
         rgbGen lightingDiffuse
     }
 }
+
+models/parazit/charges/alarm
+{
+    cull none
+    {
+        map models/parazit/charges/alarm.tga
+        rgbGen lightingDiffuse
+    }
+}

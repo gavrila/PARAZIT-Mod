@@ -1266,6 +1266,7 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("kill");
 	trap_AddCommand ("throwback");
 	trap_AddCommand ("dropmagazine");
+	trap_AddCommand ("deployalarm");
 	trap_AddCommand ("say");
 	trap_AddCommand ("listbotgoals");
 	trap_AddCommand ("give");

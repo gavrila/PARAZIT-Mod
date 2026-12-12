@@ -155,3 +155,7 @@ team-balance scenarios.
 
 - [ ] Enable g_dragCorpse. Use secondary activate on a wounded teammate, then revive them. Try an enemy, a limbo player, an objective carrier, a teammate on another floor, and a teammate behind a wall or another player.
 - [ ] Have an enemy use play dead and then take lethal damage. Confirm the corpse cannot be dragged even if the play-dead flag persists.
+
+## Alarm traps
+
+- [ ] Enable g_parazitAlarmTrap, enter live play as Engineer, and use /deployalarm. Check placement, arming delay, one trap per player, enemy-only line-of-sight activation, and cleanup when expired, disconnected, switching teams, or changing maps. Check that the sound does not identify or mark an enemy.

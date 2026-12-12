@@ -397,6 +397,8 @@ vmCvar_t        g_canisterKickOwner;
 vmCvar_t        g_canisterKickDistance;
 vmCvar_t        g_parazitGrenadeKickCooldown;
 vmCvar_t        g_parazitGrenadeThrowback;
+vmCvar_t        g_parazitAlarmTrap;
+vmCvar_t        g_parazitAlarmLifetime;
 vmCvar_t        g_parazitRevengeXP;
 
 // Dual SMG
@@ -597,6 +599,8 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitBountyMinStreak, "g_parazitBountyMinStreak", "5", CVAR_ARCHIVE },
     { &g_parazitGrenadeKickCooldown, "g_parazitGrenadeKickCooldown", "500", CVAR_ARCHIVE },
     { &g_parazitGrenadeThrowback, "g_parazitGrenadeThrowback", "0", CVAR_ARCHIVE },
+    { &g_parazitAlarmTrap, "g_parazitAlarmTrap", "0", CVAR_ARCHIVE },
+    { &g_parazitAlarmLifetime, "g_parazitAlarmLifetime", "30", CVAR_ARCHIVE },
     { &g_parazitRevengeXP, "g_parazitRevengeXP", "1", CVAR_ARCHIVE },
     { &g_parazitBountyXP,   "g_parazitBountyXP",    "5",        CVAR_ARCHIVE },
     { &g_parazitNemesis,    "g_parazitNemesis",     "0",        CVAR_ARCHIVE },

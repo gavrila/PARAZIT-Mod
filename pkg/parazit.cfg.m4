@@ -437,6 +437,12 @@ set g_packDistance "1"
 // enable/disable panzer-war game mode.
 set g_panzerWar "0"
 
+// Lifetime of deployed alarms in seconds (5-120).
+set g_parazitAlarmLifetime "30"
+
+// Permit Engineers to deploy a one-use sound alarm during live play.
+set g_parazitAlarmTrap "0"
+
 // Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on).
 set g_parazitAmmoDrop "0"
 

@@ -47,3 +47,7 @@ Level 3 adds a 140 ms scene light using the same proximity, water, and rate limi
 Extended the existing g_dragCorpse path with team, wound-state, objective, height, and line-of-sight checks. It still applies horizontal velocity through the existing movement path. Runtime collision and revive tests are pending.
 
 Linux x64 quick build and documentation passed at 622fc76. The subsequent dragging changes through ed162aa still need the native build and runtime verification. The proposed arsenal carrier approach and its first compatibility gate are recorded in RESUME.md.
+
+## Alarm traps
+
+Added optional live-play Engineer alarm traps with one active trap per player, configurable lifetime, line-of-sight activation, and a positional sound. Traps provide no player identity or tracking marker. Generated configuration validation passed; gameplay and CI are pending.

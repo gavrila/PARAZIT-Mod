@@ -104,6 +104,12 @@ def main():
     rolls.box((-1.5,-1.3,10.4), (1.5,1.3,11.8), 2)
     rolls.write("waxed")
     texture("waxed", [(131,85,54), (54,48,40), (160,128,88), (81,66,42)], False)
+    alarm = Mesh()
+    alarm.box((-5,-4,0), (5,4,3), 0)
+    alarm.box((-3,-3,3), (3,3,4), 1)
+    alarm.box((-1,-1,4), (1,1,7), 2)
+    alarm.write("alarm")
+    texture("alarm", [(70,75,58), (102,97,74), (140,62,32), (46,43,32)], False)
 
 
 if __name__ == "__main__":

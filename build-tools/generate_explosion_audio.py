@@ -22,6 +22,18 @@ def main():
         track.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         track.writeframes(samples)
 
+    alarm = bytearray()
+    for i in range(RATE // 3):
+        t = i / RATE
+        phase = t % 0.105
+        envelope = min(phase / 0.005, 1.0) * max(0.0, 1.0 - phase / 0.065)
+        tone = math.sin(math.tau * 890.0 * t) + 0.25 * math.sin(math.tau * 1335.0 * t)
+        alarm.extend(struct.pack("<h", round(11500 * envelope * tone)))
+    with wave.open(str(ROOT / "pak/sound/parazit/alarm_trap.wav"), "wb") as track:
+        track.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+        track.writeframes(alarm)
+
+
 
 if __name__ == "__main__":
     main()
