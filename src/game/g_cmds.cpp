@@ -3135,7 +3135,7 @@ void Cmd_Activate2_f( gentity_t *ent ) {
 	}
 
 	// look for a guy to push
-	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, CONTENTS_BODY);
+	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, CONTENTS_SOLID | CONTENTS_BODY);
 	if (tr.entityNum >= 0) {
 		traceEnt = &g_entities[tr.entityNum];
 		if (traceEnt->client) {
