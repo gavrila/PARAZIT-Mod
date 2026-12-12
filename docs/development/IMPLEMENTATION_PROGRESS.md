@@ -55,3 +55,5 @@ Added optional live-play Engineer alarm traps with one active trap per player, c
 Linux x64 and documentation passed through ed162aa. Alarm traps now expire when their original owner's client slot is reused, even if the new connection joins the same team. Verify that scenario on the isolated server.
 
 Linux x64 and documentation passed for the initial alarm implementation f556e3a. Alarm detection radius is now configurable from 48 to 160 game units, and deployment gives feedback to the deploying Engineer. Runtime verification remains open.
+
+Release packaging verifies all eight generated combat assets and their shader inside the PK3. Local fixture checks passed for complete, missing, and altered entries.

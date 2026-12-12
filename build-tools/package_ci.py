@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import zipfile
 
+from check_generated_combat_media import ASSETS
 from stage_server_files import ROOT, check_private, stage, version
 
 PLATFORMS = (
@@ -33,6 +34,20 @@ def create_zip(target, entries):
     with zipfile.ZipFile(target) as archive:
         if len(archive.namelist()) != len(set(archive.namelist())) or archive.testzip() is not None:
             raise ValueError(f"Invalid archive: {target}")
+
+
+def verify_combat_media(pk3):
+    media = [path for paths in ASSETS.values() for path in paths]
+    media.append("pak/scripts/parazit_charges.shader")
+    with zipfile.ZipFile(pk3) as archive:
+        for path in media:
+            name = path.removeprefix("pak/")
+            try:
+                payload = archive.read(name)
+            except KeyError as error:
+                raise ValueError(f"{pk3.name} is missing combat media {name}") from error
+            if payload != (ROOT / path).read_bytes():
+                raise ValueError(f"{pk3.name} has unexpected bytes for {name}")
 
 
 def module_bytes(path):
@@ -108,6 +123,7 @@ def package():
 
     assert len(client_modules) == 22
     create_zip(pk3, entries)
+    verify_combat_media(pk3)
     configs = [(filepath.relative_to(root).as_posix(), filepath) for filepath in staged]
     create_zip(config, configs)
 
