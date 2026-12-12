@@ -7,7 +7,7 @@
 - Add an optional hand-grenade throwback command using the existing kick speed and cooldown. Redirected grenades keep their original fuse and damage attribution.
 - Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
 - Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
-- Add optional close-range explosion smoke, debris, and an original audio tail with distance and time limits.
+- Add optional close-range explosion smoke, debris, an original audio tail, and brief scene lighting with distance and time limits.
 
 ### Fixed
 

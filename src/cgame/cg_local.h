@@ -440,7 +440,8 @@ typedef enum {
 //	LE_ZOMBIE_SPIRIT,
 //	LE_ZOMBIE_BAT,
 	LE_MOVING_TRACER,
-	LE_EMITTER
+	LE_EMITTER,
+	LE_EXPLOSION_LIGHT
 } leType_t;
 
 typedef enum {

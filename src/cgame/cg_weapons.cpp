@@ -5238,6 +5238,13 @@ static void CG_AddDetailedExplosion( vec3_t origin, vec3_t normal ) {
 			trap_S_StartSoundVControl( origin, -1, CHAN_AUTO, cgs.media.sfx_parazitExplosionTail, 96 );
 		}
 	}
+	if ( detail >= 3 ) {
+		localEntity_t *flash = CG_AllocLocalEntity();
+		flash->leType = LE_EXPLOSION_LIGHT;
+		flash->startTime = cg.time;
+		flash->endTime = cg.time + 140;
+		VectorCopy( center, flash->refEntity.origin );
+	}
 }
 
 void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, int surfFlags ) {	//	(SA) modified to send missilehitwall surface parameters
