@@ -71,3 +71,11 @@ The Bangalore obstacle-path audit found that ordinary dynamite scoring could der
 The native alternate-weapon and weapon script filename tables now enforce complete coverage of wire weapon IDs at compile time. This catches omitted entries before a new carrier can read a missing filename or alternate slot.
 
 The existing PARAZIT Display menu exposes explosion detail and unarmed dynamite appearance under Combat Effects. Interactive menu verification remains open.
+
+## Linux build and isolated Oasis smoke test for 12012c5
+
+The GNU Make Linux x86-64 release builds for baseline `c29c458` and `12012c5` finished successfully on Debian 13. The latter rebuilt the changed sources on top of the baseline and linked the qagame, cgame and UI modules. The isolated Campaign server loaded the rebuilt qagame and started Oasis.
+
+The initial mixed-package fixture advertised a stale 2.5.2 PK3. The corrected fixture uses a single matching test PK3 on both machines with `sv_pure 1`. The Windows probe starts explicitly in `fs_game parazit` and uses the released Windows client DLLs. It reached ClientBegin on Oasis and logged one connection announcement with Romania and a masked test IPv4 address. A repeat ClientBegin for the same client produced no second announcement in that log.
+
+Two-client verification for this build, native Linux graphical gameplay and the secondary-interaction wall regression still require a successful runtime pass. Next action is to complete the second client join in the isolated fixture, then exercise the secondary interaction against both an obstructed target and a visible target. Keep the stable publication gate open until the applicable runtime checks pass.
