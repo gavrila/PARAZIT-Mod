@@ -742,12 +742,12 @@ qboolean G_DragCorpse(gentity_t *dragger, gentity_t *corpse)
 
 	if ( !g_dragCorpse.integer || !dragger->client || !corpse->client ||
 		dragger->health <= 0 || dragger->client->ps.pm_type != PM_NORMAL ||
-		(dragger->client->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ) {
+		(dragger->client->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) || (dragger->client->ps.eFlags & EF_PLAYDEAD) ) {
 		return qfalse;
 	}
 
 	const auto &target = corpse->client->ps;
-	if ( !(target.eFlags & EF_PLAYDEAD) ) {
+	if ( corpse->health <= 0 || !(target.eFlags & EF_PLAYDEAD) ) {
 		const auto team = dragger->client->sess.sessionTeam;
 		if ( target.pm_type != PM_DEAD || corpse->health <= GIB_HEALTH ||
 			(target.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
