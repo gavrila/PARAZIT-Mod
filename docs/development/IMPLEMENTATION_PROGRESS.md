@@ -22,7 +22,7 @@ This gates the connection announcement on the tested engine pair. The wider 2.5.
 
 ## Weapon drop
 
-Dropped Kar98 and Carbine weapons now transfer both rifle-grenade pools and clear those pools on the donor. An ownership check rejects attempts to spawn duplicate drops. Mounted and deployed state blocks manual drops. Runtime validation and broader primary reserve preservation remain open.
+Dropped Kar98 and Carbine weapons now transfer both rifle-grenade pools and clear those pools on the donor. An ownership check rejects attempts to spawn duplicate drops. Mounted and deployed state blocks manual drops. An isolated Oasis dedicated-engine test invoked the native drop and pickup paths for the Kar98. It verified that the donor lost the rifle and both ammunition pools, the drop retained 17 reserve rounds, 4 loaded rounds, 2 reserve rifle grenades and 1 loaded rifle grenade, a repeated drop created no duplicate, and an eligible receiver recovered the exact amounts. The Carbine, shared-reserve cases and interactive pickup validation remain open.
 
 Primary reserve rounds now follow ordinary dropped weapons. A reserve shared by another held weapon stays with its holder. Pickup observes the existing reserve cap. This state is server-side; stock snapshots are unchanged. Retest ordinary and shared-ammo cases along with the rifle-grenade fix.
 
