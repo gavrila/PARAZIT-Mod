@@ -2114,7 +2114,7 @@ CROSSHAIRS
 CG_DrawWeapReticle
 ==============
 */
-static void CG_DrawWeapReticle(void) {
+static void CG_DrawWeapReticle(bool enfield = false) {
 	vec4_t	color = {0, 0, 0, 1};
 	qboolean fg, garand, k43;
 
@@ -2163,7 +2163,7 @@ static void CG_DrawWeapReticle(void) {
 
 		CG_FillRect (320 + cgs.wideXoffset, 241, 1, 87, color);	// bot center top
 		CG_FillRect (320 + cgs.wideXoffset - 1, 327, 3, 151, color);	// bot center bot
-	} else if(garand || k43) {
+	} else if(garand || k43 || enfield) {
 		// ETLegacy widescreen scope
 		float sideMargin = 80 + cgs.wideXoffset;
 		float rightEdge = (SCREEN_WIDTH - 80) + cgs.wideXoffset;
@@ -2537,6 +2537,11 @@ static void CG_DrawCrosshair(void) {
 	// using binoculars
 	if(cg.zoomedBinoc) {
 		CG_DrawBinocReticle();
+		return;
+	}
+
+	if (CG_IsArsenalScopeActive()) {
+		CG_DrawWeapReticle(true);
 		return;
 	}
 

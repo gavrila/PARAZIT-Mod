@@ -6371,7 +6371,8 @@ void PmoveSingle (pmove_t *pmove) {
 	// weapons
 	PM_Weapon();
 	if (!BG_IsArsenalScopeActive(*pm->ps) || pm->ps->pm_type != PM_NORMAL ||
-	    pm->ps->stats[STAT_HEALTH] <= 0 || pm->ps->persistant[PERS_HWEAPON_USE]) {
+	    pm->ps->stats[STAT_HEALTH] <= 0 || pm->ps->persistant[PERS_HWEAPON_USE] ||
+	    VectorLengthSquared(pm->ps->velocity) > SQR(127)) {
 		pm->ps->stats[STAT_PARAZIT_SCOPE] = 0;
 	}
 

@@ -2794,6 +2794,7 @@ qboolean CG_OtherTeamHasFlag();
 void CG_DrawCursorhint( rectDef_t *rect );
 void CG_DrawWeapStability( rectDef_t *rect );
 void CG_DrawWeapHeat( rectDef_t *rect, int align );
+bool CG_IsArsenalScopeActive();
 void CG_DrawPlayerWeaponIcon(rectDef_t *rect, qboolean drawHighlighted, int align, vec4_t *refcolor, int clientNum = -1);
 int CG_CalculateReinfTime( qboolean  menu );
 float CG_CalculateReinfTime_Float( qboolean  menu );

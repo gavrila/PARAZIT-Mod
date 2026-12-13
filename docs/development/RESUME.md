@@ -51,3 +51,5 @@ Linux syntax checks for the automatic spawn grants passed at e96f0ff. Limbo now 
 Linux client syntax checks for the Limbo variant selection passed at 23ae53e. The equipped HUD and multiview now use the same weapon media as the player renderer, including distinct icons for carriers shared by several variants. Next add the Enfield scope with an isolated aim toggle and the existing scope presentation.
 
 Linux client syntax checks for the variant HUD passed at a279d3c. The Enfield now has reserved wire slot 62, ammunition and obituary data, and a predicted scope toggle. The toggle resets when the player switches away, dies, or mounts a weapon. Next connect the scope state to client FOV and reticle, then add a validated grant for Allied Covert Ops.
+
+The Enfield scope state now drives the existing scope reticle, zoom and mouse sensitivity in live play, follow view and demos. The first-person model is hidden only while aiming, and running drops the scope. Next add the Enfield item, validate Allied Covert Ops selection and spawn, and connect the authoritative bolt-action shot.

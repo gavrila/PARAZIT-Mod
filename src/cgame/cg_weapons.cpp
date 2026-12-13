@@ -2246,7 +2246,8 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		return;
 
 	// don't draw weapon stuff when looking through a scope
-	if( weaponNum == WP_FG42SCOPE || weaponNum == WP_GARAND_SCOPE || weaponNum == WP_K43_SCOPE ) {
+	if (weaponNum == WP_FG42SCOPE || weaponNum == WP_GARAND_SCOPE || weaponNum == WP_K43_SCOPE ||
+	    (ps && BG_IsArsenalScopeActive(*ps))) {
 		if( isPlayer && !cg.renderingThirdPerson ) {
 			return;
 		}
