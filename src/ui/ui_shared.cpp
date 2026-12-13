@@ -3978,6 +3978,7 @@ void Item_Text_Paint(itemDef_t *item) {
 	}
 
 	// this needs to go here as it sets extents for cvar types as well
+	if (item->fitText) item->textRect.w = 0;
 	Item_SetTextExtents(item, &width, &height, textPtr);
 
 	if (*textPtr == '\0') {
@@ -4016,7 +4017,17 @@ void Item_Text_Paint(itemDef_t *item) {
 //		DC->drawText(item->textRect.x - 1, item->textRect.y + 1, item->textscale * 1.02, item->window.outlineColor, textPtr, adjust);
 //	}
 
-	DC->drawText(item->textRect.x, item->textRect.y, item->textscale, color, textPtr, 0, 0, item->textStyle);
+	float x = item->textRect.x;
+	float scale = item->textscale;
+	if (item->fitText && item->window.rect.w > 4 && width > item->window.rect.w - 4) {
+		const float fittedWidth = item->window.rect.w - 4;
+		scale *= fittedWidth / width;
+		if (item->textalignment == ITEM_ALIGN_RIGHT) x += width - fittedWidth;
+		if (item->textalignment == ITEM_ALIGN_CENTER || item->textalignment == ITEM_ALIGN_CENTER2) {
+			x += (width - fittedWidth) * 0.5f;
+		}
+	}
+	DC->drawText(x, item->textRect.y, scale, color, textPtr, 0, 0, item->textStyle);
 }
 
 
@@ -6068,6 +6079,10 @@ qboolean ItemParse_textscale( itemDef_t *item, int handle ) {
 	return qtrue;
 }
 
+qboolean ItemParse_fitText(itemDef_t *item, int handle) {
+	return PC_Int_Parse(handle, &item->fitText);
+}
+
 qboolean ItemParse_textstyle( itemDef_t *item, int handle ) {
 	if (!PC_Int_Parse(handle, &item->textStyle)) {
 		return qfalse;
@@ -6657,6 +6672,7 @@ keywordHash_t itemParseKeywords[] =
 	{ "textfile",			ItemParse_textfile,			NULL },	//----(SA)	added
 	{ "textfont",			ItemParse_textfont,			NULL },	// (SA)
 	{ "textscale",			ItemParse_textscale,		NULL },
+	{ "fitText",            ItemParse_fitText,          NULL },
 	{ "textstyle",			ItemParse_textstyle,		NULL },
 	{ "tooltip",			ItemParse_tooltip,			NULL },
 	{ "tooltipalignx",		ItemParse_tooltipalignx,	NULL },

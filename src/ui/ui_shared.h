@@ -240,6 +240,7 @@ typedef struct itemDef_s {
 	float textalignx;				// ( optional ) text alignment x coord
 	float textaligny;				// ( optional ) text alignment x coord
 	float textscale;				// scale percentage from 72pts
+	int fitText;					// fit single-line text inside the item rectangle
 	int font;						// (SA)
 	int textStyle;					// ( optional ) style, normal and shadowed are it for now
 	const char *text;	// display text

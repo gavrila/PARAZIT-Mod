@@ -9,9 +9,11 @@
 #define PROFILE_ART( NAME, X, Y, W, H, ART ) \
 	itemDef { name NAME rect $evalfloat(110+(X)) $evalfloat(67+(Y)) W H style WINDOW_STYLE_SHADER background ART visible 1 decoration }
 
-#define PROFILE_LINE( NAME, Y, CVAR, SCALE ) \
-	itemDef { name NAME rect 145 $evalfloat(67+(Y)) 350 17 type ITEM_TYPE_TEXT cvar CVAR textfont UI_FONT_ARIBLK_16 \
-		textscale SCALE textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+#define PROFILE_ROW( NAME, Y, CVAR, SCALE, WIDTH ) \
+	itemDef { name NAME rect 145 $evalfloat(67+(Y)) WIDTH 17 type ITEM_TYPE_TEXT cvar CVAR textfont UI_FONT_ARIBLK_16 \
+		textscale SCALE fitText 1 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+
+#define PROFILE_LINE( NAME, Y, CVAR, SCALE ) PROFILE_ROW( NAME, Y, CVAR, SCALE, 350 )
 
 menuDef {
 	name "parazit_playerprofile"
@@ -39,10 +41,10 @@ menuDef {
 		visible 1
 		decoration
 	}
-	PROFILE_LINE( "player", 59, "name", .28 )
-	PROFILE_LINE( "playerTitle", 76, "ui_parazitProfileTitle", .21 )
-	PROFILE_LINE( "rank", 96, "ui_parazitProfileRank", .24 )
-	PROFILE_LINE( "progress", 114, "ui_parazitProfileXP", .25 )
+	PROFILE_ROW( "player", 59, "name", .28, 255 )
+	PROFILE_ROW( "playerTitle", 76, "ui_parazitProfileTitle", .21, 255 )
+	PROFILE_ROW( "rank", 96, "ui_parazitProfileRank", .24, 255 )
+	PROFILE_ROW( "progress", 114, "ui_parazitProfileXP", .25, 255 )
 	itemDef { rect 145 200 240 4 ownerdraw UI_PARAZIT_PROFILE_BAR visible 1 decoration }
 	itemDef { rect 424 175 21 21 ownerdraw UI_PARAZIT_PROFILE_FLAG visible 1 decoration }
 	PROFILE_LINE( "status", 139, "ui_parazitProfileStatus", .22 )
