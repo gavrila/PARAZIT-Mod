@@ -1054,7 +1054,7 @@ static_assert(WP_NUM_WEAPONS <= MAX_WEAPONS, "Weapon IDs must fit the engine pla
 #endif
 
 // JPW NERVE moved from cg_weapons (now used in g_active) for drop command, actual array in bg_misc.c
-extern int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP];
+extern const int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP];
 // jpw
 
 // TAT 10/4/2002

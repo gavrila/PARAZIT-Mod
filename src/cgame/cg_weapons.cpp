@@ -16,7 +16,6 @@ int getEquivWeapon( int weapnum );
 int	CG_WeaponIndex( int weapnum, int *bank, int *cycle);
 static qboolean CG_WeaponHasAmmo( int i );
 char cg_fxflags;
-extern int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP]; // JPW NERVE moved to bg_misc.c so I can get a droplist
 // jpw
 
 //----(SA)	end
@@ -3128,12 +3127,6 @@ int CG_WeaponIndex( int weapnum, int *bank, int *cycle) {
 		if(cycle)	*cycle = 0;
 		return 0;
 	}
-
-	// SMGs always stay in bank 3
-	weapBanksMultiPlayer[2][6] = 0;
-	weapBanksMultiPlayer[2][7] = 0;
-	weapBanksMultiPlayer[3][11] = WP_MP40;
-	weapBanksMultiPlayer[3][12] = WP_THOMPSON;
 
 	for(bnk = 0; bnk < MAX_WEAP_BANKS_MP; bnk++) {
 		for(cyc = 0; cyc < MAX_WEAPS_IN_BANK_MP; cyc++) {
