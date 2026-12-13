@@ -86,6 +86,7 @@ static const weap_ws_convert_t aWeapID[WP_NUM_WEAPONS] = {
 	{ WP_BOMB,					WS_BOMB				},
 	{ WP_BOMB_ALLIES,					WS_BOMB				},
 	{ WP_PPSH,					WS_PPSH				},
+	{ WP_PARAZIT_RIFLE,		WS_MAX				},
 };
 
 

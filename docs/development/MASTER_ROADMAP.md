@@ -271,7 +271,7 @@ Do not introduce mandatory engine modifications.
 
 ### Arsenal protocol decision
 
-The shared player state uses 64 engine weapon IDs across its ownership, reserve, and clip fields. The existing enum ends at ID 59. Keep the four unused IDs available until the first carrier prototype passes the gameplay gate. Logical variant IDs are separate from weapon IDs and must never be used as indices into the engine ammunition or ownership fields.
+The shared player state uses 64 engine weapon IDs across its ownership, reserve, and clip fields. Stock weapon IDs end at 59. Reserve ID 60 for the rifle carrier during development. Keep the carrier out of the default loadout until it passes the gameplay gate, and leave IDs 61–63 available. Logical variant IDs are separate from weapon IDs and must never be used as indices into the engine ammunition or ownership fields.
 
 The multiview server packs spectator telemetry into the spectator player state ammo and clip arrays. In that mode, watched clients 0 and 1 use reserve indices 63 through 60. The watched player still supplies real ammo through the standard ammo and clip mappings. Treat these arrays as telemetry when multiview is active, and verify clients 0 and 1 in the carrier compatibility gate. Preserve the existing spectator packing layout.
 

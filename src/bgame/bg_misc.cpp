@@ -193,7 +193,7 @@ const int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] = {
 	{0,						0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},	// empty bank '0'
 	{WP_KNIFE,				0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
 	{WP_LUGER,				WP_COLT,				WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,			WP_AKIMBO_SILENCEDCOLT,	WP_AKIMBO_SILENCEDLUGER,	0,			0,			0,			0,		0,				0,			0,			0,			0			},
-	{WP_PANZERFAUST,		WP_FLAMETHROWER,		WP_MOBILE_MG42,		WP_MORTAR,					WP_GARAND,				WP_CARBINE,					WP_STEN,	WP_FG42,	WP_K43,		WP_KAR98,	WP_M97,		WP_MP40,	WP_THOMPSON,WP_PPSH,	0			},	// Primary weapons
+	{WP_PANZERFAUST,		WP_FLAMETHROWER,		WP_MOBILE_MG42,		WP_MORTAR,					WP_GARAND,				WP_CARBINE,					WP_STEN,	WP_FG42,	WP_K43,		WP_KAR98,	WP_M97,		WP_MP40,	WP_THOMPSON,WP_PPSH,	WP_PARAZIT_RIFLE,	0	},	// Primary weapons
 	{WP_GRENADE_LAUNCHER,	WP_GRENADE_PINEAPPLE,	WP_BOMB, WP_BOMB_ALLIES,			WP_MOLOTOV,					WP_POISON_SYRINGE,		0,							0,			0,			0,			0,		0,				0,			0,			0	},
 	{WP_MEDIC_SYRINGE,		WP_PLIERS,				WP_SMOKE_MARKER,	WP_SMOKE_BOMB,				WP_POISON_GAS,			0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
 	{WP_DYNAMITE,			WP_MEDKIT,				WP_AMMO,			WP_SATCHEL,					WP_SATCHEL_DET,			0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
@@ -210,7 +210,7 @@ int reloadableWeapons[] = {
 	WP_KAR98,		WP_CARBINE,		WP_FG42,			WP_K43,					WP_MOBILE_MG42,			WP_COLT,
 	WP_LUGER,		WP_MORTAR,		WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,		WP_M7,					WP_GPG40,
 	WP_AKIMBO_SILENCEDCOLT, WP_AKIMBO_SILENCEDLUGER,	WP_KNIFE,				WP_M97,                 WP_MOLOTOV,
-	WP_PPSH,		-1,
+	WP_PPSH,		WP_PARAZIT_RIFLE,	-1,
 };
 
 // [0] = maxammo		-	max player ammo carrying capacity.
@@ -310,6 +310,7 @@ ammotable_t ammoTableMP[] = {
 	{	1,				1,		1,		0,		1,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_BOMB				},	// WP_BOMB					// 57
 	{	90,				1,		30,		30,		30,		2400,	DELAY_LOW,		150,	0,		0,		MOD_PPSH				},	// WP_PPSH					// 58
 	{	1,				1,		1,		0,		1,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_BOMB				},	// WP_BOMB_ALLIES					// 59
+	{ 60, 1, 15, 30, 15, 1800, DELAY_LOW, 280, 0, 0, MOD_CARBINE }, // WP_PARAZIT_RIFLE
 };
 static_assert(sizeof(ammoTableMP) / sizeof(ammoTableMP[0]) == WP_NUM_WEAPONS,
               "Every native weapon ID needs ammunition defaults");
@@ -381,6 +382,7 @@ int weapAlts[] = {
 	WP_NONE,			// 57 WP_BOMB
 	WP_NONE,			// 58 WP_PPSH
 	WP_NONE,			// 59 WP_BOMB_ALLIES
+	WP_NONE,			// 60 WP_PARAZIT_RIFLE
 };
 static_assert(sizeof(weapAlts) / sizeof(weapAlts[0]) == WP_NUM_WEAPONS,
               "Every native weapon ID needs an alternate weapon table entry");
@@ -2904,6 +2906,12 @@ model="models/powerups/xp_key/key.md3"
         "weapon_bomb_allies", "", { "models/multiplayer/bomb/pineapple3.md3", "models/multiplayer/bomb/v_pineapple.mdc", 0 },
         "icons/iconw_bomb", NULL, "Allied Bomb", 1, IT_WEAPON,
         WP_BOMB_ALLIES, WP_BOMB_ALLIES, WP_BOMB_ALLIES, "", ""
+    },
+    {
+        "weapon_parazit_rifle", "sound/misc/w_pkup.wav",
+        { "models/parazit/arsenal/m1_carbine.md3", "models/parazit/arsenal/m1_carbine_view.md3", 0 },
+        "models/parazit/arsenal/m1_carbine_icon.tga", NULL, "M1 Carbine", 15, IT_WEAPON,
+        WP_PARAZIT_RIFLE, WP_PARAZIT_RIFLE, WP_PARAZIT_RIFLE, "", ""
     },
 
 	// end of list marker

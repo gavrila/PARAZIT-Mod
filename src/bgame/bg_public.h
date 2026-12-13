@@ -817,7 +817,7 @@ int Pmove (pmove_t *pmove);
 #define NUM_PLAYER_CLASSES		5
 
 // JPW NERVE
-#define MAX_WEAPS_IN_BANK_MP	15
+#define MAX_WEAPS_IN_BANK_MP	16
 #define MAX_WEAP_BANKS_MP		10
 // jpw
 
@@ -1042,6 +1042,7 @@ typedef enum {
 	WP_BOMB,				// 57 - bomb (like red smoke bomb, explodes like dynamite)
 	WP_PPSH,				// 58
 	WP_BOMB_ALLIES,		// 59 - Allied bomb; existing IDs stay unchanged
+	WP_PARAZIT_RIFLE,	// 60 - extended rifle carrier
 
 	WP_NUM_WEAPONS			// WolfMP: 32 WolfXP: 50
 							// NOTE: this cannot be larger than 64 for AI/player weapons!
@@ -1050,6 +1051,7 @@ typedef enum {
 #ifdef __cplusplus
 static_assert(MAX_WEAPONS == 64, "Changing the weapon capacity changes the engine player-state ABI");
 static_assert(WP_BOMB_ALLIES == 59, "New weapons must preserve existing wire IDs");
+static_assert(WP_PARAZIT_RIFLE == 60, "The rifle carrier must keep its wire ID");
 static_assert(WP_NUM_WEAPONS <= MAX_WEAPONS, "Weapon IDs must fit the engine player-state ABI");
 #endif
 
