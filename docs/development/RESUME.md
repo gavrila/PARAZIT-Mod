@@ -49,3 +49,5 @@ Valid automatic requests now survive class validation at spawn and receive their
 Linux syntax checks for the automatic spawn grants passed at e96f0ff. Limbo now shows all five automatic variants in their approved classes with distinct cards. Its expanded rows fit the available vertical space, and the latched variant distinguishes the BAR from DP-27 when the panel reopens. Next use variant media for the equipped HUD icon and add the scoped carrier, followed by launcher integration.
 
 Linux client syntax checks for the Limbo variant selection passed at 23ae53e. The equipped HUD and multiview now use the same weapon media as the player renderer, including distinct icons for carriers shared by several variants. Next add the Enfield scope with an isolated aim toggle and the existing scope presentation.
+
+Linux client syntax checks for the variant HUD passed at a279d3c. The Enfield now has reserved wire slot 62, ammunition and obituary data, and a predicted scope toggle. The toggle resets when the player switches away, dies, or mounts a weapon. Next connect the scope state to client FOV and reticle, then add a validated grant for Allied Covert Ops.

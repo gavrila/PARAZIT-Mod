@@ -2488,6 +2488,7 @@ qboolean IsReflectable( int mod ) {
 	case MOD_PARAZIT_MP38:
 	case MOD_PARAZIT_MP41:
 	case MOD_PARAZIT_BERETTA:
+	case MOD_PARAZIT_ENFIELD:
     case MOD_M97:
 		return qtrue;
 	}

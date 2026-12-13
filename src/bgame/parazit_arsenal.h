@@ -70,6 +70,11 @@ constexpr bool BG_IsArsenalCarrier(int weapon) {
 	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_AUTOMATIC;
 }
 
+inline bool BG_IsArsenalScopeActive(const playerState_t &ps) {
+	return ps.weapon == WP_PARAZIT_SCOPED && ps.stats[STAT_PARAZIT_SCOPE] &&
+	       ps.stats[STAT_PARAZIT_ARSENAL] == static_cast<int>(ArsenalWeapon::Enfield);
+}
+
 struct ArsenalAutomaticProfile {
 	int clipSize;
 	int spawnReserve;

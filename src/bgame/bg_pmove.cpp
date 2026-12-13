@@ -3527,7 +3527,14 @@ static void PM_alt_transition(a2_alt_state_t state) {
             break;
 
         case A2_ALT_CLICKED:
-            PM_AddEventExt(EV_ALT_ATTACK2, pm->ps->clientNum);
+            if (pm->ps->weapon == WP_PARAZIT_SCOPED) {
+                if (pm->ps->stats[STAT_PARAZIT_ARSENAL] == static_cast<int>(ArsenalWeapon::Enfield) &&
+                    pm->ps->pm_type == PM_NORMAL && !pm->ps->persistant[PERS_HWEAPON_USE]) {
+                    pm->ps->stats[STAT_PARAZIT_SCOPE] = !pm->ps->stats[STAT_PARAZIT_SCOPE];
+                }
+            } else {
+                PM_AddEventExt(EV_ALT_ATTACK2, pm->ps->clientNum);
+            }
             a2->state = state;
             break;
 
@@ -6363,6 +6370,10 @@ void PmoveSingle (pmove_t *pmove) {
 
 	// weapons
 	PM_Weapon();
+	if (!BG_IsArsenalScopeActive(*pm->ps) || pm->ps->pm_type != PM_NORMAL ||
+	    pm->ps->stats[STAT_HEALTH] <= 0 || pm->ps->persistant[PERS_HWEAPON_USE]) {
+		pm->ps->stats[STAT_PARAZIT_SCOPE] = 0;
+	}
 
 	// footstep events / legs animations
 	PM_Footsteps();
