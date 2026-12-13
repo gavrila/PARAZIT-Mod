@@ -1971,6 +1971,16 @@ qboolean CG_LimboPanel_WeaponPanel_KeyUp( panel_button_t* button, int key ) {
 	return qfalse;
 }
 
+static const char *CG_LimboPanel_ArsenalCardName(const ArsenalDefinition &definition) {
+	switch (definition.id) {
+		case ArsenalWeapon::Bar: return "BAR";
+		case ArsenalWeapon::Enfield: return "Enfield No.4 (T)";
+		case ArsenalWeapon::Panzerschreck: return "Pz. Schreck";
+		case ArsenalWeapon::Beretta: return "M38A";
+		default: return definition.displayName;
+	}
+}
+
 static void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap, int variant, qboolean highlight, const char* ofTxt, qboolean disabled ) {
 	weaponType_t* wt = WM_FindWeaponTypeForWeapon( weap );
 	qhandle_t shader = cgs.media.limboWeaponCard;
@@ -1984,16 +1994,21 @@ static void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap
 	}
 
 	CG_DrawPic( rect->x, rect->y, rect->w, rect->h, shader );
-//	CG_DrawRect( rect->x, rect->y, rect->w, rect->h, 1, colorWhite );
-	const char *name = definition ? definition->displayName : wt->desc;
-	if (name) {
-		if( highlight && BG_CursorInRect( rect ) ) {
-			Vector4Copy( weaponPanelNameFont.colour, clr );
-			clr[3] *= 1.5;
-			CG_Text_Paint_Ext( rect->x + 4, rect->y + 12, weaponPanelNameFont.scalex, weaponPanelNameFont.scaley, clr, name, 0, 0, weaponPanelNameFont.style, weaponPanelNameFont.font );
+	const char *name = definition ? CG_LimboPanel_ArsenalCardName(*definition) : wt->desc;
+	if (name && rect->w > 8.0f) {
+		const auto &font = weaponPanelNameFont;
+		const int nameWidth = CG_Text_Width_Ext(name, font.scalex, 0, font.font);
+		const float fit = nameWidth > rect->w - 8.0f ? (rect->w - 8.0f) / nameWidth : 1.0f;
+		const bool hovered = highlight && BG_CursorInRect(rect);
+		if (definition) {
+			VectorSet(clr, 0.94f, 0.79f, 0.54f);
+			clr[3] = hovered ? 1.0f : 0.87f;
 		} else {
-			CG_Text_Paint_Ext( rect->x + 4, rect->y + 12, weaponPanelNameFont.scalex, weaponPanelNameFont.scaley, weaponPanelNameFont.colour, name, 0, 0, weaponPanelNameFont.style, weaponPanelNameFont.font );
+			Vector4Copy(font.colour, clr);
+			if (hovered) clr[3] *= 1.5f;
 		}
+		CG_Text_Paint_Ext(rect->x + 4, rect->y + 12, font.scalex * fit, font.scaley * fit,
+		                  clr, name, 0, 0, font.style, font.font);
 	}
 
 	{
