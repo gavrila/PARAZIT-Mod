@@ -8,7 +8,7 @@ Keep production outside development and release validation.
 
 Check CI for the explosion audio commit. In isolated runtime, compare explosion detail 0 and 2, check sound attenuation and verify the default mix. Then continue the lighting work and weapon serialization audit.
 
-The Linux build at `12012c5` passed. The isolated Windows clients verified country and masked IPv4 announcements through reconnect and Oasis `map_restart`. The real Oasis dedicated-engine collision test passed both clear and blocked secondary shove cases. Native Linux graphical and interactive equipment checks are still pending.
+The Linux build at `12012c5` passed. The isolated Windows clients verified country and masked IPv4 announcements through reconnect and Oasis `map_restart`. The real Oasis dedicated-engine collision test passed both clear and blocked secondary shove cases. At `9f7a033`, the full multiplatform, quick mixed, quick Linux and documentation workflows passed. The isolated Windows client loaded the alarm-enabled cgame and UI with pure package checks enabled. Next, use the complete Linux CI artifact and the matching fixture PK3 to verify graphical join on Oasis. Then verify the alarm bell with the targeted steps in MANUAL_GAMEPLAY_TESTS.md.
 
 ## Arsenal protocol implementation order
 

@@ -275,7 +275,7 @@ The shared player state uses 64 engine weapon IDs across its ownership, reserve,
 
 Keep stock behavior when no valid variant metadata is present. Use an opt-in capability and reliable mod messages for presentation data. For an equipped weapon, tie the association to the client slot and its connection lifetime. For a pickup or projectile, tie it to the entity lifetime so drops, existing missiles, and delayed events retain the original variant after the owner changes weapons or disconnects. Never trust a client-supplied variant as damage input.
 
-The first implementation slice is one rifle carrier with one server-owned variant. Start with a single team/class selection and verify ammunition grants, drops, pickup, and kill attribution against the stock path. Verify two simultaneous variants on a shared carrier before enabling that carrier in general gameplay. Audit the client HUD, prediction, stats, and bots before allocating any additional carrier.
+The first implementation slice is one rifle carrier with one server-owned M1 Carbine variant. The existing `WP_CARBINE` entry is the Engineer M1 Garand with M7 support and must retain that behavior. The current primary weapon bank has 14 entries and one terminating zero, so adding a carrier to the bank requires room for a new entry and its terminator. This bank belongs to the mod and can grow without changing the engine player state. Start with a single team/class selection and verify ammunition grants, drops, pickup, and kill attribution against the stock path. Verify two simultaneous variants on a shared carrier before enabling that carrier in general gameplay. Audit the client HUD, prediction, stats, and bots before allocating any additional carrier.
 
 ## 7. VERSION 2.6.1 — ADDITIONAL EQUIPMENT
 
