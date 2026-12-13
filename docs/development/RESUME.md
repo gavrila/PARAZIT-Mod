@@ -25,3 +25,5 @@ For the first rifle asset, use the wartime fixed-stock M1 Carbine silhouette and
 ### WWII arsenal package
 
 The generated models, textures, icons, attachment meshes and client media definitions now cover all nine weapons. The M1 Carbine has the existing native test path. Next finish first- and third-person animation, distinct audio assets and native carrier selection without assigning nine fixed wire IDs. Extend the existing Limbo weapon selection after server validation is in place. Continue automated checks. Run the consolidated interactive pass after assembling the complete development package.
+
+Player rendering and firing sounds now resolve the synchronized variant for the shared rifle slot. The five media package checks pass, and the changed weapon renderer cleared its isolated Linux syntax check. The broader overlay check still needs the current artillery camera header. Next wire reload audio through the same variant lookup and continue native carrier selection under the existing compatibility gates.

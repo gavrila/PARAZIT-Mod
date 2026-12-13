@@ -1596,7 +1596,7 @@ void CG_ResetArsenalWeaponMedia() {
 	memset(cg_arsenalMedia, 0, sizeof(cg_arsenalMedia));
 }
 
-const weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
+weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
 	const auto *definition = BG_ArsenalDefinition(id);
 	if (!definition) return nullptr;
 
@@ -1608,6 +1608,18 @@ const weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
 		media.registered = qtrue;
 	}
 	return media.weaponModel[W_PU_MODEL].model ? &media : nullptr;
+}
+
+static weaponInfo_t *CG_WeaponMediaForPlayer(int weapon, int clientNum) {
+	if (weapon > WP_NONE && clientNum >= 0 && clientNum < MAX_CLIENTS) {
+		const int id = cgs.clientinfo[clientNum].arsenalWeapon;
+		if (BG_ArsenalCarrier(id) == weapon) {
+			if (auto *media = CG_ArsenalWeaponMedia(id)) {
+				return media;
+			}
+		}
+	}
+	return &cg_weapons[weapon];
 }
 
 void CG_RegisterWeapon( int weaponNum, qboolean force ) {
@@ -2281,7 +2293,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		return;
 	}
 
-	weapon = &cg_weapons[weaponNum];
+	weapon = CG_WeaponMediaForPlayer(weaponNum, ps ? ps->clientNum : cent->currentState.clientNum);
 
 	if( BG_IsAkimboWeapon( weaponNum ) ) {
 		if( isPlayer ) {
@@ -2997,7 +3009,7 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	}
 
 	if ( ps->weapon > WP_NONE) {
-		weapon = &cg_weapons[ ps->weapon ];
+		weapon = CG_WeaponMediaForPlayer(ps->weapon, ps->clientNum);
 
 		memset (&hand, 0, sizeof(hand));
 
@@ -4869,7 +4881,7 @@ void CG_FireWeapon( centity_t *cent ) {
 		CG_Error( "CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS" );
 		return;
 	}
-	weap = &cg_weapons[ ent->weapon ];
+	weap = CG_WeaponMediaForPlayer(ent->weapon, ent->eType == ET_PLAYER ? ent->clientNum : -1);
 
 	if( cent->currentState.clientNum == cg.snap->ps.clientNum ) {
 		cg.lastFiredWeapon = ent->weapon;	//----(SA)	added

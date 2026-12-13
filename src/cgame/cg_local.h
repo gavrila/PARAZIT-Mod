@@ -2885,7 +2885,7 @@ void CG_FinishWeaponChange(int lastweap, int newweap);
 
 void CG_RegisterWeapon( int weaponNum, qboolean force );
 void CG_ResetArsenalWeaponMedia();
-const weaponInfo_t *CG_ArsenalWeaponMedia(int id);
+weaponInfo_t *CG_ArsenalWeaponMedia(int id);
 void CG_RegisterItemVisuals( int itemNum );
 
 void CG_FireWeapon( centity_t *cent);	//----(SA)	modified.
