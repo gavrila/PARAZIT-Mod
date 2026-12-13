@@ -1,4 +1,5 @@
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_parazit.h>
 #include <game/g_weaponscripts.h>
@@ -2589,6 +2590,10 @@ fire_rocket
 */
 gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir) {
 	gentity_t	*bolt;
+	const bool arsenal = self->client && self->s.weapon == WP_PARAZIT_LAUNCHER;
+	const int variant = arsenal ? self->client->ps.stats[STAT_PARAZIT_ARSENAL] : 0;
+	const auto profile = BG_ArsenalLauncherProfile(variant);
+	if (arsenal && profile.damage <= 0) return nullptr;
 
 	VectorNormalize (dir);
 
@@ -2602,6 +2607,7 @@ gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir) {
 	
 	//DHM - Nerve :: Use the correct weapon in multiplayer
 	bolt->s.weapon = self->s.weapon;
+	if (arsenal) bolt->s.time2 = variant;
 
 	// g_damageweapons: Panzer projectiles can be damaged
 	if( g_damageweapons.integer & DW_PANZER ) {
@@ -2617,24 +2623,30 @@ gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir) {
 
 	bolt->r.ownerNum = self->s.number;
 	bolt->parent = self;
-	bolt->damage = G_GetWeaponDamage(WP_PANZERFAUST); // JPW NERVE
-	bolt->splashDamage = G_GetWeaponDamage(WP_PANZERFAUST); // JPW NERVE
-	bolt->splashRadius = 300; //G_GetWeaponDamage(WP_PANZERFAUST);	// Arnout : hardcoded bleh hack
-    G_ApplyWeaponProjectileOverrides(bolt, WP_PANZERFAUST);
+	if (arsenal) {
+		bolt->damage = profile.damage;
+		bolt->splashDamage = profile.splashDamage;
+		bolt->splashRadius = profile.splashRadius;
+	} else {
+		bolt->damage = G_GetWeaponDamage(WP_PANZERFAUST);
+		bolt->splashDamage = G_GetWeaponDamage(WP_PANZERFAUST);
+		bolt->splashRadius = 300;
+		G_ApplyWeaponProjectileOverrides(bolt, WP_PANZERFAUST);
+	}
 
 	// Jaybird - half damage in Panzer War mode
-	if (cvars::bg_panzerWar.ivalue) {
+	if (!arsenal && cvars::bg_panzerWar.ivalue) {
 		bolt->damage = int( bolt->damage * 0.33f );
 		bolt->splashDamage = int( bolt->splashDamage * 0.33f );
 		bolt->splashRadius = int( bolt->splashRadius * 0.66f );
 	}
 
-	bolt->methodOfDeath = MOD_PANZERFAUST;
-	bolt->splashMethodOfDeath = MOD_PANZERFAUST;
+	bolt->methodOfDeath = arsenal ? profile.mod : MOD_PANZERFAUST;
+	bolt->splashMethodOfDeath = bolt->methodOfDeath;
 //	bolt->clipmask = MASK_SHOT;
 	bolt->clipmask = MASK_MISSILESHOT;
 
-	float speed = ROCKET_DEFAULT_SPEED;
+	float speed = arsenal ? profile.speed : ROCKET_DEFAULT_SPEED;
 	if ( self->client && bolt->s.weapon == WP_PANZERFAUST ) {
 		bolt->rocketGuidance = g_rockets.integer & (ROCKET_GUIDED | ROCKET_HOMING);
 		bolt->rocketOwnerConnectTime = self->client->pers.connectTime;
@@ -2647,7 +2659,7 @@ gentity_t *fire_rocket (gentity_t *self, vec3_t start, vec3_t dir) {
 		}
 	}
 
-	bolt->s.pos.trType = !bolt->rocketGuidance && (g_soldiers.integer & SDR_PANZERGRAV)
+	bolt->s.pos.trType = !arsenal && !bolt->rocketGuidance && (g_soldiers.integer & SDR_PANZERGRAV)
 		? TR_GRAVITY_LOW : TR_LINEAR;
 	bolt->s.pos.trTime = level.time - MISSILE_PRESTEP_TIME;
 	VectorCopy( start, bolt->s.pos.trBase );

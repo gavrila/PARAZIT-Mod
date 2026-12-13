@@ -89,6 +89,7 @@ static const weap_ws_convert_t aWeapID[] = {
 	{ WP_PARAZIT_RIFLE,		WS_PARAZIT_RIFLE				},
 	{ WP_PARAZIT_AUTOMATIC, WS_MAX },
 	{ WP_PARAZIT_SCOPED, WS_MAX },
+	{ WP_PARAZIT_LAUNCHER, WS_MAX },
 };
 static_assert(sizeof(aWeapID) / sizeof(aWeapID[0]) == WP_NUM_WEAPONS,
               "Every native weapon ID needs a statistics mapping");

@@ -4991,6 +4991,12 @@ void FireWeapon( gentity_t *ent ) {
 	case WP_M97:
 		Weapon_M97( ent );
 		break;
+	case WP_PARAZIT_LAUNCHER:
+		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_LAUNCHER) ||
+		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_LAUNCHER,
+		                           ent->client->ps.stats[STAT_PARAZIT_ARSENAL], ent->client->sess.playerType)) return;
+		pFiredShot = Weapon_Panzerfaust_Fire(ent);
+		break;
 	case WP_PANZERFAUST:
 		if( level.time - ent->client->ps.classWeaponTime > level.soldierChargeTime[ent->client->sess.sessionTeam-1] ) {
 			ent->client->ps.classWeaponTime = level.time - level.soldierChargeTime[ent->client->sess.sessionTeam-1];

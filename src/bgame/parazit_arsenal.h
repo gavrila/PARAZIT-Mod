@@ -80,6 +80,24 @@ inline bool BG_IsArsenalScopeActive(const playerState_t &ps) {
 	       ps.stats[STAT_PARAZIT_ARSENAL] == static_cast<int>(ArsenalWeapon::Enfield);
 }
 
+struct ArsenalLauncherProfile {
+	int damage;
+	int splashDamage;
+	int splashRadius;
+	float speed;
+	meansOfDeath_t mod;
+};
+
+constexpr ArsenalLauncherProfile BG_ArsenalLauncherProfile(int id) {
+	if (id == static_cast<int>(ArsenalWeapon::Bazooka)) return {300, 240, 240, 1800.0f, MOD_PARAZIT_BAZOOKA};
+	if (id == static_cast<int>(ArsenalWeapon::Panzerschreck)) return {330, 260, 260, 1650.0f, MOD_PARAZIT_PANZERSCHRECK};
+	return {};
+}
+
+static_assert(BG_ArsenalLauncherProfile(2).mod == MOD_PARAZIT_BAZOOKA &&
+              BG_ArsenalLauncherProfile(8).mod == MOD_PARAZIT_PANZERSCHRECK &&
+              BG_ArsenalLauncherProfile(5).mod == MOD_UNKNOWN);
+
 struct ArsenalAutomaticProfile {
 	int clipSize;
 	int spawnReserve;

@@ -1054,6 +1054,7 @@ typedef enum {
 	WP_PARAZIT_RIFLE,	// 60 - extended rifle carrier
 	WP_PARAZIT_AUTOMATIC,	// 61 - extended automatic carrier
 	WP_PARAZIT_SCOPED,	// 62 - extended scoped rifle carrier
+	WP_PARAZIT_LAUNCHER,	// 63 - extended launcher carrier
 
 	WP_NUM_WEAPONS			// WolfMP: 32 WolfXP: 50
 							// NOTE: this cannot be larger than 64 for AI/player weapons!
@@ -1065,6 +1066,7 @@ static_assert(WP_BOMB_ALLIES == 59, "New weapons must preserve existing wire IDs
 static_assert(WP_PARAZIT_RIFLE == 60, "The rifle carrier must keep its wire ID");
 static_assert(WP_PARAZIT_AUTOMATIC == 61, "The automatic carrier must keep its wire ID");
 static_assert(WP_PARAZIT_SCOPED == 62, "The scoped carrier must keep its wire ID");
+static_assert(WP_PARAZIT_LAUNCHER == 63, "The launcher carrier must keep its wire ID");
 static_assert(WP_NUM_WEAPONS <= MAX_WEAPONS, "Weapon IDs must fit the engine player-state ABI");
 #endif
 
@@ -1574,6 +1576,8 @@ typedef enum {
 	MOD_PARAZIT_MP41,
 	MOD_PARAZIT_BERETTA,
 	MOD_PARAZIT_ENFIELD,
+	MOD_PARAZIT_BAZOOKA,
+	MOD_PARAZIT_PANZERSCHRECK,
 
 	MOD_NUM_MODS
 } meansOfDeath_t;
