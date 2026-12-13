@@ -63,6 +63,40 @@ constexpr weapon_t BG_ArsenalCarrier(int id) {
 	return id == static_cast<int>(ArsenalWeapon::Carbine) ? WP_PARAZIT_RIFLE : WP_NONE;
 }
 
+struct ArsenalAutomaticProfile {
+	int clipSize;
+	int spawnReserve;
+	int reloadMilliseconds;
+	int shotIntervalMilliseconds;
+};
+
+constexpr ArsenalAutomaticProfile BG_ArsenalAutomaticProfile(int id) {
+	if (!BG_ArsenalDefinition(id)) return {};
+	switch (static_cast<ArsenalWeapon>(id)) {
+		case ArsenalWeapon::Bar: return {20, 60, 2600, 130};
+		case ArsenalWeapon::Dp27: return {47, 94, 3600, 120};
+		case ArsenalWeapon::Mp38: return {32, 64, 2300, 125};
+		case ArsenalWeapon::Mp41: return {32, 64, 2200, 120};
+		case ArsenalWeapon::Beretta: return {40, 80, 2500, 105};
+		default: return {};
+	}
+}
+
+constexpr bool BG_ArsenalAutomaticProfilesMatchRoster() {
+	for (const auto &definition : parazitArsenal) {
+		const auto profile = BG_ArsenalAutomaticProfile(static_cast<int>(definition.id));
+		if (definition.family == ArsenalFamily::Automatic) {
+			if (profile.clipSize <= 0 || profile.spawnReserve < profile.clipSize ||
+			    profile.reloadMilliseconds <= 0 || profile.shotIntervalMilliseconds <= 0) return false;
+		} else if (profile.clipSize != 0) {
+			return false;
+		}
+	}
+	return true;
+}
+
+static_assert(BG_ArsenalAutomaticProfilesMatchRoster(), "Automatic profiles must match the arsenal roster");
+
 constexpr bool BG_ArsenalIdsAreSequential() {
 	int expected = 1;
 	for (const auto &definition : parazitArsenal) {

@@ -81,6 +81,7 @@ static const char* const weaponFilenames[] = {
     "ppsh",                    // WP_PPSH
     "bomb",                    // WP_BOMB_ALLIES
     "m1_carbine",              // WP_PARAZIT_RIFLE
+    "",                        // WP_PARAZIT_AUTOMATIC uses variant scripts
 };
 static_assert(sizeof(weaponFilenames) / sizeof(weaponFilenames[0]) == WP_NUM_WEAPONS,
               "Every native weapon ID needs a weapon script table entry");

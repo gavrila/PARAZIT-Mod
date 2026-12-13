@@ -12,7 +12,7 @@
 // JK: er, several reasons: its less than half the size of a brute-force approach,
 //							gives us a simple map to what we actually care about, and the
 //							fact that we dont want to go above (if at all possible) 32 bits
-static const weap_ws_convert_t aWeapID[WP_NUM_WEAPONS] = {
+static const weap_ws_convert_t aWeapID[] = {
 
 	{ WP_NONE,				WS_MAX },			// 0
 
@@ -87,7 +87,10 @@ static const weap_ws_convert_t aWeapID[WP_NUM_WEAPONS] = {
 	{ WP_BOMB_ALLIES,					WS_BOMB				},
 	{ WP_PPSH,					WS_PPSH				},
 	{ WP_PARAZIT_RIFLE,		WS_PARAZIT_RIFLE				},
+	{ WP_PARAZIT_AUTOMATIC, WS_MAX },
 };
+static_assert(sizeof(aWeapID) / sizeof(aWeapID[0]) == WP_NUM_WEAPONS,
+              "Every native weapon ID needs a statistics mapping");
 
 
 // Get right stats index based on weapon id

@@ -311,6 +311,7 @@ ammotable_t ammoTableMP[] = {
 	{	90,				1,		30,		30,		30,		2400,	DELAY_LOW,		150,	0,		0,		MOD_PPSH				},	// WP_PPSH					// 58
 	{	1,				1,		1,		0,		1,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_BOMB				},	// WP_BOMB_ALLIES					// 59
 	{ 60, 1, 15, 30, 15, 1800, DELAY_LOW, 280, 0, 0, MOD_PARAZIT_RIFLE }, // WP_PARAZIT_RIFLE
+	{ 0, 1, 0, 0, 0, 0, DELAY_LOW, 0, 0, 0, MOD_UNKNOWN }, // WP_PARAZIT_AUTOMATIC uses per-variant data
 };
 static_assert(sizeof(ammoTableMP) / sizeof(ammoTableMP[0]) == WP_NUM_WEAPONS,
               "Every native weapon ID needs ammunition defaults");
@@ -383,6 +384,7 @@ int weapAlts[] = {
 	WP_NONE,			// 58 WP_PPSH
 	WP_NONE,			// 59 WP_BOMB_ALLIES
 	WP_NONE,			// 60 WP_PARAZIT_RIFLE
+	WP_NONE,			// 61 WP_PARAZIT_AUTOMATIC
 };
 static_assert(sizeof(weapAlts) / sizeof(weapAlts[0]) == WP_NUM_WEAPONS,
               "Every native weapon ID needs an alternate weapon table entry");

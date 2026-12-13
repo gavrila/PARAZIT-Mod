@@ -1049,6 +1049,7 @@ typedef enum {
 	WP_PPSH,				// 58
 	WP_BOMB_ALLIES,		// 59 - Allied bomb; existing IDs stay unchanged
 	WP_PARAZIT_RIFLE,	// 60 - extended rifle carrier
+	WP_PARAZIT_AUTOMATIC,	// 61 - extended automatic carrier
 
 	WP_NUM_WEAPONS			// WolfMP: 32 WolfXP: 50
 							// NOTE: this cannot be larger than 64 for AI/player weapons!
@@ -1058,6 +1059,7 @@ typedef enum {
 static_assert(MAX_WEAPONS == 64, "Changing the weapon capacity changes the engine player-state ABI");
 static_assert(WP_BOMB_ALLIES == 59, "New weapons must preserve existing wire IDs");
 static_assert(WP_PARAZIT_RIFLE == 60, "The rifle carrier must keep its wire ID");
+static_assert(WP_PARAZIT_AUTOMATIC == 61, "The automatic carrier must keep its wire ID");
 static_assert(WP_NUM_WEAPONS <= MAX_WEAPONS, "Weapon IDs must fit the engine player-state ABI");
 #endif
 
