@@ -70,7 +70,8 @@ def main():
     mesh.box((-6.15, -.36, -2.72), (-2.25, .36, -2.4), 2)
     mesh.box((-6.15, -.36, -2.71), (-5.85, .36, -1.68), 2)
     mesh.box((-2.55, -.36, -2.71), (-2.25, .36, -1.68), 2)
-    mesh.write(MODEL, OUTPUT, SHADERS)
+    tags = (("tag_flash", (20.5, 0, 1.05)), ("tag_brass", (-2.4, 1.25, 1.7)))
+    mesh.write(MODEL, OUTPUT, SHADERS, tags)
     write_skin()
 
 
