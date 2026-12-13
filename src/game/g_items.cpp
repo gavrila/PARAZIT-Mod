@@ -334,6 +334,7 @@ weapon_t G_GetPrimaryWeaponForClient( gclient_t *client )
 	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_RIFLE)) return WP_PARAZIT_RIFLE;
 	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_AUTOMATIC)) return WP_PARAZIT_AUTOMATIC;
 	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_SCOPED)) return WP_PARAZIT_SCOPED;
+	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_LAUNCHER)) return WP_PARAZIT_LAUNCHER;
 
 	int i;
 	bg_playerclass_t *classInfo;

@@ -64,11 +64,13 @@ constexpr weapon_t BG_ArsenalCarrier(int id) {
 	if (!definition) return WP_NONE;
 	if (definition->family == ArsenalFamily::Automatic) return WP_PARAZIT_AUTOMATIC;
 	if (definition->id == ArsenalWeapon::Enfield) return WP_PARAZIT_SCOPED;
+	if (definition->family == ArsenalFamily::Launcher) return WP_PARAZIT_LAUNCHER;
 	return definition->id == ArsenalWeapon::Carbine ? WP_PARAZIT_RIFLE : WP_NONE;
 }
 
 constexpr bool BG_IsArsenalCarrier(int weapon) {
-	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_AUTOMATIC || weapon == WP_PARAZIT_SCOPED;
+	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_AUTOMATIC ||
+	       weapon == WP_PARAZIT_SCOPED || weapon == WP_PARAZIT_LAUNCHER;
 }
 
 constexpr bool BG_ArsenalNeedsVariantSelection(int weapon) {
@@ -159,7 +161,7 @@ constexpr bool BG_ArsenalIdsAreSequential() {
 static_assert(BG_ArsenalIdsAreSequential(), "Arsenal IDs must match their registry positions");
 
 static_assert(BG_ArsenalCarrier(5) == WP_PARAZIT_RIFLE && BG_ArsenalCarrier(9) == WP_PARAZIT_AUTOMATIC &&
-              BG_ArsenalCarrier(2) == WP_NONE && BG_ArsenalCarrier(257) == WP_NONE);
+              BG_ArsenalCarrier(2) == WP_PARAZIT_LAUNCHER && BG_ArsenalCarrier(257) == WP_NONE);
 static_assert(BG_ParseArsenalWeapon("5", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::Carbine);
 static_assert(BG_ParseArsenalWeapon("5", TEAM_AXIS, PC_ENGINEER) == ArsenalWeapon::None);
 static_assert(BG_ParseArsenalWeapon("5x", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::None);

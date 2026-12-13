@@ -4326,6 +4326,11 @@ static void PM_Weapon( void ) {
 			// this is possible since the player starts with nothing
 			return;
 
+		case WP_PARAZIT_LAUNCHER:
+			if ((pm->ps->eFlags & EF_PRONE) ||
+			    BG_ArsenalLauncherProfile(pm->ps->stats[STAT_PARAZIT_ARSENAL]).damage <= 0) return;
+			break;
+
 		case WP_PARAZIT_AUTOMATIC:
 			if (PM_ArsenalAutomaticProfile().shotIntervalMilliseconds <= 0) return;
 			break;
@@ -4653,6 +4658,7 @@ static void PM_Weapon( void ) {
 				}
 			}
 			break;
+		case WP_PARAZIT_LAUNCHER:
 		case WP_PANZERFAUST:
 		case WP_LUGER:
 		case WP_COLT:
@@ -5059,6 +5065,7 @@ static void PM_Weapon( void ) {
 	case WP_M7:
 	case WP_MORTAR_SET:
 	case WP_PANZERFAUST:
+	case WP_PARAZIT_LAUNCHER:
 	case WP_POISON_GAS:
 	case WP_SMOKE_BOMB:
 	case WP_TRIPMINE:

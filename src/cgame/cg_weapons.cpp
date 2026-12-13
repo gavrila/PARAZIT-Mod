@@ -1709,6 +1709,7 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_PARAZIT_RIFLE:			filename = "m1_carbine.weap"; break;
 		case WP_PARAZIT_AUTOMATIC:		filename = "bar_m1918a2.weap"; break;
 		case WP_PARAZIT_SCOPED:		filename = "enfield_no4t.weap"; break;
+		case WP_PARAZIT_LAUNCHER:		filename = "bazooka_m1.weap"; break;
 		case WP_ARTY:					return;	// to shut the game up
 		default:						CG_Printf( S_COLOR_RED "WARNING: trying to register weapon %i but there is no weapon file entry for it.\n", weaponNum ); return;
 	}
@@ -5643,6 +5644,7 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, in
 		}
 		break;
 	case WP_PANZERFAUST:
+	case WP_PARAZIT_LAUNCHER:
 	case VERYBIGEXPLOSION:
 	case WP_ARTY:
 	case WP_SMOKE_MARKER:
@@ -5872,6 +5874,7 @@ void CG_MissileHitPlayer( centity_t *cent, int weapon, vec3_t origin, vec3_t dir
 	switch ( weapon ) {
 	case WP_GRENADE_LAUNCHER:
 	case WP_PANZERFAUST:
+	case WP_PARAZIT_LAUNCHER:
 		CG_MissileHitWall( weapon, 0, origin, dir, 0); // JPW NERVE like the old one
 		break;
 	case WP_KNIFE:

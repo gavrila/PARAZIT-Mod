@@ -1024,6 +1024,7 @@ extern void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi );
 
 int CG_MissileCameraBitForWeapon( weapon_t weapon ) {
 	switch (weapon) {
+	case WP_PARAZIT_LAUNCHER:
 	case WP_PANZERFAUST: return 1;
 	case WP_MORTAR_SET:
 	case WP_MORTAR: return 2;
@@ -1038,10 +1039,15 @@ int CG_MissileCameraBitForWeapon( weapon_t weapon ) {
 
 void CG_Missile( centity_t *cent ) {
     entityState_t* const s1 = &cent->currentState;
-    if (s1->weapon > WP_NUM_WEAPONS)
+    if (s1->weapon < WP_NONE || s1->weapon >= WP_NUM_WEAPONS)
         s1->weapon = WP_NONE;
 
-    const weaponInfo_t* const weapon = &cg_weapons[s1->weapon];
+    const weaponInfo_t *weapon = &cg_weapons[s1->weapon];
+    if (s1->weapon == WP_PARAZIT_LAUNCHER) {
+        const auto *media = BG_ArsenalCarrier(s1->time2) == WP_PARAZIT_LAUNCHER
+                            ? CG_ArsenalWeaponMedia(s1->time2) : nullptr;
+        weapon = media && media->missileModel ? media : &cg_weapons[WP_PANZERFAUST];
+    }
 
     // calculate the axis
     VectorCopy( s1->angles, cent->lerpAngles);

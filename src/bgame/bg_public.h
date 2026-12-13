@@ -817,7 +817,7 @@ int Pmove (pmove_t *pmove);
 #define NUM_PLAYER_CLASSES		5
 
 // JPW NERVE
-#define MAX_WEAPS_IN_BANK_MP	18
+#define MAX_WEAPS_IN_BANK_MP	19
 #define MAX_WEAP_BANKS_MP		10
 // jpw
 
@@ -2411,7 +2411,7 @@ typedef enum popupMessageBigType_e {
 	PM_BIG_NUM_TYPES
 } popupMessageBigType_t;
 
-#define NUM_HEAVY_WEAPONS 6
+#define NUM_HEAVY_WEAPONS 7
 extern weapon_t bg_heavyWeapons[NUM_HEAVY_WEAPONS];
 
 int PM_AltSwitchFromForWeapon ( int weapon );
