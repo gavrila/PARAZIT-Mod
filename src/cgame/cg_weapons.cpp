@@ -3198,13 +3198,14 @@ static int getPrevWeapInBank( int bank, int cycle ) {
 	if(cycle < 0)
 		cycle = MAX_WEAPS_IN_BANK_MP - 1;
 
-	while(!weapBanksMultiPlayer[bank][cycle]) {
-		cycle--;
+	for (int checked = 0; checked < MAX_WEAPS_IN_BANK_MP; ++checked) {
+		const int weapon = weapBanksMultiPlayer[bank][cycle];
+		if (weapon) return weapon;
 
-		if(cycle < 0)
+		if (--cycle < 0)
 			cycle = MAX_WEAPS_IN_BANK_MP - 1;
 	}
-	return weapBanksMultiPlayer[bank][cycle];
+	return WP_NONE;
 }
 
 
@@ -4274,7 +4275,7 @@ void CG_WeaponBank_f(void) {
 
 	bank = atoi( CG_Argv( 1 ) );
 
-	if ( bank <= 0 || bank > MAX_WEAP_BANKS_MP ) {
+	if ( bank <= 0 || bank >= MAX_WEAP_BANKS_MP ) {
 		return;
 	}
 
