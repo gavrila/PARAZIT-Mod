@@ -243,6 +243,7 @@ jobs:
           name: parazit-multiplatform-release
           path: |
             release/PARAZIT-Mod-*.zip
+            release/PARAZIT-Mod-*.tar.gz
             release/parazit-*.pk3
             release/SHA256SUMS.txt
           if-no-files-found: error

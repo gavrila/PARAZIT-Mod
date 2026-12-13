@@ -1,8 +1,10 @@
 """Build and verify deterministic PARAZIT-Mod release archives from CI modules."""
 
+import gzip
 import hashlib
 from pathlib import Path
 import shutil
+import tarfile
 import zipfile
 
 from check_generated_combat_media import ASSETS
@@ -33,6 +35,21 @@ def create_zip(target, entries):
             put(archive, name, source)
     with zipfile.ZipFile(target) as archive:
         if len(archive.namelist()) != len(set(archive.namelist())) or archive.testzip() is not None:
+            raise ValueError(f"Invalid archive: {target}")
+
+
+def create_tar_gz(target, entries):
+    with target.open("wb") as stream, gzip.GzipFile(fileobj=stream, mode="wb", mtime=0, filename="") as compressed:
+        with tarfile.open(fileobj=compressed, mode="w") as archive:
+            for name, source in sorted(entries):
+                info = tarfile.TarInfo(name)
+                info.size = source.stat().st_size
+                info.mode = 0o644
+                with source.open("rb") as data:
+                    archive.addfile(info, data)
+    with tarfile.open(target, "r:gz") as archive:
+        files = archive.getmembers()
+        if len(set(archive.getnames())) != len(entries) or len(files) != len(entries):
             raise ValueError(f"Invalid archive: {target}")
 
 
@@ -67,7 +84,7 @@ def package():
     prefix = f"PARAZIT-Mod-{release_version}"
     pk3 = output / f"parazit-{release_version}.pk3"
     full = output / f"{prefix}-Full.zip"
-    config = output / f"{prefix}-Server-Config.zip"
+    config = output / f"{prefix}-Server-Configs.zip"
 
     staged = stage(mod, strict_private=True)
     check_private(mod)
@@ -131,12 +148,33 @@ def package():
                 for platform, modules in modules_by_platform.items() for source in modules]
     platform_packages = []
     for platform, modules in modules_by_platform.items():
-        name = platform.replace("/", "-")
+        name = "macOS" if platform == "macos" else platform.replace("/", "-")
         target = output / f"{prefix}-{name}.zip"
         create_zip(target, [(source.name, source) for source in modules])
         platform_packages.append(target)
 
     create_zip(full, configs + server_entries + binaries + [(f"parazit/{pk3.name}", pk3)])
+    aggregates = {
+        "Windows": ("windows-x86", "windows-x64"),
+        "Linux": ("linux-x86", "linux-x64", "linux-arm64", "linux-musl-x64"),
+        "Android": tuple(platform for platform in PLATFORMS if platform.startswith("android/")),
+        "WebAssembly": ("wasm32",),
+    }
+    for name, platforms in aggregates.items():
+        members = [(f"{platform}/{source.name}", source)
+                   for platform in platforms for source in modules_by_platform[platform]]
+        if name == "Linux":
+            target = output / f"{prefix}-{name}.tar.gz"
+            create_tar_gz(target, members)
+        else:
+            target = output / f"{prefix}-{name}.zip"
+            create_zip(target, members)
+        platform_packages.append(target)
+
+    documentation = output / f"{prefix}-Documentation.zip"
+    pages = [(path.name, path) for path in staged if path.suffix == ".md"]
+    create_zip(documentation, pages)
+    platform_packages.append(documentation)
     assets = sorted([pk3, full, config, *platform_packages])
     sums = output / "SHA256SUMS.txt"
     sums.write_text("".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
