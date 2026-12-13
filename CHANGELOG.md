@@ -17,7 +17,8 @@
 
 - Fit Player Profile statistics and leaderboard rows within their panels, including long player names.
 
-- Show shaded WWII weapon profiles in Limbo and remove incompatible first-person Garand attachments from arsenal models. Refine wood and steel textures.
+- Show shaded launcher profiles in Limbo and render both launchers with original gloves, sleeves and flash effects. Refine wood and steel textures.
+- Exclude retired arsenal slots from multiplayer inventory and media registration while preserving wire IDs.
 - Fit Weapon Select labels inside the Limbo cards and give WWII arsenal entries short, readable names.
 - Place projectile and death camera insets on the right below the mission HUD and keep their pitch aimed toward the terrain. Preserve the last heading during vertical flight.
 - Keep the overhead artillery camera on the target from the fire mission request through the final impact.

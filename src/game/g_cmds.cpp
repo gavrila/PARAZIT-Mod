@@ -422,8 +422,7 @@ void Cmd_Give_f (gentity_t *ent)
 
     if (all || s_subcmd == "weapons") {
         for (int i = 0; i < WP_NUM_WEAPONS; i++) {
-            if (!BG_ArsenalNeedsVariantSelection(i) && BG_WeaponInWolfMP(i) &&
-                (i != WP_PARAZIT_RIFLE || G_CanUseParazitRifle(ent->client))) {
+            if (!BG_IsArsenalCarrier(i) && BG_WeaponInWolfMP(i)) {
                 COM_BitSet(ent->client->ps.weapons, i);
             }
         }
@@ -1335,8 +1334,8 @@ void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean upda
 	auto &session = ent->client->sess;
 	const bool arsenalAllowed = BG_ArsenalNeedsVariantSelection(w1) &&
 	                            G_CanUseArsenalVariant(ent->client, w1, arsenalId, session.latchPlayerType);
-	if (BG_ArsenalNeedsVariantSelection(w1) && !arsenalAllowed) w1 = WP_NONE;
-	if (BG_ArsenalNeedsVariantSelection(w2)) w2 = WP_NONE;
+	if (BG_IsArsenalCarrier(w1) && !arsenalAllowed) w1 = WP_NONE;
+	if (BG_IsArsenalCarrier(w2)) w2 = WP_NONE;
 	const bool primaryDisabled = G_IsWeaponDisabled(ent, w1, qfalse);
 	const int latchedId = arsenalAllowed && !primaryDisabled ? arsenalId : 0;
 	if (session.latchArsenalWeapon != latchedId) {

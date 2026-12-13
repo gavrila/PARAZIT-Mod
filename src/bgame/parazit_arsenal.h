@@ -68,13 +68,16 @@ constexpr weapon_t BG_ArsenalCarrier(int id) {
 	return BG_ArsenalDefinition(id) ? WP_PARAZIT_LAUNCHER : WP_NONE;
 }
 
+constexpr bool BG_IsRetiredArsenalCarrier(int weapon) {
+	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_AUTOMATIC || weapon == WP_PARAZIT_SCOPED;
+}
+
 constexpr bool BG_IsArsenalCarrier(int weapon) {
-	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_AUTOMATIC ||
-	       weapon == WP_PARAZIT_SCOPED || weapon == WP_PARAZIT_LAUNCHER;
+	return BG_IsRetiredArsenalCarrier(weapon) || weapon == WP_PARAZIT_LAUNCHER;
 }
 
 constexpr bool BG_ArsenalNeedsVariantSelection(int weapon) {
-	return BG_IsArsenalCarrier(weapon) && weapon != WP_PARAZIT_RIFLE;
+	return weapon == WP_PARAZIT_LAUNCHER;
 }
 
 inline bool BG_IsArsenalScopeActive(const playerState_t &ps) {

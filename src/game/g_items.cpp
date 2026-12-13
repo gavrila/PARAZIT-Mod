@@ -582,7 +582,7 @@ qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent ) {
 		}
 		return qfalse;
 	}
-	if (weapon == WP_PARAZIT_RIFLE) return G_CanUseParazitRifle(ent->client) ? qtrue : qfalse;
+	if (BG_IsRetiredArsenalCarrier(weapon)) return qfalse;
 
 	weapon_t originalWeapon = weapon;
 	
@@ -716,8 +716,7 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 	const int itemWeapon = ent->item->giTag;
 	if (BG_IsArsenalCarrier(itemWeapon)) {
 		if (BG_ArsenalCarrier(variant) != itemWeapon) return 0;
-		const bool allowed = itemWeapon == WP_PARAZIT_RIFLE ? G_CanUseParazitRifle(other->client)
-		                     : G_CanUseArsenalVariant(other->client, itemWeapon, variant, other->client->sess.playerType);
+		const bool allowed = G_CanUseArsenalVariant(other->client, itemWeapon, variant, other->client->sess.playerType);
 		if (!allowed) return 0;
 		if (COM_BitCheck(other->client->ps.weapons, itemWeapon) &&
 		    other->client->ps.stats[STAT_PARAZIT_ARSENAL] != variant) return 0;

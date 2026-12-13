@@ -917,10 +917,6 @@ static void AddExtraSpawnAmmo( gclient_t *client, weapon_t weaponNum)
 	}
 }
 
-bool G_CanUseParazitRifle(const gclient_t *) {
-    return false;
-}
-
 bool G_CanUseArsenalVariant(const gclient_t *client, int weapon, int id, int playerClass) {
     return g_parazitLaunchers.integer == 1 && !g_knifeonly.integer && !cvars::bg_sniperWar.ivalue &&
            !cvars::bg_panzerWar.ivalue && client->pers.parazitRifleTest &&
@@ -932,8 +928,7 @@ static const char *G_CarriedArsenalConfigValue(const gclient_t *client) {
     const int id = client->ps.stats[STAT_PARAZIT_ARSENAL];
     const auto carrier = BG_ArsenalCarrier(id);
     if (carrier == WP_NONE || !COM_BitCheck(client->ps.weapons, carrier)) return "";
-    const bool allowed = carrier == WP_PARAZIT_RIFLE ? G_CanUseParazitRifle(client)
-                         : G_CanUseArsenalVariant(client, carrier, id, client->sess.playerType);
+    const bool allowed = G_CanUseArsenalVariant(client, carrier, id, client->sess.playerType);
     return allowed ? va("%d", id) : "";
 }
 
@@ -953,7 +948,7 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
     const int variantId = client->sess.playerArsenalWeapon;
     if ((BG_ArsenalNeedsVariantSelection(weapon) &&
          !G_CanUseArsenalVariant(client, weapon, variantId, client->sess.playerType)) ||
-        (weapon == WP_PARAZIT_RIFLE && !G_CanUseParazitRifle(client)) ||
+        BG_IsRetiredArsenalCarrier(weapon) ||
         (weapon == WP_BOMB && client->sess.sessionTeam != TEAM_AXIS) ||
         (weapon == WP_BOMB_ALLIES && client->sess.sessionTeam != TEAM_ALLIES)) {
         return qfalse;
@@ -961,14 +956,6 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
 	COM_BitSet( client->ps.weapons, weapon );
 	if (BG_ArsenalNeedsVariantSelection(weapon)) {
 		client->ps.stats[STAT_PARAZIT_ARSENAL] = variantId;
-		if (weapon == WP_PARAZIT_AUTOMATIC) {
-			const auto profile = BG_ArsenalAutomaticProfile(variantId);
-			ammo = profile.spawnReserve;
-			ammoclip = profile.clipSize;
-		}
-		G_QueueArsenalConfigstring(client);
-	} else if (weapon == WP_PARAZIT_RIFLE) {
-		client->ps.stats[STAT_PARAZIT_ARSENAL] = static_cast<int>(ArsenalWeapon::Carbine);
 		G_QueueArsenalConfigstring(client);
 	}
 	client->ps.ammoclip[BG_FindClipForWeapon(weapon)] = ammoclip;
@@ -1421,11 +1408,7 @@ qboolean _SetEngineerSpawnWeapons(gclient_t *client)
     weapon_t w = (weapon_t)client->sess.latchPlayerWeapon;
 
     // Make sure the class can use it
-    if (w == WP_PARAZIT_RIFLE) {
-        if (!G_CanUseParazitRifle(client)) {
-            w = client->sess.sessionTeam == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
-        }
-    } else if (!G_IsPrimaryWeapon(client, w)) {
+    if (!G_IsPrimaryWeapon(client, w)) {
         w = client->sess.sessionTeam == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
     }
 
