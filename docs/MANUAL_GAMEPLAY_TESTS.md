@@ -176,10 +176,10 @@ team-balance scenarios.
 ## Experimental M1 Carbine
 
 - [ ] Start isolated Oasis with `devmap oasis` and set `g_allowDropWeapon 1`.
-  Join with two Allied Engineers and select the Garand loadout on both.
-  Set `cg_parazitRifleTest 1` before connecting on the first client only.
-  Verify that it receives the M1 Carbine with 15/30 and the second client
-  retains the Garand with 8/16. Verify a shot and reload on the Carbine.
+  Join with two Allied Engineers. Set `cg_parazitRifleTest 1` before connecting on the first client only.
+  Select the M1 Carbine on the opted-in client and the Garand on the stock client.
+  Confirm the respective 15/30 and 8/16 starting rounds. Verify a shot and reload
+  on the Carbine.
 - [ ] Drop the Carbine using `dropweapon`. With the setting off, the second
   client should retain its Garand when attempting to pick up the Carbine.
   Reconnect with the setting on and choose a stock primary weapon. Pick up

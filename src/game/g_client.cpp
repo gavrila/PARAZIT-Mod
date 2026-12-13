@@ -1372,12 +1372,12 @@ qboolean _SetEngineerSpawnWeapons(gclient_t *client)
     weapon_t w = (weapon_t)client->sess.latchPlayerWeapon;
 
     // Make sure the class can use it
-    if (!G_IsPrimaryWeapon(client->sess.playerType, client->sess.sessionTeam, w)) {
-        w = (client->sess.sessionTeam == TEAM_AXIS) ? WP_MP40 : WP_THOMPSON;
-    }
-
-    if (w == WP_CARBINE && G_CanUseParazitRifle(client)) {
-        w = WP_PARAZIT_RIFLE;
+    if (w == WP_PARAZIT_RIFLE) {
+        if (!G_CanUseParazitRifle(client)) {
+            w = client->sess.sessionTeam == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
+        }
+    } else if (!G_IsPrimaryWeapon(client->sess.playerType, client->sess.sessionTeam, w)) {
+        w = client->sess.sessionTeam == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
     }
 
     // Add the primary weapon

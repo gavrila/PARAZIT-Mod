@@ -121,3 +121,5 @@ The corrected fb00415 modules with the animated-hand media passed a two-client t
 Generated world models, first-person variants, 512x512 material atlases, icons and native client scripts for all nine weapons. The firing and reload tracks are synthetic game audio. Interactive tests are deferred until the entire arsenal is assembled.
 
 All nine client media definitions now use an original native 24-state animation table and a tag-only first-person MD3 with pose curves for idle, firing, raising, lowering and reloading. The existing base-game hand meshes attach to the new tracks. Frame ranges, tag positions and names, deterministic generation and PK3 checks passed. Magazine articulation, scoped aiming, third-person animation fit and non-Carbine gameplay remain open.
+
+The first native Carbine now has a separate Weapon Select card on cheat-enabled isolated maps for opted-in Allied Engineers. Selecting the Garand still gives the stock Garand. Server spawn checks Carbine eligibility independently of Limbo. The eight other weapons are still media-only. No interactive test was run during this phase.

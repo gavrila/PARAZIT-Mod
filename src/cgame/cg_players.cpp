@@ -2911,6 +2911,7 @@ weaponType_t weaponTypes[] = {
 	{ WP_FLAMETHROWER,			"FLAMETHROWER",	},
 	{ WP_KAR98,					"K43", 			},
 	{ WP_CARBINE,				"M1 GARAND", 	},
+	{ WP_PARAZIT_RIFLE,		"M1 CARBINE",	},
 	{ WP_FG42,					"FG42",			},
 	{ WP_GARAND,				"M1 GARAND",	},
 	{ WP_MOBILE_MG42,			"MOBILE MG42",	},
