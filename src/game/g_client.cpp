@@ -922,9 +922,10 @@ bool G_CanUseParazitRifle(const gclient_t *client) {
 }
 
 static const char *G_CarriedArsenalConfigValue(const gclient_t *client) {
-    if (!COM_BitCheck(client->ps.weapons, WP_PARAZIT_RIFLE) || !G_CanUseParazitRifle(client)) return "";
+    const auto carrier = BG_ArsenalCarrier(client->ps.stats[STAT_PARAZIT_ARSENAL]);
+    if (carrier == WP_NONE || !COM_BitCheck(client->ps.weapons, carrier) || !G_CanUseParazitRifle(client)) return "";
 
-    return va("%d", static_cast<int>(ArsenalWeapon::Carbine));
+    return va("%d", client->ps.stats[STAT_PARAZIT_ARSENAL]);
 }
 
 void G_QueueArsenalConfigstring(gclient_t *client) {
@@ -946,7 +947,10 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
         return qfalse;
     }
 	COM_BitSet( client->ps.weapons, weapon );
-	if (weapon == WP_PARAZIT_RIFLE) G_QueueArsenalConfigstring(client);
+	if (weapon == WP_PARAZIT_RIFLE) {
+		client->ps.stats[STAT_PARAZIT_ARSENAL] = static_cast<int>(ArsenalWeapon::Carbine);
+		G_QueueArsenalConfigstring(client);
+	}
 	client->ps.ammoclip[BG_FindClipForWeapon(weapon)] = ammoclip;
 	client->ps.ammo[BG_FindAmmoForWeapon(weapon)] = ammo;
 	if( setcurrent )
@@ -1654,6 +1658,7 @@ void SetWolfSpawnWeapons( gclient_t *client )
 	// previous weapons)
 	client->ps.weapons[0] = 0;
 	client->ps.weapons[1] = 0;
+	client->ps.stats[STAT_PARAZIT_ARSENAL] = 0;
 	G_QueueArsenalConfigstring(client);
 
 	// Jaybird - throwing knives

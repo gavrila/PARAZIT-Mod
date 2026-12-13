@@ -832,7 +832,13 @@ typedef enum {
 	STAT_CAPTUREHOLD_RED,			// REMOVE: JPW NERVE - red team score
 	STAT_CAPTUREHOLD_BLUE,			// REMOVE: JPW NERVE - blue team score
 	STAT_XP,						// Gordon: "realtime" version of xp that doesnt need to go thru the scoreboard
+	STAT_PARAZIT_ARSENAL,			// Server-owned logical ID of the carried arsenal weapon.
 } statIndex_t;
+
+#ifdef __cplusplus
+static_assert(STAT_PARAZIT_ARSENAL == 9 && STAT_PARAZIT_ARSENAL < MAX_STATS,
+              "Arsenal metadata must fit the existing player-state stats array");
+#endif
 
 // player_state->persistant[] indexes
 // these fields are the only part of player_state that isn't
