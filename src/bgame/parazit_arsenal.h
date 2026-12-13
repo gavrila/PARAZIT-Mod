@@ -18,6 +18,8 @@ enum class ArsenalWeapon : unsigned char {
 
 enum class ArsenalFamily { Rifle, Automatic, Scoped, Launcher };
 
+inline constexpr char parazitArsenalConfigKey[] = "ar";
+
 struct ArsenalDefinition {
 	ArsenalWeapon id;
 	team_t team;
@@ -47,6 +49,13 @@ constexpr const ArsenalDefinition *BG_ArsenalDefinition(int id) {
 constexpr bool BG_ArsenalAvailable(ArsenalWeapon id, team_t team, int playerClass) {
 	const auto *definition = BG_ArsenalDefinition(static_cast<int>(id));
 	return definition && definition->team == team && definition->playerClass == playerClass;
+}
+
+constexpr ArsenalWeapon BG_ParseArsenalWeapon(const char *text, team_t team, int playerClass) {
+	if (!text || text[0] < '1' || text[0] > '9' || text[1]) return ArsenalWeapon::None;
+
+	const auto id = static_cast<ArsenalWeapon>(text[0] - '0');
+	return BG_ArsenalAvailable(id, team, playerClass) ? id : ArsenalWeapon::None;
 }
 
 constexpr bool BG_ArsenalIdsAreSequential() {

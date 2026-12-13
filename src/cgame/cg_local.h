@@ -567,6 +567,7 @@ typedef struct clientInfo_s {
 	int				weapon;
 	int				secondaryweapon;
 	int				latchedweapon;
+	int				arsenalWeapon;
 
 	int				refStatus;
 	int				shoutcaster;

@@ -424,6 +424,7 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 
 	ent2 = LaunchItem( item, org, velocity, client->ps.clientNum );
 	COM_BitClear( client->ps.weapons, weapon );
+	if (weapon == WP_PARAZIT_RIFLE) G_QueueArsenalConfigstring(client);
 
 	if( weapon == WP_KAR98 ) {
 		COM_BitClear( client->ps.weapons, WP_GPG40 );
@@ -761,6 +762,7 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 
 				// add the weapon
 				COM_BitSet( other->client->ps.weapons, ent->item->giTag );
+				if (pickupWeapon == WP_PARAZIT_RIFLE) G_QueueArsenalConfigstring(other->client);
 
 				// DHM - Fixup mauser/sniper issues
 				if( ent->item->giTag == WP_FG42 ) {

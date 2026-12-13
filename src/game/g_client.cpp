@@ -921,6 +921,24 @@ bool G_CanUseParazitRifle(const gclient_t *client) {
            BG_ArsenalAvailable(ArsenalWeapon::Carbine, client->sess.sessionTeam, client->sess.playerType);
 }
 
+static const char *G_CarriedArsenalConfigValue(const gclient_t *client) {
+    if (!COM_BitCheck(client->ps.weapons, WP_PARAZIT_RIFLE) || !G_CanUseParazitRifle(client)) return "";
+
+    return va("%d", static_cast<int>(ArsenalWeapon::Carbine));
+}
+
+void G_QueueArsenalConfigstring(gclient_t *client) {
+    const int clientNum = client - level.clients;
+    auto &config = level.csPlayersData[clientNum];
+    if (!config[0]) return;
+
+    const char *value = G_CarriedArsenalConfigValue(client);
+    if (!strcmp(Info_ValueForKey(config, parazitArsenalConfigKey), value)) return;
+
+    Info_SetValueForKey(config, parazitArsenalConfigKey, value);
+    level.csPlayersDirty[clientNum] = qtrue;
+}
+
 qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent ) {
     if ((weapon == WP_PARAZIT_RIFLE && !G_CanUseParazitRifle(client)) ||
         (weapon == WP_BOMB && client->sess.sessionTeam != TEAM_AXIS) ||
@@ -928,6 +946,7 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
         return qfalse;
     }
 	COM_BitSet( client->ps.weapons, weapon );
+	if (weapon == WP_PARAZIT_RIFLE) G_QueueArsenalConfigstring(client);
 	client->ps.ammoclip[BG_FindClipForWeapon(weapon)] = ammoclip;
 	client->ps.ammo[BG_FindAmmoForWeapon(weapon)] = ammo;
 	if( setcurrent )
@@ -1635,6 +1654,7 @@ void SetWolfSpawnWeapons( gclient_t *client )
 	// previous weapons)
 	client->ps.weapons[0] = 0;
 	client->ps.weapons[1] = 0;
+	G_QueueArsenalConfigstring(client);
 
 	// Jaybird - throwing knives
 	AddWeaponToPlayer( client, WP_KNIFE, GetAmmoTableData(WP_KNIFE)->defaultStartingAmmo, GetAmmoTableData(WP_KNIFE)->defaultStartingClip, qtrue );
@@ -2106,6 +2126,8 @@ void ClientUserinfoChanged( int clientNum ) {
             snprintf( csStr + len, maxLen - len, "\\skill\\1" );
         }
 
+        const char *arsenal = G_CarriedArsenalConfigValue(client);
+        if (*arsenal) Info_SetValueForKey(csStr, parazitArsenalConfigKey, arsenal);
         s = csStr;
     }
 

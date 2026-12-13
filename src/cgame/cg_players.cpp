@@ -5,7 +5,8 @@
  *
 */
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <cgame/przac/przac_antitamper.h>
 
 #define	SWING_RIGHT	1
@@ -178,6 +179,8 @@ void CG_NewClientInfo( int clientNum ) {
 	// class
 	v = Info_ValueForKey( configstring, "c" );
 	newInfo.cls = atoi( v );
+	newInfo.arsenalWeapon = static_cast<int>(BG_ParseArsenalWeapon(
+		Info_ValueForKey(configstring, parazitArsenalConfigKey), newInfo.team, newInfo.cls));
 
 	// rank
 	v = Info_ValueForKey( configstring, "r" );

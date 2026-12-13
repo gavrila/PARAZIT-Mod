@@ -1402,6 +1402,7 @@ void G_ParseField( const char *key, const char *value, gentity_t *ent );
 //
 qboolean AddWeaponToPlayer( gclient_t*, weapon_t, int, int, qboolean );
 bool G_CanUseParazitRifle(const gclient_t *client);
+void G_QueueArsenalConfigstring(gclient_t *client);
 char* ConcatArgs( int );
 void G_CensorPenalize(gentity_t *ent);
 void Cmd_Score_f (gentity_t *ent);
