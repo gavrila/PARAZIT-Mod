@@ -32,3 +32,5 @@ Use the modules and PK3 from one verified build. Start an isolated server in Cam
 | Stats | Compare `/arsenalstats` before and after each weapon's shots, hits and kills. Check that the normal stats panel and friendly-fire treatment still work. |
 | Media | Verify model attachment and magazine alignment in both views. Listen to close, distant, empty and reload cues, and compare the firing audio to the licensed references. |
 | Campaign | Repeat selection and variant visibility after a map change, reconnect and slot reuse. Verify one country and masked-IP announcement per true join. Keep MapVote and Advanced Map Rotation disabled. |
+
+The automated package suite also verifies that each launcher script references its own distinct, structurally valid missile MD3 and the rocket trail. Run all six package cases against the same source commit used to build the native modules.

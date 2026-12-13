@@ -79,6 +79,22 @@ class CombatMediaPackageTest(unittest.TestCase):
                         self.assertLess(magazine_z - weapon_z, -8)
                 self.assertEqual(header[-1], len(hand))
 
+    def test_launcher_projectile_models_match_their_weapon_scripts(self):
+        projectiles = []
+        for stem in ("bazooka_m1", "panzerschreck"):
+            with self.subTest(weapon=stem):
+                model_path = f"models/parazit/arsenal/{stem}_projectile.md3"
+                script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
+                self.assertIn(f'missileModel "{model_path}"', script)
+                self.assertIn('missileTrailFunc "RocketTrail"', script)
+                model = self.payloads[model_path]
+                header = struct.unpack_from("<4si64s9i", model)
+                self.assertEqual(header[:2], (b"IDP3", 15))
+                self.assertGreater(header[6], 0)
+                self.assertEqual(header[-1], len(model))
+                projectiles.append(model[108:])
+        self.assertNotEqual(*projectiles)
+
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
 
