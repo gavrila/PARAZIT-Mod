@@ -41,11 +41,11 @@ def loft(mesh, sections, material, caps=True, sides=6):
 
 def write_skin():
     palette = ((104, 64, 39), (40, 43, 42), (55, 55, 49), (80, 53, 35))
-    width, height = 256, 64
+    width, height = 512, 512
     pixels = bytearray()
     for y in range(height):
         for x in range(width):
-            material = x // 64
+            material = x // (width // len(palette))
             roughness = (x*37 + y*71 + x*y*13) % 13 - 6
             grain = 7 * math.sin(y * .6 + .6 * math.sin(x * .21)) if material in (0, 3) else 0
             red, green, blue = (max(0, min(255, round(v + grain + roughness))) for v in palette[material])
@@ -55,7 +55,7 @@ def write_skin():
 
 
 
-def write_icon(mesh):
+def write_icon(mesh, name=MODEL):
     width, height, samples = 128, 32, 3
     scale = 2.65 * samples
     columns = width * samples
@@ -89,7 +89,7 @@ def write_icon(mesh):
                        for dy in range(samples) for dx in range(samples))
             pixels.extend((255, 255, 255, round(255 * hits / (samples*samples))))
     header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 32, 40)
-    (OUTPUT / f"{MODEL}_icon.tga").write_bytes(header + pixels)
+    (OUTPUT / f"{name}_icon.tga").write_bytes(header + pixels)
 
 
 

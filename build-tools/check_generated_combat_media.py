@@ -7,6 +7,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+ARSENAL = ("bar_m1918a2", "bazooka_m1", "enfield_no4t", "dp27",
+           "mp38", "mp41", "panzerschreck", "beretta_m38a")
+
 ASSETS = {
     "generate_charge_variants.py": tuple(
         f"pak/models/parazit/charges/{name}.{extension}"
@@ -20,6 +23,16 @@ ASSETS = {
         "pak/models/parazit/arsenal/m1_carbine_icon.tga",
         "pak/sound/parazit/arsenal/carbine_fire.wav",
         "pak/sound/parazit/arsenal/carbine_reload.wav",
+    ),
+    "generate_wwii_arsenal.py": (
+        tuple(f"pak/models/parazit/arsenal/{name}{suffix}" for name in ARSENAL
+              for suffix in (".md3", "_view.md3", ".tga", "_icon.tga"))
+        + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in ARSENAL
+                for kind in ("fire", "reload"))
+        + tuple(f"pak/weapons/{name}.weap" for name in ARSENAL)
+        + tuple(f"pak/models/parazit/arsenal/{name}_magazine.md3" for name in (*ARSENAL,"m1_carbine")
+                if name not in ("bazooka_m1", "panzerschreck"))
+        + ("pak/models/parazit/arsenal/enfield_no4t_scope.md3", "pak/scripts/parazit_arsenal.shader")
     ),
     "generate_explosion_audio.py": (
         "pak/sound/parazit/alarm_trap.wav",

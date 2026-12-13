@@ -40,3 +40,13 @@ Unchecked items require source, assets, configuration, integration, automated an
 - [ ] 230 — Custom PARAZIT Announcer
 - [ ] 231 — Animated PARAZIT Logo
 - [ ] 232 — Dynamic Main Menu Background
+
+## WWII arsenal 2.6.0
+
+- [x] Generate nine original world and first-person models with local effect tags.
+- [x] Add nine material textures, HUD silhouettes and native client media scripts.
+- [x] Add separate magazine meshes and the applicable scope mesh.
+- [ ] Finish model fit, original firing and reload animation, and Limbo cards.
+- [ ] Complete weapon audio and verify recording provenance and redistribution rights.
+- [ ] Integrate the remaining eight weapon identities with independent stats, ammo, pickups and Limbo selection.
+- [ ] Package the matching modules, PK3, documentation and SHA-256 manifest for interactive tests.

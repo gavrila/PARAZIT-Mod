@@ -21,3 +21,7 @@ The first compatibility gate is a stock player and two different variants firing
 The stock weapon-bank gate passed on isolated Oasis at 4137fc8. The experimental carrier now has a mod-side primary bank slot. The next step is a server-owned rifle selection, enabled only for the isolated build until its gameplay gate passes. Use the existing `BG_FindAmmoForWeapon`, `BG_FindClipForWeapon`, and `BG_WeapStatForWeapon` paths as the wire-weapon boundary. Audit the Omni-Bot weapon translation and multiview telemetry before activating a new slot. Keep 61 through 63 free until the compatibility gate can exercise stock and variant weapons together.
 
 For the first rifle asset, use the wartime fixed-stock M1 Carbine silhouette and finishes. Use the opposing side profiles in Figure 5 as visual reference and author original geometry and textures. [M1 Carbine from Omaha Beach, June 6, 1944](https://americansocietyofarmscollectors.org/wp-content/uploads/2019/06/2013-B108-M1-Carbine-From-Omaha-Beach-June-6-1944.pdf#page=4).
+
+### WWII arsenal package
+
+The generated models, textures, icons, attachment meshes and client media definitions now cover all nine weapons. The M1 Carbine has the existing native test path. Next finish first- and third-person animation, distinct audio assets and native carrier selection without assigning nine fixed wire IDs. Extend the existing Limbo weapon selection after server validation is in place. Continue automated checks. Run the consolidated interactive pass after assembling the complete development package.

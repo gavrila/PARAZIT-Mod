@@ -9,7 +9,7 @@
 - Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
 - Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
 - Add optional close-range explosion smoke, debris, an original audio tail, and brief scene lighting with distance and time limits.
-- Add the original M1 Carbine media and reserve a rifle carrier for extended-arsenal testing.
+- Add original models, textures, silhouettes and client media definitions for the nine WWII arsenal weapons. Reserve a rifle carrier for extended-arsenal testing.
 
 ### Fixed
 

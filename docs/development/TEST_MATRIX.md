@@ -14,3 +14,7 @@
 - The Linux x64 build f556e3a loaded on isolated Oasis and accepted a Windows Engineer client. The newer module and gameplay interactions still require runtime verification.
 
 - At fb763aa, six server/shared translation units and five client translation units compiled into Linux x64 objects locally using the PARAZIT_LINUX64 define. Module linking and runtime behavior are separate, still-open checks for this revision.
+
+## Consolidated WWII arsenal pass
+
+Run deterministic generation, native compilation and PK3 checks during development. Run the interactive pass after all nine are present in the development package. For each weapon confirm the correct Limbo team/class availability, selection persistence, first- and third-person visuals and effects, drop/pickup and ammo, reload/scope behavior where applicable, sound, kill notification and independent stats. Repeat in Campaign across changes of map and client slots, then verify Omni-Bot and supported client targets.

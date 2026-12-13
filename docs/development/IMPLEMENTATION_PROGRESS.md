@@ -115,3 +115,7 @@ The isolated rifle carrier reserves wire ID 60 and uses an independent clip, res
 The first native two-client test at e4c2db1 gave the opted-in client 15/30 and the stock Garand client 8/16. The server and both clients logged an M1 Carbine teamkill in the isolated match. The opted-in client's weapon model and HUD icon were missing because the carrier was outside the multiplayer registration list. The next build adds the carrier to that list and keeps the opt-in check for developer give commands. Rerun weapon display, ammo, reload, dropping and pickup with that build.
 
 The corrected fb00415 modules with the animated-hand media passed a two-client test on pure Oasis. The opted-in Engineer displayed the M1 Carbine and icon, fired from 15/30 to 14/30, reloaded to 15/29, and dropped the rifle. The drop appeared in the world and the player switched to the Colt. The stock client retained the Garand. The scripted approach did not recover the dropped rifle, so pickup and reserve restoration remain open.
+
+## WWII arsenal assets
+
+Generated world models, first-person variants, 512x512 material atlases, icons and native client scripts for all nine weapons. The firing and reload tracks are synthetic game audio. Interactive tests are deferred until the entire arsenal is assembled.
