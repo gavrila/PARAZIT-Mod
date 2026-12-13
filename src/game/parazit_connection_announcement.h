@@ -53,9 +53,9 @@ struct PendingConnectionAnnouncement {
         char masked[32];
         MaskConnectionIPv4(address, masked);
         if (location && *location) {
-            std::snprintf(message, sizeof(message), "%s^7 connected from %s (%s)", name, location, masked);
+            std::snprintf(message, sizeof(message), "^1PA^3RAZ^4IT ^7%s^7 connected from ^3%s ^7(^2%s^7)", name, location, masked);
         } else {
-            std::snprintf(message, sizeof(message), "%s^7 connected (%s)", name, masked);
+            std::snprintf(message, sizeof(message), "^1PA^3RAZ^4IT ^7%s^7 connected (^2%s^7)", name, masked);
         }
     }
 

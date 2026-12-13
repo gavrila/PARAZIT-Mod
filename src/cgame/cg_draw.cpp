@@ -1,7 +1,8 @@
 // cg_draw.c -- draw all of the graphical elements during
 // active (after loading) gameplay
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <game/parazit_camera_rules.h>
 
 #define STATUSBARHEIGHT 452
 char* BindingFromName(const char *cvar);
@@ -6276,6 +6277,23 @@ Draws a picture-in-picture view from a missile's perspective.
 Controlled by server cvar g_missileCams and client cvar cg_drawCam.
 =====================
 */
+static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget = nullptr );
+
+static float CG_ConfigureCombatInset( refdef_t &refdef ) {
+	const float x = Ccg_WideX(SCREEN_WIDTH) - 176.0f;
+	float ax = x, ay = 160.0f, aw = 160.0f, ah = 120.0f;
+	CG_AdjustFrom640( &ax, &ay, &aw, &ah );
+	refdef.x = static_cast<int>(ax);
+	refdef.y = static_cast<int>(ay);
+	refdef.width = static_cast<int>(aw);
+	refdef.height = static_cast<int>(ah);
+	refdef.fov_x = 82.0f;
+	refdef.fov_y = RAD2DEG(2.0f * atan2(ah * tan(DEG2RAD(refdef.fov_x / 2.0f)), aw));
+	refdef.time = cg.time;
+	memcpy( refdef.areamask, cg.snap->areamask, sizeof(refdef.areamask) );
+	return x;
+}
+
 void CG_DrawMissileCamera( void ) {
 	if ( !cg.latestMissile || !cg.latestMissile->currentValid ||
 		 cg.latestMissile->currentState.eType != ET_MISSILE || !cg_drawCam.integer ) {
@@ -6299,99 +6317,42 @@ void CG_DrawMissileCamera( void ) {
 
 	centity_t *cent = cg.latestMissile;
 	const entityState_t *s1 = &cent->currentState;
-	float x, y, w, h;
-	refdef_t refdef;
-	vec3_t forward;
+	refdef_t refdef{};
+	const float x = CG_ConfigureCombatInset(refdef);
+	const float y = 160.0f;
 
-	// Save state that CG_AddPacketEntities modifies
-	centity_t *savedMissile = cg.latestMissile;
-	centity_t *savedSatchel = cg.satchelCharge;
-
-	// Save render state
-	trap_R_SaveViewParms();
-
-	// Camera window position and size (bottom-left corner)
-	x = 16;
-	y = 160;
-	w = 160;
-	h = 120;
-
-	float ax = x, ay = y, aw = w, ah = h;
-	CG_AdjustFrom640( &ax, &ay, &aw, &ah );
-
-	memset( &refdef, 0, sizeof( refdef ) );
-	memcpy( refdef.areamask, cg.snap->areamask, sizeof( refdef.areamask ) );
-	AxisClear( refdef.viewaxis );
-
-	refdef.fov_x = cg.refdef_current->fov_x;
-	refdef.fov_y = cg.refdef_current->fov_y;
-	refdef.x = (int)ax;
-	refdef.y = (int)ay;
-	refdef.width = (int)aw;
-	refdef.height = (int)ah;
-	refdef.time = cg.time;
-
-	// Position camera at missile location
-	VectorCopy( cent->lerpOrigin, refdef.vieworg );
-
-	// Compute camera angles from missile's current velocity (flight direction)
-	vec3_t velocity;
-	vec3_t angles;
+	vec3_t velocity, angles, position;
 	BG_EvaluateTrajectoryDelta( &s1->pos, cg.time, velocity, qfalse, s1->effect2Time );
 	vectoangles( velocity, angles );
+	// Vertical shells and grenades at an apex have no useful instantaneous yaw.
+	if ( velocity[0]*velocity[0] + velocity[1]*velocity[1] < 64.0f ) {
+		if ( s1->pos.trDelta[0]*s1->pos.trDelta[0] + s1->pos.trDelta[1]*s1->pos.trDelta[1] >= 64.0f ) {
+			angles[YAW] = RAD2DEG(atan2(s1->pos.trDelta[1], s1->pos.trDelta[0]));
+		} else {
+			angles[YAW] = cg.refdefViewAngles[YAW];
+		}
+	}
+	angles[PITCH] = PARAZIT_CombatCameraGroundPitch( AngleNormalize180(angles[PITCH]) );
 	angles[ROLL] = 0;
 	AnglesToAxis( angles, refdef.viewaxis );
 
-	// Push camera forward a bit for rockets (not rifle grenades which tumble)
-	if ( s1->weapon != WP_GPG40 && s1->weapon != WP_M7 ) {
-		AngleVectors( angles, forward, NULL, NULL );
-		VectorMA( refdef.vieworg, 32.0f, forward, refdef.vieworg );
-	}
+	// Stay near the projectile and keep the eye outside of terrain.
+	VectorCopy( cent->lerpOrigin, position );
+	position[2] += 12.0f;
+	trace_t eyeTrace;
+	CG_Trace( &eyeTrace, cent->lerpOrigin, nullptr, nullptr, position, s1->number, MASK_SOLID );
+	VectorCopy( eyeTrace.endpos, refdef.vieworg );
+	CG_RenderSnapshotInset( &refdef );
 
-	refdef_t *savedRefdef = cg.refdef_current;
-	cg.refdef_current = &refdef;
-
-	trap_R_ClearScene();
-
-	CG_SetupFrustum();
-
-	if ( !cg.hyperspace ) {
-		CG_AddPacketEntities();
-		CG_AddMarks();
-		CG_AddParticles();
-		CG_AddLocalEntities();
-		CG_AddSmokeSprites();
-		CG_AddFlameChunks();
-		CG_AddTrails();
-	}
-
-	refdef.time = cg.time;
-	trap_SetClientLerpOrigin( refdef.vieworg[0], refdef.vieworg[1], refdef.vieworg[2] );
-	trap_R_RenderScene( &refdef );
-
-	cg.refdef_current = savedRefdef;
-
-	// Restore state
-	cg.latestMissile = savedMissile;
-	cg.satchelCharge = savedSatchel;
-
-	// Restore render state
-	trap_R_RestoreViewParms();
-
-	// Draw standard white crosshair in center of camera window
-	{
-		float chSize = 64.0f;
-		float cx = x + w * 0.5f - chSize * 0.5f;
-		float cy = y + h * 0.5f - chSize * 0.5f;
-		trap_R_SetColor( colorWhite );
-		CG_DrawPic( cx, cy, chSize, chSize, cgs.media.crosshairShader[0] );
-		trap_R_SetColor( NULL );
-	}
+	const float chSize = 24.0f;
+	trap_R_SetColor( colorWhite );
+	CG_DrawPic( x + 80.0f - chSize / 2, y + 60.0f - chSize / 2, chSize, chSize, cgs.media.crosshairShader[0] );
+	trap_R_SetColor( nullptr );
 
 	// Draw label text
 	const char *label;
 	if ( s1->weapon == WP_PANZERFAUST ) {
-		label = "MISSILE CAM";
+		label = "PANZER CAM";
 	} else if ( s1->weapon == WP_GPG40 || s1->weapon == WP_M7 ) {
 		label = "RIFLENADE CAM";
 	} else if ( s1->weapon == WP_GRENADE_LAUNCHER || s1->weapon == WP_GRENADE_PINEAPPLE ) {
@@ -6415,7 +6376,7 @@ CG_DrawActive
 Perform all drawing needed to completely fill the screen
 =====================
 */
-static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget = nullptr ) {
+static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget ) {
 	refdef_t *savedRefdef = cg.refdef_current;
 	centity_t *savedMissile = cg.latestMissile;
 	centity_t *savedSatchel = cg.satchelCharge;
@@ -6517,28 +6478,21 @@ void CG_DrawKillCam( void ) {
 		return;
 	}
 
-	float x = 464, y = 160, w = 160, h = 120;
-	float ax = x, ay = y, aw = w, ah = h;
-	CG_AdjustFrom640( &ax, &ay, &aw, &ah );
-	refdef_t refdef;
-	memset( &refdef, 0, sizeof( refdef ) );
-	memcpy( refdef.areamask, cg.snap->areamask, sizeof( refdef.areamask ) );
-	AxisClear( refdef.viewaxis );
-	refdef.fov_x = cg.refdef_current->fov_x;
-	refdef.fov_y = cg.refdef_current->fov_y;
-	refdef.x = (int)ax;
-	refdef.y = (int)ay;
-	refdef.width = (int)aw;
-	refdef.height = (int)ah;
-	refdef.time = cg.time;
+	refdef_t refdef{};
+	const float x = CG_ConfigureCombatInset(refdef);
+	const float y = 160.0f;
 	VectorCopy( cent->lerpOrigin, refdef.vieworg );
 	refdef.vieworg[2] += 40.0f;
-	AnglesToAxis( cent->lerpAngles, refdef.viewaxis );
+	vec3_t angles;
+	VectorCopy( cent->lerpAngles, angles );
+	angles[PITCH] = PARAZIT_CombatCameraGroundPitch( AngleNormalize180(angles[PITCH]) );
+	angles[ROLL] = 0;
+	AnglesToAxis( angles, refdef.viewaxis );
 
 	CG_RenderSnapshotInset( &refdef );
 
 	vec4_t shade = { 0, 0, 0, 0.8f };
-	vec4_t foreground = { 1, 0.75f, 0.25f, 0.95f };
+	vec4_t foreground = { 1, 1, 1, 0.95f };
 	CG_DrawSmallStringColor( (int)x + 32, (int)y - 14, "KILL CAM", shade );
 	CG_DrawSmallStringColor( (int)x + 33, (int)y - 15, "KILL CAM", foreground );
 }
