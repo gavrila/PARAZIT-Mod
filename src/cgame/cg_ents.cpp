@@ -638,9 +638,10 @@ static void CG_Item( centity_t *cent ) {
 	}
 
 	item = &bg_itemlist[ es->modelindex ];
-	if (item->giType == IT_WEAPON && item->giTag == WP_PARAZIT_RIFLE &&
-	    es->time2 && BG_ArsenalCarrier(es->time2) != WP_PARAZIT_RIFLE) {
-		return;
+	const weaponInfo_t *arsenalMedia = nullptr;
+	if (item->giType == IT_WEAPON && item->giTag == WP_PARAZIT_RIFLE && es->time2) {
+		if (BG_ArsenalCarrier(es->time2) != WP_PARAZIT_RIFLE) return;
+		arsenalMedia = CG_ArsenalWeaponMedia(es->time2);
 	}
 
 //	scale = 0.005 + cent->currentState.number * 0.00001;
@@ -650,7 +651,7 @@ static void CG_Item( centity_t *cent ) {
 	ent.nonNormalizedAxes = qfalse;
 
 	if(item->giType == IT_WEAPON) {
-		weaponInfo_t	*weaponInfo = &cg_weapons[item->giTag];
+		const weaponInfo_t *weaponInfo = arsenalMedia ? arsenalMedia : &cg_weapons[item->giTag];
 
 		if(weaponInfo->standModel)
 			hasStand = qtrue;
@@ -734,7 +735,8 @@ static void CG_Item( centity_t *cent ) {
 		//if( item->giType == IT_WEAPON && cg_items[es->modelindex].models[2])	// check if there's a specific model for weapon pickup placement
 		//	ent.hModel = cg_items[es->modelindex].models[2];
 		if( item->giType == IT_WEAPON ) {
-			ent.hModel = cg_weapons[item->giTag].weaponModel[W_PU_MODEL].model;
+			ent.hModel = arsenalMedia ? arsenalMedia->weaponModel[W_PU_MODEL].model
+			                         : cg_weapons[item->giTag].weaponModel[W_PU_MODEL].model;
 
 			if( item->giTag == WP_AMMO ) {
 				if( cent->currentState.density == 2 ) {

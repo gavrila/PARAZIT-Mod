@@ -131,3 +131,5 @@ The shared arsenal registry records stable logical IDs, names, team/class permis
 The Carbine now seeds the reliable player configstring path for arsenal identity. The server derives the logical ID from authorized ownership and queues it using the existing throttled CS_PLAYERS update. The client rejects unknown, malformed or wrong-class values. Native pickup/drop and future carrier selection can build on this path. Variant identity for items and missiles is still open.
 
 Dropped experimental rifles now carry their server-owned logical ID in the existing ET_ITEM time2 field. The carrier accepts only a matching ID, and the receiving equipped state is updated independently of the drop owner. Stock items do not read this field. Projectile attribution for launcher variants remains open.
+
+Client media now has a cache keyed by logical arsenal ID instead of the ammo slot. The M1 Carbine selection card and dropped rifle use this path. Invalid or missing variant media falls back to the carrier's existing resources. The previous network identity slice passed Linux syntax checks. The remaining carried-view, event audio, and other variant mappings still need integration.

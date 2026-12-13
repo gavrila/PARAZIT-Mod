@@ -2632,10 +2632,11 @@ void CG_LimboPanel_GetWeaponCardIconData( weapon_t weap, qhandle_t* shader, floa
     *h  = 1.0f;
 
 	switch ( weap ) {
-        case WP_PARAZIT_RIFLE:
-            CG_RegisterWeapon(weap, qfalse);
-            *shader = cg_weapons[weap].weaponIcon[0];
+        case WP_PARAZIT_RIFLE: {
+            const auto *media = CG_ArsenalWeaponMedia(static_cast<int>(ArsenalWeapon::Carbine));
+            *shader = media ? media->weaponIcon[0] : cg_weapons[weap].weaponIcon[0];
             return;
+        }
 
         case WP_M97:
             *shader = cgs.media.limboWeaponCard_M97;

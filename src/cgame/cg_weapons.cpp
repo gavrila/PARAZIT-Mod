@@ -5,7 +5,8 @@
  *
 */
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 
 vec3_t	ejectBrassCasingOrigin;
 
@@ -1589,6 +1590,26 @@ static qboolean CG_RegisterWeaponFromWeaponFile( const char *filename, weaponInf
 CG_RegisterWeapon
 =================
 */
+static weaponInfo_t cg_arsenalMedia[sizeof(parazitArsenal) / sizeof(parazitArsenal[0])];
+
+void CG_ResetArsenalWeaponMedia() {
+	memset(cg_arsenalMedia, 0, sizeof(cg_arsenalMedia));
+}
+
+const weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
+	const auto *definition = BG_ArsenalDefinition(id);
+	if (!definition) return nullptr;
+
+	auto &media = cg_arsenalMedia[id - 1];
+	if (!media.registered) {
+		if (!CG_RegisterWeaponFromWeaponFile(va("weapons/%s.weap", definition->assetStem), &media)) {
+			memset(&media, 0, sizeof(media));
+		}
+		media.registered = qtrue;
+	}
+	return media.weaponModel[W_PU_MODEL].model ? &media : nullptr;
+}
+
 void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 	weaponInfo_t	*weaponInfo;
 	char			*filename;

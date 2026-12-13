@@ -2014,6 +2014,7 @@ static void CG_RegisterGraphics( void ) {
 
 	memset( cg_items, 0, sizeof( cg_items ) );
 	memset( cg_weapons, 0, sizeof( cg_weapons ) );
+	CG_ResetArsenalWeaponMedia();
 
 // TODO: FIXME:  REMOVE REGISTRATION OF EACH MODEL FOR EVERY LEVEL LOAD
 
@@ -3044,6 +3045,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
     memset( &i, 0, sizeof(i) ); // bogus-call for ANTIHACK
 	memset( cg_items, 0, sizeof(cg_items) );
 	memset( cg_weapons, 0, sizeof(cg_weapons) );
+	CG_ResetArsenalWeaponMedia();
 	memset( &cgs, 0, sizeof( cgs ) );
 	memset( &cg, 0, sizeof( cg ) );
 	memset( cg_entities, 0, sizeof(cg_entities) );
