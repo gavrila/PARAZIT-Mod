@@ -2,8 +2,8 @@ weaponDef {
     client {
         standModel "models/parazit/arsenal/dp27.md3"
         pickupModel "models/parazit/arsenal/dp27.md3"
-        weaponConfig "models/multiplayer/m1_garand/weapon.cfg"
-        handsModel "models/multiplayer/m1_garand/v_m1_garand_hand.md3"
+        weaponConfig "models/parazit/arsenal/dp27_anim.cfg"
+        handsModel "models/parazit/arsenal/dp27_hands.md3"
         weaponIcon "models/parazit/arsenal/dp27_icon.tga"
         weaponSelectedIcon "models/parazit/arsenal/dp27_icon.tga"
         flashDlightColor 1.0 0.62 0.26

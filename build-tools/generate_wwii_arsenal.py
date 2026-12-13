@@ -289,6 +289,57 @@ def sound(name, seed, weight, pitch, length, reload_length):
             target.writeframes(data)
 
 
+
+def animations(name, is_launcher):
+    sequences = (
+        ("idle", 8, 12, 8), ("idle", 8, 12, 8), ("fire", 5, 24, 0), ("fire", 5, 24, 0),
+        ("fire", 6, 24, 0), ("lower", 6, 24, 0), ("raise", 6, 24, 0),
+        ("reload", 24, 14, 0), ("reload", 18, 14, 0), ("reload", 20, 14, 0),
+        ("lower", 5, 24, 0), ("raise", 5, 24, 0), ("lower", 6, 24, 0),
+        ("idle", 1, 24, 0),
+    ) + (("idle", 1, 24, 0),) * 10
+    state_count = sum(count for _, count, _, _ in sequences)
+    tags = bytearray()
+    cfg = ["newfmt"]
+    for phase, count, fps, loop in sequences:
+        start = len(tags) // (5 * 112)
+        cfg.append(f"{start} {count} {fps} {loop} 0 0 0")
+        for frame in range(count):
+            progress = frame / max(1, count - 1)
+            arc = math.sin(math.pi * progress)
+            dip = travel = tilt = support = 0.0
+            if phase == "idle":
+                dip = .28 * math.sin(math.tau * frame/count)
+            elif phase == "fire":
+                travel = -(2.3 if is_launcher else 1.55) * arc
+                tilt = .10 * arc
+            elif phase in ("lower", "raise"):
+                fraction = progress if phase == "lower" else 1 - progress
+                dip = -12.0 * fraction
+                tilt = -.24 * fraction
+            elif phase == "reload":
+                dip = -6.2 * arc
+                tilt = -.19 * arc
+                support = -4.7 * arc
+            c, s = math.cos(tilt), math.sin(tilt)
+            axis = (c, 0, s, 0, 1, 0, -s, 0, c)
+            for tag, x, y, z, offset in (
+                ("tag_weapon", 3.25, -3.08, -14.47, 0),
+                ("tag_barrel3", 2.34, -8.33, -2.38, 0),
+                ("tag_barrel5", 25.42, -7.48, -12.94, support),
+                ("tag_flash", 69.5, -9.0, -6.9, 0),
+                ("tag_brass", 30.0, -6.2, -7.3, 0),
+            ):
+                tags.extend(struct.pack("<64s12f",tag.encode(),x+travel,y,z+dip+offset,*axis))
+    frame = struct.pack("<10f16s",-2,-2,-2,2,2,2,0,0,0,4,b"hand") * state_count
+    tag_offset = 108 + len(frame)
+    end = tag_offset + len(tags)
+    header = struct.pack("<4si64s9i",b"IDP3",15,f"{name}_hands".encode(),0,state_count,5,0,0,
+                         108,tag_offset,end,end)
+    (MODEL_DIR/f"{name}_hands.md3").write_bytes(header + frame + tags)
+    (MODEL_DIR/f"{name}_anim.cfg").write_text("\n".join(cfg)+"\n",encoding="ascii",newline="\n")
+
+
 def weapon_file(name, is_launcher):
     model_path="models/parazit/arsenal"
     audio_path="sound/parazit/arsenal"
@@ -304,19 +355,20 @@ def weapon_file(name, is_launcher):
                     model "models/multiplayer/m1_garand/v_m1_garand_barrel5.md3"
                 }
             }"""
+    sound_stem = "carbine" if name == "m1_carbine" else name
     brass = "" if is_launcher else '        ejectBrassFunc "MachineGunEjectBrass"\n'
     (WEAPON_DIR/f"{name}.weap").write_text(f'''weaponDef {{
     client {{
         standModel "{model_path}/{name}.md3"
         pickupModel "{model_path}/{name}.md3"
-        weaponConfig "{stock_path}/weapon.cfg"
-        handsModel "{stock_path}/v_m1_garand_hand.md3"
+        weaponConfig "{model_path}/{name}_anim.cfg"
+        handsModel "{model_path}/{name}_hands.md3"
         weaponIcon "{model_path}/{name}_icon.tga"
         weaponSelectedIcon "{model_path}/{name}_icon.tga"
         flashDlightColor 1.0 0.62 0.26
-        flashSound "{audio_path}/{name}_fire.wav"
-        reloadSound "{audio_path}/{name}_reload.wav"
-        reloadFastSound "{audio_path}/{name}_reload.wav"
+        flashSound "{audio_path}/{sound_stem}_fire.wav"
+        reloadSound "{audio_path}/{sound_stem}_reload.wav"
+        reloadFastSound "{audio_path}/{sound_stem}_reload.wav"
 {brass}        firstPerson {{
             model "{model_path}/{name}_view.md3"
             flashModel "{stock_path}/v_m1_garand_flash.mdc"{links}
@@ -407,8 +459,11 @@ def main():
         texture(name,palette,1944+i)
         icon(name,mesh)
         sound(name,194400+i,*audio)
+        animations(name,is_launcher)
         weapon_file(name,is_launcher)
         accessories(name)
+    animations("m1_carbine",False)
+    weapon_file("m1_carbine",False)
     accessories("m1_carbine")
     shaders()
 
