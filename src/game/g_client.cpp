@@ -915,8 +915,14 @@ static void AddExtraSpawnAmmo( gclient_t *client, weapon_t weaponNum)
 	}
 }
 
+bool G_CanUseParazitRifle(const gclient_t *client) {
+    return g_cheats.integer && !g_knifeonly.integer && client->pers.parazitRifleTest &&
+           client->sess.sessionTeam == TEAM_ALLIES && client->sess.playerType == PC_ENGINEER;
+}
+
 qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent ) {
-    if ((weapon == WP_BOMB && client->sess.sessionTeam != TEAM_AXIS) ||
+    if ((weapon == WP_PARAZIT_RIFLE && !G_CanUseParazitRifle(client)) ||
+        (weapon == WP_BOMB && client->sess.sessionTeam != TEAM_AXIS) ||
         (weapon == WP_BOMB_ALLIES && client->sess.sessionTeam != TEAM_ALLIES)) {
         return qfalse;
     }
@@ -1368,6 +1374,10 @@ qboolean _SetEngineerSpawnWeapons(gclient_t *client)
     // Make sure the class can use it
     if (!G_IsPrimaryWeapon(client->sess.playerType, client->sess.sessionTeam, w)) {
         w = (client->sess.sessionTeam == TEAM_AXIS) ? WP_MP40 : WP_THOMPSON;
+    }
+
+    if (w == WP_CARBINE && G_CanUseParazitRifle(client)) {
+        w = WP_PARAZIT_RIFLE;
     }
 
     // Add the primary weapon
@@ -1873,6 +1883,8 @@ void ClientUserinfoChanged( int clientNum ) {
     }
 
     client->pers.tacticalAmmoInfo = !strcmp(Info_ValueForKey(userinfo, PARAZIT_AMMO_STATUS_CAPABILITY), "1");
+    client->pers.parazitRifleTest = !(ent->r.svFlags & SVF_BOT) &&
+        !strcmp(Info_ValueForKey(userinfo, PARAZIT_RIFLE_TEST_CAPABILITY), "1");
 
     // check for local client
     s = Info_ValueForKey( userinfo, "ip" );

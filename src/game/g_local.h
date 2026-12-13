@@ -755,6 +755,7 @@ typedef struct {
 	int			connectTime;		// DHM - Nerve :: level.time the client first connected to the server
 	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
+	bool		parazitRifleTest;
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
 	int			teamVoteCount;		// to prevent people from constantly calling votes
@@ -1400,6 +1401,7 @@ void G_ParseField( const char *key, const char *value, gentity_t *ent );
 // g_cmds.c
 //
 qboolean AddWeaponToPlayer( gclient_t*, weapon_t, int, int, qboolean );
+bool G_CanUseParazitRifle(const gclient_t *client);
 char* ConcatArgs( int );
 void G_CensorPenalize(gentity_t *ent);
 void Cmd_Score_f (gentity_t *ent);

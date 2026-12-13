@@ -330,6 +330,8 @@ qboolean AddMagicAmmo(gentity_t *receiver, int numOfClips) {
 
 weapon_t G_GetPrimaryWeaponForClient( gclient_t *client )
 {
+	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_RIFLE)) return WP_PARAZIT_RIFLE;
+
 	int i;
 	bg_playerclass_t *classInfo;
 
@@ -547,6 +549,8 @@ static qboolean G_HasHeavyWeapon( gentity_t* ent ) {
 }
 
 qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent ) {
+	if (weapon == WP_PARAZIT_RIFLE) return G_CanUseParazitRifle(ent->client) ? qtrue : qfalse;
+
 	weapon_t originalWeapon = weapon;
 	
 	// g_pickAnyWeapon: Skip class restriction but still respect weapon restriction settings
@@ -677,6 +681,8 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 			return RESPAWN_SP;
 		}
 	}
+
+	if (ent->item->giTag == WP_PARAZIT_RIFLE && !G_CanUseParazitRifle(other->client)) return 0;
 
 	quantity = ent->count;
 

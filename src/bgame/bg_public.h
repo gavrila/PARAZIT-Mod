@@ -1141,7 +1141,7 @@ extern int weapAlts[];	// defined in bg_misc.c
 				weapon==WP_SILENCED_COLT	|| weapon==WP_SILENCER		|| \
 				weapon==WP_GARAND	|| weapon==WP_K43_SCOPE		|| weapon==WP_FG42SCOPE		|| \
 				BG_IsAkimboWeapon(weapon) || weapon==WP_MOBILE_MG42_SET || \
-				weapon==WP_PPSH \
+				weapon==WP_PPSH || weapon==WP_PARAZIT_RIFLE \
 			)
 
 // entityState_t->event values
@@ -2130,6 +2130,7 @@ void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float *deltaTime
 int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill );
 
 #define PARAZIT_AMMO_STATUS_CAPABILITY "cg_parazitAmmoInfo"
+#define PARAZIT_RIFLE_TEST_CAPABILITY "cg_parazitRifleTest"
 constexpr char PARAZIT_AMMO_STATUS_COMMAND[] = "parazit_ammo_status";
 
 enum parazitAmmoStatus {
