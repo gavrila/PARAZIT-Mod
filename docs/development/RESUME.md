@@ -97,3 +97,18 @@ Linux x64 build for 3ea2f2d passed with LINUX_EXIT=0. The cgame and UI modules a
 The 3ea2f2d test ZIP verified on Linux x64 and Windows x86. Both Windows clients loaded the matching PK3 and entered the isolated pure Oasis server. The game accepted the BAR and MP38 loadouts. Initial firing counters were inconclusive during match startup. Repeat firing and reload after Campaign enters live play. The next candidate is needed to verify the shorter and fitted Limbo labels and the cleaned config in the assembled package.
 
 Use e5113210b37c for the current 2.6.0 test candidate. Both client targets rebuilt after the Limbo label fix. The validated test ZIP and its manifest are under work/linux-validation/arsenal-e5113210b37c on the host. ZIP SHA-256 is ab412b7f33a4305939357c35c87e1e336f84e490f7ed67aeded3d76245a881ed. The archive has a comment-free parazit.cfg with the same 336 assignments and includes the new CVAR and Arsenal pages. The isolated guest runtime is ~/arsenal-runtime-e5113210b37c, forwarded on 127.0.0.1:27992. Two Windows clients were started against this package. Read their etconsole.log files under allies/parazit and axis/parazit in the candidate directory. Verify live-game fire, reload, variants and Limbo before any release.
+
+## PARAZIT-Mod 2.6.0 release scope
+
+The published backup branch `backup/2.6.0-nine-weapon-arsenal` preserves
+the nine-weapon development state at `17c2454`. The active 2.6.0 release
+contains only M1 Bazooka (ID 2) and Panzerschreck (ID 8).
+Retired item and protocol positions remain reserved. Keep the existing
+SERVER INFO buttons and Player Profile navigation. No work beyond 2.6.0
+is authorized under this release order.
+
+Next: finish retired gameplay-path cleanup and enable the remaining
+launchers with a safe server opt-in. Complete the Profile menu and
+launcher asset audits, then build and test the exact candidate on an
+isolated server. The e5113210b37c fixture predates this scope change.
+Do not merge, tag, or publish before the final release gates pass.

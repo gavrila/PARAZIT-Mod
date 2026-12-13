@@ -80,9 +80,9 @@ static const char* const weaponFilenames[] = {
     "bombax",                  // WP_BOMB
     "ppsh",                    // WP_PPSH
     "bomb",                    // WP_BOMB_ALLIES
-    "m1_carbine",              // WP_PARAZIT_RIFLE
+    "",                        // WP_PARAZIT_RIFLE retired slot
     "",                        // WP_PARAZIT_AUTOMATIC uses variant scripts
-    "enfield_no4t",            // WP_PARAZIT_SCOPED
+    "",                        // WP_PARAZIT_SCOPED retired slot
     "",                        // WP_PARAZIT_LAUNCHER uses variant scripts
 };
 static_assert(sizeof(weaponFilenames) / sizeof(weaponFilenames[0]) == WP_NUM_WEAPONS,

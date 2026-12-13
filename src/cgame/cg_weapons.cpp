@@ -1590,7 +1590,7 @@ static qboolean CG_RegisterWeaponFromWeaponFile( const char *filename, weaponInf
 CG_RegisterWeapon
 =================
 */
-static weaponInfo_t cg_arsenalMedia[sizeof(parazitArsenal) / sizeof(parazitArsenal[0])];
+static weaponInfo_t cg_arsenalMedia[parazitArsenalSlotCount];
 
 void CG_ResetArsenalWeaponMedia() {
 	memset(cg_arsenalMedia, 0, sizeof(cg_arsenalMedia));
@@ -1709,9 +1709,6 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_TRIPMINE:				filename = "tripmine.weap"; break;
 		case WP_BOMB:					filename = "bombax.weap"; break;
 		case WP_BOMB_ALLIES:					filename = "bomb.weap"; break;
-		case WP_PARAZIT_RIFLE:			filename = "m1_carbine.weap"; break;
-		case WP_PARAZIT_AUTOMATIC:		filename = "bar_m1918a2.weap"; break;
-		case WP_PARAZIT_SCOPED:		filename = "enfield_no4t.weap"; break;
 		case WP_PARAZIT_LAUNCHER:		filename = "bazooka_m1.weap"; break;
 		case WP_ARTY:					return;	// to shut the game up
 		default:						CG_Printf( S_COLOR_RED "WARNING: trying to register weapon %i but there is no weapon file entry for it.\n", weaponNum ); return;

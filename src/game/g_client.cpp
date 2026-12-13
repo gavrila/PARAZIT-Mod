@@ -916,9 +916,8 @@ static void AddExtraSpawnAmmo( gclient_t *client, weapon_t weaponNum)
 	}
 }
 
-bool G_CanUseParazitRifle(const gclient_t *client) {
-    return g_cheats.integer && !g_knifeonly.integer && client->pers.parazitRifleTest &&
-           BG_ArsenalAvailable(ArsenalWeapon::Carbine, client->sess.sessionTeam, client->sess.playerType);
+bool G_CanUseParazitRifle(const gclient_t *) {
+    return false;
 }
 
 bool G_CanUseArsenalVariant(const gclient_t *client, int weapon, int id, int playerClass) {

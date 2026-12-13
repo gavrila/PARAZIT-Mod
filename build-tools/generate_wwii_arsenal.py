@@ -4,14 +4,79 @@ import random
 import struct
 import wave
 
-from generate_carbine_model import carbine_mesh, loft, normal, write_icon
 from generate_charge_variants import Mesh, ROOT
 
 MODEL_DIR = ROOT / "pak/models/parazit/arsenal"
 SOUND_DIR = ROOT / "pak/sound/parazit/arsenal"
 WEAPON_DIR = ROOT / "pak/weapons"
-ASSET_NAMES = ("bar_m1918a2", "bazooka_m1", "enfield_no4t", "dp27",
-               "mp38", "mp41", "panzerschreck", "beretta_m38a")
+ASSET_NAMES = ("bazooka_m1", "panzerschreck")
+
+
+def normal(a, b, c):
+    u = tuple(y - x for x, y in zip(a, b))
+    v = tuple(y - x for x, y in zip(a, c))
+    cross = (u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0])
+    length = math.sqrt(sum(x*x for x in cross))
+    return tuple(x / length for x in cross)
+
+
+def loft(mesh, sections, material, caps=True, sides=6):
+    rings = [
+        [(x, radius_y * math.cos(angle), center_z + radius_z * math.sin(angle))
+         for angle in (math.tau * i / sides for i in range(sides))]
+        for x, center_z, radius_y, radius_z in sections
+    ]
+    for near, far in zip(rings, rings[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            points = (near[i], near[j], far[j], far[i])
+            mesh.face(points, normal(*points[:3]), material)
+    if not caps:
+        return
+    for ring, section, side in ((rings[0], sections[0], -1), (rings[-1], sections[-1], 1)):
+        center = (section[0], 0, section[1])
+        for i in range(sides):
+            edge = (ring[i], ring[(i + 1) % sides])
+            mesh.face((center, *(edge if side > 0 else edge[::-1])), (side, 0, 0), material)
+
+
+def write_icon(mesh, name):
+    width, height, samples = 128, 32, 3
+    scale = 2.65 * samples
+    columns = width * samples
+    rows = height * samples
+    coverage = bytearray(columns * rows)
+
+    def edge(a, b, x, y):
+        return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])
+
+    for triangle in mesh.triangles:
+        points = [(columns/2 + x*scale, rows/2 - (z + 0.9)*scale)
+                  for x, _, z in (mesh.vertices[i][0] for i in triangle)]
+        a, b, c = points
+        area = edge(a, b, *c)
+        if abs(area) < 1e-6:
+            continue
+        min_x, min_y = (max(0, math.floor(min(axis))) for axis in zip(*points))
+        max_x = min(columns, math.ceil(max(point[0] for point in points)))
+        max_y = min(rows, math.ceil(max(point[1] for point in points)))
+        sign = 1 if area > 0 else -1
+        for y in range(min_y, max_y):
+            for x in range(min_x, max_x):
+                if all(sign * edge(u, v, x + .5, y + .5) >= 0
+                       for u, v in ((a, b), (b, c), (c, a))):
+                    coverage[y*columns + x] = 1
+
+    pixels = bytearray()
+    for y in range(height):
+        for x in range(width):
+            hits = sum(coverage[(y*samples + dy)*columns + x*samples + dx]
+                       for dy in range(samples) for dx in range(samples))
+            pixels.extend((255, 255, 255, round(255 * hits / (samples*samples))))
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 32, 40)
+    (MODEL_DIR / f"{name}_icon.tga").write_bytes(header + pixels)
+
+
 
 
 def shell(mesh, x0, x1, radius0, radius1, z, material=1, sides=14):
@@ -42,125 +107,6 @@ def strut(mesh, start, end, width, material):
         mesh.face(points, normal(*points[:3]), material)
     for points in (rings[0][::-1], rings[1]):
         mesh.face(points, normal(*points[:3]), material)
-
-
-def stock(mesh, rear, front, dark=False):
-    loft(mesh, [(rear, -1.65, 1.4, 2.85), (rear + 5, -1.25, 1.36, 2.5),
-                (-10, -1.0, 1.02, 1.35), (-6, -0.5, 1.33, 1.55),
-                (front, -0.20, 1.36, 1.48)], 3 if dark else 0, sides=10)
-    loft(mesh, [(rear - .42, -1.65, 1.4, 2.85), (rear, -1.65, 1.42, 2.87)],
-         2, sides=10)
-
-
-def straight_mag(mesh, x, bottom, width=2.2, depth=.78):
-    mesh.box((x, -depth, bottom), (x + width, depth, -.65), 1)
-    mesh.box((x - .10, -depth - .06, bottom - .22), (x + width + .10, depth + .06, bottom + .12), 2)
-    for sign in (-1, 1):
-        for offset in (.3, width - .42):
-            y = sign * depth
-            mesh.box((x + offset, y - .045, bottom + .3), (x + offset + .13, y + .045, -1.1), 2)
-
-
-def rifle_bits(mesh, x):
-    mesh.box((x - .7, -.7, 1.05), (x + .6, .7, 1.9), 2)
-    mesh.box((x - .18, -.12, 1.85), (x + .18, .12, 2.32), 1)
-    strut(mesh, (-6, 0, -1.2), (-5.8, 0, -2.95), .17, 2)
-    strut(mesh, (-5.8, 0, -2.95), (-2.4, 0, -2.95), .17, 2)
-    strut(mesh, (-2.4, 0, -2.95), (-2.1, 0, -1.05), .17, 2)
-
-
-def bar(mesh, magazine=None):
-    stock(mesh, -30, -7, dark=True)
-    mesh.box((-8, -1.48, -1.2), (9, 1.48, 1.65), 1)
-    loft(mesh, [(7, -.55, 1.45, 1.58), (17, -.4, 1.33, 1.34), (20, -.28, 1.03, .99)], 0, sides=10)
-    shell(mesh, 11, 33, .78, .48, 1.02)
-    shell(mesh, 31, 35, .59, .87, 1.02)
-    opening(mesh, 35, .87, .43, 1.02, 1)
-    straight_mag(magazine if magazine is not None else mesh, -1.2, -6.5, 3.7, .9)
-    for y in (-1, 1):
-        strut(mesh, (30, y*.7, .65), (22, y*2.7, -2.73), .26, 2)
-        mesh.box((21.6, y*2.7-.41, -2.95), (23, y*2.7+.41, -2.65), 1)
-    rifle_bits(mesh, 31)
-    return 35, 1.02
-
-
-def enfield(mesh):
-    stock(mesh, -32, 24)
-    mesh.box((-7, -1.37, -1.14), (9, 1.37, 1.66), 1)
-    loft(mesh, [(6, .58, 1.17, .87), (18, .56, 1.02, .83), (24, .56, .93, .69)], 0, sides=10)
-    shell(mesh, 7, 33, .63, .48, .85)
-    opening(mesh, 33, .48, .29, .85, 1)
-    straight_mag(mesh, -1.8, -3.72, 3.25, .79)
-    mesh.box((-24, -.25, .15), (-13, 1.38, 2.45), 0)
-    for x in (-4, 5):
-        mesh.box((x, -.62, 1.6), (x + 1.2, .62, 3.7), 2)
-    shell(mesh, -10, -7.5, 1.24, .88, 4.0)
-    shell(mesh, -7.5, 8, .88, .89, 4.0)
-    shell(mesh, 8, 13, .89, 1.38, 4.0)
-    for x, radius, sign in ((-10, 1.24, -1), (13, 1.38, 1)):
-        opening(mesh, x, radius, radius*.78, 4, sign)
-        opening(mesh, x - sign*.10, radius*.80, .001, 4, sign, 3)
-    strut(mesh, (-4, 1.05, 1.02), (-3.35, 2.65, .12), .25, 2)
-    rifle_bits(mesh, 30)
-    return 33, .85
-
-
-def dp(mesh, magazine=None):
-    stock(mesh, -31, -8)
-    mesh.box((-9, -1.6, -1.0), (11, 1.6, 2.03), 1)
-    shell(mesh, 9, 29, 1.29, .74, .83)
-    shell(mesh, 27, 35, .66, 1.21, .83)
-    opening(mesh, 35, 1.21, .55, .83, 1)
-    for x in (11, 13, 15, 17, 19, 21):
-        shell(mesh, x, x + .44, 1.38, 1.38, .83, 2)
-    # Pan magazine viewed from above, with a raised center and rolled rim.
-    pan = magazine if magazine is not None else mesh
-    for i in range(24):
-        a,b = (j*math.tau/24 for j in (i,i+1))
-        for inner, outer, z0, z1, material in ((.05,5.9,2.1,2.1,1),(5.9,5.9,2.1,3.37,1),(5.9,5.54,3.37,3.63,2),
-                                                 (5.54,1.12,3.63,3.74,1),(1.12,.2,3.74,4.0,2)):
-            quad=tuple((1+rad*math.cos(theta),rad*math.sin(theta),z)
-                       for rad,theta,z in ((inner,a,z0),(inner,b,z0),(outer,b,z1),(outer,a,z1)))
-            pan.face(quad, normal(*quad[:3]), material)
-    for sign in (-1,1):
-        strut(mesh, (22, sign*.85, .3), (20, sign*5.7, -7.6), .32, 1)
-        mesh.box((19.18, sign*5.7-.52,-8), (21.04,sign*5.7+.52,-7.55),2)
-    rifle_bits(mesh, 29)
-    return 35,.83
-
-
-def smg(mesh, style, magazine=None):
-    metal_stock = style == "mp38"
-    rear = -25 if metal_stock else -28
-    muzzle = 21 if style != "beretta" else 24
-    if metal_stock:
-        for y in (-.96,.96):
-            strut(mesh, (rear,y,-2.62),(-8,y,-.55),.20,1)
-        strut(mesh, (rear,0,-4.15),(rear,0,.7),.36,2)
-        strut(mesh, (rear,-1.03,-1.7),(rear,1.03,-1.7),.24,1)
-        loft(mesh,[(-10,-.58,1.07,1.18),(9,-.45,1.05,.95)],3,sides=8)
-        strut(mesh,(-8.1,0,-.8),(-9.45,0,-5),.64,3)
-    else:
-        stock(mesh,rear,8)
-    shell(mesh,-12,9,1.21,1.06,1.08,sides=12)
-    mesh.box((-11,-.93,-.9),(9,.93,.56),1)
-    shell(mesh,8,muzzle,.86,.46,1.08)
-    if style == "beretta":
-        shell(mesh,9,20,1.03,.96,1.08,1)
-        for x in (10,12,14,16,18):
-            for y in (-1,1):
-                mesh.box((x,y*.972-.04,.88),(x+.76,y*.972+.04,1.16),3)
-        shell(mesh,22,24,.75,.66,1.08,2)
-        opening(mesh,24,.66,.35,1.08,1)
-    else:
-        shell(mesh,19,21,.63,.63,1.08,2)
-        opening(mesh,21,.63,.36,1.08,1)
-    straight_mag(magazine if magazine is not None else mesh,2.4 if style=="beretta" else 3.2,-7.1 if metal_stock else -6.8,2,.66)
-    for x in (-10,-8,-6,-4,-2,0,2):
-        mesh.box((x,-1.19,1.46),(x+.73,-1.06,1.56),2)
-    mesh.box((-1.4,-1.67,.76),(-.49,-1.02,1.09),2)
-    rifle_bits(mesh,muzzle-2.5)
-    return muzzle,1.08
 
 
 def launcher(mesh, shield):
@@ -340,7 +286,7 @@ def weapon_card(name, mesh, palette):
 def sound(name, seed, weight, pitch, length, reload_length):
     randomizer=random.Random(seed)
     rate=22050
-    automatic = name in AUTOMATIC_RELOAD_MS
+    automatic = False
     if automatic:
         reload_length = AUTOMATIC_RELOAD_MS[name] / 1000
     contacts = ((.12,.33,1.),(.27,.44,.82),(.67,.37,1.08),(.81,.66,1.26),(.91,.42,.71)) if automatic else (
@@ -405,15 +351,10 @@ def auxiliary_audio(name, seed, weight, pitch):
             target.writeframes(data)
 
 
-AUTOMATIC_RELOAD_MS = {"bar_m1918a2": 2600, "dp27": 3600, "mp38": 2300,
-                       "mp41": 2200, "beretta_m38a": 2500}
-
-
-def animations(name, is_launcher):
-    magazine = name in AUTOMATIC_RELOAD_MS
-    tag_count = 6 if magazine else 5
-    reload_fps = 16 if magazine else 14
-    reload_frames = round(AUTOMATIC_RELOAD_MS[name] * reload_fps / 1000) if magazine else 24
+def animations(name):
+    tag_count = 3
+    reload_fps = 14
+    reload_frames = 24
     sequences = (
         ("idle", 8, 12, 8), ("idle", 8, 12, 8), ("fire", 5, 24, 0), ("fire", 5, 24, 0),
         ("fire", 6, 24, 0), ("lower", 6, 24, 0), ("raise", 6, 24, 0),
@@ -430,11 +371,11 @@ def animations(name, is_launcher):
         for frame in range(count):
             progress = frame / max(1, count - 1)
             arc = math.sin(math.pi * progress)
-            dip = travel = tilt = support = 0.0
+            dip = travel = tilt = 0.0
             if phase == "idle":
                 dip = .28 * math.sin(math.tau * frame/count)
             elif phase == "fire":
-                travel = -(2.3 if is_launcher else 1.55) * arc
+                travel = -2.3 * arc
                 tilt = .10 * arc
             elif phase in ("lower", "raise"):
                 fraction = progress if phase == "lower" else 1 - progress
@@ -443,22 +384,10 @@ def animations(name, is_launcher):
             elif phase == "reload":
                 dip = -6.2 * arc
                 tilt = -.19 * arc
-                support = -4.7 * arc
             c, s = math.cos(tilt), math.sin(tilt)
-            if magazine:
-                mag_x, mag_y, mag_z = 3.25 + travel, -3.08, -14.47 + dip
-                if phase == "reload":
-                    # The pan lifts clear of its top mount. Box magazines move down.
-                    mag_x -= 4.5 * arc
-                    mag_y -= 2.8 * arc
-                    mag_z += (10.0 if name == "dp27" else -11.0) * arc
-                tags.extend(struct.pack("<64s12f", b"tag_magazine", mag_x, mag_y, mag_z,
-                                        c, 0, s, 0, 1, 0, -s, 0, c))
             axis = (c, 0, s, 0, 1, 0, -s, 0, c)
             for tag, x, y, z, offset in (
                 ("tag_weapon", 3.25, -3.08, -14.47, 0),
-                ("tag_barrel3", 2.34, -8.33, -2.38, 0),
-                ("tag_barrel5", 25.42, -7.48, -12.94, support),
                 ("tag_flash", 69.5, -9.0, -6.9, 0),
                 ("tag_brass", 30.0, -6.2, -7.3, 0),
             ):
@@ -472,23 +401,10 @@ def animations(name, is_launcher):
     (MODEL_DIR/f"{name}_anim.cfg").write_text("\n".join(cfg)+"\n",encoding="ascii",newline="\n")
 
 
-def weapon_file(name, is_launcher):
+def weapon_file(name):
     model_path="models/parazit/arsenal"
     audio_path="sound/parazit/arsenal"
     stock_path="models/multiplayer/m1_garand"
-    links = ""
-    if name in AUTOMATIC_RELOAD_MS:
-        links = f"""
-            weaponLink {{
-                part 0 {{
-                    tag "tag_magazine"
-                    model "{model_path}/{name}_view_magazine.md3"
-                }}
-            }}"""
-    sound_stem = "carbine" if name == "m1_carbine" else name
-    brass = "" if is_launcher else '        ejectBrassFunc "MachineGunEjectBrass"\n'
-    projectile = (f'        missileModel "{model_path}/{name}_projectile.md3"\n'
-                  '        missileTrailFunc "RocketTrail"\n') if is_launcher else ""
     (WEAPON_DIR/f"{name}.weap").write_text(f'''weaponDef {{
     client {{
         standModel "{model_path}/{name}.md3"
@@ -498,15 +414,17 @@ def weapon_file(name, is_launcher):
         weaponIcon "{model_path}/{name}_icon.tga"
         weaponSelectedIcon "{model_path}/{name}_icon.tga"
         flashDlightColor 1.0 0.62 0.26
-        flashSound "{audio_path}/{sound_stem}_fire.wav"
-        flashEchoSound "{audio_path}/{sound_stem}_far.wav"
-        dryFireSound "{audio_path}/{sound_stem}_dry.wav"
-        switchSound "{audio_path}/{sound_stem}_select.wav"
-        reloadSound "{audio_path}/{sound_stem}_reload.wav"
-        reloadFastSound "{audio_path}/{sound_stem}_reload.wav"
-{brass}{projectile}        firstPerson {{
+        flashSound "{audio_path}/{name}_fire.wav"
+        flashEchoSound "{audio_path}/{name}_far.wav"
+        dryFireSound "{audio_path}/{name}_dry.wav"
+        switchSound "{audio_path}/{name}_select.wav"
+        reloadSound "{audio_path}/{name}_reload.wav"
+        reloadFastSound "{audio_path}/{name}_reload.wav"
+        missileModel "{model_path}/{name}_projectile.md3"
+        missileTrailFunc "RocketTrail"
+        firstPerson {{
             model "{model_path}/{name}_view.md3"
-            flashModel "{stock_path}/v_m1_garand_flash.mdc"{links}
+            flashModel "{stock_path}/v_m1_garand_flash.mdc"
         }}
         thirdPerson {{
             model "{model_path}/{name}.md3"
@@ -518,42 +436,11 @@ def weapon_file(name, is_launcher):
 
 
 
-def accessories(name):
-    if name in ("bazooka_m1", "panzerschreck"):
-        return
-    mesh = Mesh()
-    if name == "dp27":
-        for i in range(24):
-            a, b = (j * math.tau / 24 for j in (i, i + 1))
-            for r0, r1, z0, z1 in ((5.9, 5.9, 0, 1.27), (5.9, 5.54, 1.27, 1.53),
-                                    (5.54, 1.12, 1.53, 1.64), (1.12, .04, 1.64, 1.90)):
-                quad = tuple((rad * math.cos(angle), rad * math.sin(angle), z)
-                             for rad, angle, z in ((r0, a, z0), (r0, b, z0),
-                                                    (r1, b, z1), (r1, a, z1)))
-                mesh.face(quad, normal(*quad[:3]), 1)
-    else:
-        span, width, thickness = {
-            "bar_m1918a2": (5.85, 3.7, .9), "enfield_no4t": (3.07, 3.25, .79),
-            "mp38": (6.45, 2, .66), "mp41": (6.15, 2, .66),
-            "beretta_m38a": (6.15, 2, .66), "m1_carbine": (3.2, 2.25, .7),
-        }[name]
-        straight_mag(mesh, -width/2, -span, width, thickness)
-    model(mesh, f"{name}_magazine", name, ())
-    if name == "enfield_no4t":
-        scope = Mesh()
-        for x0,x1,r0,r1 in ((-10,-7.5,1.24,.88),(-7.5,8,.88,.89),(8,13,.89,1.38)):
-            shell(scope,x0,x1,r0,r1,0)
-        for x,radius,sign in ((-10,1.24,-1),(13,1.38,1)):
-            opening(scope,x,radius,radius*.78,0,sign)
-            opening(scope,x-sign*.10,radius*.80,.001,0,sign,3)
-        model(scope,"enfield_no4t_scope",name,())
-
-
 def shaders():
     shader_root = ROOT / "pak/scripts"
     shader_root.mkdir(parents=True, exist_ok=True)
     sections = []
-    for name in (*ASSET_NAMES, "m1_carbine"):
+    for name in ASSET_NAMES:
         texture_path = f"models/parazit/arsenal/{name}"
         sections.append(f"""{texture_path}
 {{
@@ -569,20 +456,13 @@ def shaders():
 def main():
     for path in (MODEL_DIR,SOUND_DIR,WEAPON_DIR):
         path.mkdir(parents=True,exist_ok=True)
-    recipes=(
-        (bar, ((104,67,43),(48,49,43),(69,68,60),(51,48,38)), (1.05,122,.35,1.09)),
-        (lambda m:launcher(m,False),((95,74,45),(66,73,53),(83,88,66),(32,34,29)),(1.6,83,.68,1.42)),
-        (enfield,((102,65,41),(43,47,46),(72,76,71),(39,56,55)),(1.16,108,.42,1.12)),
-        (dp,((112,74,49),(39,45,43),(65,70,64),(48,44,37)),(1.24,101,.44,1.24)),
-        (lambda m, magazine=None:smg(m,"mp38",magazine),((89,61,42),(40,47,45),(65,68,65),(56,44,35)),(.78,166,.26,.88)),
-        (lambda m, magazine=None:smg(m,"mp41",magazine),((108,69,46),(46,50,45),(70,74,66),(58,48,38)),(.84,154,.29,.94)),
-        (lambda m:launcher(m,True),((98,74,44),(79,83,60),(106,105,78),(42,45,35)),(1.72,71,.75,1.56)),
-        (lambda m, magazine=None:smg(m,"beretta",magazine),((111,71,45),(45,45,42),(73,71,62),(42,41,38)),(.88,146,.30,1.02)),
+    profiles = (
+        (False, ((95, 74, 45), (66, 73, 53), (83, 88, 66), (32, 34, 29)), (1.6, 83, .68, 1.42), 1),
+        (True, ((98, 74, 44), (79, 83, 60), (106, 105, 78), (42, 45, 35)), (1.72, 71, .75, 1.56), 6),
     )
-    for i,(name,(shape,palette,audio)) in enumerate(zip(ASSET_NAMES,recipes)):
+    for name, (shield, palette, audio, i) in zip(ASSET_NAMES, profiles):
         mesh=Mesh()
-        muzzle,z=shape(mesh)
-        is_launcher=name in ("bazooka_m1","panzerschreck")
+        muzzle,z=launcher(mesh, shield)
         tags=(("tag_flash",(muzzle,0,z)),("tag_brass",(.2,1.65,1.5)))
         model(mesh,name,name,tags)
         min_x=min(v[0][0] for v in mesh.vertices)
@@ -590,28 +470,15 @@ def main():
         def place(point):
             x,y,z=point
             return (34+x*scale,-7+y*scale,5.5+z*scale)
-        if name in AUTOMATIC_RELOAD_MS:
-            view, magazine = Mesh(), Mesh()
-            shape(view, magazine)
-            model(view,f"{name}_view",name,tags,place)
-            model(magazine,f"{name}_view_magazine",name,(),place)
-        else:
-            model(mesh,f"{name}_view",name,tags,place)
+        model(mesh, f"{name}_view", name, tags, place)
         texture(name,palette,1944+i)
         icon(name,mesh)
         weapon_card(name, mesh, palette)
         sound(name,194400+i,*audio)
         auxiliary_audio(name,194500+i,audio[0],audio[1])
-        animations(name,is_launcher)
-        weapon_file(name,is_launcher)
-        accessories(name)
-        if is_launcher:
-            launcher_projectile(name)
-    weapon_card("m1_carbine", carbine_mesh(), ((98, 65, 41), (50, 53, 49), (76, 80, 72), (57, 57, 48)))
-    auxiliary_audio("carbine",194509,.75,170)
-    animations("m1_carbine",False)
-    weapon_file("m1_carbine",False)
-    accessories("m1_carbine")
+        animations(name)
+        weapon_file(name)
+        launcher_projectile(name)
     shaders()
 
 

@@ -760,7 +760,7 @@ typedef struct {
 	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
 	bool		parazitRifleTest;
-	weapon_stat_t arsenalStats[parazitArsenalCount];
+	weapon_stat_t arsenalStats[parazitArsenalSlotCount];
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
 	int			teamVoteCount;		// to prevent people from constantly calling votes

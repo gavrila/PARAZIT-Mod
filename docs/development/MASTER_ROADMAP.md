@@ -1,5 +1,14 @@
 # PARAZIT-MOD — COMPLETE AUTONOMOUS DEVELOPMENT MASTER SPECIFICATION
 
+## Active release order
+
+The December 13, 2026 release order limits active work to PARAZIT-Mod 2.6.0.
+Keep only M1 Bazooka and Panzerschreck in the release arsenal. The full
+nine-weapon history is preserved on `backup/2.6.0-nine-weapon-arsenal`.
+Preserve SERVER INFO, audit Player Profile and finish the 2.6.0 release
+checks before publishing. Retain the roadmap below for reference and stop
+development and recovery after 2.6.0 Stable is published.
+
 ## 1. EXECUTION ORDER AND AUTHORIZATION
 
 Repository:

@@ -39,19 +39,19 @@ menuDef {
 		visible 1
 		decoration
 	}
-	PROFILE_LINE( "player", 59, "name", .38 )
+	PROFILE_LINE( "player", 59, "name", .28 )
 	PROFILE_LINE( "playerTitle", 76, "ui_parazitProfileTitle", .21 )
-	PROFILE_LINE( "rank", 96, "ui_parazitProfileRank", .30 )
+	PROFILE_LINE( "rank", 96, "ui_parazitProfileRank", .24 )
 	PROFILE_LINE( "progress", 114, "ui_parazitProfileXP", .25 )
 	itemDef { rect 145 200 240 4 ownerdraw UI_PARAZIT_PROFILE_BAR visible 1 decoration }
 	itemDef { rect 424 175 21 21 ownerdraw UI_PARAZIT_PROFILE_FLAG visible 1 decoration }
 	PROFILE_LINE( "status", 139, "ui_parazitProfileStatus", .22 )
-	PROFILE_LINE( "combat", 157, "ui_parazitProfileCombat", .27 )
-	PROFILE_LINE( "accuracy", 179, "ui_parazitProfileAccuracy", .27 )
-	PROFILE_LINE( "matches", 201, "ui_parazitProfileMatches", .27 )
-	PROFILE_LINE( "playtime", 223, "ui_parazitProfilePlaytime", .27 )
-	PROFILE_LINE( "daily", 232, "ui_parazitProfileDaily", .28 )
-	PROFILE_LINE( "weekly", 250, "ui_parazitProfileWeekly", .28 )
+	PROFILE_LINE( "combat", 154, "ui_parazitProfileCombat", .22 )
+	PROFILE_LINE( "accuracy", 174, "ui_parazitProfileAccuracy", .22 )
+	PROFILE_LINE( "matches", 194, "ui_parazitProfileMatches", .22 )
+	PROFILE_LINE( "playtime", 214, "ui_parazitProfilePlaytime", .22 )
+	PROFILE_LINE( "daily", 234, "ui_parazitProfileDaily", .22 )
+	PROFILE_LINE( "weekly", 254, "ui_parazitProfileWeekly", .22 )
 	BUTTON( 145, 374, 84, 22, "^7REFRESH", .22, 16, uiScript parazitProfileRequest )
 	BUTTON( 233, 374, 84, 22, "^7LEADERS", .22, 16, close parazit_playerprofile ; open parazit_leaderboard )
 	BUTTON( 321, 374, 84, 22, "^7CUSTOM", .22, 16, close parazit_playerprofile ; open parazit_profilecustomize )
@@ -73,7 +73,7 @@ menuDef {
 	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7PERMANENT RANKS" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale .32 forecolor 1 1 1 1 visible 1 decoration }
 	PROFILE_LINE( "current", 75, "ui_parazitProfileRank", .30 )
 	PROFILE_LINE( "progress", 99, "ui_parazitProfileXP", .28 )
-	itemDef { rect 145 128 240 4 ownerdraw UI_PARAZIT_PROFILE_BAR visible 1 decoration }
+	itemDef { rect 145 190 240 4 ownerdraw UI_PARAZIT_PROFILE_BAR visible 1 decoration }
 	PROFILE_LINE( "ranks1", 143, "ui_parazitRankList1", .22 )
 	PROFILE_LINE( "ranks2", 164, "ui_parazitRankList2", .22 )
 	PROFILE_LINE( "ranks3", 185, "ui_parazitRankList3", .22 )

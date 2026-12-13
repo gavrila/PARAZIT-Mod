@@ -2914,24 +2914,9 @@ model="models/powerups/xp_key/key.md3"
         "icons/iconw_bomb", NULL, "Allied Bomb", 1, IT_WEAPON,
         WP_BOMB_ALLIES, WP_BOMB_ALLIES, WP_BOMB_ALLIES, "", ""
     },
-    {
-        "weapon_parazit_rifle", "sound/misc/w_pkup.wav",
-        { "models/parazit/arsenal/m1_carbine.md3", "models/parazit/arsenal/m1_carbine_view.md3", 0 },
-        "models/parazit/arsenal/m1_carbine_icon.tga", NULL, "M1 Carbine", 15, IT_WEAPON,
-        WP_PARAZIT_RIFLE, WP_PARAZIT_RIFLE, WP_PARAZIT_RIFLE, "", ""
-    },
-    {
-        "weapon_parazit_automatic", "sound/misc/w_pkup.wav",
-        { "models/parazit/arsenal/bar_m1918a2.md3", "models/parazit/arsenal/bar_m1918a2_view.md3", 0 },
-        "models/parazit/arsenal/bar_m1918a2_icon.tga", NULL, "Arsenal Automatic", 0, IT_WEAPON,
-        WP_PARAZIT_AUTOMATIC, WP_PARAZIT_AUTOMATIC, WP_PARAZIT_AUTOMATIC, "", ""
-    },
-    {
-        "weapon_parazit_scoped", "sound/misc/w_pkup.wav",
-        { "models/parazit/arsenal/enfield_no4t.md3", "models/parazit/arsenal/enfield_no4t_view.md3", 0 },
-        "models/parazit/arsenal/enfield_no4t_icon.tga", NULL, "Lee-Enfield No.4 (T)", 10, IT_WEAPON,
-        WP_PARAZIT_SCOPED, WP_PARAZIT_SCOPED, WP_PARAZIT_SCOPED, "", ""
-    },
+    { "weapon_parazit_rifle", nullptr, {}, nullptr, nullptr, nullptr, 0, IT_BAD },
+    { "weapon_parazit_automatic", nullptr, {}, nullptr, nullptr, nullptr, 0, IT_BAD },
+    { "weapon_parazit_scoped", nullptr, {}, nullptr, nullptr, nullptr, 0, IT_BAD },
     {
         "weapon_parazit_launcher", "sound/misc/w_pkup.wav",
         { "models/parazit/arsenal/bazooka_m1.md3", "models/parazit/arsenal/bazooka_m1_view.md3", 0 },

@@ -34,7 +34,7 @@ class CombatMediaPackageTest(unittest.TestCase):
     def test_arsenal_registry_has_complete_media(self):
         registry = (ROOT / "src/bgame/parazit_arsenal.h").read_text()
         stems = re.findall(r'\{ArsenalWeapon::\w+, TEAM_\w+, PC_\w+, ArsenalFamily::\w+, "[^"]+", "([^"]+)"\}', registry)
-        self.assertEqual(len(stems), 9)
+        self.assertEqual(stems, ["bazooka_m1", "panzerschreck"])
         self.assertEqual(len(set(stems)), len(stems))
         for stem in stems:
             with self.subTest(weapon=stem):
@@ -66,23 +66,7 @@ class CombatMediaPackageTest(unittest.TestCase):
                 hand = self.payloads[f"{base}_hands.md3"]
                 header = struct.unpack_from("<4si64s9i", hand)
                 self.assertEqual(header[:2], (b"IDP3", 15))
-                detachable = f"{base}_view_magazine.md3" in self.payloads
-                self.assertEqual(header[4:7], (frame_end, 6 if detachable else 5, 0))
-                if detachable:
-                    reload_start, reload_frames, reload_fps, *_ = map(int, cfg[8].split())
-                    reload_sound = self.payloads[f"sound/parazit/arsenal/{stem}_reload.wav"]
-                    with wave.open(io.BytesIO(reload_sound), "rb") as audio:
-                        self.assertAlmostEqual(audio.getnframes() / audio.getframerate(),
-                                               reload_frames / reload_fps, delta=1 / reload_fps)
-                    frame = reload_start + reload_frames // 2
-                    tag_offset = header[9] + frame * header[5] * 112
-                    tag, _, _, magazine_z = struct.unpack_from("<64s3f", hand, tag_offset)
-                    _, _, _, weapon_z = struct.unpack_from("<64s3f", hand, tag_offset + 112)
-                    self.assertEqual(tag.rstrip(b"\0"), b"tag_magazine")
-                    if stem == "dp27":
-                        self.assertGreater(magazine_z - weapon_z, 8)
-                    else:
-                        self.assertLess(magazine_z - weapon_z, -8)
+                self.assertEqual(header[4:7], (frame_end, 3, 0))
                 self.assertEqual(header[-1], len(hand))
 
     def test_launcher_projectile_models_match_their_weapon_scripts(self):
@@ -109,10 +93,10 @@ class CombatMediaPackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing combat media"):
             self.verify_payloads(payloads)
 
-    def test_rejects_missing_carbine_model(self):
+    def test_rejects_missing_bazooka_model(self):
         payloads = dict(self.payloads)
-        del payloads["models/parazit/arsenal/m1_carbine.md3"]
-        with self.assertRaisesRegex(ValueError, "missing combat media models/parazit/arsenal/m1_carbine"):
+        del payloads["models/parazit/arsenal/bazooka_m1.md3"]
+        with self.assertRaisesRegex(ValueError, "missing combat media models/parazit/arsenal/bazooka_m1"):
             self.verify_payloads(payloads)
 
     def test_rejects_changed_sound(self):

@@ -9,10 +9,9 @@
 - Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
 - Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
 - Add optional close-range explosion smoke, debris, an original audio tail, and brief scene lighting with distance and time limits.
-- Add nine WWII arsenal loadouts to Weapon Select in isolated test games. Each weapon has original world and first-person MD3 models, textures, icons, animation and synthesized sounds.
-- Add native bolt-action fire and a toggleable scope for the Lee-Enfield No.4 (T). Running, changing weapons and dying clear the scope.
+- Add M1 Bazooka and Panzerschreck loadouts for Allied and Axis Soldiers respectively to Weapon Select in isolated test games. Each weapon has original world and first-person MD3 models, textures, icons, animation and synthesized sounds.
 - Add distinct M1 Bazooka and Panzerschreck projectiles, impact attribution and inset camera labels.
-- Track shots, hits, kills, deaths and headshots by variant with `/arsenalstats` in opted-in test clients. Use variant identity for equipped HUD icons, dropped models and ammunition compatibility.
+- Track shots, hits, kills and deaths by launcher variant with `/arsenalstats` in opted-in test clients. Use variant identity for equipped HUD icons, dropped models and ammunition compatibility.
 
 ### Fixed
 

@@ -30,21 +30,25 @@ struct ArsenalDefinition {
 };
 
 inline constexpr ArsenalDefinition parazitArsenal[] = {
-	{ArsenalWeapon::Bar, TEAM_ALLIES, PC_SOLDIER, ArsenalFamily::Automatic, "M1918A2 BAR", "bar_m1918a2"},
+
 	{ArsenalWeapon::Bazooka, TEAM_ALLIES, PC_SOLDIER, ArsenalFamily::Launcher, "M1 Bazooka", "bazooka_m1"},
-	{ArsenalWeapon::Enfield, TEAM_ALLIES, PC_COVERTOPS, ArsenalFamily::Scoped, "Lee-Enfield No.4 (T)", "enfield_no4t"},
-	{ArsenalWeapon::Dp27, TEAM_ALLIES, PC_SOLDIER, ArsenalFamily::Automatic, "DP-27", "dp27"},
-	{ArsenalWeapon::Carbine, TEAM_ALLIES, PC_ENGINEER, ArsenalFamily::Rifle, "M1 Carbine", "m1_carbine"},
-	{ArsenalWeapon::Mp38, TEAM_AXIS, PC_MEDIC, ArsenalFamily::Automatic, "MP38", "mp38"},
-	{ArsenalWeapon::Mp41, TEAM_AXIS, PC_FIELDOPS, ArsenalFamily::Automatic, "MP41", "mp41"},
+
+
+
+
+
 	{ArsenalWeapon::Panzerschreck, TEAM_AXIS, PC_SOLDIER, ArsenalFamily::Launcher, "Panzerschreck", "panzerschreck"},
-	{ArsenalWeapon::Beretta, TEAM_AXIS, PC_ENGINEER, ArsenalFamily::Automatic, "Beretta M38A", "beretta_m38a"},
+
 };
 
-inline constexpr int parazitArsenalCount = sizeof(parazitArsenal) / sizeof(parazitArsenal[0]);
+// Keep sparse wire IDs and historical stat positions reserved.
+inline constexpr int parazitArsenalSlotCount = 9;
 
 constexpr const ArsenalDefinition *BG_ArsenalDefinition(int id) {
-	return id >= 1 && id <= parazitArsenalCount ? &parazitArsenal[id - 1] : nullptr;
+	for (const auto &definition : parazitArsenal) {
+		if (static_cast<int>(definition.id) == id) return &definition;
+	}
+	return nullptr;
 }
 
 constexpr bool BG_ArsenalAvailable(ArsenalWeapon id, team_t team, int playerClass) {
@@ -61,12 +65,7 @@ constexpr ArsenalWeapon BG_ParseArsenalWeapon(const char *text, team_t team, int
 
 // Shared wire slots identify weapon families. Unknown or unimplemented IDs have no carrier.
 constexpr weapon_t BG_ArsenalCarrier(int id) {
-	const auto *definition = BG_ArsenalDefinition(id);
-	if (!definition) return WP_NONE;
-	if (definition->family == ArsenalFamily::Automatic) return WP_PARAZIT_AUTOMATIC;
-	if (definition->id == ArsenalWeapon::Enfield) return WP_PARAZIT_SCOPED;
-	if (definition->family == ArsenalFamily::Launcher) return WP_PARAZIT_LAUNCHER;
-	return definition->id == ArsenalWeapon::Carbine ? WP_PARAZIT_RIFLE : WP_NONE;
+	return BG_ArsenalDefinition(id) ? WP_PARAZIT_LAUNCHER : WP_NONE;
 }
 
 constexpr bool BG_IsArsenalCarrier(int weapon) {
@@ -153,31 +152,17 @@ static_assert(BG_ArsenalAutomaticProfilesMatchRoster(), "Automatic profiles must
 
 constexpr int BG_ArsenalIdForMod(int mod) {
 	switch (mod) {
-		case MOD_PARAZIT_BAR: return static_cast<int>(ArsenalWeapon::Bar);
 		case MOD_PARAZIT_BAZOOKA: return static_cast<int>(ArsenalWeapon::Bazooka);
-		case MOD_PARAZIT_ENFIELD: return static_cast<int>(ArsenalWeapon::Enfield);
-		case MOD_PARAZIT_DP27: return static_cast<int>(ArsenalWeapon::Dp27);
-		case MOD_PARAZIT_RIFLE: return static_cast<int>(ArsenalWeapon::Carbine);
-		case MOD_PARAZIT_MP38: return static_cast<int>(ArsenalWeapon::Mp38);
-		case MOD_PARAZIT_MP41: return static_cast<int>(ArsenalWeapon::Mp41);
 		case MOD_PARAZIT_PANZERSCHRECK: return static_cast<int>(ArsenalWeapon::Panzerschreck);
-		case MOD_PARAZIT_BERETTA: return static_cast<int>(ArsenalWeapon::Beretta);
 		default: return 0;
 	}
 }
 
-constexpr bool BG_ArsenalIdsAreSequential() {
-	int expected = 1;
-	for (const auto &definition : parazitArsenal) {
-		if (static_cast<int>(definition.id) != expected++) return false;
-	}
-	return true;
-}
-
-static_assert(BG_ArsenalIdsAreSequential(), "Arsenal IDs must match their registry positions");
-
-static_assert(BG_ArsenalCarrier(5) == WP_PARAZIT_RIFLE && BG_ArsenalCarrier(9) == WP_PARAZIT_AUTOMATIC &&
-              BG_ArsenalCarrier(2) == WP_PARAZIT_LAUNCHER && BG_ArsenalCarrier(257) == WP_NONE);
-static_assert(BG_ParseArsenalWeapon("5", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::Carbine);
-static_assert(BG_ParseArsenalWeapon("5", TEAM_AXIS, PC_ENGINEER) == ArsenalWeapon::None);
-static_assert(BG_ParseArsenalWeapon("5x", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::None);
+static_assert(BG_ArsenalCarrier(2) == WP_PARAZIT_LAUNCHER);
+static_assert(BG_ArsenalCarrier(8) == WP_PARAZIT_LAUNCHER);
+static_assert(BG_ArsenalCarrier(5) == WP_NONE && BG_ArsenalCarrier(257) == WP_NONE);
+static_assert(BG_ParseArsenalWeapon("2", TEAM_ALLIES, PC_SOLDIER) == ArsenalWeapon::Bazooka);
+static_assert(BG_ParseArsenalWeapon("8", TEAM_AXIS, PC_SOLDIER) == ArsenalWeapon::Panzerschreck);
+static_assert(BG_ParseArsenalWeapon("5", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::None);
+static_assert(BG_ParseArsenalWeapon("2", TEAM_AXIS, PC_SOLDIER) == ArsenalWeapon::None);
+static_assert(BG_ParseArsenalWeapon("8x", TEAM_AXIS, PC_SOLDIER) == ArsenalWeapon::None);
