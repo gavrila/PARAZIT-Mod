@@ -164,7 +164,34 @@ def registrations():
     return sorted(result.values(), key=lambda item: item.name.lower())
 
 
+NATIVE_NOTES = {
+    'g_parazitMapVote': 'Enable experimental objective map voting.',
+    'g_parazitMapVoteTime': 'Voting duration in seconds (10-60).',
+    'g_parazitMapVoteMaxMaps': 'Maximum candidates (2-9).',
+    'g_parazitMapVoteMinAge': 'Exclude maps in the most recent N distinct maps (0-12).',
+    'g_parazitMapVoteMaps': 'Space-separated administrator-approved objective maps.',
+    'g_parazitMapVoteExclude': 'Space-separated map exclusions.',
+    'g_parazitRotationLimits': 'Per-map inclusive human player ranges, for example oasis:0-16.',
+    'g_parazitRotationFilterVotes': 'Also apply rotation population rules to objective map vote candidates.',
+    'g_parazitRotationHours': 'Server-local opening and closing hours by map, for example oasis:18-06.',
+    'g_parazitRotationMinAge': 'Minimum rotation age (0-12) and optional weights, for example oasis:5.',
+    'g_parazitBotTarget': 'Target total playing clients to fill with Omni-Bot (0 disables).',
+    'g_parazitBotReserve': 'Keep this many slots available to human connections (minimum 1).',
+    'g_parazitBotDifficulty': 'Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty.',
+    'g_parazitTeamBalance': 'Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play).',
+    'g_parazitPersistentStats': 'Save authenticated human player totals in SQLite (0 off, 1 on).',
+    'g_parazitRankStep': 'Eligible enemy kills per permanent rank, daily challenge and weekly challenge.',
+    'g_parazitReconnectWindow': 'Preserve team-change cooldown after reconnect for this many seconds (0-300).',
+    'g_parazitBackupInterval': 'Automatic private server backups (0 off; 5-1440 minutes).',
+    'g_parazitBackupRetention': 'Number of completed backups to retain (1-100).',
+    'lua_modules': 'Space-separated Lua scripts. Native Antirush runs independently of Lua.',
+    'lua_allowedModules': 'Optional module-signature allow-list. Leave empty to permit configured modules.',
+}
+
+
 def description(name, sources):
+    if name in NATIVE_NOTES:
+        return NATIVE_NOTES[name]
     if name in NOTES:
         return NOTES[name]
     source = sources.get(f"cvar.{name}.xml".casefold())
@@ -185,21 +212,7 @@ def quote(value):
 
 def generate():
     cvars = registrations()
-    # Cvar names are case-insensitive; preserve each document's actual filename.
-    sources = {source.name.casefold(): source for source in (ROOT / "doc/cvar").glob("cvar.*.xml")}
-    lines = [
-        "changequote(<<, >>)dnl", "include(<<project.m4>>)dnl", "dnl",
-        "// __title - complete mod configuration",
-        "// Gameplay/admin settings belong here; host settings are in server.cfg.",
-        "// Registered source defaults are used except explicitly marked starter choices.",
-        "// server.cfg loads this file, then server-private.cfg, before starting the map.",
-        "// Source template is generated with: python build-tools/generate_server_configs.py",
-        "// This covers server/game cvars, not personal client (cg_ / r_) settings.",
-        "// API keys/passwords belong only in server-private.cfg; never put real values in a PK3/ZIP.",
-        "// CVAR_LATCH settings require a map/server restart. Restart after editing Antirush files.",
-        "// See ANTIRUSH.md, VPN_BLOCKER.md and PRZAC.md for commands and detailed setup.",
-        "",
-    ]
+    lines = []
     groups = [
         ("Gameplay, administration and server defaults", lambda c: c.writable and not c.name.lower().startswith(("przac_", "g_vpn", "omnibot_", "vote_", "team_", "match_", "server_motd"))),
         ("Team, match and voting settings", lambda c: c.writable and c.name.lower().startswith(("vote_", "team_", "match_", "server_motd"))),
@@ -208,38 +221,16 @@ def generate():
         ("VPN blocker", lambda c: c.writable and c.name.lower().startswith("g_vpn")),
     ]
     owned_cvars = [c for c in cvars if c.name.lower() not in HOST_CVARS | PRIVATE_CVARS]
-    for title, matches in groups:
-        lines.extend(["// " + "=" * 74, "// " + title, "// " + "=" * 74, ""])
+    for _, matches in groups:
         for cvar in filter(matches, owned_cvars):
-            note = description(cvar.name, sources)
-            if note:
-                lines.append("// " + note)
-            if "CVAR_LATCH" in cvar.flags:
-                lines.append("// Latched: takes effect after a server restart.")
             value = STARTER_OVERRIDES.get(cvar.name, cvar.default)
-            if value != cvar.default:
-                lines.append("// Starter choice; registered code default: " + quote(cvar.default))
-            lines.extend([f"set {cvar.name} {quote(value)}", ""])
+            lines.append(f"set {cvar.name} {quote(value)}")
     lines.extend([
-        "// " + "=" * 74,
-        "// Additional native PARAZIT gameplay cvars",
-        "// " + "=" * 74,
-        "// Enable experimental objective map voting.",
         "set g_parazitMapVote \"0\"",
-        "",
-        "// Voting duration in seconds (10-60).",
         "set g_parazitMapVoteTime \"25\"",
-        "",
-        "// Maximum candidates (2-9).",
         "set g_parazitMapVoteMaxMaps \"6\"",
-        "",
-        "// Exclude maps in the most recent N distinct maps (0-12).",
         "set g_parazitMapVoteMinAge \"3\"",
-        "",
-        "// Space-separated administrator-approved objective maps.",
         "set g_parazitMapVoteMaps \"\"",
-        "",
-        "// Space-separated map exclusions.",
         "set g_parazitMapVoteExclude \"\"",
         "set g_parazitMapVoteResultTime \"4\"",
         "set g_parazitMapVoteRandom \"1\"",
@@ -248,65 +239,76 @@ def generate():
         "set g_parazitRotationThreshold \"12\"",
         "set g_parazitRotationSmallMaps \"\"",
         "set g_parazitRotationLargeMaps \"\"",
-        "// Per-map inclusive human player ranges, for example oasis:0-16.",
         "set g_parazitRotationLimits \"\"",
-        "// Also apply rotation population rules to objective map vote candidates.",
         "set g_parazitRotationFilterVotes \"0\"",
-        "// Server-local opening and closing hours by map, for example oasis:18-06.",
         "set g_parazitRotationHours \"\"",
-        "// Minimum rotation age (0-12) and optional weights, for example oasis:5.",
         "set g_parazitRotationMinAge \"0\"",
         "set g_parazitRotationWeights \"\"",
         "set g_parazitRotationPopularity \"0\"",
-        "// Target total playing clients to fill with Omni-Bot (0 disables).",
         "set g_parazitBotTarget \"0\"",
-        "// Keep this many slots available to human connections (minimum 1).",
         "set g_parazitBotReserve \"2\"",
-        "// Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty.",
         "set g_parazitBotDifficulty \"0\"",
         "set g_parazitBotMaps \"\"",
-        "// Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play).",
         "set g_parazitTeamBalance \"0\"",
         "set g_parazitBalanceCountBots \"0\"",
         "set g_parazitBalanceThreshold \"2\"",
         "set g_parazitBalanceSkill \"0\"",
-        "// Save authenticated human player totals in SQLite (0 off, 1 on).",
         "set g_parazitPersistentStats \"0\"",
-        "// Eligible enemy kills per permanent rank, daily challenge and weekly challenge.",
         "set g_parazitRankStep \"100\"",
         "set g_parazitDailyGoal \"10\"",
         "set g_parazitWeeklyGoal \"40\"",
-        "// Preserve team-change cooldown after reconnect for this many seconds (0-300).",
         "set g_parazitReconnectWindow \"0\"",
-        "// Automatic private server backups (0 off; 5-1440 minutes).",
         "set g_parazitBackupInterval \"0\"",
-        "// Number of completed backups to retain (1-100).",
         "set g_parazitBackupRetention \"7\"",
-        "",
-        '// Space-separated Lua scripts; native Antirush does not need a Lua module.',
         'set lua_modules ""',
-        '// Optional module-signature allow-list; empty permits the configured modules.',
         'set lua_allowedModules ""',
-        "",
-        "// Host and private settings are configured once in their owning files.",
     ])
-    for cvar in (c for c in cvars if c.name.lower() in HOST_CVARS | PRIVATE_CVARS):
-        owner = "server-private.cfg" if cvar.name.lower() in PRIVATE_CVARS else "server.cfg"
-        lines.append(f"// {cvar.name}: {owner}")
-    lines.extend([
+    config = "\n".join(lines) + "\n"
+    return config, cvars
+
+
+def cvar_reference(config, cvars):
+    sources = {path.name.casefold(): path for path in (ROOT / "doc/cvar").glob("cvar.*.xml")}
+    settings = active_settings(config)
+    lines = [
+        "# Server CVAR reference",
         "",
-        "// " + "=" * 74,
-        "// Read-only, engine/session state and development cvars (reference only)",
-        "// Nur lesbar, Engine-/Matchstatus und Entwicklung (nur Referenz)",
-        "// Do not enable these lines in a production configuration.",
-        "// Diese Zeilen in einer Produktionskonfiguration nicht aktivieren.",
-        "// " + "=" * 74,
-    ])
-    for cvar in (c for c in cvars if not c.writable):
-        reason = "read-only" if "CVAR_ROM" in cvar.flags else "cheat/development" if "CVAR_CHEAT" in cvar.flags else "engine/session state"
-        lines.append(f"// {cvar.name} {quote(cvar.default)} ({reason})")
-    lines.append("")
-    return "\n".join(lines), cvars
+        "The table lists public source defaults and the values shipped in `parazit.cfg`.",
+        "Host settings belong in `server.cfg`. Credentials belong in `server-private.cfg`.",
+        "Latched settings take effect after a restart.",
+        "",
+        "| CVAR | Compiled default | Configuration | Description |",
+        "| --- | --- | --- | --- |",
+    ]
+
+    def code(value):
+        return "`" + (value or "empty").replace("|", "\\|") + "`"
+
+    for cvar in cvars:
+        key = cvar.name.lower()
+        if not cvar.writable:
+            owner = ("Read-only" if "CVAR_ROM" in cvar.flags else
+                     "Development" if "CVAR_CHEAT" in cvar.flags else "Engine or session state")
+        elif key in PRIVATE_CVARS:
+            owner = "`server-private.cfg`"
+        elif key in HOST_CVARS:
+            owner = "`server.cfg`"
+        else:
+            owner = code(settings[key])
+        if "CVAR_LATCH" in cvar.flags:
+            owner += " (latched)"
+        note = description(cvar.name, sources).replace("|", "\\|")
+        lines.append(f"| `{cvar.name}` | {code(cvar.default)} | {owner} | {note} |")
+
+    lines.extend(["", "## Native settings outside the registration tables", "",
+                  "| CVAR | Shipped value | Description |", "| --- | --- | --- |"])
+    registered = {cvar.name.lower() for cvar in cvars}
+    for line in config.splitlines():
+        name = line.split()[1]
+        if name.lower() not in registered:
+            note = description(name, sources).replace("|", "\\|")
+            lines.append(f"| `{name}` | {code(settings[name.lower()])} | {note} |")
+    return "\n".join(lines) + "\n"
 
 
 def active_settings(text):
@@ -354,12 +356,16 @@ def main():
     parser.add_argument("--check", action="store_true", help="Fail if the tracked template is stale.")
     args = parser.parse_args()
     content, cvars = generate()
-    target = ROOT / "pkg/parazit.cfg.m4"
-    if args.check:
-        if target.read_text(encoding="utf-8") != content:
-            raise SystemExit("pkg/parazit.cfg.m4 is stale; run generate_server_configs.py")
-    else:
-        target.write_text(content, encoding="utf-8", newline="\n")
+    outputs = {
+        ROOT / "pkg/parazit.cfg.m4": content,
+        ROOT / "docs/SERVER_CVARS.md": cvar_reference(content, cvars),
+    }
+    for target, expected in outputs.items():
+        if args.check:
+            if target.read_text(encoding="utf-8") != expected:
+                raise SystemExit(f"{target.name} is stale; run generate_server_configs.py")
+        else:
+            target.write_text(expected, encoding="utf-8", newline="\n")
     counts = validate_templates()
     print(f"Verified {len(cvars)} unique registered cvars: {sum(c.writable for c in cvars)} configurable, "
           f"{sum(not c.writable for c in cvars)} documented as read-only/state/development; plus native MapVote settings.")

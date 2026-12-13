@@ -1,5 +1,7 @@
 # Server setup
 
+See the [server CVAR reference](SERVER_CVARS.md) for descriptions, defaults and configuration ownership.
+
 For mode selection, defaults, ranges and example configurations, see the
 [native game modes guide](GAME_MODES.md). Use the
 [manual graphical and gameplay checklist](MANUAL_GAMEPLAY_TESTS.md) for client

@@ -9,7 +9,10 @@
 - Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
 - Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
 - Add optional close-range explosion smoke, debris, an original audio tail, and brief scene lighting with distance and time limits.
-- Add original models, textures, silhouettes and client media definitions for the nine WWII arsenal weapons. Reserve a rifle carrier for extended-arsenal testing. Use synchronized rifle identity for equipped and dropped models, firing, reload and empty-trigger audio. Add isolated Limbo test loadouts for the BAR, DP-27, MP38, MP41, Beretta M38A, scoped Lee-Enfield No.4 (T), M1 Bazooka and Panzerschreck.
+- Add nine WWII arsenal loadouts to Weapon Select in isolated test games. Each weapon has original world and first-person MD3 models, textures, icons, animation and synthesized sounds.
+- Add native bolt-action fire and a toggleable scope for the Lee-Enfield No.4 (T). Running, changing weapons and dying clear the scope.
+- Add distinct M1 Bazooka and Panzerschreck projectiles, impact attribution and inset camera labels.
+- Track shots, hits, kills, deaths and headshots by variant with `/arsenalstats` in opted-in test clients. Use variant identity for equipped HUD icons, dropped models and ammunition compatibility.
 
 ### Fixed
 
@@ -23,6 +26,10 @@
 - Prevent slow loading-screen draws from forcing another redraw for each registered asset.
 - Restrict dragging of wounded players to nearby teammates and prevent pulls through intervening geometry.
 - Preserve primary reserve rounds and rifle grenades when weapons are dropped. Block manual drops while using deployed or mounted weapons.
+
+### Modified
+
+- Keep only active settings in the generated `parazit.cfg`. Document defaults, descriptions, configuration ownership and engine-managed CVARs in the server CVAR reference.
 
 ## 2.5.3 (2026-12-11)
 

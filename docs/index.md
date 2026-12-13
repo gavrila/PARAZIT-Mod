@@ -13,7 +13,9 @@ in the same checkout as this site.
 :caption: Server administration
 
 SERVER_SETUP
+SERVER_CVARS
 GAME_MODES
+WWII_ARSENAL
 MANUAL_GAMEPLAY_TESTS
 MAP_VOTING_2.3.6
 MAP_ROTATION_2.3.7

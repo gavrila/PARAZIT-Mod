@@ -1,0 +1,418 @@
+# Server CVAR reference
+
+The table lists public source defaults and the values shipped in `parazit.cfg`.
+Host settings belong in `server.cfg`. Credentials belong in `server-private.cfg`.
+Latched settings take effect after a restart.
+
+| CVAR | Compiled default | Configuration | Description |
+| --- | --- | --- | --- |
+| `bot_enable` | `0` | Engine or session state |  |
+| `cg_letterbox` | `0` | Engine or session state |  |
+| `dedicated` | `0` | Engine or session state | set server mode. |
+| `developer` | `0` | Engine or session state |  |
+| `fraglimit` | `0` | `0` |  |
+| `g_admin` | `empty` | `1` (latched) | Admin command system; set to 1 to enable (!help, !levedit, etc.). |
+| `g_adminChat` | `1` | `1` | enables admin chat visibility for privileged players. |
+| `g_adminLog` | `admin.log` | `admin.log` | set filename used for admin command logging. |
+| `g_alliedmapxp` | `0` | Read-only |  |
+| `g_alliedmaxlives` | `0` | `0` (latched) | sets maximum number of lives for Allied players. |
+| `g_alliedwins` | `0` | Read-only |  |
+| `g_allowDropWeapon` | `0` | `0` | allow players to drop their primary weapon. |
+| `g_allowShareClip` | `1` | `1` | Allow players to share a full spare magazine with a nearby teammate who can use it (0: off, 1: on). |
+| `g_altStopwatchMode` | `0` | `0` | enable/disable alternative stopwatch gametype. |
+| `g_ammoFireDelayNudge` | `0` | `0` | adjusts the fire delay for weapons in milliseconds. |
+| `g_ammoNextDelayNudge` | `0` | `0` | adjusts the next-shot delay for weapons in milliseconds. |
+| `g_ammoRechargeTime` | `60000` | `60000` | set time interval between ammo-pack cabinet respawns. |
+| `g_ammoUnlimited` | `0` | `0` | enables unlimited ammunition for all weapons. |
+| `g_antilag` | `1` | Read-only |  |
+| `g_antirush` | `0` | `0` | 0 = off; 1 = legacy name rules; 2 = native Antirush. See ANTIRUSH.md. |
+| `g_antirushTime` | `30` | `30` | Protection seconds for legacy mode 1 only. Mode 2 uses antirush/antirush.cfg. |
+| `g_antiwarp` | `1` | `1` | enable/set bitflags for antiwarp functionality. |
+| `g_artilleryHints` | `1` | `1` | enable friendly artillery zone warnings. |
+| `g_autoFireteams` | `1` | `1` | enables/disables automatic fireteam placement. |
+| `g_autoReferee` | `empty` | `server-private.cfg` |  |
+| `g_autoShoutcaster` | `empty` | `server-private.cfg` |  |
+| `g_axismapxp` | `0` | Read-only |  |
+| `g_axismaxlives` | `0` | `0` (latched) | sets maximum number of lives for Axis players. |
+| `g_axiswins` | `0` | Read-only |  |
+| `g_balancedteams` | `0` | Read-only |  |
+| `g_banIPs` | `empty` | `empty` |  |
+| `g_bannerLocation` | `0` | `0` | set banner location. |
+| `g_banners` | `0` | `0` | set number of banners to display. |
+| `g_bannerTime` | `5` | `5` | set the duration of display for each banner. |
+| `g_bluelimbotime` | `30000` | `30000` (latched) | the amount of time between Allied team respawns. |
+| `g_bulletmode` | `0` | `0` | set active bulletmode. |
+| `g_bulletmodeDebug` | `0` | `0` | set bitflags for bulletmode debugging. |
+| `g_bulletmodeReference` | `1` | `1` | set reference bulletmode for comparison. |
+| `g_bulletmodeTrail` | `0` | `0` | set maximum number of bullet trails to render. |
+| `g_campaignFile` | `empty` | `empty` | set campaign filename. |
+| `g_canisterKick` | `0` | `0` | Enable kicking eligible grenades, loose dynamite, smoke/gas canisters, and bombs (0: off, 1: on). |
+| `g_canisterKickDistance` | `250` | `250` | Projectile kick speed, clamped to 50-1000. |
+| `g_canisterKickOwner` | `0` | `0` | Transfer eligible projectile ownership to the kicker (0: off, 1: on). Hand grenades always retain their original owner. |
+| `g_censor` | `0` | `0` | enable/disable word-censor feature. |
+| `g_censorPenalty` | `0` | `0` | set bitflags for censorship penalties. |
+| `g_classChange` | `0` | `0` | enables/disables friendly corpse class tealing. |
+| `g_classesMaxHP` | `0 0 0 0 0` | `0 0 0 0 0` | override maximum HP per player class. |
+| `g_complaintlimit` | `6` | `6` | sets the maximum number of complaints a player can receive per map. |
+| `g_countryflags` | `1` | `1` | enables country flag display next to player names. |
+| `g_covertops` | `0` | `0` | set bitflags for covertops behavior. |
+| `g_covertopsChargeTime` | `30000` | `30000` (latched) | set amount of time for covertops to recharge. |
+| `g_currentCampaign` | `empty` | Read-only |  |
+| `g_currentCampaignMap` | `0` | Read-only |  |
+| `g_currentRound` | `0` | Engine or session state |  |
+| `g_damageweapons` | `0` | `0` | controls weapon damage modifications. |
+| `g_damagexp` | `0` | `0` | enables XP for weapons damage awarded based on damage inflicted. |
+| `g_debugAlloc` | `0` | `0` | enables debugging of the game's server stack. |
+| `g_debugConstruct` | `0` | Development | enables a smaller charge penalty for constructing. |
+| `g_debugDamage` | `0` | Development | enables debug information for inflicted damage. |
+| `g_debugMove` | `0` | `0` | enables debug information for player movement. |
+| `g_debugSkills` | `0` | `0` | enables debugging of the skills system. |
+| `g_defaultSkills` | `empty` | `empty` | Optional starting skill levels; leave empty for the built-in defaults. |
+| `g_disableComplaints` | `0` | `0` | disables fiendly death complaints for certain weapons. |
+| `g_djHeight` | `1.4` | `1.4` | set double jump height multiplier. |
+| `g_doubleJump` | `0` | `0` | toggle double jump. |
+| `g_doWarmup` | `0` | `0` |  |
+| `g_dragCorpse` | `0` | `0` | enables corpse dragging. |
+| `g_dropAmmo` | `0` | `0` | enables ammo crate drops on field ops death. |
+| `g_dropHealth` | `0` | `0` | enables heath pack drops on medic death. |
+| `g_dropObj` | `0` | `0` | set how many times per life a player can drop an objective. |
+| `g_dualSMG` | `0` | `0` | enables dual SMG akimbo weapons. |
+| `g_dynamiteTime` | `30` | `30` | sets the timer for dynamite in seconds. |
+| `g_enforcemaxlives` | `1` | `1` | enables player tracking to enforce max lives between connects. |
+| `g_engineerChargeTime` | `30000` | `30000` (latched) | set amount of time for engineer to recharge. |
+| `g_engineers` | `0` | `0` | set bitflags for engineer behavior. |
+| `g_fastres` | `0` | `0` | enables fast player revives. |
+| `g_fear` | `0` | `0` | awards a kill to on attacker if their victim suicides. |
+| `g_filterBan` | `1` | `1` | filters players joining the server. |
+| `g_filtercams` | `0` | `0` | removes players from camera views. |
+| `g_fixedphysics` | `1` | `1` | enable/disable physics corrections. |
+| `g_fixedphysicsfps` | `125` | `125` | sets the emulated FPS used for fixed physics. |
+| `g_forcerespawn` | `0` | `0` | forces a player to go into limbo after a specified amount of time. |
+| `g_friendlyFire` | `1` | `1` | set bitflags for friendly fire behavior. |
+| `g_gametype` | `4` | `2` (latched) | set general mode of gameplay. |
+| `g_glow` | `0` | `0` | makes all players emit a colored glow. |
+| `g_goomba` | `0` | `0` | enables damage from above. |
+| `g_gravity` | `800` | `800` | sets the amount of gravity. |
+| `g_headshot` | `0` | `0` | set bitflags for headshot beahvior. |
+| `g_healthRechargeTime` | `10000` | `10000` | set time interval between ammo-pack cabinet respawns. |
+| `g_heavyWeaponRestriction` | `100` | `100` | sets a limit of heavy weapons that can be used at once per team. |
+| `g_hitmode` | `0` | `0` | set active hitmode. |
+| `g_hitmodeAntilag` | `800` | `800` | set maximum amount of antilag in milliseconds. |
+| `g_hitmodeAntilagLerp` | `1` | `1` | enable/disable antilag lerping. |
+| `g_hitmodeDebug` | `0` | `0` | set bitflags for hitmode debugging. |
+| `g_hitmodeFat` | `0` | `0` | set increased torso-box size in inches. |
+| `g_hitmodeGhosting` | `0` | `0` | set lifetime of hit ghosting in milliseconds. |
+| `g_hitmodeReference` | `1` | `1` | set reference hitmode for comparison. |
+| `g_hitmodeZone` | `1` | `1` | set zone for debugging. |
+| `g_inactivity` | `0` | `0` | set player inactivity limit. |
+| `g_inactivityOptions` | `0` | `0` | set bitflags for inactivity behavior. |
+| `g_instantJoinTeam` | `0` | `0` | bypass reinforcement wave wait when joining a team. |
+| `g_instantSpawn` | `0` | `0` | enables instant spawning without waiting for the next spawn wave. |
+| `g_intermissionReadyPercent` | `100` | `100` | sets the percentage of 'readied' players needed to end intermission. |
+| `g_intermissionTime` | `60` | `60` | sets the intermission duration. |
+| `g_ipcomplaintlimit` | `3` | `3` | set maximum number of unique complaints allowed for a player. |
+| `g_kickMessage` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | set kick message. |
+| `g_kickTime` | `2m` | `2m` | set duration to ban kicked players. |
+| `g_killAssistances` | `1` | `1` | enables kill assistance tracking and announcements. |
+| `g_killingSpree` | `0` | `0` (latched) | set killing spree mode. |
+| `g_killSpreeLevels` | `empty` | `empty` | Space-separated kill counts; empty uses built-in spree thresholds. |
+| `g_knifeonly` | `0` | `0` | enable/disable knife-only game mode. |
+| `g_knockback` | `1000` | `1000` | set knockback effect. |
+| `g_landminetimeout` | `1` | `1` | enable/disable landmine and tripmine cleanup upon owner disconnect. |
+| `g_levels_battlesense` | `empty` | `empty` | graduated levels of battlesense XP. |
+| `g_levels_covertops` | `empty` | `empty` | graduated levels of covertops XP. |
+| `g_levels_engineer` | `empty` | `empty` | graduated levels of engineer XP. |
+| `g_levels_fieldops` | `empty` | `empty` | graduated levels of fieldops XP. |
+| `g_levels_lightweapons` | `empty` | `empty` | graduated levels of lightweapons XP. |
+| `g_levels_medic` | `empty` | `empty` | graduated levels of medic XP. |
+| `g_levels_soldier` | `empty` | `empty` | graduated levels of soldier XP. |
+| `g_lms_currentMatch` | `0` | Read-only |  |
+| `g_lms_followTeamOnly` | `1` | `1` | enable/disable same-team spectator restriction. |
+| `g_lms_lockTeams` | `0` | `0` | enable/disable locked teams during match play. |
+| `g_lms_matchlimit` | `2` | `2` | set maximum number of matches to play before nextmap. |
+| `g_lms_roundlimit` | `3` | `3` | set maximum number of rounds to play before match ends. |
+| `g_lms_teamForceBalance` | `1` | `1` | enable/disable passive team balancing. |
+| `g_log` | `empty` | `games.log` | set game log output file. |
+| `g_logOptions` | `0` | `33` | Flags: 1 = date/time, 2 = weapon stats, 4 = reserved, 8 = bans, 16 = legacy date/time, 32 = objectives. |
+| `g_logSync` | `0` | `0` | enable/disable log file sync. |
+| `g_loseSpreeLevels` | `empty` | `empty` | Space-separated death counts; empty uses built-in losing-spree thresholds. |
+| `g_LTChargeTime` | `40000` | `40000` (latched) | set amount of time for fieldops to recharge. |
+| `g_mapConfigs` | `empty` | `empty` | Optional directory for per-map cfg files; empty disables per-map overrides. |
+| `g_mapRecords` | `1` | `1` | 0 = off; 1 = SQLite map records. Commands: !records and !stats. |
+| `g_mapScriptDirectory` | `empty` | `mapscripts` | Loose map-script directory; the starter selects the supplied mapscripts folder. |
+| `g_maxGameClients` | `0` | `0` (latched) | sets the maximum number of players that can be in the game at one time. |
+| `g_maxlives` | `0` | `0` (latched) | sets maximum number of lives for all players. |
+| `g_maxlivesRespawnPenalty` | `0` | `0` (latched) | sets the penalty for a player after their lives have run out. |
+| `g_medicChargeTime` | `45000` | `45000` (latched) | set amount of time for medic to recharge. |
+| `g_medics` | `0` | `0` | set bitflags for medic behavior. |
+| `g_medicSelfHealDelay` | `0` | `0` | set self-healing delay for medic in milliseconds. |
+| `g_minGameClients` | `8` | `8` |  |
+| `g_misc` | `0` | `0` | set various bitflags. |
+| `g_missileCams` | `47` | `47` | Server allow-list bitmask (0-63): 1 Panzer, 2 mortar, 4 rifle grenade, 8 hand grenade, 32 artillery. Bit 16 is ignored. Default: 47. Objective camera remains in the Limbo panel. |
+| `g_missileSpeed` | `0` | `0` | Panzerfaust rocket speed in game units per second; 0 uses 2500, or 300 in guided mode. Positive values are clamped to 100-5000, with a guided maximum of 300. |
+| `g_moverScale` | `1.0` | `1.0` | adjusts the speed of movers. |
+| `g_movespeed` | `76` | Development | sets the movement speed of players. |
+| `g_multiReviveTime` | `2000` | `2000` | sets the time window in milliseconds for counting consecutive revives as a multi-revive. |
+| `g_muteTime` | `0` | `0` | specifies how long a mute should last. |
+| `g_needpass` | `0` | Read-only |  |
+| `g_nextTimeLimit` | `0` | Engine or session state |  |
+| `g_noAttackInvul` | `0` | `0` | prevents players from attacking while spawn-invulnerable. |
+| `g_noCharge` | `0` | `0` | disables class ability charge bars, giving unlimited ability usage. |
+| `g_noReload` | `0` | `0` | disables weapon reloading, giving unlimited clip ammunition. |
+| `g_noTeamSwitching` | `0` | `0` | disables team switching during a match. |
+| `g_oldCampaign` | `empty` | Read-only |  |
+| `g_oss` | `2047` | `2047` | Supported-client OS/architecture bitmask advertised to the server browser. |
+| `g_packDistance` | `1` | `1` | sets the multiplier of throw distance for ammo and health packs. |
+| `g_panzerWar` | `0` | `0` | enable/disable panzer-war game mode. |
+| `g_parazit_buildTarget` | `<build-dependent>` | Read-only |  |
+| `g_parazit_repoLCDate` | `<build-dependent>` | Read-only |  |
+| `g_parazit_repoLCRev` | `<build-dependent>` | Read-only |  |
+| `g_parazit_repoUUID` | `<build-dependent>` | Read-only |  |
+| `g_parazit_title` | `<build-dependent>` | Read-only |  |
+| `g_parazitAlarmLifetime` | `30` | `30` | Lifetime of deployed alarms in seconds (5-120). |
+| `g_parazitAlarmRadius` | `96` | `96` | Enemy detection range in game units (48-160), with clear line of sight required. |
+| `g_parazitAlarmTrap` | `0` | `0` | Permit Engineers to deploy a one-use sound alarm during live play. |
+| `g_parazitAmmoDrop` | `0` | `0` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
+| `g_parazitAmmoDropLifetime` | `15` | `15` | Lifetime of a dropped player magazine in seconds (3-30). |
+| `g_parazitBounty` | `0` | `0` | Optional live human kill-streak bounty announcements and rewards (0: off, 1: on). |
+| `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
+| `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |
+| `g_parazitFirstBlood` | `0` | `0` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
+| `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
+| `g_parazitGrenadeThrowback` | `0` | `0` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |
+| `g_parazitKillCam` | `1` | `1` | Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent. |
+| `g_parazitMVP` | `0` | `0` | Announce the highest-scoring human player at live match end (0: off, 1: on). |
+| `g_parazitNemesis` | `0` | `0` | Optional repeated-opponent kill announcements and rewards (0: off, 1: on). |
+| `g_parazitNemesisKills` | `3` | `3` | Human kills of the same opponent that trigger nemesis status (2-100 per map). |
+| `g_parazitNemesisXP` | `2` | `2` | Battle Sense points for reaching the nemesis threshold (0-100). |
+| `g_parazitObjectiveCam` | `1` | `1` | Enable the native Limbo objective camera (0: off, 1: on). Clients also control this view with cg_parazitObjectiveCam. |
+| `g_parazitRandomEventDuration` | `30` | `30` | Duration of each random event in seconds, clamped to 5-300. |
+| `g_parazitRandomEventInterval` | `180` | `180` | Seconds between random events, clamped to 60-3600. |
+| `g_parazitRandomEvents` | `0` | `0` | Enable timed random events; 0 disables and 1 enables. |
+| `g_parazitRandomEventTypes` | `1023` | `1023` | Bitmask 1-1023: 1 low gravity, 2 speed, 4 combined, 8 knife party, 16 sniper war, 32 panzer madness, 64 unlimited ammo, 128 headshot only, 256 random weapon, 512 double XP; default 1023 enables all. |
+| `g_parazitRevengeXP` | `1` | `1` | Battle Sense points for a revenge kill (0-100). |
+| `g_password` | `none` | `server-private.cfg` | set password for connecting clients. |
+| `g_pickAnyWeapon` | `0` | `0` | allow players to pick up any weapon regardless of class. |
+| `g_playDead` | `0` | `0` | enables players to play dead. |
+| `g_poisonSyringes` | `0` | `0` | enables the use of poison syringes. |
+| `g_privateMessages` | `0` | `0` | enables private messaging. |
+| `g_proneDelay` | `0` | `0` | enable/disable extended prone dela. |
+| `g_protestMessage` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | sets a short footer message for players disconnected as punishment. |
+| `g_redlimbotime` | `30000` | `30000` (latched) | the amount of time between Axis team respawns. |
+| `g_reflectFriendlyFire` | `100` | `100` | sets the percentage of friendly fire to reflect to the attacker. |
+| `g_restarted` | `0` | Read-only |  |
+| `g_revenge` | `0` | `0` | enables the revenge feature which announces when a player kills someone who recently killed them. |
+| `g_reviveSpreeOptions` | `1` | `1` | controls revive spree announcement options. |
+| `g_rockets` | `0` | `0` | Panzerfaust behavior bitmask: 1 steer with the shooter's aim, 2 seek visible enemies ahead, 3 combine both. Default: 0. Guidance takes precedence over rocket gravity. |
+| `g_saveCampaignStats` | `1` | `1` | enables persistent stats across all the maps in a campaign. |
+| `g_scriptDebug` | `0` | Development | enables debug of map script parsing. |
+| `g_scriptDebugLevel` | `0` | Development | enables script generated debug output. |
+| `g_scriptName` | `empty` | Development | sets an alternative mapscript to use on a map. |
+| `g_shortcuts` | `0` | `0` | enable/disable text shortcuts. |
+| `g_shoutcastpassword` | `empty` | `server-private.cfg` | set password for clients to use shoutcasting. |
+| `g_shove` | `0` | `0` | set player shoving distance. |
+| `g_shoveNoZ` | `0` | `0` | enable/disable supression of Z-axis shoving. |
+| `g_shutdownExit` | `0` | `0` |  |
+| `g_sk5_battle` | `1` | `1` | set bitflags for 5th-level battle-sense skill. |
+| `g_sk5_cvops` | `7` | `7` | set bitflags for 5th-level covertops skill. |
+| `g_sk5_eng` | `127` | `127` | set bitflags for 5th-level engineer skill. |
+| `g_sk5_fdops` | `3` | `3` | set bitflags for 5th-level fieldops skill. |
+| `g_sk5_lightweap` | `1` | `1` | set bitflags for 5th-level light-weapons skill. |
+| `g_sk5_medic` | `243` | `243` | set bitflags for 5th-level medic skill. |
+| `g_sk5_soldier` | `7` | `7` | set bitflags for 5th-level soldier skill. |
+| `g_skills` | `0` | `0` | set bitflags for skills related behavior. |
+| `g_slashKill` | `0` | `0` | set client /kill behavior mode. |
+| `g_smoothClients` | `1` | `1` | enable/disable missed client frames smoothing. |
+| `g_snap` | `7` | `7` | set bitflags for server floating point value snapping. |
+| `g_sniperWar` | `0` | `0` | enable/disable sniper-war game mode. |
+| `g_soldierChargeTime` | `20000` | `20000` (latched) | set amount of time for soldier to recharge. |
+| `g_soldiers` | `0` | `0` | set bitflags for soldier behavior. |
+| `g_spawnInvul` | `3` | `3` | sets spawn invulnerability period for players. |
+| `g_spawnInvulNoClip` | `0` | `0` | enables noclip during spawn invulnerability, allowing players to pass through teammates. |
+| `g_spectator` | `0` | `0` | set bitflags for spectator actions. |
+| `g_spectatorInactivity` | `0` | `0` | set spectator inactivity limit. |
+| `g_spectatorNames` | `1` | `1` | controls whether spectator names are visible to other players. |
+| `g_speed` | `320` | `320` | set player baseline speed. |
+| `g_swapteams` | `0` | Read-only |  |
+| `g_teamChangeDelay` | `0` | `0` | sets the delay in seconds before a player can switch teams again. |
+| `g_teamDamageMinHits` | `6` | `6` | set friendly-fire tolerance minimum hits. |
+| `g_teamDamageRestriction` | `0` | `0` | set friendly-fire tolerance percentage. |
+| `g_teamForceBalance` | `0` | `1` | force team balance. |
+| `g_test` | `0` | Engine or session state |  |
+| `g_truePing` | `1` | `1` | enable/disable true ping calculation. |
+| `g_userAlliedRespawnTime` | `0` | `0` | the amount of time between Allied team respawns. |
+| `g_userAxisRespawnTime` | `0` | `0` | the amount of time between Axis team respawns. |
+| `g_userConfig` | `parazit.db` | `parazit.db` | SQLite user database filename. Keep the existing database when updating. |
+| `g_userTimeLimit` | `0` | `0` |  |
+| `g_voiceChatsAllowed` | `4` | `4` | set maximum number of voice chats per 30 second period. |
+| `g_vpnBlockerApiKey1` | `empty` | `server-private.cfg` | VPN provider key. Leave empty here; put private keys in server-private.cfg. |
+| `g_vpnBlockerApiKey2` | `empty` | `server-private.cfg` | ipapi.is provider key. Leave empty here; put private keys in server-private.cfg. |
+| `g_vpnBlockerBanMessageBlacklist` | `empty` | `empty` | Connection rejection message for manually blacklisted addresses; empty uses the built-in fallback. |
+| `g_vpnBlockerBanMessageVPN` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | Connection rejection message for detected VPN/proxy addresses. |
+| `g_vpnBlockerDBPath` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | Separate SQLite VPN database for IP allow/block lists and authenticated GUID exceptions; compatible with the old JAR schema. |
+| `g_vpnBlockerEnabled` | `0` | `0` | 0 = off; 1 = asynchronous VPN/blacklist checks. See VPN_BLOCKER.md. |
+| `g_vpnBlockerMaxLevel` | `0` | `0` | Authenticated admin levels ABOVE this value bypass VPN checks. |
+| `g_warmup` | `60` | `60` | sets warmup period before match begins. |
+| `g_warnBanLevel` | `100` | `100` | sets the warning level at which a player is automatically banned. |
+| `g_warnDecay` | `1` | `1` | enables automatic decay of player warning levels over time. |
+| `g_warnMuteLevel` | `50` | `50` | sets the warning level at which a player is automatically muted. |
+| `g_watermark` | `parazit` | `parazit` | set server watermark used for client display. |
+| `g_watermarkFadeAfter` | `60` | `60` | set amount of time before watermark begins to fade. |
+| `g_watermarkFadeTime` | `60` | `60` | set amount of time to fade watermark. |
+| `g_weapons` | `0` | `0` | set bitflags for various weapons behavior. |
+| `g_weaponScriptsDir` | `empty` | `empty` (latched) | Custom weapon script directory. Must be distributed to clients; restart the map after changing. |
+| `g_weaponsenable` | `0` | `0` | enable/disable special weapons. |
+| `g_wolfrof` | `0` | `0` | enable/disable &rtcw:name; rate of fire. |
+| `g_xpCap` | `0` | `0` | set XP-limit action. |
+| `g_xpMax` | `0` | `0` | set XP-limit amount. |
+| `g_xpSave` | `0` | `0` (latched) | enable/disable XP-save feature. |
+| `g_xpSaveTimeout` | `1h` | `1h` | set XP-save duration. |
+| `gamedate` | `<build-dependent>` | Read-only |  |
+| `gamename` | `<build-dependent>` | Read-only |  |
+| `gameState` | `-1` | Read-only |  |
+| `mapname` | `empty` | Read-only |  |
+| `match_latejoin` | `1` | `1` | enable/disable allowing players to join a match in progress. |
+| `match_minplayers` | `4` | `4` | set minimum number of players required for match to begin. |
+| `match_mutespecs` | `0` | `0` | enable/disable muting of spectators. |
+| `match_readypercent` | `100` | `100` | set percentage of players required to be ready. |
+| `match_timeoutcount` | `3` | `3` | set maximum number of times non-referees can pause the match. |
+| `match_timeoutlength` | `180` | `180` | set duration of player-timeout. |
+| `match_warmupDamage` | `1` | `1` | enable/disable damage during warmup. |
+| `mod_binary` | `<build-dependent>` | Read-only |  |
+| `mod_url` | `<build-dependent>` | Read-only |  |
+| `mod_version` | `<build-dependent>` | Read-only |  |
+| `nextcampaign` | `empty` | Engine or session state |  |
+| `nextmap` | `empty` | Engine or session state |  |
+| `omnibot_enable` | `1` | `0` | Enable native Omni-bot support. Set omnibot_path to the matching bot installation. |
+| `omnibot_flags` | `0` | `0` |  |
+| `omnibot_path` | `empty` | `empty` | Directory containing the architecture-matched Omni-bot library. |
+| `omnibot_playing` | `0` | Read-only |  |
+| `P` | `empty` | Engine or session state |  |
+| `pmove_fixed` | `0` | `0` |  |
+| `pmove_msec` | `8` | `8` |  |
+| `przac_antiTamper` | `1` | `1` | enables PRZAC anti-tamper protection to detect modifications to the client game module. |
+| `przac_autoBan` | `0` | `0` | Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database. |
+| `przac_autoKick` | `1` | `1` | enables automatic kicking of players detected cheating by PRZAC. |
+| `przac_cheatCvarFile` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | sets the configuration file containing CVAR names to scan for on clients during CVAR scan cycles. |
+| `przac_cheatDbFile` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | sets the configuration file containing the cheat signature database for PRZAC module scanning. |
+| `przac_cheatFile` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | sets the configuration file containing cheat signature definitions for PRZAC detection. |
+| `przac_checkCvars` | `1` | `1` | enables PRZAC CVAR checking to detect known cheat CVARs on clients. |
+| `przac_checkSpeedhack` | `0` | `0` | enables PRZAC speedhack detection. |
+| `przac_checkWallhack` | `1` | `1` | enables PRZAC wallhack detection. |
+| `przac_cvarFile` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | Optional legacy PRZAC cvar-list file. See PRZAC.md for current rule files. |
+| `przac_cvarScan` | `0` | `0` | enables PRZAC CVAR scanning to detect cheat CVARs injected by external programs. |
+| `przac_cvarScanDelay` | `750` | `750` | sets the delay in milliseconds between individual CVAR scan requests sent to the client. |
+| `przac_cvarScanInterval` | `300000` | `300000` | sets the interval in milliseconds between complete CVAR scan cycles. |
+| `przac_cvarScanMaxWarnings` | `1` | `1` | sets the maximum number of CVAR scan warnings before a player is kicked or banned. |
+| `przac_cvarScanWait` | `10000` | `10000` | sets the initial wait time in milliseconds before PRZAC begins CVAR scanning after a client connects. |
+| `przac_enable` | `1` | `1` | enables the PRZAC anticheat system. |
+| `przac_forceCvarFile` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | Forced client cvars; reload with !przac_reload after editing. |
+| `przac_heartbeatTimeout` | `60000` | `60000` | sets the timeout in milliseconds for PRZAC client heartbeats. |
+| `przac_logFile` | `przac/przac.log` | `przac/przac.log` | sets the filename for the PRZAC anticheat log. |
+| `przac_md5File` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload. |
+| `przac_memoryScan` | `0` | `0` | Opt-in Windows process-memory fingerprint scan (0 = disabled, 1 = enabled; default 0). |
+| `przac_moduleScan` | `1` | `1` | Loaded-module hashes and SHA-1/MD5 reports. !przac_status shows module scan coverage; see PRZAC.md. |
+| `przac_screenshotPath` | `przac/screenshots/` | `przac/screenshots/` | sets the directory where PRZAC anticheat screenshots are saved. |
+| `przac_screenshotQuality` | `85` | `85` | sets the JPEG quality for anticheat screenshots. |
+| `refereePassword` | `none` | `server-private.cfg` | set password for client referee promotion. |
+| `server_autoconfig` | `0` | Engine or session state |  |
+| `server_motd0` | ` ^NEnemy Territory ^7MOTD ` | `server.cfg` | set server message-of-the-day. |
+| `server_motd1` | `empty` | `server.cfg` | set server message-of-the-day. |
+| `server_motd2` | `empty` | `server.cfg` | set server message-of-the-day. |
+| `server_motd3` | `empty` | `server.cfg` | set server message-of-the-day. |
+| `server_motd4` | `empty` | `server.cfg` | set server message-of-the-day. |
+| `server_motd5` | `empty` | `server.cfg` | set server message-of-the-day. |
+| `sv_cheats` | `empty` | Engine or session state |  |
+| `sv_cpu` | `empty` | Read-only |  |
+| `sv_fps` | `20` | `server.cfg` | set server frequency. |
+| `sv_mapname` | `empty` | Read-only |  |
+| `sv_maxclients` | `20` | `server.cfg` (latched) | set maximum number of connected clients. |
+| `sv_maxRate` | `90000` | `server.cfg` | set maximum network bandwidth per client. |
+| `sv_privatepassword` | `empty` | `server-private.cfg` | set password for reserved private player slots. |
+| `sv_tempBanMessage` | `empty` | Read-only |  |
+| `sv_uptime` | `empty` | Read-only |  |
+| `sv_uptimeStamp` | `-1` | Read-only |  |
+| `team_maxArtillery` | `6` | `6` | sets the maximum number of artillery or airstrikes per minute. |
+| `team_maxCovertOps` | `-1` | `-1` | sets the maximum number of covert-ops per team. |
+| `team_maxEngineers` | `-1` | `-1` | sets the maximum number of engineers per team. |
+| `team_maxFieldOps` | `-1` | `-1` | sets the maximum number of field-ops per team. |
+| `team_maxFlamers` | `-1` | `-1` | sets the maximum number of flamethrowers per team. |
+| `team_maxGrenLaunchers` | `-1` | `-1` | sets the maximum number of grenade launchers per team. |
+| `team_maxLandmines` | `10` | `10` | sets the maximum number of landmines per team. |
+| `team_maxM97s` | `-1` | `-1` | sets the maximum number of M97s per team. |
+| `team_maxMedics` | `-1` | `-1` | sets the maximum number of medics per team. |
+| `team_maxMG42s` | `-1` | `-1` | sets the maximum number of MG42s per team. |
+| `team_maxMortars` | `-1` | `-1` | sets the maximum number of mortars per team. |
+| `team_maxPanzers` | `-1` | `-1` | sets maximum number of panzerfausts per team. |
+| `team_maxplayers` | `0` | `0` | sets maximum number of players per team. |
+| `team_maxPPSHs` | `-1` | `-1` |  |
+| `team_maxTripmines` | `3` | `3` | sets the maximum number of tripmines per team. |
+| `team_nocontrols` | `1` | `1` | enable/disable arbitrary control of teams. |
+| `timelimit` | `0` | `0` |  |
+| `URL` | `empty` | `server.cfg` |  |
+| `vote_allow_balancedteams` | `1` | `1` | enable/disable balanced teams. |
+| `vote_allow_comp` | `1` | `1` | enable/disable competition settings. |
+| `vote_allow_friendlyfire` | `1` | `1` | enable/disable friendly-fire. |
+| `vote_allow_gametype` | `1` | `1` | enable/disable gametype. |
+| `vote_allow_generic` | `1` | `1` | enable/disable generic. |
+| `vote_allow_kick` | `1` | `1` | enable/disable kick. |
+| `vote_allow_map` | `1` | `1` | enable/disable map. |
+| `vote_allow_matchreset` | `1` | `1` | enable/disable matchreset. |
+| `vote_allow_matchrestart` | `1` | `1` | enable/disable matchrestart. |
+| `vote_allow_mutespecs` | `1` | `1` | enable/disable mutespecs. |
+| `vote_allow_muting` | `1` | `1` | enable/disable muting. |
+| `vote_allow_nextmap` | `1` | `1` | enable/disable nextmap. |
+| `vote_allow_pub` | `1` | `1` | enable/disable pub. |
+| `vote_allow_referee` | `0` | `0` | enable/disable referee. |
+| `vote_allow_shuffleteamsxp` | `1` | `1` | enable/disable shuffleteamsxp. |
+| `vote_allow_startmatch` | `1` | `1` | allows players to call a vote to start the match. |
+| `vote_allow_swapteams` | `1` | `1` | enable/disable swapteams. |
+| `vote_allow_timelimit` | `0` | `0` | enable/disable timelimit. |
+| `vote_allow_warmupdamage` | `1` | `1` | enable/disable warmupdamage. |
+| `vote_limit` | `5` | `5` | set maximum number of times a vote may be called. |
+| `vote_minPercent` | `0` | `0` | sets the minimum percentage of eligible voters that must vote for a vote to be valid. |
+| `vote_percent` | `50` | `50` | set percentage of votes required for it to pass. |
+| `vote_voteBased` | `0` | `0` | enables vote-based voting where votes are counted based on the total number of voters rather than total eligible players. |
+| `voteFlags` | `0` | Read-only |  |
+| `z_serverflags` | `0` | Engine or session state |  |
+
+## Native settings outside the registration tables
+
+| CVAR | Shipped value | Description |
+| --- | --- | --- |
+| `g_parazitMapVote` | `0` | Enable experimental objective map voting. |
+| `g_parazitMapVoteTime` | `25` | Voting duration in seconds (10-60). |
+| `g_parazitMapVoteMaxMaps` | `6` | Maximum candidates (2-9). |
+| `g_parazitMapVoteMinAge` | `3` | Exclude maps in the most recent N distinct maps (0-12). |
+| `g_parazitMapVoteMaps` | `empty` | Space-separated administrator-approved objective maps. |
+| `g_parazitMapVoteExclude` | `empty` | Space-separated map exclusions. |
+| `g_parazitMapVoteResultTime` | `4` |  |
+| `g_parazitMapVoteRandom` | `1` |  |
+| `g_parazitMapVotePersistHistory` | `1` |  |
+| `g_parazitRotation` | `0` |  |
+| `g_parazitRotationThreshold` | `12` |  |
+| `g_parazitRotationSmallMaps` | `empty` |  |
+| `g_parazitRotationLargeMaps` | `empty` |  |
+| `g_parazitRotationLimits` | `empty` | Per-map inclusive human player ranges, for example oasis:0-16. |
+| `g_parazitRotationFilterVotes` | `0` | Also apply rotation population rules to objective map vote candidates. |
+| `g_parazitRotationHours` | `empty` | Server-local opening and closing hours by map, for example oasis:18-06. |
+| `g_parazitRotationMinAge` | `0` | Minimum rotation age (0-12) and optional weights, for example oasis:5. |
+| `g_parazitRotationWeights` | `empty` |  |
+| `g_parazitRotationPopularity` | `0` |  |
+| `g_parazitBotTarget` | `0` | Target total playing clients to fill with Omni-Bot (0 disables). |
+| `g_parazitBotReserve` | `2` | Keep this many slots available to human connections (minimum 1). |
+| `g_parazitBotDifficulty` | `0` | Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty. |
+| `g_parazitBotMaps` | `empty` |  |
+| `g_parazitTeamBalance` | `0` | Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play). |
+| `g_parazitBalanceCountBots` | `0` |  |
+| `g_parazitBalanceThreshold` | `2` |  |
+| `g_parazitBalanceSkill` | `0` |  |
+| `g_parazitPersistentStats` | `0` | Save authenticated human player totals in SQLite (0 off, 1 on). |
+| `g_parazitRankStep` | `100` | Eligible enemy kills per permanent rank, daily challenge and weekly challenge. |
+| `g_parazitDailyGoal` | `10` |  |
+| `g_parazitWeeklyGoal` | `40` |  |
+| `g_parazitReconnectWindow` | `0` | Preserve team-change cooldown after reconnect for this many seconds (0-300). |
+| `g_parazitBackupInterval` | `0` | Automatic private server backups (0 off; 5-1440 minutes). |
+| `g_parazitBackupRetention` | `7` | Number of completed backups to retain (1-100). |
+| `lua_modules` | `empty` | Space-separated Lua scripts. Native Antirush runs independently of Lua. |
+| `lua_allowedModules` | `empty` | Optional module-signature allow-list. Leave empty to permit configured modules. |
