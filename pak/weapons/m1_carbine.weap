@@ -8,6 +8,9 @@ weaponDef {
         weaponSelectedIcon "models/parazit/arsenal/m1_carbine_icon.tga"
         flashDlightColor 1.0 0.62 0.26
         flashSound "sound/parazit/arsenal/carbine_fire.wav"
+        flashEchoSound "sound/parazit/arsenal/carbine_far.wav"
+        dryFireSound "sound/parazit/arsenal/carbine_dry.wav"
+        switchSound "sound/parazit/arsenal/carbine_select.wav"
         reloadSound "sound/parazit/arsenal/carbine_reload.wav"
         reloadFastSound "sound/parazit/arsenal/carbine_reload.wav"
         ejectBrassFunc "MachineGunEjectBrass"

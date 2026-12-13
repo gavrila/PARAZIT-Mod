@@ -29,6 +29,8 @@ ASSETS = {
               for suffix in (".md3", "_view.md3", ".tga", "_icon.tga"))
         + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in ARSENAL
                 for kind in ("fire", "reload"))
+        + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in (*ARSENAL, "carbine")
+                for kind in ("far", "dry", "select", "mag_out", "mag_in"))
         + tuple(f"pak/weapons/{name}.weap" for name in (*ARSENAL, "m1_carbine"))
         + tuple(f"pak/models/parazit/arsenal/{name}{suffix}" for name in (*ARSENAL, "m1_carbine")
                 for suffix in ("_hands.md3", "_anim.cfg"))

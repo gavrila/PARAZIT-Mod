@@ -290,6 +290,37 @@ def sound(name, seed, weight, pitch, length, reload_length):
 
 
 
+
+def auxiliary_audio(name, seed, weight, pitch):
+    randomizer = random.Random(seed)
+    rate = 22050
+    for kind, length in (("far", .56), ("dry", .095), ("select", .29),
+                         ("mag_out", .19), ("mag_in", .21)):
+        data = bytearray()
+        low = 0.0
+        for i in range(round(rate*length)):
+            t = i/rate
+            noise = randomizer.uniform(-1, 1)
+            low += .061*(noise-low)
+            if kind == "far":
+                impact = low * math.exp(-17*t) * weight
+                echo = low * math.exp(-14*max(0,t-.11)) * .34 * min(1,max(0,t-.11)*450)
+                value = .62*impact + echo
+            else:
+                start, gain, decay = {
+                    "dry": (.004, .43, 107), "select": (.045, .34, 41),
+                    "mag_out": (.018, .43, 59), "mag_in": (.037, .58, 65),
+                }[kind]
+                age = t - start
+                env = min(1,max(0,age)*2600) * math.exp(-decay*max(0,age))
+                value = gain * env * (.62*noise + .38*math.sin(math.tau*pitch*6*age))
+            value *= min(1,t*2800,max(0,(length-t)*500))
+            data.extend(struct.pack("<h", max(-32767,min(32767,round(value*20500)))))
+        with wave.open(str(SOUND_DIR/f"{name}_{kind}.wav"),"wb") as target:
+            target.setparams((1,2,rate,0,"NONE","not compressed"))
+            target.writeframes(data)
+
+
 def animations(name, is_launcher):
     sequences = (
         ("idle", 8, 12, 8), ("idle", 8, 12, 8), ("fire", 5, 24, 0), ("fire", 5, 24, 0),
@@ -367,6 +398,9 @@ def weapon_file(name, is_launcher):
         weaponSelectedIcon "{model_path}/{name}_icon.tga"
         flashDlightColor 1.0 0.62 0.26
         flashSound "{audio_path}/{sound_stem}_fire.wav"
+        flashEchoSound "{audio_path}/{sound_stem}_far.wav"
+        dryFireSound "{audio_path}/{sound_stem}_dry.wav"
+        switchSound "{audio_path}/{sound_stem}_select.wav"
         reloadSound "{audio_path}/{sound_stem}_reload.wav"
         reloadFastSound "{audio_path}/{sound_stem}_reload.wav"
 {brass}        firstPerson {{
@@ -459,9 +493,11 @@ def main():
         texture(name,palette,1944+i)
         icon(name,mesh)
         sound(name,194400+i,*audio)
+        auxiliary_audio(name,194500+i,audio[0],audio[1])
         animations(name,is_launcher)
         weapon_file(name,is_launcher)
         accessories(name)
+    auxiliary_audio("carbine",194509,.75,170)
     animations("m1_carbine",False)
     weapon_file("m1_carbine",False)
     accessories("m1_carbine")

@@ -8,6 +8,9 @@ weaponDef {
         weaponSelectedIcon "models/parazit/arsenal/beretta_m38a_icon.tga"
         flashDlightColor 1.0 0.62 0.26
         flashSound "sound/parazit/arsenal/beretta_m38a_fire.wav"
+        flashEchoSound "sound/parazit/arsenal/beretta_m38a_far.wav"
+        dryFireSound "sound/parazit/arsenal/beretta_m38a_dry.wav"
+        switchSound "sound/parazit/arsenal/beretta_m38a_select.wav"
         reloadSound "sound/parazit/arsenal/beretta_m38a_reload.wav"
         reloadFastSound "sound/parazit/arsenal/beretta_m38a_reload.wav"
         ejectBrassFunc "MachineGunEjectBrass"

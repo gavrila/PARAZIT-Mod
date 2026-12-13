@@ -8,6 +8,9 @@ weaponDef {
         weaponSelectedIcon "models/parazit/arsenal/dp27_icon.tga"
         flashDlightColor 1.0 0.62 0.26
         flashSound "sound/parazit/arsenal/dp27_fire.wav"
+        flashEchoSound "sound/parazit/arsenal/dp27_far.wav"
+        dryFireSound "sound/parazit/arsenal/dp27_dry.wav"
+        switchSound "sound/parazit/arsenal/dp27_select.wav"
         reloadSound "sound/parazit/arsenal/dp27_reload.wav"
         reloadFastSound "sound/parazit/arsenal/dp27_reload.wav"
         ejectBrassFunc "MachineGunEjectBrass"

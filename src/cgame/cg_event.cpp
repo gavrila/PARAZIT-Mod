@@ -2330,7 +2330,12 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 			(es->weapon != WP_MEDKIT) &&
 			(es->weapon != WP_PLIERS) &&
 			(es->weapon != WP_MEDIC_SYRINGE))
-			trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.noAmmoSound );
+		{
+			const bool validWeapon = es->weapon > WP_NONE && es->weapon < WP_NUM_WEAPONS;
+			const sfxHandle_t dryFire = event == EV_NOAMMO && validWeapon
+			                            ? cg_weapons[es->weapon].dryFireSound : 0;
+			trap_S_StartSound(NULL, es->number, CHAN_AUTO, dryFire ? dryFire : cgs.media.noAmmoSound);
+		}
 
 		if( es->number == cg.snap->ps.clientNum && (
 		    ( cg_noAmmoAutoSwitch.integer > 0 && !CG_WeaponSelectable( cg.weaponSelect ) ) ||

@@ -1428,6 +1428,11 @@ static qboolean CG_RW_ParseClient( int handle, weaponInfo_t *weaponInfo )
 			} else {
 				weaponInfo->switchSound = trap_S_RegisterSound( filename, qfalse );
 			}
+		} else if( !Q_stricmp( token.string, "dryFireSound" ) ) {
+			if (!PC_String_ParseNoAlloc(handle, filename, sizeof(filename))) {
+				return CG_RW_ParseError(handle, "expected dryFireSound filename");
+			}
+			weaponInfo->dryFireSound = trap_S_RegisterSound(filename, qfalse);
 		} else if( !Q_stricmp( token.string, "weaponIcon" ) ) {
 			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
 				return CG_RW_ParseError( handle, "expected weaponIcon filename" );
