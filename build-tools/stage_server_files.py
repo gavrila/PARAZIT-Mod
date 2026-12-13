@@ -94,7 +94,7 @@ def stage(destination, strict_private=False):
     for source in (ROOT / "CHANGELOG.md", ROOT / "docs/ANTIRUSH.md",
                    ROOT / "docs/VPN_BLOCKER.md", ROOT / "docs/PRZAC.md",
                    ROOT / "docs/SERVER_SETUP.md", ROOT / "docs/SERVER_CVARS.md",
-                   ROOT / "docs/WWII_ARSENAL.md"):
+                   ROOT / "docs/WWII_ARSENAL.md", ROOT / "docs/development/ASSET_MANIFEST.md"):
         target = destination / source.name
         shutil.copy2(source, target)
         files.append(target)

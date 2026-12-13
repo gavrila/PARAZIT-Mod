@@ -112,6 +112,8 @@ def package():
             raise ValueError(f"Server-only data in PK3: {name}")
         entries.append((name, path))
     entries.append((f"parazit-{release_version}.dat", None))
+    entries.append(("docs/PARAZIT-ASSET-MANIFEST.md", ROOT / "docs/development/ASSET_MANIFEST.md"))
+    entries.append(("docs/PARAZIT-LICENSE.txt", ROOT / "LICENSE"))
 
     client_modules = set()
     modules_by_platform = {}
