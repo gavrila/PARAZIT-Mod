@@ -79,6 +79,8 @@ void CG_DrawInformation( qboolean forcerefresh ) {
 	}
 
 	CG_DrawConnectScreen( qfalse, forcerefresh );
+	// Start the refresh interval when rendering finishes, including on slow renderers.
+	lastcalled = trap_Milliseconds();
 
 	// OSP - Server MOTD window
 /*	if(cg.motdWindow == NULL) {
