@@ -18,3 +18,17 @@
 ## Consolidated WWII arsenal pass
 
 Run deterministic generation, native compilation and PK3 checks during development. Run the interactive pass after all nine are present in the development package. For each weapon confirm the correct Limbo team/class availability, selection persistence, first- and third-person visuals and effects, drop/pickup and ammo, reload/scope behavior where applicable, sound, kill notification and independent stats. Repeat in Campaign across changes of map and client slots, then verify Omni-Bot and supported client targets.
+
+### Isolated test setup
+
+Use the modules and PK3 from one verified build. Start an isolated server in Campaign with cheats enabled, and opt both development clients in with `setu cg_parazitRifleTest 1`. Record the commit SHA, package SHA-256, server and client architectures, and each map result. Keep an unmodified client connected for the compatibility checks.
+
+| Check | Evidence to record |
+| --- | --- |
+| Limbo | All nine icons and names appear only for their intended team and class. Allied Soldiers can distinguish the BAR, DP-27 and Bazooka. Reopen Limbo and confirm the last selected variant and all stock options. |
+| Inventory | Fire and reload each weapon. Compare clip and reserve to its profile. Drop, recover and inspect the same variant on both clients. BAR and DP-27 reserve rounds must stay separate. Verify ammo packs and the Field Ops crosshair indicator. |
+| Scoped rifle | Alternate attack toggles the Enfield scope. Verify zoom, reticle, mouse sensitivity, and that running, dying, or switching weapons clears aim. Stock scoped rifles retain their behavior. |
+| Launchers | Verify the distinct missiles, single-round reload, hit effects, obituary and inset camera. Change weapon before impact to confirm the attribution still names the fired launcher. |
+| Stats | Compare `/arsenalstats` before and after each weapon's shots, hits and kills. Check that the normal stats panel and friendly-fire treatment still work. |
+| Media | Verify model attachment and magazine alignment in both views. Listen to close, distant, empty and reload cues, and compare the firing audio to the licensed references. |
+| Campaign | Repeat selection and variant visibility after a map change, reconnect and slot reuse. Verify one country and masked-IP announcement per true join. Keep MapVote and Advanced Map Rotation disabled. |

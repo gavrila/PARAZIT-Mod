@@ -133,3 +133,7 @@ The Carbine now seeds the reliable player configstring path for arsenal identity
 Dropped experimental rifles now carry their server-owned logical ID in the existing ET_ITEM time2 field. The carrier accepts only a matching ID, and the receiving equipped state is updated independently of the drop owner. Stock items do not read this field. Projectile attribution for launcher variants remains open.
 
 Client media now has a cache keyed by logical arsenal ID instead of the ammo slot. The M1 Carbine selection card and dropped rifle use this path. Invalid or missing variant media falls back to the carrier's existing resources. The previous network identity slice passed Linux syntax checks. The remaining carried-view, event audio, and other variant mappings still need integration.
+
+All nine isolated loadouts now share the native registry, slot validation, Limbo selection, drop identity, HUD and per-variant statistics. The Enfield has predicted scope input and client presentation. The Bazooka and Panzerschreck have native projectile attribution, original missile models and inset labels. Runtime verification of the full roster remains open.
+
+The full multiplatform workflow for 4103106 is run 49101663517. Its modules, PK3 and SHA-256 manifest are the next build evidence. Continue animation-fit and recording-source validation while it runs.
