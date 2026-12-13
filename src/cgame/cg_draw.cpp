@@ -6283,9 +6283,11 @@ Controlled by server cvar g_missileCams and client cvar cg_drawCam.
 */
 static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget = nullptr );
 
+static constexpr float combatInsetTop = 200.0f;
+
 static float CG_ConfigureCombatInset( refdef_t &refdef ) {
 	const float x = Ccg_WideX(SCREEN_WIDTH) - 176.0f;
-	float ax = x, ay = 160.0f, aw = 160.0f, ah = 120.0f;
+	float ax = x, ay = combatInsetTop, aw = 160.0f, ah = 120.0f;
 	CG_AdjustFrom640( &ax, &ay, &aw, &ah );
 	refdef.x = static_cast<int>(ax);
 	refdef.y = static_cast<int>(ay);
@@ -6325,7 +6327,7 @@ void CG_DrawMissileCamera( void ) {
 	const entityState_t *s1 = &cent->currentState;
 	refdef_t refdef{};
 	const float x = CG_ConfigureCombatInset(refdef);
-	const float y = 160.0f;
+	const float y = combatInsetTop;
 
 	vec3_t velocity, angles, position;
 	BG_EvaluateTrajectoryDelta( &s1->pos, cg.time, velocity, qfalse, s1->effect2Time );
@@ -6480,7 +6482,7 @@ void CG_DrawKillCam( void ) {
 
 	refdef_t refdef{};
 	const float x = CG_ConfigureCombatInset(refdef);
-	const float y = 160.0f;
+	const float y = combatInsetTop;
 	VectorCopy( cent->lerpOrigin, refdef.vieworg );
 	refdef.vieworg[2] += 40.0f;
 	vec3_t angles;

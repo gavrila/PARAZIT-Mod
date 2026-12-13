@@ -91,3 +91,7 @@ Both llvmpipe and softpipe joined the isolated pure Oasis server and appeared to
 ## Grounded siren placement
 
 The isolated Oasis dedicated-engine probe used the 4fa3fb7 Linux CI module. It accepted a grounded Engineer with all three feet supported and rejected a second siren, an airborne Engineer, and an otherwise valid floor with a simulated unsupported rear foot. The d6a31fc Linux CI module passed the same placement checks and exposed the model and sound in the initial resource tables before any client joined. The matching Windows d6a31fc client joined pure Oasis and displayed the textured tripod on the floor, without placeholder axes. With the crosshair on the siren, it displayed the larger bell, white ALARM label and red exclamation point. A neighboring view outside the target showed no hint. The same client displayed the tricolor prefix, yellow local-machine location and green masked IPv4 in the connection announcement.
+
+## Combat camera follow-up
+
+A real hand-grenade throw on isolated Oasis using the d6a31fc Windows client opened the inset on the right, with the wall and floor visible during upward flight. The position has since moved lower so its label clears the upper-right mission HUD. Linux unit checks passed for upward and vertical trajectories, projectiles with near-zero horizontal speed, and tracking reset. Individual weapon passes and monochrome rendering remain open.
