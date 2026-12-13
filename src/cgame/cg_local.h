@@ -2249,6 +2249,7 @@ typedef struct {
 	int					ccSelectedClass;
 	int					ccSelectedWeapon;
 	int					ccSelectedWeapon2;
+	int					ccRequestedArsenalStats;
 	int					ccWeaponShots;
 	int					ccWeaponHits;
 	vec3_t				ccPortalPos;

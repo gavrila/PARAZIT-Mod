@@ -3387,6 +3387,17 @@ void Cmd_WeaponStat_f ( gentity_t* ent ) {
     if (!ent || !ent->client)
         return;
 
+    if (trap_Argc() == 3) {
+        char kind[8], text[8];
+        trap_Argv(1, kind, sizeof(kind));
+        trap_Argv(2, text, sizeof(text));
+        if (Q_stricmp(kind, "ar") || text[0] < '1' || text[0] > '9' || text[1]) return;
+        const int variant = text[0] - '0';
+        if (!ent->client->pers.parazitRifleTest || !BG_ArsenalDefinition(variant)) return;
+        const auto &entry = ent->client->pers.arsenalStats[variant - 1];
+        trap_SendServerCommand(ent - g_entities, va("rwsar %d %d %d", variant, entry.atts, entry.hits));
+        return;
+    }
     if (trap_Argc() != 2)
         return;
 

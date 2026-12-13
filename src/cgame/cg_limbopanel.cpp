@@ -2988,6 +2988,17 @@ int CG_LimboPanel_GetSelectedWeaponNum( void ) {
 }
 
 void CG_LimboPanel_RequestWeaponStats( void ) {
+	const int variant = CG_LimboPanel_ArsenalForCard(CG_LimboPanel_GetSelectedWeaponNum(), cgs.ccSelectedWeaponNumber);
+	if (cgs.ccRequestedArsenalStats != variant) {
+		cgs.ccWeaponShots = 0;
+		cgs.ccWeaponHits = 0;
+	}
+	cgs.ccRequestedArsenalStats = variant;
+	if (variant) {
+		trap_SendClientCommand(va("ws ar %d", variant));
+		return;
+	}
+
 	extWeaponStats_t weapStat = CG_LimboPanel_GetSelectedWeaponStat();
 	if(weapStat == WS_MAX) {
 		// Bleh?

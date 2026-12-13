@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- Show separate shot and hit counts for M1 Bazooka and Panzerschreck in Limbo.
+
 - Fit Player Profile statistics and leaderboard rows within their panels, including long player names.
 
 - Show shaded launcher profiles in Limbo and render both launchers with original gloves, sleeves and flash effects. Refine wood and steel textures.

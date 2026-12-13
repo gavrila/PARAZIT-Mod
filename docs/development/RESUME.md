@@ -140,3 +140,14 @@ showed that the original rigs lacked visible gloves. Follow-up media
 adds original gloves and cuffs. Repeat rendering and firing on the new
 package. The first run did not confirm firing counters or render Limbo.
 The test VM has no Omni-Bot library and that gate remains open.
+
+The exact `512d2600d8b4` candidate passed all 27 multiplatform CI jobs
+and all 20 artifact checksums. On the isolated Campaign server both
+launchers fired and reloaded from 0/2 to 1/1. Both Soldier Limbo cards
+rendered. The host capture folder is `work/linux-validation/ci-512d260`.
+Limbo displayed zero because the shared launcher carrier maps to
+`WS_MAX`. The follow-up requests the selected variant's server-side
+stats and rejects replies for other variants. Build both modules from
+the follow-up commit and retest that each launcher shows one shot after
+firing and the other launcher's counter remains independent. Stable
+publication remains gated on the remaining runtime checks.
