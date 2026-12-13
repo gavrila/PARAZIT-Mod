@@ -1612,7 +1612,8 @@ weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
 
 weaponInfo_t *CG_WeaponMediaForPlayer(int weapon, int clientNum) {
 	if (weapon > WP_NONE && clientNum >= 0 && clientNum < MAX_CLIENTS) {
-		const int id = cgs.clientinfo[clientNum].arsenalWeapon;
+		const int id = cg.snap && cg.snap->ps.clientNum == clientNum
+		               ? cg.snap->ps.stats[STAT_PARAZIT_ARSENAL] : cgs.clientinfo[clientNum].arsenalWeapon;
 		if (BG_ArsenalCarrier(id) == weapon) {
 			if (auto *media = CG_ArsenalWeaponMedia(id)) {
 				return media;
@@ -1706,6 +1707,7 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_BOMB:					filename = "bombax.weap"; break;
 		case WP_BOMB_ALLIES:					filename = "bomb.weap"; break;
 		case WP_PARAZIT_RIFLE:			filename = "m1_carbine.weap"; break;
+		case WP_PARAZIT_AUTOMATIC:		filename = "bar_m1918a2.weap"; break;
 		case WP_ARTY:					return;	// to shut the game up
 		default:						CG_Printf( S_COLOR_RED "WARNING: trying to register weapon %i but there is no weapon file entry for it.\n", weaponNum ); return;
 	}

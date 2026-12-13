@@ -950,14 +950,22 @@ void G_QueueArsenalConfigstring(gclient_t *client) {
 }
 
 qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent ) {
-    if (weapon == WP_PARAZIT_AUTOMATIC ||
+    const int automaticId = client->sess.playerArsenalWeapon;
+    if ((weapon == WP_PARAZIT_AUTOMATIC &&
+         !G_CanUseAutomaticArsenal(client, automaticId, client->sess.playerType)) ||
         (weapon == WP_PARAZIT_RIFLE && !G_CanUseParazitRifle(client)) ||
         (weapon == WP_BOMB && client->sess.sessionTeam != TEAM_AXIS) ||
         (weapon == WP_BOMB_ALLIES && client->sess.sessionTeam != TEAM_ALLIES)) {
         return qfalse;
     }
 	COM_BitSet( client->ps.weapons, weapon );
-	if (weapon == WP_PARAZIT_RIFLE) {
+	if (weapon == WP_PARAZIT_AUTOMATIC) {
+		const auto profile = BG_ArsenalAutomaticProfile(automaticId);
+		client->ps.stats[STAT_PARAZIT_ARSENAL] = automaticId;
+		ammo = profile.spawnReserve;
+		ammoclip = profile.clipSize;
+		G_QueueArsenalConfigstring(client);
+	} else if (weapon == WP_PARAZIT_RIFLE) {
 		client->ps.stats[STAT_PARAZIT_ARSENAL] = static_cast<int>(ArsenalWeapon::Carbine);
 		G_QueueArsenalConfigstring(client);
 	}
@@ -969,7 +977,7 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
 	// skill handling
 	AddExtraSpawnAmmo( client, weapon );
 
-	Bot_Event_AddWeapon(client->ps.clientNum, Bot_WeaponGameToBot(weapon));
+	if (weapon != WP_PARAZIT_AUTOMATIC) Bot_Event_AddWeapon(client->ps.clientNum, Bot_WeaponGameToBot(weapon));
 
 	return qtrue;
 }
@@ -1108,7 +1116,12 @@ void G_AddClassSpecificTools(gclient_t *client)
     }
 }
 
-static bool G_IsPrimaryWeapon(int classnum, team_t teamnum, weapon_t weapnum) {
+static bool G_IsPrimaryWeapon(const gclient_t *client, weapon_t weapnum) {
+	const int classnum = client->sess.playerType;
+	const team_t teamnum = client->sess.sessionTeam;
+	if (weapnum == WP_PARAZIT_AUTOMATIC) {
+		return G_CanUseAutomaticArsenal(client, client->sess.playerArsenalWeapon, classnum);
+	}
 
 	if (classnum != PC_COVERTOPS) {
 		switch (weapnum) {
@@ -1266,7 +1279,7 @@ qboolean _SetSoldierSpawnWeapons(gclient_t *client)
     weapon_t w = (weapon_t)client->sess.latchPlayerWeapon;
 
     // Make sure the class can use it
-    if (!G_IsPrimaryWeapon(client->sess.playerType, client->sess.sessionTeam, w)) {
+    if (!G_IsPrimaryWeapon(client, w)) {
         w = (client->sess.sessionTeam == TEAM_AXIS) ? WP_MP40 : WP_THOMPSON;
     }
 
@@ -1346,7 +1359,7 @@ qboolean _SetMedicSpawnWeapons(gclient_t *client)
     weapon_t w = (weapon_t)client->sess.latchPlayerWeapon;
 
     // Make sure the class can use it
-    if (!G_IsPrimaryWeapon(client->sess.playerType, client->sess.sessionTeam, w)) {
+    if (!G_IsPrimaryWeapon(client, w)) {
         w = (client->sess.sessionTeam == TEAM_AXIS) ? WP_MP40 : WP_THOMPSON;
     }
 
@@ -1410,7 +1423,7 @@ qboolean _SetEngineerSpawnWeapons(gclient_t *client)
         if (!G_CanUseParazitRifle(client)) {
             w = client->sess.sessionTeam == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
         }
-    } else if (!G_IsPrimaryWeapon(client->sess.playerType, client->sess.sessionTeam, w)) {
+    } else if (!G_IsPrimaryWeapon(client, w)) {
         w = client->sess.sessionTeam == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
     }
 
@@ -1475,7 +1488,7 @@ qboolean _SetFieldOpSpawnWeapons(gclient_t *client)
     weapon_t w = (weapon_t)client->sess.latchPlayerWeapon;
 
     // Make sure the class can use it
-    if (!G_IsPrimaryWeapon(client->sess.playerType, client->sess.sessionTeam, w)) {
+    if (!G_IsPrimaryWeapon(client, w)) {
         w = (client->sess.sessionTeam == TEAM_AXIS) ? WP_MP40 : WP_THOMPSON;
     }
 
@@ -1532,7 +1545,7 @@ qboolean _SetCovertSpawnWeapons(gclient_t *client)
     weapon_t w = (weapon_t)client->sess.latchPlayerWeapon;
 
     // Make sure the class can use it
-    if (!G_IsPrimaryWeapon(client->sess.playerType, client->sess.sessionTeam, w)) {
+    if (!G_IsPrimaryWeapon(client, w)) {
         w = WP_STEN;
     }
 
@@ -3202,6 +3215,11 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 			client->sess.playerType = client->sess.latchPlayerType;
 		}
 
+		if (client->sess.latchPlayerWeapon == WP_PARAZIT_AUTOMATIC &&
+		    !G_CanUseAutomaticArsenal(client, client->sess.latchArsenalWeapon, client->sess.playerType)) {
+			client->sess.latchPlayerWeapon = client->sess.sessionTeam == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
+			update = qtrue;
+		}
 		if( G_IsWeaponDisabled( ent, (weapon_t)client->sess.latchPlayerWeapon, qtrue ) ) {
             bg_playerclass_t* classInfo = BG_PlayerClassForPlayerState( &ent->client->ps );
 			client->sess.latchPlayerWeapon = classInfo->classWeapons[0];
@@ -3219,6 +3237,9 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 			update = qtrue;
 		}
 
+		if (client->sess.latchPlayerWeapon != WP_PARAZIT_AUTOMATIC) client->sess.latchArsenalWeapon = 0;
+		client->sess.playerArsenalWeapon = client->sess.playerWeapon == WP_PARAZIT_AUTOMATIC
+		                                 ? client->sess.latchArsenalWeapon : 0;
 		client->sess.playerWeapon2 = client->sess.latchPlayerWeapon2;
 
 		if( update ) {
