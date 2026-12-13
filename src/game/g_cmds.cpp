@@ -421,8 +421,10 @@ void Cmd_Give_f (gentity_t *ent)
 
     if (all || s_subcmd == "weapons") {
         for (int i = 0; i < WP_NUM_WEAPONS; i++) {
-            if (BG_WeaponInWolfMP( i ))
-                COM_BitSet( ent->client->ps.weapons, i );
+            if (BG_WeaponInWolfMP(i) &&
+                (i != WP_PARAZIT_RIFLE || G_CanUseParazitRifle(ent->client))) {
+                COM_BitSet(ent->client->ps.weapons, i);
+            }
         }
     }
 

@@ -3178,6 +3178,7 @@ qboolean BG_WeaponInWolfMP( int weapon ) {
 	case WP_M7:
 	case WP_M97:
 	case WP_PPSH:
+	case WP_PARAZIT_RIFLE:
 	case WP_MEDIC_ADRENALINE:
 	case WP_MEDIC_SYRINGE:
 	case WP_MEDKIT:
