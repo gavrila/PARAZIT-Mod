@@ -5,7 +5,8 @@
  *
 */
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <game/parazit_camera_rules.h>
 
 /*
@@ -637,6 +638,10 @@ static void CG_Item( centity_t *cent ) {
 	}
 
 	item = &bg_itemlist[ es->modelindex ];
+	if (item->giType == IT_WEAPON && item->giTag == WP_PARAZIT_RIFLE &&
+	    es->time2 && BG_ArsenalCarrier(es->time2) != WP_PARAZIT_RIFLE) {
+		return;
+	}
 
 //	scale = 0.005 + cent->currentState.number * 0.00001;
 

@@ -58,6 +58,11 @@ constexpr ArsenalWeapon BG_ParseArsenalWeapon(const char *text, team_t team, int
 	return BG_ArsenalAvailable(id, team, playerClass) ? id : ArsenalWeapon::None;
 }
 
+// This fixture has one implemented carrier. Unknown IDs never map to a weapon.
+constexpr weapon_t BG_ArsenalCarrier(int id) {
+	return id == static_cast<int>(ArsenalWeapon::Carbine) ? WP_PARAZIT_RIFLE : WP_NONE;
+}
+
 constexpr bool BG_ArsenalIdsAreSequential() {
 	int expected = 1;
 	for (const auto &definition : parazitArsenal) {
@@ -67,3 +72,8 @@ constexpr bool BG_ArsenalIdsAreSequential() {
 }
 
 static_assert(BG_ArsenalIdsAreSequential(), "Arsenal IDs must match their registry positions");
+
+static_assert(BG_ArsenalCarrier(5) == WP_PARAZIT_RIFLE && BG_ArsenalCarrier(9) == WP_NONE);
+static_assert(BG_ParseArsenalWeapon("5", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::Carbine);
+static_assert(BG_ParseArsenalWeapon("5", TEAM_AXIS, PC_ENGINEER) == ArsenalWeapon::None);
+static_assert(BG_ParseArsenalWeapon("5x", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::None);

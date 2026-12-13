@@ -11,6 +11,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/parazit_ammo_drop_rules.h>
 
@@ -423,6 +424,10 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	VectorCopy( tr.endpos, org );
 
 	ent2 = LaunchItem( item, org, velocity, client->ps.clientNum );
+	if (weapon == WP_PARAZIT_RIFLE) {
+		// ET_ITEM rifle carrier only. Preserve the variant after its owner leaves.
+		ent2->s.time2 = static_cast<int>(ArsenalWeapon::Carbine);
+	}
 	COM_BitClear( client->ps.weapons, weapon );
 	if (weapon == WP_PARAZIT_RIFLE) G_QueueArsenalConfigstring(client);
 
@@ -683,7 +688,10 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 		}
 	}
 
-	if (ent->item->giTag == WP_PARAZIT_RIFLE && !G_CanUseParazitRifle(other->client)) return 0;
+	if (ent->item->giTag == WP_PARAZIT_RIFLE &&
+	    (BG_ArsenalCarrier(ent->s.time2) != WP_PARAZIT_RIFLE || !G_CanUseParazitRifle(other->client))) {
+		return 0;
+	}
 
 	quantity = ent->count;
 
