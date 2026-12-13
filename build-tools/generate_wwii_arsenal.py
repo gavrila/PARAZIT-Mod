@@ -282,6 +282,11 @@ def icon(name, mesh):
 def sound(name, seed, weight, pitch, length, reload_length):
     randomizer=random.Random(seed)
     rate=22050
+    automatic = name in AUTOMATIC_RELOAD_MS
+    if automatic:
+        reload_length = AUTOMATIC_RELOAD_MS[name] / 1000
+    contacts = ((.12,.33,1.),(.27,.44,.82),(.67,.37,1.08),(.81,.66,1.26),(.91,.42,.71)) if automatic else (
+        (.09,.38,1.),(.43,.64,1.3),(.77,.52,.76))
     for kind,duration in (("fire",length),("reload",reload_length)):
         data=bytearray()
         low,mid=0.,0.
@@ -298,7 +303,7 @@ def sound(name, seed, weight, pitch, length, reload_length):
                 value=(crack+report+body)*horizon
             else:
                 value=0.
-                for event,gain,ring in ((.09,.38,1.),(.43,.64,1.3),(.77,.52,.76)):
+                for event,gain,ring in contacts:
                     age=t-event*duration
                     if 0<=age<.097:
                         clink=math.sin(math.tau*(pitch*6*ring)*age)

@@ -1,11 +1,13 @@
 """Regression cases for required combat assets in a release PK3."""
 
+import io
 from pathlib import Path
 import re
 import struct
 import sys
 import tempfile
 import unittest
+import wave
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,7 +63,11 @@ class CombatMediaPackageTest(unittest.TestCase):
                 detachable = f"{base}_view_magazine.md3" in self.payloads
                 self.assertEqual(header[4:7], (frame_end, 6 if detachable else 5, 0))
                 if detachable:
-                    reload_start, reload_frames, *_ = map(int, cfg[8].split())
+                    reload_start, reload_frames, reload_fps, *_ = map(int, cfg[8].split())
+                    reload_sound = self.payloads[f"sound/parazit/arsenal/{stem}_reload.wav"]
+                    with wave.open(io.BytesIO(reload_sound), "rb") as audio:
+                        self.assertAlmostEqual(audio.getnframes() / audio.getframerate(),
+                                               reload_frames / reload_fps, delta=1 / reload_fps)
                     frame = reload_start + reload_frames // 2
                     tag_offset = header[9] + frame * header[5] * 112
                     tag, _, _, magazine_z = struct.unpack_from("<64s3f", hand, tag_offset)
