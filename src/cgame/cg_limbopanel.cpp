@@ -2022,7 +2022,9 @@ static void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap
 		CG_LimboPanel_GetWeaponCardIconData( weap, &shader, &w, &h, &s0, &t0, &s1, &t1 );
 		if (definition) {
 			const auto *media = CG_ArsenalWeaponMedia(variant);
-			if (media) shader = media->weaponIcon[0];
+			if (media) {
+				shader = media->arsenalLimboCard ? media->arsenalLimboCard : media->weaponIcon[0];
+			}
 		}
 
 		w *= rect->w;

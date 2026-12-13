@@ -44,6 +44,12 @@ class CombatMediaPackageTest(unittest.TestCase):
                     self.assertIn(f"{base}{suffix}", self.payloads)
                     self.assertIn(f"{base}{suffix}", script if suffix != ".tga" else
                                   self.payloads["scripts/parazit_arsenal.shader"].decode("ascii"))
+                self.assertNotRegex(script, r'v_m1_garand_barrel[35][.]md3')
+                card = self.payloads[f"{base}_card.tga"]
+                self.assertEqual(struct.unpack_from("<HHBB", card, 12), (256, 64, 32, 40))
+                colors = {tuple(card[i:i + 3]) for i in range(18, len(card), 4) if card[i + 3]}
+                self.assertGreater(len(colors), 4)
+                self.assertNotIn((255, 255, 255), colors)
                 for reference in re.findall(r'"((?:models|sound)/parazit/arsenal/[^"]+)"', script):
                     self.assertIn(reference, self.payloads)
                 cfg = self.payloads[f"{base}_anim.cfg"].decode("ascii").splitlines()

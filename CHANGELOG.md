@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- Show shaded WWII weapon profiles in Limbo and remove incompatible first-person Garand attachments from arsenal models. Refine wood and steel textures.
 - Fit Weapon Select labels inside the Limbo cards and give WWII arsenal entries short, readable names.
 - Place projectile and death camera insets on the right below the mission HUD and keep their pitch aimed toward the terrain. Preserve the last heading during vertical flight.
 - Keep the overhead artillery camera on the target from the fire mission request through the final impact.

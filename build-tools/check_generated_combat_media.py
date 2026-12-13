@@ -26,7 +26,8 @@ ASSETS = {
     ),
     "generate_wwii_arsenal.py": (
         tuple(f"pak/models/parazit/arsenal/{name}{suffix}" for name in ARSENAL
-              for suffix in (".md3", "_view.md3", ".tga", "_icon.tga"))
+              for suffix in (".md3", "_view.md3", ".tga", "_icon.tga", "_card.tga"))
+        + ("pak/models/parazit/arsenal/m1_carbine_card.tga",)
         + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in ARSENAL
                 for kind in ("fire", "reload"))
         + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in (*ARSENAL, "carbine")

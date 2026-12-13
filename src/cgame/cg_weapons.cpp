@@ -1604,6 +1604,9 @@ weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
 	if (!media.registered) {
 		if (!CG_RegisterWeaponFromWeaponFile(va("weapons/%s.weap", definition->assetStem), &media)) {
 			memset(&media, 0, sizeof(media));
+		} else {
+			media.arsenalLimboCard = trap_R_RegisterShaderNoMip(
+				va("models/parazit/arsenal/%s_card.tga", definition->assetStem));
 		}
 		media.registered = qtrue;
 	}

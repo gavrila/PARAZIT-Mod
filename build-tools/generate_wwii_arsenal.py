@@ -4,7 +4,7 @@ import random
 import struct
 import wave
 
-from generate_carbine_model import loft, normal, write_icon
+from generate_carbine_model import carbine_mesh, loft, normal, write_icon
 from generate_charge_variants import Mesh, ROOT
 
 MODEL_DIR = ROOT / "pak/models/parazit/arsenal"
@@ -117,7 +117,7 @@ def dp(mesh, magazine=None):
     pan = magazine if magazine is not None else mesh
     for i in range(24):
         a,b = (j*math.tau/24 for j in (i,i+1))
-        for inner, outer, z0, z1, material in ((5.9,5.9,2.1,3.37,1),(5.9,5.54,3.37,3.63,2),
+        for inner, outer, z0, z1, material in ((.05,5.9,2.1,2.1,1),(5.9,5.9,2.1,3.37,1),(5.9,5.54,3.37,3.63,2),
                                                  (5.54,1.12,3.63,3.74,1),(1.12,.2,3.74,4.0,2)):
             quad=tuple((1+rad*math.cos(theta),rad*math.sin(theta),z)
                        for rad,theta,z in ((inner,a,z0),(inner,b,z0),(outer,b,z1),(outer,a,z1)))
@@ -221,7 +221,20 @@ def surface(mesh, shader, triangles, index):
     vertices = [mesh.vertices[point] for point in used]
     tris = b"".join(struct.pack("<3i", *(local[v] for v in triangle)) for triangle in triangles)
     skin = struct.pack("<64si", shader.encode(), 0)
-    uv = b"".join(struct.pack("<2f", *uv) for _, uv, _ in vertices)
+    uv = bytearray()
+    for (x, y, z), (u, _), packed_normal in vertices:
+        material = int(u * 4)
+        azimuth = (packed_normal >> 8) * math.tau / 255
+        polar = (packed_normal & 255) * math.tau / 255
+        nx, ny, nz = abs(math.cos(azimuth) * math.sin(polar)), abs(math.sin(azimuth) * math.sin(polar)), abs(math.cos(polar))
+        if nx > max(ny, nz):
+            along, across = y * 0.075 + 0.5, z * 0.045 + 0.5
+        else:
+            along, across = x * 0.010 + 0.5, (y if nz > ny else z) * 0.045 + 0.5
+        # Stay inside the material tile for mipmapped filtering.
+        local_u = 0.035 + 0.93 * max(0, min(1, along))
+        local_v = max(0.035, min(0.965, across))
+        uv.extend(struct.pack("<2f", (material + local_u) / 4, local_v))
     points = b"".join(struct.pack("<3hH", *(round(x*64) for x in xyz), n)
                       for xyz, _, n in vertices)
     offsets = (108,108+len(tris),108+len(tris)+len(skin),108+len(tris)+len(skin)+len(uv))
@@ -259,12 +272,17 @@ def texture(name, palette, seed):
         for x in range(width):
             material=x//128
             base=palette[material]
-            fine=randomizer.randrange(-8,9)
-            if material==0:
-                pattern=9*math.sin(y*.34+math.sin(x*.078)*1.6)+4*math.sin(y*1.1+x*.03)
+            fine = randomizer.randrange(-4, 5)
+            if material == 0:
+                grain = y * 0.19 + math.sin(x * 0.038 + y * 0.015) * 1.8
+                pattern = 12 * math.sin(grain) + 4 * math.sin(3.1 * grain) + fine
             else:
-                pattern=3.5*math.sin(x*.11)+3.5*math.sin(y*.15)+max(0,fine-6)*4
-            pixels.extend(max(0,min(255,round(value+pattern+fine))) for value in base[::-1])
+                patina = math.sin(x * 0.071 + y * 0.033) * math.cos(y * 0.067)
+                streak = math.sin(y * 1.7 + math.sin(x * 0.052))
+                pattern = 7 * patina + 2.5 * streak + fine
+                if material == 2 and randomizer.randrange(76) == 0:
+                    pattern += 14
+            pixels.extend(max(0, min(255, round(value + pattern))) for value in base[::-1])
     write_tga(MODEL_DIR/f"{name}.tga",width,height,24,pixels)
 
 
@@ -277,6 +295,46 @@ def icon(name, mesh):
     proxy.vertices=[((x*factor,y*factor,z*factor),uv,n) for (x,y,z),uv,n in mesh.vertices]
     proxy.triangles=mesh.triangles
     write_icon(proxy, name)
+
+
+def weapon_card(name, mesh, palette):
+    """Render a shaded side profile for Limbo while retaining the HUD silhouette."""
+    width, height = 256, 64
+    points = [point for point, _, _ in mesh.vertices]
+    xs, ys, zs = zip(*points)
+    cx = (min(xs) + max(xs)) / 2
+    cz = (min(zs) + max(zs)) / 2
+    scale = min((width - 20) / (max(xs) - min(xs)),
+                (height - 12) / (max(zs) - min(zs)))
+    screen = [(width / 2 + (x - cx) * scale, height / 2 - (z - cz) * scale)
+              for x, _, z in points]
+    depth = [float("-inf")] * (width * height)
+    pixels = bytearray(width * height * 4)
+    for i, j, k in mesh.triangles:
+        ax, ay = screen[i]
+        bx, by = screen[j]
+        cx, cy = screen[k]
+        area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+        if abs(area) < 1e-6:
+            continue
+        nx, ny, nz = normal(points[i], points[j], points[k])
+        shade = 0.73 + 0.46 * max(0, -0.3 * nx + 0.48 * ny + 0.82 * nz)
+        material = int(mesh.vertices[i][1][0] * 4)
+        bgr = bytes(min(255, round(channel * shade)) for channel in reversed(palette[material]))
+        for y in range(math.floor(min(ay, by, cy)), math.ceil(max(ay, by, cy))):
+            for x in range(math.floor(min(ax, bx, cx)), math.ceil(max(ax, bx, cx))):
+                dx, dy = x + 0.5 - ax, y + 0.5 - ay
+                v = (dx * (cy - ay) - dy * (cx - ax)) / area
+                w = ((bx - ax) * dy - (by - ay) * dx) / area
+                u = 1 - v - w
+                if min(u, v, w) < 0:
+                    continue
+                z = u * ys[i] + v * ys[j] + w * ys[k]
+                offset = y * width + x
+                if z > depth[offset]:
+                    depth[offset] = z
+                    pixels[4 * offset:4 * offset + 4] = bgr + b"\xff"
+    write_tga(MODEL_DIR / f"{name}_card.tga", width, height, 32, pixels)
 
 
 def sound(name, seed, weight, pitch, length, reload_length):
@@ -418,24 +476,15 @@ def weapon_file(name, is_launcher):
     model_path="models/parazit/arsenal"
     audio_path="sound/parazit/arsenal"
     stock_path="models/multiplayer/m1_garand"
-    links = "" if is_launcher else """
-            weaponLink {
-                part 2 {
-                    tag "tag_barrel3"
-                    model "models/multiplayer/m1_garand/v_m1_garand_barrel3.md3"
-                }
-                part 4 {
-                    tag "tag_barrel5"
-                    model "models/multiplayer/m1_garand/v_m1_garand_barrel5.md3"
-                }
-            }"""
+    links = ""
     if name in AUTOMATIC_RELOAD_MS:
-        links = links.replace("            weaponLink {", f"""
+        links = f"""
             weaponLink {{
                 part 0 {{
                     tag "tag_magazine"
                     model "{model_path}/{name}_view_magazine.md3"
-                }}""")
+                }}
+            }}"""
     sound_stem = "carbine" if name == "m1_carbine" else name
     brass = "" if is_launcher else '        ejectBrassFunc "MachineGunEjectBrass"\n'
     projectile = (f'        missileModel "{model_path}/{name}_projectile.md3"\n'
@@ -550,6 +599,7 @@ def main():
             model(mesh,f"{name}_view",name,tags,place)
         texture(name,palette,1944+i)
         icon(name,mesh)
+        weapon_card(name, mesh, palette)
         sound(name,194400+i,*audio)
         auxiliary_audio(name,194500+i,audio[0],audio[1])
         animations(name,is_launcher)
@@ -557,6 +607,7 @@ def main():
         accessories(name)
         if is_launcher:
             launcher_projectile(name)
+    weapon_card("m1_carbine", carbine_mesh(), ((98, 65, 41), (50, 53, 49), (76, 80, 72), (57, 57, 48)))
     auxiliary_audio("carbine",194509,.75,170)
     animations("m1_carbine",False)
     weapon_file("m1_carbine",False)

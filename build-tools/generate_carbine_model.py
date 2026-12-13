@@ -46,8 +46,12 @@ def write_skin():
     for y in range(height):
         for x in range(width):
             material = x // (width // len(palette))
-            roughness = (x*37 + y*71 + x*y*13) % 13 - 6
-            grain = 7 * math.sin(y * .6 + .6 * math.sin(x * .21)) if material in (0, 3) else 0
+            roughness = (x * 37 + y * 71 + x * y * 13) % 9 - 4
+            if material in (0, 3):
+                grain_phase = y * 0.21 + 1.6 * math.sin(x * 0.041 + y * 0.013)
+                grain = 11 * math.sin(grain_phase) + 3 * math.sin(3 * grain_phase)
+            else:
+                grain = 7 * math.sin(x * 0.067 + y * 0.031) * math.cos(y * 0.074)
             red, green, blue = (max(0, min(255, round(v + grain + roughness))) for v in palette[material])
             pixels.extend((blue, green, red))
     header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 24, 32)
@@ -144,8 +148,7 @@ def write_sound():
             target.writeframes(samples)
 
 
-def main():
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+def carbine_mesh():
     mesh = Mesh()
     # The origin sits near the center for the dropped item. All coordinates
     # are stylized game units and describe the visible exterior only.
@@ -162,6 +165,12 @@ def main():
     mesh.box((-6.15, -.36, -2.72), (-2.25, .36, -2.4), 2)
     mesh.box((-6.15, -.36, -2.71), (-5.85, .36, -1.68), 2)
     mesh.box((-2.55, -.36, -2.71), (-2.25, .36, -1.68), 2)
+    return mesh
+
+
+def main():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    mesh = carbine_mesh()
     tags = (("tag_flash", (20.5, 0, 1.05)), ("tag_brass", (-2.4, 1.25, 1.7)))
     mesh.write(MODEL, OUTPUT, SHADERS, tags)
     write_view_model(mesh, tags)

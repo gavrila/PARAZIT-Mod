@@ -658,6 +658,7 @@ typedef struct weaponInfo_s {
 
 	qhandle_t		weaponIcon[2];		//----(SA)	[0] is weap icon, [1] is highlight icon
 	qhandle_t		ammoIcon;
+	qhandle_t		arsenalLimboCard;
 
 	qhandle_t		missileModel;
 	qhandle_t		missileAlliedSkin;
