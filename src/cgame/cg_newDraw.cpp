@@ -232,7 +232,7 @@ static int weapIconDrawSize(int weap) {
 CG_DrawPlayerWeaponIcon
 ==============
 */
-void CG_DrawPlayerWeaponIcon( rectDef_t *rect, qboolean drawHighlighted, int align, vec4_t *refcolor ) {
+void CG_DrawPlayerWeaponIcon(rectDef_t *rect, qboolean /*drawHighlighted*/, int align, vec4_t *refcolor, int clientNum) {
 	int			size;
 	int			realweap;			// DHM - Nerve
 	qhandle_t	icon;
@@ -256,12 +256,8 @@ void CG_DrawPlayerWeaponIcon( rectDef_t *rect, qboolean drawHighlighted, int ali
 	if( cg.predictedPlayerEntity.currentState.eFlags & EF_MOUNTEDTANK && cg_entities[cg_entities[ cg_entities[ cg.snap->ps.clientNum ].tagParent ].tankparent].currentState.density & 8 ) {
 		icon = cgs.media.browningIcon;
 	} else {
-		if( drawHighlighted ) {
-			//icon = cg_weapons[ realweap ].weaponIcon[1];
-			icon = cg_weapons[ realweap ].weaponIcon[1];	// we don't have icon[0];
-		} else {
-			icon = cg_weapons[ realweap ].weaponIcon[1];
-		}
+		const auto *media = CG_WeaponMediaForPlayer(realweap, clientNum >= 0 ? clientNum : cg.predictedPlayerState.clientNum);
+		icon = media->weaponIcon[1];
 	}
 
 	if (realweap == WP_KNIFE && cg.pmext.a2_throwingKnife.state == A2_THROWINGKNIFE_ARMING) {

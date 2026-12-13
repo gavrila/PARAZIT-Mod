@@ -7,7 +7,6 @@
 #include <bgame/impl.h> 
 
 void CG_CalcVrect(void);
-void CG_DrawPlayerWeaponIcon( rectDef_t *rect, qboolean drawHighlighted, int align, vec4_t *refcolor );
 
 
 // Explicit server command to add a view to the client's snapshot
@@ -605,7 +604,7 @@ void CG_mvWindowOverlay(int pID, float b_x, float b_y, float b_w, float b_h, flo
 	CG_DrawPlayerWeaponIcon(&rect, (ci->weaponState > WSTATE_IDLE) ? qtrue : qfalse, ITEM_ALIGN_RIGHT,
 													((ci->weaponState == WSTATE_SWITCH) ? &colorWhite :
 													 (ci->weaponState == WSTATE_FIRE) ? &colorRed :
-																						&colorYellow));
+																						&colorYellow), cent->currentState.clientNum);
 
 	// Sprint charge info
 	if(ci->sprintTime >= 0) {

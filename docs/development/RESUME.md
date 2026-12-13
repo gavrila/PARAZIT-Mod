@@ -47,3 +47,5 @@ Drops and pickups now carry the validated automatic variant ID. A player already
 Valid automatic requests now survive class validation at spawn and receive their own clip and reserve. The shared automatic carrier is in the primary bank, and local media can resolve the verified ID from the player snapshot. Next add the five automatic choices to Limbo, persist selection by logical ID, and make the expanded list fit the available panel.
 
 Linux syntax checks for the automatic spawn grants passed at e96f0ff. Limbo now shows all five automatic variants in their approved classes with distinct cards. Its expanded rows fit the available vertical space, and the latched variant distinguishes the BAR from DP-27 when the panel reopens. Next use variant media for the equipped HUD icon and add the scoped carrier, followed by launcher integration.
+
+Linux client syntax checks for the Limbo variant selection passed at 23ae53e. The equipped HUD and multiview now use the same weapon media as the player renderer, including distinct icons for carriers shared by several variants. Next add the Enfield scope with an isolated aim toggle and the existing scope presentation.
