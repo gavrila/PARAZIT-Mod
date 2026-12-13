@@ -1610,7 +1610,7 @@ weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
 	return media.weaponModel[W_PU_MODEL].model ? &media : nullptr;
 }
 
-static weaponInfo_t *CG_WeaponMediaForPlayer(int weapon, int clientNum) {
+weaponInfo_t *CG_WeaponMediaForPlayer(int weapon, int clientNum) {
 	if (weapon > WP_NONE && clientNum >= 0 && clientNum < MAX_CLIENTS) {
 		const int id = cgs.clientinfo[clientNum].arsenalWeapon;
 		if (BG_ArsenalCarrier(id) == weapon) {

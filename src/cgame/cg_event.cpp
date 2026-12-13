@@ -2289,13 +2289,20 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		DEBUGNAME("EV_EMPTYCLIP");
 		break;
 
-	case EV_FILL_CLIP:
+	case EV_FILL_CLIP: {
 		DEBUGNAME("EV_FILL_CLIP");
-		if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 2 && BG_isLightWeaponSupportingFastReload( es->weapon ) && cg_weapons[es->weapon].reloadFastSound )
-			trap_S_StartSound (NULL, es->number, CHAN_WEAPON, cg_weapons[es->weapon].reloadFastSound );
-		else if(cg_weapons[es->weapon].reloadSound)
-			trap_S_StartSound (NULL, es->number, CHAN_WEAPON, cg_weapons[es->weapon].reloadSound ); // JPW NERVE following sherman's SP fix, should allow killing reload sound when player dies
+		if (es->weapon <= WP_NONE || es->weapon >= WP_NUM_WEAPONS) {
+			break;
+		}
+		const auto *media = CG_WeaponMediaForPlayer(es->weapon, es->eType == ET_PLAYER ? es->clientNum : -1);
+		const bool fastReload = cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 2
+		                        && BG_isLightWeaponSupportingFastReload(es->weapon);
+		const auto sound = fastReload && media->reloadFastSound ? media->reloadFastSound : media->reloadSound;
+		if (sound) {
+			trap_S_StartSound(NULL, es->number, CHAN_WEAPON, sound);
+		}
 		break;
+	}
 
 	case EV_M97_PUMP:
 		DEBUGNAME("EV_M97_PUMP");
@@ -2333,7 +2340,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		{
 			const bool validWeapon = es->weapon > WP_NONE && es->weapon < WP_NUM_WEAPONS;
 			const sfxHandle_t dryFire = event == EV_NOAMMO && validWeapon
-			                            ? cg_weapons[es->weapon].dryFireSound : 0;
+			                            ? CG_WeaponMediaForPlayer(es->weapon, es->eType == ET_PLAYER ? es->clientNum : -1)->dryFireSound : 0;
 			trap_S_StartSound(NULL, es->number, CHAN_AUTO, dryFire ? dryFire : cgs.media.noAmmoSound);
 		}
 
