@@ -8,6 +8,17 @@ static_assert(PARAZIT_CombatCameraGroundPitch(28.0f) == 28.0f);
 static_assert(PARAZIT_CombatCameraGroundPitch(89.0f) == 48.0f);
 
 int main() {
+	PARAZIT_CombatCameraHeading heading;
+	if ( std::fabs(heading.update(10, 4, 0, 100, 0, 0, 30) - 90) > 0.01f ||
+		std::fabs(heading.update(10, 4, 1, 1, 100, 0, 20) - 90) > 0.01f ||
+		std::fabs(heading.update(11, 4, 0, 0, 0, -100, 20) + 90) > 0.01f ||
+		heading.update(12, 4, 0, 0, 0, 0, 45) != 45 ) {
+		return EXIT_FAILURE;
+	}
+	heading.reset();
+	if ( heading.update(12, 4, 0, 0, 0, 0, -45) != -45 ) {
+		return EXIT_FAILURE;
+	}
 	if ( !PARAZIT_ObjectiveCameraRequestAllowed( true, false, true, 0 ) ||
 		!PARAZIT_ObjectiveCameraRequestAllowed( true, true, false, 2 ) ||
 		PARAZIT_ObjectiveCameraRequestAllowed( true, false, false, 0 ) ||

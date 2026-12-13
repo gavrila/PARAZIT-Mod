@@ -6299,8 +6299,10 @@ static float CG_ConfigureCombatInset( refdef_t &refdef ) {
 }
 
 void CG_DrawMissileCamera( void ) {
-	if ( !cg.latestMissile || !cg.latestMissile->currentValid ||
-		 cg.latestMissile->currentState.eType != ET_MISSILE || !cg_drawCam.integer ) {
+	static PARAZIT_CombatCameraHeading heading;
+	if ( !cg.snap || !cg.latestMissile || !cg.latestMissile->currentValid ||
+		cg.latestMissile->currentState.eType != ET_MISSILE || !cg_drawCam.integer ) {
+		heading.reset();
 		return;
 	}
 	const entityState_t *missileState = &cg.latestMissile->currentState;
@@ -6328,14 +6330,8 @@ void CG_DrawMissileCamera( void ) {
 	vec3_t velocity, angles, position;
 	BG_EvaluateTrajectoryDelta( &s1->pos, cg.time, velocity, qfalse, s1->effect2Time );
 	vectoangles( velocity, angles );
-	// Vertical shells and grenades at an apex have no useful instantaneous yaw.
-	if ( velocity[0]*velocity[0] + velocity[1]*velocity[1] < 64.0f ) {
-		if ( s1->pos.trDelta[0]*s1->pos.trDelta[0] + s1->pos.trDelta[1]*s1->pos.trDelta[1] >= 64.0f ) {
-			angles[YAW] = RAD2DEG(atan2(s1->pos.trDelta[1], s1->pos.trDelta[0]));
-		} else {
-			angles[YAW] = cg.refdefViewAngles[YAW];
-		}
-	}
+	angles[YAW] = heading.update(s1->number, s1->weapon, velocity[0], velocity[1],
+	                             s1->pos.trDelta[0], s1->pos.trDelta[1], cg.refdefViewAngles[YAW]);
 	angles[PITCH] = PARAZIT_CombatCameraGroundPitch( AngleNormalize180(angles[PITCH]) );
 	angles[ROLL] = 0;
 	AnglesToAxis( angles, refdef.viewaxis );
