@@ -15,6 +15,7 @@
 - Place projectile and death camera insets on the right and keep their pitch aimed toward the terrain.
 - Color connection announcements while preserving player name colors and IPv4 masking.
 - Block secondary player pushes when solid geometry obstructs the target.
+- Precache the Engineer siren and suppress placeholder axes while a general entity model is unavailable.
 - Prevent slow loading-screen draws from forcing another redraw for each registered asset.
 - Restrict dragging of wounded players to nearby teammates and prevent pulls through intervening geometry.
 - Preserve primary reserve rounds and rifle grenades when weapons are dropped. Block manual drops while using deployed or mounted weapons.

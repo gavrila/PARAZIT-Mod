@@ -388,6 +388,10 @@ static void CG_General( centity_t *cent ) {
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 
 	ent.hModel = cgs.gameModels[s1->modelindex];
+	if ( s1->eType == ET_GENERAL && !ent.hModel ) {
+		// An entity can arrive before its dynamic model update.
+		return;
+	}
 
 	// player model
 	if (s1->number == cg.snap->ps.clientNum) {

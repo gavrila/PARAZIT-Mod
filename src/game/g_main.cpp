@@ -2452,6 +2452,11 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// parse the key/value pairs and spawn gentities
 	G_SpawnEntitiesFromString();
 
+	// Include the alarm resources in the initial model and sound tables.
+	char alarmModel[] = "models/parazit/charges/alarm.md3";
+	G_ModelIndex( alarmModel );
+	G_SoundIndex( "sound/parazit/alarm_trap.wav" );
+
 	// TAT 11/13/2002 - entities are spawned, so now we can do setup
 	InitialServerEntitySetup();
 
