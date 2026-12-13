@@ -91,3 +91,5 @@ A single guest packaging process now waits on ~/arsenal-candidate.lock and write
 The consolidated Campaign fixture is staged at ~/arsenal-runtime-3ea2f2dc1d59/parazit/arsenal-campaign-test.cfg. It uses a fresh home directory, pure matching assets, the existing isolated ET Legacy engine and North Africa Campaign, with MapVote and Advanced Rotation disabled. Install only the verified candidate archive before starting the fixture.
 
 Linux qagame for 3ea2f2d linked. It identifies as PARAZIT-Mod 2.6.0, is ELF x86-64, exports dllEntry and vmMain, and has SHA-256 04057f1a225ba640646ae3d2f31fb13a9acd5fbf43f49b7b4df6121db3f0781f. Linux cgame and UI are still compiling. Keep runtime checks consolidated after the Windows modules and PK3 are assembled.
+
+Linux x64 build for 3ea2f2d passed with LINUX_EXIT=0. The cgame and UI modules are x86-64 ELF, report 2.6.0 and export dllEntry and vmMain. Their SHA-256 digests are e9c3cc81ae25109386856e845e0438c9260cf4bcb1e5f80ddfdfde1fe2483db3 and 959e3993ef17315c4e7fc588ddb02f42bf8dfde6bd960d007205173de1239e82 respectively. Windows x86 compilation started automatically.
