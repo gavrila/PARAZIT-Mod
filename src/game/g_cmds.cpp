@@ -4046,6 +4046,16 @@ void ClientCommand( int clientNum ) {
 	} else if( !Q_stricmp( cmd, "imready" ) ) {		
 		Cmd_IntermissionReady_f( ent );
 		return;
+	} else if (!Q_stricmp(cmd, "arsenalstats")) {
+		if (!ent->client->pers.parazitRifleTest) return;
+		char stats[768] = "Arsenal stats (shots / hits / kills / deaths / headshots)\n";
+		for (const auto &definition : parazitArsenal) {
+			const auto &entry = ent->client->pers.arsenalStats[static_cast<int>(definition.id) - 1];
+			Q_strcat(stats, sizeof(stats), va("%s  %d / %d / %d / %d / %d\n",
+			         definition.displayName, entry.atts, entry.hits, entry.kills, entry.deaths, entry.headshots));
+		}
+		trap_SendServerCommand(ent->s.number, va("print \"%s\"", stats));
+		return;
 	} else if (Q_stricmp (cmd, "ws") == 0) {
 		Cmd_WeaponStat_f( ent );
 		return;

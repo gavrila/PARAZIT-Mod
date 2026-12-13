@@ -9,6 +9,7 @@
 #include <base/public.h>
 #include <bgame/q_shared.h>
 #include <bgame/bg_public.h>
+#include <bgame/parazit_arsenal.h>
 #include <game/g_public.h>
 #include <game/parazit_connection_announcement.h>
 
@@ -758,6 +759,7 @@ typedef struct {
 	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
 	bool		parazitRifleTest;
+	weapon_stat_t arsenalStats[parazitArsenalCount];
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
 	int			teamVoteCount;		// to prevent people from constantly calling votes
@@ -2584,6 +2586,7 @@ void G_configSet(int mode, qboolean doComp);
 ///////////////////////
 // g_match.c
 //
+weapon_stat_t &G_WeaponStatsForMod(gclient_t &client, int mod);
 void G_addStats(gentity_t *targ, gentity_t *attacker, int dmg_ref, int mod);
 qboolean G_allowPanzer(gentity_t *ent);
 int G_checkServerToggle(vmCvar_t *cv);

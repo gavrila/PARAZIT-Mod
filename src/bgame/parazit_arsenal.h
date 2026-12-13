@@ -41,9 +41,10 @@ inline constexpr ArsenalDefinition parazitArsenal[] = {
 	{ArsenalWeapon::Beretta, TEAM_AXIS, PC_ENGINEER, ArsenalFamily::Automatic, "Beretta M38A", "beretta_m38a"},
 };
 
+inline constexpr int parazitArsenalCount = sizeof(parazitArsenal) / sizeof(parazitArsenal[0]);
+
 constexpr const ArsenalDefinition *BG_ArsenalDefinition(int id) {
-	constexpr int count = sizeof(parazitArsenal) / sizeof(parazitArsenal[0]);
-	return id >= 1 && id <= count ? &parazitArsenal[id - 1] : nullptr;
+	return id >= 1 && id <= parazitArsenalCount ? &parazitArsenal[id - 1] : nullptr;
 }
 
 constexpr bool BG_ArsenalAvailable(ArsenalWeapon id, team_t team, int playerClass) {
@@ -149,6 +150,21 @@ constexpr bool BG_ArsenalAutomaticProfilesMatchRoster() {
 }
 
 static_assert(BG_ArsenalAutomaticProfilesMatchRoster(), "Automatic profiles must match the arsenal roster");
+
+constexpr int BG_ArsenalIdForMod(int mod) {
+	switch (mod) {
+		case MOD_PARAZIT_BAR: return static_cast<int>(ArsenalWeapon::Bar);
+		case MOD_PARAZIT_BAZOOKA: return static_cast<int>(ArsenalWeapon::Bazooka);
+		case MOD_PARAZIT_ENFIELD: return static_cast<int>(ArsenalWeapon::Enfield);
+		case MOD_PARAZIT_DP27: return static_cast<int>(ArsenalWeapon::Dp27);
+		case MOD_PARAZIT_RIFLE: return static_cast<int>(ArsenalWeapon::Carbine);
+		case MOD_PARAZIT_MP38: return static_cast<int>(ArsenalWeapon::Mp38);
+		case MOD_PARAZIT_MP41: return static_cast<int>(ArsenalWeapon::Mp41);
+		case MOD_PARAZIT_PANZERSCHRECK: return static_cast<int>(ArsenalWeapon::Panzerschreck);
+		case MOD_PARAZIT_BERETTA: return static_cast<int>(ArsenalWeapon::Beretta);
+		default: return 0;
+	}
+}
 
 constexpr bool BG_ArsenalIdsAreSequential() {
 	int expected = 1;

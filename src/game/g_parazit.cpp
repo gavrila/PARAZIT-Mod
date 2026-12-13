@@ -2488,6 +2488,7 @@ qboolean IsReflectable( int mod ) {
 	case MOD_PARAZIT_MP38:
 	case MOD_PARAZIT_MP41:
 	case MOD_PARAZIT_BERETTA:
+	case MOD_PARAZIT_RIFLE:
 	case MOD_PARAZIT_ENFIELD:
 	case MOD_PARAZIT_BAZOOKA:
 	case MOD_PARAZIT_PANZERSCHRECK:
@@ -2511,6 +2512,13 @@ void G_TeamDamageRestriction( gentity_t *ent ) {
 	for( i = 0; i < MOD_NUM_MODS; i++ ) {
 		if( !IsReflectable( i ))
 			continue;
+
+		if (const int variant = BG_ArsenalIdForMod(i)) {
+			const auto &stats = ent->client->pers.arsenalStats[variant - 1];
+			hits += stats.totalHits;
+			friendly += stats.friendlyHits;
+			continue;
+		}
 
 		if(( j = G_weapStatIndex_MOD( i )) == WS_MAX )
 			continue;

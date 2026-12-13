@@ -5143,7 +5143,16 @@ void FireWeapon( gentity_t *ent ) {
 #ifndef DEBUG_STATS
 	if(cvars::gameState.ivalue == GS_PLAYING)
 #endif
-	ent->client->sess.aWeaponStats[BG_WeapStatForWeapon( (weapon_t)ent->s.weapon )].atts += shots;
+	{
+		const auto weapon = static_cast<weapon_t>(ent->s.weapon);
+		const int variant = ent->client->ps.stats[STAT_PARAZIT_ARSENAL];
+		if (BG_IsArsenalCarrier(weapon) && BG_ArsenalCarrier(variant) == weapon) {
+			ent->client->pers.arsenalStats[variant - 1].atts += shots;
+			// Keep the legacy Carbine attempt counter for the existing stats display.
+			if (weapon != WP_PARAZIT_RIFLE) return;
+		}
+		ent->client->sess.aWeaponStats[BG_WeapStatForWeapon(weapon)].atts += shots;
+	}
 }
 
 
