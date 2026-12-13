@@ -2782,8 +2782,12 @@ static void CG_DrawAlarmHint() {
 		if ( trace.startsolid || trace.fraction < 1.0f ) continue;
 
 		trap_R_SetColor( nullptr );
-		CG_DrawPic( Ccg_WideX(SCREEN_WIDTH) / 2 - 18, SCREEN_HEIGHT / 2 + 18,
-			36, 36, cgs.media.alarmTrapHintShader );
+		const float middle = Ccg_WideX(SCREEN_WIDTH) / 2;
+		CG_DrawPic( middle - 18, SCREEN_HEIGHT / 2 + 18, 36, 36, cgs.media.alarmTrapHintShader );
+		const char *label = "^7ALARM ^1!";
+		const int labelWidth = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
+		CG_DrawSmallString( static_cast<int>(middle - labelWidth / 2.0f),
+			SCREEN_HEIGHT / 2 + 5, label, 1.0f );
 		return;
 	}
 }

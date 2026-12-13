@@ -5,7 +5,7 @@
 ### Added
 
 - Add an optional hand-grenade throwback command using the existing kick speed and cooldown. Redirected grenades keep their original fuse and damage attribution.
-- Add optional one-use Engineer alarm traps that confirm arming for the Engineer, show a larger bell when aiming at a friendly hand-cranked siren supported by solid ground, and emit a local sound when an enemy enters their line of sight.
+- Add optional one-use Engineer alarm traps that confirm arming for the Engineer, show a larger bell with an ALARM label and red exclamation mark when aiming at a friendly hand-cranked siren supported by solid ground, and emit a local sound when an enemy enters their line of sight.
 - Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
 - Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
 - Add optional close-range explosion smoke, debris, an original audio tail, and brief scene lighting with distance and time limits.
