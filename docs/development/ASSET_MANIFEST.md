@@ -25,7 +25,7 @@ They are distributed under the repository license. The museum records
 are visual references. Their photographs and other media are excluded.
 
 Each stem has a world model for third-person and dropped weapons, a
-first-person model, an animated tag rig, a projectile model, a material
+first-person model with original gloves and cuffs, an animated tag rig, a projectile model, a material
 texture, a HUD icon, a shaded Limbo card, a weapon script and PCM sounds
 for firing, reload, selection and handling. Both materials are registered
 by `pak/scripts/parazit_arsenal.shader`. The client scripts use native

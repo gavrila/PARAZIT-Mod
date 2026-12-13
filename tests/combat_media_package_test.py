@@ -71,7 +71,7 @@ class CombatMediaPackageTest(unittest.TestCase):
 
     def test_launcher_md3_surfaces_and_tags_are_consistent(self):
         for stem in ("bazooka_m1", "panzerschreck"):
-            for suffix in ("", "_view", "_hands", "_projectile", "_flash"):
+            for suffix in ("", "_view", "_hands", "_projectile", "_flash", "_gloves"):
                 name = f"models/parazit/arsenal/{stem}{suffix}.md3"
                 with self.subTest(asset=name):
                     data = self.payloads[name]

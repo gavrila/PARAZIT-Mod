@@ -141,6 +141,28 @@ def launcher(mesh, shield):
     return front,z
 
 
+def launcher_gloves(name, place):
+    mesh = Mesh()
+    # Sleeve cuffs and gloves remain separate from the launcher and its skin.
+    loft(mesh, [(-26, -8.7, 2.7, 2.5), (-16, -6.3, 2.15, 2.05),
+                (-10, -5.3, 1.65, 1.55), (-8.3, -5.0, 1.6, 1.48)], 1, sides=12)
+    loft(mesh, [(-10, -5.1, 1.68, 1.56), (-8.3, -5.0, 1.7, 1.54)], 2, sides=12)
+    loft(mesh, [(-9, -5.05, 1.54, 1.38), (-6.5, -4.7, 1.58, 1.44),
+                (-3.95, -4.0, 1.13, 1.16)], 0, sides=12)
+    for i in range(3):
+        x = -6.0 + .62 * i
+        strut(mesh, (x, -.8, -4.7), (x + .16, -.56, -3.48), .25, 2)
+
+    # The forward hand enters beneath the tube, clear of the sight and shield.
+    strut(mesh, (-13, 6.7, -13.6), (5.0, 2.35, -7.0), 1.43, 1)
+    strut(mesh, (3.4, 2.8, -7.6), (6.0, 2.2, -6.7), 1.50, 2)
+    strut(mesh, (5.2, 2.42, -7.0), (6.8, 1.35, -5.15), 1.17, 0)
+    for i in range(3):
+        x = 5.85 + .61 * i
+        strut(mesh, (x, 1.52, -5.36), (x + .33, .64, -4.15), .29, 2)
+    model(mesh, f"{name}_gloves", "launcher_gloves", (), place)
+
+
 def launcher_projectile(name):
     mesh = Mesh()
     # Cosmetic silhouettes in game units. Both models point along positive X.
@@ -455,6 +477,12 @@ def weapon_file(name):
         firstPerson {{
             model "{model_path}/{name}_view.md3"
             flashModel "{model_path}/{name}_flash.md3"
+            weaponLink {{
+                part 0 {{
+                    tag "tag_weapon"
+                    model "{model_path}/{name}_gloves.md3"
+                }}
+            }}
         }}
         thirdPerson {{
             model "{model_path}/{name}.md3"
@@ -488,6 +516,13 @@ def shaders():
         rgbGen identity
     }}
 }}""")
+    sections.append("""models/parazit/arsenal/launcher_gloves
+{
+    {
+        map models/parazit/arsenal/launcher_gloves.tga
+        rgbGen lightingDiffuse
+    }
+}""")
     (shader_root / "parazit_arsenal.shader").write_text("\n\n".join(sections)+"\n",
                                                         encoding="ascii",newline="\n")
 
@@ -517,8 +552,10 @@ def main():
         auxiliary_audio(name,194500+i,audio[0],audio[1])
         animations(name)
         weapon_file(name)
+        launcher_gloves(name, place)
         launcher_projectile(name)
         launcher_flash(name, shield)
+    texture("launcher_gloves", ((51, 41, 31), (70, 67, 55), (48, 45, 37), (37, 34, 30)), 194411)
     shaders()
 
 

@@ -128,3 +128,15 @@ checks. The `6b6274953af3` guest build is a preliminary smoke-test
 candidate. Do not treat it as proof for the final commit. Its dev
 assembler and Campaign fixture are `~/assemble-soldier-candidate.py`
 and `~/stage-soldier-campaign.sh` respectively.
+
+The exact `1a51994492a3` smoke-test package used verified Linux server
+and Linux/Windows client artifacts from GitHub Actions. Its host fixture
+is `work/linux-validation/ci-1a51994`. The current runtime is the pure
+Campaign fixture `~/qa-soldier-campaign-1a51994492a3` on localhost
+port 27992. Both Windows clients loaded the PK3 and spawned on the
+intended teams. Engine screenshots confirmed the two first-person
+models render without the previously reported stretched triangles, but
+showed that the original rigs lacked visible gloves. Follow-up media
+adds original gloves and cuffs. Repeat rendering and firing on the new
+package. The first run did not confirm firing counters or render Limbo.
+The test VM has no Omni-Bot library and that gate remains open.

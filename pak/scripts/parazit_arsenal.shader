@@ -33,3 +33,11 @@ models/parazit/arsenal/panzerschreck_flash
         rgbGen identity
     }
 }
+
+models/parazit/arsenal/launcher_gloves
+{
+    {
+        map models/parazit/arsenal/launcher_gloves.tga
+        rgbGen lightingDiffuse
+    }
+}

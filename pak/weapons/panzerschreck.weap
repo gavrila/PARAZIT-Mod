@@ -18,6 +18,12 @@ weaponDef {
         firstPerson {
             model "models/parazit/arsenal/panzerschreck_view.md3"
             flashModel "models/parazit/arsenal/panzerschreck_flash.md3"
+            weaponLink {
+                part 0 {
+                    tag "tag_weapon"
+                    model "models/parazit/arsenal/panzerschreck_gloves.md3"
+                }
+            }
         }
         thirdPerson {
             model "models/parazit/arsenal/panzerschreck.md3"
