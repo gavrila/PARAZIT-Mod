@@ -17,6 +17,8 @@ ASSETS = {
         "pak/models/parazit/arsenal/m1_carbine.md3",
         "pak/models/parazit/arsenal/m1_carbine.tga",
         "pak/models/parazit/arsenal/m1_carbine_icon.tga",
+        "pak/sound/parazit/arsenal/carbine_fire.wav",
+        "pak/sound/parazit/arsenal/carbine_reload.wav",
     ),
     "generate_explosion_audio.py": (
         "pak/sound/parazit/alarm_trap.wav",

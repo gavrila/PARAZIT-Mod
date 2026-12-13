@@ -1,6 +1,8 @@
 """Build the original decorative M1 Carbine world model for PARAZIT-Mod."""
 import math
+import random
 import struct
+import wave
 
 from generate_charge_variants import Mesh, ROOT
 
@@ -90,6 +92,43 @@ def write_icon(mesh):
     (OUTPUT / f"{MODEL}_icon.tga").write_bytes(header + pixels)
 
 
+
+def write_sound():
+    output = ROOT / "pak/sound/parazit/arsenal"
+    output.mkdir(parents=True, exist_ok=True)
+    rate = 22050
+    noise = random.Random(261)
+    low = 0.0
+    shot = bytearray()
+    for i in range(rate // 5):
+        t = i / rate
+        sample = noise.uniform(-1.0, 1.0)
+        low = 0.88 * low + 0.12 * sample
+        strike = (sample - low) * math.exp(-155 * t)
+        tail = 0.42 * low * math.exp(-28 * t)
+        body = 0.42 * math.sin(math.tau * (170*t - 180*t*t)) * math.exp(-55 * t)
+        envelope = min(1.0, t * 1700) * max(0.0, 1.0 - 5*t)
+        shot.extend(struct.pack("<h", round(22000 * envelope * (strike + tail + body))))
+
+    reload = bytearray()
+    for i in range(rate * 4 // 5):
+        t = i / rate
+        sample = noise.uniform(-1.0, 1.0)
+        value = 0.0
+        for start, volume, pitch in ((.09, .41, 630), (.31, .70, 850), (.59, .54, 1050)):
+            age = t - start
+            if 0 <= age < .09:
+                envelope = min(1.0, age * 3300) * math.exp(-92 * age)
+                ring = math.sin(math.tau * pitch * age)
+                value += volume * envelope * (0.65 * sample + 0.35 * ring)
+        reload.extend(struct.pack("<h", round(13000 * value)))
+
+    for name, samples in (("carbine_fire", shot), ("carbine_reload", reload)):
+        with wave.open(str(output / f"{name}.wav"), "wb") as target:
+            target.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+            target.writeframes(samples)
+
+
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     mesh = Mesh()
@@ -112,6 +151,7 @@ def main():
     mesh.write(MODEL, OUTPUT, SHADERS, tags)
     write_skin()
     write_icon(mesh)
+    write_sound()
 
 
 if __name__ == "__main__":
