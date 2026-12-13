@@ -13,8 +13,10 @@ ASSETS = {
         for name in ("alarm", "canvas", "waxed")
         for extension in ("md3", "tga")
     ) + ("pak/sprites/parazit_alarm_hint.tga",),
-    "generate_carbine_model.py": tuple(
-        f"pak/models/parazit/arsenal/m1_carbine.{extension}" for extension in ("md3", "tga")
+    "generate_carbine_model.py": (
+        "pak/models/parazit/arsenal/m1_carbine.md3",
+        "pak/models/parazit/arsenal/m1_carbine.tga",
+        "pak/models/parazit/arsenal/m1_carbine_icon.tga",
     ),
     "generate_explosion_audio.py": (
         "pak/sound/parazit/alarm_trap.wav",

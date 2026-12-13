@@ -52,6 +52,44 @@ def write_skin():
     (OUTPUT / f"{MODEL}.tga").write_bytes(header + pixels)
 
 
+
+def write_icon(mesh):
+    width, height, samples = 128, 32, 3
+    scale = 2.65 * samples
+    columns = width * samples
+    rows = height * samples
+    coverage = bytearray(columns * rows)
+
+    def edge(a, b, x, y):
+        return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])
+
+    for triangle in mesh.triangles:
+        points = [(columns/2 + x*scale, rows/2 - (z + 0.9)*scale)
+                  for x, _, z in (mesh.vertices[i][0] for i in triangle)]
+        a, b, c = points
+        area = edge(a, b, *c)
+        if abs(area) < 1e-6:
+            continue
+        min_x, min_y = (max(0, math.floor(min(axis))) for axis in zip(*points))
+        max_x = min(columns, math.ceil(max(point[0] for point in points)))
+        max_y = min(rows, math.ceil(max(point[1] for point in points)))
+        sign = 1 if area > 0 else -1
+        for y in range(min_y, max_y):
+            for x in range(min_x, max_x):
+                if all(sign * edge(u, v, x + .5, y + .5) >= 0
+                       for u, v in ((a, b), (b, c), (c, a))):
+                    coverage[y*columns + x] = 1
+
+    pixels = bytearray()
+    for y in range(height):
+        for x in range(width):
+            hits = sum(coverage[(y*samples + dy)*columns + x*samples + dx]
+                       for dy in range(samples) for dx in range(samples))
+            pixels.extend((255, 255, 255, round(255 * hits / (samples*samples))))
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 32, 40)
+    (OUTPUT / f"{MODEL}_icon.tga").write_bytes(header + pixels)
+
+
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     mesh = Mesh()
@@ -73,6 +111,7 @@ def main():
     tags = (("tag_flash", (20.5, 0, 1.05)), ("tag_brass", (-2.4, 1.25, 1.7)))
     mesh.write(MODEL, OUTPUT, SHADERS, tags)
     write_skin()
+    write_icon(mesh)
 
 
 if __name__ == "__main__":
