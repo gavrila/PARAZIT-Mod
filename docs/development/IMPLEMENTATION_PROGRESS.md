@@ -90,4 +90,4 @@ Both llvmpipe and softpipe joined the isolated pure Oasis server and appeared to
 
 ## Grounded siren placement
 
-The isolated Oasis dedicated-engine probe used the 4fa3fb7 Linux CI module. It accepted a grounded Engineer with all three feet supported and rejected a second siren, an airborne Engineer, and an otherwise valid floor with a simulated unsupported rear foot. Reconfirm visuals with the new Windows client and PK3.
+The isolated Oasis dedicated-engine probe used the 4fa3fb7 Linux CI module. It accepted a grounded Engineer with all three feet supported and rejected a second siren, an airborne Engineer, and an otherwise valid floor with a simulated unsupported rear foot. The d6a31fc Linux CI module passed the same placement checks and exposed the model and sound in the initial resource tables before any client joined. Reconfirm visuals with the matching Windows client and final texture and label.
