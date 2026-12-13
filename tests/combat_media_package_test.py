@@ -69,6 +69,41 @@ class CombatMediaPackageTest(unittest.TestCase):
                 self.assertEqual(header[4:7], (frame_end, 3, 0))
                 self.assertEqual(header[-1], len(hand))
 
+    def test_launcher_md3_surfaces_and_tags_are_consistent(self):
+        for stem in ("bazooka_m1", "panzerschreck"):
+            for suffix in ("", "_view", "_hands", "_projectile", "_flash"):
+                name = f"models/parazit/arsenal/{stem}{suffix}.md3"
+                with self.subTest(asset=name):
+                    data = self.payloads[name]
+                    header = struct.unpack_from("<4si64s9i", data)
+                    self.assertEqual(header[:2], (b"IDP3", 15))
+                    frames, tags, surfaces = header[4:7]
+                    frame_start, tag_start, surface_start, end = header[8:12]
+                    self.assertEqual(frame_start, 108)
+                    self.assertEqual(tag_start, frame_start + frames * 56)
+                    self.assertEqual(surface_start, tag_start + frames * tags * 112)
+                    self.assertEqual(end, len(data))
+                    self.assertGreater(frames, 0)
+                    self.assertEqual(surfaces == 0, suffix == "_hands")
+                    offset = surface_start
+                    for _ in range(surfaces):
+                        surface = struct.unpack_from("<4s64s10i", data, offset)
+                        self.assertEqual(surface[0], b"IDP3")
+                        surface_frames, shaders, vertices, triangles = surface[3:7]
+                        tri_start, shader_start, uv_start, point_start, surface_end = surface[7:12]
+                        self.assertEqual(surface_frames, frames)
+                        self.assertEqual(tri_start, 108)
+                        self.assertEqual(shader_start, tri_start + triangles * 12)
+                        self.assertEqual(uv_start, shader_start + shaders * 68)
+                        self.assertEqual(point_start, uv_start + vertices * 8)
+                        self.assertEqual(surface_end, point_start + vertices * frames * 8)
+                        self.assertLessEqual(offset + surface_end, len(data))
+                        for i in range(triangles):
+                            indices = struct.unpack_from("<3i", data, offset + tri_start + i * 12)
+                            self.assertTrue(all(0 <= index < vertices for index in indices))
+                        offset += surface_end
+                    self.assertEqual(offset, end)
+
     def test_launcher_projectile_models_match_their_weapon_scripts(self):
         projectiles = []
         for stem in ("bazooka_m1", "panzerschreck"):
