@@ -3,6 +3,7 @@
 
 #include <bgame/impl.h>
 #include <bgame/bg_local.h>
+#include <bgame/parazit_arsenal.h>
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -2497,6 +2498,14 @@ static void PM_WaterEvents( void ) {		// FIXME?
 PM_BeginWeaponReload
 ==============
 */
+static ArsenalAutomaticProfile PM_ArsenalAutomaticProfile() {
+	return BG_ArsenalAutomaticProfile(pm->ps->stats[STAT_PARAZIT_ARSENAL]);
+}
+
+static int PM_MaxClip(int weapon) {
+	return weapon == WP_PARAZIT_AUTOMATIC ? PM_ArsenalAutomaticProfile().clipSize : GetAmmoTableData(weapon)->maxclip;
+}
+
 static void PM_BeginWeaponReload( int weapon ) {
 	gitem_t* item;
 	int reloadTime;
@@ -2527,14 +2536,14 @@ static void PM_BeginWeaponReload( int weapon ) {
     // Jaybird - check that they actually need a reload
     // Note that akimbos must check two different places!
     if (BG_IsAkimboWeapon(weapon)) {
-        if (pm->ps->ammoclip[BG_FindClipForWeapon((weapon_t)weapon)] >= GetAmmoTableData(weapon)->maxclip &&
+        if (pm->ps->ammoclip[BG_FindClipForWeapon((weapon_t)weapon)] >= PM_MaxClip(weapon) &&
             pm->ps->ammoclip[BG_FindClipForWeapon((weapon_t)BG_AkimboSidearm(weapon))] >= GetAmmoTableData(BG_FindClipForWeapon((weapon_t)BG_AkimboSidearm(weapon)))->maxclip ) {
             return;
         }
     } else {
-    	if(pm->ps->ammoclip[item->giAmmoIndex] >= GetAmmoTableData(weapon)->maxclip) {
-	    	return;
-	    }
+        if (pm->ps->ammoclip[item->giAmmoIndex] >= PM_MaxClip(weapon)) {
+            return;
+        }
     }
 
 	// no reload when you've got a chair in your hands
@@ -2578,7 +2587,8 @@ static void PM_BeginWeaponReload( int weapon ) {
 
 	// okay to reload while overheating without tacking the reload time onto the end of the
 	// current weaponTime (the reload time is partially absorbed into the overheat time)
-	reloadTime = GetAmmoTableData(weapon)->reloadTime;
+	reloadTime = weapon == WP_PARAZIT_AUTOMATIC ? PM_ArsenalAutomaticProfile().reloadMilliseconds
+	                                          : GetAmmoTableData(weapon)->reloadTime;
 	if( pm->skill[SK_LIGHT_WEAPONS] >= 2 && BG_isLightWeaponSupportingFastReload( weapon ) ) {
 		reloadTime = (int)( reloadTime * 0.65f );
 	}
@@ -2999,7 +3009,7 @@ static void PM_ReloadClip( int weapon ) {
 	ammoreserve = pm->ps->ammo[ BG_FindAmmoForWeapon( (weapon_t)weapon )];
 	ammoclip	= pm->ps->ammoclip[BG_FindClipForWeapon(  (weapon_t)weapon )];
 
-	ammomove = GetAmmoTableData(weapon)->maxclip - ammoclip;
+	ammomove = PM_MaxClip(weapon) - ammoclip;
 
 	if( weapon == WP_M97 ) {
 		ammomove = 1;
@@ -3008,7 +3018,7 @@ static void PM_ReloadClip( int weapon ) {
 	if(ammoreserve < ammomove)
 		ammomove = ammoreserve;
 
-	if(ammomove) {
+	if (ammomove && (weapon != WP_PARAZIT_AUTOMATIC || ammomove > 0)) {
 		pm->ps->ammo[ BG_FindAmmoForWeapon( (weapon_t)weapon )] -= ammomove;
 		pm->ps->ammoclip[BG_FindClipForWeapon( (weapon_t)weapon )] += ammomove;
 	}
@@ -3086,7 +3096,7 @@ void PM_CheckForReload( int weapon ) {
 		case WP_FG42SCOPE:
 		case WP_GARAND_SCOPE:
 		case WP_K43_SCOPE:
-			if( reloadRequested && pm->ps->ammo[ammoWeap] && pm->ps->ammoclip[clipWeap] < GetAmmoTableData(weapon)->maxclip) {
+			if( reloadRequested && pm->ps->ammo[ammoWeap] && pm->ps->ammoclip[clipWeap] < PM_MaxClip(weapon)) {
 				PM_BeginWeaponChange( weapon, weapAlts[weapon], !(pm->ps->ammo[ammoWeap]) ? qfalse : qtrue );
 			}
 			return;
@@ -3099,7 +3109,7 @@ void PM_CheckForReload( int weapon ) {
 
 		if( reloadRequested ) {
 			if( pm->ps->ammo[ammoWeap] ) {
-				if( pm->ps->ammoclip[clipWeap] < GetAmmoTableData(weapon)->maxclip ) {
+				if( pm->ps->ammoclip[clipWeap] < PM_MaxClip(weapon) ) {
 					doReload = qtrue;
 				}
 
@@ -4309,6 +4319,10 @@ static void PM_Weapon( void ) {
 			// this is possible since the player starts with nothing
 			return;
 
+		case WP_PARAZIT_AUTOMATIC:
+			if (PM_ArsenalAutomaticProfile().shotIntervalMilliseconds <= 0) return;
+			break;
+
 		case WP_PANZERFAUST:
 			// JPW NERVE -- in multiplayer, don't allow panzerfaust or dynamite to fire if charge bar isn't full
 			if( pm->ps->eFlags & EF_PRONE )
@@ -4608,6 +4622,7 @@ static void PM_Weapon( void ) {
 			}
 			break;
 		// machineguns should continue the anim, rather than start each fire
+		case WP_PARAZIT_AUTOMATIC:
 		case WP_MP40:
 		case WP_THOMPSON:
 		case WP_STEN:
@@ -4935,6 +4950,7 @@ static void PM_Weapon( void ) {
 			PM_StartWeaponAnim(weapattackanim);
 			break;
 
+		case WP_PARAZIT_AUTOMATIC:
 		case WP_MP40:
 		case WP_THOMPSON:
 		case WP_STEN:
@@ -5115,6 +5131,11 @@ static void PM_Weapon( void ) {
 	case WP_FG42SCOPE:
 		addTime = GetAmmoTableData(pm->ps->weapon)->nextShotTime;
 		aimSpreadScaleAdd = 200/2;
+		break;
+
+	case WP_PARAZIT_AUTOMATIC:
+		addTime = PM_ArsenalAutomaticProfile().shotIntervalMilliseconds;
+		aimSpreadScaleAdd = 15 + rand() % 10;
 		break;
 
 	case WP_MP40:
