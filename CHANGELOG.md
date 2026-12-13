@@ -15,6 +15,7 @@
 - Place projectile and death camera insets on the right and keep their pitch aimed toward the terrain.
 - Color connection announcements while preserving player name colors and IPv4 masking.
 - Block secondary player pushes when solid geometry obstructs the target.
+- Refine the Engineer siren with worn olive paint, blued steel, and a wooden crank grip.
 - Precache the Engineer siren and suppress placeholder axes while a general entity model is unavailable.
 - Prevent slow loading-screen draws from forcing another redraw for each registered asset.
 - Restrict dragging of wounded players to nearby teammates and prevent pulls through intervening geometry.

@@ -134,6 +134,44 @@ def alarm_model():
     siren.write("alarm")
 
 
+def alarm_texture():
+    tile = 128
+    width, height = tile * 4, tile
+    palette = ((89, 90, 62), (57, 57, 52), (84, 55, 37), (96, 65, 38))
+    pixels = bytearray()
+
+    for y in range(height):
+        for x in range(width):
+            material, u = divmod(x, tile)
+            red, green, blue = palette[material]
+            fine = ((u * 73 + y * 151 + u * y * 19) % 29) - 14
+            mottling = ((u // 5 * 31 + y // 7 * 17) % 17) - 8
+            wear = 0
+            if material == 0:
+                # Chipped olive paint reveals dark steel along case edges.
+                edge = min(u, y, tile - 1 - u, tile - 1 - y)
+                if edge < 17 and (u * 17 + y * 37 + u * y) % 29 < 8:
+                    red, green, blue = 76, 75, 69
+                    wear = 22 - edge
+                if 30 < u < 95 and (y * 17 + u // 4) % 91 in (0, 1):
+                    wear += 18
+            elif material == 1:
+                # Dark blued steel with narrow machining marks.
+                wear = 7 if (u + y // 12) % 13 == 0 else -3
+            elif material == 2:
+                # Recessed rotor and accumulated grime around its edges.
+                wear = 10 if y % 17 < 3 else -17
+            else:
+                # Long grain and worn patches on the wooden crank grip.
+                grain = int(13 * math.sin(u * 0.41 + 0.75 * math.sin(y * 0.09)))
+                wear = grain + int(7 * math.sin(u * 1.7 + y * 0.03))
+            variation = fine // 2 + mottling + wear
+            pixels.extend(max(0, min(255, v + variation)) for v in (blue, green, red))
+
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 24, 32)
+    (OUT / "alarm.tga").write_bytes(header + pixels)
+
+
 def alarm_hint():
     size = 64
     pixels = bytearray()
@@ -177,7 +215,7 @@ def main():
     texture("waxed", [(131,85,54), (54,48,40), (160,128,88), (81,66,42)], False)
     alarm_model()
     alarm_hint()
-    texture("alarm", [(92,100,66), (54,57,51), (120,66,43), (99,68,43)], False)
+    alarm_texture()
 
 
 if __name__ == "__main__":
