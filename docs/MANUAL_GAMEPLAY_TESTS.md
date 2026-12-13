@@ -173,4 +173,16 @@ team-balance scenarios.
 - [ ] In an isolated map fixture, detonate armed dynamite overlapping an opposing objective trigger whose target chain has no resolved explosive. Confirm the trigger path completes without a crash and no destruction XP is granted for a missing explosive.
 - [ ] With high explosion detail selected, disable Explosions in the Display menu. Verify the added smoke, debris, and light are disabled while the positional audio remains available.
 
-The first carrier is reachable only on a cheat-enabled isolated map. Set cg_parazitRifleTest 1 on one PARAZIT client, join as Allied Engineer, and select the existing Garand loadout. This client receives the native M1 Carbine; the second client with the setting off keeps the Garand. Verify the 15/30 starting rounds, an independent shot and reload, a dropped rifle recovered by another opted-in Allied Engineer, denial of the same pickup by the stock client, and both weapon obituaries. Repeat the loadout test with cheats disabled.
+## Experimental M1 Carbine
+
+- [ ] Start isolated Oasis with `devmap oasis` and set `g_allowDropWeapon 1`.
+  Join with two Allied Engineers and select the Garand loadout on both.
+  Set `cg_parazitRifleTest 1` before connecting on the first client only.
+  Verify that it receives the M1 Carbine with 15/30 and the second client
+  retains the Garand with 8/16. Verify a shot and reload on the Carbine.
+- [ ] Drop the Carbine using `dropweapon`. With the setting off, the second
+  client should retain its Garand when attempting to pick up the Carbine.
+  Reconnect with the setting on and choose a stock primary weapon. Pick up
+  the dropped Carbine and verify that it retains its clip and reserve.
+- [ ] Verify a Carbine and a Garand obituary in separate encounters. Repeat
+  the loadout test with cheats disabled and confirm both receive the Garand.
