@@ -36,6 +36,8 @@ ASSETS = {
                 for suffix in ("_hands.md3", "_anim.cfg"))
         + tuple(f"pak/models/parazit/arsenal/{name}_magazine.md3" for name in (*ARSENAL,"m1_carbine")
                 if name not in ("bazooka_m1", "panzerschreck"))
+        + tuple(f"pak/models/parazit/arsenal/{name}_projectile.md3"
+                for name in ("bazooka_m1", "panzerschreck"))
         + ("pak/models/parazit/arsenal/enfield_no4t_scope.md3", "pak/scripts/parazit_arsenal.shader")
     ),
     "generate_explosion_audio.py": (

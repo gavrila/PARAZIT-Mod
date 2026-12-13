@@ -13,6 +13,8 @@ weaponDef {
         switchSound "sound/parazit/arsenal/panzerschreck_select.wav"
         reloadSound "sound/parazit/arsenal/panzerschreck_reload.wav"
         reloadFastSound "sound/parazit/arsenal/panzerschreck_reload.wav"
+        missileModel "models/parazit/arsenal/panzerschreck_projectile.md3"
+        missileTrailFunc "RocketTrail"
         firstPerson {
             model "models/parazit/arsenal/panzerschreck_view.md3"
             flashModel "models/multiplayer/m1_garand/v_m1_garand_flash.mdc"

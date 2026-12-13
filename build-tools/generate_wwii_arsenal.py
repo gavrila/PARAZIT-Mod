@@ -194,6 +194,26 @@ def launcher(mesh, shield):
     return front,z
 
 
+def launcher_projectile(name):
+    mesh = Mesh()
+    # Cosmetic silhouettes in game units. Both models point along positive X.
+    broad = name == "panzerschreck"
+    radius = 1.65 if broad else 1.25
+    loft(mesh, [(-7, 0, .34, .34), (2, 0, .34, .34), (3.4, 0, radius, radius),
+                (7, 0, radius, radius), (10.4 if broad else 11.6, 0, .08, .08)],
+         1, caps=True, sides=18)
+    shell(mesh, 3.8, 4.2, radius + .035, radius + .035, 0, 0, 18)
+    for angle in range(0, 360, 90):
+        theta = math.radians(angle)
+        y, z = math.cos(theta), math.sin(theta)
+        reach = 1.58 if broad else 1.1
+        strut(mesh, (-6.6, y * reach, z * reach), (-3.0, y * .32, z * .32), .14, 2)
+    if broad:
+        shell(mesh, -7.0, -6.55, 1.69, 1.69, 0, 2, 18)
+        opening(mesh, -7.0, 1.69, 1.52, 0, -1, 2, 18)
+    model(mesh, f"{name}_projectile", name, ())
+
+
 def surface(mesh, shader, triangles, index):
     used = sorted({point for triangle in triangles for point in triangle})
     local = {point: i for i, point in enumerate(used)}
@@ -388,6 +408,8 @@ def weapon_file(name, is_launcher):
             }"""
     sound_stem = "carbine" if name == "m1_carbine" else name
     brass = "" if is_launcher else '        ejectBrassFunc "MachineGunEjectBrass"\n'
+    projectile = (f'        missileModel "{model_path}/{name}_projectile.md3"\n'
+                  '        missileTrailFunc "RocketTrail"\n') if is_launcher else ""
     (WEAPON_DIR/f"{name}.weap").write_text(f'''weaponDef {{
     client {{
         standModel "{model_path}/{name}.md3"
@@ -403,7 +425,7 @@ def weapon_file(name, is_launcher):
         switchSound "{audio_path}/{sound_stem}_select.wav"
         reloadSound "{audio_path}/{sound_stem}_reload.wav"
         reloadFastSound "{audio_path}/{sound_stem}_reload.wav"
-{brass}        firstPerson {{
+{brass}{projectile}        firstPerson {{
             model "{model_path}/{name}_view.md3"
             flashModel "{stock_path}/v_m1_garand_flash.mdc"{links}
         }}
@@ -497,6 +519,8 @@ def main():
         animations(name,is_launcher)
         weapon_file(name,is_launcher)
         accessories(name)
+        if is_launcher:
+            launcher_projectile(name)
     auxiliary_audio("carbine",194509,.75,170)
     animations("m1_carbine",False)
     weapon_file("m1_carbine",False)

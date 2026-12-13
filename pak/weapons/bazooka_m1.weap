@@ -13,6 +13,8 @@ weaponDef {
         switchSound "sound/parazit/arsenal/bazooka_m1_select.wav"
         reloadSound "sound/parazit/arsenal/bazooka_m1_reload.wav"
         reloadFastSound "sound/parazit/arsenal/bazooka_m1_reload.wav"
+        missileModel "models/parazit/arsenal/bazooka_m1_projectile.md3"
+        missileTrailFunc "RocketTrail"
         firstPerson {
             model "models/parazit/arsenal/bazooka_m1_view.md3"
             flashModel "models/multiplayer/m1_garand/v_m1_garand_flash.mdc"
