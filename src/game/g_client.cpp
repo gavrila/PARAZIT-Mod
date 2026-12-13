@@ -921,11 +921,20 @@ bool G_CanUseParazitRifle(const gclient_t *client) {
            BG_ArsenalAvailable(ArsenalWeapon::Carbine, client->sess.sessionTeam, client->sess.playerType);
 }
 
-static const char *G_CarriedArsenalConfigValue(const gclient_t *client) {
-    const auto carrier = BG_ArsenalCarrier(client->ps.stats[STAT_PARAZIT_ARSENAL]);
-    if (carrier == WP_NONE || !COM_BitCheck(client->ps.weapons, carrier) || !G_CanUseParazitRifle(client)) return "";
+bool G_CanUseAutomaticArsenal(const gclient_t *client, int id, int playerClass) {
+    return g_cheats.integer && !g_knifeonly.integer && !cvars::bg_sniperWar.ivalue &&
+           !cvars::bg_panzerWar.ivalue && client->pers.parazitRifleTest &&
+           BG_ArsenalCarrier(id) == WP_PARAZIT_AUTOMATIC &&
+           BG_ArsenalAvailable(static_cast<ArsenalWeapon>(id), client->sess.sessionTeam, playerClass);
+}
 
-    return va("%d", client->ps.stats[STAT_PARAZIT_ARSENAL]);
+static const char *G_CarriedArsenalConfigValue(const gclient_t *client) {
+    const int id = client->ps.stats[STAT_PARAZIT_ARSENAL];
+    const auto carrier = BG_ArsenalCarrier(id);
+    if (carrier == WP_NONE || !COM_BitCheck(client->ps.weapons, carrier)) return "";
+    const bool allowed = carrier == WP_PARAZIT_RIFLE ? G_CanUseParazitRifle(client)
+                         : G_CanUseAutomaticArsenal(client, id, client->sess.playerType);
+    return allowed ? va("%d", id) : "";
 }
 
 void G_QueueArsenalConfigstring(gclient_t *client) {

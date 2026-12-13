@@ -422,7 +422,7 @@ void Cmd_Give_f (gentity_t *ent)
 
     if (all || s_subcmd == "weapons") {
         for (int i = 0; i < WP_NUM_WEAPONS; i++) {
-            if (BG_WeaponInWolfMP(i) &&
+            if (i != WP_PARAZIT_AUTOMATIC && BG_WeaponInWolfMP(i) &&
                 (i != WP_PARAZIT_RIFLE || G_CanUseParazitRifle(ent->client))) {
                 COM_BitSet(ent->client->ps.weapons, i);
             }
@@ -1333,10 +1333,8 @@ qboolean G_IsWeaponDisabled( gentity_t* ent, weapon_t weapon, qboolean quiet ) {
 void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient, int arsenalId ) {
 	qboolean changed = qfalse;
 	auto &session = ent->client->sess;
-	const bool arsenalAllowed = w1 == WP_PARAZIT_AUTOMATIC && BG_ArsenalCarrier(arsenalId) == w1 &&
-	                            BG_ArsenalAvailable(static_cast<ArsenalWeapon>(arsenalId),
-	                                                session.sessionTeam, session.latchPlayerType) &&
-	                            g_cheats.integer && !g_knifeonly.integer && ent->client->pers.parazitRifleTest;
+	const bool arsenalAllowed = w1 == WP_PARAZIT_AUTOMATIC &&
+	                            G_CanUseAutomaticArsenal(ent->client, arsenalId, session.latchPlayerType);
 	if (w1 == WP_PARAZIT_AUTOMATIC && !arsenalAllowed) w1 = WP_NONE;
 	if (w2 == WP_PARAZIT_AUTOMATIC) w2 = WP_NONE;
 	const bool primaryDisabled = G_IsWeaponDisabled(ent, w1, qfalse);

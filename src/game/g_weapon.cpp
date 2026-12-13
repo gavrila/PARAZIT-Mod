@@ -4911,10 +4911,8 @@ void FireWeapon( gentity_t *ent ) {
 	case WP_PARAZIT_AUTOMATIC: {
 		const int id = ent->client->ps.stats[STAT_PARAZIT_ARSENAL];
 		const auto profile = BG_ArsenalAutomaticProfile(id);
-		if (!g_cheats.integer || g_knifeonly.integer || !ent->client->pers.parazitRifleTest ||
-		    !COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_AUTOMATIC) ||
-		    !BG_ArsenalAvailable(static_cast<ArsenalWeapon>(id), ent->client->sess.sessionTeam,
-		                        ent->client->sess.playerType) || profile.damage <= 0) return;
+		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_AUTOMATIC) ||
+		    !G_CanUseAutomaticArsenal(ent->client, id, ent->client->sess.playerType)) return;
 		Bullet_Fire(ent, profile.spread * aimSpreadScale, profile.damage, qtrue);
 		break;
 	}

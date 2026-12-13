@@ -425,12 +425,12 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	VectorCopy( tr.endpos, org );
 
 	ent2 = LaunchItem( item, org, velocity, client->ps.clientNum );
-	if (weapon == WP_PARAZIT_RIFLE) {
-		// ET_ITEM rifle carrier only. Preserve the variant after its owner leaves.
+	if (BG_IsArsenalCarrier(weapon)) {
+		// ET_ITEM carrier only. Preserve the variant after its owner leaves.
 		ent2->s.time2 = client->ps.stats[STAT_PARAZIT_ARSENAL];
 	}
 	COM_BitClear( client->ps.weapons, weapon );
-	if (weapon == WP_PARAZIT_RIFLE) {
+	if (BG_IsArsenalCarrier(weapon)) {
 		client->ps.stats[STAT_PARAZIT_ARSENAL] = 0;
 		G_QueueArsenalConfigstring(client);
 	}
@@ -559,7 +559,13 @@ static qboolean G_HasHeavyWeapon( gentity_t* ent ) {
 }
 
 qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent ) {
-	if (weapon == WP_PARAZIT_AUTOMATIC) return qfalse;
+	if (weapon == WP_PARAZIT_AUTOMATIC) {
+		for (const auto &definition : parazitArsenal) {
+			if (G_CanUseAutomaticArsenal(ent->client, static_cast<int>(definition.id),
+			                            ent->client->sess.playerType)) return qtrue;
+		}
+		return qfalse;
+	}
 	if (weapon == WP_PARAZIT_RIFLE) return G_CanUseParazitRifle(ent->client) ? qtrue : qfalse;
 
 	weapon_t originalWeapon = weapon;
@@ -693,10 +699,15 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 		}
 	}
 
-	if (ent->item->giTag == WP_PARAZIT_AUTOMATIC ||
-	    (ent->item->giTag == WP_PARAZIT_RIFLE &&
-	     (BG_ArsenalCarrier(ent->s.time2) != WP_PARAZIT_RIFLE || !G_CanUseParazitRifle(other->client)))) {
-		return 0;
+	const int variant = ent->s.time2;
+	const int itemWeapon = ent->item->giTag;
+	if (BG_IsArsenalCarrier(itemWeapon)) {
+		if (BG_ArsenalCarrier(variant) != itemWeapon) return 0;
+		const bool allowed = itemWeapon == WP_PARAZIT_RIFLE ? G_CanUseParazitRifle(other->client)
+		                     : G_CanUseAutomaticArsenal(other->client, variant, other->client->sess.playerType);
+		if (!allowed) return 0;
+		if (COM_BitCheck(other->client->ps.weapons, itemWeapon) &&
+		    other->client->ps.stats[STAT_PARAZIT_ARSENAL] != variant) return 0;
 	}
 
 	quantity = ent->count;
@@ -776,8 +787,8 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 
 				// add the weapon
 				COM_BitSet( other->client->ps.weapons, ent->item->giTag );
-				if (pickupWeapon == WP_PARAZIT_RIFLE) {
-					other->client->ps.stats[STAT_PARAZIT_ARSENAL] = ent->s.time2;
+				if (BG_IsArsenalCarrier(pickupWeapon)) {
+					other->client->ps.stats[STAT_PARAZIT_ARSENAL] = variant;
 					G_QueueArsenalConfigstring(other->client);
 				}
 
@@ -813,7 +824,7 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 				} else {
 					other->client->ps.ammoclip[BG_FindClipForWeapon( pickupWeapon )] = quantity;
 					if ( ent->droppedWeaponReserve > 0 ) {
-						const int maximum = BG_MaxAmmoForWeapon( reserve, other->client->sess.skill );
+						const int maximum = BG_PlayerWeaponReserveLimit(other->client->ps, reserve, other->client->sess.skill);
 						if ( reserveAmmo < maximum ) {
 							reserveAmmo += min( ent->droppedWeaponReserve, maximum - reserveAmmo );
 						}
