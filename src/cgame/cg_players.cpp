@@ -234,6 +234,11 @@ void CG_NewClientInfo( int clientNum ) {
 
 	v = Info_ValueForKey( configstring, "lw" );
 	newInfo.latchedweapon = atoi( v );
+	v = Info_ValueForKey(configstring, "la");
+	if (newInfo.latchedweapon == WP_PARAZIT_AUTOMATIC && v[0] >= '1' && v[0] <= '9' && !v[1]) {
+		const int id = v[0] - '0';
+		if (BG_ArsenalCarrier(id) == WP_PARAZIT_AUTOMATIC) newInfo.latchedArsenalWeapon = id;
+	}
 
 	v = Info_ValueForKey( configstring, "sw" );
 	newInfo.secondaryweapon = atoi( v );

@@ -2127,6 +2127,10 @@ void ClientUserinfoChanged( int clientNum ) {
             len += snprintf( csStr + len, maxLen - len, "\\lw\\%i", client->sess.latchPlayerWeapon );
             if (len >= maxLen) len = maxLen - 1;
         }
+        if (client->sess.latchPlayerWeapon == WP_PARAZIT_AUTOMATIC && client->sess.latchArsenalWeapon) {
+            len += snprintf(csStr + len, maxLen - len, "\\la\\%d", client->sess.latchArsenalWeapon);
+            if (len >= maxLen) len = maxLen - 1;
+        }
         if (client->sess.latchPlayerWeapon2) {
             len += snprintf( csStr + len, maxLen - len, "\\sw\\%i", client->sess.latchPlayerWeapon2 );
             if (len >= maxLen) len = maxLen - 1;
