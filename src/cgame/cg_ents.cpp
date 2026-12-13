@@ -639,8 +639,8 @@ static void CG_Item( centity_t *cent ) {
 
 	item = &bg_itemlist[ es->modelindex ];
 	const weaponInfo_t *arsenalMedia = nullptr;
-	if (item->giType == IT_WEAPON && item->giTag == WP_PARAZIT_RIFLE && es->time2) {
-		if (BG_ArsenalCarrier(es->time2) != WP_PARAZIT_RIFLE) return;
+	if (item->giType == IT_WEAPON && BG_IsArsenalCarrier(item->giTag)) {
+		if (BG_ArsenalCarrier(es->time2) != item->giTag) return;
 		arsenalMedia = CG_ArsenalWeaponMedia(es->time2);
 	}
 

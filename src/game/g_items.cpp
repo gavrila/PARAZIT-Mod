@@ -558,6 +558,7 @@ static qboolean G_HasHeavyWeapon( gentity_t* ent ) {
 }
 
 qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent ) {
+	if (weapon == WP_PARAZIT_AUTOMATIC) return qfalse;
 	if (weapon == WP_PARAZIT_RIFLE) return G_CanUseParazitRifle(ent->client) ? qtrue : qfalse;
 
 	weapon_t originalWeapon = weapon;
@@ -691,8 +692,9 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 		}
 	}
 
-	if (ent->item->giTag == WP_PARAZIT_RIFLE &&
-	    (BG_ArsenalCarrier(ent->s.time2) != WP_PARAZIT_RIFLE || !G_CanUseParazitRifle(other->client))) {
+	if (ent->item->giTag == WP_PARAZIT_AUTOMATIC ||
+	    (ent->item->giTag == WP_PARAZIT_RIFLE &&
+	     (BG_ArsenalCarrier(ent->s.time2) != WP_PARAZIT_RIFLE || !G_CanUseParazitRifle(other->client)))) {
 		return 0;
 	}
 

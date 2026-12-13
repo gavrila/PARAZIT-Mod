@@ -2915,6 +2915,12 @@ model="models/powerups/xp_key/key.md3"
         "models/parazit/arsenal/m1_carbine_icon.tga", NULL, "M1 Carbine", 15, IT_WEAPON,
         WP_PARAZIT_RIFLE, WP_PARAZIT_RIFLE, WP_PARAZIT_RIFLE, "", ""
     },
+    {
+        "weapon_parazit_automatic", "sound/misc/w_pkup.wav",
+        { "models/parazit/arsenal/bar_m1918a2.md3", "models/parazit/arsenal/bar_m1918a2_view.md3", 0 },
+        "models/parazit/arsenal/bar_m1918a2_icon.tga", NULL, "Arsenal Automatic", 0, IT_WEAPON,
+        WP_PARAZIT_AUTOMATIC, WP_PARAZIT_AUTOMATIC, WP_PARAZIT_AUTOMATIC, "", ""
+    },
 
 	// end of list marker
 	{ NULL }
@@ -3181,6 +3187,7 @@ qboolean BG_WeaponInWolfMP( int weapon ) {
 	case WP_M97:
 	case WP_PPSH:
 	case WP_PARAZIT_RIFLE:
+	case WP_PARAZIT_AUTOMATIC:
 	case WP_MEDIC_ADRENALINE:
 	case WP_MEDIC_SYRINGE:
 	case WP_MEDKIT:

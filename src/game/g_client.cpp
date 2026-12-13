@@ -941,7 +941,8 @@ void G_QueueArsenalConfigstring(gclient_t *client) {
 }
 
 qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent ) {
-    if ((weapon == WP_PARAZIT_RIFLE && !G_CanUseParazitRifle(client)) ||
+    if (weapon == WP_PARAZIT_AUTOMATIC ||
+        (weapon == WP_PARAZIT_RIFLE && !G_CanUseParazitRifle(client)) ||
         (weapon == WP_BOMB && client->sess.sessionTeam != TEAM_AXIS) ||
         (weapon == WP_BOMB_ALLIES && client->sess.sessionTeam != TEAM_ALLIES)) {
         return qfalse;
