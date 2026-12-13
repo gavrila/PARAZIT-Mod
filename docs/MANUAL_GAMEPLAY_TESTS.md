@@ -158,7 +158,7 @@ team-balance scenarios.
 
 ## Alarm traps
 
-- [ ] Enable g_parazitAlarmTrap, enter live play as Engineer, and use /deployalarm. Check placement and one trap per player. Verify that only the owner receives one center-screen arming message after 1.5 seconds. Aim directly at a visible allied alarm and verify the bell near the crosshair. Aim past it, look through a solid wall, and repeat as an enemy to verify the bell is hidden. Check enemy-only line-of-sight activation and cleanup on expiry, owner disconnect, team switch, and map change. Check that the sound does not identify or mark an enemy.
+- [ ] Enable g_parazitAlarmTrap, enter live play as Engineer, and use /deployalarm. Check that the siren feet sit on the floor. Try deploying while jumping, over a ledge with an unsupported foot, and on flat solid ground. Check one trap per player. Verify that only the owner receives one center-screen arming message after 1.5 seconds. Aim directly at a visible allied alarm and verify the bell near the crosshair. Aim past it, look through a solid wall, and repeat as an enemy to verify the bell is hidden. Check enemy-only line-of-sight activation and cleanup on expiry, owner disconnect, team switch, and map change. Check that the sound does not identify or mark an enemy.
 
 ## Objective trigger without a resolved target
 

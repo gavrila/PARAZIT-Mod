@@ -2767,12 +2767,12 @@ static void CG_DrawAlarmHint() {
 
 		vec3_t center, offset, closest;
 		VectorCopy( alarm.pos.trBase, center );
-		center[2] += 4;
+		center[2] += 16;
 		VectorSubtract( center, eye, offset );
 		const float depth = DotProduct( offset, forward );
 		if ( depth <= 0 || depth > 128 ) continue;
 		VectorMA( eye, depth, forward, closest );
-		if ( DistanceSquared( closest, center ) > SQR(6) ) continue;
+		if ( DistanceSquared( closest, center ) > SQR(9) ) continue;
 		if ( Q_stricmp( CG_ConfigString(CS_MODELS + alarm.modelindex),
 			"models/parazit/charges/alarm.md3" ) ) continue;
 
@@ -2781,8 +2781,8 @@ static void CG_DrawAlarmHint() {
 		if ( trace.startsolid || trace.fraction < 1.0f ) continue;
 
 		trap_R_SetColor( nullptr );
-		CG_DrawPic( Ccg_WideX(SCREEN_WIDTH) / 2 - 12, SCREEN_HEIGHT / 2 + 18,
-			24, 24, cgs.media.alarmTrapHintShader );
+		CG_DrawPic( Ccg_WideX(SCREEN_WIDTH) / 2 - 18, SCREEN_HEIGHT / 2 + 18,
+			36, 36, cgs.media.alarmTrapHintShader );
 		return;
 	}
 }

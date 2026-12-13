@@ -3774,7 +3774,8 @@ static void Cmd_DeployAlarm_f( gentity_t *player ) {
 	auto &client = *player->client;
 	if ( !g_parazitAlarmTrap.integer || cvars::gameState.ivalue != GS_PLAYING ||
 		!G_CanShareAmmo(player) || client.sess.playerType != PC_ENGINEER ||
-		player->active || (client.ps.eFlags & EF_MOUNTEDTANK) || level.time < client.nextAlarmDeploy ) {
+		player->active || client.ps.groundEntityNum == ENTITYNUM_NONE ||
+		(client.ps.eFlags & EF_MOUNTEDTANK) || level.time < client.nextAlarmDeploy ) {
 		return;
 	}
 	client.nextAlarmDeploy = level.time + 1000;
@@ -3808,6 +3809,22 @@ static void Cmd_DeployAlarm_f( gentity_t *player ) {
 		return;
 	}
 
+	// Match the three feet of the siren model to solid ground.
+	constexpr float feet[][2] = {{9, 0}, {-4.5f, 7.8f}, {-4.5f, -7.8f}};
+	for ( const auto &foot : feet ) {
+		vec3_t top, bottom;
+		VectorSet( top, trace.endpos[0] + foot[0], trace.endpos[1] + foot[1], trace.endpos[2] + 4 );
+		VectorCopy( top, bottom );
+		bottom[2] -= 6;
+		trace_t support;
+		trap_Trace( &support, top, nullptr, nullptr, bottom, player->s.number, MASK_SOLID );
+		if ( support.startsolid || support.entityNum != ENTITYNUM_WORLD || support.plane.normal[2] < 0.7f ||
+			(support.surfaceFlags & SURF_NOIMPACT) ||
+			(trap_PointContents( support.endpos, player->s.number ) & (CONTENTS_NODROP | CONTENTS_LAVA | CONTENTS_SLIME | CONTENTS_WATER)) ) {
+			return;
+		}
+	}
+
 	if ( !G_CanSpawnOptionalEntity() ) {
 		return;
 	}
@@ -3823,7 +3840,7 @@ static void Cmd_DeployAlarm_f( gentity_t *player ) {
 	alarm->think = G_AlarmTrapThink;
 	alarm->nextthink = level.time + 1500;
 	alarm->timestamp = level.time + 1000 * ParazitAlarmLifetime(g_parazitAlarmLifetime.integer);
-	trace.endpos[2] += 2.0f;
+	trace.endpos[2] += 0.25f;
 	G_SetOrigin( alarm, trace.endpos );
 	trap_LinkEntity( alarm );
 	trap_SendServerCommand( player->s.number, "cp \"Alarm deployed.\"" );

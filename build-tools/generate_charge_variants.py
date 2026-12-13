@@ -87,8 +87,53 @@ def texture(name, palette, weave):
     (OUT / f"{name}.tga").write_bytes(header + pixels)
 
 
+def alarm_model():
+    siren = Mesh()
+
+    # Each ring runs along the crank axle, with open slots between the ribs.
+    def ring(x0, x1, radius0, radius1, material, segments, step=1):
+        for i in range(0, segments, step):
+            a = math.tau * i / segments
+            b = math.tau * (i + 1) / segments
+            ca, sa = math.cos(a), math.sin(a)
+            cb, sb = math.cos(b), math.sin(b)
+            siren.face(((x0, radius0*ca, 17+radius0*sa),
+                        (x0, radius0*cb, 17+radius0*sb),
+                        (x1, radius1*cb, 17+radius1*sb),
+                        (x1, radius1*ca, 17+radius1*sa)),
+                       (0, math.cos((a+b)/2), math.sin((a+b)/2)), material)
+
+    ring(-5, 5, 5.2, 5.2, 1, 24, 2)
+    ring(-5.8, -4.4, 5.5, 5.5, 0, 24)
+    ring(4.4, 5.8, 5.5, 5.5, 0, 24)
+    ring(-4.4, 4.4, 3.5, 3.5, 2, 16)
+    ring(-7, -5.8, 2, 5.5, 0, 24)
+    ring(5.8, 7, 5.5, 2, 0, 24)
+    ring(7, 8, 2, 0, 1, 16)
+    ring(-8, -7, 0, 2, 1, 16)
+    siren.box((6,-0.5,16.5), (10,0.5,17.5), 1)
+    siren.box((9.5,-0.55,17), (10.5,0.55,21.5), 1)
+    siren.box((10,-0.8,20.8), (13,0.8,22.2), 3)
+    siren.box((-2,-3,21), (-1,3,24), 0)
+    siren.box((1,-3,21), (2,3,24), 0)
+    siren.box((-2,-3,24), (2,3,25), 0)
+    siren.box((-1.4,-1.4,6), (1.4,1.4,13), 1)
+
+    for x, y in ((9,0), (-4.5,7.8), (-4.5,-7.8)):
+        length = math.hypot(x, y)
+        dx, dy = -0.65*y/length, 0.65*x/length
+        p = ((x+dx,y+dy,0), (x-dx,y-dy,0), (-dx,-dy,9), (dx,dy,9))
+        q = tuple((px,py,pz+1) for px,py,pz in p)
+        siren.face(p, (0,0,-1), 1)
+        siren.face(tuple(reversed(q)), (0,0,1), 0)
+        siren.face((p[0],q[0],q[3],p[3]), (dx/0.65,dy/0.65,0), 0)
+        siren.face((p[1],p[2],q[2],q[1]), (-dx/0.65,-dy/0.65,0), 0)
+        siren.box((x-1.2,y-1.2,0), (x+1.2,y+1.2,0.8), 1)
+    siren.write("alarm")
+
+
 def alarm_hint():
-    size = 32
+    size = 64
     pixels = bytearray()
 
     def bell(x, y):
@@ -101,7 +146,7 @@ def alarm_hint():
     for y in range(size):
         for x in range(size):
             coverage = sum(
-                bell(x + (sx + 0.5) / 4, y + (sy + 0.5) / 4)
+                bell((x + (sx + 0.5) / 4) / 2, (y + (sy + 0.5) / 4) / 2)
                 for sy in range(4) for sx in range(4)
             )
             pixels.extend((86, 214, 255, round(255 * coverage / 16)))
@@ -128,13 +173,9 @@ def main():
     rolls.box((-1.5,-1.3,10.4), (1.5,1.3,11.8), 2)
     rolls.write("waxed")
     texture("waxed", [(131,85,54), (54,48,40), (160,128,88), (81,66,42)], False)
-    alarm = Mesh()
-    alarm.box((-5,-4,0), (5,4,3), 0)
-    alarm.box((-3,-3,3), (3,3,4), 1)
-    alarm.box((-1,-1,4), (1,1,7), 2)
-    alarm.write("alarm")
+    alarm_model()
     alarm_hint()
-    texture("alarm", [(70,75,58), (102,97,74), (140,62,32), (46,43,32)], False)
+    texture("alarm", [(92,100,66), (54,57,51), (120,66,43), (99,68,43)], False)
 
 
 if __name__ == "__main__":
