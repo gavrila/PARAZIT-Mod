@@ -268,8 +268,9 @@ def icon(name, mesh):
     write_icon(proxy, name)
 
 
-def weapon_card(name, mesh, palette):
-    """Render a shaded side profile for Limbo while retaining the HUD silhouette."""
+def weapon_card(name, mesh):
+    """Render a side profile in the dark metal and wood tones of the Limbo cards."""
+    palette = ((49, 39, 30), (38, 36, 33), (61, 56, 48), (28, 27, 25))
     width, height = 256, 64
     points = [point for point, _, _ in mesh.vertices]
     xs, ys, zs = zip(*points)
@@ -547,7 +548,7 @@ def main():
         model(mesh, f"{name}_view", name, tags, place)
         texture(name,palette,1944+i)
         icon(name,mesh)
-        weapon_card(name, mesh, palette)
+        weapon_card(name, mesh)
         sound(name,194400+i,*audio)
         auxiliary_audio(name,194500+i,audio[0],audio[1])
         animations(name)

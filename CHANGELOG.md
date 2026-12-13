@@ -19,7 +19,7 @@
 
 - Fit Player Profile statistics and leaderboard rows within their panels, including long player names.
 
-- Show shaded launcher profiles in Limbo and render both launchers with original gloves, sleeves and flash effects. Refine wood and steel textures.
+- Match launcher card colors and labels to the standard Limbo weapon cards and render both launchers with original gloves, sleeves and flash effects. Refine wood and steel textures.
 - Exclude retired arsenal slots from multiplayer inventory and media registration while preserving wire IDs.
 - Fit Weapon Select labels inside the Limbo cards and give WWII arsenal entries short, readable names.
 - Place projectile and death camera insets on the right below the mission HUD and keep their pitch aimed toward the terrain. Preserve the last heading during vertical flight.

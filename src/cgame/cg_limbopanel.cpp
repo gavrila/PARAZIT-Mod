@@ -1999,14 +1999,8 @@ static void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap
 		const auto &font = weaponPanelNameFont;
 		const int nameWidth = CG_Text_Width_Ext(name, font.scalex, 0, font.font);
 		const float fit = nameWidth > rect->w - 8.0f ? (rect->w - 8.0f) / nameWidth : 1.0f;
-		const bool hovered = highlight && BG_CursorInRect(rect);
-		if (definition) {
-			VectorSet(clr, 0.94f, 0.79f, 0.54f);
-			clr[3] = hovered ? 1.0f : 0.87f;
-		} else {
-			Vector4Copy(font.colour, clr);
-			if (hovered) clr[3] *= 1.5f;
-		}
+		Vector4Copy(font.colour, clr);
+		if (highlight && BG_CursorInRect(rect)) clr[3] *= 1.5f;
 		CG_Text_Paint_Ext(rect->x + 4, rect->y + 12, font.scalex * fit, font.scaley * fit,
 		                  clr, name, 0, 0, font.style, font.font);
 	}
