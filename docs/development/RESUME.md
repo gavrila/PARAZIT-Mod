@@ -77,3 +77,5 @@ Automatic reload sound timing now matches the detachable magazine animation. The
 The 2.6.0 development checkpoint 1215c5a is on PR #17. Its multiplatform run 49102686088 is queued. Fixed third-person animation conditions so automatic and launcher carriers reuse stock SMG and launcher stances, and the scoped carrier remaps only weapon conditions. The isolated Linux build is still compiling its dependencies.
 
 Manual ammo sharing and dropped magazines now check the logical variant before transferring rounds. Identical carriers with different variant IDs cannot exchange magazines. Existing stock ammo compatibility still uses the shared reserve index. Add both transfer paths to the consolidated match check.
+
+Freeze 3ea2f2dc1d59a9bf99209f407d60408b06f92371 for the first 2.6.0 package candidate. Its full GitHub Actions run 49103060366 is queued. The same source snapshot is being staged in the isolated guest at ~/arsenal-source-3ea2f2dc1d59. The local Windows x86 compiler installation uses ~/arsenal-mingw-setup.log. Keep the 32092cc compile and candidate builds serialized under ~/build26.lock. Use the candidate's own PK3 and modules together.
