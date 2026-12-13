@@ -333,6 +333,7 @@ weapon_t G_GetPrimaryWeaponForClient( gclient_t *client )
 {
 	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_RIFLE)) return WP_PARAZIT_RIFLE;
 	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_AUTOMATIC)) return WP_PARAZIT_AUTOMATIC;
+	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_SCOPED)) return WP_PARAZIT_SCOPED;
 
 	int i;
 	bg_playerclass_t *classInfo;
@@ -559,9 +560,9 @@ static qboolean G_HasHeavyWeapon( gentity_t* ent ) {
 }
 
 qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent ) {
-	if (weapon == WP_PARAZIT_AUTOMATIC) {
+	if (BG_ArsenalNeedsVariantSelection(weapon)) {
 		for (const auto &definition : parazitArsenal) {
-			if (G_CanUseAutomaticArsenal(ent->client, static_cast<int>(definition.id),
+			if (G_CanUseArsenalVariant(ent->client, weapon, static_cast<int>(definition.id),
 			                            ent->client->sess.playerType)) return qtrue;
 		}
 		return qfalse;
@@ -704,7 +705,7 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 	if (BG_IsArsenalCarrier(itemWeapon)) {
 		if (BG_ArsenalCarrier(variant) != itemWeapon) return 0;
 		const bool allowed = itemWeapon == WP_PARAZIT_RIFLE ? G_CanUseParazitRifle(other->client)
-		                     : G_CanUseAutomaticArsenal(other->client, variant, other->client->sess.playerType);
+		                     : G_CanUseArsenalVariant(other->client, itemWeapon, variant, other->client->sess.playerType);
 		if (!allowed) return 0;
 		if (COM_BitCheck(other->client->ps.weapons, itemWeapon) &&
 		    other->client->ps.stats[STAT_PARAZIT_ARSENAL] != variant) return 0;

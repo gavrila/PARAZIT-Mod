@@ -1708,6 +1708,7 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_BOMB_ALLIES:					filename = "bomb.weap"; break;
 		case WP_PARAZIT_RIFLE:			filename = "m1_carbine.weap"; break;
 		case WP_PARAZIT_AUTOMATIC:		filename = "bar_m1918a2.weap"; break;
+		case WP_PARAZIT_SCOPED:		filename = "enfield_no4t.weap"; break;
 		case WP_ARTY:					return;	// to shut the game up
 		default:						CG_Printf( S_COLOR_RED "WARNING: trying to register weapon %i but there is no weapon file entry for it.\n", weaponNum ); return;
 	}

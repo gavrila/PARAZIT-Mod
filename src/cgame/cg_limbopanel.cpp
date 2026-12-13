@@ -1210,7 +1210,7 @@ void CG_LimboPanel_SendSetupMsg( qboolean forceteam ) {
 		return;
 	}
 
-	const int variant = weap1 == WP_PARAZIT_AUTOMATIC ? CG_LimboPanel_ArsenalForCard(cgs.ccSelectedWeapon, 1) : 0;
+	const int variant = BG_ArsenalNeedsVariantSelection(weap1) ? CG_LimboPanel_ArsenalForCard(cgs.ccSelectedWeapon, 1) : 0;
 	if (variant) {
 		trap_SendClientCommand(va("team %s %i %i %i %i\n", str, CG_LimboPanel_GetClass(), weap1, weap2, variant));
 	} else {
@@ -2540,7 +2540,7 @@ void CG_LimboPanel_Setup( void ) {
 		cgs.ccSelectedWeapon = 0;
 		for (i = 0; i < CG_LimboPanel_WeaponCount_ForSlot(1); ++i) {
 			if (CG_LimboPanel_GetWeaponForNumber(i, 1, qtrue) == ci->latchedweapon &&
-			    (ci->latchedweapon != WP_PARAZIT_AUTOMATIC ||
+			    (!BG_ArsenalNeedsVariantSelection(ci->latchedweapon) ||
 			     CG_LimboPanel_ArsenalForCard(i, 1) == ci->latchedArsenalWeapon)) {
 				cgs.ccSelectedWeapon = i;
 				break;

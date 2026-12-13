@@ -53,3 +53,5 @@ Linux client syntax checks for the Limbo variant selection passed at 23ae53e. Th
 Linux client syntax checks for the variant HUD passed at a279d3c. The Enfield now has reserved wire slot 62, ammunition and obituary data, and a predicted scope toggle. The toggle resets when the player switches away, dies, or mounts a weapon. Next connect the scope state to client FOV and reticle, then add a validated grant for Allied Covert Ops.
 
 The Enfield scope state now drives the existing scope reticle, zoom and mouse sensitivity in live play, follow view and demos. The first-person model is hidden only while aiming, and running drops the scope. Next add the Enfield item, validate Allied Covert Ops selection and spawn, and connect the authoritative bolt-action shot.
+
+Linux client syntax checks for the Enfield scope passed at 5ad8720. The isolated Enfield loadout now uses the same validated selection, spawn, drop and pickup paths as the automatic arsenal. It appears for Allied Covert Ops and fires a native bolt-action shot with different aimed and unaimed spread. Next reserve slot 63 and integrate the Bazooka and Panzerschreck under the same test gate.

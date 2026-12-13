@@ -63,11 +63,16 @@ constexpr weapon_t BG_ArsenalCarrier(int id) {
 	const auto *definition = BG_ArsenalDefinition(id);
 	if (!definition) return WP_NONE;
 	if (definition->family == ArsenalFamily::Automatic) return WP_PARAZIT_AUTOMATIC;
+	if (definition->id == ArsenalWeapon::Enfield) return WP_PARAZIT_SCOPED;
 	return definition->id == ArsenalWeapon::Carbine ? WP_PARAZIT_RIFLE : WP_NONE;
 }
 
 constexpr bool BG_IsArsenalCarrier(int weapon) {
-	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_AUTOMATIC;
+	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_AUTOMATIC || weapon == WP_PARAZIT_SCOPED;
+}
+
+constexpr bool BG_ArsenalNeedsVariantSelection(int weapon) {
+	return BG_IsArsenalCarrier(weapon) && weapon != WP_PARAZIT_RIFLE;
 }
 
 inline bool BG_IsArsenalScopeActive(const playerState_t &ps) {

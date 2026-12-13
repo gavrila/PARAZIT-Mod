@@ -1624,7 +1624,7 @@ void BG_UpdateConditionValue( int client, int condition, int value, qboolean che
 	// anim was ANIM_CONDTYPE_BITFLAGS
 	if (checkConversion == qtrue) {
 		if ((condition == ANIM_COND_WEAPON || condition == ANIM_COND_ENEMY_WEAPON) &&
-		    value == WP_PARAZIT_RIFLE) {
+		    value == WP_PARAZIT_RIFLE || value == WP_PARAZIT_SCOPED) {
 			value = WP_CARBINE; // Reuse the stock rifle stance for the carrier.
 		}
 		if (animConditionsTable[condition].type == ANIM_CONDTYPE_BITFLAGS) {

@@ -194,7 +194,7 @@ const int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] = {
 	{0,						0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},	// empty bank '0'
 	{WP_KNIFE,				0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
 	{WP_LUGER,				WP_COLT,				WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,			WP_AKIMBO_SILENCEDCOLT,	WP_AKIMBO_SILENCEDLUGER,	0,			0,			0,			0,		0,				0,			0,			0,			0			},
-	{WP_PANZERFAUST,		WP_FLAMETHROWER,		WP_MOBILE_MG42,		WP_MORTAR,					WP_GARAND,				WP_CARBINE,					WP_STEN,	WP_FG42,	WP_K43,		WP_KAR98,	WP_M97,		WP_MP40,	WP_THOMPSON,WP_PPSH,	WP_PARAZIT_RIFLE,	WP_PARAZIT_AUTOMATIC,	0	},	// Primary weapons
+	{WP_PANZERFAUST,		WP_FLAMETHROWER,		WP_MOBILE_MG42,		WP_MORTAR,					WP_GARAND,				WP_CARBINE,					WP_STEN,	WP_FG42,	WP_K43,		WP_KAR98,	WP_M97,		WP_MP40,	WP_THOMPSON,WP_PPSH,	WP_PARAZIT_RIFLE,	WP_PARAZIT_AUTOMATIC,	WP_PARAZIT_SCOPED,	0	},	// Primary weapons
 	{WP_GRENADE_LAUNCHER,	WP_GRENADE_PINEAPPLE,	WP_BOMB, WP_BOMB_ALLIES,			WP_MOLOTOV,					WP_POISON_SYRINGE,		0,							0,			0,			0,			0,		0,				0,			0,			0	},
 	{WP_MEDIC_SYRINGE,		WP_PLIERS,				WP_SMOKE_MARKER,	WP_SMOKE_BOMB,				WP_POISON_GAS,			0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
 	{WP_DYNAMITE,			WP_MEDKIT,				WP_AMMO,			WP_SATCHEL,					WP_SATCHEL_DET,			0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
@@ -211,7 +211,7 @@ int reloadableWeapons[] = {
 	WP_KAR98,		WP_CARBINE,		WP_FG42,			WP_K43,					WP_MOBILE_MG42,			WP_COLT,
 	WP_LUGER,		WP_MORTAR,		WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,		WP_M7,					WP_GPG40,
 	WP_AKIMBO_SILENCEDCOLT, WP_AKIMBO_SILENCEDLUGER,	WP_KNIFE,				WP_M97,                 WP_MOLOTOV,
-	WP_PPSH,		WP_PARAZIT_RIFLE,	WP_PARAZIT_AUTOMATIC,	-1,
+	WP_PPSH,		WP_PARAZIT_RIFLE,	WP_PARAZIT_AUTOMATIC,	WP_PARAZIT_SCOPED,	-1,
 };
 
 // [0] = maxammo		-	max player ammo carrying capacity.
@@ -2924,6 +2924,12 @@ model="models/powerups/xp_key/key.md3"
         "models/parazit/arsenal/bar_m1918a2_icon.tga", NULL, "Arsenal Automatic", 0, IT_WEAPON,
         WP_PARAZIT_AUTOMATIC, WP_PARAZIT_AUTOMATIC, WP_PARAZIT_AUTOMATIC, "", ""
     },
+    {
+        "weapon_parazit_scoped", "sound/misc/w_pkup.wav",
+        { "models/parazit/arsenal/enfield_no4t.md3", "models/parazit/arsenal/enfield_no4t_view.md3", 0 },
+        "models/parazit/arsenal/enfield_no4t_icon.tga", NULL, "Lee-Enfield No.4 (T)", 10, IT_WEAPON,
+        WP_PARAZIT_SCOPED, WP_PARAZIT_SCOPED, WP_PARAZIT_SCOPED, "", ""
+    },
 
 	// end of list marker
 	{ NULL }
@@ -3191,6 +3197,7 @@ qboolean BG_WeaponInWolfMP( int weapon ) {
 	case WP_PPSH:
 	case WP_PARAZIT_RIFLE:
 	case WP_PARAZIT_AUTOMATIC:
+	case WP_PARAZIT_SCOPED:
 	case WP_MEDIC_ADRENALINE:
 	case WP_MEDIC_SYRINGE:
 	case WP_MEDKIT:

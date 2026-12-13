@@ -9,7 +9,7 @@
 - Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
 - Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
 - Add optional close-range explosion smoke, debris, an original audio tail, and brief scene lighting with distance and time limits.
-- Add original models, textures, silhouettes and client media definitions for the nine WWII arsenal weapons. Reserve a rifle carrier for extended-arsenal testing. Use synchronized rifle identity for equipped and dropped models, firing, reload and empty-trigger audio. Add an isolated test loadout path for the BAR, DP-27, MP38, MP41 and Beretta M38A.
+- Add original models, textures, silhouettes and client media definitions for the nine WWII arsenal weapons. Reserve a rifle carrier for extended-arsenal testing. Use synchronized rifle identity for equipped and dropped models, firing, reload and empty-trigger audio. Add isolated Limbo test loadouts for the BAR, DP-27, MP38, MP41, Beretta M38A and scoped Lee-Enfield No.4 (T).
 
 ### Fixed
 

@@ -4912,8 +4912,17 @@ void FireWeapon( gentity_t *ent ) {
 		const int id = ent->client->ps.stats[STAT_PARAZIT_ARSENAL];
 		const auto profile = BG_ArsenalAutomaticProfile(id);
 		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_AUTOMATIC) ||
-		    !G_CanUseAutomaticArsenal(ent->client, id, ent->client->sess.playerType)) return;
+		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_AUTOMATIC, id, ent->client->sess.playerType)) return;
 		Bullet_Fire(ent, profile.spread * aimSpreadScale, profile.damage, qtrue);
+		break;
+	}
+	case WP_PARAZIT_SCOPED: {
+		const auto &ps = ent->client->ps;
+		if (!COM_BitCheck(ps.weapons, WP_PARAZIT_SCOPED) ||
+		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_SCOPED, ps.stats[STAT_PARAZIT_ARSENAL],
+		                           ent->client->sess.playerType)) return;
+		const float spread = BG_IsArsenalScopeActive(ps) ? 160.0f : 560.0f;
+		Bullet_Fire(ent, spread * aimSpreadScale, 52, qtrue);
 		break;
 	}
 	case WP_PARAZIT_RIFLE:
