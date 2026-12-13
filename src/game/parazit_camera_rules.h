@@ -10,6 +10,23 @@ inline bool PARAZIT_ObjectiveCameraRequestAllowed( bool enabled, bool spectator,
 	return objectiveIndex >= 0 && enabled && ( spectator || inLimbo );
 }
 
+constexpr int PARAZIT_ArtillerySpotterDelay = 5000;
+
+constexpr int PARAZIT_ArtilleryCameraAfterImpact = 350;
+
+constexpr int PARAZIT_ArtilleryCameraEnd(int start, int advertisedEnd) {
+	return advertisedEnd > start ? advertisedEnd : start + PARAZIT_ArtillerySpotterDelay;
+}
+
+constexpr float PARAZIT_ArtilleryCameraHeight(int elapsed, int duration) {
+	constexpr float start = 650.0f;
+	constexpr float end = 500.0f;
+	if (elapsed <= 0) return start;
+	if (elapsed >= duration) return end;
+	const float progress = static_cast<float>(elapsed) / duration;
+	return start - (start - end) * progress * progress;
+}
+
 // Positive pitch looks down. Keep the horizon and nearby ground in the inset.
 constexpr float PARAZIT_CombatCameraGroundPitch( float pitch ) {
 	return pitch < 14.0f ? 14.0f : pitch > 48.0f ? 48.0f : pitch;

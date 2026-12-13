@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h> 
+#include <game/parazit_camera_rules.h>
 
 /*
 ======================
@@ -1076,7 +1077,19 @@ void CG_Missile( centity_t *cent ) {
 		const int cameraBit = CG_MissileCameraBitForWeapon((weapon_t)s1->weapon);
 		if ( cameraBit && (serverMask & clientMask & cameraBit) &&
 			 (s1->weapon != WP_PANZERFAUST || s1->eType != ET_FLAMEBARREL) ) {
-            cg.latestMissile = cent;
+            if (s1->weapon == WP_ARTY) {
+                if (s1->otherEntityNum2 == 1 && s1->teamNum == cg.snap->ps.persistant[PERS_TEAM] &&
+                    (!cg.artilleryCameraEnd || s1->pos.trTime > cg.artilleryCameraStart)) {
+                    const float *target = s1->time2 > s1->pos.trTime ? s1->origin2 : s1->pos.trBase;
+                    VectorCopy(target, cg.artilleryCameraTarget);
+                    cg.artilleryCameraStart = s1->pos.trTime;
+                    cg.artilleryCameraEnd = PARAZIT_ArtilleryCameraEnd(s1->pos.trTime, s1->time2);
+                    cg.artilleryCameraTeam = s1->teamNum;
+                    cg.artilleryCameraYaw = cg.refdefViewAngles[YAW];
+                }
+            } else {
+                cg.latestMissile = cent;
+            }
         }
     }
 

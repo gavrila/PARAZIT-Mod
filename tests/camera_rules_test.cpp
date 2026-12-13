@@ -7,6 +7,13 @@ static_assert(PARAZIT_CombatCameraGroundPitch(0.0f) == 14.0f);
 static_assert(PARAZIT_CombatCameraGroundPitch(28.0f) == 28.0f);
 static_assert(PARAZIT_CombatCameraGroundPitch(89.0f) == 48.0f);
 
+static_assert(PARAZIT_ArtilleryCameraEnd(1000, 0) == 6000);
+static_assert(PARAZIT_ArtilleryCameraEnd(1000, 18500) == 18500);
+static_assert(PARAZIT_ArtilleryCameraHeight(-1, 20000) == 650.0f);
+static_assert(PARAZIT_ArtilleryCameraHeight(10000, 20000) == 612.5f);
+static_assert(PARAZIT_ArtilleryCameraHeight(20000, 20000) == 500.0f);
+static_assert(PARAZIT_ArtilleryCameraHeight(28000, 26000) == 500.0f);
+
 int main() {
 	PARAZIT_CombatCameraHeading heading;
 	if ( std::fabs(heading.update(10, 4, 0, 100, 0, 0, 30) - 90) > 0.01f ||

@@ -13,6 +13,7 @@
 ### Fixed
 
 - Place projectile and death camera insets on the right below the mission HUD and keep their pitch aimed toward the terrain. Preserve the last heading during vertical flight.
+- Keep the overhead artillery camera on the target from the fire mission request through the final impact.
 - Color connection announcements while preserving player name colors and IPv4 masking.
 - Block secondary player pushes when solid geometry obstructs the target.
 - Refine the Engineer siren with worn olive paint, blued steel, and a wooden crank grip.

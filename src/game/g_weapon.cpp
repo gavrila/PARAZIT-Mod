@@ -10,6 +10,7 @@
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_parazit.h>
 #include <game/g_weaponscripts.h>
+#include <game/parazit_camera_rules.h>
 #include <climits>
 
 namespace {
@@ -3279,6 +3280,8 @@ void Weapon_Artillery(gentity_t *ent) {
 		count = 5;
 	}
 
+	gentity_t *spotter = nullptr;
+	int lastImpactTime = level.time;
 	for( i = 0; i < count; i++ ) {
 		bomb				= G_Spawn();
 		bomb->think			= G_AirStrikeExplode;
@@ -3291,7 +3294,7 @@ void Weapon_Artillery(gentity_t *ent) {
 		bomb->s.teamNum		= ent->client->sess.sessionTeam;
 
 		if (i == 0) {
-			bomb->nextthink		= level.time + 5000;
+			bomb->nextthink		= level.time + PARAZIT_ArtillerySpotterDelay;
 			bomb->r.svFlags		= SVF_BROADCAST;
 			bomb->classname		= "props_explosion"; // was "air strike"
 			bomb->damage		= 0; // maybe should un-hard-code these?
@@ -3303,6 +3306,8 @@ void Weapon_Artillery(gentity_t *ent) {
 			bomb->s.otherEntityNum2 = 1;	// first bomb
 
 			bomb->think = artillerySpotterThink;
+			spotter = bomb;
+			VectorCopy(pos, bomb->s.origin2);
 		} else {
 			bomb->nextthink		= int( level.time + 8950 + 2000 * i + crandom() * 800 );
 
@@ -3313,6 +3318,7 @@ void Weapon_Artillery(gentity_t *ent) {
 			bomb->splashDamage  = 400;
 			bomb->splashRadius	= 400;
 		}
+		if (bomb->nextthink > lastImpactTime) lastImpactTime = bomb->nextthink;
 		bomb->methodOfDeath			= MOD_ARTY;
         G_ApplyWeaponProjectileOverrides(bomb, WP_ARTY);
 		bomb->splashMethodOfDeath	= MOD_ARTY;
@@ -3363,6 +3369,9 @@ void Weapon_Artillery(gentity_t *ent) {
 		VectorCopy(bomb->s.pos.trDelta,bomb2->s.pos.trDelta);
 		VectorCopy(bomb->s.pos.trBase,bomb2->r.currentOrigin);
 	}
+
+	// The caller keeps this deadline after the spotter leaves the snapshot.
+	spotter->s.time2 = lastImpactTime + PARAZIT_ArtilleryCameraAfterImpact;
 
 	// g_noCharge: Skip charge consumption if enabled
 	if (!g_noCharge.integer) {

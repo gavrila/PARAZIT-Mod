@@ -1106,6 +1106,11 @@ typedef struct {
 	// Duffy end
 
 	centity_t	*latestMissile;	// missile camera tracking
+	vec3_t artilleryCameraTarget;
+	int artilleryCameraStart;
+	int artilleryCameraEnd;
+	int artilleryCameraTeam;
+	float artilleryCameraYaw;
 
 	// NERVE - SMF - Objective info display
 	qboolean	limboMenu;
@@ -2756,6 +2761,7 @@ void CG_BPrint( const char *str, int y, int charWidth );
 void CG_PriorityBPrint( const char *str, int y, int charWidth, int priority );		// NERVE - SMF
 void CG_ObjectivePrint( const char *str, int charWidth );						// NERVE - SMF
 void CG_DrawActive( stereoFrame_t stereoView );
+bool CG_DrawArtilleryCamera();
 void CG_DrawMissileCamera( void );
 int CG_MissileCameraBitForWeapon( weapon_t weapon );
 void CG_DrawKillCam( void );

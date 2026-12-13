@@ -1985,10 +1985,12 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		// update audio positions
 		trap_S_Respatialize( cg.snap->ps.clientNum, cg.refdef.vieworg, cg.refdef.viewaxis, inwater );
 
-		// Missile camera overlay
-		CG_DrawMissileCamera();
-		CG_DrawKillCam();
-		CG_DrawSupportCamera();
+		// Keep the entire artillery mission in view when cameras compete.
+		if (!CG_DrawArtilleryCamera()) {
+			CG_DrawMissileCamera();
+			CG_DrawKillCam();
+			CG_DrawSupportCamera();
+		}
 	}
 
 	if ( cg_stats.integer ) {

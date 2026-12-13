@@ -1201,6 +1201,7 @@ require a reload of all the media
 static void CG_MapRestart( void ) {
 	// The server resets its PRZAC counters even when client time stays monotonic.
 	przac::Client::onMapRestart();
+	cg.artilleryCameraEnd = 0;
 	cg.supportRequest = {};
 	cg.tacticalAmmo = {};
 

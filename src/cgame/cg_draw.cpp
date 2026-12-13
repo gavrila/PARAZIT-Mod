@@ -6300,10 +6300,44 @@ static float CG_ConfigureCombatInset( refdef_t &refdef ) {
 	return x;
 }
 
+bool CG_DrawArtilleryCamera() {
+	if (!cg.snap || !cg_drawCam.integer || cg.showGameView || cg.intermissionStarted ||
+	    (cg.snap->ps.pm_flags & PMF_FOLLOW) || cg.time < cg.artilleryCameraStart || cg.time >= cg.artilleryCameraEnd ||
+	    cg.artilleryCameraTeam != cg.snap->ps.persistant[PERS_TEAM] ||
+	    !(cgs.sv_missileCams & cg_parazitMissileCamTypes.integer & CG_MissileCameraBitForWeapon(WP_ARTY))) {
+		return false;
+	}
+
+	vec3_t target, eye;
+	VectorCopy(cg.artilleryCameraTarget, target);
+	target[2] += 4.0f;
+	VectorCopy(target, eye);
+	eye[2] += PARAZIT_ArtilleryCameraHeight(cg.time - cg.artilleryCameraStart,
+	                                       cg.artilleryCameraEnd - cg.artilleryCameraStart);
+	trace_t trace;
+	CG_Trace(&trace, target, nullptr, nullptr, eye, cg.clientNum, MASK_SOLID);
+	if (trace.startsolid || trace.endpos[2] - target[2] < 16.0f) return false;
+
+	refdef_t refdef{};
+	const float x = CG_ConfigureCombatInset(refdef);
+	const vec3_t angles = {90.0f, cg.artilleryCameraYaw, 0.0f};
+	AnglesToAxis(angles, refdef.viewaxis);
+	VectorCopy(trace.endpos, refdef.vieworg);
+	CG_RenderSnapshotInset(&refdef);
+	CG_DrawSmallStringColor(static_cast<int>(x) + 32, static_cast<int>(combatInsetTop) - 15,
+	                        "ARTILLERY CAM", colorWhite);
+	return true;
+}
+
 void CG_DrawMissileCamera( void ) {
 	static PARAZIT_CombatCameraHeading heading;
-	if ( !cg.snap || !cg.latestMissile || !cg.latestMissile->currentValid ||
-		cg.latestMissile->currentState.eType != ET_MISSILE || !cg_drawCam.integer ) {
+	if (!cg.snap || !cg_drawCam.integer || cg.showGameView || cg.intermissionStarted ||
+	    (cg.snap->ps.pm_flags & PMF_FOLLOW)) {
+		heading.reset();
+		return;
+	}
+	if (!cg.latestMissile || !cg.latestMissile->currentValid ||
+	    cg.latestMissile->currentState.eType != ET_MISSILE) {
 		heading.reset();
 		return;
 	}
@@ -6311,15 +6345,6 @@ void CG_DrawMissileCamera( void ) {
 	const int cameraBit = CG_MissileCameraBitForWeapon((weapon_t)missileState->weapon);
 	if ( !cameraBit || !(cgs.sv_missileCams & cg_parazitMissileCamTypes.integer & cameraBit) ||
 		 (missileState->weapon == WP_PANZERFAUST && missileState->eType == ET_FLAMEBARREL) ) {
-		return;
-	}
-
-	if ( cg.showGameView || cg.intermissionStarted ) {
-		return;
-	}
-
-	// Skip when spectating other players
-	if ( cg.snap->ps.pm_flags & PMF_FOLLOW ) {
 		return;
 	}
 
@@ -6359,8 +6384,6 @@ void CG_DrawMissileCamera( void ) {
 		label = "RIFLENADE CAM";
 	} else if ( s1->weapon == WP_GRENADE_LAUNCHER || s1->weapon == WP_GRENADE_PINEAPPLE ) {
 		label = "GRENADE CAM";
-	} else if ( s1->weapon == WP_ARTY ) {
-		label = "ARTILLERY CAM";
 	} else {
 		label = "MORTAR CAM";
 	}

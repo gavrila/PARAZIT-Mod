@@ -67,7 +67,15 @@ team-balance scenarios.
   `cg_parazitObjectiveCam 0` as well.
   Enable server camera bits 1, 2, 4, 8, 16, and 32 one at a time; check
   client feed masks 0, each individual bit, and 63. A client must not see a
-  server-disabled feed, and stale/deleted projectile entities must stop drawing.
+  server-disabled feed. Stale/deleted projectile entities must stop drawing
+  except for the timed artillery view described below.
+- [ ] On isolated Oasis, enable artillery camera bit 32 in both masks and
+  `cg_drawCam 1`. As Field Ops, call artillery on open ground. Verify the
+  right-hand inset looks down at the target from mission acceptance, stays up
+  after the spotter disappears and closes after the final impact. Repeat with
+  Signals level 3 or higher for the longer barrage. Verify the second client
+  does not get the caller's camera and that disabling bit 32 or restarting the
+  map clears the view.
 
 ## Baseline and Last Man Standing
 
