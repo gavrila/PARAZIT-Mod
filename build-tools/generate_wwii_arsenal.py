@@ -161,14 +161,17 @@ def launcher_projectile(name):
     model(mesh, f"{name}_projectile", name, ())
 
 
-def surface(mesh, shader, triangles, index):
+def surface(mesh, shader, triangles, index, use_material_tiles):
     used = sorted({point for triangle in triangles for point in triangle})
     local = {point: i for i, point in enumerate(used)}
     vertices = [mesh.vertices[point] for point in used]
     tris = b"".join(struct.pack("<3i", *(local[v] for v in triangle)) for triangle in triangles)
     skin = struct.pack("<64si", shader.encode(), 0)
     uv = bytearray()
-    for (x, y, z), (u, _), packed_normal in vertices:
+    for (x, y, z), (u, v), packed_normal in vertices:
+        if not use_material_tiles:
+            uv.extend(struct.pack("<2f", u, v))
+            continue
         material = int(u * 4)
         azimuth = (packed_normal >> 8) * math.tau / 255
         polar = (packed_normal & 255) * math.tau / 255
@@ -188,7 +191,7 @@ def surface(mesh, shader, triangles, index):
                         len(triangles),*offsets,offsets[-1]+len(points)) + tris+skin+uv+points)
 
 
-def model(mesh, name, skin, tags, transform=lambda xyz: xyz):
+def model(mesh, name, skin, tags, transform=lambda xyz: xyz, use_material_tiles=True):
     placed = Mesh()
     placed.vertices = [(transform(xyz), uv, n) for xyz, uv, n in mesh.vertices]
     placed.triangles = mesh.triangles
@@ -198,7 +201,7 @@ def model(mesh, name, skin, tags, transform=lambda xyz: xyz):
     frame = struct.pack("<10f16s", *map(min,limits), *map(max,limits), 0,0,0,radius,b"rest")
     tags = b"".join(struct.pack("<64s12f",tag.encode(),*transform(pos),1,0,0,0,1,0,0,0,1)
                     for tag,pos in tags)
-    sections = [surface(placed, f"models/parazit/arsenal/{skin}", placed.triangles[i:i+166], i)
+    sections = [surface(placed, f"models/parazit/arsenal/{skin}", placed.triangles[i:i+166], i, use_material_tiles)
                 for i in range(0,len(placed.triangles),166)]
     offset = 108+len(frame)+len(tags)
     header = struct.pack("<4si64s9i",b"IDP3",15,name.encode(),0,1,len(tags)//112,len(sections),0,
@@ -401,10 +404,37 @@ def animations(name):
     (MODEL_DIR/f"{name}_anim.cfg").write_text("\n".join(cfg)+"\n",encoding="ascii",newline="\n")
 
 
+def launcher_flash(name, wide):
+    mesh = Mesh()
+    radius = 4.0 if wide else 3.2
+    length = 11.0 if wide else 9.0
+    for axis in (0, 1):
+        yz = lambda offset: (offset if axis == 0 else 0, offset if axis == 1 else 0)
+        points = ((0, *yz(-radius)), (length, *yz(-radius)),
+                  (length, *yz(radius)), (0, *yz(radius)))
+        first = len(mesh.vertices)
+        coords = ((0, 1), (1, 1), (1, 0), (0, 0))
+        mesh.vertices.extend((point, uv, 0) for point, uv in zip(points, coords))
+        mesh.triangles.extend(((first, first + 1, first + 2), (first, first + 2, first + 3)))
+    flash = f"{name}_flash"
+    model(mesh, flash, flash, (), use_material_tiles=False)
+
+    size = 64
+    pixels = bytearray()
+    for y in range(size):
+        for x in range(size):
+            fx, fy = (x + .5) / size, 2 * (y + .5) / size - 1
+            shape = 1 - abs(fy) / (.80 - .60 * fx)
+            fade = max(0, min(1, (1 - fx) * 2.2, fx * 14))
+            a = max(0, shape) ** 2 * fade
+            glow = min(1, 2.6 * a)
+            pixels.extend((round(150 * glow), round(75 + 166 * glow), 255, round(255 * a)))
+    write_tga(MODEL_DIR / f"{flash}.tga", size, size, 32, pixels)
+
+
 def weapon_file(name):
     model_path="models/parazit/arsenal"
     audio_path="sound/parazit/arsenal"
-    stock_path="models/multiplayer/m1_garand"
     (WEAPON_DIR/f"{name}.weap").write_text(f'''weaponDef {{
     client {{
         standModel "{model_path}/{name}.md3"
@@ -424,11 +454,11 @@ def weapon_file(name):
         missileTrailFunc "RocketTrail"
         firstPerson {{
             model "{model_path}/{name}_view.md3"
-            flashModel "{stock_path}/v_m1_garand_flash.mdc"
+            flashModel "{model_path}/{name}_flash.md3"
         }}
         thirdPerson {{
             model "{model_path}/{name}.md3"
-            flashModel "{stock_path}/m1_garand_3rd_flash.mdc"
+            flashModel "{model_path}/{name}_flash.md3"
         }}
     }}
 }}
@@ -447,6 +477,15 @@ def shaders():
     {{
         map {texture_path}.tga
         rgbGen lightingDiffuse
+    }}
+}}""")
+        sections.append(f"""{texture_path}_flash
+{{
+    cull disable
+    {{
+        clampmap {texture_path}_flash.tga
+        blendFunc GL_SRC_ALPHA GL_ONE
+        rgbGen identity
     }}
 }}""")
     (shader_root / "parazit_arsenal.shader").write_text("\n\n".join(sections)+"\n",
@@ -479,6 +518,7 @@ def main():
         animations(name)
         weapon_file(name)
         launcher_projectile(name)
+        launcher_flash(name, shield)
     shaders()
 
 

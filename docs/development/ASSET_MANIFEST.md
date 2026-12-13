@@ -29,7 +29,7 @@ first-person model, an animated tag rig, a projectile model, a material
 texture, a HUD icon, a shaded Limbo card, a weapon script and PCM sounds
 for firing, reload, selection and handling. Both materials are registered
 by `pak/scripts/parazit_arsenal.shader`. The client scripts use native
-rocket trail effects and reference flash artwork from the base game.
+rocket trail effects and original muzzle flash artwork.
 The original sounds are synthesized and have no verified historical
 recording reference.
 
