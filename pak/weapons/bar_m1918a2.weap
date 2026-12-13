@@ -17,7 +17,12 @@ weaponDef {
         firstPerson {
             model "models/parazit/arsenal/bar_m1918a2_view.md3"
             flashModel "models/multiplayer/m1_garand/v_m1_garand_flash.mdc"
+
             weaponLink {
+                part 0 {
+                    tag "tag_magazine"
+                    model "models/parazit/arsenal/bar_m1918a2_view_magazine.md3"
+                }
                 part 2 {
                     tag "tag_barrel3"
                     model "models/multiplayer/m1_garand/v_m1_garand_barrel3.md3"

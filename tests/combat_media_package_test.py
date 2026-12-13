@@ -58,7 +58,19 @@ class CombatMediaPackageTest(unittest.TestCase):
                 hand = self.payloads[f"{base}_hands.md3"]
                 header = struct.unpack_from("<4si64s9i", hand)
                 self.assertEqual(header[:2], (b"IDP3", 15))
-                self.assertEqual(header[4:7], (frame_end, 5, 0))
+                detachable = f"{base}_view_magazine.md3" in self.payloads
+                self.assertEqual(header[4:7], (frame_end, 6 if detachable else 5, 0))
+                if detachable:
+                    reload_start, reload_frames, *_ = map(int, cfg[8].split())
+                    frame = reload_start + reload_frames // 2
+                    tag_offset = header[9] + frame * header[5] * 112
+                    tag, _, _, magazine_z = struct.unpack_from("<64s3f", hand, tag_offset)
+                    _, _, _, weapon_z = struct.unpack_from("<64s3f", hand, tag_offset + 112)
+                    self.assertEqual(tag.rstrip(b"\0"), b"tag_magazine")
+                    if stem == "dp27":
+                        self.assertGreater(magazine_z - weapon_z, 8)
+                    else:
+                        self.assertLess(magazine_z - weapon_z, -8)
                 self.assertEqual(header[-1], len(hand))
 
     def test_accepts_complete_pk3(self):

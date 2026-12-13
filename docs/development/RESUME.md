@@ -65,3 +65,5 @@ All nine variants now track separate shots, hits, kills, deaths and hit zones du
 Linux server syntax checks for the variant statistics passed at f12e397. Both launchers now have reproducible original projectile MD3s, with script references covered by the PK3 validator. Next inspect the multiplatform build for the current PR head, prepare the same-commit development package, and close the remaining animation and audio acceptance gaps before the consolidated interactive pass.
 
 The deterministic regeneration check passed for all 146 combat assets. The full multiplatform workflow 49101663517 is building 4103106. Use only its own module and PK3 outputs for this build check. The consolidated protocol is in TEST_MATRIX.md. While the workflow runs, continue independent media work and hold the documentation checkpoint locally so it does not start an overlapping build.
+
+First-person automatic magazines now use their own animated tag and exact fitted geometry. The DP-27 pan lifts upward and the four box magazines move downward during reload. The PK3 regression verifies the attachment tag and direction. Review the fit in the consolidated interactive pass.

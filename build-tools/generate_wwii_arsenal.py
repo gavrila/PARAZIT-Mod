@@ -69,14 +69,14 @@ def rifle_bits(mesh, x):
     strut(mesh, (-2.4, 0, -2.95), (-2.1, 0, -1.05), .17, 2)
 
 
-def bar(mesh):
+def bar(mesh, magazine=None):
     stock(mesh, -30, -7, dark=True)
     mesh.box((-8, -1.48, -1.2), (9, 1.48, 1.65), 1)
     loft(mesh, [(7, -.55, 1.45, 1.58), (17, -.4, 1.33, 1.34), (20, -.28, 1.03, .99)], 0, sides=10)
     shell(mesh, 11, 33, .78, .48, 1.02)
     shell(mesh, 31, 35, .59, .87, 1.02)
     opening(mesh, 35, .87, .43, 1.02, 1)
-    straight_mag(mesh, -1.2, -6.5, 3.7, .9)
+    straight_mag(magazine if magazine is not None else mesh, -1.2, -6.5, 3.7, .9)
     for y in (-1, 1):
         strut(mesh, (30, y*.7, .65), (22, y*2.7, -2.73), .26, 2)
         mesh.box((21.6, y*2.7-.41, -2.95), (23, y*2.7+.41, -2.65), 1)
@@ -105,7 +105,7 @@ def enfield(mesh):
     return 33, .85
 
 
-def dp(mesh):
+def dp(mesh, magazine=None):
     stock(mesh, -31, -8)
     mesh.box((-9, -1.6, -1.0), (11, 1.6, 2.03), 1)
     shell(mesh, 9, 29, 1.29, .74, .83)
@@ -114,13 +114,14 @@ def dp(mesh):
     for x in (11, 13, 15, 17, 19, 21):
         shell(mesh, x, x + .44, 1.38, 1.38, .83, 2)
     # Pan magazine viewed from above, with a raised center and rolled rim.
+    pan = magazine if magazine is not None else mesh
     for i in range(24):
         a,b = (j*math.tau/24 for j in (i,i+1))
         for inner, outer, z0, z1, material in ((5.9,5.9,2.1,3.37,1),(5.9,5.54,3.37,3.63,2),
                                                  (5.54,1.12,3.63,3.74,1),(1.12,.2,3.74,4.0,2)):
             quad=tuple((1+rad*math.cos(theta),rad*math.sin(theta),z)
                        for rad,theta,z in ((inner,a,z0),(inner,b,z0),(outer,b,z1),(outer,a,z1)))
-            mesh.face(quad, normal(*quad[:3]), material)
+            pan.face(quad, normal(*quad[:3]), material)
     for sign in (-1,1):
         strut(mesh, (22, sign*.85, .3), (20, sign*5.7, -7.6), .32, 1)
         mesh.box((19.18, sign*5.7-.52,-8), (21.04,sign*5.7+.52,-7.55),2)
@@ -128,7 +129,7 @@ def dp(mesh):
     return 35,.83
 
 
-def smg(mesh, style):
+def smg(mesh, style, magazine=None):
     metal_stock = style == "mp38"
     rear = -25 if metal_stock else -28
     muzzle = 21 if style != "beretta" else 24
@@ -154,7 +155,7 @@ def smg(mesh, style):
     else:
         shell(mesh,19,21,.63,.63,1.08,2)
         opening(mesh,21,.63,.36,1.08,1)
-    straight_mag(mesh,2.4 if style=="beretta" else 3.2,-7.1 if metal_stock else -6.8,2,.66)
+    straight_mag(magazine if magazine is not None else mesh,2.4 if style=="beretta" else 3.2,-7.1 if metal_stock else -6.8,2,.66)
     for x in (-10,-8,-6,-4,-2,0,2):
         mesh.box((x,-1.19,1.46),(x+.73,-1.06,1.56),2)
     mesh.box((-1.4,-1.67,.76),(-.49,-1.02,1.09),2)
@@ -341,11 +342,19 @@ def auxiliary_audio(name, seed, weight, pitch):
             target.writeframes(data)
 
 
+AUTOMATIC_RELOAD_MS = {"bar_m1918a2": 2600, "dp27": 3600, "mp38": 2300,
+                       "mp41": 2200, "beretta_m38a": 2500}
+
+
 def animations(name, is_launcher):
+    magazine = name in AUTOMATIC_RELOAD_MS
+    tag_count = 6 if magazine else 5
+    reload_fps = 16 if magazine else 14
+    reload_frames = round(AUTOMATIC_RELOAD_MS[name] * reload_fps / 1000) if magazine else 24
     sequences = (
         ("idle", 8, 12, 8), ("idle", 8, 12, 8), ("fire", 5, 24, 0), ("fire", 5, 24, 0),
         ("fire", 6, 24, 0), ("lower", 6, 24, 0), ("raise", 6, 24, 0),
-        ("reload", 24, 14, 0), ("reload", 18, 14, 0), ("reload", 20, 14, 0),
+        ("reload", reload_frames, reload_fps, 0), ("reload", 18, 14, 0), ("reload", 20, 14, 0),
         ("lower", 5, 24, 0), ("raise", 5, 24, 0), ("lower", 6, 24, 0),
         ("idle", 1, 24, 0),
     ) + (("idle", 1, 24, 0),) * 10
@@ -353,7 +362,7 @@ def animations(name, is_launcher):
     tags = bytearray()
     cfg = ["newfmt"]
     for phase, count, fps, loop in sequences:
-        start = len(tags) // (5 * 112)
+        start = len(tags) // (tag_count * 112)
         cfg.append(f"{start} {count} {fps} {loop} 0 0 0")
         for frame in range(count):
             progress = frame / max(1, count - 1)
@@ -373,6 +382,15 @@ def animations(name, is_launcher):
                 tilt = -.19 * arc
                 support = -4.7 * arc
             c, s = math.cos(tilt), math.sin(tilt)
+            if magazine:
+                mag_x, mag_y, mag_z = 3.25 + travel, -3.08, -14.47 + dip
+                if phase == "reload":
+                    # The pan lifts clear of its top mount. Box magazines move down.
+                    mag_x -= 4.5 * arc
+                    mag_y -= 2.8 * arc
+                    mag_z += (10.0 if name == "dp27" else -11.0) * arc
+                tags.extend(struct.pack("<64s12f", b"tag_magazine", mag_x, mag_y, mag_z,
+                                        c, 0, s, 0, 1, 0, -s, 0, c))
             axis = (c, 0, s, 0, 1, 0, -s, 0, c)
             for tag, x, y, z, offset in (
                 ("tag_weapon", 3.25, -3.08, -14.47, 0),
@@ -385,7 +403,7 @@ def animations(name, is_launcher):
     frame = struct.pack("<10f16s",-2,-2,-2,2,2,2,0,0,0,4,b"hand") * state_count
     tag_offset = 108 + len(frame)
     end = tag_offset + len(tags)
-    header = struct.pack("<4si64s9i",b"IDP3",15,f"{name}_hands".encode(),0,state_count,5,0,0,
+    header = struct.pack("<4si64s9i",b"IDP3",15,f"{name}_hands".encode(),0,state_count,tag_count,0,0,
                          108,tag_offset,end,end)
     (MODEL_DIR/f"{name}_hands.md3").write_bytes(header + frame + tags)
     (MODEL_DIR/f"{name}_anim.cfg").write_text("\n".join(cfg)+"\n",encoding="ascii",newline="\n")
@@ -406,6 +424,13 @@ def weapon_file(name, is_launcher):
                     model "models/multiplayer/m1_garand/v_m1_garand_barrel5.md3"
                 }
             }"""
+    if name in AUTOMATIC_RELOAD_MS:
+        links = links.replace("            weaponLink {", f"""
+            weaponLink {{
+                part 0 {{
+                    tag "tag_magazine"
+                    model "{model_path}/{name}_view_magazine.md3"
+                }}""")
     sound_stem = "carbine" if name == "m1_carbine" else name
     brass = "" if is_launcher else '        ejectBrassFunc "MachineGunEjectBrass"\n'
     projectile = (f'        missileModel "{model_path}/{name}_projectile.md3"\n'
@@ -495,10 +520,10 @@ def main():
         (lambda m:launcher(m,False),((95,74,45),(66,73,53),(83,88,66),(32,34,29)),(1.6,83,.68,1.42)),
         (enfield,((102,65,41),(43,47,46),(72,76,71),(39,56,55)),(1.16,108,.42,1.12)),
         (dp,((112,74,49),(39,45,43),(65,70,64),(48,44,37)),(1.24,101,.44,1.24)),
-        (lambda m:smg(m,"mp38"),((89,61,42),(40,47,45),(65,68,65),(56,44,35)),(.78,166,.26,.88)),
-        (lambda m:smg(m,"mp41"),((108,69,46),(46,50,45),(70,74,66),(58,48,38)),(.84,154,.29,.94)),
+        (lambda m, magazine=None:smg(m,"mp38",magazine),((89,61,42),(40,47,45),(65,68,65),(56,44,35)),(.78,166,.26,.88)),
+        (lambda m, magazine=None:smg(m,"mp41",magazine),((108,69,46),(46,50,45),(70,74,66),(58,48,38)),(.84,154,.29,.94)),
         (lambda m:launcher(m,True),((98,74,44),(79,83,60),(106,105,78),(42,45,35)),(1.72,71,.75,1.56)),
-        (lambda m:smg(m,"beretta"),((111,71,45),(45,45,42),(73,71,62),(42,41,38)),(.88,146,.30,1.02)),
+        (lambda m, magazine=None:smg(m,"beretta",magazine),((111,71,45),(45,45,42),(73,71,62),(42,41,38)),(.88,146,.30,1.02)),
     )
     for i,(name,(shape,palette,audio)) in enumerate(zip(ASSET_NAMES,recipes)):
         mesh=Mesh()
@@ -511,7 +536,13 @@ def main():
         def place(point):
             x,y,z=point
             return (34+x*scale,-7+y*scale,5.5+z*scale)
-        model(mesh,f"{name}_view",name,tags,place)
+        if name in AUTOMATIC_RELOAD_MS:
+            view, magazine = Mesh(), Mesh()
+            shape(view, magazine)
+            model(view,f"{name}_view",name,tags,place)
+            model(magazine,f"{name}_view_magazine",name,(),place)
+        else:
+            model(mesh,f"{name}_view",name,tags,place)
         texture(name,palette,1944+i)
         icon(name,mesh)
         sound(name,194400+i,*audio)
