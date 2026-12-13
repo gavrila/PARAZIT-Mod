@@ -93,6 +93,21 @@ def write_icon(mesh):
 
 
 
+
+def write_view_model(mesh, tags):
+    # The stock animated rifle hand attaches the gun in view-space units.
+    # Place the grip near that hand and keep the compact receiver in frame.
+    def place(point):
+        x, y, z = point
+        return (34.0 + x * 1.6, -6.0 + y * 1.6, 5.5 + z * 1.6)
+
+    view = Mesh()
+    view.vertices = [(place(point), uv, normal) for point, uv, normal in mesh.vertices]
+    view.triangles = mesh.triangles
+    view_tags = tuple((name, place(point)) for name, point in tags)
+    view.write(f"{MODEL}_view", OUTPUT, SHADERS, view_tags, skin=MODEL)
+
+
 def write_sound():
     output = ROOT / "pak/sound/parazit/arsenal"
     output.mkdir(parents=True, exist_ok=True)
@@ -149,6 +164,7 @@ def main():
     mesh.box((-2.55, -.36, -2.71), (-2.25, .36, -1.68), 2)
     tags = (("tag_flash", (20.5, 0, 1.05)), ("tag_brass", (-2.4, 1.25, 1.7)))
     mesh.write(MODEL, OUTPUT, SHADERS, tags)
+    write_view_model(mesh, tags)
     write_skin()
     write_icon(mesh)
     write_sound()

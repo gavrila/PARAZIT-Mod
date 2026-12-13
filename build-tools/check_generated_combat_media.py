@@ -15,6 +15,7 @@ ASSETS = {
     ) + ("pak/sprites/parazit_alarm_hint.tga",),
     "generate_carbine_model.py": (
         "pak/models/parazit/arsenal/m1_carbine.md3",
+        "pak/models/parazit/arsenal/m1_carbine_view.md3",
         "pak/models/parazit/arsenal/m1_carbine.tga",
         "pak/models/parazit/arsenal/m1_carbine_icon.tga",
         "pak/sound/parazit/arsenal/carbine_fire.wav",
