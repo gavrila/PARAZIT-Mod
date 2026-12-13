@@ -1,0 +1,60 @@
+#pragma once
+
+#include <bgame/bg_public.h>
+
+// Stable mod IDs. These values never index engine ammo or ownership arrays.
+enum class ArsenalWeapon : unsigned char {
+	None = 0,
+	Bar = 1,
+	Bazooka = 2,
+	Enfield = 3,
+	Dp27 = 4,
+	Carbine = 5,
+	Mp38 = 6,
+	Mp41 = 7,
+	Panzerschreck = 8,
+	Beretta = 9
+};
+
+enum class ArsenalFamily { Rifle, Automatic, Scoped, Launcher };
+
+struct ArsenalDefinition {
+	ArsenalWeapon id;
+	team_t team;
+	int playerClass;
+	ArsenalFamily family;
+	const char *displayName;
+	const char *assetStem;
+};
+
+inline constexpr ArsenalDefinition parazitArsenal[] = {
+	{ArsenalWeapon::Bar, TEAM_ALLIES, PC_SOLDIER, ArsenalFamily::Automatic, "M1918A2 BAR", "bar_m1918a2"},
+	{ArsenalWeapon::Bazooka, TEAM_ALLIES, PC_SOLDIER, ArsenalFamily::Launcher, "M1 Bazooka", "bazooka_m1"},
+	{ArsenalWeapon::Enfield, TEAM_ALLIES, PC_COVERTOPS, ArsenalFamily::Scoped, "Lee-Enfield No.4 (T)", "enfield_no4t"},
+	{ArsenalWeapon::Dp27, TEAM_ALLIES, PC_SOLDIER, ArsenalFamily::Automatic, "DP-27", "dp27"},
+	{ArsenalWeapon::Carbine, TEAM_ALLIES, PC_ENGINEER, ArsenalFamily::Rifle, "M1 Carbine", "m1_carbine"},
+	{ArsenalWeapon::Mp38, TEAM_AXIS, PC_MEDIC, ArsenalFamily::Automatic, "MP38", "mp38"},
+	{ArsenalWeapon::Mp41, TEAM_AXIS, PC_FIELDOPS, ArsenalFamily::Automatic, "MP41", "mp41"},
+	{ArsenalWeapon::Panzerschreck, TEAM_AXIS, PC_SOLDIER, ArsenalFamily::Launcher, "Panzerschreck", "panzerschreck"},
+	{ArsenalWeapon::Beretta, TEAM_AXIS, PC_ENGINEER, ArsenalFamily::Automatic, "Beretta M38A", "beretta_m38a"},
+};
+
+constexpr const ArsenalDefinition *BG_ArsenalDefinition(int id) {
+	constexpr int count = sizeof(parazitArsenal) / sizeof(parazitArsenal[0]);
+	return id >= 1 && id <= count ? &parazitArsenal[id - 1] : nullptr;
+}
+
+constexpr bool BG_ArsenalAvailable(ArsenalWeapon id, team_t team, int playerClass) {
+	const auto *definition = BG_ArsenalDefinition(static_cast<int>(id));
+	return definition && definition->team == team && definition->playerClass == playerClass;
+}
+
+constexpr bool BG_ArsenalIdsAreSequential() {
+	int expected = 1;
+	for (const auto &definition : parazitArsenal) {
+		if (static_cast<int>(definition.id) != expected++) return false;
+	}
+	return true;
+}
+
+static_assert(BG_ArsenalIdsAreSequential(), "Arsenal IDs must match their registry positions");

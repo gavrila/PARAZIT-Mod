@@ -1,4 +1,5 @@
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 
 #define SOUNDEVENT( sound ) trap_S_StartLocalSound( sound, CHAN_LOCAL_SOUND )
 
@@ -2796,7 +2797,8 @@ static weapon_t CG_LimboPanel_PrimaryWeapon(int number) {
 		if (index++ == number) return WP_STEN;
 	}
 
-	if (index == number && playerType == PC_ENGINEER && CG_LimboPanel_GetTeam() == TEAM_ALLIES &&
+	if (index == number &&
+	    BG_ArsenalAvailable(ArsenalWeapon::Carbine, CG_LimboPanel_GetTeam(), playerType) &&
 	    !strcmp(Info_ValueForKey(CG_ConfigString(CS_SYSTEMINFO), "sv_cheats"), "1")) {
 		char enabled[8];
 		trap_Cvar_VariableStringBuffer(PARAZIT_RIFLE_TEST_CAPABILITY, enabled, sizeof(enabled));

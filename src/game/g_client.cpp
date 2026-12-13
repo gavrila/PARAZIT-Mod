@@ -1,5 +1,6 @@
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
@@ -917,7 +918,7 @@ static void AddExtraSpawnAmmo( gclient_t *client, weapon_t weaponNum)
 
 bool G_CanUseParazitRifle(const gclient_t *client) {
     return g_cheats.integer && !g_knifeonly.integer && client->pers.parazitRifleTest &&
-           client->sess.sessionTeam == TEAM_ALLIES && client->sess.playerType == PC_ENGINEER;
+           BG_ArsenalAvailable(ArsenalWeapon::Carbine, client->sess.sessionTeam, client->sess.playerType);
 }
 
 qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent ) {
