@@ -1,6 +1,8 @@
 """Regression cases for required combat assets in a release PK3."""
 
 from pathlib import Path
+import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -26,6 +28,38 @@ class CombatMediaPackageTest(unittest.TestCase):
                 for path, data in payloads.items():
                     archive.writestr(path, data)
             verify_combat_media(target)
+
+    def test_arsenal_registry_has_complete_media(self):
+        registry = (ROOT / "src/bgame/parazit_arsenal.h").read_text()
+        stems = re.findall(r'\{ArsenalWeapon::\w+, TEAM_\w+, PC_\w+, ArsenalFamily::\w+, "[^"]+", "([^"]+)"\}', registry)
+        self.assertEqual(len(stems), 9)
+        self.assertEqual(len(set(stems)), len(stems))
+        for stem in stems:
+            with self.subTest(weapon=stem):
+                base = f"models/parazit/arsenal/{stem}"
+                script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
+                for suffix in (".md3", "_view.md3", "_hands.md3", ".tga", "_icon.tga", "_anim.cfg"):
+                    self.assertIn(f"{base}{suffix}", self.payloads)
+                    self.assertIn(f"{base}{suffix}", script if suffix != ".tga" else
+                                  self.payloads["scripts/parazit_arsenal.shader"].decode("ascii"))
+                for reference in re.findall(r'"((?:models|sound)/parazit/arsenal/[^"]+)"', script):
+                    self.assertIn(reference, self.payloads)
+                cfg = self.payloads[f"{base}_anim.cfg"].decode("ascii").splitlines()
+                self.assertEqual(cfg[0], "newfmt")
+                self.assertEqual(len(cfg) - 1, 24)
+                frame_end = 0
+                for row in cfg[1:]:
+                    start, frames, fps, loop, *_ = map(int, row.split())
+                    self.assertEqual(start, frame_end)
+                    self.assertGreater(frames, 0)
+                    self.assertGreater(fps, 0)
+                    self.assertLessEqual(loop, frames)
+                    frame_end += frames
+                hand = self.payloads[f"{base}_hands.md3"]
+                header = struct.unpack_from("<4si64s9i", hand)
+                self.assertEqual(header[:2], (b"IDP3", 15))
+                self.assertEqual(header[4:7], (frame_end, 5, 0))
+                self.assertEqual(header[-1], len(hand))
 
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
