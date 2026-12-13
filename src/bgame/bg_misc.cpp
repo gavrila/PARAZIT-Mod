@@ -310,7 +310,7 @@ ammotable_t ammoTableMP[] = {
 	{	1,				1,		1,		0,		1,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_BOMB				},	// WP_BOMB					// 57
 	{	90,				1,		30,		30,		30,		2400,	DELAY_LOW,		150,	0,		0,		MOD_PPSH				},	// WP_PPSH					// 58
 	{	1,				1,		1,		0,		1,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_BOMB				},	// WP_BOMB_ALLIES					// 59
-	{ 60, 1, 15, 30, 15, 1800, DELAY_LOW, 280, 0, 0, MOD_CARBINE }, // WP_PARAZIT_RIFLE
+	{ 60, 1, 15, 30, 15, 1800, DELAY_LOW, 280, 0, 0, MOD_PARAZIT_RIFLE }, // WP_PARAZIT_RIFLE
 };
 static_assert(sizeof(ammoTableMP) / sizeof(ammoTableMP[0]) == WP_NUM_WEAPONS,
               "Every native weapon ID needs ammunition defaults");
@@ -5320,6 +5320,9 @@ weap_ws_t aWeaponInfo[WS_MAX] = {
 	{ qfalse,	"PGAS", "PoisonGas"	},	// 25
     { qfalse,   "GMBA", "Goomba"    },  // 26
     { qfalse,   "MTOV", "Molotov"   },  // 27
+    { qfalse,   "BOMB", "Bomb"      },  // 28
+    { qtrue,    "PPSH", "PPSh"      },  // 29
+    { qtrue,    "M1CB", "M1 Carbine"},  // 30
 };
 
 // Multiview: Convert weaponstate to simpler format

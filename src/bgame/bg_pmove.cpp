@@ -4638,6 +4638,7 @@ static void PM_Weapon( void ) {
 		case WP_K43:
 		case WP_KAR98:
 		case WP_CARBINE:
+		case WP_PARAZIT_RIFLE:
 		case WP_GPG40:
 		case WP_M7:
 		case WP_SILENCER:
@@ -4918,6 +4919,7 @@ static void PM_Weapon( void ) {
 		case WP_KAR98:
 		case WP_GPG40:
 		case WP_CARBINE:
+		case WP_PARAZIT_RIFLE:
 		case WP_M7:
 		case WP_LANDMINE:
 		case WP_LANDMINE_BBETTY:
@@ -5095,6 +5097,7 @@ static void PM_Weapon( void ) {
 	case WP_K43:
 	case WP_KAR98:
 	case WP_CARBINE:
+	case WP_PARAZIT_RIFLE:
 		addTime = GetAmmoTableData(pm->ps->weapon)->nextShotTime;
 		aimSpreadScaleAdd = 50;
 		break;

@@ -3585,6 +3585,8 @@ int G_GetWeaponDamage( int weapon ) {
 		switch (weapon) {
 		default:
 			return 1;
+		case WP_PARAZIT_RIFLE:
+			return 28;
 		case WP_KNIFE: 
 		case WP_M97:
 			return 12;
@@ -3663,6 +3665,8 @@ static float G_DefaultWeaponSpread( int weapon ) {
 			return 200;
 		case WP_FG42:
 			return 500;
+		case WP_PARAZIT_RIFLE:
+			return 300;
 		case WP_GARAND:
 		case WP_CARBINE:
 		case WP_KAR98:
@@ -4897,6 +4901,10 @@ void FireWeapon( gentity_t *ent ) {
 	case WP_KAR98:
 		aimSpreadScale = 1.0f;
 		Bullet_Fire( ent, KAR98_SPREAD*aimSpreadScale, KAR98_DAMAGE, qfalse );
+		break;
+	case WP_PARAZIT_RIFLE:
+		Bullet_Fire(ent, G_GetWeaponSpread(WP_PARAZIT_RIFLE) * aimSpreadScale,
+		            G_GetWeaponDamage(WP_PARAZIT_RIFLE), qtrue);
 		break;
 	case WP_CARBINE:
 		aimSpreadScale = 1.0f;

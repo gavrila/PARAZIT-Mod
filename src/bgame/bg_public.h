@@ -1440,6 +1440,7 @@ typedef enum extWeaponStats_s
     WS_MOLOTOV,             // 27 // molotov cocktail
 	WS_BOMB,				// 28 // bomb
 	WS_PPSH,				// 29
+	WS_PARAZIT_RIFLE,		// 30
 
 	WS_MAX
 } extWeaponStats_t;
@@ -1553,6 +1554,7 @@ typedef enum {
 	MOD_PPSH,
 
     MOD_SHOVED,
+	MOD_PARAZIT_RIFLE,
 
 	MOD_NUM_MODS
 } meansOfDeath_t;

@@ -365,11 +365,12 @@ char *modNames[] =
 	"MOD_FEAR",
 	"MOD_REFLECTED_FF",
 	"MOD_M97",
-	"MOD_PPSH",
 	"MOD_POISON_GAS",
 	"MOD_MOLOTOV",
-
-    "MOD_SHOVE",
+	"MOD_BOMB",
+	"MOD_PPSH",
+	"MOD_SHOVE",
+	"MOD_PARAZIT_RIFLE",
 };
 
 /*
@@ -913,6 +914,7 @@ qboolean IsHeadShotWeapon (int mod) {
         case MOD_K43:
         case MOD_K43_SCOPE:
         case MOD_CARBINE:
+        case MOD_PARAZIT_RIFLE:
         case MOD_GARAND:
         case MOD_GARAND_SCOPE:
         case MOD_SILENCER:
