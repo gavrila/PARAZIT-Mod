@@ -1,0 +1,78 @@
+"""Build the original decorative M1 Carbine world model for PARAZIT-Mod."""
+import math
+import struct
+
+from generate_charge_variants import Mesh, ROOT
+
+MODEL = "m1_carbine"
+SHADERS = "models/parazit/arsenal"
+OUTPUT = ROOT / "pak" / SHADERS
+
+
+def normal(a, b, c):
+    u = tuple(y - x for x, y in zip(a, b))
+    v = tuple(y - x for x, y in zip(a, c))
+    cross = (u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0])
+    length = math.sqrt(sum(x*x for x in cross))
+    return tuple(x / length for x in cross)
+
+
+def loft(mesh, sections, material, caps=True, sides=6):
+    rings = [
+        [(x, radius_y * math.cos(angle), center_z + radius_z * math.sin(angle))
+         for angle in (math.tau * i / sides for i in range(sides))]
+        for x, center_z, radius_y, radius_z in sections
+    ]
+    for near, far in zip(rings, rings[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            points = (near[i], near[j], far[j], far[i])
+            mesh.face(points, normal(*points[:3]), material)
+    if not caps:
+        return
+    for ring, section, side in ((rings[0], sections[0], -1), (rings[-1], sections[-1], 1)):
+        center = (section[0], 0, section[1])
+        for i in range(sides):
+            edge = (ring[i], ring[(i + 1) % sides])
+            mesh.face((center, *(edge if side > 0 else edge[::-1])), (side, 0, 0), material)
+
+
+def write_skin():
+    palette = ((104, 64, 39), (40, 43, 42), (55, 55, 49), (80, 53, 35))
+    width, height = 256, 64
+    pixels = bytearray()
+    for y in range(height):
+        for x in range(width):
+            material = x // 64
+            roughness = (x*37 + y*71 + x*y*13) % 13 - 6
+            grain = 7 * math.sin(y * .6 + .6 * math.sin(x * .21)) if material in (0, 3) else 0
+            red, green, blue = (max(0, min(255, round(v + grain + roughness))) for v in palette[material])
+            pixels.extend((blue, green, red))
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 24, 32)
+    (OUTPUT / f"{MODEL}.tga").write_bytes(header + pixels)
+
+
+def main():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    mesh = Mesh()
+    # The origin sits near the center for the dropped item. All coordinates
+    # are stylized game units and describe the visible exterior only.
+    loft(mesh, [(-22, -1.6, 1.5, 2.8), (-15, -1.2, 1.4, 2.5), (-9, -1.1, 1.0, 1.45),
+                (-5, -0.5, 1.35, 1.7), (0, -0.1, 1.45, 1.4), (11, 0, 1.15, 1.12)], 0)
+    loft(mesh, [(-22.45, -1.6, 1.45, 2.75), (-22, -1.6, 1.51, 2.81)], 2, caps=False)
+    loft(mesh, [(0, 0.9, 0.96, 0.67), (9, .92, 0.97, .68), (11, 0.9, .9, .61)], 3, caps=False)
+    loft(mesh, [(9, 1.05, .6, .6), (12, 1.05, .55, .55), (20.5, 1.05, .39, .39)], 1)
+    mesh.box((-6, -1.24, .45), (1.7, 1.24, 1.83), 1)
+    mesh.box((-5.1, -.65, 1.78), (-3.8, .65, 2.35), 2)
+    mesh.box((9.7, -1.19, -.84), (10.6, 1.19, 1.58), 2)
+    mesh.box((18.8, -.46, 1.24), (20.05, .46, 2.23), 2)
+    mesh.box((-0.15, -.7, -3.25), (2.1, .7, -.75), 1)
+    mesh.box((-6.15, -.36, -2.72), (-2.25, .36, -2.4), 2)
+    mesh.box((-6.15, -.36, -2.71), (-5.85, .36, -1.68), 2)
+    mesh.box((-2.55, -.36, -2.71), (-2.25, .36, -1.68), 2)
+    mesh.write(MODEL, OUTPUT, SHADERS)
+    write_skin()
+
+
+if __name__ == "__main__":
+    main()

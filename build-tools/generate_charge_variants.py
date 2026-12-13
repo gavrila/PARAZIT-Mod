@@ -52,10 +52,10 @@ class Mesh:
                 points = ((x,y,z),(x,ay,az),(x,by,bz))
                 self.face(points if sign == 1 else tuple(reversed(points)), (sign,0,0), 2)
 
-    def write(self, name):
+    def write(self, name, directory=OUT, shader_directory=NAME):
         if len(self.vertices) > 512:
             raise ValueError(f'{name} exceeds the legacy MD3 surface vertex budget')
-        shader = struct.pack("<64si", f"{NAME}/{name}".encode(), 0)
+        shader = struct.pack("<64si", f"{shader_directory}/{name}".encode(), 0)
         triangles = b"".join(struct.pack("<3i", *triangle) for triangle in self.triangles)
         texcoords = b"".join(struct.pack("<2f", *uv) for _, uv, _ in self.vertices)
         points = b"".join(
@@ -73,7 +73,7 @@ class Mesh:
         frame = struct.pack("<10f16s", *mins, *maxs, 0, 0, 0, radius, b"rest")
         header = struct.pack("<4si64s9i", b"IDP3", 15, name.encode(), 0, 1, 0, 1, 0,
                              108, 164, 164, 164 + offsets[-1])
-        (OUT / f"{name}.md3").write_bytes(header + frame + surface + triangles + shader + texcoords + points)
+        (directory / f"{name}.md3").write_bytes(header + frame + surface + triangles + shader + texcoords + points)
 
 
 def texture(name, palette, weave):
