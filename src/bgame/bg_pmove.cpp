@@ -2503,7 +2503,7 @@ static ArsenalAutomaticProfile PM_ArsenalAutomaticProfile() {
 }
 
 static int PM_MaxClip(int weapon) {
-	return weapon == WP_PARAZIT_AUTOMATIC ? PM_ArsenalAutomaticProfile().clipSize : GetAmmoTableData(weapon)->maxclip;
+	return BG_PlayerWeaponClipSize(*pm->ps, weapon);
 }
 
 static void PM_BeginWeaponReload( int weapon ) {

@@ -92,6 +92,18 @@ constexpr ArsenalAutomaticProfile BG_ArsenalAutomaticProfile(int id) {
 	}
 }
 
+inline int BG_PlayerWeaponClipSize(const playerState_t &ps, int weapon) {
+	return weapon == WP_PARAZIT_AUTOMATIC
+	       ? BG_ArsenalAutomaticProfile(ps.stats[STAT_PARAZIT_ARSENAL]).clipSize
+	       : GetAmmoTableData(weapon)->maxclip;
+}
+
+inline int BG_PlayerWeaponReserveLimit(const playerState_t &ps, weapon_t ammo, int *skill) {
+	return ammo == WP_PARAZIT_AUTOMATIC
+	       ? BG_ArsenalAutomaticProfile(ps.stats[STAT_PARAZIT_ARSENAL]).spawnReserve
+	       : BG_MaxAmmoForWeapon(ammo, skill);
+}
+
 constexpr bool BG_ArsenalAutomaticProfilesMatchRoster() {
 	for (const auto &definition : parazitArsenal) {
 		const auto profile = BG_ArsenalAutomaticProfile(static_cast<int>(definition.id));

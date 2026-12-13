@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <bgame/numeric_text.h>
 
 weaponScriptDef_t bg_weaponScripts[WP_NUM_WEAPONS];
@@ -210,7 +211,7 @@ int reloadableWeapons[] = {
 	WP_KAR98,		WP_CARBINE,		WP_FG42,			WP_K43,					WP_MOBILE_MG42,			WP_COLT,
 	WP_LUGER,		WP_MORTAR,		WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,		WP_M7,					WP_GPG40,
 	WP_AKIMBO_SILENCEDCOLT, WP_AKIMBO_SILENCEDLUGER,	WP_KNIFE,				WP_M97,                 WP_MOLOTOV,
-	WP_PPSH,		WP_PARAZIT_RIFLE,	-1,
+	WP_PPSH,		WP_PARAZIT_RIFLE,	WP_PARAZIT_AUTOMATIC,	-1,
 };
 
 // [0] = maxammo		-	max player ammo carrying capacity.
@@ -3401,7 +3402,7 @@ qboolean BG_AddMagicAmmo( playerState_t *ps, int *skill, int teamNum, int numOfC
         if (!COM_BitCheck( ps->weapons, weapon ))
             continue;
 
-        maxammo = BG_MaxAmmoForWeapon( (weapon_t)weapon, skill );
+        maxammo = BG_PlayerWeaponReserveLimit(*ps, static_cast<weapon_t>(weapon), skill);
 
         // handle clip vs. ammo
         switch (weapon) {
@@ -3448,7 +3449,7 @@ qboolean BG_AddMagicAmmo( playerState_t *ps, int *skill, int teamNum, int numOfC
                     }
 
                     // add and limit check
-                    ps->ammo[clip] += weapNumOfClips * GetAmmoTableData(weapon)->maxclip;
+                    ps->ammo[clip] += weapNumOfClips * BG_PlayerWeaponClipSize(*ps, weapon);
                     if (ps->ammo[clip] > maxammo) {
                         ps->ammo[clip] = maxammo;
                     }

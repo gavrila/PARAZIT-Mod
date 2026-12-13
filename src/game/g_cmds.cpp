@@ -3735,8 +3735,8 @@ void G_UpdateTacticalAmmoStatus( gentity_t *ent ) {
 	}
 
 	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
-	const int clipSize = GetAmmoTableData(weapon)->maxclip;
-	const int reserveCapacity = BG_MaxAmmoForWeapon( ammo, target.sess.skill );
+	const int clipSize = BG_PlayerWeaponClipSize(target.ps, weapon);
+	const int reserveCapacity = BG_PlayerWeaponReserveLimit(target.ps, ammo, target.sess.skill);
 	// Panzerfaust rockets and flamethrower fuel are stored in the loaded slot.
 	const bool loadedOnly = ammo == WP_PANZERFAUST || ammo == WP_FLAMETHROWER;
 	const int capacity = loadedOnly ? reserveCapacity : reserveCapacity + clipSize;

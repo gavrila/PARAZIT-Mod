@@ -201,7 +201,7 @@ int AddToClip(
 		return qfalse;
 
 	inclip	= ps->ammoclip[BG_FindClipForWeapon( (weapon_t)weapon )];
-	maxclip = GetAmmoTableData(weapon)->maxclip;
+	maxclip = BG_PlayerWeaponClipSize(*ps, weapon);
 
 	if (!ammomove)	// amount to add to the clip not specified
 		ammomove = maxclip - inclip;	// max amount that can be moved into the clip
@@ -250,7 +250,7 @@ Add_Ammo
 int Add_Ammo(gentity_t *ent, int weapon, int count, qboolean fillClip) {
 	int ammoweap = BG_FindAmmoForWeapon( (weapon_t)weapon );
 	int originalCount;
-	int maxammo = BG_MaxAmmoForWeapon( (weapon_t)ammoweap, ent->client->sess.skill );
+	int maxammo = BG_PlayerWeaponReserveLimit(ent->client->ps, static_cast<weapon_t>(ammoweap), ent->client->sess.skill);
 
 	originalCount = ent->client->ps.ammo[ammoweap];
 
@@ -332,6 +332,7 @@ qboolean AddMagicAmmo(gentity_t *receiver, int numOfClips) {
 weapon_t G_GetPrimaryWeaponForClient( gclient_t *client )
 {
 	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_RIFLE)) return WP_PARAZIT_RIFLE;
+	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_AUTOMATIC)) return WP_PARAZIT_AUTOMATIC;
 
 	int i;
 	bg_playerclass_t *classInfo;
