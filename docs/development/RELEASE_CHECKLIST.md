@@ -6,7 +6,7 @@
 - [ ] Validate configuration, documentation and download links.
 - [ ] Verify release assets contain no credentials or production data.
 
-### 2.6.0 package names
+## 2.6.0 package names
 
 The release pipeline generates Full, Windows, Linux, macOS, Android,
 WebAssembly, Server-Configs and Documentation archives, the unified PK3,

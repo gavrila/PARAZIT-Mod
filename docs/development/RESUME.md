@@ -121,3 +121,10 @@ guest checkout is `~/release-6b6274953af3` and the single build log is
 platform metadata with explicit `PLATFORM` and `VARIANT` environment
 values. Wait for LINUX_EXIT and WIN32_EXIT before staging a new runtime
 fixture. The former nine-weapon pack must not be used for release tests.
+
+Profile text fitting was added in `0037611`. The current branch also
+includes original launcher flash effects and additional MD3 structure
+checks. The `6b6274953af3` guest build is a preliminary smoke-test
+candidate. Do not treat it as proof for the final commit. Its dev
+assembler and Campaign fixture are `~/assemble-soldier-candidate.py`
+and `~/stage-soldier-campaign.sh` respectively.
