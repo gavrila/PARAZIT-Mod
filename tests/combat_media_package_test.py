@@ -35,6 +35,12 @@ class CombatMediaPackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing combat media"):
             self.verify_payloads(payloads)
 
+    def test_rejects_missing_carbine_model(self):
+        payloads = dict(self.payloads)
+        del payloads["models/parazit/arsenal/m1_carbine.md3"]
+        with self.assertRaisesRegex(ValueError, "missing combat media models/parazit/arsenal/m1_carbine"):
+            self.verify_payloads(payloads)
+
     def test_rejects_changed_sound(self):
         payloads = dict(self.payloads)
         payloads["sound/parazit/alarm_trap.wav"] = b"changed"

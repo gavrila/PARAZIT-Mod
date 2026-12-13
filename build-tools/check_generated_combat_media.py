@@ -13,6 +13,9 @@ ASSETS = {
         for name in ("alarm", "canvas", "waxed")
         for extension in ("md3", "tga")
     ) + ("pak/sprites/parazit_alarm_hint.tga",),
+    "generate_carbine_model.py": tuple(
+        f"pak/models/parazit/arsenal/m1_carbine.{extension}" for extension in ("md3", "tga")
+    ),
     "generate_explosion_audio.py": (
         "pak/sound/parazit/alarm_trap.wav",
         "pak/sound/parazit/explosion_tail.wav",
@@ -25,12 +28,12 @@ def main():
         generated = Path(directory)
         tools = generated / "build-tools"
         tools.mkdir()
+        for generator in ASSETS:
+            shutil.copyfile(ROOT / "build-tools" / generator, tools / generator)
         for generator, assets in ASSETS.items():
-            copy = tools / generator
-            shutil.copyfile(ROOT / "build-tools" / generator, copy)
             for asset in assets:
                 (generated / asset).parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run([sys.executable, str(copy)], check=True)
+            subprocess.run([sys.executable, str(tools / generator)], check=True)
             for asset in assets:
                 if (ROOT / asset).read_bytes() != (generated / asset).read_bytes():
                     raise SystemExit(f"{asset} is stale; run build-tools/{generator}")
