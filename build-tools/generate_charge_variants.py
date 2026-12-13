@@ -53,6 +53,8 @@ class Mesh:
                 self.face(points if sign == 1 else tuple(reversed(points)), (sign,0,0), 2)
 
     def write(self, name):
+        if len(self.vertices) > 512:
+            raise ValueError(f'{name} exceeds the legacy MD3 surface vertex budget')
         shader = struct.pack("<64si", f"{NAME}/{name}".encode(), 0)
         triangles = b"".join(struct.pack("<3i", *triangle) for triangle in self.triangles)
         texcoords = b"".join(struct.pack("<2f", *uv) for _, uv, _ in self.vertices)
@@ -103,14 +105,14 @@ def alarm_model():
                         (x1, radius1*ca, 17+radius1*sa)),
                        (0, math.cos((a+b)/2), math.sin((a+b)/2)), material)
 
-    ring(-5, 5, 5.2, 5.2, 1, 24, 2)
-    ring(-5.8, -4.4, 5.5, 5.5, 0, 24)
-    ring(4.4, 5.8, 5.5, 5.5, 0, 24)
-    ring(-4.4, 4.4, 3.5, 3.5, 2, 16)
-    ring(-7, -5.8, 2, 5.5, 0, 24)
-    ring(5.8, 7, 5.5, 2, 0, 24)
-    ring(7, 8, 2, 0, 1, 16)
-    ring(-8, -7, 0, 2, 1, 16)
+    ring(-5, 5, 5.2, 5.2, 1, 12, 2)
+    ring(-5.8, -4.4, 5.5, 5.5, 0, 8)
+    ring(4.4, 5.8, 5.5, 5.5, 0, 8)
+    ring(-4.4, 4.4, 3.5, 3.5, 2, 6)
+    ring(-7, -5.8, 2, 5.5, 0, 8)
+    ring(5.8, 7, 5.5, 2, 0, 8)
+    ring(7, 8, 2, 0, 1, 4)
+    ring(-8, -7, 0, 2, 1, 4)
     siren.box((6,-0.5,16.5), (10,0.5,17.5), 1)
     siren.box((9.5,-0.55,17), (10.5,0.55,21.5), 1)
     siren.box((10,-0.8,20.8), (13,0.8,22.2), 3)
