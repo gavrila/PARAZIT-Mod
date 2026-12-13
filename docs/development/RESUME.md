@@ -89,3 +89,5 @@ Retired the superseded 32092cc preflight while its SQLite compiler was still run
 A single guest packaging process now waits on ~/arsenal-candidate.lock and writes ~/arsenal-finalize-3ea2f2dc1d59.log. It requires both successful builds, checks Windows x86 runtime imports, assembles the test archive, and verifies all published checksums locally. If the guest restarts, recover from the last build log before starting a replacement process.
 
 The consolidated Campaign fixture is staged at ~/arsenal-runtime-3ea2f2dc1d59/parazit/arsenal-campaign-test.cfg. It uses a fresh home directory, pure matching assets, the existing isolated ET Legacy engine and North Africa Campaign, with MapVote and Advanced Rotation disabled. Install only the verified candidate archive before starting the fixture.
+
+Linux qagame for 3ea2f2d linked. It identifies as PARAZIT-Mod 2.6.0, is ELF x86-64, exports dllEntry and vmMain, and has SHA-256 04057f1a225ba640646ae3d2f31fb13a9acd5fbf43f49b7b4df6121db3f0781f. Linux cgame and UI are still compiling. Keep runtime checks consolidated after the Windows modules and PK3 are assembled.
