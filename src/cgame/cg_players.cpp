@@ -5,7 +5,8 @@
  *
 */
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <cgame/przac/przac_antitamper.h>
 
 #define	SWING_RIGHT	1
@@ -178,6 +179,8 @@ void CG_NewClientInfo( int clientNum ) {
 	// class
 	v = Info_ValueForKey( configstring, "c" );
 	newInfo.cls = atoi( v );
+	newInfo.arsenalWeapon = static_cast<int>(BG_ParseArsenalWeapon(
+		Info_ValueForKey(configstring, parazitArsenalConfigKey), newInfo.team, newInfo.cls));
 
 	// rank
 	v = Info_ValueForKey( configstring, "r" );
@@ -231,6 +234,11 @@ void CG_NewClientInfo( int clientNum ) {
 
 	v = Info_ValueForKey( configstring, "lw" );
 	newInfo.latchedweapon = atoi( v );
+	v = Info_ValueForKey(configstring, "la");
+	if (BG_ArsenalNeedsVariantSelection(newInfo.latchedweapon) && v[0] >= '1' && v[0] <= '9' && !v[1]) {
+		const int id = v[0] - '0';
+		if (BG_ArsenalCarrier(id) == newInfo.latchedweapon) newInfo.latchedArsenalWeapon = id;
+	}
 
 	v = Info_ValueForKey( configstring, "sw" );
 	newInfo.secondaryweapon = atoi( v );
@@ -2911,6 +2919,7 @@ weaponType_t weaponTypes[] = {
 	{ WP_FLAMETHROWER,			"FLAMETHROWER",	},
 	{ WP_KAR98,					"K43", 			},
 	{ WP_CARBINE,				"M1 GARAND", 	},
+	{ WP_PARAZIT_RIFLE,		"M1 CARBINE",	},
 	{ WP_FG42,					"FG42",			},
 	{ WP_GARAND,				"M1 GARAND",	},
 	{ WP_MOBILE_MG42,			"MOBILE MG42",	},

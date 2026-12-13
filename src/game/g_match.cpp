@@ -190,10 +190,15 @@ void G_spawnPrintf(int print_type, int print_time, gentity_t *owner)
 }
 
 
+weapon_stat_t &G_WeaponStatsForMod(gclient_t &client, int mod) {
+	const int variant = BG_ArsenalIdForMod(mod);
+	return variant ? client.pers.arsenalStats[variant - 1] : client.sess.aWeaponStats[G_weapStatIndex_MOD(mod)];
+}
+
 // Records accuracy, damage, and kill/death stats.
 void G_addStats(gentity_t *targ, gentity_t *attacker, int dmg_ref, int mod)
 {
-	int dmg, ref;
+	int dmg;
 
 
 	// Keep track of only active player-to-player interactions in a real game
@@ -237,10 +242,10 @@ void G_addStats(gentity_t *targ, gentity_t *attacker, int dmg_ref, int mod)
 		attacker->client->sess.team_damage += dmg;
 
 		// Jaybird - track friendly hits
-		ref = G_weapStatIndex_MOD(mod);
-		if( dmg > 0 && ref < WS_MAX ) {
-			attacker->client->sess.aWeaponStats[ref].friendlyHits++;
-			attacker->client->sess.aWeaponStats[ref].totalHits++;
+		if (dmg > 0 && (BG_ArsenalIdForMod(mod) || G_weapStatIndex_MOD(mod) < WS_MAX)) {
+			auto &stats = G_WeaponStatsForMod(*attacker->client, mod);
+			stats.friendlyHits++;
+			stats.totalHits++;
 		}
 
 		if(targ->health <= 0) attacker->client->sess.team_kills++;
@@ -260,15 +265,15 @@ void G_addStats(gentity_t *targ, gentity_t *attacker, int dmg_ref, int mod)
 	}
 
 	// Player weapon stats
-	ref = G_weapStatIndex_MOD(mod);
-	if(dmg > 0) {
-		attacker->client->sess.aWeaponStats[ref].hits++;
-		attacker->client->sess.aWeaponStats[ref].totalHits++;
+	auto &stats = G_WeaponStatsForMod(*attacker->client, mod);
+	if (dmg > 0) {
+		stats.hits++;
+		stats.totalHits++;
 	}
 
-	if(targ->health <= 0) {
-		attacker->client->sess.aWeaponStats[ref].kills++;
-		targ->client->sess.aWeaponStats[ref].deaths++;
+	if (targ->health <= 0) {
+		stats.kills++;
+		G_WeaponStatsForMod(*targ->client, mod).deaths++;
 	}
 }
 
@@ -475,6 +480,7 @@ void G_deleteStats(int nClient)
 	cl->sess.team_kills = 0;
 
 	memset(&cl->sess.aWeaponStats, 0, sizeof(cl->sess.aWeaponStats));
+	memset(&cl->pers.arsenalStats, 0, sizeof(cl->pers.arsenalStats));
 	trap_Cvar_Set(va("wstats%i", nClient), va("%d", nClient));
 }
 

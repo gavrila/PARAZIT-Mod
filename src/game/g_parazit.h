@@ -120,6 +120,10 @@ extern vmCvar_t g_canisterKick;
 extern vmCvar_t g_canisterKickOwner;
 extern vmCvar_t g_canisterKickDistance;
 extern vmCvar_t g_parazitGrenadeKickCooldown;
+extern vmCvar_t g_parazitGrenadeThrowback;
+extern vmCvar_t g_parazitAlarmTrap;
+extern vmCvar_t g_parazitAlarmLifetime;
+extern vmCvar_t g_parazitAlarmRadius;
 extern vmCvar_t g_parazitRevengeXP;
 
 // Dual SMG
@@ -151,6 +155,7 @@ extern vmCvar_t g_parazitMVP;
 extern vmCvar_t g_parazitFirstBlood;
 extern vmCvar_t g_parazitKillCam;
 extern vmCvar_t g_parazitObjectiveCam;
+extern vmCvar_t g_parazitLaunchers;
 extern vmCvar_t g_noReload;          // Unlimited ammo, clips auto-refill
 extern vmCvar_t g_noCharge;          // No charge usage
 extern vmCvar_t g_instantSpawn;      // Players respawn instantly
@@ -173,6 +178,8 @@ extern vmCvar_t g_missileCams;       // Bitmask: 1=Panzer, 2=Mortar, 4=Rifle, 8=
 // Drop Objective / Drop Weapon
 extern vmCvar_t g_dropObj;           // Max times per life a player can drop the objective (0=disabled)
 extern vmCvar_t g_allowShareClip;
+extern vmCvar_t g_parazitAmmoDrop;
+extern vmCvar_t g_parazitAmmoDropLifetime;
 extern vmCvar_t g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support
@@ -354,6 +361,7 @@ int      G_TeamMaxLandMines      ( );
 int      G_TeamMaxTripmines      ( );
 void     ThrowingKnifeTouch      ( gentity_t*, gentity_t*, trace_t* );
 void     G_CanisterKickTouch    ( gentity_t*, gentity_t*, trace_t* );
+void     G_ThrowBackGrenade     ( gentity_t* );
 qboolean G_IsKickableCanister   ( int );
 void     G_Update_CS_Airstrikes  ( );
 void     G_UpdateParazitCS        ( );

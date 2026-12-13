@@ -713,7 +713,10 @@ void Cmd_DropWeapon_f(gentity_t *ent)
 	if (ent->client->sess.sessionTeam != TEAM_AXIS && ent->client->sess.sessionTeam != TEAM_ALLIES)
 		return;
 
-	if (ent->client->ps.stats[STAT_HEALTH] <= 0)
+	const auto &ps = ent->client->ps;
+	if (ps.stats[STAT_HEALTH] <= 0 || ps.pm_type != PM_NORMAL ||
+		(ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) || ps.persistant[PERS_HWEAPON_USE] ||
+		(ps.eFlags & EF_MOUNTEDTANK) || ps.weapon == WP_MORTAR_SET || ps.weapon == WP_MOBILE_MG42_SET)
 		return;
 
 	weapon_t primaryWeapon = G_GetPrimaryWeaponForClient(ent->client);
@@ -723,6 +726,7 @@ void Cmd_DropWeapon_f(gentity_t *ent)
 		return;
 	}
 
+	ent->client->dropWeaponTime = level.time;
 	G_DropWeapon(ent, primaryWeapon);
 }
 
@@ -736,10 +740,29 @@ qboolean G_DragCorpse(gentity_t *dragger, gentity_t *corpse)
 	vec3_t	dir, pull, res;
 	float dist;
 
-	if (!g_dragCorpse.integer)
-        return qfalse;
+	if ( !g_dragCorpse.integer || !dragger->client || !corpse->client ||
+		dragger->health <= 0 || dragger->client->ps.pm_type != PM_NORMAL ||
+		(dragger->client->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) || (dragger->client->ps.eFlags & EF_PLAYDEAD) ) {
+		return qfalse;
+	}
+
+	const auto &target = corpse->client->ps;
+	if ( corpse->health <= 0 || !(target.eFlags & EF_PLAYDEAD) ) {
+		const auto team = dragger->client->sess.sessionTeam;
+		if ( target.pm_type != PM_DEAD || corpse->health <= GIB_HEALTH ||
+			(target.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+			(team != TEAM_AXIS && team != TEAM_ALLIES) ||
+			corpse->client->sess.sessionTeam != team ||
+			target.powerups[PW_REDFLAG] || target.powerups[PW_BLUEFLAG] ||
+			dragger->client->ps.powerups[PW_REDFLAG] || dragger->client->ps.powerups[PW_BLUEFLAG] ) {
+			return qfalse;
+		}
+	}
 
 	VectorSubtract(dragger->r.currentOrigin, corpse->r.currentOrigin, dir);
+	if ( dir[2] < -32.0f || dir[2] > 32.0f ) {
+		return qfalse;
+	}
 	dir[2] = 0;
 	dist = VectorNormalize(dir);
 
@@ -2198,11 +2221,10 @@ Touch handler for kicking canisters (grenades, airstrikes, smokegrenades)
 when g_canisterKick is enabled.
 ==================
 */
-void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
+static void G_RedirectCanister( gentity_t *ent, gentity_t *other, bool throwback ) {
 	vec3_t kickDir, kickVel;
 	float kickDistance;
 	float velocitySq;
-	(void)trace;
 
 	// Debug output
 	if( g_developer.integer ) {
@@ -2246,7 +2268,7 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 
 	// Get the kick direction based on player's facing direction
 	VectorCopy( other->client->ps.viewangles, kickDir );
-	kickDir[PITCH] = 0;  // Only use yaw for horizontal direction
+	if ( !throwback ) kickDir[PITCH] = 0;
 	AngleVectors( kickDir, kickVel, NULL, NULL );
 
 	// Get kick distance from cvar (default 250)
@@ -2259,7 +2281,7 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 
 	// Apply kick velocity
 	VectorScale( kickVel, kickDistance, kickVel );
-	kickVel[2] = kickDistance * 0.4f;  // Give it some height proportional to distance
+	kickVel[2] += kickDistance * 0.4f;
 
 	// Update the trajectory
 	VectorCopy( ent->r.currentOrigin, ent->s.pos.trBase );
@@ -2291,6 +2313,66 @@ void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t *trace ) {
 
 	// Play kick sound
 	G_AddEvent( ent, EV_GENERAL_SOUND, G_SoundIndex("sound/parazit/push.wav" ));
+}
+
+void G_CanisterKickTouch( gentity_t *ent, gentity_t *other, trace_t * ) {
+	G_RedirectCanister( ent, other, false );
+}
+
+void G_ThrowBackGrenade( gentity_t *player ) {
+	gclient_t &client = *player->client;
+	if ( level.time < client.nextGrenadeThrowback || !g_canisterKick.integer || !g_parazitGrenadeThrowback.integer ||
+		level.intermissiontime || player->health <= 0 || player->active ||
+		(client.sess.sessionTeam != TEAM_AXIS && client.sess.sessionTeam != TEAM_ALLIES) ||
+		client.ps.pm_type != PM_NORMAL ||
+		(client.ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+		(client.ps.eFlags & EF_MOUNTEDTANK) ) {
+		return;
+	}
+
+	client.nextGrenadeThrowback = level.time + 200;
+	constexpr float reach = 96.0f;
+	vec3_t eye, forward, mins, maxs;
+	VectorCopy( client.ps.origin, eye );
+	eye[2] += client.ps.viewheight;
+	AngleVectors( client.ps.viewangles, forward, nullptr, nullptr );
+	for ( int i = 0; i < 3; ++i ) {
+		mins[i] = eye[i] - reach;
+		maxs[i] = eye[i] + reach;
+	}
+
+	int candidates[MAX_GENTITIES];
+	const int count = trap_EntitiesInBox( mins, maxs, candidates, MAX_GENTITIES );
+	gentity_t *target = nullptr;
+	float closest = reach;
+	for ( int i = 0; i < count; ++i ) {
+		gentity_t &grenade = g_entities[candidates[i]];
+		if ( !grenade.inuse || grenade.s.eType != ET_MISSILE ||
+			(grenade.s.weapon != WP_GRENADE_LAUNCHER && grenade.s.weapon != WP_GRENADE_PINEAPPLE) ||
+			!ParazitCanThrowBackGrenade( level.time, grenade.nextthink, grenade.grenadeKickReadyTime,
+				VectorLengthSquared(grenade.s.pos.trDelta) ) ) {
+			continue;
+		}
+
+		vec3_t direction;
+		VectorSubtract( grenade.r.currentOrigin, eye, direction );
+		const float distance = VectorNormalize( direction );
+		if ( distance >= closest || DotProduct( direction, forward ) < 0.75f ) {
+			continue;
+		}
+
+		trace_t trace;
+		trap_Trace( &trace, eye, nullptr, nullptr, grenade.r.currentOrigin, player->s.number, MASK_SHOT );
+		if ( trace.startsolid || (trace.fraction < 1.0f && trace.entityNum != grenade.s.number) ) {
+			continue;
+		}
+
+		target = &grenade;
+		closest = distance;
+	}
+	if ( target ) {
+		G_RedirectCanister( target, player, true );
+	}
 }
 
 /*
@@ -2401,6 +2483,15 @@ qboolean IsReflectable( int mod ) {
 	case MOD_POISON_SYRINGE:
 	case MOD_THROWING_KNIFE:
 	case MOD_PPSH:
+	case MOD_PARAZIT_BAR:
+	case MOD_PARAZIT_DP27:
+	case MOD_PARAZIT_MP38:
+	case MOD_PARAZIT_MP41:
+	case MOD_PARAZIT_BERETTA:
+	case MOD_PARAZIT_RIFLE:
+	case MOD_PARAZIT_ENFIELD:
+	case MOD_PARAZIT_BAZOOKA:
+	case MOD_PARAZIT_PANZERSCHRECK:
     case MOD_M97:
 		return qtrue;
 	}
@@ -2421,6 +2512,13 @@ void G_TeamDamageRestriction( gentity_t *ent ) {
 	for( i = 0; i < MOD_NUM_MODS; i++ ) {
 		if( !IsReflectable( i ))
 			continue;
+
+		if (const int variant = BG_ArsenalIdForMod(i)) {
+			const auto &stats = ent->client->pers.arsenalStats[variant - 1];
+			hits += stats.totalHits;
+			friendly += stats.friendlyHits;
+			continue;
+		}
 
 		if(( j = G_weapStatIndex_MOD( i )) == WS_MAX )
 			continue;

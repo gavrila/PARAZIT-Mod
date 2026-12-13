@@ -1,3 +1,4 @@
+#include <game/parazit_equipment_rules.h>
 #include <bgame/impl.h>
 #include <bgame/chat_text.h>
 #include <omnibot/et/g_etbot_interface.h>
@@ -5,6 +6,7 @@
 #include <game/g_antirush.h>
 #include <game/przac/przac_server.h>
 #include <bgame/parazit_auth_shared.h>
+#include <bgame/parazit_arsenal.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_main_ext.h>
 #include <game/parazit_camera_rules.h>
@@ -420,8 +422,9 @@ void Cmd_Give_f (gentity_t *ent)
 
     if (all || s_subcmd == "weapons") {
         for (int i = 0; i < WP_NUM_WEAPONS; i++) {
-            if (BG_WeaponInWolfMP( i ))
-                COM_BitSet( ent->client->ps.weapons, i );
+            if (!BG_IsArsenalCarrier(i) && BG_WeaponInWolfMP(i)) {
+                COM_BitSet(ent->client->ps.weapons, i);
+            }
         }
     }
 
@@ -663,7 +666,7 @@ void G_TeamDataForString( const char* teamstr, int clientNum, team_t* team, spec
 SetTeam
 =================
 */
-qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons ) {
+qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons, int arsenalId ) {
 	team_t				team, oldTeam;
 	gclient_t			*client;
 	int					clientNum;
@@ -842,7 +845,7 @@ qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t
 	}
 
 	if( setweapons ) {
-		G_SetClientWeapons( ent, w1, w2, qfalse );
+		G_SetClientWeapons( ent, w1, w2, qfalse, arsenalId );
 	}
 
 	// get and distribute relevent paramters
@@ -1326,15 +1329,26 @@ qboolean G_IsWeaponDisabled( gentity_t* ent, weapon_t weapon, qboolean quiet ) {
 	return qfalse;
 }
 
-void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient ) {
+void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient, int arsenalId ) {
 	qboolean changed = qfalse;
+	auto &session = ent->client->sess;
+	const bool arsenalAllowed = BG_ArsenalNeedsVariantSelection(w1) &&
+	                            G_CanUseArsenalVariant(ent->client, w1, arsenalId, session.latchPlayerType);
+	if (BG_IsArsenalCarrier(w1) && !arsenalAllowed) w1 = WP_NONE;
+	if (BG_IsArsenalCarrier(w2)) w2 = WP_NONE;
+	const bool primaryDisabled = G_IsWeaponDisabled(ent, w1, qfalse);
+	const int latchedId = arsenalAllowed && !primaryDisabled ? arsenalId : 0;
+	if (session.latchArsenalWeapon != latchedId) {
+		session.latchArsenalWeapon = latchedId;
+		changed = qtrue;
+	}
 
 	if( ent->client->sess.latchPlayerWeapon2 != w2 ) {
 		ent->client->sess.latchPlayerWeapon2 = w2;
 		changed = qtrue;
 	}
 
-	if( !G_IsWeaponDisabled( ent, w1, qfalse ) ) {
+	if (!primaryDisabled) {
 		if( ent->client->sess.latchPlayerWeapon != w1 ) {
 			ent->client->sess.latchPlayerWeapon = w1;
 			changed = qtrue;
@@ -1360,7 +1374,7 @@ Cmd_Team_f
 void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	char		s[MAX_TOKEN_CHARS];
 	char		ptype[4];
-	char		weap[4], weap2[4];
+	char		weap[4], weap2[4], variant[3];
 	weapon_t	w, w2;
 
 	if ( trap_Argc() < 2 ) {
@@ -1390,6 +1404,8 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	trap_Argv( 2, ptype,	sizeof( ptype	));
 	trap_Argv( 3, weap,		sizeof( weap	));
 	trap_Argv( 4, weap2,	sizeof( weap2	));
+	trap_Argv( 5, variant, sizeof(variant));
+	const int arsenalId = variant[0] >= '1' && variant[0] <= '9' && !variant[1] ? variant[0] - '0' : 0;
 
 	w =		(weapon_t)atoi( weap );
 	w2 =	(weapon_t)atoi( weap2 );
@@ -1403,8 +1419,8 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 		ent->client->sess.latchPlayerType = PC_SOLDIER;
 	}
 
-	if( !SetTeam( ent, s, qfalse, w, w2, qtrue ) ) {
-		G_SetClientWeapons( ent, w, w2, qtrue );
+	if( !SetTeam( ent, s, qfalse, w, w2, qtrue, arsenalId ) ) {
+		G_SetClientWeapons( ent, w, w2, qtrue, arsenalId );
 	}
 }
 
@@ -1416,6 +1432,10 @@ void Cmd_ResetSetup_f( gentity_t* ent ) {
 	}
 
 	ent->client->sess.latchPlayerType =		ent->client->sess.playerType;
+	if (ent->client->sess.latchArsenalWeapon != ent->client->sess.playerArsenalWeapon) {
+		ent->client->sess.latchArsenalWeapon = ent->client->sess.playerArsenalWeapon;
+		changed = qtrue;
+	}
 	
 	if( ent->client->sess.latchPlayerWeapon != ent->client->sess.playerWeapon ) {
 		ent->client->sess.latchPlayerWeapon = ent->client->sess.playerWeapon;
@@ -3122,12 +3142,10 @@ void Cmd_Activate2_f( gentity_t *ent ) {
 	CalcMuzzlePointForActivate (ent, forward, right, up, offset);
 	VectorMA (offset, 96, forward, end);
 
-	trap_Trace (&tr, offset, NULL, NULL, end, ent->s.number, (CONTENTS_SOLID|CONTENTS_BODY|CONTENTS_CORPSE));
-
-	// Jaybird
-	// look for a corpse to drag
-	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, CONTENTS_CORPSE);
-	if (tr.entityNum >= 0) {
+	// A solid surface or another player can block access to the wounded player.
+	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, CONTENTS_SOLID | CONTENTS_BODY | CONTENTS_CORPSE);
+	if (tr.entityNum >= 0 && tr.entityNum < level.maxclients &&
+		(g_entities[tr.entityNum].r.contents & CONTENTS_CORPSE)) {
 		traceEnt = &g_entities[tr.entityNum];
 		if (traceEnt->client) {
 			G_DragCorpse(ent, traceEnt);
@@ -3136,7 +3154,7 @@ void Cmd_Activate2_f( gentity_t *ent ) {
 	}
 
 	// look for a guy to push
-	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, CONTENTS_BODY);
+	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, CONTENTS_SOLID | CONTENTS_BODY);
 	if (tr.entityNum >= 0) {
 		traceEnt = &g_entities[tr.entityNum];
 		if (traceEnt->client) {
@@ -3369,6 +3387,17 @@ void Cmd_WeaponStat_f ( gentity_t* ent ) {
     if (!ent || !ent->client)
         return;
 
+    if (trap_Argc() == 3) {
+        char kind[8], text[8];
+        trap_Argv(1, kind, sizeof(kind));
+        trap_Argv(2, text, sizeof(text));
+        if (Q_stricmp(kind, "ar") || text[0] < '1' || text[0] > '9' || text[1]) return;
+        const int variant = text[0] - '0';
+        if (!ent->client->pers.parazitRifleTest || !BG_ArsenalDefinition(variant)) return;
+        const auto &entry = ent->client->pers.arsenalStats[variant - 1];
+        trap_SendServerCommand(ent - g_entities, va("rwsar %d %d %d", variant, entry.atts, entry.hits));
+        return;
+    }
     if (trap_Argc() != 2)
         return;
 
@@ -3714,8 +3743,8 @@ void G_UpdateTacticalAmmoStatus( gentity_t *ent ) {
 	}
 
 	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
-	const int clipSize = GetAmmoTableData(weapon)->maxclip;
-	const int reserveCapacity = BG_MaxAmmoForWeapon( ammo, target.sess.skill );
+	const int clipSize = BG_PlayerWeaponClipSize(target.ps, weapon);
+	const int reserveCapacity = BG_PlayerWeaponReserveLimit(target.ps, ammo, target.sess.skill);
 	// Panzerfaust rockets and flamethrower fuel are stored in the loaded slot.
 	const bool loadedOnly = ammo == WP_PANZERFAUST || ammo == WP_FLAMETHROWER;
 	const int capacity = loadedOnly ? reserveCapacity : reserveCapacity + clipSize;
@@ -3728,6 +3757,164 @@ void G_UpdateTacticalAmmoStatus( gentity_t *ent ) {
 	const auto status = available >= capacity ? PARAZIT_AMMO_FULL :
 		available <= (loadedOnly ? capacity / 4 : clipSize) ? PARAZIT_AMMO_LOW : PARAZIT_AMMO_READY;
 	trap_SendServerCommand( ent->s.number, va("%s %d %d", PARAZIT_AMMO_STATUS_COMMAND, identified, status) );
+}
+
+static void G_AlarmTrapThink( gentity_t *alarm ) {
+	if ( !g_parazitAlarmTrap.integer || level.time >= alarm->timestamp ||
+		cvars::gameState.ivalue != GS_PLAYING || !alarm->parent->inuse ||
+		!alarm->parent->client || alarm->parent->client->pers.connected != CON_CONNECTED ||
+		alarm->parent->client->pers.connectTime != alarm->spawnTime ||
+		alarm->parent->client->sess.sessionTeam != alarm->s.teamNum ) {
+		G_FreeEntity( alarm );
+		return;
+	}
+
+	// The first think runs after the arming delay and after owner validation.
+	if ( !alarm->count2 ) {
+		alarm->count2 = 1;
+		trap_SendServerCommand( alarm->parent->s.number, "cp \"Alarm armed.\"" );
+	}
+
+	const float radius = ParazitAlarmRadius(g_parazitAlarmRadius.integer);
+	for ( int i = 0; i < level.maxclients; ++i ) {
+		gentity_t *player = &g_entities[i];
+		if ( !G_CanShareAmmo(player) || player->client->sess.sessionTeam == alarm->s.teamNum ||
+			DistanceSquared(player->r.currentOrigin, alarm->r.currentOrigin) > radius * radius ) {
+			continue;
+		}
+
+		vec3_t eye;
+		VectorCopy( player->r.currentOrigin, eye );
+		eye[2] += player->client->ps.viewheight;
+		trace_t trace;
+		trap_Trace( &trace, alarm->r.currentOrigin, nullptr, nullptr, eye, alarm->s.number, MASK_SOLID );
+		if ( !trace.startsolid && trace.fraction == 1.0f ) {
+			// Turn the trap itself into the positional sound event.
+			G_AddEvent( alarm, EV_GENERAL_SOUND, alarm->count );
+			alarm->s.modelindex = 0;
+			alarm->freeAfterEvent = qtrue;
+			alarm->nextthink = 0;
+			return;
+		}
+	}
+	alarm->nextthink = level.time + 200;
+}
+
+static void Cmd_DeployAlarm_f( gentity_t *player ) {
+	auto &client = *player->client;
+	if ( !g_parazitAlarmTrap.integer || cvars::gameState.ivalue != GS_PLAYING ||
+		!G_CanShareAmmo(player) || client.sess.playerType != PC_ENGINEER ||
+		player->active || client.ps.groundEntityNum == ENTITYNUM_NONE ||
+		(client.ps.eFlags & EF_MOUNTEDTANK) || level.time < client.nextAlarmDeploy ) {
+		return;
+	}
+	client.nextAlarmDeploy = level.time + 1000;
+
+	for ( int i = MAX_CLIENTS; i < level.num_entities; ++i ) {
+		const gentity_t &other = g_entities[i];
+		if ( other.inuse && other.think == G_AlarmTrapThink && other.parent == player ) {
+			return;
+		}
+	}
+
+	vec3_t origin, forward, destination;
+	VectorCopy( player->r.currentOrigin, origin );
+	origin[2] += 12.0f;
+	AngleVectors( client.ps.viewangles, forward, nullptr, nullptr );
+	forward[2] = 0.0f;
+	VectorNormalize( forward );
+	VectorMA( origin, 32.0f, forward, destination );
+
+	trace_t trace;
+	trap_Trace( &trace, origin, nullptr, nullptr, destination, player->s.number, MASK_SOLID );
+	if ( trace.startsolid || trace.fraction < 1.0f ) {
+		return;
+	}
+	VectorCopy( destination, origin );
+	destination[2] -= 72.0f;
+	trap_Trace( &trace, origin, nullptr, nullptr, destination, player->s.number, MASK_SOLID );
+	if ( trace.startsolid || trace.entityNum != ENTITYNUM_WORLD || trace.plane.normal[2] < 0.7f ||
+		(trace.surfaceFlags & SURF_NOIMPACT) ||
+		(trap_PointContents( trace.endpos, player->s.number ) & (CONTENTS_NODROP | CONTENTS_LAVA | CONTENTS_SLIME | CONTENTS_WATER)) ) {
+		return;
+	}
+
+	// Match the three feet of the siren model to solid ground.
+	constexpr float feet[][2] = {{9, 0}, {-4.5f, 7.8f}, {-4.5f, -7.8f}};
+	for ( const auto &foot : feet ) {
+		vec3_t top, bottom;
+		VectorSet( top, trace.endpos[0] + foot[0], trace.endpos[1] + foot[1], trace.endpos[2] + 4 );
+		VectorCopy( top, bottom );
+		bottom[2] -= 6;
+		trace_t support;
+		trap_Trace( &support, top, nullptr, nullptr, bottom, player->s.number, MASK_SOLID );
+		if ( support.startsolid || support.entityNum != ENTITYNUM_WORLD || support.plane.normal[2] < 0.7f ||
+			(support.surfaceFlags & SURF_NOIMPACT) ||
+			(trap_PointContents( support.endpos, player->s.number ) & (CONTENTS_NODROP | CONTENTS_LAVA | CONTENTS_SLIME | CONTENTS_WATER)) ) {
+			return;
+		}
+	}
+
+	if ( !G_CanSpawnOptionalEntity() ) {
+		return;
+	}
+	gentity_t *alarm = G_Spawn();
+	alarm->classname = "parazit_alarm_trap";
+	alarm->s.eType = ET_GENERAL;
+	alarm->s.teamNum = client.sess.sessionTeam;
+	char model[] = "models/parazit/charges/alarm.md3";
+	alarm->s.modelindex = G_ModelIndex( model );
+	alarm->count = G_SoundIndex( "sound/parazit/alarm_trap.wav" );
+	alarm->parent = player;
+	alarm->spawnTime = client.pers.connectTime;
+	alarm->think = G_AlarmTrapThink;
+	alarm->nextthink = level.time + 1500;
+	alarm->timestamp = level.time + 1000 * ParazitAlarmLifetime(g_parazitAlarmLifetime.integer);
+	trace.endpos[2] += 0.25f;
+	G_SetOrigin( alarm, trace.endpos );
+	trap_LinkEntity( alarm );
+	trap_SendServerCommand( player->s.number, "cp \"Alarm deployed.\"" );
+}
+
+static void Cmd_DropMagazine_f( gentity_t *ent ) {
+	gclient_t &donor = *ent->client;
+	if ( !g_parazitAmmoDrop.integer || g_knifeonly.integer ||
+		cvars::gameState.ivalue != GS_PLAYING || !G_CanShareAmmo(ent) ||
+		level.time < donor.nextShareClip ) {
+		return;
+	}
+	donor.nextShareClip = level.time + 750;
+
+	const auto weapon = static_cast<weapon_t>(donor.ps.weapon);
+	if ( weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ||
+		!IS_AUTORELOAD_WEAPON(weapon) || !COM_BitCheck(donor.ps.weapons, weapon) ) {
+		return;
+	}
+	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
+	const int rounds = BG_PlayerWeaponClipSize(donor.ps, weapon);
+	if ( ammo == WP_NONE || rounds <= 0 || donor.ps.ammo[ammo] < rounds ) {
+		return;
+	}
+
+	// Limit each player to one outstanding pack, even across a respawn.
+	for ( int i = level.maxclients; i < level.num_entities; ++i ) {
+		const gentity_t &other = g_entities[i];
+		if ( other.inuse && other.droppedMagazineAmmo != WP_NONE && other.parent == ent ) {
+			return;
+		}
+	}
+
+	if ( !G_CanSpawnOptionalEntity() ) {
+		return;
+	}
+	gentity_t *pack = Drop_Item( ent, BG_FindItemForWeapon(WP_AMMO), 0.0f, qfalse );
+	pack->parent = ent;
+	pack->count = rounds;
+	pack->droppedMagazineAmmo = ammo;
+	pack->droppedMagazineVariant = BG_IsArsenalCarrier(weapon) ? donor.ps.stats[STAT_PARAZIT_ARSENAL] : 0;
+	pack->droppedMagazineTeam = donor.sess.sessionTeam;
+	pack->nextthink = level.time + 1000 * static_cast<int>(Com_Clamp(3, 30, g_parazitAmmoDropLifetime.integer));
+	donor.ps.ammo[ammo] -= rounds;
 }
 
 static void Cmd_ShareClip_f( gentity_t *ent ) {
@@ -3743,7 +3930,8 @@ static void Cmd_ShareClip_f( gentity_t *ent ) {
 	}
 
 	const weapon_t weapon = static_cast<weapon_t>(donor.ps.weapon);
-	if ( !IS_AUTORELOAD_WEAPON(weapon) || !COM_BitCheck(donor.ps.weapons, weapon) ) {
+	if (weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ||
+	    !IS_AUTORELOAD_WEAPON(weapon) || !COM_BitCheck(donor.ps.weapons, weapon)) {
 		trap_SendServerCommand( ent->s.number, "cp \"Equip a magazine-fed weapon to share ammo.\"" );
 		return;
 	}
@@ -3755,28 +3943,20 @@ static void Cmd_ShareClip_f( gentity_t *ent ) {
 	}
 
 	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
-	const int clipSize = GetAmmoTableData(weapon)->maxclip;
+	const int clipSize = BG_PlayerWeaponClipSize(donor.ps, weapon);
 	if ( clipSize <= 0 || donor.ps.ammo[ammo] < clipSize ) {
 		trap_SendServerCommand( ent->s.number, "cp \"You need a full spare magazine.\"" );
 		return;
 	}
 
 	gclient_t &recipient = *teammate->client;
-	bool compatible = false;
-	for ( int i = WP_NONE + 1; i < WP_NUM_WEAPONS; ++i ) {
-		const weapon_t candidate = static_cast<weapon_t>(i);
-		if ( IS_AUTORELOAD_WEAPON(candidate) && COM_BitCheck(recipient.ps.weapons, candidate) &&
-			BG_FindAmmoForWeapon(candidate) == ammo ) {
-			compatible = true;
-			break;
-		}
-	}
-	if ( !compatible ) {
+	const int variant = BG_IsArsenalCarrier(weapon) ? donor.ps.stats[STAT_PARAZIT_ARSENAL] : 0;
+	if (!G_CanReceiveMagazine(recipient, ammo, variant)) {
 		trap_SendServerCommand( ent->s.number, "cp \"That teammate cannot use this ammunition.\"" );
 		return;
 	}
 
-	const int capacity = BG_MaxAmmoForWeapon( ammo, recipient.sess.skill );
+	const int capacity = BG_PlayerWeaponReserveLimit(recipient.ps, ammo, recipient.sess.skill);
 	if ( capacity - recipient.ps.ammo[ammo] < clipSize ) {
 		trap_SendServerCommand( ent->s.number, "cp \"That teammate has no room for a full magazine.\"" );
 		return;
@@ -3869,6 +4049,16 @@ void ClientCommand( int clientNum ) {
 		return;
 	} else if( !Q_stricmp( cmd, "imready" ) ) {		
 		Cmd_IntermissionReady_f( ent );
+		return;
+	} else if (!Q_stricmp(cmd, "arsenalstats")) {
+		if (!ent->client->pers.parazitRifleTest) return;
+		char stats[768] = "Arsenal stats (shots / hits / kills / deaths / headshots)\n";
+		for (const auto &definition : parazitArsenal) {
+			const auto &entry = ent->client->pers.arsenalStats[static_cast<int>(definition.id) - 1];
+			Q_strcat(stats, sizeof(stats), va("%s  %d / %d / %d / %d / %d\n",
+			         definition.displayName, entry.atts, entry.hits, entry.kills, entry.deaths, entry.headshots));
+		}
+		trap_SendServerCommand(ent->s.number, va("print \"%s\"", stats));
 		return;
 	} else if (Q_stricmp (cmd, "ws") == 0) {
 		Cmd_WeaponStat_f( ent );
@@ -3996,6 +4186,12 @@ void ClientCommand( int clientNum ) {
 		Cmd_DropWeapon_f(ent);
 	} else if (!Q_stricmp(cmd, "shareclip")) {
 		Cmd_ShareClip_f(ent);
+	} else if (!Q_stricmp(cmd, "dropmagazine")) {
+		Cmd_DropMagazine_f(ent);
+	} else if (!Q_stricmp(cmd, "throwback")) {
+		G_ThrowBackGrenade(ent);
+	} else if (!Q_stricmp(cmd, "deployalarm")) {
+		Cmd_DeployAlarm_f(ent);
 	} else if (!Q_stricmp(cmd, "sclogin") || !Q_stricmp(cmd, "shoutcastlogin")) {
 		G_ShoutcasterLogin(ent);
 	} else if (!Q_stricmp(cmd, "sclogout") || !Q_stricmp(cmd, "shoutcastlogout")) {

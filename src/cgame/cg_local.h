@@ -440,7 +440,8 @@ typedef enum {
 //	LE_ZOMBIE_SPIRIT,
 //	LE_ZOMBIE_BAT,
 	LE_MOVING_TRACER,
-	LE_EMITTER
+	LE_EMITTER,
+	LE_EXPLOSION_LIGHT
 } leType_t;
 
 typedef enum {
@@ -566,6 +567,8 @@ typedef struct clientInfo_s {
 	int				weapon;
 	int				secondaryweapon;
 	int				latchedweapon;
+	int				latchedArsenalWeapon;
+	int				arsenalWeapon;
 
 	int				refStatus;
 	int				shoutcaster;
@@ -655,6 +658,7 @@ typedef struct weaponInfo_s {
 
 	qhandle_t		weaponIcon[2];		//----(SA)	[0] is weap icon, [1] is highlight icon
 	qhandle_t		ammoIcon;
+	qhandle_t		arsenalLimboCard;
 
 	qhandle_t		missileModel;
 	qhandle_t		missileAlliedSkin;
@@ -677,6 +681,7 @@ typedef struct weaponInfo_s {
 	sfxHandle_t		spindownSound;	//----(SA)	added // sound called if the above is running but player doesn't follow through and fire
 
 	sfxHandle_t		switchSound;
+	sfxHandle_t		dryFireSound;
 	float			scaleFirstPerson;
 } weaponInfo_t;
 
@@ -1105,6 +1110,11 @@ typedef struct {
 	// Duffy end
 
 	centity_t	*latestMissile;	// missile camera tracking
+	vec3_t artilleryCameraTarget;
+	int artilleryCameraStart;
+	int artilleryCameraEnd;
+	int artilleryCameraTeam;
+	float artilleryCameraYaw;
 
 	// NERVE - SMF - Objective info display
 	qboolean	limboMenu;
@@ -1271,6 +1281,7 @@ typedef struct {
 
 	// Jaybird - grabbed from server, 30000 by default
 	int				dynamiteTime;
+	int				lastDetailedExplosionTime;
 
 	// Jaybird - Shoutcaster items
 	scItem_t		scItems[MAX_SCITEMS]; // [MAX_SCITEMS]
@@ -1387,6 +1398,7 @@ typedef struct {
 	qhandle_t	lightningShader;
 
 	qhandle_t	friendShader;
+	qhandle_t	alarmTrapHintShader;
 
 	qhandle_t	spawnInvincibleShader;
 	qhandle_t	scoreEliminatedShader;
@@ -1591,6 +1603,7 @@ typedef struct {
 	qhandle_t	burnMarkShader;
 
 	qhandle_t	flamebarrel;
+	qhandle_t	dynamiteVariants[2];
 	qhandle_t	mg42muzzleflash;
 
 	qhandle_t	waterSplashModel;
@@ -1682,6 +1695,7 @@ typedef struct {
 	sfxHandle_t	sfx_bullet_waterhit[5];
 
 	sfxHandle_t	sfx_dynamiteexp;
+	sfxHandle_t	sfx_parazitExplosionTail;
 	sfxHandle_t sfx_dynamiteexpDist;
 	sfxHandle_t	sfx_spearhit;
 	sfxHandle_t	sfx_knifehit[5];
@@ -2235,6 +2249,7 @@ typedef struct {
 	int					ccSelectedClass;
 	int					ccSelectedWeapon;
 	int					ccSelectedWeapon2;
+	int					ccRequestedArsenalStats;
 	int					ccWeaponShots;
 	int					ccWeaponHits;
 	vec3_t				ccPortalPos;
@@ -2585,6 +2600,8 @@ extern	vmCvar_t		cg_parazitKillCam;
 extern	vmCvar_t		cg_parazitSupportCam;
 extern	vmCvar_t		cg_parazitObjectiveCam;
 extern	vmCvar_t		cg_parazitBulletWhizz;
+extern	vmCvar_t		cg_parazitDynamiteVariant;
+extern	vmCvar_t		cg_parazitExplosionDetail;
 
 // Kill/Death notifications
 extern	vmCvar_t		cg_drawKillNotifications;
@@ -2749,6 +2766,7 @@ void CG_BPrint( const char *str, int y, int charWidth );
 void CG_PriorityBPrint( const char *str, int y, int charWidth, int priority );		// NERVE - SMF
 void CG_ObjectivePrint( const char *str, int charWidth );						// NERVE - SMF
 void CG_DrawActive( stereoFrame_t stereoView );
+bool CG_DrawArtilleryCamera();
 void CG_DrawMissileCamera( void );
 int CG_MissileCameraBitForWeapon( weapon_t weapon );
 void CG_DrawKillCam( void );
@@ -2778,7 +2796,8 @@ qboolean CG_OtherTeamHasFlag();
 void CG_DrawCursorhint( rectDef_t *rect );
 void CG_DrawWeapStability( rectDef_t *rect );
 void CG_DrawWeapHeat( rectDef_t *rect, int align );
-void CG_DrawPlayerWeaponIcon( rectDef_t *rect, qboolean drawHighlighted, int align, vec4_t *refcolor );
+bool CG_IsArsenalScopeActive();
+void CG_DrawPlayerWeaponIcon(rectDef_t *rect, qboolean drawHighlighted, int align, vec4_t *refcolor, int clientNum = -1);
 int CG_CalculateReinfTime( qboolean  menu );
 float CG_CalculateReinfTime_Float( qboolean  menu );
 void CG_Fade( int r, int g, int b, int a, int time, int duration );
@@ -2869,6 +2888,9 @@ qboolean CG_WeaponSelectable( int i );
 void CG_FinishWeaponChange(int lastweap, int newweap);
 
 void CG_RegisterWeapon( int weaponNum, qboolean force );
+void CG_ResetArsenalWeaponMedia();
+weaponInfo_t *CG_ArsenalWeaponMedia(int id);
+weaponInfo_t *CG_WeaponMediaForPlayer(int weapon, int clientNum);
 void CG_RegisterItemVisuals( int itemNum );
 
 void CG_FireWeapon( centity_t *cent);	//----(SA)	modified.

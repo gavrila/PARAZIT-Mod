@@ -9,6 +9,7 @@
 #include <base/public.h>
 #include <bgame/q_shared.h>
 #include <bgame/bg_public.h>
+#include <bgame/parazit_arsenal.h>
 #include <game/g_public.h>
 #include <game/parazit_connection_announcement.h>
 
@@ -457,6 +458,10 @@ struct gentity_s {
 	int			flameQuota, flameQuotaTime, flameBurnEnt;
 
 	int			count2;
+	int			droppedWeaponReserve;
+	weapon_t	droppedMagazineAmmo;
+	int			droppedMagazineVariant;
+	int			droppedMagazineTeam;
 
 	int			grenadeExplodeTime;	// we've caught a grenade, which was due to explode at this time
 	int			grenadeFired;		// the grenade entity we last fired
@@ -664,6 +669,8 @@ typedef struct {
 	int			latchPlayerType;	// DHM - Nerve :: for GT_WOLF not archived
 	int			latchPlayerWeapon;	// DHM - Nerve :: for GT_WOLF not archived
 	int			latchPlayerWeapon2;	// Gordon: secondary weapon
+	int			latchArsenalWeapon;	// Validated logical ID of the requested primary.
+	int			playerArsenalWeapon;	// Logical ID of the active loadout, independent of drops.
 	int			ignoreClients[MAX_CLIENTS / (sizeof(int)*8)];
 	float		skillpoints[SK_NUM_SKILLS];		// Arnout: skillpoints
 	float		startskillpoints[SK_NUM_SKILLS];// Gordon: initial skillpoints at map beginning
@@ -752,6 +759,8 @@ typedef struct {
 	int			connectTime;		// DHM - Nerve :: level.time the client first connected to the server
 	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
+	bool		parazitRifleTest;
+	weapon_stat_t arsenalStats[parazitArsenalSlotCount];
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
 	int			teamVoteCount;		// to prevent people from constantly calling votes
@@ -987,6 +996,8 @@ struct gclient_s {
 	int			dropWeaponTime; // JPW NERVE last time a weapon was dropped
 	int			nextTacticalAmmoStatus;
 	int			nextShareClip;
+	int			nextGrenadeThrowback;
+	int			nextAlarmDeploy;
 	int			limboDropWeapon; // JPW NERVE weapon to drop in limbo
 	int			deployQueueNumber; // JPW NERVE player order in reinforcement FIFO queue
 	int			lastBurnTime; // JPW NERVE last time index for flamethrower burn
@@ -1395,6 +1406,8 @@ void G_ParseField( const char *key, const char *value, gentity_t *ent );
 // g_cmds.c
 //
 qboolean AddWeaponToPlayer( gclient_t*, weapon_t, int, int, qboolean );
+bool G_CanUseArsenalVariant(const gclient_t *client, int weapon, int id, int playerClass);
+void G_QueueArsenalConfigstring(gclient_t *client);
 char* ConcatArgs( int );
 void G_CensorPenalize(gentity_t *ent);
 void Cmd_Score_f (gentity_t *ent);
@@ -1402,8 +1415,8 @@ void StopFollowing( gentity_t *ent );
 //void BroadcastTeamChange( gclient_t *client, int oldTeam );
 void G_TeamDataForString( const char* teamstr, int clientNum, team_t* team, spectatorState_t* sState, int* specClient );
 void G_globalFlagIndicator( void );
-qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons );
-void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient );
+qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons, int arsenalId = 0 );
+void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient, int arsenalId );
 void Cmd_FollowCycle_f( gentity_t *ent, int dir );
 void Cmd_Kill_f( gentity_t *ent );
 void Cmd_SwapPlacesWithBot_f( gentity_t *ent, int botNum );
@@ -1470,6 +1483,7 @@ void	G_SetMovedir ( vec3_t angles, vec3_t movedir);
 
 void	G_InitGentity( gentity_t *e );
 gentity_t	*G_Spawn (void);
+bool		G_CanSpawnOptionalEntity (void);
 gentity_t *G_TempEntity( const vec3_t origin, int event );
 gentity_t* G_PopupMessage( popupMessageType_t type );
 void	G_Sound( gentity_t *ent, int soundIndex );
@@ -2572,6 +2586,7 @@ void G_configSet(int mode, qboolean doComp);
 ///////////////////////
 // g_match.c
 //
+weapon_stat_t &G_WeaponStatsForMod(gclient_t &client, int mod);
 void G_addStats(gentity_t *targ, gentity_t *attacker, int dmg_ref, int mod);
 qboolean G_allowPanzer(gentity_t *ent);
 int G_checkServerToggle(vmCvar_t *cv);
@@ -2752,6 +2767,7 @@ void G_TempTraceIgnoreEntity( gentity_t* ent );
 void G_TempTraceIgnorePlayersAndBodies( void );
 
 qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent );
+bool G_CanReceiveMagazine(const gclient_t &client, weapon_t ammo, int variant);
 qboolean G_CanHaveDualSMG( gentity_t* ent );
 qboolean G_HasDualSMG( gentity_t* ent );
 

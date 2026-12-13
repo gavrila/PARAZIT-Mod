@@ -13,7 +13,7 @@ BG_updateAmmoTable()
         return;
 
     ammoTableNeedsUpdate = false;
-    memcpy( ammoTableMP, ammoTableMP_BACKUP, sizeof(ammoTableMP) );
+    memcpy( ammoTableMP, ammoTableMP_BACKUP, sizeof(ammoTableMP_BACKUP) );
     for (int weapon = 1; weapon < WP_NUM_WEAPONS; ++weapon)
         BG_ApplyWeaponScriptAmmo(weapon);
 

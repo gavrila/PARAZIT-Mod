@@ -1,4 +1,5 @@
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 
 #define SOUNDEVENT( sound ) trap_S_StartLocalSound( sound, CHAN_LOCAL_SOUND )
 
@@ -1160,6 +1161,14 @@ qboolean CG_LimboPanel_MinusButton_KeyDown( panel_button_t* button, int key ) {
 	return qfalse;
 }
 
+static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant = nullptr);
+
+static int CG_LimboPanel_ArsenalForCard(int number, int slot) {
+	int variant = 0;
+	if (slot == 1) CG_LimboPanel_PrimaryWeapon(number, &variant);
+	return variant;
+}
+
 void CG_LimboPanel_SendSetupMsg( qboolean forceteam ) {
 	weapon_t weap1, weap2;
 	const char* str;
@@ -1201,7 +1210,12 @@ void CG_LimboPanel_SendSetupMsg( qboolean forceteam ) {
 		return;
 	}
 
-	trap_SendClientCommand( va( "team %s %i %i %i\n", str, CG_LimboPanel_GetClass(), weap1, weap2 ) );
+	const int variant = BG_ArsenalNeedsVariantSelection(weap1) ? CG_LimboPanel_ArsenalForCard(cgs.ccSelectedWeapon, 1) : 0;
+	if (variant) {
+		trap_SendClientCommand(va("team %s %i %i %i %i\n", str, CG_LimboPanel_GetClass(), weap1, weap2, variant));
+	} else {
+		trap_SendClientCommand(va("team %s %i %i %i\n", str, CG_LimboPanel_GetClass(), weap1, weap2));
+	}
 
 	if( forceteam ) {
 		CG_EventHandling( CGAME_EVENT_NONE, qfalse );
@@ -1223,7 +1237,7 @@ void CG_LimboPanel_SendSetupMsg( qboolean forceteam ) {
 
 	{
 		weaponType_t* wt = WM_FindWeaponTypeForWeapon( weap1 );
-		CG_PriorityCenterPrint( va( "You will spawn as an %s %s with a %s.", str, BG_ClassnameForNumber( CG_LimboPanel_GetClass() ), wt ? wt->desc : "^1UNKNOWN WEAPON" ), SCREEN_HEIGHT - 88, SMALLCHAR_WIDTH, -1 );	
+		CG_PriorityCenterPrint( va( "You will spawn as an %s %s with a %s.", str, BG_ClassnameForNumber( CG_LimboPanel_GetClass() ), variant ? BG_ArsenalDefinition(variant)->displayName : (wt ? wt->desc : "^1UNKNOWN WEAPON") ), SCREEN_HEIGHT - 88, SMALLCHAR_WIDTH, -1 );
 	}
 
 	cgs.limboLoadoutSelected = qtrue;
@@ -1909,6 +1923,10 @@ qboolean CG_LimboPanel_WeaponPanel_KeyDown( panel_button_t* button, int key ) {
 	return qfalse;
 }
 
+static float CG_LimboPanel_ExpandedWeaponCardHeight(const rectDef_t &rect, int count) {
+	return count > 1 ? min(rect.h, rect.y / (count - 1)) : rect.h;
+}
+
 qboolean CG_LimboPanel_WeaponPanel_KeyUp( panel_button_t* button, int key ) {
 	int cnt, i;
 	rectDef_t rect;
@@ -1921,9 +1939,9 @@ qboolean CG_LimboPanel_WeaponPanel_KeyUp( panel_button_t* button, int key ) {
 		if( BG_PanelButtons_GetFocusButton() == button ) {
 
 			memcpy( &rect, &button->rect, sizeof( rect ) );
-			rect.y -= rect.h;
-
 			cnt = CG_LimboPanel_WeaponCount();
+			rect.h = CG_LimboPanel_ExpandedWeaponCardHeight(rect, cnt);
+			rect.y -= rect.h;
 			for( i = 1; i < cnt; i++, rect.y -= rect.h ) {
 
 				if( !BG_CursorInRect( &rect ) ) {
@@ -1953,27 +1971,38 @@ qboolean CG_LimboPanel_WeaponPanel_KeyUp( panel_button_t* button, int key ) {
 	return qfalse;
 }
 
-void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap, qboolean highlight, const char* ofTxt, qboolean disabled ) {
+static const char *CG_LimboPanel_ArsenalCardName(const ArsenalDefinition &definition) {
+	switch (definition.id) {
+
+
+		case ArsenalWeapon::Panzerschreck: return "Pz. Schreck";
+
+		default: return definition.displayName;
+	}
+}
+
+static void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap, int variant, qboolean highlight, const char* ofTxt, qboolean disabled ) {
 	weaponType_t* wt = WM_FindWeaponTypeForWeapon( weap );
 	qhandle_t shader = cgs.media.limboWeaponCard;
 	int width = CG_Text_Width_Ext( ofTxt, 0.2f, 0, &cgs.media.limboFont2 );
 	float x = rect->x + rect->w - width - 4;
 	vec4_t clr;
 
-	if(!wt) {
+	const auto *definition = BG_ArsenalDefinition(variant);
+	if (!wt && !definition) {
 		return;
 	}
 
 	CG_DrawPic( rect->x, rect->y, rect->w, rect->h, shader );
-//	CG_DrawRect( rect->x, rect->y, rect->w, rect->h, 1, colorWhite );
-	if( wt->desc ) {
-		if( highlight && BG_CursorInRect( rect ) ) {
-			Vector4Copy( weaponPanelNameFont.colour, clr );
-			clr[3] *= 1.5;
-			CG_Text_Paint_Ext( rect->x + 4, rect->y + 12, weaponPanelNameFont.scalex, weaponPanelNameFont.scaley, clr, wt->desc, 0, 0, weaponPanelNameFont.style, weaponPanelNameFont.font );
-		} else {
-			CG_Text_Paint_Ext( rect->x + 4, rect->y + 12, weaponPanelNameFont.scalex, weaponPanelNameFont.scaley, weaponPanelNameFont.colour, wt->desc, 0, 0, weaponPanelNameFont.style, weaponPanelNameFont.font );
-		}
+	const char *name = definition ? CG_LimboPanel_ArsenalCardName(*definition) : wt->desc;
+	if (name && rect->w > 8.0f) {
+		const auto &font = weaponPanelNameFont;
+		const int nameWidth = CG_Text_Width_Ext(name, font.scalex, 0, font.font);
+		const float fit = nameWidth > rect->w - 8.0f ? (rect->w - 8.0f) / nameWidth : 1.0f;
+		Vector4Copy(font.colour, clr);
+		if (highlight && BG_CursorInRect(rect)) clr[3] *= 1.5f;
+		CG_Text_Paint_Ext(rect->x + 4, rect->y + 12, font.scalex * fit, font.scaley * fit,
+		                  clr, name, 0, 0, font.style, font.font);
 	}
 
 	{
@@ -1985,6 +2014,12 @@ void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap, qbool
 		y2 = rect->y + (rect->h * 0.25f);
 
 		CG_LimboPanel_GetWeaponCardIconData( weap, &shader, &w, &h, &s0, &t0, &s1, &t1 );
+		if (definition) {
+			const auto *media = CG_ArsenalWeaponMedia(variant);
+			if (media) {
+				shader = media->arsenalLimboCard ? media->arsenalLimboCard : media->weaponIcon[0];
+			}
+		}
 
 		w *= rect->w;
 		h *= rect->h * 0.75f;
@@ -2073,7 +2108,7 @@ void CG_LimboPanel_WeaponPanel( panel_button_t* button ) {
 		rectDef_t rect;
 		memcpy( &rect, &button->rect, sizeof( rect ) );
 
-		CG_LimboPanel_WeaponPanel_DrawWeapon( &rect, weap, qtrue, va( "%iof%i", CG_LimboPanel_GetSelectedWeaponNum()+1, cnt ), CG_LimboPanel_RealWeaponIsDisabled( weap ) );
+		CG_LimboPanel_WeaponPanel_DrawWeapon( &rect, weap, CG_LimboPanel_ArsenalForCard(CG_LimboPanel_GetSelectedWeaponNum(), cgs.ccSelectedWeaponNumber), qtrue, va( "%iof%i", CG_LimboPanel_GetSelectedWeaponNum()+1, cnt ), CG_LimboPanel_RealWeaponIsDisabled( weap ) );
 		if( BG_CursorInRect( &rect ) ) {
 			if( button->data[7] != 0 ) {
 				SOUND_FOCUS;
@@ -2081,13 +2116,14 @@ void CG_LimboPanel_WeaponPanel( panel_button_t* button ) {
 				button->data[7] = 0;
 			}
 		}
+		rect.h = CG_LimboPanel_ExpandedWeaponCardHeight(rect, cnt);
 		rect.y -= rect.h;
 
 		// render in expanded mode ^
 		for( i = 0, x = 1; i < cnt; i++ ) {
 			weapon_t cycleWeap = CG_LimboPanel_GetWeaponForNumber( i, cgs.ccSelectedWeaponNumber, qtrue );
-			if( cycleWeap != weap ) {
-				CG_LimboPanel_WeaponPanel_DrawWeapon( &rect, cycleWeap, qtrue, va( "%iof%i", i+1, cnt ), CG_LimboPanel_RealWeaponIsDisabled( cycleWeap ) );
+			if (i != CG_LimboPanel_GetSelectedWeaponNum()) {
+				CG_LimboPanel_WeaponPanel_DrawWeapon( &rect, cycleWeap, CG_LimboPanel_ArsenalForCard(i, cgs.ccSelectedWeaponNumber), qtrue, va( "%iof%i", i+1, cnt ), CG_LimboPanel_RealWeaponIsDisabled( cycleWeap ) );
 
 				if( BG_CursorInRect( &rect ) ) {
 					if( button->data[7] != x ) {
@@ -2102,13 +2138,13 @@ void CG_LimboPanel_WeaponPanel( panel_button_t* button ) {
 			}
 		}
 
-		CG_DrawBorder( button->rect.x, button->rect.y - ((cnt-1) * button->rect.h), button->rect.w, button->rect.h * cnt, qfalse, qfalse );
+		CG_DrawBorder( button->rect.x, button->rect.y - ((cnt - 1) * rect.h), button->rect.w, button->rect.h + (cnt - 1) * rect.h, qfalse, qfalse );
 	} else {
 		vec4_t clr = { 0.f, 0.f, 0.f, 0.4f };
 		vec4_t clr2 = { 1.f, 1.f, 1.f, 0.4f };
 
 		// render in normal mode
-		CG_LimboPanel_WeaponPanel_DrawWeapon( &button->rect, weap, cnt > 1 ? qtrue : qfalse, va( "%iof%i", CG_LimboPanel_GetSelectedWeaponNum()+1, cnt ), CG_LimboPanel_RealWeaponIsDisabled( weap ) );
+		CG_LimboPanel_WeaponPanel_DrawWeapon( &button->rect, weap, CG_LimboPanel_ArsenalForCard(CG_LimboPanel_GetSelectedWeaponNum(), cgs.ccSelectedWeaponNumber), cnt > 1 ? qtrue : qfalse, va( "%iof%i", CG_LimboPanel_GetSelectedWeaponNum()+1, cnt ), CG_LimboPanel_RealWeaponIsDisabled( weap ) );
 
 		if( cnt <= 1 || !BG_CursorInRect( &button->rect ) ) {
 			trap_R_SetColor( clr2 );
@@ -2498,20 +2534,6 @@ void CG_LimboPanel_Setup( void ) {
 	}
 
 	if( !cgs.limboLoadoutSelected ) {
-		bg_playerclass_t* classInfo = CG_LimboPanel_GetPlayerClass();
-
-		for( i = 0; i < MAX_WEAPS_PER_CLASS; i++ ) {
-			if( !classInfo->classWeapons[i] ) {
-				cgs.ccSelectedWeapon = 0;
-				break;
-			}
-
-			if( classInfo->classWeapons[i] == cgs.clientinfo[cg.clientNum].latchedweapon ) {
-				cgs.ccSelectedWeapon = i;
-				break;
-			}
-		}
-
 		if( cgs.ccSelectedWeapon2 >= CG_LimboPanel_WeaponCount_ForSlot( 0 ) ) {
 			cgs.ccSelectedWeapon2 = CG_LimboPanel_WeaponCount_ForSlot( 0 ) - 1;
 		}
@@ -2522,8 +2544,18 @@ void CG_LimboPanel_Setup( void ) {
 			}
 		}
 
-		if( ci->team != TEAM_SPECTATOR ) {			
+		if( ci->team != TEAM_SPECTATOR ) {
 			cgs.ccSelectedClass = ci->cls;
+		}
+
+		cgs.ccSelectedWeapon = 0;
+		for (i = 0; i < CG_LimboPanel_WeaponCount_ForSlot(1); ++i) {
+			if (CG_LimboPanel_GetWeaponForNumber(i, 1, qtrue) == ci->latchedweapon &&
+			    (!BG_ArsenalNeedsVariantSelection(ci->latchedweapon) ||
+			     CG_LimboPanel_ArsenalForCard(i, 1) == ci->latchedArsenalWeapon)) {
+				cgs.ccSelectedWeapon = i;
+				break;
+			}
 		}
 	}
 
@@ -2782,28 +2814,47 @@ int CG_LimboPanel_WeaponCount( void ) {
 	return CG_LimboPanel_WeaponCount_ForSlot( cgs.ccSelectedWeaponNumber );
 }
 
+static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant) {
+	if (variant) *variant = 0;
+	if (number < 0 || CG_LimboPanel_GetTeam() == TEAM_SPECTATOR) return WP_NONE;
+
+	const auto *playerClass = CG_LimboPanel_GetPlayerClass();
+	int index = 0;
+	for (; index < MAX_WEAPS_PER_CLASS && playerClass->classWeapons[index]; ++index) {
+		if (index == number) return playerClass->classWeapons[index];
+	}
+
+	const int playerType = CG_LimboPanel_GetClass();
+	if ((cvars::bg_weapons.ivalue & SBW_ENGI) &&
+	    (playerType == PC_ENGINEER || playerType == PC_MEDIC)) {
+		if (index++ == number) return WP_STEN;
+	}
+
+	if (!strcmp(Info_ValueForKey(CG_ConfigString(CS_SERVERINFO), "g_parazitLaunchers"), "1") &&
+	    !cvars::bg_sniperWar.ivalue && !cvars::bg_panzerWar.ivalue) {
+		char enabled[8];
+		trap_Cvar_VariableStringBuffer(PARAZIT_RIFLE_TEST_CAPABILITY, enabled, sizeof(enabled));
+		if (!strcmp(enabled, "1")) {
+			for (const auto &definition : parazitArsenal) {
+				const int id = static_cast<int>(definition.id);
+				const auto carrier = BG_ArsenalCarrier(id);
+				if (carrier == WP_NONE ||
+				    !BG_ArsenalAvailable(definition.id, CG_LimboPanel_GetTeam(), playerType) ||
+				    index++ != number) continue;
+				if (variant) *variant = id;
+				return carrier;
+			}
+		}
+	}
+
+	return WP_NONE;
+}
+
 int CG_LimboPanel_WeaponCount_ForSlot( int number ) {
 	if( number == 1 ) {
-		bg_playerclass_t* classInfo = CG_LimboPanel_GetPlayerClass();
-		int cnt = 0, i;
-
-		for(i = 0; i < MAX_WEAPS_PER_CLASS; i++) {
-			if( !classInfo->classWeapons[i] ) {
-				break;
-			}
-
-			cnt++;
-		}
-
-		// SBW_ENGI - Add Sten to weapon count for Medics and Engineers (both teams)
-		if (cvars::bg_weapons.ivalue & SBW_ENGI) {
-			int cls = CG_LimboPanel_GetClass();
-			if (cls == PC_MEDIC || cls == PC_ENGINEER) {
-				cnt++;
-			}
-		}
-
-		return cnt;
+		int count = 0;
+		while (CG_LimboPanel_PrimaryWeapon(count) != WP_NONE) ++count;
+		return count;
 	} else {
 		if( cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
 			if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
@@ -2853,6 +2904,9 @@ weapon_t CG_LimboPanel_GetWeaponForNumber( int number, int slot, qboolean ignore
 	}
 
 	if( slot == 1 ) {
+		const weapon_t weapon = CG_LimboPanel_PrimaryWeapon(number);
+		if (weapon == WP_NONE) return ignoreDisabled ? WP_NONE : classInfo->classWeapons[0];
+
 		if( !ignoreDisabled && CG_LimboPanel_WeaponIsDisabled( number ) ) {
 			if( !number ) {
 				CG_Error( "ERROR: Class weapon 0 disabled\n" );
@@ -2862,18 +2916,7 @@ weapon_t CG_LimboPanel_GetWeaponForNumber( int number, int slot, qboolean ignore
 			}
 		}
 		
-		// SBW_ENGI - Return Sten for Medics/Engineers if number exceeds normal class weapons
-		// Sten is available to both teams' Covert Ops, so it's available to both teams' Medics/Engineers
-		if (cvars::bg_weapons.ivalue & SBW_ENGI) {
-			int cls = CG_LimboPanel_GetClass();
-			// Check bounds and if this position is empty (beyond normal class weapons)
-			if ((cls == PC_MEDIC || cls == PC_ENGINEER) && 
-				number >= 0 && number < MAX_WEAPS_PER_CLASS && !classInfo->classWeapons[number]) {
-				return WP_STEN;
-			}
-		}
-		
-		return classInfo->classWeapons[ number ];
+		return weapon;
 	} else {
 		if( cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
 			if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
@@ -2930,7 +2973,8 @@ int CG_LimboPanel_GetSelectedWeaponNum( void ) {
 		return cgs.ccSelectedWeapon2;
 	}
 
-	if( CG_LimboPanel_WeaponIsDisabled( cgs.ccSelectedWeapon ) ) {
+	if( CG_LimboPanel_PrimaryWeapon(cgs.ccSelectedWeapon) == WP_NONE ||
+	    CG_LimboPanel_WeaponIsDisabled( cgs.ccSelectedWeapon ) ) {
 		CG_LimboPanel_SetSelectedWeaponNumForSlot( 0, 0 );
 	}
 
@@ -2938,6 +2982,17 @@ int CG_LimboPanel_GetSelectedWeaponNum( void ) {
 }
 
 void CG_LimboPanel_RequestWeaponStats( void ) {
+	const int variant = CG_LimboPanel_ArsenalForCard(CG_LimboPanel_GetSelectedWeaponNum(), cgs.ccSelectedWeaponNumber);
+	if (cgs.ccRequestedArsenalStats != variant) {
+		cgs.ccWeaponShots = 0;
+		cgs.ccWeaponHits = 0;
+	}
+	cgs.ccRequestedArsenalStats = variant;
+	if (variant) {
+		trap_SendClientCommand(va("ws ar %d", variant));
+		return;
+	}
+
 	extWeaponStats_t weapStat = CG_LimboPanel_GetSelectedWeaponStat();
 	if(weapStat == WS_MAX) {
 		// Bleh?
@@ -3030,21 +3085,13 @@ qboolean CG_IsHeavyWeapon( weapon_t weap ) {
 }
 
 qboolean CG_LimboPanel_WeaponIsDisabled( int index ) {
-	bg_playerclass_t *classinfo;
-	int count, wcount;
+	if (CG_LimboPanel_GetTeam() == TEAM_SPECTATOR) return qtrue;
 
-	if( CG_LimboPanel_GetTeam() == TEAM_SPECTATOR ) {
-		return qtrue;
-	}
+	const weapon_t weapon = CG_LimboPanel_PrimaryWeapon(index);
+	if (!CG_IsHeavyWeapon(weapon)) return qfalse;
 
-	classinfo = CG_LimboPanel_GetPlayerClass();	
-
-	if( !CG_IsHeavyWeapon( classinfo->classWeapons[index] ) ) {
-		return qfalse;
-	}
-
-	count =		CG_LimboPanel_TeamCount( (weapon_t)-1 );
-	wcount =	CG_LimboPanel_TeamCount( classinfo->classWeapons[index] );
+	const int count = CG_LimboPanel_TeamCount((weapon_t)-1);
+	const int wcount = CG_LimboPanel_TeamCount(weapon);
 
 	if( wcount >= ceil( count * cgs.weaponRestrictions ) ) {
 		return qtrue;

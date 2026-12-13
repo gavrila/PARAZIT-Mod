@@ -2,6 +2,7 @@
 // for a 3D rendering
 
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <cgame/przac/przac_client.h>
 #include <cgame/parazit_client_auth.h>
 
@@ -824,8 +825,21 @@ void CG_ZoomOut_f( void )
 CG_Zoom
 ==============
 */
+bool CG_IsArsenalScopeActive() {
+	if (cg.renderingThirdPerson || !cg.snap) return false;
+	const auto &ps = (cg.snap->ps.pm_flags & PMF_FOLLOW) || cg.demoPlayback
+	                 ? cg.snap->ps : cg.predictedPlayerState;
+	return BG_IsArsenalScopeActive(ps) && !BG_PlayerMounted(ps.eFlags) &&
+	       !(ps.eFlags & EF_ZOOMING) && ps.stats[STAT_HEALTH] > 0;
+}
+
 void CG_Zoom( void )
 {
+	if (CG_IsArsenalScopeActive()) {
+		cg.zoomedBinoc = qfalse;
+		cg.zoomval = max(4.0f, min(40.0f, cg_zoomDefaultSniper.value));
+		return;
+	}
 	// OSP - Fix for demo playback
 	if ( (cg.snap->ps.pm_flags & PMF_FOLLOW) || cg.demoPlayback ) {
 		cg.predictedPlayerState.eFlags = cg.snap->ps.eFlags;
@@ -1985,10 +1999,12 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		// update audio positions
 		trap_S_Respatialize( cg.snap->ps.clientNum, cg.refdef.vieworg, cg.refdef.viewaxis, inwater );
 
-		// Missile camera overlay
-		CG_DrawMissileCamera();
-		CG_DrawKillCam();
-		CG_DrawSupportCamera();
+		// Keep the entire artillery mission in view when cameras compete.
+		if (!CG_DrawArtilleryCamera()) {
+			CG_DrawMissileCamera();
+			CG_DrawKillCam();
+			CG_DrawSupportCamera();
+		}
 	}
 
 	if ( cg_stats.integer ) {

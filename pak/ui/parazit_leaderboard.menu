@@ -6,7 +6,7 @@
 
 #define LEADER_ROW( NAME, Y, CVAR ) \
 	itemDef { name NAME rect 132 Y 350 18 type ITEM_TYPE_TEXT cvar CVAR textfont UI_FONT_ARIBLK_16 \
-		textscale .27 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+		textscale .24 fitText 1 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
 
 #include "ui/menumacros.h"
 
@@ -35,7 +35,7 @@ menuDef {
 		visible 1
 		decoration
 	}
-	itemDef { name "status" rect 132 123 350 18 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboardStatus" textfont UI_FONT_ARIBLK_16 textscale .20 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { name "status" rect 132 123 350 18 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboardStatus" textfont UI_FONT_ARIBLK_16 textscale .20 fitText 1 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
 	LEADER_ROW( "leader1", 148, "ui_parazitLeaderboard1" )
 	LEADER_ROW( "leader2", 170, "ui_parazitLeaderboard2" )
 	LEADER_ROW( "leader3", 192, "ui_parazitLeaderboard3" )

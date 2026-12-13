@@ -5,7 +5,9 @@
  *
 */
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
+#include <game/parazit_camera_rules.h>
 
 /*
 ======================
@@ -388,6 +390,10 @@ static void CG_General( centity_t *cent ) {
 	VectorCopy( cent->lerpOrigin, ent.oldorigin);
 
 	ent.hModel = cgs.gameModels[s1->modelindex];
+	if ( s1->eType == ET_GENERAL && !ent.hModel ) {
+		// An entity can arrive before its dynamic model update.
+		return;
+	}
 
 	// player model
 	if (s1->number == cg.snap->ps.clientNum) {
@@ -632,6 +638,11 @@ static void CG_Item( centity_t *cent ) {
 	}
 
 	item = &bg_itemlist[ es->modelindex ];
+	const weaponInfo_t *arsenalMedia = nullptr;
+	if (item->giType == IT_WEAPON && BG_IsArsenalCarrier(item->giTag)) {
+		if (BG_ArsenalCarrier(es->time2) != item->giTag) return;
+		arsenalMedia = CG_ArsenalWeaponMedia(es->time2);
+	}
 
 //	scale = 0.005 + cent->currentState.number * 0.00001;
 
@@ -640,7 +651,7 @@ static void CG_Item( centity_t *cent ) {
 	ent.nonNormalizedAxes = qfalse;
 
 	if(item->giType == IT_WEAPON) {
-		weaponInfo_t	*weaponInfo = &cg_weapons[item->giTag];
+		const weaponInfo_t *weaponInfo = arsenalMedia ? arsenalMedia : &cg_weapons[item->giTag];
 
 		if(weaponInfo->standModel)
 			hasStand = qtrue;
@@ -724,7 +735,8 @@ static void CG_Item( centity_t *cent ) {
 		//if( item->giType == IT_WEAPON && cg_items[es->modelindex].models[2])	// check if there's a specific model for weapon pickup placement
 		//	ent.hModel = cg_items[es->modelindex].models[2];
 		if( item->giType == IT_WEAPON ) {
-			ent.hModel = cg_weapons[item->giTag].weaponModel[W_PU_MODEL].model;
+			ent.hModel = arsenalMedia ? arsenalMedia->weaponModel[W_PU_MODEL].model
+			                         : cg_weapons[item->giTag].weaponModel[W_PU_MODEL].model;
 
 			if( item->giTag == WP_AMMO ) {
 				if( cent->currentState.density == 2 ) {
@@ -1012,6 +1024,7 @@ extern void CG_RocketTrail( centity_t *ent, const weaponInfo_t *wi );
 
 int CG_MissileCameraBitForWeapon( weapon_t weapon ) {
 	switch (weapon) {
+	case WP_PARAZIT_LAUNCHER:
 	case WP_PANZERFAUST: return 1;
 	case WP_MORTAR_SET:
 	case WP_MORTAR: return 2;
@@ -1026,10 +1039,15 @@ int CG_MissileCameraBitForWeapon( weapon_t weapon ) {
 
 void CG_Missile( centity_t *cent ) {
     entityState_t* const s1 = &cent->currentState;
-    if (s1->weapon > WP_NUM_WEAPONS)
+    if (s1->weapon < WP_NONE || s1->weapon >= WP_NUM_WEAPONS)
         s1->weapon = WP_NONE;
 
-    const weaponInfo_t* const weapon = &cg_weapons[s1->weapon];
+    const weaponInfo_t *weapon = &cg_weapons[s1->weapon];
+    if (s1->weapon == WP_PARAZIT_LAUNCHER) {
+        const auto *media = BG_ArsenalCarrier(s1->time2) == WP_PARAZIT_LAUNCHER
+                            ? CG_ArsenalWeaponMedia(s1->time2) : nullptr;
+        weapon = media && media->missileModel ? media : &cg_weapons[WP_PANZERFAUST];
+    }
 
     // calculate the axis
     VectorCopy( s1->angles, cent->lerpAngles);
@@ -1072,7 +1090,19 @@ void CG_Missile( centity_t *cent ) {
 		const int cameraBit = CG_MissileCameraBitForWeapon((weapon_t)s1->weapon);
 		if ( cameraBit && (serverMask & clientMask & cameraBit) &&
 			 (s1->weapon != WP_PANZERFAUST || s1->eType != ET_FLAMEBARREL) ) {
-            cg.latestMissile = cent;
+            if (s1->weapon == WP_ARTY) {
+                if (s1->otherEntityNum2 == 1 && s1->teamNum == cg.snap->ps.persistant[PERS_TEAM] &&
+                    (!cg.artilleryCameraEnd || s1->pos.trTime > cg.artilleryCameraStart)) {
+                    const float *target = s1->time2 > s1->pos.trTime ? s1->origin2 : s1->pos.trBase;
+                    VectorCopy(target, cg.artilleryCameraTarget);
+                    cg.artilleryCameraStart = s1->pos.trTime;
+                    cg.artilleryCameraEnd = PARAZIT_ArtilleryCameraEnd(s1->pos.trTime, s1->time2);
+                    cg.artilleryCameraTeam = s1->teamNum;
+                    cg.artilleryCameraYaw = cg.refdefViewAngles[YAW];
+                }
+            } else {
+                cg.latestMissile = cent;
+            }
         }
     }
 
@@ -1183,6 +1213,12 @@ void CG_Missile( centity_t *cent ) {
 		}
 
 		ent.hModel = weapon->missileModel;
+		const int chargeVariant = cg_parazitDynamiteVariant.integer;
+		if ( cent->currentState.eType == ET_MISSILE && cent->currentState.weapon == WP_DYNAMITE &&
+			cent->currentState.teamNum >= 4 && chargeVariant >= 1 && chargeVariant <= 2 &&
+			cgs.media.dynamiteVariants[chargeVariant - 1] ) {
+			ent.hModel = cgs.media.dynamiteVariants[chargeVariant - 1];
+		}
 
 		if( missileTeam == TEAM_ALLIES ) {
 			ent.customSkin = weapon->missileAlliedSkin;

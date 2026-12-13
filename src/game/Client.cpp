@@ -268,37 +268,37 @@ Client::isVisibleTarget()
 void
 Client::addStats(AbstractHitVolume::zone_t zone, int mod)
 {
-    unsigned int weap = G_weapStatIndex_MOD(mod);
+    auto &stats = G_WeaponStatsForMod(gclient, mod);
 
     switch (zone) {
         case AbstractHitVolume::ZONE_HEAD:
-            gclient.sess.aWeaponStats[weap].headshots++;
+            stats.headshots++;
                 gclient.sess.headshots++;               // Jaybird - track these as well for end-game stats
             break;
 
         case AbstractHitVolume::ZONE_ARM_LEFT:
         case AbstractHitVolume::ZONE_HAND_LEFT:
-            gclient.sess.aWeaponStats[weap].leftarmshots++;
+            stats.leftarmshots++;
             break;
 
         case AbstractHitVolume::ZONE_ARM_RIGHT:
         case AbstractHitVolume::ZONE_HAND_RIGHT:
-            gclient.sess.aWeaponStats[weap].rightarmshots++;
+            stats.rightarmshots++;
             break;
 
         case AbstractHitVolume::ZONE_LEGS:
-            gclient.sess.aWeaponStats[weap].rightlegshots++;
-            gclient.sess.aWeaponStats[weap].leftlegshots++;
+            stats.rightlegshots++;
+            stats.leftlegshots++;
             break;
 
         case AbstractHitVolume::ZONE_LEG_LEFT:
         case AbstractHitVolume::ZONE_FOOT_LEFT:
-            gclient.sess.aWeaponStats[weap].leftlegshots++;
+            stats.leftlegshots++;
             break;
 
         case AbstractHitVolume::ZONE_LEG_RIGHT:
         case AbstractHitVolume::ZONE_FOOT_RIGHT:
-            gclient.sess.aWeaponStats[weap].rightlegshots++;
+            stats.rightlegshots++;
             break;
 
         case AbstractHitVolume::ZONE_BODY:
@@ -306,7 +306,7 @@ Client::addStats(AbstractHitVolume::zone_t zone, int mod)
         case AbstractHitVolume::ZONE_TORSO_LEFT:
         case AbstractHitVolume::ZONE_TORSO_RIGHT:
         default:
-            gclient.sess.aWeaponStats[weap].bodyshots++;
+            stats.bodyshots++;
             break;
     }
 }

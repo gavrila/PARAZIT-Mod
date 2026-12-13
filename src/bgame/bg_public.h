@@ -817,7 +817,7 @@ int Pmove (pmove_t *pmove);
 #define NUM_PLAYER_CLASSES		5
 
 // JPW NERVE
-#define MAX_WEAPS_IN_BANK_MP	15
+#define MAX_WEAPS_IN_BANK_MP	19
 #define MAX_WEAP_BANKS_MP		10
 // jpw
 
@@ -832,7 +832,16 @@ typedef enum {
 	STAT_CAPTUREHOLD_RED,			// REMOVE: JPW NERVE - red team score
 	STAT_CAPTUREHOLD_BLUE,			// REMOVE: JPW NERVE - blue team score
 	STAT_XP,						// Gordon: "realtime" version of xp that doesnt need to go thru the scoreboard
+	STAT_PARAZIT_ARSENAL,			// Server-owned logical ID of the carried arsenal weapon.
+	STAT_PARAZIT_SCOPE,				// Predicted aim state for the scoped rifle carrier.
 } statIndex_t;
+
+#ifdef __cplusplus
+static_assert(STAT_PARAZIT_ARSENAL == 9 && STAT_PARAZIT_ARSENAL < MAX_STATS,
+              "Arsenal metadata must fit the existing player-state stats array");
+static_assert(STAT_PARAZIT_SCOPE == 10 && STAT_PARAZIT_SCOPE < MAX_STATS,
+              "Scope state must fit the existing player-state stats array");
+#endif
 
 // player_state->persistant[] indexes
 // these fields are the only part of player_state that isn't
@@ -1042,13 +1051,27 @@ typedef enum {
 	WP_BOMB,				// 57 - bomb (like red smoke bomb, explodes like dynamite)
 	WP_PPSH,				// 58
 	WP_BOMB_ALLIES,		// 59 - Allied bomb; existing IDs stay unchanged
+	WP_PARAZIT_RIFLE,	// 60 - extended rifle carrier
+	WP_PARAZIT_AUTOMATIC,	// 61 - extended automatic carrier
+	WP_PARAZIT_SCOPED,	// 62 - extended scoped rifle carrier
+	WP_PARAZIT_LAUNCHER,	// 63 - extended launcher carrier
 
 	WP_NUM_WEAPONS			// WolfMP: 32 WolfXP: 50
 							// NOTE: this cannot be larger than 64 for AI/player weapons!
 } weapon_t;
 
+#ifdef __cplusplus
+static_assert(MAX_WEAPONS == 64, "Changing the weapon capacity changes the engine player-state ABI");
+static_assert(WP_BOMB_ALLIES == 59, "New weapons must preserve existing wire IDs");
+static_assert(WP_PARAZIT_RIFLE == 60, "The rifle carrier must keep its wire ID");
+static_assert(WP_PARAZIT_AUTOMATIC == 61, "The automatic carrier must keep its wire ID");
+static_assert(WP_PARAZIT_SCOPED == 62, "The scoped carrier must keep its wire ID");
+static_assert(WP_PARAZIT_LAUNCHER == 63, "The launcher carrier must keep its wire ID");
+static_assert(WP_NUM_WEAPONS <= MAX_WEAPONS, "Weapon IDs must fit the engine player-state ABI");
+#endif
+
 // JPW NERVE moved from cg_weapons (now used in g_active) for drop command, actual array in bg_misc.c
-extern int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP];
+extern const int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP];
 // jpw
 
 // TAT 10/4/2002
@@ -1133,7 +1156,8 @@ extern int weapAlts[];	// defined in bg_misc.c
 				weapon==WP_SILENCED_COLT	|| weapon==WP_SILENCER		|| \
 				weapon==WP_GARAND	|| weapon==WP_K43_SCOPE		|| weapon==WP_FG42SCOPE		|| \
 				BG_IsAkimboWeapon(weapon) || weapon==WP_MOBILE_MG42_SET || \
-				weapon==WP_PPSH \
+				weapon==WP_PPSH || weapon==WP_PARAZIT_RIFLE || \
+				weapon==WP_PARAZIT_AUTOMATIC || weapon==WP_PARAZIT_SCOPED \
 			)
 
 // entityState_t->event values
@@ -1432,6 +1456,7 @@ typedef enum extWeaponStats_s
     WS_MOLOTOV,             // 27 // molotov cocktail
 	WS_BOMB,				// 28 // bomb
 	WS_PPSH,				// 29
+	WS_PARAZIT_RIFLE,		// 30
 
 	WS_MAX
 } extWeaponStats_t;
@@ -1545,6 +1570,15 @@ typedef enum {
 	MOD_PPSH,
 
     MOD_SHOVED,
+	MOD_PARAZIT_RIFLE,
+	MOD_PARAZIT_BAR,
+	MOD_PARAZIT_DP27,
+	MOD_PARAZIT_MP38,
+	MOD_PARAZIT_MP41,
+	MOD_PARAZIT_BERETTA,
+	MOD_PARAZIT_ENFIELD,
+	MOD_PARAZIT_BAZOOKA,
+	MOD_PARAZIT_PANZERSCHRECK,
 
 	MOD_NUM_MODS
 } meansOfDeath_t;
@@ -2120,6 +2154,7 @@ void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float *deltaTime
 int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill );
 
 #define PARAZIT_AMMO_STATUS_CAPABILITY "cg_parazitAmmoInfo"
+#define PARAZIT_RIFLE_TEST_CAPABILITY "cg_parazitRifleTest"
 constexpr char PARAZIT_AMMO_STATUS_COMMAND[] = "parazit_ammo_status";
 
 enum parazitAmmoStatus {
@@ -2332,7 +2367,7 @@ qboolean BG_SS_StoreSpeaker( bg_speaker_t *speaker );
 qboolean BG_LoadSpeakerScript( const char *filename );
 
 // Lookup table to find ammo table entry
-extern ammotable_t ammoTableMP[WP_NUM_WEAPONS];
+extern ammotable_t ammoTableMP[];
 extern ammotable_t ammoTableMP_BACKUP[WP_NUM_WEAPONS];
 #define GetAmmoTableData(ammoIndex) ((ammotable_t*)(&ammoTableMP[ammoIndex]))
 
@@ -2377,7 +2412,7 @@ typedef enum popupMessageBigType_e {
 	PM_BIG_NUM_TYPES
 } popupMessageBigType_t;
 
-#define NUM_HEAVY_WEAPONS 6
+#define NUM_HEAVY_WEAPONS 7
 extern weapon_t bg_heavyWeapons[NUM_HEAVY_WEAPONS];
 
 int PM_AltSwitchFromForWeapon ( int weapon );

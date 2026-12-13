@@ -350,6 +350,8 @@ vmCvar_t	cg_parazitKillCam;
 vmCvar_t	cg_parazitSupportCam;
 vmCvar_t	cg_parazitObjectiveCam;
 vmCvar_t	cg_parazitBulletWhizz;
+vmCvar_t	cg_parazitDynamiteVariant;
+vmCvar_t	cg_parazitExplosionDetail;
 
 // Kill/Death notifications
 vmCvar_t	cg_drawKillNotifications;
@@ -373,6 +375,7 @@ typedef struct {
 cvarTable_t		cvarTable[] = {
     { NULL, PARAZIT_WIRE_CLIENT_TITLE,       PARAZIT_title,       CVAR_ROM | CVAR_USERINFO },
     { NULL, PARAZIT_AMMO_STATUS_CAPABILITY,  "1",                CVAR_ROM | CVAR_USERINFO },
+    { NULL, PARAZIT_RIFLE_TEST_CAPABILITY,    "1",                CVAR_USERINFO },
     { NULL, "cg_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
     { NULL, "cg_parazit_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
     { NULL, "cg_parazit_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
@@ -633,6 +636,8 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitSupportCam, "cg_parazitSupportCam", "0", CVAR_ARCHIVE },
 	{ &cg_parazitObjectiveCam, "cg_parazitObjectiveCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitBulletWhizz, "cg_parazitBulletWhizz", "1", CVAR_ARCHIVE },
+	{ &cg_parazitDynamiteVariant, "cg_parazitDynamiteVariant", "0", CVAR_ARCHIVE },
+	{ &cg_parazitExplosionDetail, "cg_parazitExplosionDetail", "0", CVAR_ARCHIVE },
 
 	// Kill/Death notifications
 	{ &cg_drawKillNotifications, "cg_drawKillNotifications", "1", CVAR_ARCHIVE },
@@ -1368,6 +1373,7 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.sfx_airstrikeExp[2] =	trap_S_RegisterSound( "sound/weapons/airstrike/airstrike_expl_3.wav", qfalse );
 	cgs.media.sfx_airstrikeDist =	trap_S_RegisterSound( "sound/weapons/airstrike/airstrike_expl_far.wav", qfalse );
 
+	cgs.media.sfx_parazitExplosionTail = trap_S_RegisterSound( "sound/parazit/explosion_tail.wav", qfalse );
 	cgs.media.sfx_dynamiteexp =		trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl.wav", qfalse );
 	cgs.media.sfx_dynamiteexpDist = trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl_far.wav", qfalse );
 
@@ -1658,6 +1664,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.inventoryHintShader	= trap_R_RegisterShader( "gfx/2d/inventoryHint" );	
 
 	cgs.media.friendShader			= trap_R_RegisterShaderNoMip( "gfx/2d/friendlycross" );
+	cgs.media.alarmTrapHintShader = trap_R_RegisterShaderNoMip( "sprites/parazit_alarm_hint" );
 
 	// (SA) not used yet
 //	cgs.media.hintPlrFriendShader	= trap_R_RegisterShader( "gfx/2d/hintPlrFriend" );	
@@ -1853,6 +1860,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.dirtParticle2Shader = trap_R_RegisterShader( "water_splash" );
 	//cgs.media.dirtParticle3Shader = trap_R_RegisterShader( "dirtParticle3" );
 
+	cgs.media.dynamiteVariants[0] = trap_R_RegisterModel( "models/parazit/charges/canvas.md3" );
+	cgs.media.dynamiteVariants[1] = trap_R_RegisterModel( "models/parazit/charges/waxed.md3" );
 	cgs.media.colorConstructionShader =			trap_R_RegisterShader( "etpro/color_construction" );
 	cgs.media.genericConstructionShader =		trap_R_RegisterShader( "textures/sfx/construction" );
 	//cgs.media.genericConstructionShaderBrush =	trap_R_RegisterShader( "textures/sfx/construction" );
@@ -2005,6 +2014,7 @@ static void CG_RegisterGraphics( void ) {
 
 	memset( cg_items, 0, sizeof( cg_items ) );
 	memset( cg_weapons, 0, sizeof( cg_weapons ) );
+	CG_ResetArsenalWeaponMedia();
 
 // TODO: FIXME:  REMOVE REGISTRATION OF EACH MODEL FOR EVERY LEVEL LOAD
 
@@ -3035,6 +3045,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
     memset( &i, 0, sizeof(i) ); // bogus-call for ANTIHACK
 	memset( cg_items, 0, sizeof(cg_items) );
 	memset( cg_weapons, 0, sizeof(cg_weapons) );
+	CG_ResetArsenalWeaponMedia();
 	memset( &cgs, 0, sizeof( cgs ) );
 	memset( &cg, 0, sizeof( cg ) );
 	memset( cg_entities, 0, sizeof(cg_entities) );

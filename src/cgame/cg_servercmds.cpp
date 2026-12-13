@@ -1201,6 +1201,7 @@ require a reload of all the media
 static void CG_MapRestart( void ) {
 	// The server resets its PRZAC counters even when client time stays monotonic.
 	przac::Client::onMapRestart();
+	cg.artilleryCameraEnd = 0;
 	cg.supportRequest = {};
 	cg.tacticalAmmo = {};
 
@@ -3132,7 +3133,15 @@ static void CG_ServerCommand( void ) {
 
 	// Gordon: single weapon stat (requested weapon stats)
 	if( !Q_stricmp( cmd, "rws" ) ) {
-		CG_ParseWeaponStats();
+		if (!cgs.ccRequestedArsenalStats) CG_ParseWeaponStats();
+		return;
+	}
+	if (!Q_stricmp(cmd, "rwsar")) {
+		const int variant = atoi(CG_Argv(1));
+		if (variant && variant == cgs.ccRequestedArsenalStats) {
+			cgs.ccWeaponShots = atoi(CG_Argv(2));
+			cgs.ccWeaponHits = atoi(CG_Argv(3));
+		}
 		return;
 	}
 	if( !Q_stricmp( cmd, "portalcampos" ) ) {

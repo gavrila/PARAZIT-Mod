@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <bgame/numeric_text.h>
 
 weaponScriptDef_t bg_weaponScripts[WP_NUM_WEAPONS];
@@ -57,7 +58,7 @@ void BG_InitWeaponScriptState() {
         memcpy(ammoTableMP_BACKUP, ammoTableMP, sizeof(ammoTableMP_BACKUP));
         savedDefaults = true;
     }
-    memcpy(ammoTableMP, ammoTableMP_BACKUP, sizeof(ammoTableMP));
+    memcpy(ammoTableMP, ammoTableMP_BACKUP, sizeof(ammoTableMP_BACKUP));
     ammoTableNeedsUpdate = true;
 #endif
     memset(bg_weaponScripts, 0, sizeof(bg_weaponScripts));
@@ -189,11 +190,11 @@ pathCorner_t		pathCorners[MAX_PATH_CORNERS];
 #define DELAY_THROW		250	// grenades, dynamite
 
 // Arnout: the new loadout for WolfXP
-int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] = {
+const int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] = {
 	{0,						0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},	// empty bank '0'
 	{WP_KNIFE,				0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
 	{WP_LUGER,				WP_COLT,				WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,			WP_AKIMBO_SILENCEDCOLT,	WP_AKIMBO_SILENCEDLUGER,	0,			0,			0,			0,		0,				0,			0,			0,			0			},
-	{WP_PANZERFAUST,		WP_FLAMETHROWER,		WP_MOBILE_MG42,		WP_MORTAR,					WP_GARAND,				WP_CARBINE,					WP_STEN,	WP_FG42,	WP_K43,		WP_KAR98,	WP_M97,		WP_MP40,	WP_THOMPSON,WP_PPSH,	0			},	// Jaybird - rearranged so SMG can be modified on-the-fly
+	{WP_PANZERFAUST,		WP_FLAMETHROWER,		WP_MOBILE_MG42,		WP_MORTAR,					WP_GARAND,				WP_CARBINE,					WP_STEN,	WP_FG42,	WP_K43,		WP_KAR98,	WP_M97,		WP_MP40,	WP_THOMPSON,WP_PPSH,	WP_PARAZIT_LAUNCHER,	0	},	// Primary weapons
 	{WP_GRENADE_LAUNCHER,	WP_GRENADE_PINEAPPLE,	WP_BOMB, WP_BOMB_ALLIES,			WP_MOLOTOV,					WP_POISON_SYRINGE,		0,							0,			0,			0,			0,		0,				0,			0,			0	},
 	{WP_MEDIC_SYRINGE,		WP_PLIERS,				WP_SMOKE_MARKER,	WP_SMOKE_BOMB,				WP_POISON_GAS,			0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
 	{WP_DYNAMITE,			WP_MEDKIT,				WP_AMMO,			WP_SATCHEL,					WP_SATCHEL_DET,			0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
@@ -210,7 +211,7 @@ int reloadableWeapons[] = {
 	WP_KAR98,		WP_CARBINE,		WP_FG42,			WP_K43,					WP_MOBILE_MG42,			WP_COLT,
 	WP_LUGER,		WP_MORTAR,		WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,		WP_M7,					WP_GPG40,
 	WP_AKIMBO_SILENCEDCOLT, WP_AKIMBO_SILENCEDLUGER,	WP_KNIFE,				WP_M97,                 WP_MOLOTOV,
-	WP_PPSH,		-1,
+	WP_PPSH,		WP_PARAZIT_LAUNCHER,	-1,
 };
 
 // [0] = maxammo		-	max player ammo carrying capacity.
@@ -243,7 +244,7 @@ ammotable_t ammoTableMP_BACKUP[WP_NUM_WEAPONS];
 // weapons separately for each game.
 // Gordon: changed to actually use the maxammo values
 
-ammotable_t ammoTableMP[WP_NUM_WEAPONS] = {
+ammotable_t ammoTableMP[] = {
 	//	MAX				USES	MAX		START	START  RELOAD	FIRE			NEXT	HEAT,	COOL,	MOD,	...
 	//	AMMO			AMT.	CLIP	AMMO	CLIP	TIME	DELAY			SHOT
 	{	0,				0,		0,		0,		0,		0,		50,				0,		0,		0,		0						},	// WP_NONE					// 0
@@ -310,7 +311,13 @@ ammotable_t ammoTableMP[WP_NUM_WEAPONS] = {
 	{	1,				1,		1,		0,		1,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_BOMB				},	// WP_BOMB					// 57
 	{	90,				1,		30,		30,		30,		2400,	DELAY_LOW,		150,	0,		0,		MOD_PPSH				},	// WP_PPSH					// 58
 	{	1,				1,		1,		0,		1,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_BOMB				},	// WP_BOMB_ALLIES					// 59
+	{ 60, 1, 15, 30, 15, 1800, DELAY_LOW, 280, 0, 0, MOD_PARAZIT_RIFLE }, // WP_PARAZIT_RIFLE
+	{ 0, 1, 0, 0, 0, 0, DELAY_LOW, 0, 0, 0, MOD_UNKNOWN }, // WP_PARAZIT_AUTOMATIC uses per-variant data
+	{ 40, 1, 10, 20, 10, 2900, DELAY_LOW, 780, 0, 0, MOD_PARAZIT_ENFIELD }, // WP_PARAZIT_SCOPED
+	{ 4, 1, 1, 2, 1, 3200, DELAY_LOW, 750, 0, 0, MOD_UNKNOWN }, // WP_PARAZIT_LAUNCHER
 };
+static_assert(sizeof(ammoTableMP) / sizeof(ammoTableMP[0]) == WP_NUM_WEAPONS,
+              "Every native weapon ID needs ammunition defaults");
 
 //----(SA)	moved in here so both games can get to it
 int weapAlts[] = {
@@ -379,7 +386,13 @@ int weapAlts[] = {
 	WP_NONE,			// 57 WP_BOMB
 	WP_NONE,			// 58 WP_PPSH
 	WP_NONE,			// 59 WP_BOMB_ALLIES
+	WP_NONE,			// 60 WP_PARAZIT_RIFLE
+	WP_NONE,			// 61 WP_PARAZIT_AUTOMATIC
+	WP_NONE,			// 62 WP_PARAZIT_SCOPED
+	WP_NONE,			// 63 WP_PARAZIT_LAUNCHER
 };
+static_assert(sizeof(weapAlts) / sizeof(weapAlts[0]) == WP_NUM_WEAPONS,
+              "Every native weapon ID needs an alternate weapon table entry");
 
 
 // new (10/18/00)
@@ -2901,6 +2914,15 @@ model="models/powerups/xp_key/key.md3"
         "icons/iconw_bomb", NULL, "Allied Bomb", 1, IT_WEAPON,
         WP_BOMB_ALLIES, WP_BOMB_ALLIES, WP_BOMB_ALLIES, "", ""
     },
+    { "weapon_parazit_rifle", nullptr, {}, nullptr, nullptr, nullptr, 0, IT_BAD },
+    { "weapon_parazit_automatic", nullptr, {}, nullptr, nullptr, nullptr, 0, IT_BAD },
+    { "weapon_parazit_scoped", nullptr, {}, nullptr, nullptr, nullptr, 0, IT_BAD },
+    {
+        "weapon_parazit_launcher", "sound/misc/w_pkup.wav",
+        { "models/parazit/arsenal/bazooka_m1.md3", "models/parazit/arsenal/bazooka_m1_view.md3", 0 },
+        "models/parazit/arsenal/bazooka_m1_icon.tga", NULL, "Arsenal Launcher", 1, IT_WEAPON,
+        WP_PARAZIT_LAUNCHER, WP_PARAZIT_LAUNCHER, WP_PARAZIT_LAUNCHER, "", ""
+    },
 
 	// end of list marker
 	{ NULL }
@@ -3166,6 +3188,7 @@ qboolean BG_WeaponInWolfMP( int weapon ) {
 	case WP_M7:
 	case WP_M97:
 	case WP_PPSH:
+	case WP_PARAZIT_LAUNCHER:
 	case WP_MEDIC_ADRENALINE:
 	case WP_MEDIC_SYRINGE:
 	case WP_MEDKIT:
@@ -3379,7 +3402,7 @@ qboolean BG_AddMagicAmmo( playerState_t *ps, int *skill, int teamNum, int numOfC
         if (!COM_BitCheck( ps->weapons, weapon ))
             continue;
 
-        maxammo = BG_MaxAmmoForWeapon( (weapon_t)weapon, skill );
+        maxammo = BG_PlayerWeaponReserveLimit(*ps, static_cast<weapon_t>(weapon), skill);
 
         // handle clip vs. ammo
         switch (weapon) {
@@ -3426,7 +3449,7 @@ qboolean BG_AddMagicAmmo( playerState_t *ps, int *skill, int teamNum, int numOfC
                     }
 
                     // add and limit check
-                    ps->ammo[clip] += weapNumOfClips * GetAmmoTableData(weapon)->maxclip;
+                    ps->ammo[clip] += weapNumOfClips * BG_PlayerWeaponClipSize(*ps, weapon);
                     if (ps->ammo[clip] > maxammo) {
                         ps->ammo[clip] = maxammo;
                     }
@@ -5308,6 +5331,9 @@ weap_ws_t aWeaponInfo[WS_MAX] = {
 	{ qfalse,	"PGAS", "PoisonGas"	},	// 25
     { qfalse,   "GMBA", "Goomba"    },  // 26
     { qfalse,   "MTOV", "Molotov"   },  // 27
+    { qfalse,   "BOMB", "Bomb"      },  // 28
+    { qtrue,    "PPSH", "PPSh"      },  // 29
+    { qtrue,    "M1CB", "M1 Carbine"},  // 30
 };
 
 // Multiview: Convert weaponstate to simpler format
@@ -5612,6 +5638,7 @@ weapon_t bg_heavyWeapons[NUM_HEAVY_WEAPONS] = {
 	WP_MOBILE_MG42,
 	WP_MOBILE_MG42_SET,
 	WP_PANZERFAUST,
+	WP_PARAZIT_LAUNCHER,
 	WP_MORTAR,
 	WP_MORTAR_SET
 };

@@ -6,10 +6,12 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_parazit.h>
 #include <game/g_weaponscripts.h>
+#include <game/parazit_camera_rules.h>
 #include <climits>
 
 namespace {
@@ -3279,6 +3281,8 @@ void Weapon_Artillery(gentity_t *ent) {
 		count = 5;
 	}
 
+	gentity_t *spotter = nullptr;
+	int lastImpactTime = level.time;
 	for( i = 0; i < count; i++ ) {
 		bomb				= G_Spawn();
 		bomb->think			= G_AirStrikeExplode;
@@ -3291,7 +3295,7 @@ void Weapon_Artillery(gentity_t *ent) {
 		bomb->s.teamNum		= ent->client->sess.sessionTeam;
 
 		if (i == 0) {
-			bomb->nextthink		= level.time + 5000;
+			bomb->nextthink		= level.time + PARAZIT_ArtillerySpotterDelay;
 			bomb->r.svFlags		= SVF_BROADCAST;
 			bomb->classname		= "props_explosion"; // was "air strike"
 			bomb->damage		= 0; // maybe should un-hard-code these?
@@ -3303,6 +3307,8 @@ void Weapon_Artillery(gentity_t *ent) {
 			bomb->s.otherEntityNum2 = 1;	// first bomb
 
 			bomb->think = artillerySpotterThink;
+			spotter = bomb;
+			VectorCopy(pos, bomb->s.origin2);
 		} else {
 			bomb->nextthink		= int( level.time + 8950 + 2000 * i + crandom() * 800 );
 
@@ -3313,6 +3319,7 @@ void Weapon_Artillery(gentity_t *ent) {
 			bomb->splashDamage  = 400;
 			bomb->splashRadius	= 400;
 		}
+		if (bomb->nextthink > lastImpactTime) lastImpactTime = bomb->nextthink;
 		bomb->methodOfDeath			= MOD_ARTY;
         G_ApplyWeaponProjectileOverrides(bomb, WP_ARTY);
 		bomb->splashMethodOfDeath	= MOD_ARTY;
@@ -3363,6 +3370,9 @@ void Weapon_Artillery(gentity_t *ent) {
 		VectorCopy(bomb->s.pos.trDelta,bomb2->s.pos.trDelta);
 		VectorCopy(bomb->s.pos.trBase,bomb2->r.currentOrigin);
 	}
+
+	// The caller keeps this deadline after the spotter leaves the snapshot.
+	spotter->s.time2 = lastImpactTime + PARAZIT_ArtilleryCameraAfterImpact;
 
 	// g_noCharge: Skip charge consumption if enabled
 	if (!g_noCharge.integer) {
@@ -3576,6 +3586,8 @@ int G_GetWeaponDamage( int weapon ) {
 		switch (weapon) {
 		default:
 			return 1;
+		case WP_PARAZIT_RIFLE:
+			return 28;
 		case WP_KNIFE: 
 		case WP_M97:
 			return 12;
@@ -3654,6 +3666,8 @@ static float G_DefaultWeaponSpread( int weapon ) {
 			return 200;
 		case WP_FG42:
 			return 500;
+		case WP_PARAZIT_RIFLE:
+			return 300;
 		case WP_GARAND:
 		case WP_CARBINE:
 		case WP_KAR98:
@@ -3962,6 +3976,11 @@ Bullet_Fire_Extended(
         }
     }
 
+    const int weapon = actor->s.weapon;
+    const auto mod = weapon == WP_PARAZIT_AUTOMATIC && actor->client
+                     ? BG_ArsenalAutomaticProfile(actor->client->ps.stats[STAT_PARAZIT_ARSENAL]).mod
+                     : GetAmmoTableData(weapon)->mod;
+
     // Inflict Damage
     if (trx.resultIsPlayer()) {
         g_clientObjects[ traceEnt.s.number ].takeBulletDamageFrom(
@@ -3969,7 +3988,7 @@ Bullet_Fire_Extended(
             g_clientObjects[ actor->s.number ],
             damage,
             distanceFalloff,
-            GetAmmoTableData(actor->s.weapon)->mod);
+            mod);
     } else if (traceEnt.takedamage) {
         G_Damage(
             &traceEnt,
@@ -3979,7 +3998,7 @@ Bullet_Fire_Extended(
             trx.data.endpos,
             damage,
             (distanceFalloff ? DAMAGE_DISTANCEFALLOFF : 0 ),
-            GetAmmoTableData( actor->s.weapon )->mod );
+            mod );
 
         // allow bullets to "pass through" func_explosives if they break by taking another simultanious shot
         if (traceEnt.s.eType == ET_EXPLOSIVE) {
@@ -4889,6 +4908,27 @@ void FireWeapon( gentity_t *ent ) {
 		aimSpreadScale = 1.0f;
 		Bullet_Fire( ent, KAR98_SPREAD*aimSpreadScale, KAR98_DAMAGE, qfalse );
 		break;
+	case WP_PARAZIT_AUTOMATIC: {
+		const int id = ent->client->ps.stats[STAT_PARAZIT_ARSENAL];
+		const auto profile = BG_ArsenalAutomaticProfile(id);
+		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_AUTOMATIC) ||
+		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_AUTOMATIC, id, ent->client->sess.playerType)) return;
+		Bullet_Fire(ent, profile.spread * aimSpreadScale, profile.damage, qtrue);
+		break;
+	}
+	case WP_PARAZIT_SCOPED: {
+		const auto &ps = ent->client->ps;
+		if (!COM_BitCheck(ps.weapons, WP_PARAZIT_SCOPED) ||
+		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_SCOPED, ps.stats[STAT_PARAZIT_ARSENAL],
+		                           ent->client->sess.playerType)) return;
+		const float spread = BG_IsArsenalScopeActive(ps) ? 160.0f : 560.0f;
+		Bullet_Fire(ent, spread * aimSpreadScale, 52, qtrue);
+		break;
+	}
+	case WP_PARAZIT_RIFLE:
+		Bullet_Fire(ent, G_GetWeaponSpread(WP_PARAZIT_RIFLE) * aimSpreadScale,
+		            G_GetWeaponDamage(WP_PARAZIT_RIFLE), qtrue);
+		break;
 	case WP_CARBINE:
 		aimSpreadScale = 1.0f;
 		Bullet_Fire( ent, CARBINE_SPREAD*aimSpreadScale, CARBINE_DAMAGE, qfalse );
@@ -4950,6 +4990,12 @@ void FireWeapon( gentity_t *ent ) {
 		break;
 	case WP_M97:
 		Weapon_M97( ent );
+		break;
+	case WP_PARAZIT_LAUNCHER:
+		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_LAUNCHER) ||
+		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_LAUNCHER,
+		                           ent->client->ps.stats[STAT_PARAZIT_ARSENAL], ent->client->sess.playerType)) return;
+		pFiredShot = Weapon_Panzerfaust_Fire(ent);
 		break;
 	case WP_PANZERFAUST:
 		if( level.time - ent->client->ps.classWeaponTime > level.soldierChargeTime[ent->client->sess.sessionTeam-1] ) {
@@ -5097,7 +5143,16 @@ void FireWeapon( gentity_t *ent ) {
 #ifndef DEBUG_STATS
 	if(cvars::gameState.ivalue == GS_PLAYING)
 #endif
-	ent->client->sess.aWeaponStats[BG_WeapStatForWeapon( (weapon_t)ent->s.weapon )].atts += shots;
+	{
+		const auto weapon = static_cast<weapon_t>(ent->s.weapon);
+		const int variant = ent->client->ps.stats[STAT_PARAZIT_ARSENAL];
+		if (BG_IsArsenalCarrier(weapon) && BG_ArsenalCarrier(variant) == weapon) {
+			ent->client->pers.arsenalStats[variant - 1].atts += shots;
+			// Keep the legacy Carbine attempt counter for the existing stats display.
+			if (weapon != WP_PARAZIT_RIFLE) return;
+		}
+		ent->client->sess.aWeaponStats[BG_WeapStatForWeapon(weapon)].atts += shots;
+	}
 }
 
 

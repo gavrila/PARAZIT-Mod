@@ -11,7 +11,10 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_gamemodes.h>
+#include <game/parazit_ammo_drop_rules.h>
+
 #include <omnibot/et/g_etbot_interface.h>
 
 
@@ -198,7 +201,7 @@ int AddToClip(
 		return qfalse;
 
 	inclip	= ps->ammoclip[BG_FindClipForWeapon( (weapon_t)weapon )];
-	maxclip = GetAmmoTableData(weapon)->maxclip;
+	maxclip = BG_PlayerWeaponClipSize(*ps, weapon);
 
 	if (!ammomove)	// amount to add to the clip not specified
 		ammomove = maxclip - inclip;	// max amount that can be moved into the clip
@@ -247,7 +250,7 @@ Add_Ammo
 int Add_Ammo(gentity_t *ent, int weapon, int count, qboolean fillClip) {
 	int ammoweap = BG_FindAmmoForWeapon( (weapon_t)weapon );
 	int originalCount;
-	int maxammo = BG_MaxAmmoForWeapon( (weapon_t)ammoweap, ent->client->sess.skill );
+	int maxammo = BG_PlayerWeaponReserveLimit(ent->client->ps, static_cast<weapon_t>(ammoweap), ent->client->sess.skill);
 
 	originalCount = ent->client->ps.ammo[ammoweap];
 
@@ -328,6 +331,11 @@ qboolean AddMagicAmmo(gentity_t *receiver, int numOfClips) {
 
 weapon_t G_GetPrimaryWeaponForClient( gclient_t *client )
 {
+	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_RIFLE)) return WP_PARAZIT_RIFLE;
+	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_AUTOMATIC)) return WP_PARAZIT_AUTOMATIC;
+	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_SCOPED)) return WP_PARAZIT_SCOPED;
+	if (COM_BitCheck(client->ps.weapons, WP_PARAZIT_LAUNCHER)) return WP_PARAZIT_LAUNCHER;
+
 	int i;
 	bg_playerclass_t *classInfo;
 
@@ -371,6 +379,16 @@ weapon_t G_GetPrimaryWeaponForClient( gclient_t *client )
 	return WP_NONE;
 }
 
+static bool G_HasWeaponUsingReserve( const playerState_t &ps, weapon_t reserve ) {
+	for ( int weapon = WP_KNIFE; weapon < WP_NUM_WEAPONS; ++weapon ) {
+		if ( COM_BitCheck( ps.weapons, weapon ) &&
+			BG_FindAmmoForWeapon( static_cast<weapon_t>(weapon) ) == reserve ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 {
 	vec3_t		angles, velocity, org, offset, mins, maxs;
@@ -379,8 +397,9 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	gitem_t		*item;
 	trace_t		tr;
 
-	// Don't drop invalid weapons (ET Legacy fix refs #208)
-	if ( weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ) {
+	// Only transfer weapons still held by this player.
+	if ( !client || weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ||
+		!COM_BitCheck( client->ps.weapons, weapon ) ) {
 		return;
 	}
 
@@ -408,7 +427,15 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	VectorCopy( tr.endpos, org );
 
 	ent2 = LaunchItem( item, org, velocity, client->ps.clientNum );
+	if (BG_IsArsenalCarrier(weapon)) {
+		// ET_ITEM carrier only. Preserve the variant after its owner leaves.
+		ent2->s.time2 = client->ps.stats[STAT_PARAZIT_ARSENAL];
+	}
 	COM_BitClear( client->ps.weapons, weapon );
+	if (BG_IsArsenalCarrier(weapon)) {
+		client->ps.stats[STAT_PARAZIT_ARSENAL] = 0;
+		G_QueueArsenalConfigstring(client);
+	}
 
 	if( weapon == WP_KAR98 ) {
 		COM_BitClear( client->ps.weapons, WP_GPG40 );
@@ -432,21 +459,31 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	if( weapon == client->ps.weapon )
 		client->ps.weapon = 0;
 
-	if( weapon == WP_MORTAR ) {
-		ent2->count = client->ps.ammo[BG_FindAmmoForWeapon(weapon)] + client->ps.ammoclip[BG_FindClipForWeapon(weapon)];
-	} else {
-		ent2->count = client->ps.ammoclip[BG_FindClipForWeapon(weapon)];
+	const auto reserve = BG_FindAmmoForWeapon( weapon );
+	const auto clip = BG_FindClipForWeapon( weapon );
+	ent2->count = client->ps.ammoclip[clip];
+	if ( !G_HasWeaponUsingReserve( client->ps, reserve ) ) {
+		if ( weapon == WP_MORTAR ) {
+			ent2->count += client->ps.ammo[reserve];
+		} else {
+			ent2->droppedWeaponReserve = client->ps.ammo[reserve];
+		}
+		client->ps.ammo[reserve] = 0;
 	}
 
 	if( weapon == WP_KAR98 || weapon == WP_CARBINE ) {
-		ent2->delay = client->ps.ammo[BG_FindAmmoForWeapon( (weapon_t)weapAlts[weapon] )];
+		const auto alternate = static_cast<weapon_t>(weapAlts[weapon]);
+		const auto reserve = BG_FindAmmoForWeapon( alternate );
+		const auto clip = BG_FindClipForWeapon( alternate );
+		ent2->delay = client->ps.ammo[reserve];
+		ent2->count2 = client->ps.ammoclip[clip];
+		client->ps.ammo[reserve] = 0;
+		client->ps.ammoclip[clip] = 0;
 	} else {
 		ent2->delay = 0;
 	}
 
-//	ent2->item->quantity = client->ps.ammoclip[BG_FindClipForWeapon(weapon)]; // Gordon: um, modifying an item is not a good idea
-	client->ps.ammoclip[BG_FindClipForWeapon(weapon)] = 0;
-	client->ps.ammo[BG_FindAmmoForWeapon(weapon)] = 0;
+	client->ps.ammoclip[clip] = 0;
 
 	Bot_Event_RemoveWeapon(client->ps.clientNum, Bot_WeaponGameToBot(weapon));
 }
@@ -523,7 +560,30 @@ static qboolean G_HasHeavyWeapon( gentity_t* ent ) {
 	return qfalse;
 }
 
+bool G_CanReceiveMagazine(const gclient_t &client, weapon_t ammo, int variant) {
+	if (BG_IsArsenalCarrier(ammo)) {
+		return variant != 0 && BG_ArsenalCarrier(variant) == ammo &&
+		       client.ps.stats[STAT_PARAZIT_ARSENAL] == variant &&
+		       COM_BitCheck(client.ps.weapons, ammo);
+	}
+	for (int i = WP_KNIFE; i < WP_NUM_WEAPONS; ++i) {
+		const auto weapon = static_cast<weapon_t>(i);
+		if (IS_AUTORELOAD_WEAPON(weapon) && COM_BitCheck(client.ps.weapons, weapon) &&
+		    BG_FindAmmoForWeapon(weapon) == ammo) return true;
+	}
+	return false;
+}
+
 qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent ) {
+	if (BG_ArsenalNeedsVariantSelection(weapon)) {
+		for (const auto &definition : parazitArsenal) {
+			if (G_CanUseArsenalVariant(ent->client, weapon, static_cast<int>(definition.id),
+			                            ent->client->sess.playerType)) return qtrue;
+		}
+		return qfalse;
+	}
+	if (BG_IsRetiredArsenalCarrier(weapon)) return qfalse;
+
 	weapon_t originalWeapon = weapon;
 	
 	// g_pickAnyWeapon: Skip class restriction but still respect weapon restriction settings
@@ -597,6 +657,24 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 	qboolean	alreadyHave = qfalse;
 	if (!other || !other->client) return 0;
 
+	if ( ent->droppedMagazineAmmo != WP_NONE ) {
+		auto &recipient = *other->client;
+		const weapon_t ammo = ent->droppedMagazineAmmo;
+		if ( !g_parazitAmmoDrop.integer || g_knifeonly.integer ||
+			cvars::gameState.ivalue != GS_PLAYING ||
+			recipient.sess.sessionTeam != ent->droppedMagazineTeam ||
+			recipient.ps.pm_type != PM_NORMAL || (recipient.ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ) {
+			return 0;
+		}
+		const int capacity = BG_PlayerWeaponReserveLimit(recipient.ps, ammo, recipient.sess.skill);
+		if (G_CanReceiveMagazine(recipient, ammo, ent->droppedMagazineVariant) &&
+		    ParazitMagazineFits(recipient.ps.ammo[ammo], capacity, ent->count)) {
+			recipient.ps.ammo[ammo] += ent->count;
+			return -1;
+		}
+		return 0;
+	}
+
 	// JPW NERVE -- magic ammo for any two-handed weapon
 	if( ent->item->giTag == WP_AMMO ) {
 
@@ -634,6 +712,16 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 		}
 	}
 
+	const int variant = ent->s.time2;
+	const int itemWeapon = ent->item->giTag;
+	if (BG_IsArsenalCarrier(itemWeapon)) {
+		if (BG_ArsenalCarrier(variant) != itemWeapon) return 0;
+		const bool allowed = G_CanUseArsenalVariant(other->client, itemWeapon, variant, other->client->sess.playerType);
+		if (!allowed) return 0;
+		if (COM_BitCheck(other->client->ps.weapons, itemWeapon) &&
+		    other->client->ps.stats[STAT_PARAZIT_ARSENAL] != variant) return 0;
+	}
+
 	quantity = ent->count;
 
 	// check if player already had the weapon
@@ -641,11 +729,12 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 
 	// JPW NERVE  prevents drop/pickup weapon "quick reload" exploit
 	if( alreadyHave ) {
-		Add_Ammo( other, ent->item->giTag, quantity, qfalse );
+		Add_Ammo( other, ent->item->giTag, quantity + ent->droppedWeaponReserve, qfalse );
 
 		// Gordon: secondary weapon ammo
-		if( ent->delay ) {
-			Add_Ammo( other, weapAlts[ ent->item->giTag ], int( ent->delay ), qfalse );
+		if ( ent->delay || ((ent->flags & FL_DROPPED_ITEM) && ent->count2) ) {
+			const int transferredClip = (ent->flags & FL_DROPPED_ITEM) ? ent->count2 : 0;
+			Add_Ammo( other, weapAlts[ent->item->giTag], int(ent->delay) + transferredClip, qfalse );
 		}
 	} else {
 		if( level.time - other->client->dropWeaponTime < 1000 ) {
@@ -704,8 +793,16 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 				// now pickup the other one
 				other->client->dropWeaponTime = level.time;
 
+				const auto reserve = BG_FindAmmoForWeapon( pickupWeapon );
+				int &reserveAmmo = other->client->ps.ammo[reserve];
+				const bool sharedReserve = G_HasWeaponUsingReserve( other->client->ps, reserve );
+
 				// add the weapon
 				COM_BitSet( other->client->ps.weapons, ent->item->giTag );
+				if (BG_IsArsenalCarrier(pickupWeapon)) {
+					other->client->ps.stats[STAT_PARAZIT_ARSENAL] = variant;
+					G_QueueArsenalConfigstring(other->client);
+				}
 
 				// DHM - Fixup mauser/sniper issues
 				if( ent->item->giTag == WP_FG42 ) {
@@ -725,7 +822,9 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 				}
 
 				other->client->ps.ammoclip[BG_FindClipForWeapon( (weapon_t)ent->item->giTag )] = 0;
-				other->client->ps.ammo[BG_FindAmmoForWeapon( (weapon_t)ent->item->giTag )] = 0;
+				if ( !sharedReserve ) {
+					reserveAmmo = 0;
+				}
 
 				if( ent->item->giTag == WP_MORTAR ) {
 					other->client->ps.ammo[BG_FindClipForWeapon( (weapon_t)ent->item->giTag )] = quantity;
@@ -735,11 +834,21 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 						Add_Ammo( other, weapAlts[ ent->item->giTag ], int( ent->delay ), qfalse );
 					}
 				} else {
-					other->client->ps.ammoclip[BG_FindClipForWeapon( (weapon_t)ent->item->giTag )] = quantity;
+					other->client->ps.ammoclip[BG_FindClipForWeapon( pickupWeapon )] = quantity;
+					if ( ent->droppedWeaponReserve > 0 ) {
+						const int maximum = BG_PlayerWeaponReserveLimit(other->client->ps, reserve, other->client->sess.skill);
+						if ( reserveAmmo < maximum ) {
+							reserveAmmo += min( ent->droppedWeaponReserve, maximum - reserveAmmo );
+						}
+					}
 
 					// Gordon: secondary weapon ammo
-					if( ent->delay ) {
-						other->client->ps.ammo[ weapAlts[ ent->item->giTag ] ] = int(ent->delay);
+					const auto alternate = static_cast<weapon_t>(weapAlts[ent->item->giTag]);
+					if ( ent->delay ) {
+						other->client->ps.ammo[BG_FindAmmoForWeapon(alternate)] = int(ent->delay);
+					}
+					if ( (ent->flags & FL_DROPPED_ITEM) && ent->count2 ) {
+						other->client->ps.ammoclip[BG_FindClipForWeapon(alternate)] = ent->count2;
 					}
 				}
 			}
@@ -959,7 +1068,8 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
     }
 
 	// the same pickup rules are used for client side and server side
-	if ( !BG_CanItemBeGrabbed( &ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam ) ) {
+	if ( ent->droppedMagazineAmmo == WP_NONE &&
+		 !BG_CanItemBeGrabbed( &ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam ) ) {
 		return;
 	}
 

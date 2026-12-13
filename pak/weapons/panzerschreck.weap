@@ -1,0 +1,33 @@
+weaponDef {
+    client {
+        standModel "models/parazit/arsenal/panzerschreck.md3"
+        pickupModel "models/parazit/arsenal/panzerschreck.md3"
+        weaponConfig "models/parazit/arsenal/panzerschreck_anim.cfg"
+        handsModel "models/parazit/arsenal/panzerschreck_hands.md3"
+        weaponIcon "models/parazit/arsenal/panzerschreck_icon.tga"
+        weaponSelectedIcon "models/parazit/arsenal/panzerschreck_icon.tga"
+        flashDlightColor 1.0 0.62 0.26
+        flashSound "sound/parazit/arsenal/panzerschreck_fire.wav"
+        flashEchoSound "sound/parazit/arsenal/panzerschreck_far.wav"
+        dryFireSound "sound/parazit/arsenal/panzerschreck_dry.wav"
+        switchSound "sound/parazit/arsenal/panzerschreck_select.wav"
+        reloadSound "sound/parazit/arsenal/panzerschreck_reload.wav"
+        reloadFastSound "sound/parazit/arsenal/panzerschreck_reload.wav"
+        missileModel "models/parazit/arsenal/panzerschreck_projectile.md3"
+        missileTrailFunc "RocketTrail"
+        firstPerson {
+            model "models/parazit/arsenal/panzerschreck_view.md3"
+            flashModel "models/parazit/arsenal/panzerschreck_flash.md3"
+            weaponLink {
+                part 0 {
+                    tag "tag_weapon"
+                    model "models/parazit/arsenal/panzerschreck_gloves.md3"
+                }
+            }
+        }
+        thirdPerson {
+            model "models/parazit/arsenal/panzerschreck.md3"
+            flashModel "models/parazit/arsenal/panzerschreck_flash.md3"
+        }
+    }
+}

@@ -1329,6 +1329,14 @@ void CG_AddLocalEntities( void ) {
 			CG_AddExplosion( le );
 			break;
 
+		case LE_EXPLOSION_LIGHT: {
+			const float fade = Com_Clamp(0.0f, 1.0f,
+				static_cast<float>(le->endTime - cg.time) / (le->endTime - le->startTime));
+			trap_R_AddLightToScene( le->refEntity.origin, 224.0f, fade * fade * 0.65f,
+				1.0f, 0.59f, 0.27f, 0, 0 );
+			break;
+		}
+
 		case LE_FRAGMENT:			// gibs and brass
 			CG_AddFragment( le );
 			break;

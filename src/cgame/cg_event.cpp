@@ -524,6 +524,51 @@ static void CG_Obituary( entityState_t *ent ) {
 			message2 = "'s K43";
 			break;
 
+		case MOD_PARAZIT_RIFLE:
+			message = "was killed by";
+			message2 = "'s M1 Carbine";
+			break;
+
+		case MOD_PARAZIT_BAR:
+			message = "was killed by";
+			message2 = "'s M1918A2 BAR";
+			break;
+
+		case MOD_PARAZIT_DP27:
+			message = "was killed by";
+			message2 = "'s DP-27";
+			break;
+
+		case MOD_PARAZIT_MP38:
+			message = "was killed by";
+			message2 = "'s MP38";
+			break;
+
+		case MOD_PARAZIT_MP41:
+			message = "was killed by";
+			message2 = "'s MP41";
+			break;
+
+		case MOD_PARAZIT_BERETTA:
+			message = "was killed by";
+			message2 = "'s Beretta M38A";
+			break;
+
+		case MOD_PARAZIT_ENFIELD:
+			message = "was killed by";
+			message2 = "'s Lee-Enfield No.4 (T)";
+			break;
+
+		case MOD_PARAZIT_BAZOOKA:
+			message = "was blasted by";
+			message2 = "'s M1 Bazooka";
+			break;
+
+		case MOD_PARAZIT_PANZERSCHRECK:
+			message = "was blasted by";
+			message2 = "'s Panzerschreck";
+			break;
+
 		case MOD_CARBINE: // same weapon really
 		case MOD_GARAND:
 			message = "was killed by";
@@ -2284,13 +2329,20 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		DEBUGNAME("EV_EMPTYCLIP");
 		break;
 
-	case EV_FILL_CLIP:
+	case EV_FILL_CLIP: {
 		DEBUGNAME("EV_FILL_CLIP");
-		if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 2 && BG_isLightWeaponSupportingFastReload( es->weapon ) && cg_weapons[es->weapon].reloadFastSound )
-			trap_S_StartSound (NULL, es->number, CHAN_WEAPON, cg_weapons[es->weapon].reloadFastSound );
-		else if(cg_weapons[es->weapon].reloadSound)
-			trap_S_StartSound (NULL, es->number, CHAN_WEAPON, cg_weapons[es->weapon].reloadSound ); // JPW NERVE following sherman's SP fix, should allow killing reload sound when player dies
+		if (es->weapon <= WP_NONE || es->weapon >= WP_NUM_WEAPONS) {
+			break;
+		}
+		const auto *media = CG_WeaponMediaForPlayer(es->weapon, es->eType == ET_PLAYER ? es->clientNum : -1);
+		const bool fastReload = cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 2
+		                        && BG_isLightWeaponSupportingFastReload(es->weapon);
+		const auto sound = fastReload && media->reloadFastSound ? media->reloadFastSound : media->reloadSound;
+		if (sound) {
+			trap_S_StartSound(NULL, es->number, CHAN_WEAPON, sound);
+		}
 		break;
+	}
 
 	case EV_M97_PUMP:
 		DEBUGNAME("EV_M97_PUMP");
@@ -2325,7 +2377,12 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 			(es->weapon != WP_MEDKIT) &&
 			(es->weapon != WP_PLIERS) &&
 			(es->weapon != WP_MEDIC_SYRINGE))
-			trap_S_StartSound (NULL, es->number, CHAN_AUTO, cgs.media.noAmmoSound );
+		{
+			const bool validWeapon = es->weapon > WP_NONE && es->weapon < WP_NUM_WEAPONS;
+			const sfxHandle_t dryFire = event == EV_NOAMMO && validWeapon
+			                            ? CG_WeaponMediaForPlayer(es->weapon, es->eType == ET_PLAYER ? es->clientNum : -1)->dryFireSound : 0;
+			trap_S_StartSound(NULL, es->number, CHAN_AUTO, dryFire ? dryFire : cgs.media.noAmmoSound);
+		}
 
 		if( es->number == cg.snap->ps.clientNum && (
 		    ( cg_noAmmoAutoSwitch.integer > 0 && !CG_WeaponSelectable( cg.weaponSelect ) ) ||

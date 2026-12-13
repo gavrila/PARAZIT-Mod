@@ -19,7 +19,7 @@
 #define weaponScripts bg_weaponScripts
 
 // Weapon filename mappings
-static const char* weaponFilenames[WP_NUM_WEAPONS] = {
+static const char* const weaponFilenames[] = {
     "",                        // WP_NONE
     "knife",                   // WP_KNIFE
     "luger",                   // WP_LUGER
@@ -80,7 +80,13 @@ static const char* weaponFilenames[WP_NUM_WEAPONS] = {
     "bombax",                  // WP_BOMB
     "ppsh",                    // WP_PPSH
     "bomb",                    // WP_BOMB_ALLIES
+    "",                        // WP_PARAZIT_RIFLE retired slot
+    "",                        // WP_PARAZIT_AUTOMATIC uses variant scripts
+    "",                        // WP_PARAZIT_SCOPED retired slot
+    "",                        // WP_PARAZIT_LAUNCHER uses variant scripts
 };
+static_assert(sizeof(weaponFilenames) / sizeof(weaponFilenames[0]) == WP_NUM_WEAPONS,
+              "Every native weapon ID needs a weapon script table entry");
 
 
 namespace {

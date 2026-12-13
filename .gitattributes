@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# The native build invokes this Python entry point directly on Unix.
+project/info.py text eol=lf

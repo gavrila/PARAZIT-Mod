@@ -1,5 +1,42 @@
 # PARAZIT-Mod changelog
 
+## 2.6.0 (unreleased)
+
+### Added
+
+- Add an optional hand-grenade throwback command using the existing kick speed and cooldown. Redirected grenades keep their original fuse and damage attribution.
+- Add optional one-use Engineer alarm traps that confirm arming for the Engineer, show a larger bell with an ALARM label and red exclamation mark when aiming at a friendly hand-cranked siren supported by solid ground, and emit a local sound when an enemy enters their line of sight.
+- Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
+- Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
+- Add optional close-range explosion smoke, debris, an original audio tail, and brief scene lighting with distance and time limits.
+- Add M1 Bazooka and Panzerschreck loadouts for Allied and Axis Soldiers respectively to Weapon Select on servers with `g_parazitLaunchers 1`. Each weapon has original world and first-person MD3 models, textures, icons, animation and synthesized sounds.
+- Add distinct M1 Bazooka and Panzerschreck projectiles, impact attribution and inset camera labels.
+- Track shots, hits, kills and deaths by launcher variant with `/arsenalstats` in opted-in test clients. Use variant identity for equipped HUD icons, dropped models and ammunition compatibility.
+
+### Fixed
+
+- Show separate shot and hit counts for M1 Bazooka and Panzerschreck in Limbo.
+
+- Fit Player Profile statistics and leaderboard rows within their panels, including long player names.
+
+- Match launcher card colors and labels to the standard Limbo weapon cards and render both launchers with original gloves, sleeves and flash effects. Refine wood and steel textures.
+- Exclude retired arsenal slots from multiplayer inventory and media registration while preserving wire IDs.
+- Fit Weapon Select labels inside the Limbo cards and give WWII arsenal entries short, readable names.
+- Place projectile and death camera insets on the right below the mission HUD and keep their pitch aimed toward the terrain. Preserve the last heading during vertical flight.
+- Keep the overhead artillery camera on the target from the fire mission request through the final impact.
+- Reject out-of-range weapon bank commands, stop backward cycling when a bank is empty, and keep weapon order in the shared bank table.
+- Color connection announcements while preserving player name colors and IPv4 masking.
+- Block secondary player pushes when solid geometry obstructs the target.
+- Refine the Engineer siren with worn olive paint, blued steel, and a wooden crank grip.
+- Precache the Engineer siren and suppress placeholder axes while a general entity model is unavailable.
+- Prevent slow loading-screen draws from forcing another redraw for each registered asset.
+- Restrict dragging of wounded players to nearby teammates and prevent pulls through intervening geometry.
+- Preserve primary reserve rounds and rifle grenades when weapons are dropped. Block manual drops while using deployed or mounted weapons.
+
+### Modified
+
+- Keep only active settings in the generated `parazit.cfg`. Document defaults, descriptions, configuration ownership and engine-managed CVARs in the server CVAR reference.
+
 ## 2.5.3 (2026-12-11)
 
 ### Added

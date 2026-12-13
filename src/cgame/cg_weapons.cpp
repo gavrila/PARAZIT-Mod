@@ -5,7 +5,8 @@
  *
 */
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 
 vec3_t	ejectBrassCasingOrigin;
 
@@ -16,7 +17,6 @@ int getEquivWeapon( int weapnum );
 int	CG_WeaponIndex( int weapnum, int *bank, int *cycle);
 static qboolean CG_WeaponHasAmmo( int i );
 char cg_fxflags;
-extern int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP]; // JPW NERVE moved to bg_misc.c so I can get a droplist
 // jpw
 
 //----(SA)	end
@@ -1429,6 +1429,11 @@ static qboolean CG_RW_ParseClient( int handle, weaponInfo_t *weaponInfo )
 			} else {
 				weaponInfo->switchSound = trap_S_RegisterSound( filename, qfalse );
 			}
+		} else if( !Q_stricmp( token.string, "dryFireSound" ) ) {
+			if (!PC_String_ParseNoAlloc(handle, filename, sizeof(filename))) {
+				return CG_RW_ParseError(handle, "expected dryFireSound filename");
+			}
+			weaponInfo->dryFireSound = trap_S_RegisterSound(filename, qfalse);
 		} else if( !Q_stricmp( token.string, "weaponIcon" ) ) {
 			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
 				return CG_RW_ParseError( handle, "expected weaponIcon filename" );
@@ -1585,6 +1590,42 @@ static qboolean CG_RegisterWeaponFromWeaponFile( const char *filename, weaponInf
 CG_RegisterWeapon
 =================
 */
+static weaponInfo_t cg_arsenalMedia[parazitArsenalSlotCount];
+
+void CG_ResetArsenalWeaponMedia() {
+	memset(cg_arsenalMedia, 0, sizeof(cg_arsenalMedia));
+}
+
+weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
+	const auto *definition = BG_ArsenalDefinition(id);
+	if (!definition) return nullptr;
+
+	auto &media = cg_arsenalMedia[id - 1];
+	if (!media.registered) {
+		if (!CG_RegisterWeaponFromWeaponFile(va("weapons/%s.weap", definition->assetStem), &media)) {
+			memset(&media, 0, sizeof(media));
+		} else {
+			media.arsenalLimboCard = trap_R_RegisterShaderNoMip(
+				va("models/parazit/arsenal/%s_card.tga", definition->assetStem));
+		}
+		media.registered = qtrue;
+	}
+	return media.weaponModel[W_PU_MODEL].model ? &media : nullptr;
+}
+
+weaponInfo_t *CG_WeaponMediaForPlayer(int weapon, int clientNum) {
+	if (weapon > WP_NONE && clientNum >= 0 && clientNum < MAX_CLIENTS) {
+		const int id = cg.snap && cg.snap->ps.clientNum == clientNum
+		               ? cg.snap->ps.stats[STAT_PARAZIT_ARSENAL] : cgs.clientinfo[clientNum].arsenalWeapon;
+		if (BG_ArsenalCarrier(id) == weapon) {
+			if (auto *media = CG_ArsenalWeaponMedia(id)) {
+				return media;
+			}
+		}
+	}
+	return &cg_weapons[weapon];
+}
+
 void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 	weaponInfo_t	*weaponInfo;
 	char			*filename;
@@ -1668,6 +1709,10 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_TRIPMINE:				filename = "tripmine.weap"; break;
 		case WP_BOMB:					filename = "bombax.weap"; break;
 		case WP_BOMB_ALLIES:					filename = "bomb.weap"; break;
+		case WP_PARAZIT_RIFLE:
+		case WP_PARAZIT_AUTOMATIC:
+		case WP_PARAZIT_SCOPED:			return; // Reserved protocol slots.
+		case WP_PARAZIT_LAUNCHER:		filename = "bazooka_m1.weap"; break;
 		case WP_ARTY:					return;	// to shut the game up
 		default:						CG_Printf( S_COLOR_RED "WARNING: trying to register weapon %i but there is no weapon file entry for it.\n", weaponNum ); return;
 	}
@@ -2206,7 +2251,8 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		return;
 
 	// don't draw weapon stuff when looking through a scope
-	if( weaponNum == WP_FG42SCOPE || weaponNum == WP_GARAND_SCOPE || weaponNum == WP_K43_SCOPE ) {
+	if (weaponNum == WP_FG42SCOPE || weaponNum == WP_GARAND_SCOPE || weaponNum == WP_K43_SCOPE ||
+	    (ps && BG_IsArsenalScopeActive(*ps))) {
 		if( isPlayer && !cg.renderingThirdPerson ) {
 			return;
 		}
@@ -2255,7 +2301,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		return;
 	}
 
-	weapon = &cg_weapons[weaponNum];
+	weapon = CG_WeaponMediaForPlayer(weaponNum, ps ? ps->clientNum : cent->currentState.clientNum);
 
 	if( BG_IsAkimboWeapon( weaponNum ) ) {
 		if( isPlayer ) {
@@ -2971,7 +3017,7 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	}
 
 	if ( ps->weapon > WP_NONE) {
-		weapon = &cg_weapons[ ps->weapon ];
+		weapon = CG_WeaponMediaForPlayer(ps->weapon, ps->clientNum);
 
 		memset (&hand, 0, sizeof(hand));
 
@@ -3129,12 +3175,6 @@ int CG_WeaponIndex( int weapnum, int *bank, int *cycle) {
 		return 0;
 	}
 
-	// SMGs always stay in bank 3
-	weapBanksMultiPlayer[2][6] = 0;
-	weapBanksMultiPlayer[2][7] = 0;
-	weapBanksMultiPlayer[3][11] = WP_MP40;
-	weapBanksMultiPlayer[3][12] = WP_THOMPSON;
-
 	for(bnk = 0; bnk < MAX_WEAP_BANKS_MP; bnk++) {
 		for(cyc = 0; cyc < MAX_WEAPS_IN_BANK_MP; cyc++) {
 
@@ -3198,13 +3238,14 @@ static int getPrevWeapInBank( int bank, int cycle ) {
 	if(cycle < 0)
 		cycle = MAX_WEAPS_IN_BANK_MP - 1;
 
-	while(!weapBanksMultiPlayer[bank][cycle]) {
-		cycle--;
+	for (int checked = 0; checked < MAX_WEAPS_IN_BANK_MP; ++checked) {
+		const int weapon = weapBanksMultiPlayer[bank][cycle];
+		if (weapon) return weapon;
 
-		if(cycle < 0)
+		if (--cycle < 0)
 			cycle = MAX_WEAPS_IN_BANK_MP - 1;
 	}
-	return weapBanksMultiPlayer[bank][cycle];
+	return WP_NONE;
 }
 
 
@@ -4274,7 +4315,7 @@ void CG_WeaponBank_f(void) {
 
 	bank = atoi( CG_Argv( 1 ) );
 
-	if ( bank <= 0 || bank > MAX_WEAP_BANKS_MP ) {
+	if ( bank <= 0 || bank >= MAX_WEAP_BANKS_MP ) {
 		return;
 	}
 
@@ -4848,7 +4889,7 @@ void CG_FireWeapon( centity_t *cent ) {
 		CG_Error( "CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS" );
 		return;
 	}
-	weap = &cg_weapons[ ent->weapon ];
+	weap = CG_WeaponMediaForPlayer(ent->weapon, ent->eType == ET_PLAYER ? ent->clientNum : -1);
 
 	if( cent->currentState.clientNum == cg.snap->ps.clientNum ) {
 		cg.lastFiredWeapon = ent->weapon;	//----(SA)	added
@@ -5210,6 +5251,44 @@ Caused by an EV_MISSILE_MISS event, or directly by local bullet tracing
 ClientNum is a dummy field used to define what sort of effect to spawn
 =================
 */
+static void CG_AddDetailedExplosion( vec3_t origin, vec3_t normal ) {
+	const int detail = cg_parazitExplosionDetail.integer;
+	if ( detail <= 0 || !cg.snap || !cg.refdef_current ||
+		DistanceSquared( origin, cg.refdef_current->vieworg ) > 1600.0f * 1600.0f ||
+		(CG_PointContents( origin, 0 ) & MASK_WATER) ) {
+		return;
+	}
+	const int elapsed = cg.time - cg.lastDetailedExplosionTime;
+	if ( elapsed >= 0 && elapsed < 125 ) {
+		return;
+	}
+	cg.lastDetailedExplosionTime = cg.time;
+
+	vec3_t center;
+	VectorMA( origin, 12.0f, normal, center );
+	const bool showParticles = cg_wolfparticles.integer != 0;
+	const int count = showParticles ? (detail == 1 ? 2 : 4) : 0;
+	for ( int i = 0; i < count; ++i ) {
+		vec3_t velocity;
+		VectorSet( velocity, 16.0f * crandom(), 16.0f * crandom(), 36.0f + 6.0f * i );
+		CG_SmokePuff( center, velocity, 10.0f + i * 3.0f, 0.62f, 0.55f, 0.46f, 0.28f,
+			650.0f + 100.0f * i, cg.time, 0, 0, cgs.media.smokePuffShader );
+	}
+	if ( detail >= 2 && showParticles ) {
+		CG_AddDebris( center, normal, 145, 600, 4 );
+	}
+	if ( detail >= 2 && cgs.media.sfx_parazitExplosionTail ) {
+		trap_S_StartSoundVControl( origin, -1, CHAN_AUTO, cgs.media.sfx_parazitExplosionTail, 96 );
+	}
+	if ( detail >= 3 && showParticles ) {
+		localEntity_t *flash = CG_AllocLocalEntity();
+		flash->leType = LE_EXPLOSION_LIGHT;
+		flash->startTime = cg.time;
+		flash->endTime = cg.time + 140;
+		VectorCopy( center, flash->refEntity.origin );
+	}
+}
+
 void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, int surfFlags ) {	//	(SA) modified to send missilehitwall surface parameters
 	qhandle_t		mod, mark, shader;
 	sfxHandle_t		sfx, sfx2;
@@ -5568,6 +5647,7 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, in
 		}
 		break;
 	case WP_PANZERFAUST:
+	case WP_PARAZIT_LAUNCHER:
 	case VERYBIGEXPLOSION:
 	case WP_ARTY:
 	case WP_SMOKE_MARKER:
@@ -5635,7 +5715,9 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, in
 		return;
 		break;
 	}
-	// done.
+	if ( light > 0.0f ) {
+		CG_AddDetailedExplosion( origin, dir );
+	}
 
 	if ( sfx ) {
 		trap_S_StartSoundVControl( origin, -1, CHAN_AUTO, sfx, volume );
@@ -5795,6 +5877,7 @@ void CG_MissileHitPlayer( centity_t *cent, int weapon, vec3_t origin, vec3_t dir
 	switch ( weapon ) {
 	case WP_GRENADE_LAUNCHER:
 	case WP_PANZERFAUST:
+	case WP_PARAZIT_LAUNCHER:
 		CG_MissileHitWall( weapon, 0, origin, dir, 0); // JPW NERVE like the old one
 		break;
 	case WP_KNIFE:

@@ -67,7 +67,15 @@ team-balance scenarios.
   `cg_parazitObjectiveCam 0` as well.
   Enable server camera bits 1, 2, 4, 8, 16, and 32 one at a time; check
   client feed masks 0, each individual bit, and 63. A client must not see a
-  server-disabled feed, and stale/deleted projectile entities must stop drawing.
+  server-disabled feed. Stale/deleted projectile entities must stop drawing
+  except for the timed artillery view described below.
+- [ ] On isolated Oasis, enable artillery camera bit 32 in both masks and
+  `cg_drawCam 1`. As Field Ops, call artillery on open ground. Verify the
+  right-hand inset looks down at the target from mission acceptance, stays up
+  after the spotter disappears and closes after the final impact. Repeat with
+  Signals level 3 or higher for the longer barrage. Verify the second client
+  does not get the caller's camera and that disabling bit 32 or restarting the
+  map clears the view.
 
 ## Baseline and Last Man Standing
 
@@ -121,3 +129,60 @@ team-balance scenarios.
 - [ ] Finish a round with eligible weapon and Revenge kills. Click in the Roll of Honor to switch between round and combat awards. Check names, teams, counts, ties, map resets and the absence of empty entries. Older clients should retain their normal round awards.
 
 - [ ] Open the performance page. Compare distance (game units), survival (seconds), deaths and selfkills against the round. Check medic and team support counts, and confirm the displayed Match MVP matches the announcement when enabled.
+
+
+## Grenade Throwback
+
+- [ ] With `g_canisterKick 1` and `g_parazitGrenadeThrowback 1`, aim at a slow live hand grenade within reach and use `/throwback`. Verify it changes direction, keeps its fuse, and credits its original thrower.
+- [ ] Try a grenade behind a wall, above or behind the player, beyond reach, still moving quickly, already redirected during cooldown, and a non-hand-grenade projectile. Verify those attempts leave the projectile unchanged.
+- [ ] Disable either switch, then try while dead, in limbo, spectating, or using a mounted gun. Verify the command has no effect and normal grenade kicks still work when enabled.
+
+## Rifle-grenade weapon drops
+
+- [ ] With weapon dropping enabled, equip a Kar98 or Carbine with loaded and reserve rifle grenades. Drop it and check both launcher pools are cleared for the original holder. Check the recipient inherits the original loaded and reserve amounts. Repeat the drop and pickup to catch duplicated rounds.
+- [ ] Repeat with a recipient who already holds the rifle. Check that launcher rounds go into reserve subject to the existing ammo cap. Verify that manually dropping while mounted or deployed has no effect.
+- [ ] Drop and recover a primary weapon with a partial clip and a non-empty reserve. Compare both pools before and after pickup with compatible pickup permissions. Repeat with a shared reserve and with a recipient already at the reserve cap.
+
+## Magazine drops
+
+- [ ] Enable g_parazitAmmoDrop and start live play. Use /dropmagazine while holding an eligible weapon with a full spare magazine. Verify reserve decreases, clip stays unchanged, and the same player cannot drop a second pack before pickup or expiration.
+- [ ] Verify compatible teammate pickup consumes the pack once without XP. Try incompatible ammo, insufficient reserve capacity, an enemy, warmup, knife-only mode, and the default disabled setting. Verify the pack expires at the configured lifetime.
+
+## Unarmed dynamite appearances
+
+- [ ] Set cg_parazitDynamiteVariant to 0, 1, then 2 while viewing unarmed charges. Confirm stock, canvas and waxed-paper appearances. Invalid values should use the stock appearance.
+- [ ] Arm and disarm the charge on an objective. Confirm armed appearance, fuse cues, defuse HUD, collision and objective behavior remain correct with each client setting.
+
+## Explosion detail
+
+- [ ] Compare cg_parazitExplosionDetail 0, 1, and 2 at close range. Confirm the extra effects stop beyond 1600 units and underwater. Repeat with simultaneous explosions, on map change, and in demo playback.
+
+- [ ] Compare explosion detail 2 and 3. Only level 3 adds the brief warm scene light. Check with dynamic lighting enabled and disabled, on map restart, and while replaying a demo.
+
+## Wounded-player dragging
+
+- [ ] Enable g_dragCorpse. Use secondary activate on a wounded teammate, then revive them. Try an enemy, a limbo player, an objective carrier, a teammate on another floor, and a teammate behind a wall or another player.
+- [ ] Have an enemy use play dead and then take lethal damage. Confirm the corpse cannot be dragged even if the play-dead flag persists.
+
+## Alarm traps
+
+- [ ] Enable g_parazitAlarmTrap, enter live play as Engineer, and use /deployalarm. Check that the siren feet sit on the floor. Try deploying while jumping, over a ledge with an unsupported foot, and on flat solid ground. Check one trap per player. Verify that only the owner receives one center-screen arming message after 1.5 seconds. Aim directly at a visible allied alarm and verify the bell near the crosshair. Aim past it, look through a solid wall, and repeat as an enemy to verify the bell is hidden. Check enemy-only line-of-sight activation and cleanup on expiry, owner disconnect, team switch, and map change. Check that the sound does not identify or mark an enemy.
+
+## Objective trigger without a resolved target
+
+- [ ] In an isolated map fixture, detonate armed dynamite overlapping an opposing objective trigger whose target chain has no resolved explosive. Confirm the trigger path completes without a crash and no destruction XP is granted for a missing explosive.
+- [ ] With high explosion detail selected, disable Explosions in the Display menu. Verify the added smoke, debris, and light are disabled while the positional audio remains available.
+
+## Experimental M1 Carbine
+
+- [ ] Start isolated Oasis with `devmap oasis` and set `g_allowDropWeapon 1`.
+  Join with two Allied Engineers. Set `cg_parazitRifleTest 1` before connecting on the first client only.
+  Select the M1 Carbine on the opted-in client and the Garand on the stock client.
+  Confirm the respective 15/30 and 8/16 starting rounds. Verify a shot and reload
+  on the Carbine.
+- [ ] Drop the Carbine using `dropweapon`. With the setting off, the second
+  client should retain its Garand when attempting to pick up the Carbine.
+  Reconnect with the setting on and choose a stock primary weapon. Pick up
+  the dropped Carbine and verify that it retains its clip and reserve.
+- [ ] Verify a Carbine and a Garand obituary in separate encounters. Repeat
+  the loadout test with cheats disabled and confirm both receive the Garand.

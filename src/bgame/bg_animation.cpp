@@ -1623,6 +1623,21 @@ void BG_UpdateConditionValue( int client, int condition, int value, qboolean che
 	// to BitSet an insane value if checkConversion was false but this
 	// anim was ANIM_CONDTYPE_BITFLAGS
 	if (checkConversion == qtrue) {
+		if (condition == ANIM_COND_WEAPON || condition == ANIM_COND_ENEMY_WEAPON) {
+			// The stock player animation scripts use existing weapon conditions.
+			switch (value) {
+				case WP_PARAZIT_RIFLE:
+				case WP_PARAZIT_SCOPED:
+					value = WP_CARBINE;
+					break;
+				case WP_PARAZIT_AUTOMATIC:
+					value = WP_MP40;
+					break;
+				case WP_PARAZIT_LAUNCHER:
+					value = WP_PANZERFAUST;
+					break;
+			}
+		}
 		if (animConditionsTable[condition].type == ANIM_CONDTYPE_BITFLAGS) {
 
 			// we may need to convert to bitflags
