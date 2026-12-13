@@ -6,6 +6,7 @@
 #include <game/g_antirush.h>
 #include <game/przac/przac_server.h>
 #include <bgame/parazit_auth_shared.h>
+#include <bgame/parazit_arsenal.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_main_ext.h>
 #include <game/parazit_camera_rules.h>
@@ -666,7 +667,7 @@ void G_TeamDataForString( const char* teamstr, int clientNum, team_t* team, spec
 SetTeam
 =================
 */
-qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons ) {
+qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons, int arsenalId ) {
 	team_t				team, oldTeam;
 	gclient_t			*client;
 	int					clientNum;
@@ -845,7 +846,7 @@ qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t
 	}
 
 	if( setweapons ) {
-		G_SetClientWeapons( ent, w1, w2, qfalse );
+		G_SetClientWeapons( ent, w1, w2, qfalse, arsenalId );
 	}
 
 	// get and distribute relevent paramters
@@ -1329,15 +1330,28 @@ qboolean G_IsWeaponDisabled( gentity_t* ent, weapon_t weapon, qboolean quiet ) {
 	return qfalse;
 }
 
-void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient ) {
+void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient, int arsenalId ) {
 	qboolean changed = qfalse;
+	auto &session = ent->client->sess;
+	const bool arsenalAllowed = w1 == WP_PARAZIT_AUTOMATIC && BG_ArsenalCarrier(arsenalId) == w1 &&
+	                            BG_ArsenalAvailable(static_cast<ArsenalWeapon>(arsenalId),
+	                                                session.sessionTeam, session.latchPlayerType) &&
+	                            g_cheats.integer && !g_knifeonly.integer && ent->client->pers.parazitRifleTest;
+	if (w1 == WP_PARAZIT_AUTOMATIC && !arsenalAllowed) w1 = WP_NONE;
+	if (w2 == WP_PARAZIT_AUTOMATIC) w2 = WP_NONE;
+	const bool primaryDisabled = G_IsWeaponDisabled(ent, w1, qfalse);
+	const int latchedId = arsenalAllowed && !primaryDisabled ? arsenalId : 0;
+	if (session.latchArsenalWeapon != latchedId) {
+		session.latchArsenalWeapon = latchedId;
+		changed = qtrue;
+	}
 
 	if( ent->client->sess.latchPlayerWeapon2 != w2 ) {
 		ent->client->sess.latchPlayerWeapon2 = w2;
 		changed = qtrue;
 	}
 
-	if( !G_IsWeaponDisabled( ent, w1, qfalse ) ) {
+	if (!primaryDisabled) {
 		if( ent->client->sess.latchPlayerWeapon != w1 ) {
 			ent->client->sess.latchPlayerWeapon = w1;
 			changed = qtrue;
@@ -1363,7 +1377,7 @@ Cmd_Team_f
 void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	char		s[MAX_TOKEN_CHARS];
 	char		ptype[4];
-	char		weap[4], weap2[4];
+	char		weap[4], weap2[4], variant[3];
 	weapon_t	w, w2;
 
 	if ( trap_Argc() < 2 ) {
@@ -1393,6 +1407,8 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	trap_Argv( 2, ptype,	sizeof( ptype	));
 	trap_Argv( 3, weap,		sizeof( weap	));
 	trap_Argv( 4, weap2,	sizeof( weap2	));
+	trap_Argv( 5, variant, sizeof(variant));
+	const int arsenalId = variant[0] >= '1' && variant[0] <= '9' && !variant[1] ? variant[0] - '0' : 0;
 
 	w =		(weapon_t)atoi( weap );
 	w2 =	(weapon_t)atoi( weap2 );
@@ -1406,8 +1422,8 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 		ent->client->sess.latchPlayerType = PC_SOLDIER;
 	}
 
-	if( !SetTeam( ent, s, qfalse, w, w2, qtrue ) ) {
-		G_SetClientWeapons( ent, w, w2, qtrue );
+	if( !SetTeam( ent, s, qfalse, w, w2, qtrue, arsenalId ) ) {
+		G_SetClientWeapons( ent, w, w2, qtrue, arsenalId );
 	}
 }
 
@@ -1419,6 +1435,10 @@ void Cmd_ResetSetup_f( gentity_t* ent ) {
 	}
 
 	ent->client->sess.latchPlayerType =		ent->client->sess.playerType;
+	if (ent->client->sess.latchArsenalWeapon != ent->client->sess.playerArsenalWeapon) {
+		ent->client->sess.latchArsenalWeapon = ent->client->sess.playerArsenalWeapon;
+		changed = qtrue;
+	}
 	
 	if( ent->client->sess.latchPlayerWeapon != ent->client->sess.playerWeapon ) {
 		ent->client->sess.latchPlayerWeapon = ent->client->sess.playerWeapon;
