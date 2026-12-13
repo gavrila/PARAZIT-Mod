@@ -95,3 +95,5 @@ The isolated Oasis dedicated-engine probe used the 4fa3fb7 Linux CI module. It a
 ## Combat camera follow-up
 
 A real hand-grenade throw on isolated Oasis using the d6a31fc Windows client opened the inset on the right, with the wall and floor visible during upward flight. The position has since moved lower so its label clears the upper-right mission HUD. Linux unit checks passed for upward and vertical trajectories, projectiles with near-zero horizontal speed, and tracking reset. Individual weapon passes and monochrome rendering remain open.
+
+The 3cd40bf mixed-platform and quick Linux builds passed. The matching Linux qagame and Windows x86 cgame ran on isolated Oasis with one matching pure PK3. The right-hand artillery inset appeared 0.7 seconds after the call, remained visible 6.75 and 16 seconds into the salvo, and was gone at 19.6 seconds after the final impacts. The isolated relay was restored. The extended Signals barrage and monochrome rendering remain open.
