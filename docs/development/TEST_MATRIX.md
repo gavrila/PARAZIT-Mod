@@ -17,7 +17,7 @@
 
 ## Consolidated WWII arsenal pass
 
-Run deterministic generation, native compilation and PK3 checks during development. Run the interactive pass after all nine are present in the development package. For each weapon confirm the correct Limbo team/class availability, selection persistence, first- and third-person visuals and effects, drop/pickup and ammo, reload/scope behavior where applicable, sound, kill notification and independent stats. Repeat in Campaign across changes of map and client slots, then verify Omni-Bot and supported client targets.
+Run deterministic generation, native compilation and PK3 checks during development. Run the interactive pass after both launchers are present in the development package. For each weapon confirm the correct Limbo team/class availability, selection persistence, first- and third-person visuals and effects, drop/pickup and ammo, reload behavior, sound, kill notification and independent stats. Repeat in Campaign across changes of map and client slots, then verify Omni-Bot and supported client targets.
 
 ### Isolated test setup
 
@@ -34,3 +34,14 @@ Use the modules and PK3 from one verified build. Start an isolated server in Cam
 | Campaign | Repeat selection and variant visibility after a map change, reconnect and slot reuse. Verify one country and masked-IP announcement per true join. Keep MapVote and Advanced Map Rotation disabled. |
 
 The automated package suite also verifies that each launcher script references its own distinct, structurally valid missile MD3 and the rocket trail. Run all six package cases against the same source commit used to build the native modules.
+
+## Revised 2.6.0 candidate
+
+- Six combat media package tests passed on the revised two-weapon source.
+- Deterministic generation reproduced all 42 tracked combat media assets.
+- Static diff from the arsenal backup confirms the SERVER INFO menu
+  definitions and front-end menu injection were not changed.
+- PR #17 is open in draft. Exact-head GitHub Actions and local Linux x64 and
+  Windows x86 builds are in progress. This is not a release commit.
+- Runtime launcher, Omni-Bot, UI aspect-ratio, clean install, upgrade,
+  database-preservation and full multiplatform checks remain open.

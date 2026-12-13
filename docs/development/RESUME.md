@@ -114,3 +114,10 @@ isolated server. The e5113210b37c fixture predates this scope change.
 Do not merge, tag, or publish before the final release gates pass.
 
 Launcher authorization now uses latched server CVAR `g_parazitLaunchers` (default 0) and the existing userinfo capability. Use `+set g_parazitLaunchers 1` for the isolated Campaign runtime. Test without enabling cheats.
+
+Build checkpoint: candidate `6b6274953af3` is on PR #17. Its isolated
+guest checkout is `~/release-6b6274953af3` and the single build log is
+`~/rebuild-release-6b6274953af3.log`. The corrected build generates
+platform metadata with explicit `PLATFORM` and `VARIANT` environment
+values. Wait for LINUX_EXIT and WIN32_EXIT before staging a new runtime
+fixture. The former nine-weapon pack must not be used for release tests.
