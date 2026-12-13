@@ -181,6 +181,7 @@ Latched settings take effect after a restart.
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `0` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |
 | `g_parazitKillCam` | `1` | `1` | Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent. |
+| `g_parazitLaunchers` | `0` | `0` (latched) | Enable team-specific Soldier launchers for capable clients (0: off, 1: on). Takes effect on map load. |
 | `g_parazitMVP` | `0` | `0` | Announce the highest-scoring human player at live match end (0: off, 1: on). |
 | `g_parazitNemesis` | `0` | `0` | Optional repeated-opponent kill announcements and rewards (0: off, 1: on). |
 | `g_parazitNemesisKills` | `3` | `3` | Human kills of the same opponent that trigger nemesis status (2-100 per map). |

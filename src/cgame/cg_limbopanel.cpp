@@ -2836,7 +2836,8 @@ static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant) {
 		if (index++ == number) return WP_STEN;
 	}
 
-	if (!strcmp(Info_ValueForKey(CG_ConfigString(CS_SYSTEMINFO), "sv_cheats"), "1")) {
+	if (!strcmp(Info_ValueForKey(CG_ConfigString(CS_SERVERINFO), "g_parazitLaunchers"), "1") &&
+	    !cvars::bg_sniperWar.ivalue && !cvars::bg_panzerWar.ivalue) {
 		char enabled[8];
 		trap_Cvar_VariableStringBuffer(PARAZIT_RIFLE_TEST_CAPABILITY, enabled, sizeof(enabled));
 		if (!strcmp(enabled, "1")) {

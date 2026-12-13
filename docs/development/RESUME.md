@@ -112,3 +112,5 @@ launchers with a safe server opt-in. Complete the Profile menu and
 launcher asset audits, then build and test the exact candidate on an
 isolated server. The e5113210b37c fixture predates this scope change.
 Do not merge, tag, or publish before the final release gates pass.
+
+Launcher authorization now uses latched server CVAR `g_parazitLaunchers` (default 0) and the existing userinfo capability. Use `+set g_parazitLaunchers 1` for the isolated Campaign runtime. Test without enabling cheats.

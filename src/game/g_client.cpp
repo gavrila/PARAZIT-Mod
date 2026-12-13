@@ -3,6 +3,7 @@
 #include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
+#include <game/g_parazit.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
 #include <bgame/parazit_auth_shared.h>
@@ -921,7 +922,7 @@ bool G_CanUseParazitRifle(const gclient_t *) {
 }
 
 bool G_CanUseArsenalVariant(const gclient_t *client, int weapon, int id, int playerClass) {
-    return g_cheats.integer && !g_knifeonly.integer && !cvars::bg_sniperWar.ivalue &&
+    return g_parazitLaunchers.integer == 1 && !g_knifeonly.integer && !cvars::bg_sniperWar.ivalue &&
            !cvars::bg_panzerWar.ivalue && client->pers.parazitRifleTest &&
            BG_ArsenalNeedsVariantSelection(weapon) && BG_ArsenalCarrier(id) == weapon &&
            BG_ArsenalAvailable(static_cast<ArsenalWeapon>(id), client->sess.sessionTeam, playerClass);
