@@ -3881,7 +3881,7 @@ static void Cmd_DropMagazine_f( gentity_t *ent ) {
 		return;
 	}
 	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
-	const int rounds = GetAmmoTableData(weapon)->maxclip;
+	const int rounds = BG_PlayerWeaponClipSize(donor.ps, weapon);
 	if ( ammo == WP_NONE || rounds <= 0 || donor.ps.ammo[ammo] < rounds ) {
 		return;
 	}
@@ -3901,6 +3901,7 @@ static void Cmd_DropMagazine_f( gentity_t *ent ) {
 	pack->parent = ent;
 	pack->count = rounds;
 	pack->droppedMagazineAmmo = ammo;
+	pack->droppedMagazineVariant = BG_IsArsenalCarrier(weapon) ? donor.ps.stats[STAT_PARAZIT_ARSENAL] : 0;
 	pack->droppedMagazineTeam = donor.sess.sessionTeam;
 	pack->nextthink = level.time + 1000 * static_cast<int>(Com_Clamp(3, 30, g_parazitAmmoDropLifetime.integer));
 	donor.ps.ammo[ammo] -= rounds;
@@ -3919,7 +3920,8 @@ static void Cmd_ShareClip_f( gentity_t *ent ) {
 	}
 
 	const weapon_t weapon = static_cast<weapon_t>(donor.ps.weapon);
-	if ( !IS_AUTORELOAD_WEAPON(weapon) || !COM_BitCheck(donor.ps.weapons, weapon) ) {
+	if (weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ||
+	    !IS_AUTORELOAD_WEAPON(weapon) || !COM_BitCheck(donor.ps.weapons, weapon)) {
 		trap_SendServerCommand( ent->s.number, "cp \"Equip a magazine-fed weapon to share ammo.\"" );
 		return;
 	}
@@ -3931,28 +3933,20 @@ static void Cmd_ShareClip_f( gentity_t *ent ) {
 	}
 
 	const weapon_t ammo = BG_FindAmmoForWeapon( weapon );
-	const int clipSize = GetAmmoTableData(weapon)->maxclip;
+	const int clipSize = BG_PlayerWeaponClipSize(donor.ps, weapon);
 	if ( clipSize <= 0 || donor.ps.ammo[ammo] < clipSize ) {
 		trap_SendServerCommand( ent->s.number, "cp \"You need a full spare magazine.\"" );
 		return;
 	}
 
 	gclient_t &recipient = *teammate->client;
-	bool compatible = false;
-	for ( int i = WP_NONE + 1; i < WP_NUM_WEAPONS; ++i ) {
-		const weapon_t candidate = static_cast<weapon_t>(i);
-		if ( IS_AUTORELOAD_WEAPON(candidate) && COM_BitCheck(recipient.ps.weapons, candidate) &&
-			BG_FindAmmoForWeapon(candidate) == ammo ) {
-			compatible = true;
-			break;
-		}
-	}
-	if ( !compatible ) {
+	const int variant = BG_IsArsenalCarrier(weapon) ? donor.ps.stats[STAT_PARAZIT_ARSENAL] : 0;
+	if (!G_CanReceiveMagazine(recipient, ammo, variant)) {
 		trap_SendServerCommand( ent->s.number, "cp \"That teammate cannot use this ammunition.\"" );
 		return;
 	}
 
-	const int capacity = BG_MaxAmmoForWeapon( ammo, recipient.sess.skill );
+	const int capacity = BG_PlayerWeaponReserveLimit(recipient.ps, ammo, recipient.sess.skill);
 	if ( capacity - recipient.ps.ammo[ammo] < clipSize ) {
 		trap_SendServerCommand( ent->s.number, "cp \"That teammate has no room for a full magazine.\"" );
 		return;

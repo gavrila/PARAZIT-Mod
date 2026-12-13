@@ -75,3 +75,5 @@ Native build metadata now identifies 2.6.0 as development, including optimized r
 Automatic reload sound timing now matches the detachable magazine animation. The PK3 test verifies the sample length to one animation frame. The five updated WAVs remain original synthesis. The M1 Carbine and MP38 recording sources require sign-in for original downloads, so their references and licenses are documented for comparison.
 
 The 2.6.0 development checkpoint 1215c5a is on PR #17. Its multiplatform run 49102686088 is queued. Fixed third-person animation conditions so automatic and launcher carriers reuse stock SMG and launcher stances, and the scoped carrier remaps only weapon conditions. The isolated Linux build is still compiling its dependencies.
+
+Manual ammo sharing and dropped magazines now check the logical variant before transferring rounds. Identical carriers with different variant IDs cannot exchange magazines. Existing stock ammo compatibility still uses the shared reserve index. Add both transfer paths to the consolidated match check.

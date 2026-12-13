@@ -1156,7 +1156,8 @@ extern int weapAlts[];	// defined in bg_misc.c
 				weapon==WP_SILENCED_COLT	|| weapon==WP_SILENCER		|| \
 				weapon==WP_GARAND	|| weapon==WP_K43_SCOPE		|| weapon==WP_FG42SCOPE		|| \
 				BG_IsAkimboWeapon(weapon) || weapon==WP_MOBILE_MG42_SET || \
-				weapon==WP_PPSH || weapon==WP_PARAZIT_RIFLE \
+				weapon==WP_PPSH || weapon==WP_PARAZIT_RIFLE || \
+				weapon==WP_PARAZIT_AUTOMATIC || weapon==WP_PARAZIT_SCOPED \
 			)
 
 // entityState_t->event values

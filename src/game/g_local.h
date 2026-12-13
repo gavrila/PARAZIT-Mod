@@ -460,6 +460,7 @@ struct gentity_s {
 	int			count2;
 	int			droppedWeaponReserve;
 	weapon_t	droppedMagazineAmmo;
+	int			droppedMagazineVariant;
 	int			droppedMagazineTeam;
 
 	int			grenadeExplodeTime;	// we've caught a grenade, which was due to explode at this time
@@ -2767,6 +2768,7 @@ void G_TempTraceIgnoreEntity( gentity_t* ent );
 void G_TempTraceIgnorePlayersAndBodies( void );
 
 qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent );
+bool G_CanReceiveMagazine(const gclient_t &client, weapon_t ammo, int variant);
 qboolean G_CanHaveDualSMG( gentity_t* ent );
 qboolean G_HasDualSMG( gentity_t* ent );
 

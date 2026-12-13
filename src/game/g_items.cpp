@@ -560,6 +560,20 @@ static qboolean G_HasHeavyWeapon( gentity_t* ent ) {
 	return qfalse;
 }
 
+bool G_CanReceiveMagazine(const gclient_t &client, weapon_t ammo, int variant) {
+	if (BG_IsArsenalCarrier(ammo)) {
+		return variant != 0 && BG_ArsenalCarrier(variant) == ammo &&
+		       client.ps.stats[STAT_PARAZIT_ARSENAL] == variant &&
+		       COM_BitCheck(client.ps.weapons, ammo);
+	}
+	for (int i = WP_KNIFE; i < WP_NUM_WEAPONS; ++i) {
+		const auto weapon = static_cast<weapon_t>(i);
+		if (IS_AUTORELOAD_WEAPON(weapon) && COM_BitCheck(client.ps.weapons, weapon) &&
+		    BG_FindAmmoForWeapon(weapon) == ammo) return true;
+	}
+	return false;
+}
+
 qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent ) {
 	if (BG_ArsenalNeedsVariantSelection(weapon)) {
 		for (const auto &definition : parazitArsenal) {
@@ -652,14 +666,11 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 			recipient.ps.pm_type != PM_NORMAL || (recipient.ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ) {
 			return 0;
 		}
-		for ( int i = WP_KNIFE; i < WP_NUM_WEAPONS; ++i ) {
-			const auto weapon = static_cast<weapon_t>(i);
-			if ( IS_AUTORELOAD_WEAPON(weapon) && COM_BitCheck(recipient.ps.weapons, weapon) &&
-				BG_FindAmmoForWeapon(weapon) == ammo &&
-				ParazitMagazineFits(recipient.ps.ammo[ammo], BG_MaxAmmoForWeapon(ammo, recipient.sess.skill), ent->count) ) {
-				recipient.ps.ammo[ammo] += ent->count;
-				return -1;
-			}
+		const int capacity = BG_PlayerWeaponReserveLimit(recipient.ps, ammo, recipient.sess.skill);
+		if (G_CanReceiveMagazine(recipient, ammo, ent->droppedMagazineVariant) &&
+		    ParazitMagazineFits(recipient.ps.ammo[ammo], capacity, ent->count)) {
+			recipient.ps.ammo[ammo] += ent->count;
+			return -1;
 		}
 		return 0;
 	}
