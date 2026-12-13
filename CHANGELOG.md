@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 2.6.x (unreleased)
+## 2.6.0 (unreleased)
 
 ### Added
 
