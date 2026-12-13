@@ -75,16 +75,19 @@ struct ArsenalAutomaticProfile {
 	int spawnReserve;
 	int reloadMilliseconds;
 	int shotIntervalMilliseconds;
+	int damage;
+	int spread;
+	meansOfDeath_t mod;
 };
 
 constexpr ArsenalAutomaticProfile BG_ArsenalAutomaticProfile(int id) {
 	if (!BG_ArsenalDefinition(id)) return {};
 	switch (static_cast<ArsenalWeapon>(id)) {
-		case ArsenalWeapon::Bar: return {20, 60, 2600, 130};
-		case ArsenalWeapon::Dp27: return {47, 94, 3600, 120};
-		case ArsenalWeapon::Mp38: return {32, 64, 2300, 125};
-		case ArsenalWeapon::Mp41: return {32, 64, 2200, 120};
-		case ArsenalWeapon::Beretta: return {40, 80, 2500, 105};
+		case ArsenalWeapon::Bar: return {20, 60, 2600, 130, 26, 450, MOD_PARAZIT_BAR};
+		case ArsenalWeapon::Dp27: return {47, 94, 3600, 120, 25, 480, MOD_PARAZIT_DP27};
+		case ArsenalWeapon::Mp38: return {32, 64, 2300, 125, 18, 620, MOD_PARAZIT_MP38};
+		case ArsenalWeapon::Mp41: return {32, 64, 2200, 120, 18, 590, MOD_PARAZIT_MP41};
+		case ArsenalWeapon::Beretta: return {40, 80, 2500, 105, 17, 580, MOD_PARAZIT_BERETTA};
 		default: return {};
 	}
 }
@@ -94,7 +97,8 @@ constexpr bool BG_ArsenalAutomaticProfilesMatchRoster() {
 		const auto profile = BG_ArsenalAutomaticProfile(static_cast<int>(definition.id));
 		if (definition.family == ArsenalFamily::Automatic) {
 			if (profile.clipSize <= 0 || profile.spawnReserve < profile.clipSize ||
-			    profile.reloadMilliseconds <= 0 || profile.shotIntervalMilliseconds <= 0) return false;
+			    profile.reloadMilliseconds <= 0 || profile.shotIntervalMilliseconds <= 0 ||
+			    profile.damage <= 0 || profile.spread <= 0 || profile.mod == MOD_UNKNOWN) return false;
 		} else if (profile.clipSize != 0) {
 			return false;
 		}

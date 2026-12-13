@@ -371,6 +371,11 @@ char *modNames[] =
 	"MOD_PPSH",
 	"MOD_SHOVE",
 	"MOD_PARAZIT_RIFLE",
+	"MOD_PARAZIT_BAR",
+	"MOD_PARAZIT_DP27",
+	"MOD_PARAZIT_MP38",
+	"MOD_PARAZIT_MP41",
+	"MOD_PARAZIT_BERETTA",
 };
 
 /*
@@ -915,6 +920,11 @@ qboolean IsHeadShotWeapon (int mod) {
         case MOD_K43_SCOPE:
         case MOD_CARBINE:
         case MOD_PARAZIT_RIFLE:
+        case MOD_PARAZIT_BAR:
+        case MOD_PARAZIT_DP27:
+        case MOD_PARAZIT_MP38:
+        case MOD_PARAZIT_MP41:
+        case MOD_PARAZIT_BERETTA:
         case MOD_GARAND:
         case MOD_GARAND_SCOPE:
         case MOD_SILENCER:

@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_arsenal.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_parazit.h>
@@ -3975,6 +3976,11 @@ Bullet_Fire_Extended(
         }
     }
 
+    const int weapon = actor->s.weapon;
+    const auto mod = weapon == WP_PARAZIT_AUTOMATIC && actor->client
+                     ? BG_ArsenalAutomaticProfile(actor->client->ps.stats[STAT_PARAZIT_ARSENAL]).mod
+                     : GetAmmoTableData(weapon)->mod;
+
     // Inflict Damage
     if (trx.resultIsPlayer()) {
         g_clientObjects[ traceEnt.s.number ].takeBulletDamageFrom(
@@ -3982,7 +3988,7 @@ Bullet_Fire_Extended(
             g_clientObjects[ actor->s.number ],
             damage,
             distanceFalloff,
-            GetAmmoTableData(actor->s.weapon)->mod);
+            mod);
     } else if (traceEnt.takedamage) {
         G_Damage(
             &traceEnt,
@@ -3992,7 +3998,7 @@ Bullet_Fire_Extended(
             trx.data.endpos,
             damage,
             (distanceFalloff ? DAMAGE_DISTANCEFALLOFF : 0 ),
-            GetAmmoTableData( actor->s.weapon )->mod );
+            mod );
 
         // allow bullets to "pass through" func_explosives if they break by taking another simultanious shot
         if (traceEnt.s.eType == ET_EXPLOSIVE) {
@@ -4902,6 +4908,16 @@ void FireWeapon( gentity_t *ent ) {
 		aimSpreadScale = 1.0f;
 		Bullet_Fire( ent, KAR98_SPREAD*aimSpreadScale, KAR98_DAMAGE, qfalse );
 		break;
+	case WP_PARAZIT_AUTOMATIC: {
+		const int id = ent->client->ps.stats[STAT_PARAZIT_ARSENAL];
+		const auto profile = BG_ArsenalAutomaticProfile(id);
+		if (!g_cheats.integer || g_knifeonly.integer || !ent->client->pers.parazitRifleTest ||
+		    !COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_AUTOMATIC) ||
+		    !BG_ArsenalAvailable(static_cast<ArsenalWeapon>(id), ent->client->sess.sessionTeam,
+		                        ent->client->sess.playerType) || profile.damage <= 0) return;
+		Bullet_Fire(ent, profile.spread * aimSpreadScale, profile.damage, qtrue);
+		break;
+	}
 	case WP_PARAZIT_RIFLE:
 		Bullet_Fire(ent, G_GetWeaponSpread(WP_PARAZIT_RIFLE) * aimSpreadScale,
 		            G_GetWeaponDamage(WP_PARAZIT_RIFLE), qtrue);

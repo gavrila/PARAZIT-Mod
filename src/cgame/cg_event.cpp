@@ -529,6 +529,31 @@ static void CG_Obituary( entityState_t *ent ) {
 			message2 = "'s M1 Carbine";
 			break;
 
+		case MOD_PARAZIT_BAR:
+			message = "was killed by";
+			message2 = "'s M1918A2 BAR";
+			break;
+
+		case MOD_PARAZIT_DP27:
+			message = "was killed by";
+			message2 = "'s DP-27";
+			break;
+
+		case MOD_PARAZIT_MP38:
+			message = "was killed by";
+			message2 = "'s MP38";
+			break;
+
+		case MOD_PARAZIT_MP41:
+			message = "was killed by";
+			message2 = "'s MP41";
+			break;
+
+		case MOD_PARAZIT_BERETTA:
+			message = "was killed by";
+			message2 = "'s Beretta M38A";
+			break;
+
 		case MOD_CARBINE: // same weapon really
 		case MOD_GARAND:
 			message = "was killed by";
