@@ -78,3 +78,8 @@ requires consent for reuse of files in the PK3. The inspected
 [beta 6 distribution](https://wolffiles.eu/files/nq-v1-2-9-b6) supplies no
 separate grant for these five sets. Original PARAZIT replacements remain
 required.
+
+The user-supplied beta 5 ZIP contains the same client asset PK3 as beta 6,
+verified byte-for-byte by SHA-256
+`692841a3750dd0f70998967a54c40c7a00fd66b76434e193de4e7bdbb788d8f5`.
+The beta 5 top-level README repeats the same consent requirement.
