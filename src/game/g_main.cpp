@@ -107,6 +107,7 @@ vmCvar_t		g_redlimbotime;
 vmCvar_t		g_bluelimbotime;
 // charge times for character class special weapons
 vmCvar_t		g_medicChargeTime;
+static vmCvar_t g_parazitCPR;
 vmCvar_t		g_engineerChargeTime;
 vmCvar_t		g_LTChargeTime;
 vmCvar_t		g_soldierChargeTime;
@@ -662,6 +663,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_redlimbotime, "g_redlimbotime", "30000", CVAR_SERVERINFO | CVAR_LATCH, 0, qfalse },
 	{ &g_bluelimbotime, "g_bluelimbotime", "30000", CVAR_SERVERINFO | CVAR_LATCH, 0, qfalse },
 	{ &g_medicChargeTime, "g_medicChargeTime", "45000", CVAR_LATCH, 0, qfalse, qtrue },
+	{ &g_parazitCPR, "g_parazitCPR", "0", CVAR_ARCHIVE, 0, qfalse, qtrue },
 	{ &g_engineerChargeTime, "g_engineerChargeTime", "30000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_LTChargeTime, "g_LTChargeTime", "40000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_soldierChargeTime, "g_soldierChargeTime", "20000", CVAR_LATCH, 0, qfalse, qtrue },
