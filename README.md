@@ -6,17 +6,22 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## PARAZIT-Mod 2.4.5 Stable
+## PARAZIT-Mod 3.0.0 development
+
+This branch builds `parazit-3.0.0.pk3`. Use matching client and server artifacts from the same commit in an isolated installation. Validation is still in progress. For production, use the latest published stable release.
+
+The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
+
+## Package and gameplay features
 
 The Full package includes the client PK3, matching server modules, public
 configuration, and installation documentation. Upgrade the server and clients
-together. The release preserves authenticated player identities and migrates
-supported previous database and PRZAC files.
+together. Back up player databases and PRZAC files before any migration.
 
 - Use time windows, weights, persistent history, and MapVote popularity to configure objective rotation.
 - Manage Omni-Bot population, difficulty, and classes per map, with population and skill-based balancing.
 - Save lifetime player stats, enforce temporary punishments, and retain eligible reconnect cooldowns and round XP.
-- View the authenticated Player Profile from the main menu or bind `parazitprofile` to a key. The 2.5.0 development branch includes permanent ranks and UTC challenges when lifetime statistics are enabled.
+- View the authenticated Player Profile from the main menu or bind `parazitprofile` to a key. Enable lifetime statistics for permanent ranks and UTC challenges.
 - Browse permanent ranks, UTC challenges, and five lifetime progression medals from the Player Profile. Medal unlocks use credited kills against authenticated human opponents and survive reconnects.
 - View the authenticated lifetime kill leaderboard from the Player Profile or `!stats --top`.
 - Configure server-authorized Panzer, mortar, rifle-grenade, hand-grenade, artillery, Limbo objective, and optional post-death camera views in **PARAZIT Options → Cameras**.

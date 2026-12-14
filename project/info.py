@@ -238,7 +238,7 @@ class Project:
             this.versionMinor,
             this.versionPoint )
 
-        this.titlex = "%s ^xv%s%d.%d.%d" % (
+        this.titlex = "%s ^7v%s%d.%d.%d" % (
             this.namex,
             this.nightly,
             this.versionMajor,

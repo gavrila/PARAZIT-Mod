@@ -164,7 +164,7 @@ Enemy Territory 2.60b, ET:Legacy, Windows/Linux/macOS supported arches, Android/
 
 ## Target release
 - Version: **PARAZIT-Mod 3.0.0 Stable**
-- Game branding string (target): `^1PA^3RAZ^4IT^2-Mod ^xv3.0.0` (apply consistently where version/branding is defined)
+- Game branding string (target): `^1PA^3RAZ^4IT^2-Mod ^7v3.0.0` (apply consistently where version/branding is defined)
 - Maintainer: `{PRZ}Gavrila`
 - Website: https://www.parazit.ro
 - Update README.md, CHANGELOG.md (English), GitHub Wiki, server docs, `parazit.cfg`, CVAR docs, asset attribution/licenses, install instructions. Generate validated packages + SHA256; verify Actions. Publish Stable only after all mandatory requirements and release validation pass.
@@ -198,7 +198,7 @@ The following policy is in effect (from user directive) and must be followed:
 - Builds/tests: use supported toolchains; validate listed platforms/targets per MASTER; fix and rebuild on failures; run available tests; never fabricate results.
 - Error recovery: investigate/fix/retry safely; if upstream asset unavailable find legitimate alternative or create original compatible replacement; if license blocks copying create original alternative; if exists validate/improve (no duplication); if blocked record in `docs/development/3.0.0-status.md` and continue.
 - Persistence: keep `AGENTS.md` and `docs/development/3.0.0-*.md` current (completed/pending files/decisions/tests/builds/commits/blockers/next task). Save/push checkpoints regularly; before limit exhaustion preserve full state; resume from latest checkpoint without repeating completed work.
-- Release (only after all mandatory validation passes): regression, removals verified, weapons/models/textures validated, build targets, DB migrations, network compat, PK3s, Actions green, update README/CHANGELOG (EN)/Wiki/`parazit.cfg`/CVAR docs/install/attribution+licenses, packages + SHA256, checklist complete. Target **PARAZIT-Mod 3.0.0 Stable**, branding `^1PA^3RAZ^4IT^2-Mod ^xv3.0.0`, maintainer `{PRZ}Gavrila`, site https://www.parazit.ro. Merge to `main` and publish only if permissions/approvals allow; never publish incomplete/untested.
+- Release (only after all mandatory validation passes): regression, removals verified, weapons/models/textures validated, build targets, DB migrations, network compat, PK3s, Actions green, update README/CHANGELOG (EN)/Wiki/`parazit.cfg`/CVAR docs/install/attribution+licenses, packages + SHA256, checklist complete. Target **PARAZIT-Mod 3.0.0 Stable**, branding `^1PA^3RAZ^4IT^2-Mod ^7v3.0.0`, maintainer `{PRZ}Gavrila`, site https://www.parazit.ro. Merge to `main` and publish only if permissions/approvals allow; never publish incomplete/untested.
 - Loop: **AUDIT → IMPLEMENT → COMPILE → TEST → FIX → VALIDATE → DOCUMENT → COMMIT → PUSH → CONTINUE** while actionable approved tasks remain. Do not voluntarily stop with remaining actionable work; do not return only a plan—perform development.
 
 **Start now:** synchronize/audit done at branch creation; maintain `docs/development/*` as source of truth for resume.
