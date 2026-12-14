@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- Keep Player Profile pages registered with older menu lists and reduce text sizes across the gold profile panels.
 - Preserve the active and latched M1 Bazooka selection through a round restart.
 - Restore stock map alarm entities and sirens.
 

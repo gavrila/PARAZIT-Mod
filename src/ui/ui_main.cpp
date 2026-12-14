@@ -1385,6 +1385,14 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 		}
 	}
 
+	// Older menu lists can omit Player Profile and its pages.
+	if (!Menus_FindByName("parazit_playerprofile")) {
+		UI_ParseMenu("ui/parazit_playerprofile.menu");
+	}
+	if (!Menus_FindByName("parazit_leaderboard")) {
+		UI_ParseMenu("ui/parazit_leaderboard.menu");
+	}
+
 	UI_ApplyParazitMenuArt();
 	Com_DPrintf("UI menu load time = %d milli seconds\n", trap_Milliseconds() - start);
 
@@ -4412,6 +4420,20 @@ void UI_RunMenuScript(char **args) {
 	menuDef_t *menu;
 
 	if (String_Parse(args, &name)) {
+
+		if (!Q_stricmp(name, "parazitProfileNavigate")) {
+			const char *from;
+			const char *target;
+			if (String_Parse(args, &from) && String_Parse(args, &target)) {
+				if (Menus_FindByName(target)) {
+					Menus_CloseByName(from);
+					Menus_ActivateByName(target, qtrue);
+				} else {
+					Com_Printf(S_COLOR_YELLOW "Player Profile menu is unavailable: %s\n", target);
+				}
+			}
+			return;
+		}
 
 		if (!Q_stricmp(name, "parazitProfileRequest")) {
 			for (const char* field : {"Rank", "XP", "Combat", "Accuracy", "Matches", "Playtime", "Daily", "Weekly", "Title", "Flag", "Fraction"}) {

@@ -6,8 +6,9 @@
 
 #define LEADER_ROW( NAME, Y, CVAR ) \
 	itemDef { name NAME rect 132 Y 350 18 type ITEM_TYPE_TEXT cvar CVAR textfont UI_FONT_ARIBLK_16 \
-		textscale .24 fitText 1 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+		textscale 0.20 fitText 1 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
 
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
 #include "ui/menumacros.h"
 
 menuDef {
@@ -17,7 +18,7 @@ menuDef {
 	fullscreen 0
 
 	onOpen { uiScript parazitLeaderboardRequest }
-	onEsc { close parazit_leaderboard ; open parazit_playerprofile }
+	onEsc { uiScript parazitProfileNavigate parazit_leaderboard parazit_playerprofile }
 
 	itemDef { name "frame" rect 110 67 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/przclean/panel_dock" visible 1 decoration }
 	itemDef { name "header" rect 130 79 380 36 style WINDOW_STYLE_SHADER background "ui/przclean/header" visible 1 decoration }
@@ -30,12 +31,12 @@ menuDef {
 		textalign ITEM_ALIGN_CENTER
 		textalignx 190
 		textaligny 24
-		textscale .34
+		textscale 0.28
 		forecolor 1 1 1 1
 		visible 1
 		decoration
 	}
-	itemDef { name "status" rect 132 123 350 18 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboardStatus" textfont UI_FONT_ARIBLK_16 textscale .20 fitText 1 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { name "status" rect 132 123 350 18 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboardStatus" textfont UI_FONT_ARIBLK_16 textscale 0.16 fitText 1 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
 	LEADER_ROW( "leader1", 148, "ui_parazitLeaderboard1" )
 	LEADER_ROW( "leader2", 170, "ui_parazitLeaderboard2" )
 	LEADER_ROW( "leader3", 192, "ui_parazitLeaderboard3" )
@@ -46,6 +47,6 @@ menuDef {
 	LEADER_ROW( "leader8", 302, "ui_parazitLeaderboard8" )
 	LEADER_ROW( "leader9", 324, "ui_parazitLeaderboard9" )
 	LEADER_ROW( "leader10", 346, "ui_parazitLeaderboard10" )
-	BUTTON( 145, 374, 116, 22, "^7REFRESH", .25, 16, uiScript parazitLeaderboardRequest )
-	BUTTON( 379, 374, 116, 22, "^7BACK", .25, 16, close parazit_leaderboard ; open parazit_playerprofile )
+	BUTTON( 145, 374, 116, 22, "^7REFRESH", 0.21, 16, uiScript parazitLeaderboardRequest )
+	BUTTON( 379, 374, 116, 22, "^7BACK", 0.21, 16, uiScript parazitProfileNavigate parazit_leaderboard parazit_playerprofile )
 }
