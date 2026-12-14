@@ -46,9 +46,7 @@ team-balance scenarios.
   Confirm no free spectator view, hidden player location, or historical enemy
   position is revealed.
 - [ ] Trigger bounty and nemesis states with authenticated human opponents.
-- [ ] Enable `cg_parazitBulletWhizz`, confirm nearby enemy bullets play all
-  three sound variants, then disable it and confirm silence.
-  Verify the correct notification/reward and duplicate/repeat-kill limits;
+- [ ] Verify the correct notification/reward and duplicate/repeat-kill limits;
   confirm bots and unauthenticated clients cannot farm permanent rewards.
 - [ ] Finish a match with several eligible players and verify the MVP is
   announced once using the documented match contribution rules. Check ties,
