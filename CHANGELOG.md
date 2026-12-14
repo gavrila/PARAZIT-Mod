@@ -4,6 +4,9 @@
 
 ### Added
 
+- Add server-approved vote presets via `/callvote custom NAME` and `g_customVotes`.
+- Add `/hitregions`, optional Lua `et.GetHitRegions(slot)`, and `/smgranks` for current session statistics.
+- Add graphical death popups with `cg_obituaryLocation 2` and correct standalone Limbo card cropping.
 - Add `cg_liveStats 1` for kills, deaths and score from the latest scoreboard update.
 - Add `/scorePage` to cycle overflow rows on the scoreboard, including spectators.
 - Add an optional short weapon bank overlay with `cg_compactSelector 1` and fireteam health bars with `cg_drawFireteamOverlay 2`.

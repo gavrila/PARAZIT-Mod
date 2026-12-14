@@ -1344,6 +1344,8 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand("specinvite");
 	trap_AddCommand("speclock");
 	trap_AddCommand("specunlock");
+	trap_AddCommand("hitregions");
+	trap_AddCommand("smgranks");
 	trap_AddCommand("statsall");
 	trap_AddCommand("statsdump");
 	trap_AddCommand("timein");

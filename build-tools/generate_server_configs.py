@@ -65,6 +65,7 @@ NOTES = {
     "g_artilleryCooldown": "Per-player delay in seconds between accepted artillery calls (0: disabled, maximum: 300).",
     "URL": "Public server website shown on the loading screen. Leave empty to hide. Use a short public address.",
     "g_weapons": "Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Bits 1 and 2 independently disable Sten and mobile MG42 heat.",
+    "g_customVotes": "Comma-separated preset names for /callvote custom NAME. Use lowercase letters, digits, underscores or hyphens (1-32 characters). Only allow trusted server files under votes/NAME.cfg. Empty disables custom presets.",
     "g_packLifetime": "Seconds before dropped health and ammo packs begin to sink (1 to 300, default: 30).",
     "g_parazitCPR": "Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on).",
     "g_parazitAutomatics": "Enable BAR, StG44 and MP34 loadouts for capable clients (0: off, 1: on). Takes effect on map load.",

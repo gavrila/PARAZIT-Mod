@@ -4066,7 +4066,40 @@ void ClientCommand( int clientNum ) {
 	// OSP
 	} else if(G_commandCheck(ent, cmd, qfalse)) {
 		return;
-	} else if (!Q_stricmp(cmd, "cpr")) {
+	} else if (!Q_stricmp(cmd, "hitregions")) {
+        const auto &hits = ent->client->pers.playerStats.hitRegions;
+        trap_SendServerCommand(clientNum, va("print \"Head %d  Body %d  Arms %d  Legs %d\n\"",
+            hits[HR_HEAD], hits[HR_BODY], hits[HR_ARMS], hits[HR_LEGS]));
+    } else if (!Q_stricmp(cmd, "smgranks")) {
+        int slots[5] = {}, kills[5] = {};
+        for (int i = 0; i < level.maxclients; ++i) {
+            const auto &player = level.clients[i];
+            if (player.pers.connected != CON_CONNECTED || player.sess.sessionTeam == TEAM_SPECTATOR) continue;
+            const auto &stats = player.sess.aWeaponStats;
+            const int total = stats[WS_MP40].kills + stats[WS_THOMPSON].kills +
+                              stats[WS_STEN].kills + stats[WS_PPSH].kills;
+            for (int j = 0; j < 5; ++j) {
+                if (total <= kills[j]) continue;
+                for (int k = 4; k > j; --k) {
+                    slots[k] = slots[k-1];
+                    kills[k] = kills[k-1];
+                }
+                slots[j] = i;
+                kills[j] = total;
+                break;
+            }
+        }
+        char ranks[512] = "SMG kills\n";
+        if (!kills[0]) Q_strcat(ranks, sizeof(ranks), "No scores yet.\n");
+        for (int j = 0; j < 5 && kills[j]; ++j) {
+            char name[MAX_NETNAME];
+            Q_strncpyz(name, level.clients[slots[j]].pers.netname, sizeof(name));
+            for (char *p = name; *p; ++p)
+                if (*p == '"' || *p == '\\' || *p == ';' || static_cast<unsigned char>(*p) < 32) *p = '_';
+            Q_strcat(ranks, sizeof(ranks), va("%d. %s^7  %d\n", j+1, name, kills[j]));
+        }
+        trap_SendServerCommand(clientNum, va("print \"%s\"", ranks));
+    } else if (!Q_stricmp(cmd, "cpr")) {
         // Optional native teammate revive; no syringe statistics or XP.
         if (!g_parazitCPR.integer ||
             cvars::gameState.ivalue != GS_PLAYING ||

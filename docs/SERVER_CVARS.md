@@ -62,6 +62,7 @@ Latched settings take effect after a restart.
 | `g_currentCampaign` | `empty` | Read-only |  |
 | `g_currentCampaignMap` | `0` | Read-only |  |
 | `g_currentRound` | `0` | Engine or session state |  |
+| `g_customVotes` | `empty` | `empty` | Comma-separated preset names for /callvote custom NAME. Use lowercase letters, digits, underscores or hyphens (1-32 characters). Only allow trusted server files under votes/NAME.cfg. Empty disables custom presets. |
 | `g_damageweapons` | `0` | `0` | controls weapon damage modifications. |
 | `g_damagexp` | `0` | `0` | enables XP for weapons damage awarded based on damage inflicted. |
 | `g_debugAlloc` | `0` | `0` | enables debugging of the game's server stack. |

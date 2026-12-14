@@ -2015,7 +2015,10 @@ static void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap
 		CG_LimboPanel_GetWeaponCardIconData( weap, &shader, &w, &h, &s0, &t0, &s1, &t1 );
 		if (definition) {
 			const auto *media = CG_ArsenalWeaponMedia(variant);
-			if (media) {
+			if (media && (media->arsenalLimboCard || media->weaponIcon[0])) {
+				// Standalone cards must not inherit the carrier atlas crop.
+				s0 = t0 = 0.f;
+				s1 = t1 = w = h = 1.f;
 				shader = media->arsenalLimboCard ? media->arsenalLimboCard : media->weaponIcon[0];
 			}
 		}

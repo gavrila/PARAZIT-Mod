@@ -225,6 +225,15 @@ static void CG_Obituary( entityState_t *ent ) {
 		ca = &cgs.clientinfo[attacker];
 	}
 
+	// Mode 2 keeps the native popup queue and falls back to the death icon.
+	if (cg_obituaryLocation.integer == 2 && ca && attacker != target) {
+		const int weapon = CG_ModToWeapon(mod);
+		if (weapon > WP_NONE && weapon < WP_NUM_WEAPONS) {
+			const auto *media = CG_WeaponMediaForPlayer(weapon, attacker);
+			if (media && media->weaponIcon[0]) deathShader = media->weaponIcon[0];
+		}
+	}
+
 	// Jaybird - Obituary Filter
 	if( cg_obituaryFilter.integer == 2)
 		return;

@@ -910,6 +910,11 @@ static void CG_DrawUpperRight( void ) {
 
 	if (cg_liveStats.integer && cg.snap->ps.clientNum == cg.clientNum &&
 	    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR) {
+		if (!cg.demoPlayback && !cg.mvTotalClients && !cg.showScores &&
+		    (cg.time < cg.scoresRequestTime || cg.time - cg.scoresRequestTime >= 5000)) {
+			cg.scoresRequestTime = cg.time;
+			trap_SendClientCommand(cg_parazitScoreboardIntegrity.integer ? "score przac" : "score");
+		}
 		for (int i = 0; i < cg.numScores; ++i) {
 			if (cg.scores[i].client != cg.clientNum) continue;
 			const auto &ci = cgs.clientinfo[cg.clientNum];
