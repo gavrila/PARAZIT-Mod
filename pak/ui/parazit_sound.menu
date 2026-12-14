@@ -32,7 +32,6 @@ menuDef {
 	MULTI( 8, 84,  (SUBWINDOW_WIDTH)-4, 10, "^7TeamKill Sounds:",     .2, 8, "cg_tkSounds",        cvarFloatList { "^1Off" 0 "^dOn" 1 }, "Enable or Disable the 'TeamKiller' sound" )
 	MULTI( 8, 96,  (SUBWINDOW_WIDTH)-4, 10, "^7Goat Sounds:",         .2, 8, "cg_goatSound",       cvarFloatList { "^1Off" 0 "^dStab" 1 "^dThrow" 2 "^dStab + Throw" 3 }, "Knife kills sounds" )
 	MULTI( 8, 108, (SUBWINDOW_WIDTH)-4, 10, "^7Shove Sounds:",        .2, 8, "cg_shoveSounds",     cvarFloatList { "^1Off" 0 "^dOn" 1 }, "Play shove sounds" )
-	MULTI( 8, 120, (SUBWINDOW_WIDTH)-4, 10, "^7Bullet Whizz:",        .2, 8, "cg_parazitBulletWhizz", cvarFloatList { "^1Off" 0 "^dOn" 1 }, "Play a sound when enemy bullets pass nearby" )
 
 	// Voices & Chat
 	SUBWINDOW( 6, 138, (SUBWINDOW_WIDTH), 40, "^oVOICES & CHAT" )

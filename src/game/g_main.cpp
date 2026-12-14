@@ -397,9 +397,6 @@ vmCvar_t        g_canisterKickOwner;
 vmCvar_t        g_canisterKickDistance;
 vmCvar_t        g_parazitGrenadeKickCooldown;
 vmCvar_t        g_parazitGrenadeThrowback;
-vmCvar_t        g_parazitAlarmTrap;
-vmCvar_t        g_parazitAlarmLifetime;
-vmCvar_t        g_parazitAlarmRadius;
 vmCvar_t        g_parazitRevengeXP;
 
 // Dual SMG
@@ -601,9 +598,6 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitBountyMinStreak, "g_parazitBountyMinStreak", "5", CVAR_ARCHIVE },
     { &g_parazitGrenadeKickCooldown, "g_parazitGrenadeKickCooldown", "500", CVAR_ARCHIVE },
     { &g_parazitGrenadeThrowback, "g_parazitGrenadeThrowback", "0", CVAR_ARCHIVE },
-    { &g_parazitAlarmTrap, "g_parazitAlarmTrap", "0", CVAR_ARCHIVE },
-    { &g_parazitAlarmLifetime, "g_parazitAlarmLifetime", "30", CVAR_ARCHIVE },
-    { &g_parazitAlarmRadius, "g_parazitAlarmRadius", "96", CVAR_ARCHIVE },
     { &g_parazitRevengeXP, "g_parazitRevengeXP", "1", CVAR_ARCHIVE },
     { &g_parazitBountyXP,   "g_parazitBountyXP",    "5",        CVAR_ARCHIVE },
     { &g_parazitNemesis,    "g_parazitNemesis",     "0",        CVAR_ARCHIVE },
@@ -2453,11 +2447,6 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	// parse the key/value pairs and spawn gentities
 	G_SpawnEntitiesFromString();
-
-	// Include the alarm resources in the initial model and sound tables.
-	char alarmModel[] = "models/parazit/charges/alarm.md3";
-	G_ModelIndex( alarmModel );
-	G_SoundIndex( "sound/parazit/alarm_trap.wav" );
 
 	// TAT 11/13/2002 - entities are spawned, so now we can do setup
 	InitialServerEntitySetup();

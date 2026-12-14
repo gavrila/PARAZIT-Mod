@@ -136,7 +136,7 @@ class CombatMediaPackageTest(unittest.TestCase):
 
     def test_rejects_changed_sound(self):
         payloads = dict(self.payloads)
-        payloads["sound/parazit/alarm_trap.wav"] = b"changed"
+        payloads["sound/parazit/explosion_tail.wav"] = b"changed"
         with self.assertRaisesRegex(ValueError, "unexpected bytes"):
             self.verify_payloads(payloads)
 

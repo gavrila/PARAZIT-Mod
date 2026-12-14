@@ -48,30 +48,6 @@ Extended the existing g_dragCorpse path with team, wound-state, objective, heigh
 
 Linux x64 quick build and documentation passed at 622fc76. The subsequent dragging changes through ed162aa still need the native build and runtime verification. The proposed arsenal carrier approach and its first compatibility gate are recorded in RESUME.md.
 
-## Alarm traps
-
-Added optional live-play Engineer alarm traps with one active trap per player, configurable lifetime, line-of-sight activation, and a positional sound. Traps provide no player identity or tracking marker. Generated configuration validation passed; gameplay and CI are pending.
-
-Linux x64 and documentation passed through ed162aa. Alarm traps now expire when their original owner's client slot is reused, even if the new connection joins the same team. Verify that scenario on the isolated server.
-
-Linux x64 and documentation passed for the initial alarm implementation f556e3a. Alarm detection radius is now configurable from 48 to 160 game units, and deployment gives feedback to the deploying Engineer. Runtime verification remains open.
-
-Release packaging verifies all eight generated combat assets and their shader inside the PK3. Local fixture checks passed for complete, missing, and altered entries.
-
-Alarm and magazine deployment now reserve eight entity slots for core gameplay. An alarm reuses its own entity for the positional sound instead of allocating a second entity on activation. Verify both operations under entity pressure and confirm rejected magazine drops leave reserve ammo intact.
-
-Isolated runtime smoke check for f556e3a passed module startup: ET Legacy 2.86.2 on Debian loaded the Linux x64 build and the combat fixture PK3 on Oasis. A Windows client connected and entered as Axis Engineer. The scripted follow-up did not establish trap placement or activation, so those checks remain open.
-
-Rapid CI checks now supersede older runs of the same workflow and Git ref when new commits arrive. Manual dispatches keep independent runs. Release workflows are outside these groups.
-
-The native equipment limits test passed locally. It covers the optional entity reserve and the configured alarm distance and lifetime bounds.
-
-The Bangalore obstacle-path audit found that ordinary dynamite scoring could dereference a missing resolved explosive on some custom objective trigger layouts. The scoring guard now checks the target before reading its weapon class. This preserves the existing trigger script path.
-
-The native alternate-weapon and weapon script filename tables now enforce complete coverage of wire weapon IDs at compile time. This catches omitted entries before a new carrier can read a missing filename or alternate slot.
-
-The existing PARAZIT Display menu exposes explosion detail and unarmed dynamite appearance under Combat Effects. Interactive menu verification remains open.
-
 ## Linux build and isolated Oasis smoke test for 12012c5
 
 The GNU Make Linux x86-64 release builds for baseline `c29c458` and `12012c5` finished successfully on Debian 13. The latter rebuilt the changed sources on top of the baseline and linked the qagame, cgame and UI modules. The isolated Campaign server loaded the rebuilt qagame and started Oasis.
@@ -80,17 +56,11 @@ The initial mixed-package fixture advertised a stale 2.5.2 PK3. The corrected fi
 
 Two Windows probes reached ClientBegin on Oasis. Each logged the second probe's Romania and masked IPv4 announcement exactly once. An explicit map_restart ran ClientBegin for both probes and preserved those counts. Reconnecting the second probe produced one new announcement in each client log. A native harness loaded the exact deployed Linux qagame module and invoked Cmd_Activate2_f with two synthetic teammates. A simulated solid hit blocked the secondary shove and preserved the target velocity. With the solid hit removed, the same handler shoved the target and changed its velocity. Real Oasis collision also passed on a separate loopback-only ET Legacy dedicated instance. A test wrapper used the original Linux qagame and linked a synthetic teammate 78 units from the actor. At (7868, 3320, -440), a clear yaw-90 trace hit the teammate and the original handler changed its velocity. At yaw 180 a body-only trace still found the teammate, but the world wall intercepted the patched trace before the teammate and the original handler left its velocity unchanged. This validates the server-side shove with real BSP collision. Native Linux graphical and interactive client validation remain open.
 
-## Engineer alarm deployment on Oasis
-
-An isolated ET Legacy dedicated-engine check ran the native deployalarm client command with a test Engineer. Placement on the real Oasis floor created one alarm and scheduled arming after 1500 ms. A second command from the same owner did not create a duplicate. A dedicated-engine follow-up with the alarm radius configured to 192 and clamped to 160 verified that a teammate and a wall-obstructed enemy do not trigger it. A visible enemy produced the one-shot positional sound event and hid the model. Expiry and owner disconnect removed the alarm. The isolated Oasis test loaded the Linux GitHub Actions qagame artifact for 5d8c652. It recorded zero arming messages before the 1.5-second delay and exactly one center-screen command addressed to the Engineer across two consecutive alarm checks. The client draws a bell for a nearby friendly alarm under the crosshair when the line of sight is clear. The generated badge and the PK3 media requirements passed their tests. The matching Windows x86 cgame and UI GitHub Actions artifacts loaded successfully on the isolated pure Oasis server in a single PK3 containing the new bell. The client reached ClientBegin and joined Axis. The focused HUD check and audible playback remain open.
-
 ## Linux client loading-screen stall
 
-Both llvmpipe and softpipe joined the isolated pure Oasis server and appeared to stall during the sounds phase. A debugger stack on the full Linux CI client showed CG_ParseVoiceChats registering a sound and triggering a loading-screen redraw whose actual work was inside Mesa Gallium rendering. The loading-screen timer now starts at the end of the completed draw so a frame above the refresh interval cannot force every asset registration through redraw. A controlled timer test verified a full 500 ms interval after an 800 ms draw. All CI jobs passed at 2cb1a6c. Its Linux CI qagame, cgame and UI loaded with matching pure packages on isolated Oasis. The graphical client initialized cgame in 102.15 seconds with llvmpipe and a 320x240 window, then reached ClientBegin. This passes graphical join with sound disabled in the fixture. A controlled visual check on the isolated pure Oasis server confirmed that the Windows x86 CI client shows the bell below the crosshair when aimed at a friendly alarm model and hides it when the crosshair moves away. The fixture placed the model independently of the deployment command. Enemy and wall HUD cases and audible playback remain open.
 
 ## Grounded siren placement
 
-The isolated Oasis dedicated-engine probe used the 4fa3fb7 Linux CI module. It accepted a grounded Engineer with all three feet supported and rejected a second siren, an airborne Engineer, and an otherwise valid floor with a simulated unsupported rear foot. The d6a31fc Linux CI module passed the same placement checks and exposed the model and sound in the initial resource tables before any client joined. The matching Windows d6a31fc client joined pure Oasis and displayed the textured tripod on the floor, without placeholder axes. With the crosshair on the siren, it displayed the larger bell, white ALARM label and red exclamation point. A neighboring view outside the target showed no hint. The same client displayed the tricolor prefix, yellow local-machine location and green masked IPv4 in the connection announcement.
 
 ## Combat camera follow-up
 
