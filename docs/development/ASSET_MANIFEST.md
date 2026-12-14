@@ -53,3 +53,28 @@ have not been runtime-tested.
 
 [No Quarter source and asset notice](https://github.com/core-c/WET-NoQuarter/blob/a56829d/tags/1.2.9/assets/readme.txt)
 [No Quarter 1.2.9 beta 6 distribution](https://wolffiles.eu/files/nq-v1-2-9-b6?lang=en)
+
+## NoQuarter 1.2.9 beta 6 replacement audit
+
+The published client archive contains dedicated weapon definitions and MD3
+resources for all five candidates. The archive uses the stock game as a
+dependency, so its weapon definitions do not establish that each candidate
+has a self-contained replacement set.
+
+| Weapon | Files matched by weapon name | Extensions present |
+| --- | ---: | --- |
+| M1 Bazooka | 24 | cfg, jpg, md3, skin, tga, wav, weap |
+| Panzerfaust | 5 | cfg, md3, tga, weap |
+| BAR | 34 | cfg, jpg, md3, skin, tga, wav, weap |
+| StG44 | 15 | jpg, md3, tga, weap |
+| MP34 | 18 | cfg, jpg, md3, tga, wav, weap |
+
+Counts use case-insensitive weapon names in archive path segments and
+exclude dependencies stored under unrelated names. They do not establish
+asset compatibility or a redistribution grant.
+
+The [NoQuarter asset notice](https://github.com/core-c/WET-NoQuarter/blob/a56829d/tags/1.2.9/assets/readme.txt)
+requires consent for reuse of files in the PK3. The inspected
+[beta 6 distribution](https://wolffiles.eu/files/nq-v1-2-9-b6) supplies no
+separate grant for these five sets. Original PARAZIT replacements remain
+required.
