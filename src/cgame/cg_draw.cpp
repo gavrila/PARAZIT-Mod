@@ -740,7 +740,8 @@ static float CG_DrawSpeed( float y ) {
     if (cg.speedClient != cg.predictedPlayerState.clientNum || cg.speedTime - cg.time > 1000) {
         cg.speedClient = cg.predictedPlayerState.clientNum;
         cg.peakSpeed = 0;
-        cg.speedTime = 0;
+        cg.lastSpeed = 0;
+        cg.speedTime = cg.time;
     }
     const float speed = VectorLength(cg.predictedPlayerState.velocity);
     if (speed > cg.peakSpeed) cg.peakSpeed = speed;
