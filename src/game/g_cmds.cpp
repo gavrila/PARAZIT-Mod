@@ -4066,7 +4066,41 @@ void ClientCommand( int clientNum ) {
 	// OSP
 	} else if(G_commandCheck(ent, cmd, qfalse)) {
 		return;
-	} else if (!Q_stricmp(cmd, "playdead")) {
+	} else if (!Q_stricmp(cmd, "cpr")) {
+        // Optional native teammate revive; no syringe statistics or XP.
+        if (!trap_Cvar_VariableIntegerValue("g_parazitCPR") ||
+            cvars::gameState.ivalue != GS_PLAYING ||
+            g_gametype.integer == GT_WOLF_LMS ||
+            ent->health <= 0 || ent->client->ps.pm_type != PM_NORMAL ||
+            (ent->client->ps.pm_flags & PMF_LIMBO) ||
+            (ent->client->ps.eFlags & EF_PLAYDEAD) ||
+            ent->client->sess.playerType != PC_MEDIC ||
+            (ent->client->sess.sessionTeam != TEAM_AXIS &&
+             ent->client->sess.sessionTeam != TEAM_ALLIES)) return;
+        vec3_t forward, right, up, start, end;
+        trace_t tr;
+        AngleVectors(ent->client->ps.viewangles, forward, right, up);
+        CalcMuzzlePointForActivate(ent, forward, right, up, start);
+        VectorMA(start, 48, forward, end);
+        trap_Trace(&tr, start, NULL, NULL, end, ent->s.number, MASK_SHOT);
+        if (tr.startsolid || tr.entityNum < 0 || tr.entityNum >= level.maxclients) return;
+        gentity_t *patient = &g_entities[tr.entityNum];
+        if (!patient->inuse || !patient->client ||
+            patient->client->ps.pm_type != PM_DEAD ||
+            (patient->client->ps.pm_flags & PMF_LIMBO) ||
+            patient->client->sess.sessionTeam != ent->client->sess.sessionTeam ||
+            ((cvars::bg_misc.ivalue & MISC_NODROWREVIVE) && patient->deathType == MOD_WATER)) return;
+        // Consume a full medic charge to prevent free repeated revives.
+        const int charge = level.medicChargeTime[ent->client->sess.sessionTeam - 1];
+        if (charge <= 0 || level.time - ent->client->ps.classWeaponTime < charge) return;
+        if (ReviveEntity(ent, patient)) {
+            ent->client->ps.classWeaponTime = level.time;
+            ent->client->sess.revives++;
+            Q_strncpyz(patient->client->pers.lastrevive, ent->client->pers.netname,
+                       sizeof(patient->client->pers.lastrevive));
+            G_ProcessRevive(ent, patient);
+        }
+    } else if (!Q_stricmp(cmd, "playdead")) {
 		G_PlayDead(ent);
 	} else if (!Q_stricmp(cmd, "dropobj")) {
 		Cmd_DropObj_f(ent);
