@@ -12,9 +12,9 @@ ARSENAL = ("bazooka_m1", "panzerschreck")
 ASSETS = {
     "generate_charge_variants.py": tuple(
         f"pak/models/parazit/charges/{name}.{extension}"
-        for name in ("alarm", "canvas", "waxed")
+        for name in ("canvas", "waxed")
         for extension in ("md3", "tga")
-    ) + ("pak/sprites/parazit_alarm_hint.tga",),
+    ),
     "generate_wwii_arsenal.py": (
         tuple(f"pak/models/parazit/arsenal/{name}{suffix}" for name in ARSENAL
               for suffix in (".md3", "_view.md3", ".tga", "_icon.tga", "_card.tga",
@@ -25,7 +25,6 @@ ASSETS = {
         + ("pak/scripts/parazit_arsenal.shader", "pak/models/parazit/arsenal/launcher_gloves.tga")
     ),
     "generate_explosion_audio.py": (
-        "pak/sound/parazit/alarm_trap.wav",
         "pak/sound/parazit/explosion_tail.wav",
     ),
 }

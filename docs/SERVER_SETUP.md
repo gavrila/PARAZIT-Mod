@@ -227,11 +227,9 @@ The following settings are available on the 2.6 development branch and default t
 
 | Server setting | Player command | Behavior |
 | --- | --- | --- |
-| `g_parazitAlarmTrap 1` | `/deployalarm` | During live play an Engineer can place one active alarm on level ground. After a short arming delay, an enemy with a clear line of sight triggers a one-use positional sound. |
 | `g_parazitAmmoDrop 1` | `/dropmagazine` | A player can drop one full spare magazine from reserve. A teammate needs a compatible weapon and enough reserve space to collect it. |
 | `g_parazitGrenadeThrowback 1` with `g_canisterKick 1` | `/throwback` | Aimed interaction redirects a slow, nearby live hand grenade. The original owner and fuse remain in effect. |
 
-Alarm range is controlled by `g_parazitAlarmRadius` in game units (default 96, range 48–160). Alarm lifetime is controlled by `g_parazitAlarmLifetime` in seconds (default 30, range 5–120). Set `g_parazitAmmoDropLifetime` for player-dropped magazines (default 15 seconds, range 3–30).
 
 ## Launcher loadouts and player commands
 

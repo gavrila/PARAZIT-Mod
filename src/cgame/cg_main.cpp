@@ -1659,7 +1659,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.inventoryHintShader	= trap_R_RegisterShader( "gfx/2d/inventoryHint" );	
 
 	cgs.media.friendShader			= trap_R_RegisterShaderNoMip( "gfx/2d/friendlycross" );
-	cgs.media.alarmTrapHintShader = trap_R_RegisterShaderNoMip( "sprites/parazit_alarm_hint" );
+
 
 	// (SA) not used yet
 //	cgs.media.hintPlrFriendShader	= trap_R_RegisterShader( "gfx/2d/hintPlrFriend" );	

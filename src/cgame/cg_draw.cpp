@@ -2763,41 +2763,7 @@ static void CG_DrawAlarmHint() {
 	if ( cg.showGameView || cg.renderingThirdPerson || ps.clientNum != cg.clientNum ||
 		ps.pm_type != PM_NORMAL || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ) return;
 
-	const auto team = ps.persistant[PERS_TEAM];
-	if ( team != TEAM_AXIS && team != TEAM_ALLIES ) return;
-
-	const auto &eye = cg.refdef.vieworg;
-	const auto &forward = cg.refdef.viewaxis[0];
-	for ( int i = 0; i < cg.snap->numEntities; ++i ) {
-		const auto &alarm = cg.snap->entities[i];
-		if ( alarm.eType != ET_GENERAL || alarm.teamNum != team ||
-			alarm.modelindex <= 0 || alarm.modelindex >= MAX_MODELS ) continue;
-
-		vec3_t center, offset, closest;
-		VectorCopy( alarm.pos.trBase, center );
-		center[2] += 16;
-		VectorSubtract( center, eye, offset );
-		const float depth = DotProduct( offset, forward );
-		if ( depth <= 0 || depth > 128 ) continue;
-		VectorMA( eye, depth, forward, closest );
-		if ( DistanceSquared( closest, center ) > SQR(9) ) continue;
-		if ( Q_stricmp( CG_ConfigString(CS_MODELS + alarm.modelindex),
-			"models/parazit/charges/alarm.md3" ) ) continue;
-
-		trace_t trace;
-		CG_Trace( &trace, eye, nullptr, nullptr, center, cg.clientNum, MASK_SHOT );
-		if ( trace.startsolid || trace.fraction < 1.0f ) continue;
-
-		trap_R_SetColor( nullptr );
-		const float middle = Ccg_WideX(SCREEN_WIDTH) / 2;
-		CG_DrawPic( middle - 18, SCREEN_HEIGHT / 2 + 18, 36, 36, cgs.media.alarmTrapHintShader );
-		const char *label = "^7ALARM ^1!";
-		const int labelWidth = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
-		CG_DrawSmallString( static_cast<int>(middle - labelWidth / 2.0f),
-			SCREEN_HEIGHT / 2 + 5, label, 1.0f );
-		return;
-	}
-}
+	(void)ps;
 
 static void CG_DrawObjectiveDynamiteCountdown() {
 	const auto& ps = cg.snap->ps;
