@@ -200,7 +200,8 @@ class CombatMediaPackageTest(unittest.TestCase):
         menu = (ROOT / "pak/ui/parazit_misc.menu").read_text()
         registry = (ROOT / "src/ui/ui_shared.cpp").read_text()
         registry = registry.split("static bind_t g_bindings[] = {", 1)[1].split("/*", 1)[0]
-        for command in ("cpr", "scorePage"):
+        for command in ("+attack2", "messagemode4", "playdead", "dropobj",
+                        "dropweapon", "shareclip", "cpr", "scorePage"):
             rows = [line for line in menu.splitlines()
                     if line.lstrip().startswith("BIND(") and f'"{command}"' in line]
             self.assertEqual(len(rows), 1, command)
