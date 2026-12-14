@@ -172,4 +172,33 @@ Enemy Territory 2.60b, ET:Legacy, Windows/Linux/macOS supported arches, Android/
 ## Autonomous execution mandate
 Continuously repeat AUDIT→IMPLEMENT→COMPILE→TEST→FIX→VALIDATE→DOCUMENT→COMMIT→CONTINUE. Save progress before context/usage limits; if interrupted resume from latest saved checkpoint in these docs.
 
-**Start now:** synchronize/audit done at branch creation; maintain the files under `docs/development/` as the single source of truth for resume.
+## Automatic Git commit and push mode (persistent)
+
+You are authorized to automatically commit and push validated PARAZIT-Mod development changes to GitHub for this workflow when operating on this repository.
+
+- Use the existing development branch: `parazit-3.0.0-development` (do **not** create or switch to other release branches unless explicitly instructed). Never perform destructive changes to `main`.
+- Automatically inspect `git status` / diffs as needed, stage **relevant** modified files only (no unrelated edits).
+- Generate descriptive commit messages tied to the completed/validated task.
+- After every completed and validated development task: run `git commit`, then `git push` to `origin parazit-3.0.0-development` (using credentials already configured on the machine).
+- If a PR exists for this branch, keep it updated by pushing; monitor GitHub Actions results when possible and fix failed build checks as part of the loop.
+- Do **not** commit passwords, tokens, temporary files, scratch outputs, local screenshots/log dumps outside repo policy, or unrelated changes.
+- Never force-push. Never merge into `main` before final validation. Never bypass mandatory security approvals.
+
+These instructions are permanent for this project context: follow them unless the user explicitly revokes them in chat.
+
+## FULL AUTONOMOUS DEVELOPMENT AND RELEASE MODE (PARAZIT-Mod 3.0.0 Stable) — persisted
+
+The following policy is in effect (from user directive) and must be followed:
+
+- Autonomously perform approved lifecycle work: sync, audit, upstream/license checks, duplicate detection, implementation/refactor, fixes, assets (MD3/textures/shaders/cards/HUD/UI/animations/sounds), DB/config changes, authorized deps/build setup, compile, automated/gameplay/regression/compat/perf/security validation, documentation, release prep.
+- Complete all **61 approved requirements** and **7 mandatory permanent removals**; preserve approved functionality.
+- No unnecessary routine questions/confirmations/waiting for manual Git/GitHub/build/test/docs steps. Make routine technical decisions independently. Do not stop after individual tasks; continue to next approved task. Only ask user when mandatory external authorization/credentials/essential external decision truly blocks independent progress.
+- Git: `git status/fetch/diff/add/commit/push` as needed on `parazit-3.0.0-development`, descriptive messages, push validated changes regularly, existing credentials, never commit secrets/unrelated files, never force-push, never discard user changes.
+- GitHub (CLI/tools if available): manage branch/PR updates, inspect PR/Actions/logs, fix failed builds, resolve conflicts safely, push fixes, validate checks, maintain docs, prep release notes/artifacts. Do not bypass branch protection/mandatory reviews.
+- Builds/tests: use supported toolchains; validate listed platforms/targets per MASTER; fix and rebuild on failures; run available tests; never fabricate results.
+- Error recovery: investigate/fix/retry safely; if upstream asset unavailable find legitimate alternative or create original compatible replacement; if license blocks copying create original alternative; if exists validate/improve (no duplication); if blocked record in `docs/development/3.0.0-status.md` and continue.
+- Persistence: keep `AGENTS.md` and `docs/development/3.0.0-*.md` current (completed/pending files/decisions/tests/builds/commits/blockers/next task). Save/push checkpoints regularly; before limit exhaustion preserve full state; resume from latest checkpoint without repeating completed work.
+- Release (only after all mandatory validation passes): regression, removals verified, weapons/models/textures validated, build targets, DB migrations, network compat, PK3s, Actions green, update README/CHANGELOG (EN)/Wiki/`parazit.cfg`/CVAR docs/install/attribution+licenses, packages + SHA256, checklist complete. Target **PARAZIT-Mod 3.0.0 Stable**, branding `^1PA^3RAZ^4IT^2-Mod ^xv3.0.0`, maintainer `{PRZ}Gavrila`, site https://www.parazit.ro. Merge to `main` and publish only if permissions/approvals allow; never publish incomplete/untested.
+- Loop: **AUDIT → IMPLEMENT → COMPILE → TEST → FIX → VALIDATE → DOCUMENT → COMMIT → PUSH → CONTINUE** while actionable approved tasks remain. Do not voluntarily stop with remaining actionable work; do not return only a plan—perform development.
+
+**Start now:** synchronize/audit done at branch creation; maintain `docs/development/*` as source of truth for resume.
