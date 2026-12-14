@@ -26,6 +26,12 @@
 
 ### Fixed
 
+- Expose existing CPR and scoreboard paging commands in Misc controls.
+- Include successful CPR in revive awards and standard Medic_Revive logs without syringe statistics or XP.
+- Reset speedometer samples on player changes and clock rewinds; align the menu refresh range with 0–1000 ms.
+- Reject invalid crosshair sizes and missing primary shaders.
+- Add regression checks for speedometer choices and unique control bindings.
+
 - Keep Player Profile pages registered with older menu lists and reduce text sizes across the gold profile panels.
 - Preserve the active and latched M1 Bazooka selection through a round restart.
 - Restore stock map alarm entities and sirens.
