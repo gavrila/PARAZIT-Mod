@@ -41,10 +41,9 @@ class CombatMediaPackageTest(unittest.TestCase):
             with self.subTest(weapon=stem):
                 base = f"models/parazit/arsenal/{stem}"
                 script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
-                for suffix in (".md3", "_view.md3", "_hands.md3", ".tga", "_icon.tga", "_anim.cfg"):
+                for suffix in (".md3", "_view.md3", "_hands.md3", "_icon.tga", "_anim.cfg"):
                     self.assertIn(f"{base}{suffix}", self.payloads)
-                    self.assertIn(f"{base}{suffix}", script if suffix != ".tga" else
-                                  self.payloads["scripts/parazit_arsenal.shader"].decode("ascii"))
+                    self.assertIn(f"{base}{suffix}", script)
                 self.assertNotRegex(script, r'v_m1_garand_barrel[35][.]md3')
                 card = self.payloads[f"{base}_card.tga"]
                 self.assertEqual(struct.unpack_from("<HHBB", card, 12), (256, 64, 32, 40))
@@ -56,18 +55,22 @@ class CombatMediaPackageTest(unittest.TestCase):
                 cfg = self.payloads[f"{base}_anim.cfg"].decode("ascii").splitlines()
                 self.assertEqual(cfg[0], "newfmt")
                 self.assertEqual(len(cfg) - 1, 24)
-                frame_end = 0
-                for row in cfg[1:]:
-                    start, frames, fps, loop, *_ = map(int, row.split())
-                    self.assertEqual(start, frame_end)
-                    self.assertGreater(frames, 0)
-                    self.assertGreater(fps, 0)
-                    self.assertLessEqual(loop, frames)
-                    frame_end += frames
                 hand = self.payloads[f"{base}_hands.md3"]
                 header = struct.unpack_from("<4si64s9i", hand)
                 self.assertEqual(header[:2], (b"IDP3", 15))
-                self.assertEqual(header[4:7], (frame_end, 3, 0))
+                frames, tags, surfaces = header[4:7]
+                self.assertEqual((tags, surfaces), (2, 0))
+                hand_tags = {
+                    struct.unpack_from("<64s", hand, header[9] + index * 112)[0].split(b"\0")[0]
+                    for index in range(tags)
+                }
+                self.assertEqual(hand_tags, {b"tag_weapon", b"tag_barrel"})
+                for row in cfg[1:]:
+                    start, length, fps, loop, *_ = map(int, row.split())
+                    self.assertGreater(length, 0)
+                    self.assertGreater(fps, 0)
+                    self.assertLessEqual(loop, length)
+                    self.assertLessEqual(start + length, frames)
                 self.assertEqual(header[-1], len(hand))
 
     def test_launcher_md3_surfaces_and_tags_are_consistent(self):
@@ -112,7 +115,12 @@ class CombatMediaPackageTest(unittest.TestCase):
                     self.assertEqual(offset, end)
 
     def test_imported_bazooka_models_reference_available_textures(self):
-        stock_textures = {"models/ammo/rocket/rockfls2.jpg", "models/ammo/rocket/rockflar.jpg"}
+        stock_textures = {
+            "models/ammo/rocket/rockfls2.jpg",
+            "models/ammo/rocket/rockflar.jpg",
+            "models/weapons2/mp40/hand16.jpg",
+            "models/weapons2/knife/arm2.jpg",
+        }
         for path, model in self.payloads.items():
             if f"pak/{path}" not in IMPORTED_ASSETS or not path.endswith(".md3"):
                 continue

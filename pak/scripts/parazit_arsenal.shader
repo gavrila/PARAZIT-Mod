@@ -15,11 +15,3 @@ models/parazit/arsenal/bazooka_m1_flash
         rgbGen identity
     }
 }
-
-models/parazit/arsenal/launcher_gloves
-{
-    {
-        map models/parazit/arsenal/launcher_gloves.tga
-        rgbGen lightingDiffuse
-    }
-}

@@ -141,28 +141,6 @@ def launcher(mesh, shield):
     return front,z
 
 
-def launcher_gloves(name, place):
-    mesh = Mesh()
-    # Sleeve cuffs and gloves remain separate from the launcher and its skin.
-    loft(mesh, [(-26, -8.7, 2.7, 2.5), (-16, -6.3, 2.15, 2.05),
-                (-10, -5.3, 1.65, 1.55), (-8.3, -5.0, 1.6, 1.48)], 1, sides=12)
-    loft(mesh, [(-10, -5.1, 1.68, 1.56), (-8.3, -5.0, 1.7, 1.54)], 2, sides=12)
-    loft(mesh, [(-9, -5.05, 1.54, 1.38), (-6.5, -4.7, 1.58, 1.44),
-                (-3.95, -4.0, 1.13, 1.16)], 0, sides=12)
-    for i in range(3):
-        x = -6.0 + .62 * i
-        strut(mesh, (x, -.8, -4.7), (x + .16, -.56, -3.48), .25, 2)
-
-    # The forward hand enters beneath the tube, clear of the sight and shield.
-    strut(mesh, (-13, 6.7, -13.6), (5.0, 2.35, -7.0), 1.43, 1)
-    strut(mesh, (3.4, 2.8, -7.6), (6.0, 2.2, -6.7), 1.50, 2)
-    strut(mesh, (5.2, 2.42, -7.0), (6.8, 1.35, -5.15), 1.17, 0)
-    for i in range(3):
-        x = 5.85 + .61 * i
-        strut(mesh, (x, 1.52, -5.36), (x + .33, .64, -4.15), .29, 2)
-    model(mesh, f"{name}_gloves", "launcher_gloves", (), place)
-
-
 def surface(mesh, shader, triangles, index, use_material_tiles):
     used = sorted({point for triangle in triangles for point in triangle})
     local = {point: i for i, point in enumerate(used)}
@@ -213,28 +191,6 @@ def model(mesh, name, skin, tags, transform=lambda xyz: xyz, use_material_tiles=
 
 def write_tga(path,w,h,bpp,data):
     path.write_bytes(struct.pack("<BBBHHBHHHHBB",0,0,2,0,0,0,0,0,w,h,bpp,40 if bpp==32 else 32)+data)
-
-
-def texture(name, palette, seed):
-    width,height=512,512
-    randomizer=random.Random(seed)
-    pixels=bytearray()
-    for y in range(height):
-        for x in range(width):
-            material=x//128
-            base=palette[material]
-            fine = randomizer.randrange(-4, 5)
-            if material == 0:
-                grain = y * 0.19 + math.sin(x * 0.038 + y * 0.015) * 1.8
-                pattern = 12 * math.sin(grain) + 4 * math.sin(3.1 * grain) + fine
-            else:
-                patina = math.sin(x * 0.071 + y * 0.033) * math.cos(y * 0.067)
-                streak = math.sin(y * 1.7 + math.sin(x * 0.052))
-                pattern = 7 * patina + 2.5 * streak + fine
-                if material == 2 and randomizer.randrange(76) == 0:
-                    pattern += 14
-            pixels.extend(max(0, min(255, round(value + pattern))) for value in base[::-1])
-    write_tga(MODEL_DIR/f"{name}.tga",width,height,24,pixels)
 
 
 def icon(name, mesh):
@@ -361,56 +317,6 @@ def auxiliary_audio(name, seed, weight, pitch):
             target.writeframes(data)
 
 
-def animations(name):
-    tag_count = 3
-    reload_fps = 14
-    reload_frames = 24
-    sequences = (
-        ("idle", 8, 12, 8), ("idle", 8, 12, 8), ("fire", 5, 24, 0), ("fire", 5, 24, 0),
-        ("fire", 6, 24, 0), ("lower", 6, 24, 0), ("raise", 6, 24, 0),
-        ("reload", reload_frames, reload_fps, 0), ("reload", 18, 14, 0), ("reload", 20, 14, 0),
-        ("lower", 5, 24, 0), ("raise", 5, 24, 0), ("lower", 6, 24, 0),
-        ("idle", 1, 24, 0),
-    ) + (("idle", 1, 24, 0),) * 10
-    state_count = sum(count for _, count, _, _ in sequences)
-    tags = bytearray()
-    cfg = ["newfmt"]
-    for phase, count, fps, loop in sequences:
-        start = len(tags) // (tag_count * 112)
-        cfg.append(f"{start} {count} {fps} {loop} 0 0 0")
-        for frame in range(count):
-            progress = frame / max(1, count - 1)
-            arc = math.sin(math.pi * progress)
-            dip = travel = tilt = 0.0
-            if phase == "idle":
-                dip = .28 * math.sin(math.tau * frame/count)
-            elif phase == "fire":
-                travel = -2.3 * arc
-                tilt = .10 * arc
-            elif phase in ("lower", "raise"):
-                fraction = progress if phase == "lower" else 1 - progress
-                dip = -12.0 * fraction
-                tilt = -.24 * fraction
-            elif phase == "reload":
-                dip = -6.2 * arc
-                tilt = -.19 * arc
-            c, s = math.cos(tilt), math.sin(tilt)
-            axis = (c, 0, s, 0, 1, 0, -s, 0, c)
-            for tag, x, y, z, offset in (
-                ("tag_weapon", 3.25, -3.08, -14.47, 0),
-                ("tag_flash", 69.5, -9.0, -6.9, 0),
-                ("tag_brass", 30.0, -6.2, -7.3, 0),
-            ):
-                tags.extend(struct.pack("<64s12f",tag.encode(),x+travel,y,z+dip+offset,*axis))
-    frame = struct.pack("<10f16s",-2,-2,-2,2,2,2,0,0,0,4,b"hand") * state_count
-    tag_offset = 108 + len(frame)
-    end = tag_offset + len(tags)
-    header = struct.pack("<4si64s9i",b"IDP3",15,f"{name}_hands".encode(),0,state_count,tag_count,0,0,
-                         108,tag_offset,end,end)
-    (MODEL_DIR/f"{name}_hands.md3").write_bytes(header + frame + tags)
-    (MODEL_DIR/f"{name}_anim.cfg").write_text("\n".join(cfg)+"\n",encoding="ascii",newline="\n")
-
-
 def launcher_flash(name, wide):
     mesh = Mesh()
     radius = 4.0 if wide else 3.2
@@ -464,7 +370,7 @@ def weapon_file(name):
             flashModel "{model_path}/{name}_flash.md3"
             weaponLink {{
                 part 0 {{
-                    tag "tag_weapon"
+                    tag "tag_barrel"
                     model "{model_path}/{name}_gloves.md3"
                 }}
             }}
@@ -501,13 +407,6 @@ def shaders():
         rgbGen identity
     }}
 }}""")
-    sections.append("""models/parazit/arsenal/launcher_gloves
-{
-    {
-        map models/parazit/arsenal/launcher_gloves.tga
-        rgbGen lightingDiffuse
-    }
-}""")
     (shader_root / "parazit_arsenal.shader").write_text("\n\n".join(sections)+"\n",
                                                         encoding="ascii",newline="\n")
 
@@ -516,29 +415,18 @@ def main():
     for path in (MODEL_DIR,SOUND_DIR,WEAPON_DIR):
         path.mkdir(parents=True,exist_ok=True)
     profiles = (
-        (False, ((95, 74, 45), (66, 73, 53), (83, 88, 66), (32, 34, 29)), (1.6, 83, .68, 1.42), 1),
-        (True, ((98, 74, 44), (79, 83, 60), (106, 105, 78), (42, 45, 35)), (1.72, 71, .75, 1.56), 6),
+        (False, (1.6, 83, .68, 1.42), 1),
+        (True, (1.72, 71, .75, 1.56), 6),
     )
-    for name, (shield, palette, audio, i) in zip(ASSET_NAMES, profiles):
+    for name, (shield, audio, i) in zip(ASSET_NAMES, profiles):
         mesh=Mesh()
-        muzzle,z=launcher(mesh, shield)
-        tags=(("tag_flash",(muzzle,0,z)),("tag_brass",(.2,1.65,1.5)))
-        min_x=min(v[0][0] for v in mesh.vertices)
-        scale=min(1.55,75/(muzzle-min_x))
-        def place(point):
-            x,y,z=point
-            return (34+x*scale,-7+y*scale,5.5+z*scale)
-        model(mesh, f"{name}_view", name, tags, place)
-        texture(name,palette,1944+i)
+        launcher(mesh, shield)
         icon(name,mesh)
         weapon_card(name, mesh)
         sound(name,194400+i,*audio)
         auxiliary_audio(name,194500+i,audio[0],audio[1])
-        animations(name)
         weapon_file(name)
-        launcher_gloves(name, place)
         launcher_flash(name, shield)
-    texture("launcher_gloves", ((51, 41, 31), (70, 67, 55), (48, 45, 37), (37, 34, 30)), 194411)
     shaders()
 
 

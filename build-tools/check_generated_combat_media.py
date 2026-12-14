@@ -18,12 +18,11 @@ ASSETS = {
     ),
     "generate_wwii_arsenal.py": (
         tuple(f"pak/models/parazit/arsenal/{name}{suffix}" for name in ARSENAL
-              for suffix in ("_view.md3", ".tga", "_icon.tga", "_card.tga",
-                             "_hands.md3", "_anim.cfg", "_flash.md3", "_flash.tga", "_gloves.md3"))
+              for suffix in ("_icon.tga", "_card.tga", "_flash.md3", "_flash.tga"))
         + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in ARSENAL
                 for kind in ("reload", "dry", "select", "mag_out", "mag_in"))
         + tuple(f"pak/weapons/{name}.weap" for name in ARSENAL)
-        + ("pak/scripts/parazit_arsenal.shader", "pak/models/parazit/arsenal/launcher_gloves.tga")
+        + ("pak/scripts/parazit_arsenal.shader",)
     ),
     "generate_explosion_audio.py": (
         "pak/sound/parazit/explosion_tail.wav",
@@ -31,6 +30,10 @@ ASSETS = {
 }
 
 IMPORTED_ASSETS = {
+    "pak/models/parazit/arsenal/bazooka_m1_view.md3": "aa363aa509d2aad73b531df1f85b7a8ddaed923986bb9404adb62eee925fd0c5",
+    "pak/models/parazit/arsenal/bazooka_m1_hands.md3": "39496d1e3d168940c426033e6234b7d6adf84f77412d9a806b4d334988de5473",
+    "pak/models/parazit/arsenal/bazooka_m1_gloves.md3": "5890ee20dbfa20171de6113f7f5a9c5434fc376a9eaeb12141d14ff3c091090d",
+    "pak/models/parazit/arsenal/bazooka_m1_anim.cfg": "a664531bfeeacf476a5a5314501205becfb7493dacdee62c8623c0b80f6afb5d",
     "pak/models/parazit/arsenal/bazooka_m1.md3": "61d27dd2b1a7caacece7740c84baa7541c91f4c6c08dbac6fb962060f2023ab0",
     "pak/models/parazit/arsenal/bazooka_m1_pickup.md3": "baf693c1475ade099853bcf8b4f82bb8f97ff6123b46b27fdd88a4e4bc587f8c",
     "pak/models/parazit/arsenal/bazooka_m1_stand.md3": "09b7385ea073bc8cbb618877488480c42f893fa030ca1b743b2d764caf66e444",

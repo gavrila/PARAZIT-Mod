@@ -95,5 +95,7 @@ are outside the scope of the asset import.
 The Bazooka third-person, stand, dropped, and projectile MD3 meshes now
 use the authorized NoQuarter models. Their embedded texture paths point
 to two imported JPEGs in the PARAZIT namespace and to the two existing
-Enemy Territory rocket textures. The first-person rig requires separate
-animation and hand-placement validation.
+Enemy Territory rocket textures. The first-person mesh, animated tag rig and arm attachment now also use
+NoQuarter resources. The animation table is padded to the PARAZIT slot
+count and frame ranges are bounded by the 40-frame model. In-game placement
+and animation playback remain to be verified.

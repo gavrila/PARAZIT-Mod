@@ -20,7 +20,7 @@ weaponDef {
             flashModel "models/parazit/arsenal/bazooka_m1_flash.md3"
             weaponLink {
                 part 0 {
-                    tag "tag_weapon"
+                    tag "tag_barrel"
                     model "models/parazit/arsenal/bazooka_m1_gloves.md3"
                 }
             }

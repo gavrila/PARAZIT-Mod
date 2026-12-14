@@ -4,7 +4,7 @@
 
 ### Modified
 
-- Use authorized NoQuarter audio and replace the M1 Bazooka third-person, stand, dropped, and projectile models.
+- Use authorized NoQuarter audio and replace the M1 Bazooka first-person rig, third-person, stand, dropped, and projectile models.
 
 ### Removed
 
