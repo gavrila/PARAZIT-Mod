@@ -46,8 +46,6 @@ team-balance scenarios.
   Confirm no free spectator view, hidden player location, or historical enemy
   position is revealed.
 - [ ] Trigger bounty and nemesis states with authenticated human opponents.
-- [ ] Enable `cg_parazitBulletWhizz`, confirm nearby enemy bullets play all
-  three sound variants, then disable it and confirm silence.
   Verify the correct notification/reward and duplicate/repeat-kill limits;
   confirm bots and unauthenticated clients cannot farm permanent rewards.
 - [ ] Finish a match with several eligible players and verify the MVP is
@@ -163,10 +161,6 @@ team-balance scenarios.
 
 - [ ] Enable g_dragCorpse. Use secondary activate on a wounded teammate, then revive them. Try an enemy, a limbo player, an objective carrier, a teammate on another floor, and a teammate behind a wall or another player.
 - [ ] Have an enemy use play dead and then take lethal damage. Confirm the corpse cannot be dragged even if the play-dead flag persists.
-
-## Alarm traps
-
-- [ ] Enable g_parazitAlarmTrap, enter live play as Engineer, and use /deployalarm. Check that the siren feet sit on the floor. Try deploying while jumping, over a ledge with an unsupported foot, and on flat solid ground. Check one trap per player. Verify that only the owner receives one center-screen arming message after 1.5 seconds. Aim directly at a visible allied alarm and verify the bell near the crosshair. Aim past it, look through a solid wall, and repeat as an enemy to verify the bell is hidden. Check enemy-only line-of-sight activation and cleanup on expiry, owner disconnect, team switch, and map change. Check that the sound does not identify or mark an enemy.
 
 ## Objective trigger without a resolved target
 

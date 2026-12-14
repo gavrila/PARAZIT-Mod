@@ -96,113 +96,6 @@ def texture(name, palette, weave):
     (OUT / f"{name}.tga").write_bytes(header + pixels)
 
 
-def alarm_model():
-    siren = Mesh()
-
-    # Each ring runs along the crank axle, with open slots between the ribs.
-    def ring(x0, x1, radius0, radius1, material, segments, step=1):
-        for i in range(0, segments, step):
-            a = math.tau * i / segments
-            b = math.tau * (i + 1) / segments
-            ca, sa = math.cos(a), math.sin(a)
-            cb, sb = math.cos(b), math.sin(b)
-            siren.face(((x0, radius0*ca, 17+radius0*sa),
-                        (x0, radius0*cb, 17+radius0*sb),
-                        (x1, radius1*cb, 17+radius1*sb),
-                        (x1, radius1*ca, 17+radius1*sa)),
-                       (0, math.cos((a+b)/2), math.sin((a+b)/2)), material)
-
-    ring(-5, 5, 5.2, 5.2, 1, 12, 2)
-    ring(-5.8, -4.4, 5.5, 5.5, 0, 8)
-    ring(4.4, 5.8, 5.5, 5.5, 0, 8)
-    ring(-4.4, 4.4, 3.5, 3.5, 2, 6)
-    ring(-7, -5.8, 2, 5.5, 0, 8)
-    ring(5.8, 7, 5.5, 2, 0, 8)
-    ring(7, 8, 2, 0, 1, 4)
-    ring(-8, -7, 0, 2, 1, 4)
-    siren.box((6,-0.5,16.5), (10,0.5,17.5), 1)
-    siren.box((9.5,-0.55,17), (10.5,0.55,21.5), 1)
-    siren.box((10,-0.8,20.8), (13,0.8,22.2), 3)
-    siren.box((-2,-3,21), (-1,3,24), 0)
-    siren.box((1,-3,21), (2,3,24), 0)
-    siren.box((-2,-3,24), (2,3,25), 0)
-    siren.box((-1.4,-1.4,6), (1.4,1.4,13), 1)
-
-    for x, y in ((9,0), (-4.5,7.8), (-4.5,-7.8)):
-        length = math.hypot(x, y)
-        dx, dy = -0.65*y/length, 0.65*x/length
-        p = ((x+dx,y+dy,0), (x-dx,y-dy,0), (-dx,-dy,9), (dx,dy,9))
-        q = tuple((px,py,pz+1) for px,py,pz in p)
-        siren.face(p, (0,0,-1), 1)
-        siren.face(tuple(reversed(q)), (0,0,1), 0)
-        siren.face((p[0],q[0],q[3],p[3]), (dx/0.65,dy/0.65,0), 0)
-        siren.face((p[1],p[2],q[2],q[1]), (-dx/0.65,-dy/0.65,0), 0)
-        siren.box((x-1.2,y-1.2,0), (x+1.2,y+1.2,0.8), 1)
-    siren.write("alarm")
-
-
-def alarm_texture():
-    tile = 128
-    width, height = tile * 4, tile
-    palette = ((89, 90, 62), (57, 57, 52), (84, 55, 37), (96, 65, 38))
-    pixels = bytearray()
-
-    for y in range(height):
-        for x in range(width):
-            material, u = divmod(x, tile)
-            red, green, blue = palette[material]
-            fine = ((u * 73 + y * 151 + u * y * 19) % 29) - 14
-            mottling = ((u // 5 * 31 + y // 7 * 17) % 17) - 8
-            wear = 0
-            if material == 0:
-                # Chipped olive paint reveals dark steel along case edges.
-                edge = min(u, y, tile - 1 - u, tile - 1 - y)
-                if edge < 17 and (u * 17 + y * 37 + u * y) % 29 < 8:
-                    red, green, blue = 76, 75, 69
-                    wear = 22 - edge
-                if 30 < u < 95 and (y * 17 + u // 4) % 91 in (0, 1):
-                    wear += 18
-            elif material == 1:
-                # Dark blued steel with narrow machining marks.
-                wear = 7 if (u + y // 12) % 13 == 0 else -3
-            elif material == 2:
-                # Recessed rotor and accumulated grime around its edges.
-                wear = 10 if y % 17 < 3 else -17
-            else:
-                # Long grain and worn patches on the wooden crank grip.
-                grain = int(13 * math.sin(u * 0.41 + 0.75 * math.sin(y * 0.09)))
-                wear = grain + int(7 * math.sin(u * 1.7 + y * 0.03))
-            variation = fine // 2 + mottling + wear
-            pixels.extend(max(0, min(255, v + variation)) for v in (blue, green, red))
-
-    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 24, 32)
-    (OUT / "alarm.tga").write_bytes(header + pixels)
-
-
-def alarm_hint():
-    size = 64
-    pixels = bytearray()
-
-    def bell(x, y):
-        dome = 8 <= y <= 21 and (x - 16)**2 + (y - 16)**2 <= 7**2
-        lip = 7 <= x <= 25 and 19 <= y <= 22
-        clapper = (x - 16)**2 + (y - 24)**2 <= 2**2
-        ring = 12**2 <= (x - 16)**2 + (y - 15)**2 <= 14**2 and 8 <= y <= 17
-        return dome or lip or clapper or ring
-
-    for y in range(size):
-        for x in range(size):
-            coverage = sum(
-                bell((x + (sx + 0.5) / 4) / 2, (y + (sy + 0.5) / 4) / 2)
-                for sy in range(4) for sx in range(4)
-            )
-            pixels.extend((86, 214, 255, round(255 * coverage / 16)))
-    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, size, size, 32, 40)
-    path = OUT.parents[2] / "sprites" / "parazit_alarm_hint.tga"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(header + pixels)
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     crate = Mesh()
@@ -220,9 +113,6 @@ def main():
     rolls.box((-1.5,-1.3,10.4), (1.5,1.3,11.8), 2)
     rolls.write("waxed")
     texture("waxed", [(131,85,54), (54,48,40), (160,128,88), (81,66,42)], False)
-    alarm_model()
-    alarm_hint()
-    alarm_texture()
 
 
 if __name__ == "__main__":

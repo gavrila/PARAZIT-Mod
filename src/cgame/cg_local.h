@@ -1398,7 +1398,6 @@ typedef struct {
 	qhandle_t	lightningShader;
 
 	qhandle_t	friendShader;
-	qhandle_t	alarmTrapHintShader;
 
 	qhandle_t	spawnInvincibleShader;
 	qhandle_t	scoreEliminatedShader;
@@ -1770,7 +1769,6 @@ typedef struct {
 	sfxHandle_t killingSpree[6];
 	sfxHandle_t	losingSpree[6];
 	sfxHandle_t	firstblood;
-	sfxHandle_t	parazitBulletWhizz[3];
 	sfxHandle_t	headshot;
 	sfxHandle_t	pmsound;
 	sfxHandle_t	counterTickSound;
@@ -2599,7 +2597,6 @@ extern	vmCvar_t		cg_parazitMissileCamTypes;
 extern	vmCvar_t		cg_parazitKillCam;
 extern	vmCvar_t		cg_parazitSupportCam;
 extern	vmCvar_t		cg_parazitObjectiveCam;
-extern	vmCvar_t		cg_parazitBulletWhizz;
 extern	vmCvar_t		cg_parazitDynamiteVariant;
 extern	vmCvar_t		cg_parazitExplosionDetail;
 

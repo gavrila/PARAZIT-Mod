@@ -337,14 +337,6 @@ Preserve revive eligibility, player ownership, collision rules and objective res
 
 Prevent movement exploits.
 
-### Alarm Traps
-
-Implement fictional in-game sound-alert equipment.
-
-Provide configurable activation, lifetime, team ownership, visual assets, sounds and cleanup.
-
-Do not reveal unauthorized enemy information.
-
 ## 10. VERSION 2.6.4 — BAZOOKA CAMERA
 
 Implement Bazooka Camera using the existing native projectile camera architecture.
@@ -684,7 +676,6 @@ Implement a native configurable suppression system triggered by nearby enemy pro
 
 Requirements:
 
-- Integrate with the existing Bullet Whizz system.
 - Configurable activation distance.
 - Configurable intensity.
 - Configurable duration.

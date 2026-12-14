@@ -5,7 +5,6 @@
 ### Added
 
 - Add an optional hand-grenade throwback command using the existing kick speed and cooldown. Redirected grenades keep their original fuse and damage attribution.
-- Add optional one-use Engineer alarm traps that confirm arming for the Engineer, show a larger bell with an ALARM label and red exclamation mark when aiming at a friendly hand-cranked siren supported by solid ground, and emit a local sound when an enemy enters their line of sight.
 - Add an optional magazine drop for compatible teammates. Each player can leave one pack at a time, funded by their reserve.
 - Add canvas and waxed-paper appearances for unarmed dynamite, with the original model used for armed charges.
 - Add optional close-range explosion smoke, debris, an original audio tail, and brief scene lighting with distance and time limits.
@@ -14,6 +13,8 @@
 - Track shots, hits, kills and deaths by launcher variant with `/arsenalstats` in opted-in test clients. Use variant identity for equipped HUD icons, dropped models and ammunition compatibility.
 
 ### Fixed
+
+- Preserve the selected Soldier launcher when a round restarts.
 
 - Show separate shot and hit counts for M1 Bazooka and Panzerschreck in Limbo.
 
@@ -32,6 +33,10 @@
 - Prevent slow loading-screen draws from forcing another redraw for each registered asset.
 - Restrict dragging of wounded players to nearby teammates and prevent pulls through intervening geometry.
 - Preserve primary reserve rounds and rifle grenades when weapons are dropped. Block manual drops while using deployed or mounted weapons.
+
+### Removed
+
+- Remove the Engineer Alarm Trap and Bullet Whizz features and their dedicated assets.
 
 ### Modified
 
@@ -64,7 +69,6 @@
 
 - Implement all nine requested native random events: Knife Party, Sniper War, Panzer Madness, Low Gravity, Speed Madness, Unlimited Ammo, Headshot Only, Random Weapon, and Double XP; restore overridden server settings when events end or stop.
 - Add nine configurable random events for knife, sniper, panzer, movement, ammo, headshot, weapon, and XP gameplay; random events remain disabled by default and restore temporary settings.
-- Add three original Bullet Whizz sound variants, near-miss playback, and an archived client sound preference.
 - Add automated coverage for mode progression helpers and a manual 2.5.0–2.5.2 graphical/gameplay checklist covering profile progression, combat notifications, camera privacy, alternative modes, and transitions.
 - Document game-mode settings, configuration, defaults, valid ranges, installation, and runtime checks in English.
 

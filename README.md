@@ -1,5 +1,7 @@
 # PARAZIT-Mod
 
+The 2.6.0 maintenance branch includes the M1 Bazooka and Panzerschreck Soldier loadouts. See the [launcher guide](docs/WWII_ARSENAL.md) for server configuration.
+
 **PARAZIT-Mod maintainer:** `{PRZ}Gavrila` · www.parazit.ro
 
 PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native gameplay, server administration, and client interface features.
