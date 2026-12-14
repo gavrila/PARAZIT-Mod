@@ -173,6 +173,22 @@ class CombatMediaPackageTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Retired combat resource"):
                     self.verify_payloads({**self.payloads, path: b"retired"})
 
+    def test_player_profile_navigation_targets_are_registered(self):
+        ui = ROOT / "pak/ui"
+        manifest = (ui / "menus.txt").read_text()
+        names = re.findall(r'loadMenu\s*\{\s*"([^"]+)"', manifest)
+        for filename in ("ui/parazit_playerprofile.menu", "ui/parazit_leaderboard.menu"):
+            self.assertEqual(names.count(filename), 1, filename)
+        profile = (ui / "parazit_playerprofile.menu").read_text()
+        leaderboard = (ui / "parazit_leaderboard.menu").read_text()
+        registered = set(re.findall(r'menuDef\s*\{\s*name\s*"([^"]+)"', profile + "\n" + leaderboard))
+        required = {"parazit_playerprofile", "parazit_ranks", "parazit_challenges",
+                    "parazit_achievements", "parazit_profilecustomize", "parazit_leaderboard"}
+        self.assertTrue(required <= registered, required - registered)
+        for source, target in re.findall(r'uiScript\s+parazitProfileNavigate\s+(\w+)\s+(\w+)', profile):
+            self.assertIn(source, registered)
+            self.assertIn(target, registered)
+
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
 
