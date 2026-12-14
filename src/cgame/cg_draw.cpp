@@ -907,6 +907,23 @@ static void CG_DrawUpperRight( void ) {
 		y = CG_DrawTimer( y );
 	}
 
+	if (cg.reinforcementPeriodMs > 0) {
+		if (cg.time < cg.reinforcementStartMs)
+			cg.reinforcementStartMs = cg.time;
+		const int elapsed = (cg.time - cg.reinforcementStartMs) % cg.reinforcementPeriodMs;
+		const int remaining = (cg.reinforcementPeriodMs - elapsed + 999) / 1000;
+		char label[20];
+		Com_sprintf(label, sizeof(label), "REINF %ds", remaining);
+		const int width = CG_Text_Width_Ext(label, 0.19f, 0, &cgs.media.limboFont1);
+		vec4_t background, border;
+		CG_GetHudBackgroundColor(background);
+		CG_GetHudBorderColor(border);
+		CG_FillRect(UPPERRIGHT_X - width - 2, y, width + 5, 14, background);
+		CG_DrawRect_FixedBorder(UPPERRIGHT_X - width - 2, y, width + 5, 14, 1, border);
+		CG_Text_Paint_Ext(UPPERRIGHT_X - width, y + 11, 0.19f, 0.19f, colorWhite, label, 0, 0, 0, &cgs.media.limboFont1);
+		y += 16;
+	}
+
 	if ( cg_drawClock.integer ) {
 		y = CG_DrawClock( y );
 	}

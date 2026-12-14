@@ -1289,6 +1289,7 @@ static void CG_MapRestart( void ) {
 
 	cg.intermissionStarted = qfalse;
 	cg.lightstylesInited = qfalse;
+	cg.reinforcementPeriodMs = 0;
 	cg.mapRestart = qtrue;
     cgs.rpcsRoundAwards[0] = 0;
     cgs.rpcsCombatAwards[0] = 0;

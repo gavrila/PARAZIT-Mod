@@ -815,6 +815,8 @@ typedef struct {
 	qboolean	thisFrameTeleport;
 	qboolean	nextFrameTeleport;
 
+	int			reinforcementPeriodMs;
+	int			reinforcementStartMs;
 	int			frametime;		// cg.time - cg.oldTime
 
 	int			time;			// this is the time value that the client

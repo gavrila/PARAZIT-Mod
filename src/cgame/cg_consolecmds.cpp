@@ -1099,10 +1099,37 @@ typedef struct {
 	void	(*function)(void);
 } consoleCommand_t;
 
+static void CG_ReinforcementTimer_f() {
+	if (trap_Argc() == 1 && cg.reinforcementPeriodMs) {
+		cg.reinforcementStartMs = cg.time;
+		return;
+	}
+	const char *arg = CG_Argv(1);
+	int seconds = 0;
+	if (trap_Argc() != 2 || !*arg || strlen(arg) > 3) {
+		CG_Printf("Usage: /reinfTimer <1-120 seconds | 0 to stop> or /reinfTimer to restart\n");
+		return;
+	}
+	for (; *arg; ++arg) {
+		if (*arg < '0' || *arg > '9') {
+			CG_Printf("Expected a whole number from 0 to 120.\n");
+			return;
+		}
+		seconds = seconds * 10 + *arg - '0';
+	}
+	if (seconds > 120) {
+		CG_Printf("Maximum period is 120 seconds.\n");
+		return;
+	}
+	cg.reinforcementPeriodMs = seconds * 1000;
+	cg.reinforcementStartMs = cg.time;
+}
+
 static consoleCommand_t	commands[] =
  {
 //	{ "obj", CG_Obj_f },
 //	{ "setspawnpt", CG_Obj_f },
+	{ "reinfTimer", CG_ReinforcementTimer_f },
 	{ "testgun", CG_TestGun_f },
 	{ "testmodel", CG_TestModel_f },
 	{ "nextframe", CG_TestModelNextFrame_f },
