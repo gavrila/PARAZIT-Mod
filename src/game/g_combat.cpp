@@ -721,8 +721,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				attacker->client->sess.sessionTeam != TEAM_SPECTATOR &&
 				!OnSameTeam(attacker, self));
 			trap_SendServerCommand(self->s.number,
-				va("xdeath %d %d %d %d", attacker->s.number, isRevenge ? 1 : 0, attackerHP,
-					allowKillCam ? 1 : 0));
+				va("xdeath %d %d %d %d %d", attacker->s.number, isRevenge ? 1 : 0, attackerHP,
+					allowKillCam ? 1 : 0,
+					OnSameTeam(attacker, self) ? -1 : (int)(Distance(attacker->r.currentOrigin, self->r.currentOrigin) * 0.0254f + 0.5f)));
 
 			if( g_gametype.integer == GT_WOLF_LMS ) {
 				if( level.firstbloodTeam == -1 )
