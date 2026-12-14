@@ -30,6 +30,8 @@ ASSETS = {
 }
 
 IMPORTED_ASSETS = {
+    "pak/icons/parazit_bazooka_hud.tga": "6b5a920232fdbb8164595f4e97651b57997a5b386a187acd8b72a425b5a5faab",
+    "pak/icons/parazit_panzerfaust_hud.tga": "472de31ebdf384f5c3755656e0ce5147cb37844444a8738a0ce93415d672f0b3",
     "pak/models/parazit/arsenal/bazooka_m1_view.md3": "aa363aa509d2aad73b531df1f85b7a8ddaed923986bb9404adb62eee925fd0c5",
     "pak/models/parazit/arsenal/bazooka_m1_hands.md3": "39496d1e3d168940c426033e6234b7d6adf84f77412d9a806b4d334988de5473",
     "pak/models/parazit/arsenal/bazooka_m1_gloves.md3": "5890ee20dbfa20171de6113f7f5a9c5434fc376a9eaeb12141d14ff3c091090d",

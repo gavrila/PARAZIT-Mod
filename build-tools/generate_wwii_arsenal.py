@@ -355,7 +355,7 @@ def weapon_file(name):
         weaponConfig "{model_path}/{name}_anim.cfg"
         handsModel "{model_path}/{name}_hands.md3"
         weaponIcon "{model_path}/{name}_icon.tga"
-        weaponSelectedIcon "{model_path}/{name}_icon.tga"
+        weaponSelectedIcon "icons/parazit_bazooka_hud.tga"
         flashDlightColor 1.0 0.62 0.26
         flashSound "{audio_path}/{name}_fire.wav"
         flashEchoSound "{audio_path}/{name}_far.wav"

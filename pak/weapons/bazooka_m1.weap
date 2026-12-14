@@ -5,7 +5,7 @@ weaponDef {
         weaponConfig "models/parazit/arsenal/bazooka_m1_anim.cfg"
         handsModel "models/parazit/arsenal/bazooka_m1_hands.md3"
         weaponIcon "models/parazit/arsenal/bazooka_m1_icon.tga"
-        weaponSelectedIcon "models/parazit/arsenal/bazooka_m1_icon.tga"
+        weaponSelectedIcon "icons/parazit_bazooka_hud.tga"
         flashDlightColor 1.0 0.62 0.26
         flashSound "sound/parazit/arsenal/bazooka_m1_fire.wav"
         flashEchoSound "sound/parazit/arsenal/bazooka_m1_far.wav"

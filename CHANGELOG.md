@@ -10,6 +10,7 @@
 ### Modified
 
 - Use authorized NoQuarter models, animations and firing sounds for the M1 Bazooka.
+- Use authorized NoQuarter HUD icons for the M1 Bazooka and Panzerfaust.
 
 ### Removed
 

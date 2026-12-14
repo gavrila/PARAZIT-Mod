@@ -1729,6 +1729,12 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 	if ( !loaded && !CG_RegisterWeaponFromWeaponFile( va( "weapons/%s", filename ), weaponInfo ) ) {
 		CG_Printf( S_COLOR_RED "WARNING: failed to register media for weapon %i from %s\n", weaponNum, filename );
 	}
+
+	// Keep custom server weapon scripts authoritative.
+	if (!loaded && weaponNum == WP_PANZERFAUST) {
+		const qhandle_t icon = trap_R_RegisterShaderNoMip("icons/parazit_panzerfaust_hud.tga");
+		if (icon) weaponInfo->weaponIcon[1] = icon;
+	}
 }
 
 /*
