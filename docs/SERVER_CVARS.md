@@ -169,8 +169,6 @@ Latched settings take effect after a restart.
 | `g_parazit_repoLCRev` | `<build-dependent>` | Read-only |  |
 | `g_parazit_repoUUID` | `<build-dependent>` | Read-only |  |
 | `g_parazit_title` | `<build-dependent>` | Read-only |  |
-
-
 | `g_parazitAmmoDrop` | `0` | `0` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `15` | Lifetime of a dropped player magazine in seconds (3-30). |
 | `g_parazitBounty` | `0` | `0` | Optional live human kill-streak bounty announcements and rewards (0: off, 1: on). |

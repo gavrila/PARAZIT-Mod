@@ -1,5 +1,21 @@
 # PARAZIT-Mod changelog
 
+## 3.0.0 (unreleased)
+
+### Fixed
+
+- Preserve the active and latched M1 Bazooka selection through a round restart.
+- Restore stock map alarm entities and sirens.
+
+### Modified
+
+- Use authorized NoQuarter models, animations and firing sounds for the M1 Bazooka.
+
+### Removed
+
+- Retire Panzerschreck while reserving its network identifier and statistics slot.
+- Remove Engineer Alarm Trap and Bullet Whizz.
+
 ## 2.6.0 (unreleased)
 
 ### Added

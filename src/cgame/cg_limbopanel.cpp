@@ -1975,7 +1975,6 @@ static const char *CG_LimboPanel_ArsenalCardName(const ArsenalDefinition &defini
 	switch (definition.id) {
 
 
-		case ArsenalWeapon::Panzerschreck: return "Pz. Schreck";
 
 		default: return definition.displayName;
 	}

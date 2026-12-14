@@ -2758,13 +2758,6 @@ static int CG_DynamiteRemaining(const entityState_t& charge, int fuseTime) {
 	return elapsed >= fuseTime ? 0 : fuseTime - static_cast<int>(elapsed);
 }
 
-static void CG_DrawAlarmHint() {
-	const auto &ps = cg.snap->ps;
-	if ( cg.showGameView || cg.renderingThirdPerson || ps.clientNum != cg.clientNum ||
-		ps.pm_type != PM_NORMAL || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ) return;
-
-	(void)ps;
-
 static void CG_DrawObjectiveDynamiteCountdown() {
 	const auto& ps = cg.snap->ps;
 	if (cg.cameraMode || cg.showGameView || ps.clientNum != cg.clientNum ||
@@ -6023,7 +6016,6 @@ static void CG_Draw2D( void ) {
 				CG_DrawCrosshair();
 
 				CG_DrawNoShootIcon();
-				CG_DrawAlarmHint();
 			}
 
 			CG_DrawTeamInfo();

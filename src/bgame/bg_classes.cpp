@@ -14,7 +14,6 @@ bg_playerclass_t bg_allies_playerclasses[NUM_PLAYER_CLASSES] = {
 			WP_M97,
 			WP_MOBILE_MG42,
 			WP_FLAMETHROWER,
-			WP_PANZERFAUST,
 			WP_MORTAR,
 		},
 	},

@@ -259,6 +259,7 @@
     <ClCompile Include="cvar/util.cpp" />
     <ClCompile Include="etpro_mdx.cpp" />
     <ClCompile Include="g_active.cpp" />
+    <ClCompile Include="g_alarm.cpp" />
     <ClCompile Include="g_antilag.cpp" />
     <ClCompile Include="g_buddy_list.cpp" />
     <ClCompile Include="g_character.cpp" />

@@ -134,8 +134,6 @@ set g_noTeamSwitching "0"
 set g_oss "2047"
 set g_packDistance "1"
 set g_panzerWar "0"
-
-
 set g_parazitAmmoDrop "0"
 set g_parazitAmmoDropLifetime "15"
 set g_parazitBounty "0"

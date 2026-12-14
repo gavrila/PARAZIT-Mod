@@ -33,7 +33,7 @@ void G_WriteClientSessionData( gclient_t *client, qboolean restart )
 	// - Added auto mute
 	// - Added revives
 	// - Added headshots
-	s = va("%i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
+	s = va("%i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
 		client->sess.sessionTeam,
 		client->sess.spectatorTime,
 		client->sess.spectatorState,
@@ -65,7 +65,9 @@ void G_WriteClientSessionData( gclient_t *client, qboolean restart )
 		client->pers.enterTime,
 		restart ? client->sess.spawnObjectiveIndex : 0,
 		client->sess.revives,				// Jaybird
-		client->sess.headshots				// Jaybird
+		client->sess.headshots,
+        client->sess.playerArsenalWeapon,
+        client->sess.latchArsenalWeapon
 		);
 
 	trap_Cvar_Set( va( "session%i", (int)(client - level.clients) ), s );
@@ -187,7 +189,9 @@ void G_ReadSessionData( gclient_t *client )
 	// - Added automute
 	// - Added revives
 	// - Added headshots
-	sscanf( s, "%i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
+	client->sess.playerArsenalWeapon = 0;
+	client->sess.latchArsenalWeapon = 0;
+	sscanf( s, "%i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
 		(int *)&client->sess.sessionTeam,
 		&client->sess.spectatorTime,
 		(int *)&client->sess.spectatorState,
@@ -221,7 +225,9 @@ void G_ReadSessionData( gclient_t *client )
 		&client->pers.enterTime,
 		&client->sess.spawnObjectiveIndex,
 		&client->sess.revives,				// Jaybird
-		&client->sess.headshots				// Jaybird
+		&client->sess.headshots,
+        &client->sess.playerArsenalWeapon,
+        &client->sess.latchArsenalWeapon
 		);
 
 	// Apply muted status via session helper
