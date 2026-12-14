@@ -16,6 +16,7 @@ on:
       - main
       - develop
       - 'parazit-*-development'
+      - 'parazit-2.6.0-cleanup'
   workflow_dispatch:
 
 concurrency:
