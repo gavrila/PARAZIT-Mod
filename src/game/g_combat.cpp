@@ -197,8 +197,7 @@ void TossClientItems( gentity_t *self ) {
 		for (i = 0; i < g_dropHealth.integer; i++) {
 			item = BG_FindItemForClassName("item_health");
 			ent = Drop_Item(self, item, crandom() * 360, qfalse);
-			ent->think=MagicSink;
-			ent->nextthink = level.time + 30000;
+			G_ScheduleSupplyPackExpiry(ent);
 		}
 	}
 
@@ -207,8 +206,7 @@ void TossClientItems( gentity_t *self ) {
 		for (i = 0; i < g_dropAmmo.integer; i++) {
 			item = BG_FindItemForClassName("weapon_magicammo");
 			ent = Drop_Item(self, item, crandom() * 360, qfalse);
-			ent->think=MagicSink;
-			ent->nextthink = level.time + 30000;
+			G_ScheduleSupplyPackExpiry(ent);
 			ent->count = 1;
 			ent->s.density = 1;
 		}

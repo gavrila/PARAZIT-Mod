@@ -235,6 +235,12 @@ void Weapon_Knife( gentity_t *ent ) {
 // JPW NERVE
 
 //make it TR_LINEAR so it doesnt chew bandwidth...
+void G_ScheduleSupplyPackExpiry(gentity_t *pack) {
+    const int seconds = static_cast<int>(Com_Clamp(1, 300, g_packLifetime.integer));
+    pack->think = MagicSink;
+    pack->nextthink = level.time + seconds * 1000;
+}
+
 void MagicSink( gentity_t *self ) {
     self->clipmask = 0;
     self->r.contents = 0;
@@ -320,8 +326,7 @@ void Weapon_Medic( gentity_t *ent ) {
 	}
 
     ent2 = LaunchItem( item, tosspos, velocity, ent->s.number );
-    ent2->think = MagicSink;
-    ent2->nextthink = level.time + 30000;
+    G_ScheduleSupplyPackExpiry(ent2);
 //	ent2->timestamp = level.time + 31200;
 
 	ent2->parent = ent; // JPW NERVE so we can score properly later
@@ -540,8 +545,7 @@ void Weapon_MagicAmmo( gentity_t *ent )  {
 	}
 
     ent2 = LaunchItem( item, tosspos, velocity, ent->s.number );
-    ent2->think = MagicSink;
-    ent2->nextthink = level.time + 30000;
+    G_ScheduleSupplyPackExpiry(ent2);
 //	ent2->timestamp = level.time + 31200;
 
 	ent2->parent = ent;

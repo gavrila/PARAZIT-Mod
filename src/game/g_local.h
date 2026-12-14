@@ -1692,6 +1692,7 @@ void Svcmd_EntityList_f();
 void FireWeapon( gentity_t *ent );
 void G_BurnMeGood( gentity_t *self, gentity_t *body, gentity_t *chunk );
 void MagicSink( gentity_t *self );
+void G_ScheduleSupplyPackExpiry(gentity_t *pack);
 
 gentity_t* G_ThrowingKnife_launch ( gentity_t&, int );
 

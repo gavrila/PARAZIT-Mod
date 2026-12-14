@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add a server setting for dropped health and ammo pack lifetime, including packs dropped on death.
 - Add optional Medic CPR with a full class charge cost and feedback when the charge is insufficient.
 
 - Add optional BAR, StG44 and MP34 Soldier loadouts with authorized NoQuarter models, sounds and animations.

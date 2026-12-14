@@ -163,6 +163,7 @@ Latched settings take effect after a restart.
 | `g_oldCampaign` | `empty` | Read-only |  |
 | `g_oss` | `2047` | `2047` | Supported-client OS/architecture bitmask advertised to the server browser. |
 | `g_packDistance` | `1` | `1` | sets the multiplier of throw distance for ammo and health packs. |
+| `g_packLifetime` | `30` | `30` | Seconds before dropped health and ammo packs begin to sink (1 to 300, default: 30). |
 | `g_panzerWar` | `0` | `0` | enable/disable panzer-war game mode. |
 | `g_parazit_buildTarget` | `<build-dependent>` | Read-only |  |
 | `g_parazit_repoLCDate` | `<build-dependent>` | Read-only |  |

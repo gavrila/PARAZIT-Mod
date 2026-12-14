@@ -61,6 +61,7 @@ NOTES = {
     "g_parazitFirstBlood": "Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).",
     "g_parazitMVP": "Announce the highest-scoring human player at live match end (0: off, 1: on).",
     "g_parazitKillCam": "Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.",
+    "g_packLifetime": "Seconds before dropped health and ammo packs begin to sink (1 to 300, default: 30).",
     "g_parazitCPR": "Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on).",
     "g_parazitAutomatics": "Enable BAR, StG44 and MP34 loadouts for capable clients (0: off, 1: on). Takes effect on map load.",
     "g_parazitLaunchers": "Enable team-specific Soldier launchers for capable clients (0: off, 1: on). Takes effect on map load.",

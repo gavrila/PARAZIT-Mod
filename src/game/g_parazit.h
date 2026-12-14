@@ -44,6 +44,7 @@ extern vmCvar_t	g_xpMax;
 extern vmCvar_t g_ammoRechargeTime;
 extern vmCvar_t g_healthRechargeTime;
 extern vmCvar_t g_packDistance;
+extern vmCvar_t g_packLifetime;
 extern vmCvar_t g_dropHealth;
 extern vmCvar_t g_dropAmmo;
 extern vmCvar_t	g_saveCampaignStats;
