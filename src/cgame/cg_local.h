@@ -890,6 +890,7 @@ typedef struct {
 	qboolean	showScores;
 	qboolean	scoreBoardShowing;
 	int			scoreFadeTime;
+	unsigned int scorePage;
 	qboolean	scoresSortByKills;
 	int			lastScoresDownTime;
 	int			scoreToggleTime;
@@ -2534,6 +2535,7 @@ extern	vmCvar_t		cg_atmosphericEffects;
 extern vmCvar_t			cg_drawRoundTimer;
 // END Mad Doc - TDF
 extern vmCvar_t			cg_debugSkills;
+extern vmCvar_t cg_compactSelector;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 

@@ -736,9 +736,10 @@ static float CG_DrawSpeed( float y ) {
 	CG_GetHudBackgroundColor( timerBackground );
 	CG_GetHudBorderColor( timerBorder );
 
-    if (cg.time > cg.speedTime) {
+    const int refresh = static_cast<int>(Com_Clamp(0, 1000, cg_speedRefresh.integer));
+    if (cg.time >= cg.speedTime || cg.speedTime - cg.time > refresh) {
         cg.lastSpeed = VectorLength(cg.predictedPlayerState.velocity);
-        cg.speedTime = cg.time + cg_speedRefresh.integer;
+        cg.speedTime = cg.time + refresh;
     }
 
     switch (cg_drawSpeed.integer) {
@@ -5591,6 +5592,46 @@ static void CG_DrawObjectiveStatus( void ) {
 	trap_R_SetColor(NULL);
 }
 
+static void CG_DrawCompactSelector() {
+	const int age = cg.time - cg.weaponSelectTime;
+	if (!cg_compactSelector.integer || age < 0 || age >= 1400 || !cg.weaponSelectTime ||
+	    cg.mvTotalClients || cg.snap->ps.clientNum != cg.clientNum ||
+	    cg.snap->ps.pm_type != PM_NORMAL || cg.snap->ps.stats[STAT_HEALTH] <= 0)
+		return;
+
+	// One slot per occupied bank. Prefer the selected variant within its bank.
+	qhandle_t icons[MAX_WEAP_BANKS_MP] = {};
+	int count = 0, selected = -1;
+	for (int b = 0; b < MAX_WEAP_BANKS_MP; ++b) {
+		int choice = WP_NONE;
+		for (int j = 0; j < MAX_WEAPS_IN_BANK_MP; ++j) {
+			const int w = weapBanksMultiPlayer[b][j];
+			if (!w) break;
+			if (w <= WP_NONE || w >= WP_NUM_WEAPONS || !COM_BitCheck(cg.predictedPlayerState.weapons, w))
+				continue;
+			if (!choice || w == cg.weaponSelect) choice = w;
+		}
+		if (!choice) continue;
+		const auto *media = CG_WeaponMediaForPlayer(choice, cg.clientNum);
+		if (!media) continue;
+		icons[count] = media->weaponIcon[1] ? media->weaponIcon[1] : media->weaponIcon[0];
+		if (!icons[count]) continue;
+		if (choice == cg.weaponSelect) selected = count;
+		++count;
+	}
+	if (selected < 0) return;
+	vec4_t gold = {0.91f, 0.74f, 0.4f, 1.f}, background;
+	CG_GetHudBackgroundColor(background);
+	float x = 320 + cgs.wideXoffset - count * 18;
+	for (int i = 0; i < count; ++i, x += 36) {
+		CG_FillRect(x, 378, 35, 20, background);
+		if (i == selected) CG_DrawRect_FixedBorder(x, 378, 35, 20, 1, gold);
+		trap_R_SetColor(i == selected ? gold : colorWhite);
+		CG_DrawPic(x + 2, 380, 31, 16, icons[i]);
+		trap_R_SetColor(NULL);
+	}
+}
+
 static void CG_DrawPlayerStatus( void ) {
 	int				value, value2, value3;
 	char			buffer[32];
@@ -5601,6 +5642,7 @@ static void CG_DrawPlayerStatus( void ) {
 
 	ps = &cg.snap->ps;
 	
+	CG_DrawCompactSelector();
 	// Draw weapon icon and overheat bar
 	rect.x = Ccg_WideX(SCREEN_WIDTH) - 82;
 	rect.y = SCREEN_HEIGHT - 56;

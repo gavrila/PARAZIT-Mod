@@ -4,6 +4,9 @@
 
 ### Added
 
+- Add `/scorePage` to cycle overflow rows on the scoreboard, including spectators.
+- Add an optional short weapon bank overlay with `cg_compactSelector 1` and fireteam health bars with `cg_drawFireteamOverlay 2`.
+- Reset the speed display on round restart and bound its refresh interval to 0-1000 ms.
 - Add a manual HUD countdown. Use `/reinfTimer 30` to repeat every 30 seconds, `/reinfTimer` to resynchronize and `/reinfTimer 0` to stop. The timer resets on round restart.
 - Display the configured public server website during loading.
 - Add an optional global heat override to `g_weapons` (4194304), including mounted guns.

@@ -1099,6 +1099,8 @@ typedef struct {
 	void	(*function)(void);
 } consoleCommand_t;
 
+static void CG_ScorePage_f() { ++cg.scorePage; }
+
 static void CG_ReinforcementTimer_f() {
 	if (trap_Argc() == 1 && cg.reinforcementPeriodMs) {
 		cg.reinforcementStartMs = cg.time;
@@ -1129,6 +1131,7 @@ static consoleCommand_t	commands[] =
  {
 //	{ "obj", CG_Obj_f },
 //	{ "setspawnpt", CG_Obj_f },
+	{ "scorePage", CG_ScorePage_f },
 	{ "reinfTimer", CG_ReinforcementTimer_f },
 	{ "testgun", CG_TestGun_f },
 	{ "testmodel", CG_TestModel_f },
