@@ -2355,6 +2355,9 @@ gentity_t *fire_grenade (gentity_t *self, vec3_t start, vec3_t dir, int grenadeW
 // jpw
     case WP_MORTAR_SET:
 			bolt->classname				= "mortar_grenade";
+			// Sweep a small volume instead of a point on the player mortar path.
+			VectorSet(bolt->r.mins, -1, -1, -1);
+			VectorSet(bolt->r.maxs, 1, 1, 1);
 			bolt->splashRadius			= 800;
 			bolt->methodOfDeath			= MOD_MORTAR;
 			bolt->splashMethodOfDeath	= MOD_MORTAR;

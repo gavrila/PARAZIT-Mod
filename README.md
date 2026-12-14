@@ -12,6 +12,14 @@ This branch builds `parazit-3.0.0.pk3`. Use matching client and server artifacts
 
 The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
 
+## Development commands
+
+- Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
+- Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined MP40, Thompson, Sten and PPSh kills.
+- Enable `cg_compactSelector 1` for a short bank display, `cg_drawFireteamOverlay 2` for health gauges and `cg_obituaryLocation 2` for graphical death notifications.
+- Optional Lua modules can call `et.GetHitRegions(slot)` for a snapshot with head, body, arms and legs counters. Disconnected slots return nil.
+- Administrators can list trusted preset names in `g_customVotes`. For example, `set g_customVotes "practice"` permits `/callvote custom practice` if the server provides `votes/practice.cfg`. Keep the list empty to disable presets. Review all commands in the file and ensure supplemental packages cannot override it.
+
 ## Package and gameplay features
 
 The Full package includes the client PK3, matching server modules, public

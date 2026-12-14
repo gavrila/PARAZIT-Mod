@@ -2860,14 +2860,14 @@ int CG_LimboPanel_WeaponCount_ForSlot( int number ) {
 		while (CG_LimboPanel_PrimaryWeapon(count) != WP_NONE) ++count;
 		return count;
 	} else {
-		if( cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
-			if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
+		if( (cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
+			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
 				return 3;
 			} else {
 				return 2;
 			}
 		} else {
-			if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
+			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
 				return 2;
 			} else {
 				return 1;
@@ -2922,8 +2922,8 @@ weapon_t CG_LimboPanel_GetWeaponForNumber( int number, int slot, qboolean ignore
 		
 		return weapon;
 	} else {
-		if( cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
-			if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
+		if( (cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
+			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
 				if( number == 2 ) {
 					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
 				}
@@ -2934,7 +2934,7 @@ weapon_t CG_LimboPanel_GetWeaponForNumber( int number, int slot, qboolean ignore
 			}
 		}
 
-		if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
+		if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
 			if( number >= 1 ) {
 				if( CG_LimboPanel_GetClass() == PC_COVERTOPS ) {
 					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_AKIMBO_SILENCEDLUGER : WP_AKIMBO_SILENCEDCOLT;

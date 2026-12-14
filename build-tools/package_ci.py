@@ -151,7 +151,16 @@ def package():
                 entries.append((source.name, source))
         modules_by_platform[platform] = modules
 
-    assert len(client_modules) == 22
+    expected = 2 * len([platform for platform in PLATFORMS if platform != "linux-musl-x64"])
+    if len(client_modules) != expected:
+        raise ValueError(f"Expected {expected} client modules, found {len(client_modules)}")
+    # ET resolves virtual paths without regard to case on all platforms.
+    paths = {}
+    for name, _ in entries:
+        key = name.replace("\\", "/").casefold()
+        if key in paths:
+            raise ValueError(f"Conflicting PK3 paths: {paths[key]} and {name}")
+        paths[key] = name
     create_zip(pk3, entries)
     verify_combat_media(pk3)
     configs = [(filepath.relative_to(root).as_posix(), filepath) for filepath in staged]

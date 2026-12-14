@@ -32,6 +32,7 @@
 #define SBW_KNIFE_HEADSHOT 0x00040000 //  262144 - Knife can get headshots
 #define SBW_THKNIFE_HEADSHOT 0x00080000 // 524288 - Throwing knife can get headshots
 #define SBW_PSTHKNIVES     0x00100000 // 1048576 - enable poison throwing knives
+#define SBW_UNLOCK_SECONDARY 0x00800000 // 8388608 - unlock level four secondary choices
 #define SBW_NO_HEAT        0x00400000 // 4194304 - disable all heat including mounted guns
 #define SBW_NOADRENALINE   0x00200000 // 2097152 - disable adrenaline
 

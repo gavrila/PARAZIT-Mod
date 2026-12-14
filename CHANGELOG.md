@@ -4,6 +4,9 @@
 
 ### Added
 
+- Add optional level-four secondary choices without XP changes (g_weapons bit 8388608).
+- Update hit history on clock resets and use a small collision volume for player mortar projectiles.
+- Reject ambiguous client package paths across platforms.
 - Add server-approved vote presets via `/callvote custom NAME` and `g_customVotes`.
 - Add `/hitregions`, optional Lua `et.GetHitRegions(slot)`, and `/smgranks` for current session statistics.
 - Add graphical death popups with `cg_obituaryLocation 2` and correct standalone Limbo card cropping.
