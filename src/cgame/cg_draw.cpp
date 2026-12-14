@@ -2625,6 +2625,11 @@ static void CG_DrawCrosshair(void) {
 		trap_R_SetColor(cg.xhairColor);
 	}
 
+	// Reject invalid sizes before setting up renderer geometry.
+	if (!(cg_crosshairSize.value > 0.0f)) {
+		trap_R_SetColor(NULL);
+		return;
+	}
 	w = h = cg_crosshairSize.value;
 
 	// RF, crosshair size represents aim spread
@@ -2652,6 +2657,7 @@ static void CG_DrawCrosshair(void) {
 
 		trap_R_DrawStretchPic( x + 0.5 * (cg.refdef_current->width - w), y + 0.5 * (cg.refdef_current->height - h), w, h, 0, 0, 1, 1, cg.crosshairShaderAlt[ cg_drawCrosshair.integer % NUM_CROSSHAIRS ] );
 	}
+	trap_R_SetColor(NULL);
 }
 
 static void CG_DrawNoShootIcon( void ) {
