@@ -180,3 +180,13 @@ team-balance scenarios.
   the dropped Carbine and verify that it retains its clip and reserve.
 - [ ] Verify a Carbine and a Garand obituary in separate encounters. Repeat
   the loadout test with cheats disabled and confirm both receive the Garand.
+
+## Soldier launcher persistence
+
+- [ ] On an isolated Campaign server, enable `g_parazitLaunchers`.
+  Equip M1 Bazooka as an Allied Soldier and Panzerschreck as an Axis
+  Soldier before the round starts. Wait for the round restart and
+  verify both active and latched weapon selections survive.
+- [ ] Repeat with `map_restart 0`, then with a standard weapon equipped.
+  Verify a fresh connection does not inherit the previous occupant's
+  launcher selection.

@@ -35,3 +35,21 @@ recording reference.
 The full prototypes for the cancelled weapons remain on
 `backup/2.6.0-nine-weapon-arsenal`. The 2.6.0 PK3 uses only the assets
 for the two active launchers.
+
+### No Quarter import audit
+
+The 1.2.9 beta 6 distribution includes `nq_v1.2.9_3.pk3`. Its
+Bazooka set includes first-person, third-person, stand, dropped, and
+projectile MD3 models, textures, two icons, and a 40-frame hand rig
+with weapon and barrel tags. Its weapon script references team sleeve
+skins and shared muzzle flash models. The archive and matching source
+tree contain no separately named Panzerschreck set.
+
+The asset README inside the PK3 requires consent to reuse its contents.
+The source license does not establish a grant for this media. The
+import remains blocked pending permission. The original PARAZIT-Mod
+assets remain in use. Scale and attachment fit for the proposed import
+have not been runtime-tested.
+
+[No Quarter source and asset notice](https://github.com/core-c/WET-NoQuarter/blob/a56829d/tags/1.2.9/assets/readme.txt)
+[No Quarter 1.2.9 beta 6 distribution](https://wolffiles.eu/files/nq-v1-2-9-b6?lang=en)
