@@ -4116,7 +4116,7 @@ void ClientCommand( int clientNum ) {
         CalcMuzzlePointForActivate(ent, forward, right, up, start);
         VectorMA(start, 48, forward, end);
         trap_Trace(&tr, start, NULL, NULL, end, ent->s.number, MASK_SHOT);
-        if (tr.startsolid || tr.entityNum < 0 || tr.entityNum >= level.maxclients) return;
+        if (tr.startsolid || tr.fraction >= 1.0f || tr.entityNum < 0 || tr.entityNum >= level.maxclients) return;
         gentity_t *patient = &g_entities[tr.entityNum];
         if (!patient->inuse || !patient->client ||
             patient->client->ps.pm_type != PM_DEAD ||
@@ -4133,6 +4133,10 @@ void ClientCommand( int clientNum ) {
         if (ReviveEntity(ent, patient)) {
             ent->client->ps.classWeaponTime = level.time;
             ent->client->sess.revives++;
+            roundAwardCounters_t& awards = ent->client->pers.roundAwards;
+            if (++awards.reviveSpree > awards.bestReviveSpree)
+                awards.bestReviveSpree = awards.reviveSpree;
+            G_LogPrintf("Medic_Revive: %d %d\n", (int)(ent - g_entities), (int)(patient - g_entities));
             Q_strncpyz(patient->client->pers.lastrevive, ent->client->pers.netname,
                        sizeof(patient->client->pers.lastrevive));
             G_ProcessRevive(ent, patient);
