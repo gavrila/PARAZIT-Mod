@@ -80,3 +80,4 @@ __pycache__/
 **/server-private.cfg
 docs/_build/
 docs/_generated/
+.aider*
