@@ -91,3 +91,9 @@ The first import copies the M1 Bazooka firing and distant firing WAVs from
 `sound/weapons/bazooka/` into the existing PARAZIT audio paths. The original
 bytes are pinned in the combat media checker. The NoQuarter client binaries
 are outside the scope of the asset import.
+
+The Bazooka third-person, stand, dropped, and projectile MD3 meshes now
+use the authorized NoQuarter models. Their embedded texture paths point
+to two imported JPEGs in the PARAZIT namespace and to the two existing
+Enemy Territory rocket textures. The first-person rig requires separate
+animation and hand-placement validation.

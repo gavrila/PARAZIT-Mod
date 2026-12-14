@@ -72,7 +72,7 @@ class CombatMediaPackageTest(unittest.TestCase):
 
     def test_launcher_md3_surfaces_and_tags_are_consistent(self):
         for stem in ("bazooka_m1",):
-            for suffix in ("", "_view", "_hands", "_projectile", "_flash", "_gloves"):
+            for suffix in ("", "_view", "_hands", "_projectile", "_flash", "_gloves", "_pickup", "_stand"):
                 name = f"models/parazit/arsenal/{stem}{suffix}.md3"
                 with self.subTest(asset=name):
                     data = self.payloads[name]
@@ -93,17 +93,38 @@ class CombatMediaPackageTest(unittest.TestCase):
                         surface_frames, shaders, vertices, triangles = surface[3:7]
                         tri_start, shader_start, uv_start, point_start, surface_end = surface[7:12]
                         self.assertEqual(surface_frames, frames)
-                        self.assertEqual(tri_start, 108)
-                        self.assertEqual(shader_start, tri_start + triangles * 12)
-                        self.assertEqual(uv_start, shader_start + shaders * 68)
-                        self.assertEqual(point_start, uv_start + vertices * 8)
-                        self.assertEqual(surface_end, point_start + vertices * frames * 8)
+                        sections = sorted((
+                            (tri_start, triangles * 12),
+                            (shader_start, shaders * 68),
+                            (uv_start, vertices * 8),
+                            (point_start, vertices * frames * 8),
+                        ))
+                        next_offset = 108
+                        for section_start, section_size in sections:
+                            self.assertEqual(section_start, next_offset)
+                            next_offset += section_size
+                        self.assertEqual(surface_end, next_offset)
                         self.assertLessEqual(offset + surface_end, len(data))
                         for i in range(triangles):
                             indices = struct.unpack_from("<3i", data, offset + tri_start + i * 12)
                             self.assertTrue(all(0 <= index < vertices for index in indices))
                         offset += surface_end
                     self.assertEqual(offset, end)
+
+    def test_imported_bazooka_models_reference_available_textures(self):
+        stock_textures = {"models/ammo/rocket/rockfls2.jpg", "models/ammo/rocket/rockflar.jpg"}
+        for path, model in self.payloads.items():
+            if f"pak/{path}" not in IMPORTED_ASSETS or not path.endswith(".md3"):
+                continue
+            with self.subTest(path=path):
+                _, _, _, _, _, _, surfaces, _, _, _, offset, _ = struct.unpack_from("<4si64s9i", model)
+                for _ in range(surfaces):
+                    surface = struct.unpack_from("<4s64s10i", model, offset)
+                    for index in range(surface[4]):
+                        shader = struct.unpack_from("<64s", model, offset + surface[8] + index * 68)[0]
+                        texture = shader.split(b"\0", 1)[0].decode("ascii")
+                        self.assertTrue(texture in self.payloads or texture in stock_textures, texture)
+                    offset += surface[11]
 
     def test_launcher_projectile_models_match_their_weapon_scripts(self):
         for stem in ("bazooka_m1",):

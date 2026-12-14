@@ -163,22 +163,6 @@ def launcher_gloves(name, place):
     model(mesh, f"{name}_gloves", "launcher_gloves", (), place)
 
 
-def launcher_projectile(name):
-    mesh = Mesh()
-    # The cosmetic model points along positive X.
-    radius = 1.25
-    loft(mesh, [(-7, 0, .34, .34), (2, 0, .34, .34), (3.4, 0, radius, radius),
-                (7, 0, radius, radius), (11.6, 0, .08, .08)],
-         1, caps=True, sides=18)
-    shell(mesh, 3.8, 4.2, radius + .035, radius + .035, 0, 0, 18)
-    for angle in range(0, 360, 90):
-        theta = math.radians(angle)
-        y, z = math.cos(theta), math.sin(theta)
-        reach = 1.1
-        strut(mesh, (-6.6, y * reach, z * reach), (-3.0, y * .32, z * .32), .14, 2)
-    model(mesh, f"{name}_projectile", name, ())
-
-
 def surface(mesh, shader, triangles, index, use_material_tiles):
     used = sorted({point for triangle in triangles for point in triangle})
     local = {point: i for i, point in enumerate(used)}
@@ -460,8 +444,8 @@ def weapon_file(name):
     audio_path="sound/parazit/arsenal"
     (WEAPON_DIR/f"{name}.weap").write_text(f'''weaponDef {{
     client {{
-        standModel "{model_path}/{name}.md3"
-        pickupModel "{model_path}/{name}.md3"
+        standModel "{model_path}/{name}_stand.md3"
+        pickupModel "{model_path}/{name}_pickup.md3"
         weaponConfig "{model_path}/{name}_anim.cfg"
         handsModel "{model_path}/{name}_hands.md3"
         weaponIcon "{model_path}/{name}_icon.tga"
@@ -539,7 +523,6 @@ def main():
         mesh=Mesh()
         muzzle,z=launcher(mesh, shield)
         tags=(("tag_flash",(muzzle,0,z)),("tag_brass",(.2,1.65,1.5)))
-        model(mesh,name,name,tags)
         min_x=min(v[0][0] for v in mesh.vertices)
         scale=min(1.55,75/(muzzle-min_x))
         def place(point):
@@ -554,7 +537,6 @@ def main():
         animations(name)
         weapon_file(name)
         launcher_gloves(name, place)
-        launcher_projectile(name)
         launcher_flash(name, shield)
     texture("launcher_gloves", ((51, 41, 31), (70, 67, 55), (48, 45, 37), (37, 34, 30)), 194411)
     shaders()

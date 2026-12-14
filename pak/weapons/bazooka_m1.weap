@@ -1,7 +1,7 @@
 weaponDef {
     client {
-        standModel "models/parazit/arsenal/bazooka_m1.md3"
-        pickupModel "models/parazit/arsenal/bazooka_m1.md3"
+        standModel "models/parazit/arsenal/bazooka_m1_stand.md3"
+        pickupModel "models/parazit/arsenal/bazooka_m1_pickup.md3"
         weaponConfig "models/parazit/arsenal/bazooka_m1_anim.cfg"
         handsModel "models/parazit/arsenal/bazooka_m1_hands.md3"
         weaponIcon "models/parazit/arsenal/bazooka_m1_icon.tga"

@@ -4,7 +4,7 @@
 
 ### Modified
 
-- Use the authorized NoQuarter firing and distant firing sounds for the M1 Bazooka.
+- Use authorized NoQuarter audio and replace the M1 Bazooka third-person, stand, dropped, and projectile models.
 
 ### Removed
 

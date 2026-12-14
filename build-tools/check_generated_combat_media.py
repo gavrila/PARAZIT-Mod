@@ -18,8 +18,8 @@ ASSETS = {
     ),
     "generate_wwii_arsenal.py": (
         tuple(f"pak/models/parazit/arsenal/{name}{suffix}" for name in ARSENAL
-              for suffix in (".md3", "_view.md3", ".tga", "_icon.tga", "_card.tga",
-                             "_hands.md3", "_anim.cfg", "_projectile.md3", "_flash.md3", "_flash.tga", "_gloves.md3"))
+              for suffix in ("_view.md3", ".tga", "_icon.tga", "_card.tga",
+                             "_hands.md3", "_anim.cfg", "_flash.md3", "_flash.tga", "_gloves.md3"))
         + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in ARSENAL
                 for kind in ("reload", "dry", "select", "mag_out", "mag_in"))
         + tuple(f"pak/weapons/{name}.weap" for name in ARSENAL)
@@ -31,6 +31,12 @@ ASSETS = {
 }
 
 IMPORTED_ASSETS = {
+    "pak/models/parazit/arsenal/bazooka_m1.md3": "61d27dd2b1a7caacece7740c84baa7541c91f4c6c08dbac6fb962060f2023ab0",
+    "pak/models/parazit/arsenal/bazooka_m1_pickup.md3": "baf693c1475ade099853bcf8b4f82bb8f97ff6123b46b27fdd88a4e4bc587f8c",
+    "pak/models/parazit/arsenal/bazooka_m1_stand.md3": "09b7385ea073bc8cbb618877488480c42f893fa030ca1b743b2d764caf66e444",
+    "pak/models/parazit/arsenal/bazooka_m1_projectile.md3": "412ecc077678b09bfaf8c60b179a8a67b31cca39cd0c75ea18314b0d9d6ede5e",
+    "pak/models/parazit/arsenal/nq_bazooka_body.jpg": "7c2e55255f4bb4d01c80a0e86507cc3a1d0ebd5dd184970a8c0f99074bc19057",
+    "pak/models/parazit/arsenal/nq_bazooka_tube.jpg": "e034e1910734d166e653c789bb81f5d3663b7e474349758265b4486b5b708492",
     "pak/sound/parazit/arsenal/bazooka_m1_fire.wav": "a875be4bf6e838ea17d64b2264e4b0bc77395572d055f70dbef3921e06be6086",
     "pak/sound/parazit/arsenal/bazooka_m1_far.wav": "69414f39d6b0bee879d3374f76f99e643a2d945ee6d69fdc1acf85fc0f65b068",
 }
