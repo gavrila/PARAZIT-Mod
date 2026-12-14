@@ -117,6 +117,22 @@ class CombatMediaPackageTest(unittest.TestCase):
                 self.assertGreater(header[6], 0)
                 self.assertEqual(header[-1], len(model))
 
+    def test_rejects_retired_combat_resources(self):
+        for path in (
+            "weapons/panzerschreck.weap",
+            "models/parazit/charges/alarm.md3",
+            "sound/parazit/alarm_trap.wav",
+            "sprites/parazit_alarm_hint.tga",
+            "sound/parazit/bulletwhizz1.wav",
+            "ui/bangalore_cam.menu",
+            "ui/landmine_cam.menu",
+            "ui/gungame.menu",
+            "ui/zombie_mode.menu",
+        ):
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(ValueError, "Retired combat resource"):
+                    self.verify_payloads({**self.payloads, path: b"retired"})
+
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
 

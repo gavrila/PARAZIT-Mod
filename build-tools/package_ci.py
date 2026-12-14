@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 import shutil
 import tarfile
+import re
 import zipfile
 
 from check_generated_combat_media import ASSETS
@@ -56,7 +57,16 @@ def create_tar_gz(target, entries):
 def verify_combat_media(pk3):
     media = [path for paths in ASSETS.values() for path in paths]
     media.append("pak/scripts/parazit_charges.shader")
+    retired_media = re.compile(
+        r"(?:^|/)(?:panzerschreck|bulletwhizz|alarm_trap|parazit_alarm_hint|"
+        r"bangalore_?cam|landmine_?cam|gun_?game|zombie_?mode)[^/]*"
+        r"|^models/parazit/charges/alarm[.]",
+        re.IGNORECASE,
+    )
     with zipfile.ZipFile(pk3) as archive:
+        for name in archive.namelist():
+            if retired_media.search(name):
+                raise ValueError(f"Retired combat resource in {pk3}: {name}")
         for path in media:
             name = path.removeprefix("pak/")
             try:
