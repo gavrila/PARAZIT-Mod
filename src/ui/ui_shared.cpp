@@ -4260,6 +4260,7 @@ static bind_t g_bindings[] = {
 	{ "+zoom",			'b',		-1,	'b',			-1,	-1,	-1 },
 	{ "+mapexpand",		'g',		-1,	'#',			-1,	-1,	-1 },
 	{ "+reload",		'r',		-1,	K_END,			-1,	-1,	-1 },
+	{ "shareclip",      -1,         -1, -1,             -1, -1, -1 },
 	{ "cpr",            -1,         -1, -1,             -1, -1, -1 },
 	{ "scorePage",      -1,         -1, -1,             -1, -1, -1 },
 	{ "+scores",		K_TAB,		-1,	K_TAB,			-1,	-1,	-1 },
