@@ -2667,7 +2667,7 @@ static void CG_DrawCrosshair(void) {
 	}
 
 	// Reject invalid sizes before setting up renderer geometry.
-	if (!(cg_crosshairSize.value > 0.0f)) {
+	if (!(cg_crosshairSize.value > 0.0f && cg_crosshairSize.value <= 640.0f)) {
 		trap_R_SetColor(NULL);
 		return;
 	}
@@ -2683,6 +2683,10 @@ static void CG_DrawCrosshair(void) {
 	CG_AdjustFrom640( &x, &y, &w, &h );
 
 	hShader = cgs.media.crosshairShader[ cg_drawCrosshair.integer % NUM_CROSSHAIRS ];
+	if (!hShader) {
+		trap_R_SetColor(NULL);
+		return;
+	}
 
 	trap_R_DrawStretchPic( x + 0.5 * (cg.refdef_current->width - w), y + 0.5 * (cg.refdef_current->height - h), w, h, 0, 0, 1, 1, hShader );
 
