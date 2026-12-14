@@ -800,6 +800,8 @@ typedef struct {
 	int			lastCCPulseTime;
 
 	int             lastProfileRequestTime;
+	int             nextAirstrikeTime;
+	int             nextArtilleryTime;
 	int			lastSpawnTime;
 
 	char		botScriptName[MAX_NETNAME];

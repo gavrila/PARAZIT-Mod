@@ -222,6 +222,8 @@ vmCvar_t		g_ammoRechargeTime;
 vmCvar_t		g_healthRechargeTime;
 vmCvar_t		g_packDistance;
 vmCvar_t		g_packLifetime;
+vmCvar_t g_airstrikeCooldown;
+vmCvar_t g_artilleryCooldown;
 vmCvar_t		g_dropHealth;
 vmCvar_t		g_dropAmmo;
 vmCvar_t		g_saveCampaignStats;
@@ -493,6 +495,8 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_healthRechargeTime,"g_healthRechargeTime",	"10000",	CVAR_ARCHIVE },
 	{ &g_packDistance,		"g_packDistance",		"1",		CVAR_ARCHIVE },
 	{ &g_packLifetime, "g_packLifetime", "30", CVAR_ARCHIVE },
+	{ &g_airstrikeCooldown, "g_airstrikeCooldown", "0", CVAR_ARCHIVE },
+	{ &g_artilleryCooldown, "g_artilleryCooldown", "0", CVAR_ARCHIVE },
 	{ &g_dropHealth,		"g_dropHealth",			"0",		CVAR_ARCHIVE },
 	{ &g_dropAmmo,			"g_dropAmmo",			"0",		CVAR_ARCHIVE },
 	{ &g_saveCampaignStats,	"g_saveCampaignStats",	"1",		CVAR_ARCHIVE },

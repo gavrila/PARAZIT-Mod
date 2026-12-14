@@ -14,6 +14,7 @@ Latched settings take effect after a restart.
 | `g_admin` | `empty` | `1` (latched) | Admin command system; set to 1 to enable (!help, !levedit, etc.). |
 | `g_adminChat` | `1` | `1` | enables admin chat visibility for privileged players. |
 | `g_adminLog` | `admin.log` | `admin.log` | set filename used for admin command logging. |
+| `g_airstrikeCooldown` | `0` | `0` | Per-player delay in seconds between airstrike marker throws (0: disabled, maximum: 300). |
 | `g_alliedmapxp` | `0` | Read-only |  |
 | `g_alliedmaxlives` | `0` | `0` (latched) | sets maximum number of lives for Allied players. |
 | `g_alliedwins` | `0` | Read-only |  |
@@ -28,6 +29,7 @@ Latched settings take effect after a restart.
 | `g_antirush` | `0` | `0` | 0 = off; 1 = legacy name rules; 2 = native Antirush. See ANTIRUSH.md. |
 | `g_antirushTime` | `30` | `30` | Protection seconds for legacy mode 1 only. Mode 2 uses antirush/antirush.cfg. |
 | `g_antiwarp` | `1` | `1` | enable/set bitflags for antiwarp functionality. |
+| `g_artilleryCooldown` | `0` | `0` | Per-player delay in seconds between accepted artillery calls (0: disabled, maximum: 300). |
 | `g_artilleryHints` | `1` | `1` | enable friendly artillery zone warnings. |
 | `g_autoFireteams` | `1` | `1` | enables/disables automatic fireteam placement. |
 | `g_autoReferee` | `empty` | `server-private.cfg` |  |

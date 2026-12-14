@@ -45,6 +45,8 @@ extern vmCvar_t g_ammoRechargeTime;
 extern vmCvar_t g_healthRechargeTime;
 extern vmCvar_t g_packDistance;
 extern vmCvar_t g_packLifetime;
+extern vmCvar_t g_airstrikeCooldown;
+extern vmCvar_t g_artilleryCooldown;
 extern vmCvar_t g_dropHealth;
 extern vmCvar_t g_dropAmmo;
 extern vmCvar_t	g_saveCampaignStats;

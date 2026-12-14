@@ -3207,6 +3207,14 @@ void G_GlobalClientEvent( int event, int param, int client ) {
 Weapon_Artillery
 ==================
 */
+static bool G_FireSupportOnCooldown(const gentity_t *ent, int nextTime, const char *label) {
+    if (nextTime <= level.time) return false;
+
+    const int seconds = (nextTime - level.time + 999) / 1000;
+    trap_SendServerCommand(ent->s.number, va("cp \"%s ready in %d s.\"", label, seconds));
+    return true;
+}
+
 void Weapon_Artillery(gentity_t *ent) {
 	trace_t trace;
 	int i, count;	
@@ -3220,6 +3228,9 @@ void Weapon_Artillery(gentity_t *ent) {
 	}
 
 	// TAT - 10/27/2002 - moved energy check into a func, so I can use same check in bot code
+	if (g_artilleryCooldown.integer > 0 &&
+	    G_FireSupportOnCooldown(ent, ent->client->pers.nextArtilleryTime, "Artillery")) return;
+
 	if( !ReadyToCallArtillery(ent) ) {
 		return;
 	}
@@ -3268,6 +3279,9 @@ void Weapon_Artillery(gentity_t *ent) {
 		return;
 	}
 
+	// Only accepted targets start the artillery cooldown.
+	ent->client->pers.nextArtilleryTime = level.time +
+	    static_cast<int>(Com_Clamp(0, 300, g_artilleryCooldown.integer)) * 1000;
 	G_AddAirstrikeToCounters( ent );
 
 	G_SayTo( ent, ent, 2, COLOR_YELLOW, "Fire Mission: ", "Firing for effect!", true );
@@ -4848,6 +4862,9 @@ void FireWeapon( gentity_t *ent ) {
 		break;
 
 	case WP_SMOKE_MARKER:
+		if (g_airstrikeCooldown.integer > 0 &&
+		    G_FireSupportOnCooldown(ent, ent->client->pers.nextAirstrikeTime, "Airstrike")) return;
+
 		if( level.time - ent->client->ps.classWeaponTime > level.lieutenantChargeTime[ent->client->sess.sessionTeam-1] ) {
 			ent->client->ps.classWeaponTime = level.time - level.lieutenantChargeTime[ent->client->sess.sessionTeam-1];
 		}
@@ -4863,6 +4880,10 @@ void FireWeapon( gentity_t *ent ) {
 		}
 
 		pFiredShot = weapon_grenadelauncher_fire(ent, WP_SMOKE_MARKER);
+		if (pFiredShot) {
+			ent->client->pers.nextAirstrikeTime = level.time +
+			    static_cast<int>(Com_Clamp(0, 300, g_airstrikeCooldown.integer)) * 1000;
+		}
 		break;
 	// -NERVE - SMF
 	case WP_MEDIC_SYRINGE:
