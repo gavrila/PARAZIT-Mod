@@ -198,10 +198,13 @@ class CombatMediaPackageTest(unittest.TestCase):
 
     def test_misc_controls_expose_existing_commands_once(self):
         menu = (ROOT / "pak/ui/parazit_misc.menu").read_text()
+        registry = (ROOT / "src/ui/ui_shared.cpp").read_text()
+        registry = registry.split("static bind_t g_bindings[] = {", 1)[1].split("/*", 1)[0]
         for command in ("cpr", "scorePage"):
             rows = [line for line in menu.splitlines()
                     if line.lstrip().startswith("BIND(") and f'"{command}"' in line]
             self.assertEqual(len(rows), 1, command)
+            self.assertEqual(len(re.findall(r'\{\s*"' + re.escape(command) + r'"\s*,', registry)), 1, command)
 
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
