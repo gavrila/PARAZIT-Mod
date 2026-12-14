@@ -12,6 +12,10 @@ This branch builds `parazit-3.0.0.pk3`. Use matching client and server artifacts
 
 The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
 
+## Development validation
+
+See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified results and outstanding release gates. The development build is not Stable. CPR and scoreboard paging can be bound under PARAZIT Options → Misc → Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
+
 ## Development commands
 
 - Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
