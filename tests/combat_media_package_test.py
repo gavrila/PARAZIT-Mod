@@ -189,6 +189,20 @@ class CombatMediaPackageTest(unittest.TestCase):
             self.assertIn(source, registered)
             self.assertIn(target, registered)
 
+    def test_display_speed_modes_and_refresh_range(self):
+        menu = (ROOT / "pak/ui/parazit_display.menu").read_text()
+        row = next(line for line in menu.splitlines() if '"cg_drawSpeed"' in line)
+        choices = re.findall(r'"[^"]+"\s+(\d+)\b', row.split("cvarFloatList", 1)[1])
+        self.assertEqual(list(map(int, choices)), list(range(7)))
+        self.assertRegex(menu, r'"cg_speedRefresh"\s+25\s+0\s+1000\b')
+
+    def test_misc_controls_expose_existing_commands_once(self):
+        menu = (ROOT / "pak/ui/parazit_misc.menu").read_text()
+        for command in ("cpr", "scorePage"):
+            rows = [line for line in menu.splitlines()
+                    if line.lstrip().startswith("BIND(") and f'"{command}"' in line]
+            self.assertEqual(len(rows), 1, command)
+
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
 
