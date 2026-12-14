@@ -336,6 +336,8 @@ def sound(name, seed, weight, pitch, length, reload_length):
                         value+=gain*(.66*noise+.34*clink)*min(1,age*2600)*math.exp(-69*age)
             value*=min(1,max(0,(duration-t)*500))
             data.extend(struct.pack("<h",max(-32767,min(32767,round(value*23800)))))
+        if kind == "fire":
+            continue  # Preserve RNG sequencing for the synthesized reload.
         with wave.open(str(SOUND_DIR/f"{name}_{kind}.wav"),"wb") as target:
             target.setparams((1,2,rate,0,"NONE","not compressed"))
             target.writeframes(data)
@@ -368,6 +370,8 @@ def auxiliary_audio(name, seed, weight, pitch):
                 value = gain * env * (.62*noise + .38*math.sin(math.tau*pitch*6*age))
             value *= min(1,t*2800,max(0,(length-t)*500))
             data.extend(struct.pack("<h", max(-32767,min(32767,round(value*20500)))))
+        if kind == "far":
+            continue  # Preserve RNG sequencing for the synthesized handling sounds.
         with wave.open(str(SOUND_DIR/f"{name}_{kind}.wav"),"wb") as target:
             target.setparams((1,2,rate,0,"NONE","not compressed"))
             target.writeframes(data)

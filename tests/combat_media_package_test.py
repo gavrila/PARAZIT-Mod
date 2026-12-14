@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build-tools"))
-from check_generated_combat_media import ASSETS
+from check_generated_combat_media import ASSETS, IMPORTED_ASSETS
 from package_ci import verify_combat_media
 
 
@@ -20,6 +20,7 @@ class CombatMediaPackageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         paths = [asset for group in ASSETS.values() for asset in group]
+        paths.extend(IMPORTED_ASSETS)
         paths.append("pak/scripts/parazit_charges.shader")
         cls.payloads = {path.removeprefix("pak/"): (ROOT / path).read_bytes() for path in paths}
 

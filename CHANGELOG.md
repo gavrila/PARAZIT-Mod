@@ -2,6 +2,10 @@
 
 ## 3.0.0 (unreleased)
 
+### Modified
+
+- Use the authorized NoQuarter firing and distant firing sounds for the M1 Bazooka.
+
 ### Removed
 
 - Retire the Panzerschreck and reserve its protocol and statistics slots. Allies use the M1 Bazooka and Axis retain the Panzerfaust.

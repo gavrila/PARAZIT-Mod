@@ -8,7 +8,7 @@ import tarfile
 import re
 import zipfile
 
-from check_generated_combat_media import ASSETS
+from check_generated_combat_media import ASSETS, IMPORTED_ASSETS
 from stage_server_files import ROOT, check_private, stage, version
 
 PLATFORMS = (
@@ -56,6 +56,7 @@ def create_tar_gz(target, entries):
 
 def verify_combat_media(pk3):
     media = [path for paths in ASSETS.values() for path in paths]
+    media.extend(IMPORTED_ASSETS)
     media.append("pak/scripts/parazit_charges.shader")
     retired_media = re.compile(
         r"(?:^|/)(?:panzerschreck|bulletwhizz|alarm_trap|parazit_alarm_hint|"

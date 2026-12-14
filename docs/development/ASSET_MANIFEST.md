@@ -83,3 +83,11 @@ The user-supplied beta 5 ZIP contains the same client asset PK3 as beta 6,
 verified byte-for-byte by SHA-256
 `692841a3750dd0f70998967a54c40c7a00fd66b76434e193de4e7bdbb788d8f5`.
 The beta 5 top-level README repeats the same consent requirement.
+
+### Authorized import from the supplied beta 5 PK3
+
+The repository owner confirmed permission from NoQuarter via GitHub.
+The first import copies the M1 Bazooka firing and distant firing WAVs from
+`sound/weapons/bazooka/` into the existing PARAZIT audio paths. The original
+bytes are pinned in the combat media checker. The NoQuarter client binaries
+are outside the scope of the asset import.

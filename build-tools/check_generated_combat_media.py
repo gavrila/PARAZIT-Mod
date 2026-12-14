@@ -1,6 +1,7 @@
 """Validate the checked-in, reproducible combat media without modifying the checkout."""
 
 from pathlib import Path
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -20,7 +21,7 @@ ASSETS = {
               for suffix in (".md3", "_view.md3", ".tga", "_icon.tga", "_card.tga",
                              "_hands.md3", "_anim.cfg", "_projectile.md3", "_flash.md3", "_flash.tga", "_gloves.md3"))
         + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in ARSENAL
-                for kind in ("fire", "reload", "far", "dry", "select", "mag_out", "mag_in"))
+                for kind in ("reload", "dry", "select", "mag_out", "mag_in"))
         + tuple(f"pak/weapons/{name}.weap" for name in ARSENAL)
         + ("pak/scripts/parazit_arsenal.shader", "pak/models/parazit/arsenal/launcher_gloves.tga")
     ),
@@ -29,8 +30,17 @@ ASSETS = {
     ),
 }
 
+IMPORTED_ASSETS = {
+    "pak/sound/parazit/arsenal/bazooka_m1_fire.wav": "a875be4bf6e838ea17d64b2264e4b0bc77395572d055f70dbef3921e06be6086",
+    "pak/sound/parazit/arsenal/bazooka_m1_far.wav": "69414f39d6b0bee879d3374f76f99e643a2d945ee6d69fdc1acf85fc0f65b068",
+}
+
 
 def main():
+    for path, digest in IMPORTED_ASSETS.items():
+        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"{path} differs from the authorized NoQuarter resource")
+
     with tempfile.TemporaryDirectory(prefix="parazit-media-") as directory:
         generated = Path(directory)
         tools = generated / "build-tools"
