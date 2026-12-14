@@ -1658,7 +1658,12 @@ void Server::checkTimeouts() {
         if ( pd->screenshotPending ) {
             int elapsed = level.time - pd->screenshotRequestTime;
             int inactive = level.time - screenshotLastProgress[i];
-            if (inactive < 0 || elapsed < 0 || inactive > 30000 || elapsed > 180000) {
+            if (inactive < 0 || elapsed < 0) {
+                // A round clock reset is not an upload failure.
+                pd->screenshotRequestTime = screenshotLastProgress[i] = level.time;
+                continue;
+            }
+            if (inactive > 30000 || elapsed > 180000) {
                 
                 if ( pd->ssBuffer ) {
                     free( pd->ssBuffer );

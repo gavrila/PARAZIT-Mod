@@ -389,6 +389,12 @@ bool Database::open(const std::string& path) {
 
     isOpen = true;
     
+    // Bound transient lock waits without blocking the game loop indefinitely.
+    if (sqlite3_busy_timeout(db, 25) != SQLITE_OK) {
+        close();
+        return false;
+    }
+
     // Create tables if they don't exist
     if (!createTables()) {
         G_Printf("Failed to create database tables\n");
@@ -404,7 +410,7 @@ bool Database::open(const std::string& path) {
 
 void Database::close() {
     if (db) {
-        sqlite3_close(db);
+        sqlite3_close_v2(db);
         db = nullptr;
     }
     isOpen = false;

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add `cg_liveStats 1` for kills, deaths and score from the latest scoreboard update.
 - Add `/scorePage` to cycle overflow rows on the scoreboard, including spectators.
 - Add an optional short weapon bank overlay with `cg_compactSelector 1` and fireteam health bars with `cg_drawFireteamOverlay 2`.
 - Reset the speed display on round restart and bound its refresh interval to 0-1000 ms.

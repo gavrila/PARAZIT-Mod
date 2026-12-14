@@ -52,12 +52,15 @@ static void CG_ParseScore( team_t team ) {
 
 	numScores = atoi( CG_Argv( offset - 1 ) );
 
-	for(j = 0; j < numScores; j++) {
+	const int availableRows = (trap_Argc() - offset) / 9;
+	for(j = 0; j < numScores && j < availableRows && cg.numScores < MAX_CLIENTS; j++) {
 		i = cg.numScores;
 
-		int clientNum = atoi( CG_Argv( offset + 0 + (j*9)) );
+		const char *id = CG_Argv(offset + j * 9);
+		if (!*id || strlen(id) > 2 || strspn(id, "0123456789") != strlen(id)) continue;
+		const int clientNum = atoi(id);
 		if ( clientNum < 0 || clientNum >= MAX_CLIENTS ) {
-			clientNum = 0;
+			continue;
 		}
 
 		// Deduplicate: skip if this client is already in the scores list

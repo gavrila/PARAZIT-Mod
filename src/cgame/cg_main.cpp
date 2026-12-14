@@ -284,6 +284,7 @@ vmCvar_t	cg_fastSolids;
 vmCvar_t	cg_instanttapout;
 
 vmCvar_t	cg_debugSkills;
+vmCvar_t cg_liveStats;
 vmCvar_t cg_compactSelector;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
@@ -580,6 +581,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_instanttapout,	"cg_instanttapout",	"0",	CVAR_ARCHIVE },	
 	{ &cg_debugSkills,		"cg_debugSkills",	"0",	0 },
 	{ NULL,					"cg_etVersion",		"",		CVAR_USERINFO | CVAR_ROM },
+	{ &cg_liveStats, "cg_liveStats", "0", CVAR_ARCHIVE },
 	{ &cg_compactSelector, "cg_compactSelector", "0", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },

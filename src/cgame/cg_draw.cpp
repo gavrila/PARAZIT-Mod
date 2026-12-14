@@ -908,6 +908,21 @@ static void CG_DrawUpperRight( void ) {
 		y = CG_DrawTimer( y );
 	}
 
+	if (cg_liveStats.integer && cg.snap->ps.clientNum == cg.clientNum &&
+	    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR) {
+		for (int i = 0; i < cg.numScores; ++i) {
+			if (cg.scores[i].client != cg.clientNum) continue;
+			const auto &ci = cgs.clientinfo[cg.clientNum];
+			char stats[64];
+			Com_sprintf(stats, sizeof(stats), "K %i  D %i  SCORE %i", ci.kills, ci.deaths, ci.score);
+			const int w = CG_Text_Width_Ext(stats, .18f, 0, &cgs.media.limboFont1);
+			CG_Text_Paint_Ext(UPPERRIGHT_X - w, y + 11, .18f, .18f, colorWhite, stats,
+				0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+			y += 16;
+			break;
+		}
+	}
+
 	if (cg.reinforcementPeriodMs > 0) {
 		if (cg.time < cg.reinforcementStartMs)
 			cg.reinforcementStartMs = cg.time;

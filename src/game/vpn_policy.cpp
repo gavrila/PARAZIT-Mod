@@ -234,7 +234,7 @@ static bool openDatabase(const std::string& path, bool create, std::string& erro
     sqlite3_limit(candidate, SQLITE_LIMIT_LENGTH, 1024 * 1024);
     sqlite3_limit(candidate, SQLITE_LIMIT_SQL_LENGTH, 16384);
     Snapshot next;
-    const bool ok = execute(candidate, "BEGIN IMMEDIATE") && schema(candidate, error, create) &&
+    const bool ok = execute(candidate, create ? "BEGIN IMMEDIATE" : "BEGIN") && schema(candidate, error, create) &&
         readSnapshot(candidate, next, error) && execute(candidate, "COMMIT");
     if (!ok) {
         execute(candidate, "ROLLBACK"); sqlite3_close(candidate);
