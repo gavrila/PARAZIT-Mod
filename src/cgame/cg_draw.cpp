@@ -737,23 +737,25 @@ static float CG_DrawSpeed( float y ) {
 	CG_GetHudBorderColor( timerBorder );
 
     const int refresh = static_cast<int>(Com_Clamp(0, 1000, cg_speedRefresh.integer));
+    if (cg.speedClient != cg.predictedPlayerState.clientNum || cg.speedTime - cg.time > 1000) {
+        cg.speedClient = cg.predictedPlayerState.clientNum;
+        cg.peakSpeed = 0;
+        cg.speedTime = 0;
+    }
+    const float speed = VectorLength(cg.predictedPlayerState.velocity);
+    if (speed > cg.peakSpeed) cg.peakSpeed = speed;
     if (cg.time >= cg.speedTime || cg.speedTime - cg.time > refresh) {
-        cg.lastSpeed = VectorLength(cg.predictedPlayerState.velocity);
+        cg.lastSpeed = speed;
         cg.speedTime = cg.time + refresh;
     }
 
-    switch (cg_drawSpeed.integer) {
-    case 1:
-    default:
-        s = va("%.1f UPS", cg.lastSpeed);
-        break;
-    case 2:
-        s = va("%.1f km/hr", cg.lastSpeed / SPEED_US_TO_KPH);
-        break;
-    case 3:
-        s = va("%.1f mi/hr", cg.lastSpeed / SPEED_US_TO_MPH);
-        break;
-    }
+    // Match all six choices in parazit_display.menu.
+    const int mode = cg_drawSpeed.integer;
+    const float divisor = mode >= 5 ? SPEED_US_TO_MPH : mode >= 3 ? SPEED_US_TO_KPH : 1.f;
+    const char *unit = mode >= 5 ? "mi/hr" : mode >= 3 ? "km/hr" : "UPS";
+    s = (mode == 2 || mode == 4 || mode == 6)
+        ? va("%.1f %s  MAX %.1f", cg.lastSpeed / divisor, unit, cg.peakSpeed / divisor)
+        : va("%.1f %s", cg.lastSpeed / divisor, unit);
 
 	w = CG_Text_Width_Ext( s, 0.19f, 0, &cgs.media.limboFont1 );
 

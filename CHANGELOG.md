@@ -13,6 +13,7 @@
 - Add `cg_liveStats 1` for kills, deaths and score from the latest scoreboard update.
 - Add `/scorePage` to cycle overflow rows on the scoreboard, including spectators.
 - Add an optional short weapon bank overlay with `cg_compactSelector 1` and fireteam health bars with `cg_drawFireteamOverlay 2`.
+- Match all six speedometer settings to their units and optional peak speed. Expose live statistics, quick slots, fireteam health bars and graphical obituaries under Display.
 - Reset the speed display on round restart and bound its refresh interval to 0-1000 ms.
 - Add a manual HUD countdown. Use `/reinfTimer 30` to repeat every 30 seconds, `/reinfTimer` to resynchronize and `/reinfTimer 0` to stop. The timer resets on round restart.
 - Display the configured public server website during loading.

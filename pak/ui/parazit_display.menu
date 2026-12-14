@@ -46,7 +46,7 @@ menuDef {
 	// HUD Options
 	SUBWINDOW( LEFT_X, 174, (SUBWINDOW_WIDTH), 116, "^oHUD" )
 	MULTI(  LEFT_X+2, 190, (SUBWINDOW_WIDTH)-4, 10, "^7Use Parazit-style HUD:",   .2, 8, "cg_althud",              cvarFloatList { "^2No" 0 "^dYes" 1 }, "Use the Parazit-style Heads-Up-Display." )
-	MULTI(  LEFT_X+2, 202, (SUBWINDOW_WIDTH)-4, 10, "^7Obituary Location:",    .2, 8, "cg_obituaryLocation",    cvarFloatList { "^dLeft Side" 0 "^dChat Area" 1 }, "The area of the screen you want obituaries to be displayed." )
+	MULTI(  LEFT_X+2, 202, (SUBWINDOW_WIDTH)-4, 10, "^7Obituary Location:",    .2, 8, "cg_obituaryLocation",    cvarFloatList { "^dLeft Side" 0 "^dChat Area" 1 "^dIcons" 2 }, "The area of the screen you want obituaries to be displayed." )
 	MULTI(  LEFT_X+2, 214, (SUBWINDOW_WIDTH)-4, 10, "^7Obituary Filter:",      .2, 8, "cg_obituaryFilter",      cvarFloatList { "^dShow all" 0 "^dRelevant" 1 "^dShow None" 2 }, "Choose which obituaries you want to see." )
 	MULTI(  LEFT_X+2, 226, (SUBWINDOW_WIDTH)-4, 10, "^7HUD Background Color:", .2, 8, "cg_hudBackgroundColor",  cvarStrList { "Default"; ".16 .2 .17 .8"; "White"; "1 1 1 .8"; "Yellow"; "1 1 0 .8"; "Red"; "1 0 0 .8"; "Green"; "0 1 0 .8"; "Blue"; "0 0 1 .8"; "Black"; "0 0 0 .8" }, "HUD Background Color" )
 	MULTI(  LEFT_X+2, 238, (SUBWINDOW_WIDTH)-4, 10, "^7HUD Border Color:",     .2, 8, "cg_hudBorderColor",      cvarStrList { "Default"; ".5 .5 .5 .5"; "White"; "1 1 1 .8"; "Yellow"; "1 1 0 .8"; "Red"; "1 0 0 .8"; "Green"; "0 1 0 .8"; "Blue"; "0 0 1 .8"; "Black"; "0 0 0 .8" }, "HUD Border Color" )
@@ -56,7 +56,7 @@ menuDef {
 
 	// Crosshair & Names
 	SUBWINDOW( LEFT_X, 294, (SUBWINDOW_WIDTH), 80, "^oCROSSHAIR & NAMES" )
-	LABEL( LEFT_X+10, 308, (SUBWINDOW_WIDTH)-4, 10, "^7Crosshair Name Drawing", .20, ITEM_ALIGN_LEFT, 8, 8 )
+	MULTI( LEFT_X+2, 310, (SUBWINDOW_WIDTH)-4, 10, "^7Fireteam HUD:", .2, 8, "cg_drawFireteamOverlay", cvarFloatList { "^dOff" 0 "^dStandard" 1 "^dHealth bars" 2 }, "Show fireteam details with optional health bars." )
 	//CHECKBOXACTIONBITFLAG( LEFT_X+140, 308, 60, 10, "Enable", .2, 10, 8, "cg_drawCrosshairNames", 1, togglecvarbit cg_drawCrosshairNames 1, "Enable Name Drawing" )
 	//CHECKBOXACTIONBITFLAG( LEFT_X+210, 320, 60, 10, "Ranks", .2, 10, 8, "cg_drawCrosshairNames", 2, togglecvarbit cg_drawCrosshairNames 2, "Draw Player Ranks" )
 	YESNO(  LEFT_X+2, 324, (SUBWINDOW_WIDTH)-4, 10, "^7Wounded Player Names:",  .2, 8, "cg_woundedNames",        "Draw names above players waiting for revives" )
@@ -98,6 +98,9 @@ menuDef {
 	SUBWINDOW( RIGHT_X, 342, (SUBWINDOW_WIDTH), 43, "^oCOMBAT EFFECTS" )
 	MULTI( RIGHT_X+2, 357, (SUBWINDOW_WIDTH)-4, 10, "^7Explosion Detail:", .2, 8, "cg_parazitExplosionDetail", cvarFloatList { "^dStock" 0 "^dSmoke" 1 "^dSmoke, debris and sound" 2 "^dFull with lighting" 3 }, "Add nearby effects; use Stock for the original effects" )
 	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dCanvas" 1 "^dWaxed Paper" 2 }, "Choose how unarmed dynamite looks" )
+
+	YESNO( RIGHT_X+2, 386, 142, 10, "^7Live stats:", .2, 8, "cg_liveStats", "Show score, kills and deaths." )
+	YESNO( RIGHT_X+150, 386, 144, 10, "^7Quick slots:", .2, 8, "cg_compactSelector", "Show selected weapon bank." )
 
 	// Back Button
 	BUTTON( 6, 378, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )

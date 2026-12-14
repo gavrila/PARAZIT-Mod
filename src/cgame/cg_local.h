@@ -1300,6 +1300,8 @@ typedef struct {
 
     // Speed
     float lastSpeed;
+    float peakSpeed;
+    int speedClient;
     int speedTime;
 
     // Auto rate
