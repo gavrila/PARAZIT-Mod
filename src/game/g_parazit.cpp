@@ -2483,6 +2483,8 @@ qboolean IsReflectable( int mod ) {
 	case MOD_POISON_SYRINGE:
 	case MOD_THROWING_KNIFE:
 	case MOD_PPSH:
+	case MOD_PARAZIT_STG44:
+	case MOD_PARAZIT_MP34:
 	case MOD_PARAZIT_BAR:
 	case MOD_PARAZIT_DP27:
 	case MOD_PARAZIT_MP38:

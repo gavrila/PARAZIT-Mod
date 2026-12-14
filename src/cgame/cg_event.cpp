@@ -534,6 +534,16 @@ static void CG_Obituary( entityState_t *ent ) {
 			message2 = "'s M1918A2 BAR";
 			break;
 
+		case MOD_PARAZIT_STG44:
+			message = "was killed by";
+			message2 = "'s StG44";
+			break;
+
+		case MOD_PARAZIT_MP34:
+			message = "was killed by";
+			message2 = "'s MP34";
+			break;
+
 		case MOD_PARAZIT_DP27:
 			message = "was killed by";
 			message2 = "'s DP-27";

@@ -918,7 +918,10 @@ static void AddExtraSpawnAmmo( gclient_t *client, weapon_t weaponNum)
 }
 
 bool G_CanUseArsenalVariant(const gclient_t *client, int weapon, int id, int playerClass) {
-    return g_parazitLaunchers.integer == 1 && !g_knifeonly.integer && !cvars::bg_sniperWar.ivalue &&
+    const bool enabled = weapon == WP_PARAZIT_AUTOMATIC
+        ? g_parazitAutomatics.integer == 1 && client->pers.parazitAutomatics
+        : g_parazitLaunchers.integer == 1;
+    return enabled && !g_knifeonly.integer && !cvars::bg_sniperWar.ivalue &&
            !cvars::bg_panzerWar.ivalue && client->pers.parazitRifleTest &&
            BG_ArsenalNeedsVariantSelection(weapon) && BG_ArsenalCarrier(id) == weapon &&
            BG_ArsenalAvailable(static_cast<ArsenalWeapon>(id), client->sess.sessionTeam, playerClass);
@@ -957,6 +960,11 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
 	if (BG_ArsenalNeedsVariantSelection(weapon)) {
 		client->ps.stats[STAT_PARAZIT_ARSENAL] = variantId;
 		G_QueueArsenalConfigstring(client);
+	}
+	if (weapon == WP_PARAZIT_AUTOMATIC) {
+		const auto profile = BG_ArsenalAutomaticProfile(variantId);
+		ammo = profile.spawnReserve;
+		ammoclip = profile.clipSize;
 	}
 	client->ps.ammoclip[BG_FindClipForWeapon(weapon)] = ammoclip;
 	client->ps.ammo[BG_FindAmmoForWeapon(weapon)] = ammo;
@@ -1129,6 +1137,7 @@ static bool G_IsPrimaryWeapon(const gclient_t *client, weapon_t weapnum) {
     case PC_SOLDIER:
         switch (weapnum) {
         case WP_PANZERFAUST:
+            return teamnum == TEAM_AXIS;
         case WP_MORTAR:
         case WP_MOBILE_MG42:
         case WP_FLAMETHROWER:
@@ -1919,6 +1928,8 @@ void ClientUserinfoChanged( int clientNum ) {
     client->pers.tacticalAmmoInfo = !strcmp(Info_ValueForKey(userinfo, PARAZIT_AMMO_STATUS_CAPABILITY), "1");
     client->pers.parazitRifleTest = !(ent->r.svFlags & SVF_BOT) &&
         !strcmp(Info_ValueForKey(userinfo, PARAZIT_RIFLE_TEST_CAPABILITY), "1");
+    client->pers.parazitAutomatics = client->pers.parazitRifleTest &&
+        !strcmp(Info_ValueForKey(userinfo, PARAZIT_AUTOMATICS_CAPABILITY), "1");
 
     // check for local client
     s = Info_ValueForKey( userinfo, "ip" );

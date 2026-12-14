@@ -2829,15 +2829,17 @@ static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant) {
 		if (index++ == number) return WP_STEN;
 	}
 
-	if (!strcmp(Info_ValueForKey(CG_ConfigString(CS_SERVERINFO), "g_parazitLaunchers"), "1") &&
-	    !cvars::bg_sniperWar.ivalue && !cvars::bg_panzerWar.ivalue) {
+	if (!cvars::bg_sniperWar.ivalue && !cvars::bg_panzerWar.ivalue) {
+		const char *serverInfo = CG_ConfigString(CS_SERVERINFO);
+		const bool launchers = !strcmp(Info_ValueForKey(serverInfo, "g_parazitLaunchers"), "1");
+		const bool automatics = !strcmp(Info_ValueForKey(serverInfo, "g_parazitAutomatics"), "1");
 		char enabled[8];
 		trap_Cvar_VariableStringBuffer(PARAZIT_RIFLE_TEST_CAPABILITY, enabled, sizeof(enabled));
 		if (!strcmp(enabled, "1")) {
 			for (const auto &definition : parazitArsenal) {
 				const int id = static_cast<int>(definition.id);
 				const auto carrier = BG_ArsenalCarrier(id);
-				if (carrier == WP_NONE ||
+				if ((carrier == WP_PARAZIT_AUTOMATIC ? !automatics : !launchers) ||
 				    !BG_ArsenalAvailable(definition.id, CG_LimboPanel_GetTeam(), playerType) ||
 				    index++ != number) continue;
 				if (variant) *variant = id;

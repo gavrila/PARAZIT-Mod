@@ -35,9 +35,18 @@ class CombatMediaPackageTest(unittest.TestCase):
     def test_arsenal_registry_has_complete_media(self):
         registry = (ROOT / "src/bgame/parazit_arsenal.h").read_text()
         stems = re.findall(r'\{ArsenalWeapon::\w+, TEAM_\w+, PC_\w+, ArsenalFamily::\w+, "[^"]+", "([^"]+)"\}', registry)
-        self.assertEqual(stems, ["bazooka_m1"])
+        self.assertEqual(stems, ["bar", "bazooka_m1", "stg44", "mp34"])
         self.assertEqual(len(set(stems)), len(stems))
         for stem in stems:
+            if stem != "bazooka_m1":
+                with self.subTest(weapon=stem):
+                    script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
+                    references = re.findall(r'"((?:models|sound)/parazit/arsenal/[^"]+)"', script)
+                    self.assertGreater(len(references), 9)
+                    for reference in references:
+                        self.assertTrue(reference in self.payloads, reference)
+                    self.assertTrue(f"models/parazit/arsenal/{stem}_card.tga" in self.payloads)
+                continue
             with self.subTest(weapon=stem):
                 base = f"models/parazit/arsenal/{stem}"
                 script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
@@ -120,6 +129,7 @@ class CombatMediaPackageTest(unittest.TestCase):
             "models/ammo/rocket/rockflar.jpg",
             "models/weapons2/mp40/hand16.jpg",
             "models/weapons2/knife/arm2.jpg",
+            "models/weapons2/arms/arm_allied.jpg",
         }
         for path, model in self.payloads.items():
             if f"pak/{path}" not in IMPORTED_ASSETS or not path.endswith(".md3"):

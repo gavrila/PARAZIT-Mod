@@ -235,8 +235,8 @@ void CG_NewClientInfo( int clientNum ) {
 	v = Info_ValueForKey( configstring, "lw" );
 	newInfo.latchedweapon = atoi( v );
 	v = Info_ValueForKey(configstring, "la");
-	if (BG_ArsenalNeedsVariantSelection(newInfo.latchedweapon) && v[0] >= '1' && v[0] <= '9' && !v[1]) {
-		const int id = v[0] - '0';
+	if (BG_ArsenalNeedsVariantSelection(newInfo.latchedweapon)) {
+		const int id = BG_ParseArsenalId(v);
 		if (BG_ArsenalCarrier(id) == newInfo.latchedweapon) newInfo.latchedArsenalWeapon = id;
 	}
 

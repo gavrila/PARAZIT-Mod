@@ -1,0 +1,31 @@
+weaponDef {
+    client {
+        standModel "models/parazit/arsenal/bar/bar3rd.md3"
+        pickupModel "models/parazit/arsenal/bar/bar_pickup.md3"
+        weaponConfig "models/parazit/arsenal/bar/anim.cfg"
+        handsModel "models/parazit/arsenal/bar/v_bar_hand.md3"
+        weaponIcon "models/parazit/arsenal/bar/icon.tga"
+        weaponSelectedIcon "models/parazit/arsenal/bar/icon_select.tga"
+        flashDlightColor 1.0 0.6 0.23
+        flashSound "sound/parazit/arsenal/bar_fire.wav"
+        flashEchoSound "sound/parazit/arsenal/bar_far.wav"
+        reloadSound "sound/parazit/arsenal/bar_reload.wav"
+        reloadFastSound "sound/parazit/arsenal/bar_reload_fast.wav"
+        firstPerson {
+            model "models/parazit/arsenal/bar/v_bar.md3"
+            flashModel "models/multiplayer/mg42/v_mg42_flash.mdc"
+            weaponLink {
+                part 0 { tag "tag_barrel" model "models/parazit/arsenal/bar/v_bar_barrel.md3" }
+                part 1 { tag "tag_barrel2" model "models/parazit/arsenal/bar/v_bar_barrel2.md3" }
+                part 2 { tag "tag_barrel3" model "models/parazit/arsenal/bar/v_bar_barrel3.md3" }
+                part 3 { tag "tag_barrel4" model "models/parazit/arsenal/bar/v_bar_barrel4.md3" }
+                part 4 { tag "tag_barrel5" model "models/parazit/arsenal/bar/v_bar_barrel5.md3" }
+                part 5 { tag "tag_barrel6" model "models/parazit/arsenal/bar/v_bar_barrel6.md3" }
+            }
+        }
+        thirdPerson {
+            model "models/parazit/arsenal/bar/bar3rd.md3"
+            flashModel "models/weapons2/fg42/fg42_flash.mdc"
+        }
+    }
+}

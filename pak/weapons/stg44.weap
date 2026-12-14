@@ -1,0 +1,28 @@
+weaponDef {
+    client {
+        standModel "models/parazit/arsenal/stg44/mp44_3rd.md3"
+        pickupModel "models/parazit/arsenal/stg44/mp44_pickup.md3"
+        weaponConfig "models/parazit/arsenal/stg44/anim.cfg"
+        handsModel "models/parazit/arsenal/stg44/v_mp44_hand.md3"
+        weaponIcon "models/parazit/arsenal/stg44/icon.tga"
+        weaponSelectedIcon "models/parazit/arsenal/stg44/icon_select.tga"
+        flashDlightColor 1.0 0.6 0.23
+        flashSound "sound/parazit/arsenal/stg44_fire.wav"
+        flashEchoSound "sound/parazit/arsenal/stg44_far.wav"
+        reloadSound "sound/weapons/mp40/mp40_reload.wav"
+        reloadFastSound "sound/weapons/mp40/mp40_reload_fast.wav"
+        firstPerson {
+            model "models/parazit/arsenal/stg44/v_mp44.md3"
+            flashModel "models/weapons2/mp40/v_mp40_flash.mdc"
+            weaponLink {
+                part 0 { tag "tag_barrel" model "models/parazit/arsenal/stg44/v_mp44_barrel.md3" }
+                part 1 { tag "tag_barrel2" model "models/parazit/arsenal/stg44/v_mp44_barrel2.md3" }
+                part 2 { tag "tag_barrel3" model "models/weapons2/mp40/v_mp40_barrel3.mdc" }
+            }
+        }
+        thirdPerson {
+            model "models/parazit/arsenal/stg44/mp44_3rd.md3"
+            flashModel "models/weapons2/mp40/mp40_flash.mdc"
+        }
+    }
+}

@@ -2,6 +2,10 @@
 
 ## 3.0.0 (unreleased)
 
+### Added
+
+- Add optional BAR, StG44 and MP34 Soldier loadouts with authorized NoQuarter models, sounds and animations.
+
 ### Fixed
 
 - Preserve the active and latched M1 Bazooka selection through a round restart.

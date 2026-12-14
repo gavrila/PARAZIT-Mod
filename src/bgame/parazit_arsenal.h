@@ -13,7 +13,9 @@ enum class ArsenalWeapon : unsigned char {
 	Mp38 = 6,
 	Mp41 = 7,
 	RetiredPanzerschreck = 8,
-	Beretta = 9
+	Beretta = 9,
+	StG44 = 10,
+	Mp34 = 11
 };
 
 enum class ArsenalFamily { Rifle, Automatic, Scoped, Launcher };
@@ -30,18 +32,14 @@ struct ArsenalDefinition {
 };
 
 inline constexpr ArsenalDefinition parazitArsenal[] = {
-
+	{ArsenalWeapon::Bar, TEAM_ALLIES, PC_SOLDIER, ArsenalFamily::Automatic, "BAR", "bar"},
 	{ArsenalWeapon::Bazooka, TEAM_ALLIES, PC_SOLDIER, ArsenalFamily::Launcher, "M1 Bazooka", "bazooka_m1"},
-
-
-
-
-
-
+	{ArsenalWeapon::StG44, TEAM_AXIS, PC_SOLDIER, ArsenalFamily::Automatic, "StG44", "stg44"},
+	{ArsenalWeapon::Mp34, TEAM_AXIS, PC_SOLDIER, ArsenalFamily::Automatic, "MP34", "mp34"},
 };
 
 // Keep sparse wire IDs and historical stat positions reserved.
-inline constexpr int parazitArsenalSlotCount = 9;
+inline constexpr int parazitArsenalSlotCount = 11;
 
 constexpr const ArsenalDefinition *BG_ArsenalDefinition(int id) {
 	for (const auto &definition : parazitArsenal) {
@@ -55,28 +53,38 @@ constexpr bool BG_ArsenalAvailable(ArsenalWeapon id, team_t team, int playerClas
 	return definition && definition->team == team && definition->playerClass == playerClass;
 }
 
-constexpr ArsenalWeapon BG_ParseArsenalWeapon(const char *text, team_t team, int playerClass) {
-	if (!text || text[0] < '1' || text[0] > '9' || text[1]) return ArsenalWeapon::None;
+constexpr int BG_ParseArsenalId(const char *text) {
+	if (!text || text[0] < '1' || text[0] > '9') return 0;
+	int id = text[0] - '0';
+	if (text[1]) {
+		if (text[1] < '0' || text[1] > '9' || text[2]) return 0;
+		id = 10 * id + text[1] - '0';
+	}
+	return BG_ArsenalDefinition(id) ? id : 0;
+}
 
-	const auto id = static_cast<ArsenalWeapon>(text[0] - '0');
+constexpr ArsenalWeapon BG_ParseArsenalWeapon(const char *text, team_t team, int playerClass) {
+	const auto id = static_cast<ArsenalWeapon>(BG_ParseArsenalId(text));
 	return BG_ArsenalAvailable(id, team, playerClass) ? id : ArsenalWeapon::None;
 }
 
 // Shared wire slots identify weapon families. Unknown or unimplemented IDs have no carrier.
 constexpr weapon_t BG_ArsenalCarrier(int id) {
-	return BG_ArsenalDefinition(id) ? WP_PARAZIT_LAUNCHER : WP_NONE;
+	const auto *definition = BG_ArsenalDefinition(id);
+	if (!definition) return WP_NONE;
+	return definition->family == ArsenalFamily::Automatic ? WP_PARAZIT_AUTOMATIC : WP_PARAZIT_LAUNCHER;
 }
 
 constexpr bool BG_IsRetiredArsenalCarrier(int weapon) {
-	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_AUTOMATIC || weapon == WP_PARAZIT_SCOPED;
+	return weapon == WP_PARAZIT_RIFLE || weapon == WP_PARAZIT_SCOPED;
 }
 
 constexpr bool BG_IsArsenalCarrier(int weapon) {
-	return BG_IsRetiredArsenalCarrier(weapon) || weapon == WP_PARAZIT_LAUNCHER;
+	return BG_IsRetiredArsenalCarrier(weapon) || weapon == WP_PARAZIT_AUTOMATIC || weapon == WP_PARAZIT_LAUNCHER;
 }
 
 constexpr bool BG_ArsenalNeedsVariantSelection(int weapon) {
-	return weapon == WP_PARAZIT_LAUNCHER;
+	return weapon == WP_PARAZIT_AUTOMATIC || weapon == WP_PARAZIT_LAUNCHER;
 }
 
 inline bool BG_IsArsenalScopeActive(const playerState_t &ps) {
@@ -114,7 +122,9 @@ struct ArsenalAutomaticProfile {
 constexpr ArsenalAutomaticProfile BG_ArsenalAutomaticProfile(int id) {
 	if (!BG_ArsenalDefinition(id)) return {};
 	switch (static_cast<ArsenalWeapon>(id)) {
-		case ArsenalWeapon::Bar: return {20, 60, 2600, 130, 26, 450, MOD_PARAZIT_BAR};
+		case ArsenalWeapon::Bar: return {20, 60, 2400, 130, 26, 450, MOD_PARAZIT_BAR};
+		case ArsenalWeapon::StG44: return {30, 90, 2400, 165, 19, 200, MOD_PARAZIT_STG44};
+		case ArsenalWeapon::Mp34: return {32, 96, 2850, 120, 14, 200, MOD_PARAZIT_MP34};
 		case ArsenalWeapon::Dp27: return {47, 94, 3600, 120, 25, 480, MOD_PARAZIT_DP27};
 		case ArsenalWeapon::Mp38: return {32, 64, 2300, 125, 18, 620, MOD_PARAZIT_MP38};
 		case ArsenalWeapon::Mp41: return {32, 64, 2200, 120, 18, 590, MOD_PARAZIT_MP41};
@@ -153,12 +163,17 @@ static_assert(BG_ArsenalAutomaticProfilesMatchRoster(), "Automatic profiles must
 
 constexpr int BG_ArsenalIdForMod(int mod) {
 	switch (mod) {
+		case MOD_PARAZIT_BAR: return static_cast<int>(ArsenalWeapon::Bar);
+		case MOD_PARAZIT_STG44: return static_cast<int>(ArsenalWeapon::StG44);
+		case MOD_PARAZIT_MP34: return static_cast<int>(ArsenalWeapon::Mp34);
 		case MOD_PARAZIT_BAZOOKA: return static_cast<int>(ArsenalWeapon::Bazooka);
 		case MOD_PARAZIT_PANZERSCHRECK: return static_cast<int>(ArsenalWeapon::RetiredPanzerschreck);
 		default: return 0;
 	}
 }
 
+static_assert(BG_ArsenalCarrier(1) == WP_PARAZIT_AUTOMATIC);
+static_assert(BG_ParseArsenalId("10") == 10 && BG_ParseArsenalId("11") == 11);
 static_assert(BG_ArsenalCarrier(2) == WP_PARAZIT_LAUNCHER);
 static_assert(BG_ArsenalCarrier(8) == WP_NONE);
 static_assert(BG_ArsenalCarrier(5) == WP_NONE && BG_ArsenalCarrier(257) == WP_NONE);

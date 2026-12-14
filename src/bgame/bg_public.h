@@ -1579,6 +1579,8 @@ typedef enum {
 	MOD_PARAZIT_ENFIELD,
 	MOD_PARAZIT_BAZOOKA,
 	MOD_PARAZIT_PANZERSCHRECK,
+	MOD_PARAZIT_STG44,
+	MOD_PARAZIT_MP34,
 
 	MOD_NUM_MODS
 } meansOfDeath_t;
@@ -2155,6 +2157,7 @@ int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill );
 
 #define PARAZIT_AMMO_STATUS_CAPABILITY "cg_parazitAmmoInfo"
 #define PARAZIT_RIFLE_TEST_CAPABILITY "cg_parazitRifleTest"
+#define PARAZIT_AUTOMATICS_CAPABILITY "cg_parazitAutomatics"
 constexpr char PARAZIT_AMMO_STATUS_COMMAND[] = "parazit_ammo_status";
 
 enum parazitAmmoStatus {

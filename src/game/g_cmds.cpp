@@ -1374,7 +1374,7 @@ Cmd_Team_f
 void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	char		s[MAX_TOKEN_CHARS];
 	char		ptype[4];
-	char		weap[4], weap2[4], variant[3];
+	char		weap[4], weap2[4], variant[MAX_TOKEN_CHARS];
 	weapon_t	w, w2;
 
 	if ( trap_Argc() < 2 ) {
@@ -1405,7 +1405,7 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	trap_Argv( 3, weap,		sizeof( weap	));
 	trap_Argv( 4, weap2,	sizeof( weap2	));
 	trap_Argv( 5, variant, sizeof(variant));
-	const int arsenalId = variant[0] >= '1' && variant[0] <= '9' && !variant[1] ? variant[0] - '0' : 0;
+	const int arsenalId = BG_ParseArsenalId(variant);
 
 	w =		(weapon_t)atoi( weap );
 	w2 =	(weapon_t)atoi( weap2 );
