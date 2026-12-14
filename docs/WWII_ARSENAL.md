@@ -1,17 +1,13 @@
-# WWII launcher loadouts
+# WWII Soldier loadouts
 
-PARAZIT-Mod 2.6.0 adds two Soldier launchers.
+| Team | Weapon | Server setting |
+| --- | --- | --- |
+| Allies | M1 Bazooka | `g_parazitLaunchers 1` |
+| Axis | Panzerfaust | Stock Soldier loadout |
+| Allies | BAR | `g_parazitAutomatics 1` |
+| Axis | StG44 and MP34 | `g_parazitAutomatics 1` |
 
-| Team | Class | Weapon | Variant ID |
-| --- | --- | --- | --- |
-| Allies | Soldier | M1 Bazooka | 2 |
-| Axis | Soldier | Panzerschreck | 8 |
-
-Set `g_parazitLaunchers 1` in the server configuration before loading a
-map. The default is `0`. Current native clients advertise launcher support
-using the existing `cg_parazitRifleTest` compatibility key. On supported
-clients, select the launcher in Limbo and spawn as a Soldier.
-
-The launchers share the Panzer missile-camera preference. Their projectiles
-have their own models and kill attribution. Use `/arsenalstats` to see the
-current match counters for each variant.
+Optional loadouts default to off and take effect on map load. They appear in
+Limbo for capable clients. The M1 Bazooka uses the Panzer missile-camera
+preference. Use `/arsenalstats` to see current match counters for the
+available variants. The historical Panzerschreck variant remains reserved.

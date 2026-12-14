@@ -175,6 +175,7 @@ Latched settings take effect after a restart.
 | `g_parazitBounty` | `0` | `0` | Optional live human kill-streak bounty announcements and rewards (0: off, 1: on). |
 | `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
 | `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |
+| `g_parazitCPR` | `0` | `0` | Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on). |
 | `g_parazitFirstBlood` | `0` | `0` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `0` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |

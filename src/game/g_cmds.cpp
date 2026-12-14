@@ -4068,7 +4068,7 @@ void ClientCommand( int clientNum ) {
 		return;
 	} else if (!Q_stricmp(cmd, "cpr")) {
         // Optional native teammate revive; no syringe statistics or XP.
-        if (!trap_Cvar_VariableIntegerValue("g_parazitCPR") ||
+        if (!g_parazitCPR.integer ||
             cvars::gameState.ivalue != GS_PLAYING ||
             g_gametype.integer == GT_WOLF_LMS ||
             ent->health <= 0 || ent->client->ps.pm_type != PM_NORMAL ||
@@ -4092,7 +4092,11 @@ void ClientCommand( int clientNum ) {
             ((cvars::bg_misc.ivalue & MISC_NODROWREVIVE) && patient->deathType == MOD_WATER)) return;
         // Consume a full medic charge to prevent free repeated revives.
         const int charge = level.medicChargeTime[ent->client->sess.sessionTeam - 1];
-        if (charge <= 0 || level.time - ent->client->ps.classWeaponTime < charge) return;
+        if (charge <= 0) return;
+        if (level.time - ent->client->ps.classWeaponTime < charge) {
+            CP("cp \"CPR requires a full Medic charge.\"");
+            return;
+        }
         if (ReviveEntity(ent, patient)) {
             ent->client->ps.classWeaponTime = level.time;
             ent->client->sess.revives++;

@@ -107,7 +107,7 @@ vmCvar_t		g_redlimbotime;
 vmCvar_t		g_bluelimbotime;
 // charge times for character class special weapons
 vmCvar_t		g_medicChargeTime;
-static vmCvar_t g_parazitCPR;
+vmCvar_t g_parazitCPR;
 vmCvar_t		g_engineerChargeTime;
 vmCvar_t		g_LTChargeTime;
 vmCvar_t		g_soldierChargeTime;
