@@ -1,7 +1,7 @@
 weaponDef {
     client {
-        standModel "models/parazit/arsenal/bazooka_m1.md3"
-        pickupModel "models/parazit/arsenal/bazooka_m1.md3"
+        standModel "models/parazit/arsenal/bazooka_m1_stand.md3"
+        pickupModel "models/parazit/arsenal/bazooka_m1_pickup.md3"
         weaponConfig "models/parazit/arsenal/bazooka_m1_anim.cfg"
         handsModel "models/parazit/arsenal/bazooka_m1_hands.md3"
         weaponIcon "models/parazit/arsenal/bazooka_m1_icon.tga"
@@ -20,7 +20,7 @@ weaponDef {
             flashModel "models/parazit/arsenal/bazooka_m1_flash.md3"
             weaponLink {
                 part 0 {
-                    tag "tag_weapon"
+                    tag "tag_barrel"
                     model "models/parazit/arsenal/bazooka_m1_gloves.md3"
                 }
             }

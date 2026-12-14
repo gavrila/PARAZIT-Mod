@@ -53,3 +53,49 @@ have not been runtime-tested.
 
 [No Quarter source and asset notice](https://github.com/core-c/WET-NoQuarter/blob/a56829d/tags/1.2.9/assets/readme.txt)
 [No Quarter 1.2.9 beta 6 distribution](https://wolffiles.eu/files/nq-v1-2-9-b6?lang=en)
+
+## NoQuarter 1.2.9 beta 6 replacement audit
+
+The published client archive contains dedicated weapon definitions and MD3
+resources for all five candidates. The archive uses the stock game as a
+dependency, so its weapon definitions do not establish that each candidate
+has a self-contained replacement set.
+
+| Weapon | Files matched by weapon name | Extensions present |
+| --- | ---: | --- |
+| M1 Bazooka | 24 | cfg, jpg, md3, skin, tga, wav, weap |
+| Panzerfaust | 5 | cfg, md3, tga, weap |
+| BAR | 34 | cfg, jpg, md3, skin, tga, wav, weap |
+| StG44 | 15 | jpg, md3, tga, weap |
+| MP34 | 18 | cfg, jpg, md3, tga, wav, weap |
+
+Counts use case-insensitive weapon names in archive path segments and
+exclude dependencies stored under unrelated names. They do not establish
+asset compatibility or a redistribution grant.
+
+The [NoQuarter asset notice](https://github.com/core-c/WET-NoQuarter/blob/a56829d/tags/1.2.9/assets/readme.txt)
+requires consent for reuse of files in the PK3. The inspected
+[beta 6 distribution](https://wolffiles.eu/files/nq-v1-2-9-b6) supplies no
+separate grant for these five sets. Original PARAZIT replacements remain
+required.
+
+The user-supplied beta 5 ZIP contains the same client asset PK3 as beta 6,
+verified byte-for-byte by SHA-256
+`692841a3750dd0f70998967a54c40c7a00fd66b76434e193de4e7bdbb788d8f5`.
+The beta 5 top-level README repeats the same consent requirement.
+
+### Authorized import from the supplied beta 5 PK3
+
+The repository owner confirmed permission from NoQuarter via GitHub.
+The first import copies the M1 Bazooka firing and distant firing WAVs from
+`sound/weapons/bazooka/` into the existing PARAZIT audio paths. The original
+bytes are pinned in the combat media checker. The NoQuarter client binaries
+are outside the scope of the asset import.
+
+The Bazooka third-person, stand, dropped, and projectile MD3 meshes now
+use the authorized NoQuarter models. Their embedded texture paths point
+to two imported JPEGs in the PARAZIT namespace and to the two existing
+Enemy Territory rocket textures. The first-person mesh, animated tag rig and arm attachment now also use
+NoQuarter resources. The animation table is padded to the PARAZIT slot
+count and frame ranges are bounded by the 40-frame model. In-game placement
+and animation playback remain to be verified.

@@ -184,9 +184,11 @@ team-balance scenarios.
 ## Soldier launcher persistence
 
 - [ ] On an isolated Campaign server, enable `g_parazitLaunchers`.
-  Equip M1 Bazooka as an Allied Soldier and Panzerschreck as an Axis
-  Soldier before the round starts. Wait for the round restart and
-  verify both active and latched weapon selections survive.
+  Equip the M1 Bazooka as an Allied Soldier before the round starts.
+  Verify the active and latched selections survive the restart.
+- [ ] Verify the Axis Soldier can select the stock Panzerfaust.
+  Verify the Allied Soldier cannot select it and retired variant ID 8
+  is rejected even when sent directly by a client.
 - [ ] Repeat with `map_restart 0`, then with a standard weapon equipped.
   Verify a fresh connection does not inherit the previous occupant's
   launcher selection.

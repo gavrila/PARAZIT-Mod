@@ -1,5 +1,15 @@
 # PARAZIT-Mod changelog
 
+## 3.0.0 (unreleased)
+
+### Modified
+
+- Use authorized NoQuarter audio and replace the M1 Bazooka first-person rig, third-person, stand, dropped, and projectile models.
+
+### Removed
+
+- Retire the Panzerschreck and reserve its protocol and statistics slots. Allies use the M1 Bazooka and Axis retain the Panzerfaust.
+
 ## 2.6.0 (unreleased)
 
 ### Added
