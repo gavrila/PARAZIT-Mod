@@ -9,7 +9,7 @@ from generate_charge_variants import Mesh, ROOT
 MODEL_DIR = ROOT / "pak/models/parazit/arsenal"
 SOUND_DIR = ROOT / "pak/sound/parazit/arsenal"
 WEAPON_DIR = ROOT / "pak/weapons"
-ASSET_NAMES = ("bazooka_m1", "panzerschreck")
+ASSET_NAMES = ("bazooka_m1",)
 
 
 def normal(a, b, c):
@@ -165,21 +165,17 @@ def launcher_gloves(name, place):
 
 def launcher_projectile(name):
     mesh = Mesh()
-    # Cosmetic silhouettes in game units. Both models point along positive X.
-    broad = name == "panzerschreck"
-    radius = 1.65 if broad else 1.25
+    # The cosmetic model points along positive X.
+    radius = 1.25
     loft(mesh, [(-7, 0, .34, .34), (2, 0, .34, .34), (3.4, 0, radius, radius),
-                (7, 0, radius, radius), (10.4 if broad else 11.6, 0, .08, .08)],
+                (7, 0, radius, radius), (11.6, 0, .08, .08)],
          1, caps=True, sides=18)
     shell(mesh, 3.8, 4.2, radius + .035, radius + .035, 0, 0, 18)
     for angle in range(0, 360, 90):
         theta = math.radians(angle)
         y, z = math.cos(theta), math.sin(theta)
-        reach = 1.58 if broad else 1.1
+        reach = 1.1
         strut(mesh, (-6.6, y * reach, z * reach), (-3.0, y * .32, z * .32), .14, 2)
-    if broad:
-        shell(mesh, -7.0, -6.55, 1.69, 1.69, 0, 2, 18)
-        opening(mesh, -7.0, 1.69, 1.52, 0, -1, 2, 18)
     model(mesh, f"{name}_projectile", name, ())
 
 

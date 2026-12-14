@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## 3.0.0 (unreleased)
+
+### Removed
+
+- Retire the Panzerschreck and reserve its protocol and statistics slots. Allies use the M1 Bazooka and Axis retain the Panzerfaust.
+
 ## 2.6.0 (unreleased)
 
 ### Added

@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ARSENAL = ("bazooka_m1", "panzerschreck")
+ARSENAL = ("bazooka_m1",)
 
 ASSETS = {
     "generate_charge_variants.py": tuple(

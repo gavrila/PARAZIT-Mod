@@ -34,7 +34,7 @@ class CombatMediaPackageTest(unittest.TestCase):
     def test_arsenal_registry_has_complete_media(self):
         registry = (ROOT / "src/bgame/parazit_arsenal.h").read_text()
         stems = re.findall(r'\{ArsenalWeapon::\w+, TEAM_\w+, PC_\w+, ArsenalFamily::\w+, "[^"]+", "([^"]+)"\}', registry)
-        self.assertEqual(stems, ["bazooka_m1", "panzerschreck"])
+        self.assertEqual(stems, ["bazooka_m1"])
         self.assertEqual(len(set(stems)), len(stems))
         for stem in stems:
             with self.subTest(weapon=stem):
@@ -70,7 +70,7 @@ class CombatMediaPackageTest(unittest.TestCase):
                 self.assertEqual(header[-1], len(hand))
 
     def test_launcher_md3_surfaces_and_tags_are_consistent(self):
-        for stem in ("bazooka_m1", "panzerschreck"):
+        for stem in ("bazooka_m1",):
             for suffix in ("", "_view", "_hands", "_projectile", "_flash", "_gloves"):
                 name = f"models/parazit/arsenal/{stem}{suffix}.md3"
                 with self.subTest(asset=name):
@@ -105,8 +105,7 @@ class CombatMediaPackageTest(unittest.TestCase):
                     self.assertEqual(offset, end)
 
     def test_launcher_projectile_models_match_their_weapon_scripts(self):
-        projectiles = []
-        for stem in ("bazooka_m1", "panzerschreck"):
+        for stem in ("bazooka_m1",):
             with self.subTest(weapon=stem):
                 model_path = f"models/parazit/arsenal/{stem}_projectile.md3"
                 script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
@@ -117,8 +116,6 @@ class CombatMediaPackageTest(unittest.TestCase):
                 self.assertEqual(header[:2], (b"IDP3", 15))
                 self.assertGreater(header[6], 0)
                 self.assertEqual(header[-1], len(model))
-                projectiles.append(model[108:])
-        self.assertNotEqual(*projectiles)
 
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)

@@ -235,7 +235,7 @@ Set `g_parazitAmmoDropLifetime` for player-dropped magazines (default 15 seconds
 ## Launcher loadouts and player commands
 
 Set `g_parazitLaunchers 1` before loading a map to offer M1 Bazooka to
-Allied Soldiers and Panzerschreck to Axis Soldiers using a compatible
+Allied Soldiers using a compatible
 client. The setting defaults to `0`. See [WWII launchers](WWII_ARSENAL.md).
 
 The following commands take no arguments.

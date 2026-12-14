@@ -1,6 +1,6 @@
 # PARAZIT-Mod
 
-The 2.6.0 maintenance branch includes the M1 Bazooka and Panzerschreck Soldier loadouts. See the [launcher guide](docs/WWII_ARSENAL.md) for server configuration.
+Allied Soldiers can select the M1 Bazooka. Axis Soldiers retain the Panzerfaust. See the [launcher guide](docs/WWII_ARSENAL.md) for server configuration.
 
 **PARAZIT-Mod maintainer:** `{PRZ}Gavrila` · www.parazit.ro
 
