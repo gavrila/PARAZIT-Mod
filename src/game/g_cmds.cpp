@@ -3093,7 +3093,11 @@ void Cmd_Activate_f( gentity_t *ent ) {
 				
 				// Check if canister is within reach and below player's waist
 				// (canister should be on the ground, not flying above)
-				if( dist < closestDist && m->r.currentOrigin[2] < playerFeet[2] + 48 ) {
+				if( dist < closestDist && m->r.currentOrigin[2] < playerFeet[2] + 48 &&
+					m->r.currentOrigin[2] >= playerFeet[2] - 48 ) {
+					trace_t reach;
+					trap_Trace(&reach, playerFeet, NULL, NULL, m->r.currentOrigin, ent->s.number, CONTENTS_SOLID | CONTENTS_MISSILECLIP);
+					if (reach.fraction < 1.0f && reach.entityNum != m->s.number) continue;
 					closestDist = dist;
 					canister = m;
 				}
