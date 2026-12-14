@@ -262,7 +262,7 @@ Latched settings take effect after a restart.
 | `g_watermark` | `parazit` | `parazit` | set server watermark used for client display. |
 | `g_watermarkFadeAfter` | `60` | `60` | set amount of time before watermark begins to fade. |
 | `g_watermarkFadeTime` | `60` | `60` | set amount of time to fade watermark. |
-| `g_weapons` | `0` | `0` | set bitflags for various weapons behavior. |
+| `g_weapons` | `0` | `0` | Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Bits 1 and 2 independently disable Sten and mobile MG42 heat. |
 | `g_weaponScriptsDir` | `empty` | `empty` (latched) | Custom weapon script directory. Must be distributed to clients; restart the map after changing. |
 | `g_weaponsenable` | `0` | `0` | enable/disable special weapons. |
 | `g_wolfrof` | `0` | `0` | enable/disable &rtcw:name; rate of fire. |
@@ -352,7 +352,7 @@ Latched settings take effect after a restart.
 | `team_maxTripmines` | `3` | `3` | sets the maximum number of tripmines per team. |
 | `team_nocontrols` | `1` | `1` | enable/disable arbitrary control of teams. |
 | `timelimit` | `0` | `0` |  |
-| `URL` | `empty` | `server.cfg` |  |
+| `URL` | `empty` | `server.cfg` | Public server website shown on the loading screen. Leave empty to hide. Use a short public address. |
 | `vote_allow_balancedteams` | `1` | `1` | enable/disable balanced teams. |
 | `vote_allow_comp` | `1` | `1` | enable/disable competition settings. |
 | `vote_allow_friendlyfire` | `1` | `1` | enable/disable friendly-fire. |

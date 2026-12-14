@@ -828,7 +828,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_currentCampaignMap,	"g_currentCampaignMap",		"0",	CVAR_WOLFINFO | CVAR_ROM, 0, },
 	
 	// configured by the server admin, points to the web pages for the server
-	{ &url, "URL", "", CVAR_ARCHIVE, 0, qfalse },
+	{ &url, "URL", "", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qfalse },
 
 	{ &g_letterbox, "cg_letterbox", "0", CVAR_TEMP	},
 	{ &bot_enable,	"bot_enable",	"0", 0			},

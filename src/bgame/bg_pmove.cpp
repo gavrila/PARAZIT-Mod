@@ -3924,6 +3924,12 @@ static bool PM_EnhancedAttack() {
 }
 
 static void PM_Weapon( void ) {
+	const bool noHeat = (cvars::bg_weapons.ivalue & SBW_NO_HEAT) != 0;
+	if (noHeat) {
+		// Also clear heat inherited from a mount or an earlier ruleset.
+		memset(pm->ps->weapHeat, 0, sizeof(pm->ps->weapHeat));
+		pm->ps->curWeapHeat = 0;
+	}
 	int			addTime = 0; // TTimo: init
 	int			ammoNeeded;
 	qboolean	delayedFire;	//----(SA)  true if the delay time has just expired and this is the frame to send the fire event
@@ -3982,7 +3988,7 @@ static void PM_Weapon( void ) {
 			}
 
 			if( pm->cmd.buttons & BUTTON_ATTACK ) {
-				pm->ps->weapHeat[WP_DUMMY_MG42] += MG42_RATE_OF_FIRE_MP;
+				if (!noHeat) pm->ps->weapHeat[WP_DUMMY_MG42] += MG42_RATE_OF_FIRE_MP;
 
 				PM_AddEvent( EV_FIRE_WEAPON_MG42 );
 
@@ -4047,7 +4053,7 @@ static void PM_Weapon( void ) {
 		}
 
 		if( pm->cmd.buttons & BUTTON_ATTACK ) {
-			pm->ps->weapHeat[WP_DUMMY_MG42] += MG42_RATE_OF_FIRE_MP;
+			if (!noHeat) pm->ps->weapHeat[WP_DUMMY_MG42] += MG42_RATE_OF_FIRE_MP;
 
 			PM_AddEvent( EV_FIRE_WEAPON_MOUNTEDMG42 );
 
@@ -4919,7 +4925,7 @@ static void PM_Weapon( void ) {
 	// fire weapon
 
 	// add weapon heat
-	if(GetAmmoTableData(pm->ps->weapon)->maxHeat)
+	if(!noHeat && GetAmmoTableData(pm->ps->weapon)->maxHeat)
 		pm->ps->weapHeat[pm->ps->weapon] += GetAmmoTableData(pm->ps->weapon)->nextShotTime;
 
 	// first person weapon animations
