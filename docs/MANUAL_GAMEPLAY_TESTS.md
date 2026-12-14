@@ -182,3 +182,14 @@ team-balance scenarios.
   the dropped Carbine and verify that it retains its clip and reserve.
 - [ ] Verify a Carbine and a Garand obituary in separate encounters. Repeat
   the loadout test with cheats disabled and confirm both receive the Garand.
+
+## 3.0.0 HUD and CPR regression checklist (pending runtime)
+
+- [ ] Bind CPR and Next Scoreboard Page in Misc controls; verify each binding invokes its existing command.
+- [ ] With CPR disabled, verify no revive or charge consumption. With CPR enabled, test eligible teammates, insufficient charge, enemy targets and limbo targets.
+- [ ] Confirm successful CPR updates revive awards and Medic_Revive logs without syringe hits or XP.
+- [ ] Exercise all six speedometer modes, Off, refresh limits, spectator target changes and round restarts.
+- [ ] Verify invalid crosshair sizes do not render and subsequent HUD colors remain correct.
+- [ ] Cycle scoreboard overflow pages with team and spectator rows.
+
+These are pending runtime checks, not recorded passes.
