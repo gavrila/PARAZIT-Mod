@@ -2794,7 +2794,7 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
-	// The final xdeath field is optional for compatibility with older servers.
+	// Trailing xdeath fields are optional for compatibility with older servers.
 	if( !Q_stricmp( cmd, "xdeath" )) {
 		int killerNum = atoi(CG_Argv(1));
 		qboolean wasRevenged = (qboolean)(atoi(CG_Argv(2)) != 0);
@@ -2805,6 +2805,13 @@ static void CG_ServerCommand( void ) {
 		
 		if( killerNum >= 0 && killerNum < MAX_CLIENTS && cgs.clientinfo[killerNum].infoValid ) {
 			CG_SetDeathNotification( cgs.clientinfo[killerNum].name, wasRevenged, attackerHP );
+			// Optional distance field; older servers omit it.
+			if (trap_Argc() > 5) {
+				const int distance = atoi(CG_Argv(5));
+				if (distance >= 0) {
+					Q_strcat(cg.deathNotifyText, sizeof(cg.deathNotifyText), va(" / ^7~%dm", distance));
+				}
+			}
 			if (allowKillCam && cg_parazitKillCam.integer && cg.snap &&
 			    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR &&
 			    !(cg.snap->ps.pm_flags & PMF_FOLLOW) && killerNum != cg.clientNum) {
