@@ -629,7 +629,7 @@ qboolean ReviveEntity(gentity_t *ent, gentity_t *traceEnt)
 	}
 
 	traceEnt->r.contents = CONTENTS_CORPSE;
-	trap_LinkEntity( ent );
+	trap_LinkEntity( traceEnt );
 
 
 	// DHM - Nerve :: Let the person being revived know about it
@@ -690,7 +690,9 @@ void Weapon_Syringe(gentity_t *ent) {
 		traceEnt = &g_entities[ tr.entityNum ];
 		if (traceEnt->client != NULL) {
 
-			if ( traceEnt->client->ps.pm_type == PM_DEAD && traceEnt->client->sess.sessionTeam == ent->client->sess.sessionTeam ) {
+			if ( traceEnt->client->ps.pm_type == PM_DEAD &&
+				!(traceEnt->client->ps.pm_flags & PMF_LIMBO) &&
+				traceEnt->client->sess.sessionTeam == ent->client->sess.sessionTeam ) {
 				// MISC_NODROWREVIVE - Don't allow reviving players who drowned
 				if ((cvars::bg_misc.ivalue & MISC_NODROWREVIVE) && traceEnt->deathType == MOD_WATER) {
 					trap_SendServerCommand( ent-g_entities, "cp \"Cannot revive drowned player!\n\"" );
