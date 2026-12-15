@@ -1735,8 +1735,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.objectiveIndicatorRegroupShader   = trap_R_RegisterShaderNoMip( "sprites/waypoint_regroup" );
 
 	for ( i = 0 ; i < NUM_CROSSHAIRS ; i++ ) {
-		cgs.media.crosshairShader[i] = trap_R_RegisterShader( va("gfx/2d/crosshair%c", 'a'+i) );
-		cg.crosshairShaderAlt[i] = trap_R_RegisterShader( va("gfx/2d/crosshair%c_alt", 'a'+i) );
+		cgs.media.crosshairShader[i] = trap_R_RegisterShader( va(i < 10 ? "gfx/2d/crosshair%c" : "gfx/parazit/reticle_%c", 'a'+i) );
+		cg.crosshairShaderAlt[i] = trap_R_RegisterShader( va(i < 10 ? "gfx/2d/crosshair%c_alt" : "gfx/parazit/reticle_%c_alt", 'a'+i) );
 	}
 
 	for ( i = 0 ; i < SK_NUM_SKILLS ; i++ ) {
