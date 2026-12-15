@@ -111,7 +111,9 @@ jobs:
       
     - name: Install DocBook dependencies
       run: |
-        sudo apt-get update
+        # Microsoft package feed can return 403 on GitHub runners; legacy docs build does not need it.
+        sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+        sudo apt-get update -o Acquire::Retries=3
         sudo apt-get install -y \
           docbook-xsl \
           xsltproc \
