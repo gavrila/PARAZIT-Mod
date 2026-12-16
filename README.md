@@ -6,17 +6,17 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## PARAZIT-Mod 3.0.0 development
+## PARAZIT-Mod 3.0.0 (Stable)
 
-This branch builds `parazit-3.0.0.pk3`. Use matching client and server artifacts from the same commit in an isolated installation. Validation is still in progress. For production, use the latest published stable release.
+This release builds `parazit-3.0.0.pk3`. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
 
 The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
 
-## Development validation
+## Validation scope
 
-See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified results and outstanding release gates. The development build is not Stable. CPR and scoreboard paging can be bound under PARAZIT Options → Misc → Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
+See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified CI evidence, recorded checks, and explicit waivers/non-executed checks. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
 
-## Development commands
+## Commands
 
 - Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
 - Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined MP40, Thompson, Sten and PPSh kills.

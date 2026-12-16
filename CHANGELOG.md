@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 3.0.0 (unreleased)
+## 3.0.0 (2026-12-16)
 
 ### Added
 
@@ -20,6 +20,7 @@
 - Add an optional global heat override to `g_weapons` (4194304), including mounted guns.
 - Add six original custom crosshair options (K-P) with primary and alternate layers.
 - Import maintainer-authorized NoQuarter ammo models and limbo weapon card assets for Bazooka/Panzerfaust while preserving the adapted Bazooka first-person rig.
+- Record maintainer-authorized NoQuarter package provenance for the limited Bazooka/Panzerfaust asset import; upstream author/license confirmation remains documented as unresolved beyond that permission.
 - Add optional per-player cooldowns for airstrike markers and artillery calls.
 - Add a server setting for dropped health and ammo pack lifetime, including packs dropped on death.
 - Add optional Medic CPR with a full class charge cost and feedback when the charge is insufficient.

@@ -223,7 +223,7 @@ authentication, privileges, and statistics before reopening the server.
 
 ## Optional combat equipment
 
-The following settings are available on the 2.6 development branch and default to off.
+The following optional settings are disabled by default.
 
 | Server setting | Player command | Behavior |
 | --- | --- | --- |
