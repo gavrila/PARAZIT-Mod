@@ -19,13 +19,13 @@
 - Display the configured public server website during loading.
 - Add an optional global heat override to `g_weapons` (4194304), including mounted guns.
 - Add six original custom crosshair options (K-P) with primary and alternate layers.
-- Import maintainer-authorized NoQuarter ammo models and limbo weapon card assets for Bazooka/Panzerfaust while preserving the adapted Bazooka first-person rig.
-- Record maintainer-authorized NoQuarter package provenance for the limited Bazooka/Panzerfaust asset import; upstream author/license confirmation remains documented as unresolved beyond that permission.
+- Add an optional local NoQuarter PK3 asset importer that writes outside the checkout and does not alter PARAZIT weapon scripts.
+- Preserve the original PARAZIT-generated Bazooka fallback assets separately from the current NoQuarter-derived source files.
 - Add optional per-player cooldowns for airstrike markers and artillery calls.
 - Add a server setting for dropped health and ammo pack lifetime, including packs dropped on death.
 - Add optional Medic CPR with a full class charge cost and feedback when the charge is insufficient.
 
-- Add optional BAR, StG44 and MP34 Soldier loadouts with authorized NoQuarter models, sounds and animations.
+- Add optional BAR, StG44 and MP34 Soldier loadouts; imported media still requires verified redistribution rights before Stable release.
 
 ### Fixed
 
@@ -41,8 +41,7 @@
 
 ### Modified
 
-- Use authorized NoQuarter models, animations and firing sounds for the M1 Bazooka.
-- Use authorized NoQuarter HUD icons for the M1 Bazooka and Panzerfaust.
+- Keep imported NoQuarter assets unchanged in the development source tree while their asset-specific licensing is investigated; this is not redistribution clearance.
 
 ### Removed
 

@@ -100,7 +100,8 @@ def package():
     staged = stage(mod, strict_private=True)
     check_private(mod)
     staged.append(mod / "server-private.cfg")
-    for filename in ("README.md", "LICENSE", "SUPPORT.md", "docs/MAP_ROTATION_2.3.7.md",
+    for filename in ("README.md", "LICENSE", "AUTHORS", "THIRD_PARTY_NOTICES.md",
+                     "SUPPORT.md", "docs/MAP_ROTATION_2.3.7.md",
                      "docs/MAP_VOTING_2.3.6.md"):
         source = ROOT / filename
         target = mod / source.name
@@ -125,6 +126,7 @@ def package():
     entries.append((f"parazit-{release_version}.dat", None))
     entries.append(("docs/PARAZIT-ASSET-MANIFEST.md", ROOT / "docs/development/ASSET_MANIFEST.md"))
     entries.append(("docs/PARAZIT-LICENSE.txt", ROOT / "LICENSE"))
+    entries.append(("docs/PARAZIT-THIRD-PARTY-NOTICES.md", ROOT / "THIRD_PARTY_NOTICES.md"))
 
     client_modules = set()
     modules_by_platform = {}

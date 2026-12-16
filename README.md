@@ -558,9 +558,9 @@ All platforms include full Lua 5.4.7 integration.
 
 ## License
 
-This source is bound to the original terms from **id Software**. Additionally, this source is released under the **Apache 2.0 License**.
+Applicable PARAZIT/ETBub-derived source code is released under the **Apache 2.0 License** (see `LICENSE`), subject to notices preserved in the relevant files.
 
-Feel free to use this codebase as you please, as long as both licenses are bundled and proper credit is given.
+The Apache license does not grant rights to game models, textures, sounds, or other media. Asset-specific provenance and current redistribution status are documented in `THIRD_PARTY_NOTICES.md`; unresolved media is a release blocker. Preserve all upstream copyright and license notices.
 
 ---
 
