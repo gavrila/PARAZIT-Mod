@@ -19,6 +19,7 @@
 - Display the configured public server website during loading.
 - Add an optional global heat override to `g_weapons` (4194304), including mounted guns.
 - Add six original custom crosshair options (K-P) with primary and alternate layers.
+- Import maintainer-authorized NoQuarter ammo models and limbo weapon card assets for Bazooka/Panzerfaust while preserving the adapted Bazooka first-person rig.
 - Add optional per-player cooldowns for airstrike markers and artillery calls.
 - Add a server setting for dropped health and ammo pack lifetime, including packs dropped on death.
 - Add optional Medic CPR with a full class charge cost and feedback when the charge is insufficient.
@@ -147,6 +148,7 @@
 - Update the authentication/map-change regression test to include the renamed PARAZIT helper header so Windows builds remain valid.
 - Pin the mixed-platform quick build to Ubuntu 24.04 after the rolling Ubuntu image could not install its declared build dependencies.
 - Pin Android, WebAssembly, and release-packaging jobs to Ubuntu 24.04 so the multi-platform build does not inherit incompatible package changes from `ubuntu-latest`.
+- Avoid intermittent Ubuntu CI failures by disabling only the unused Microsoft APT feed before `apt-get update` in affected workflows while preserving Ubuntu repositories, signature verification and existing dependencies.
 - Ignore the descriptive `configname` header in PRZAC forced-cvar files instead of logging it as an invalid rule.
 - Load bounded numeric PRZAC CVAR rules from `przac_cvarFile` and retain built-in protections when the optional file is empty or unavailable.
 
