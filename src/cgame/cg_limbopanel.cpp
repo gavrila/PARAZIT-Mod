@@ -1975,7 +1975,6 @@ static const char *CG_LimboPanel_ArsenalCardName(const ArsenalDefinition &defini
 	switch (definition.id) {
 
 
-		case ArsenalWeapon::Panzerschreck: return "Pz. Schreck";
 
 		default: return definition.displayName;
 	}
@@ -2016,7 +2015,10 @@ static void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap
 		CG_LimboPanel_GetWeaponCardIconData( weap, &shader, &w, &h, &s0, &t0, &s1, &t1 );
 		if (definition) {
 			const auto *media = CG_ArsenalWeaponMedia(variant);
-			if (media) {
+			if (media && (media->arsenalLimboCard || media->weaponIcon[0])) {
+				// Standalone cards must not inherit the carrier atlas crop.
+				s0 = t0 = 0.f;
+				s1 = t1 = w = h = 1.f;
 				shader = media->arsenalLimboCard ? media->arsenalLimboCard : media->weaponIcon[0];
 			}
 		}
@@ -2673,11 +2675,6 @@ void CG_LimboPanel_GetWeaponCardIconData( weapon_t weap, qhandle_t* shader, floa
             *shader = cgs.media.limboWeaponCard_M97;
             return;
 
-        case WP_PPSH:
-            *shader = cgs.media.limboWeaponCard3;
-            *t1 = 1.0f / 8.0f; // First 64-pixel row of the 256x512 atlas.
-            return;
-
 		case WP_MORTAR:
 		case WP_PANZERFAUST:
 		case WP_FLAMETHROWER:
@@ -2830,23 +2827,6 @@ static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant) {
 		if (index++ == number) return WP_STEN;
 	}
 
-	if (!strcmp(Info_ValueForKey(CG_ConfigString(CS_SERVERINFO), "g_parazitLaunchers"), "1") &&
-	    !cvars::bg_sniperWar.ivalue && !cvars::bg_panzerWar.ivalue) {
-		char enabled[8];
-		trap_Cvar_VariableStringBuffer(PARAZIT_RIFLE_TEST_CAPABILITY, enabled, sizeof(enabled));
-		if (!strcmp(enabled, "1")) {
-			for (const auto &definition : parazitArsenal) {
-				const int id = static_cast<int>(definition.id);
-				const auto carrier = BG_ArsenalCarrier(id);
-				if (carrier == WP_NONE ||
-				    !BG_ArsenalAvailable(definition.id, CG_LimboPanel_GetTeam(), playerType) ||
-				    index++ != number) continue;
-				if (variant) *variant = id;
-				return carrier;
-			}
-		}
-	}
-
 	return WP_NONE;
 }
 
@@ -2856,14 +2836,14 @@ int CG_LimboPanel_WeaponCount_ForSlot( int number ) {
 		while (CG_LimboPanel_PrimaryWeapon(count) != WP_NONE) ++count;
 		return count;
 	} else {
-		if( cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
-			if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
+		if( (cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
+			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
 				return 3;
 			} else {
 				return 2;
 			}
 		} else {
-			if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
+			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
 				return 2;
 			} else {
 				return 1;
@@ -2918,8 +2898,8 @@ weapon_t CG_LimboPanel_GetWeaponForNumber( int number, int slot, qboolean ignore
 		
 		return weapon;
 	} else {
-		if( cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
-			if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
+		if( (cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
+			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
 				if( number == 2 ) {
 					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
 				}
@@ -2930,7 +2910,7 @@ weapon_t CG_LimboPanel_GetWeaponForNumber( int number, int slot, qboolean ignore
 			}
 		}
 
-		if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 ) {
+		if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
 			if( number >= 1 ) {
 				if( CG_LimboPanel_GetClass() == PC_COVERTOPS ) {
 					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_AKIMBO_SILENCEDLUGER : WP_AKIMBO_SILENCEDCOLT;
@@ -3129,21 +3109,7 @@ qboolean CG_LimboPanel_RealWeaponIsDisabled( weapon_t weap ) {
 			break;
 
 		case WP_PPSH:
-			if (!(cvars::bg_weaponsenable.ivalue & WPEN_PPSH)) {
-				return qtrue;
-			}
-
-			if (cvars::bg_maxPPSHs.ivalue < 0) {
-				break;
-			}
-
-			if (cvars::bg_maxPPSHs.ivalue == 0) {
-				return qtrue;
-			}
-
-			percent = BG_IsPercent(cvars::bg_maxPPSHs.svalue);
-			count = cvars::bg_maxPPSHs.ivalue;
-			break;
+			return qtrue;
 
 		case WP_PANZERFAUST:
 			if (cvars::bg_maxPanzers.ivalue < 0)

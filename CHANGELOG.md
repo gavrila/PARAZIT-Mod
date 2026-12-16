@@ -1,5 +1,55 @@
 # PARAZIT-Mod changelog
 
+## 3.0.0 (2026-12-16)
+
+### Added
+
+- Add optional level-four secondary choices without XP changes (g_weapons bit 8388608).
+- Update hit history on clock resets and use a small collision volume for player mortar projectiles.
+- Reject ambiguous client package paths across platforms.
+- Add server-approved vote presets via `/callvote custom NAME` and `g_customVotes`.
+- Add `/hitregions`, optional Lua `et.GetHitRegions(slot)`, and `/smgranks` for current session statistics.
+- Add graphical death popups with `cg_obituaryLocation 2` and correct standalone Limbo card cropping.
+- Add `cg_liveStats 1` for kills, deaths and score from the latest scoreboard update.
+- Add `/scorePage` to cycle overflow rows on the scoreboard, including spectators.
+- Add an optional short weapon bank overlay with `cg_compactSelector 1` and fireteam health bars with `cg_drawFireteamOverlay 2`.
+- Match all six speedometer settings to their units and optional peak speed. Expose live statistics, quick slots, fireteam health bars and graphical obituaries under Display.
+- Reset the speed display on round restart and bound its refresh interval to 0-1000 ms.
+- Add a manual HUD countdown. Use `/reinfTimer 30` to repeat every 30 seconds, `/reinfTimer` to resynchronize and `/reinfTimer 0` to stop. The timer resets on round restart.
+- Display the configured public server website during loading.
+- Add an optional global heat override to `g_weapons` (4194304), including mounted guns.
+- Add six original custom crosshair options (K-P) with primary and alternate layers.
+- Add optional per-player cooldowns for airstrike markers and artillery calls.
+- Add a server setting for dropped health and ammo pack lifetime, including packs dropped on death.
+- Add optional Medic CPR with a full class charge cost and feedback when the charge is insufficient.
+
+
+### Fixed
+
+- Fix the retired asset importer documentation link to the repository-level third-party notice.
+
+- Expose existing CPR and scoreboard paging commands in Misc controls.
+- Include successful CPR in revive awards and standard Medic_Revive logs without syringe statistics or XP.
+- Reset speedometer samples on player changes and clock rewinds; align the menu refresh range with 0–1000 ms.
+- Reject invalid crosshair sizes and missing primary shaders.
+- Add regression checks for speedometer choices and unique control bindings.
+
+- Keep Player Profile pages registered with older menu lists and reduce text sizes across the gold profile panels.
+- Restore stock map alarm entities and sirens.
+
+### Modified
+
+- Support per-weapon projectile flight, impact, distant-impact and water-impact sounds in client weapon scripts.
+- Apply combat-media verification and include attribution notices in local as well as CI packages.
+
+### Removed
+
+- Retire M1 Bazooka, BAR, StG44, MP34 and PPSh; permanently remove their loadouts, dedicated media, settings and commands, while keeping former network IDs and historical statistics reserved.
+- Remove the custom Panzerfaust replacement media and use the standard ET model, textures, sounds and Limbo card. Preserve the Panzerfaust missile camera, guidance, and shared gameplay enhancements.
+
+- Retire Panzerschreck while reserving its network identifier and statistics slot.
+- Remove Engineer Alarm Trap and Bullet Whizz.
+
 ## 2.6.0 (unreleased)
 
 ### Added
@@ -100,6 +150,7 @@
 - Update the authentication/map-change regression test to include the renamed PARAZIT helper header so Windows builds remain valid.
 - Pin the mixed-platform quick build to Ubuntu 24.04 after the rolling Ubuntu image could not install its declared build dependencies.
 - Pin Android, WebAssembly, and release-packaging jobs to Ubuntu 24.04 so the multi-platform build does not inherit incompatible package changes from `ubuntu-latest`.
+- Avoid intermittent Ubuntu CI failures by disabling only the unused Microsoft APT feed before `apt-get update` in affected workflows while preserving Ubuntu repositories, signature verification and existing dependencies.
 - Ignore the descriptive `configname` header in PRZAC forced-cvar files instead of logging it as an invalid rule.
 - Load bounded numeric PRZAC CVAR rules from `przac_cvarFile` and retain built-in protections when the optional file is empty or unavailable.
 

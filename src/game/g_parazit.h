@@ -44,6 +44,9 @@ extern vmCvar_t	g_xpMax;
 extern vmCvar_t g_ammoRechargeTime;
 extern vmCvar_t g_healthRechargeTime;
 extern vmCvar_t g_packDistance;
+extern vmCvar_t g_packLifetime;
+extern vmCvar_t g_airstrikeCooldown;
+extern vmCvar_t g_artilleryCooldown;
 extern vmCvar_t g_dropHealth;
 extern vmCvar_t g_dropAmmo;
 extern vmCvar_t	g_saveCampaignStats;
@@ -121,9 +124,8 @@ extern vmCvar_t g_canisterKickOwner;
 extern vmCvar_t g_canisterKickDistance;
 extern vmCvar_t g_parazitGrenadeKickCooldown;
 extern vmCvar_t g_parazitGrenadeThrowback;
-extern vmCvar_t g_parazitAlarmTrap;
-extern vmCvar_t g_parazitAlarmLifetime;
-extern vmCvar_t g_parazitAlarmRadius;
+
+
 extern vmCvar_t g_parazitRevengeXP;
 
 // Dual SMG
@@ -155,7 +157,7 @@ extern vmCvar_t g_parazitMVP;
 extern vmCvar_t g_parazitFirstBlood;
 extern vmCvar_t g_parazitKillCam;
 extern vmCvar_t g_parazitObjectiveCam;
-extern vmCvar_t g_parazitLaunchers;
+extern vmCvar_t g_parazitCPR;
 extern vmCvar_t g_noReload;          // Unlimited ammo, clips auto-refill
 extern vmCvar_t g_noCharge;          // No charge usage
 extern vmCvar_t g_instantSpawn;      // Players respawn instantly

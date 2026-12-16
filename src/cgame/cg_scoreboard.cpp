@@ -819,6 +819,14 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 
 	width = INFO_TOTAL_WIDTH;
 
+	cg.teamPlayers[team] = 0;
+	int spectators = 0;
+	for (i = 0; i < cg.numScores; ++i) {
+		const int side = cgs.clientinfo[cg.scores[i].client].team;
+		if (side == team) ++cg.teamPlayers[team];
+		if (side == TEAM_SPECTATOR && (i % 2) == (team == TEAM_ALLIES ? 1 : 0)) ++spectators;
+	}
+
 	// Calculate average ping
 	for( i = 0; i < cg.numScores; i++ ) {
 		if( team != cgs.clientinfo[ cg.scores[i].client ].team ) {
@@ -923,20 +931,14 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 	// CHRUKER: b076 - The math says char height + 2 * border width (1 pixel)
 	y += SMALLCHAR_HEIGHT + 2;
 
-	cg.teamPlayers[team] = 0; // JPW NERVE
-	for ( i = 0; i < cg.numScores; i++ ) {
-		if ( team != cgs.clientinfo[ cg.scores[i].client ].team )
-			continue;
-
-		cg.teamPlayers[team]++;
-	}
-
-	// CHRUKER: b035 - Adjust maxrows
-	if ( cg.teamPlayers[team] > maxrows ) {
+	const int total = cg.teamPlayers[team] + spectators;
+	if (total > maxrows) {
 		maxrows = absmaxrows;
 		use_mini_chars = qtrue;
 	}
-	
+	const int pages = total ? (total + maxrows - 1) / maxrows : 1;
+	const int first = (cg.scorePage % pages) * maxrows;
+	int ordinal = 0;
 	// save off y val
 	tempy = y;
 	
@@ -986,7 +988,7 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 			continue;
 		}
 
-		// CHRUKER: b035 - Using the flag instead
+		if (ordinal++ < first) continue;
 		if( use_mini_chars ) {
 			WM_DrawClientScore_Small( x, y, &cg.scores[i], hcolor, fade );
 			y += MINICHAR_HEIGHT;
@@ -998,21 +1000,12 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 		count++;
 	}
 
-	// draw spectators
-	// CHRUKER: b035 - Missing support for mini char height scoreboard background
-	if ( use_mini_chars )
-		y += MINICHAR_HEIGHT;
-	else
-		y += SMALLCHAR_HEIGHT;
-
-	for ( i = 0; i < cg.numScores; i++ ) {
-		if ( cgs.clientinfo[ cg.scores[i].client ].team != TEAM_SPECTATOR )
-			continue;
-		if ( team == TEAM_AXIS && ( i % 2 ) )
-			continue;
-		if ( team == TEAM_ALLIES && ( ( i + 1 ) % 2 ) )
-			continue;
-
+	// Spectators share the same bounded page as the team.
+	for (i = 0; i < cg.numScores && count < maxrows; ++i) {
+		if (cgs.clientinfo[cg.scores[i].client].team != TEAM_SPECTATOR ||
+		    (i % 2) != (team == TEAM_ALLIES ? 1 : 0)) continue;
+		if (ordinal++ < first) continue;
+		++count;
 		// CHRUKER: b034 - Missing support for minichars; b035 - Using the flag instead
 		if( use_mini_chars ) {
 			WM_DrawClientScore_Small( x, y, &cg.scores[i], hcolor, fade );

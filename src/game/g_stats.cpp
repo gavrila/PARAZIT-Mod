@@ -41,6 +41,7 @@ void G_LogTeamKill( gentity_t* ent, weapon_t weap ) {
 }
 
 void G_LogRegionHit( gentity_t* ent, hitRegion_t hr ) {
+	if (!ent || static_cast<unsigned>(hr) >= HR_NUM_HITREGIONS) return;
 	if(!ent->client) {
 		return;
 	}

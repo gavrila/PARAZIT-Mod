@@ -31,94 +31,86 @@ class CombatMediaPackageTest(unittest.TestCase):
                     archive.writestr(path, data)
             verify_combat_media(target)
 
-    def test_arsenal_registry_has_complete_media(self):
+    def test_arsenal_registry_is_retired(self):
         registry = (ROOT / "src/bgame/parazit_arsenal.h").read_text()
-        stems = re.findall(r'\{ArsenalWeapon::\w+, TEAM_\w+, PC_\w+, ArsenalFamily::\w+, "[^"]+", "([^"]+)"\}', registry)
-        self.assertEqual(stems, ["bazooka_m1", "panzerschreck"])
-        self.assertEqual(len(set(stems)), len(stems))
-        for stem in stems:
-            with self.subTest(weapon=stem):
-                base = f"models/parazit/arsenal/{stem}"
-                script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
-                for suffix in (".md3", "_view.md3", "_hands.md3", ".tga", "_icon.tga", "_anim.cfg"):
-                    self.assertIn(f"{base}{suffix}", self.payloads)
-                    self.assertIn(f"{base}{suffix}", script if suffix != ".tga" else
-                                  self.payloads["scripts/parazit_arsenal.shader"].decode("ascii"))
-                self.assertNotRegex(script, r'v_m1_garand_barrel[35][.]md3')
-                card = self.payloads[f"{base}_card.tga"]
-                self.assertEqual(struct.unpack_from("<HHBB", card, 12), (256, 64, 32, 40))
-                colors = {tuple(card[i:i + 3]) for i in range(18, len(card), 4) if card[i + 3]}
-                self.assertGreater(len(colors), 4)
-                self.assertNotIn((255, 255, 255), colors)
-                for reference in re.findall(r'"((?:models|sound)/parazit/arsenal/[^"]+)"', script):
-                    self.assertIn(reference, self.payloads)
-                cfg = self.payloads[f"{base}_anim.cfg"].decode("ascii").splitlines()
-                self.assertEqual(cfg[0], "newfmt")
-                self.assertEqual(len(cfg) - 1, 24)
-                frame_end = 0
-                for row in cfg[1:]:
-                    start, frames, fps, loop, *_ = map(int, row.split())
-                    self.assertEqual(start, frame_end)
-                    self.assertGreater(frames, 0)
-                    self.assertGreater(fps, 0)
-                    self.assertLessEqual(loop, frames)
-                    frame_end += frames
-                hand = self.payloads[f"{base}_hands.md3"]
-                header = struct.unpack_from("<4si64s9i", hand)
-                self.assertEqual(header[:2], (b"IDP3", 15))
-                self.assertEqual(header[4:7], (frame_end, 3, 0))
-                self.assertEqual(header[-1], len(hand))
+        self.assertIn("std::array<ArsenalDefinition, 0>", registry)
+        self.assertIn("BG_ArsenalCarrier(2) == WP_NONE", registry)
+        self.assertIn("BG_ArsenalCarrier(8) == WP_NONE", registry)
+        classes = (ROOT / "src/bgame/bg_classes.cpp").read_text()
+        self.assertNotIn("WP_PPSH", classes)
+        self.assertIn("WP_PANZERFAUST", classes)
+        self.assertIn('"PANZER CAM"', (ROOT / "src/cgame/cg_draw.cpp").read_text())
 
-    def test_launcher_md3_surfaces_and_tags_are_consistent(self):
-        for stem in ("bazooka_m1", "panzerschreck"):
-            for suffix in ("", "_view", "_hands", "_projectile", "_flash", "_gloves"):
-                name = f"models/parazit/arsenal/{stem}{suffix}.md3"
-                with self.subTest(asset=name):
-                    data = self.payloads[name]
-                    header = struct.unpack_from("<4si64s9i", data)
-                    self.assertEqual(header[:2], (b"IDP3", 15))
-                    frames, tags, surfaces = header[4:7]
-                    frame_start, tag_start, surface_start, end = header[8:12]
-                    self.assertEqual(frame_start, 108)
-                    self.assertEqual(tag_start, frame_start + frames * 56)
-                    self.assertEqual(surface_start, tag_start + frames * tags * 112)
-                    self.assertEqual(end, len(data))
-                    self.assertGreater(frames, 0)
-                    self.assertEqual(surfaces == 0, suffix == "_hands")
-                    offset = surface_start
-                    for _ in range(surfaces):
-                        surface = struct.unpack_from("<4s64s10i", data, offset)
-                        self.assertEqual(surface[0], b"IDP3")
-                        surface_frames, shaders, vertices, triangles = surface[3:7]
-                        tri_start, shader_start, uv_start, point_start, surface_end = surface[7:12]
-                        self.assertEqual(surface_frames, frames)
-                        self.assertEqual(tri_start, 108)
-                        self.assertEqual(shader_start, tri_start + triangles * 12)
-                        self.assertEqual(uv_start, shader_start + shaders * 68)
-                        self.assertEqual(point_start, uv_start + vertices * 8)
-                        self.assertEqual(surface_end, point_start + vertices * frames * 8)
-                        self.assertLessEqual(offset + surface_end, len(data))
-                        for i in range(triangles):
-                            indices = struct.unpack_from("<3i", data, offset + tri_start + i * 12)
-                            self.assertTrue(all(0 <= index < vertices for index in indices))
-                        offset += surface_end
-                    self.assertEqual(offset, end)
+    def test_generated_weapon_models_reference_packaged_textures(self):
+        for path, model in self.payloads.items():
+            if not path.endswith(".md3") or not model.startswith(b"IDP3"):
+                continue
+            with self.subTest(path=path):
+                _, _, _, _, _, _, surfaces, _, _, _, offset, _ = struct.unpack_from("<4si64s9i", model)
+                for _ in range(surfaces):
+                    surface = struct.unpack_from("<4s64s10i", model, offset)
+                    for index in range(surface[4]):
+                        shader = struct.unpack_from("<64s", model, offset + surface[8] + index * 68)[0]
+                        texture = shader.split(b"\0", 1)[0].decode("ascii")
+                        self.assertIn(f"{texture}.tga", self.payloads, texture)
+                    offset += surface[11]
 
-    def test_launcher_projectile_models_match_their_weapon_scripts(self):
-        projectiles = []
-        for stem in ("bazooka_m1", "panzerschreck"):
-            with self.subTest(weapon=stem):
-                model_path = f"models/parazit/arsenal/{stem}_projectile.md3"
-                script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
-                self.assertIn(f'missileModel "{model_path}"', script)
-                self.assertIn('missileTrailFunc "RocketTrail"', script)
-                model = self.payloads[model_path]
-                header = struct.unpack_from("<4si64s9i", model)
-                self.assertEqual(header[:2], (b"IDP3", 15))
-                self.assertGreater(header[6], 0)
-                self.assertEqual(header[-1], len(model))
-                projectiles.append(model[108:])
-        self.assertNotEqual(*projectiles)
+    def test_rejects_retired_combat_resources(self):
+        for path in (
+            "weapons/panzerschreck.weap",
+            "weapons/bazooka_m1.weap",
+            "weapons/bar.weap",
+            "weapons/stg44.weap",
+            "weapons/mp34.weap",
+            "weapons/ppsh.weap",
+            "weapons/panzerfaust.weap",
+            "models/parazit/arsenal/panzerfaust_card.tga",
+            "models/parazit/charges/alarm.md3",
+            "sound/parazit/alarm_trap.wav",
+            "sprites/parazit_alarm_hint.tga",
+            "sound/parazit/bulletwhizz1.wav",
+            "ui/bangalore_cam.menu",
+            "ui/landmine_cam.menu",
+            "ui/gungame.menu",
+            "ui/zombie_mode.menu",
+        ):
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(ValueError, "Retired combat resource"):
+                    self.verify_payloads({**self.payloads, path: b"retired"})
+
+    def test_player_profile_navigation_targets_are_registered(self):
+        ui = ROOT / "pak/ui"
+        manifest = (ui / "menus.txt").read_text()
+        names = re.findall(r'loadMenu\s*\{\s*"([^"]+)"', manifest)
+        for filename in ("ui/parazit_playerprofile.menu", "ui/parazit_leaderboard.menu"):
+            self.assertEqual(names.count(filename), 1, filename)
+        profile = (ui / "parazit_playerprofile.menu").read_text()
+        leaderboard = (ui / "parazit_leaderboard.menu").read_text()
+        registered = set(re.findall(r'menuDef\s*\{\s*name\s*"([^"]+)"', profile + "\n" + leaderboard))
+        required = {"parazit_playerprofile", "parazit_ranks", "parazit_challenges",
+                    "parazit_achievements", "parazit_profilecustomize", "parazit_leaderboard"}
+        self.assertTrue(required <= registered, required - registered)
+        for source, target in re.findall(r'uiScript\s+parazitProfileNavigate\s+(\w+)\s+(\w+)', profile):
+            self.assertIn(source, registered)
+            self.assertIn(target, registered)
+
+    def test_display_speed_modes_and_refresh_range(self):
+        menu = (ROOT / "pak/ui/parazit_display.menu").read_text()
+        row = next(line for line in menu.splitlines() if '"cg_drawSpeed"' in line)
+        choices = re.findall(r'"[^"]+"\s+(\d+)\b', row.split("cvarFloatList", 1)[1])
+        self.assertEqual(list(map(int, choices)), list(range(7)))
+        self.assertRegex(menu, r'"cg_speedRefresh"\s+25\s+0\s+1000\b')
+
+    def test_misc_controls_expose_existing_commands_once(self):
+        menu = (ROOT / "pak/ui/parazit_misc.menu").read_text()
+        registry = (ROOT / "src/ui/ui_shared.cpp").read_text()
+        registry = registry.split("static bind_t g_bindings[] = {", 1)[1].split("/*", 1)[0]
+        for command in ("+attack2", "messagemode4", "playdead", "dropobj",
+                        "dropweapon", "shareclip", "cpr", "scorePage"):
+            rows = [line for line in menu.splitlines()
+                    if line.lstrip().startswith("BIND(") and f'"{command}"' in line]
+            self.assertEqual(len(rows), 1, command)
+            self.assertEqual(len(re.findall(r'\{\s*"' + re.escape(command) + r'"\s*,', registry)), 1, command)
 
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
@@ -128,15 +120,9 @@ class CombatMediaPackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing combat media"):
             self.verify_payloads(payloads)
 
-    def test_rejects_missing_bazooka_model(self):
-        payloads = dict(self.payloads)
-        del payloads["models/parazit/arsenal/bazooka_m1.md3"]
-        with self.assertRaisesRegex(ValueError, "missing combat media models/parazit/arsenal/bazooka_m1"):
-            self.verify_payloads(payloads)
-
     def test_rejects_changed_sound(self):
         payloads = dict(self.payloads)
-        payloads["sound/parazit/alarm_trap.wav"] = b"changed"
+        payloads["sound/parazit/explosion_tail.wav"] = b"changed"
         with self.assertRaisesRegex(ValueError, "unexpected bytes"):
             self.verify_payloads(payloads)
 

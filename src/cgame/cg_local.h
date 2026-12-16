@@ -73,7 +73,7 @@
 #define	GIANT_WIDTH			32
 #define	GIANT_HEIGHT		48
 
-#define	NUM_CROSSHAIRS		10
+#define	NUM_CROSSHAIRS		16
 
 // Ridah, trails
 #define	STYPE_STRETCH	0
@@ -664,6 +664,9 @@ typedef struct weaponInfo_s {
 	qhandle_t		missileAlliedSkin;
 	qhandle_t		missileAxisSkin;
 	sfxHandle_t		missileSound;
+	sfxHandle_t		missileImpactSound;
+	sfxHandle_t		missileImpactFarSound;
+	sfxHandle_t		missileImpactWaterSound;
 	void			(*missileTrailFunc)( centity_t *, const struct weaponInfo_s *wi );
 	float			missileDlight;
 	vec3_t			missileDlightColor;
@@ -815,6 +818,8 @@ typedef struct {
 	qboolean	thisFrameTeleport;
 	qboolean	nextFrameTeleport;
 
+	int			reinforcementPeriodMs;
+	int			reinforcementStartMs;
 	int			frametime;		// cg.time - cg.oldTime
 
 	int			time;			// this is the time value that the client
@@ -888,6 +893,7 @@ typedef struct {
 	qboolean	showScores;
 	qboolean	scoreBoardShowing;
 	int			scoreFadeTime;
+	unsigned int scorePage;
 	qboolean	scoresSortByKills;
 	int			lastScoresDownTime;
 	int			scoreToggleTime;
@@ -1297,6 +1303,8 @@ typedef struct {
 
     // Speed
     float lastSpeed;
+    float peakSpeed;
+    int speedClient;
     int speedTime;
 
     // Auto rate
@@ -1398,7 +1406,7 @@ typedef struct {
 	qhandle_t	lightningShader;
 
 	qhandle_t	friendShader;
-	qhandle_t	alarmTrapHintShader;
+
 
 	qhandle_t	spawnInvincibleShader;
 	qhandle_t	scoreEliminatedShader;
@@ -1770,7 +1778,6 @@ typedef struct {
 	sfxHandle_t killingSpree[6];
 	sfxHandle_t	losingSpree[6];
 	sfxHandle_t	firstblood;
-	sfxHandle_t	parazitBulletWhizz[3];
 	sfxHandle_t	headshot;
 	sfxHandle_t	pmsound;
 	sfxHandle_t	counterTickSound;
@@ -1916,7 +1923,6 @@ typedef struct {
 	qhandle_t		limboWeaponCard2;
 	qhandle_t		limboWeaponCardArrow;	
 	qhandle_t		limboWeaponCard_M97;
-	qhandle_t		limboWeaponCard3;
 	qhandle_t		limboObjectiveBack[3];
 	qhandle_t		limboClassBar;
 	qhandle_t		limboBriefingButtonOn;
@@ -2533,6 +2539,8 @@ extern	vmCvar_t		cg_atmosphericEffects;
 extern vmCvar_t			cg_drawRoundTimer;
 // END Mad Doc - TDF
 extern vmCvar_t			cg_debugSkills;
+extern vmCvar_t cg_liveStats;
+extern vmCvar_t cg_compactSelector;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 
@@ -2599,7 +2607,6 @@ extern	vmCvar_t		cg_parazitMissileCamTypes;
 extern	vmCvar_t		cg_parazitKillCam;
 extern	vmCvar_t		cg_parazitSupportCam;
 extern	vmCvar_t		cg_parazitObjectiveCam;
-extern	vmCvar_t		cg_parazitBulletWhizz;
 extern	vmCvar_t		cg_parazitDynamiteVariant;
 extern	vmCvar_t		cg_parazitExplosionDetail;
 

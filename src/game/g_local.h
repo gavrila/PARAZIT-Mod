@@ -760,6 +760,7 @@ typedef struct {
 	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
 	bool		parazitRifleTest;
+	bool		parazitAutomatics;
 	weapon_stat_t arsenalStats[parazitArsenalSlotCount];
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
@@ -799,6 +800,8 @@ typedef struct {
 	int			lastCCPulseTime;
 
 	int             lastProfileRequestTime;
+	int             nextAirstrikeTime;
+	int             nextArtilleryTime;
 	int			lastSpawnTime;
 
 	char		botScriptName[MAX_NETNAME];
@@ -1691,6 +1694,7 @@ void Svcmd_EntityList_f();
 void FireWeapon( gentity_t *ent );
 void G_BurnMeGood( gentity_t *self, gentity_t *body, gentity_t *chunk );
 void MagicSink( gentity_t *self );
+void G_ScheduleSupplyPackExpiry(gentity_t *pack);
 
 gentity_t* G_ThrowingKnife_launch ( gentity_t&, int );
 

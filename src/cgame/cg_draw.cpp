@@ -736,23 +736,27 @@ static float CG_DrawSpeed( float y ) {
 	CG_GetHudBackgroundColor( timerBackground );
 	CG_GetHudBorderColor( timerBorder );
 
-    if (cg.time > cg.speedTime) {
-        cg.lastSpeed = VectorLength(cg.predictedPlayerState.velocity);
-        cg.speedTime = cg.time + cg_speedRefresh.integer;
+    const int refresh = static_cast<int>(Com_Clamp(0, 1000, cg_speedRefresh.integer));
+    if (cg.speedClient != cg.predictedPlayerState.clientNum || cg.speedTime - cg.time > 1000) {
+        cg.speedClient = cg.predictedPlayerState.clientNum;
+        cg.peakSpeed = 0;
+        cg.lastSpeed = 0;
+        cg.speedTime = cg.time;
+    }
+    const float speed = VectorLength(cg.predictedPlayerState.velocity);
+    if (speed > cg.peakSpeed) cg.peakSpeed = speed;
+    if (cg.time >= cg.speedTime || cg.speedTime - cg.time > refresh) {
+        cg.lastSpeed = speed;
+        cg.speedTime = cg.time + refresh;
     }
 
-    switch (cg_drawSpeed.integer) {
-    case 1:
-    default:
-        s = va("%.1f UPS", cg.lastSpeed);
-        break;
-    case 2:
-        s = va("%.1f km/hr", cg.lastSpeed / SPEED_US_TO_KPH);
-        break;
-    case 3:
-        s = va("%.1f mi/hr", cg.lastSpeed / SPEED_US_TO_MPH);
-        break;
-    }
+    // Match all six choices in parazit_display.menu.
+    const int mode = cg_drawSpeed.integer;
+    const float divisor = mode >= 5 ? SPEED_US_TO_MPH : mode >= 3 ? SPEED_US_TO_KPH : 1.f;
+    const char *unit = mode >= 5 ? "mi/hr" : mode >= 3 ? "km/hr" : "UPS";
+    s = (mode == 2 || mode == 4 || mode == 6)
+        ? va("%.1f %s  MAX %.1f", cg.lastSpeed / divisor, unit, cg.peakSpeed / divisor)
+        : va("%.1f %s", cg.lastSpeed / divisor, unit);
 
 	w = CG_Text_Width_Ext( s, 0.19f, 0, &cgs.media.limboFont1 );
 
@@ -905,6 +909,43 @@ static void CG_DrawUpperRight( void ) {
 
 	if ( cg_drawRoundTimer.integer ) {
 		y = CG_DrawTimer( y );
+	}
+
+	if (cg_liveStats.integer && cg.snap->ps.clientNum == cg.clientNum &&
+	    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR) {
+		if (!cg.demoPlayback && !cg.mvTotalClients && !cg.showScores &&
+		    (cg.time < cg.scoresRequestTime || cg.time - cg.scoresRequestTime >= 5000)) {
+			cg.scoresRequestTime = cg.time;
+			trap_SendClientCommand(cg_parazitScoreboardIntegrity.integer ? "score przac" : "score");
+		}
+		for (int i = 0; i < cg.numScores; ++i) {
+			if (cg.scores[i].client != cg.clientNum) continue;
+			const auto &ci = cgs.clientinfo[cg.clientNum];
+			char stats[64];
+			Com_sprintf(stats, sizeof(stats), "K %i  D %i  SCORE %i", ci.kills, ci.deaths, ci.score);
+			const int w = CG_Text_Width_Ext(stats, .18f, 0, &cgs.media.limboFont1);
+			CG_Text_Paint_Ext(UPPERRIGHT_X - w, y + 11, .18f, .18f, colorWhite, stats,
+				0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+			y += 16;
+			break;
+		}
+	}
+
+	if (cg.reinforcementPeriodMs > 0) {
+		if (cg.time < cg.reinforcementStartMs)
+			cg.reinforcementStartMs = cg.time;
+		const int elapsed = (cg.time - cg.reinforcementStartMs) % cg.reinforcementPeriodMs;
+		const int remaining = (cg.reinforcementPeriodMs - elapsed + 999) / 1000;
+		char label[20];
+		Com_sprintf(label, sizeof(label), "REINF %ds", remaining);
+		const int width = CG_Text_Width_Ext(label, 0.19f, 0, &cgs.media.limboFont1);
+		vec4_t background, border;
+		CG_GetHudBackgroundColor(background);
+		CG_GetHudBorderColor(border);
+		CG_FillRect(UPPERRIGHT_X - width - 2, y, width + 5, 14, background);
+		CG_DrawRect_FixedBorder(UPPERRIGHT_X - width - 2, y, width + 5, 14, 1, border);
+		CG_Text_Paint_Ext(UPPERRIGHT_X - width, y + 11, 0.19f, 0.19f, colorWhite, label, 0, 0, 0, &cgs.media.limboFont1);
+		y += 16;
 	}
 
 	if ( cg_drawClock.integer ) {
@@ -2625,6 +2666,11 @@ static void CG_DrawCrosshair(void) {
 		trap_R_SetColor(cg.xhairColor);
 	}
 
+	// Reject invalid sizes before setting up renderer geometry.
+	if (!(cg_crosshairSize.value > 0.0f && cg_crosshairSize.value <= 640.0f)) {
+		trap_R_SetColor(NULL);
+		return;
+	}
 	w = h = cg_crosshairSize.value;
 
 	// RF, crosshair size represents aim spread
@@ -2637,6 +2683,10 @@ static void CG_DrawCrosshair(void) {
 	CG_AdjustFrom640( &x, &y, &w, &h );
 
 	hShader = cgs.media.crosshairShader[ cg_drawCrosshair.integer % NUM_CROSSHAIRS ];
+	if (!hShader) {
+		trap_R_SetColor(NULL);
+		return;
+	}
 
 	trap_R_DrawStretchPic( x + 0.5 * (cg.refdef_current->width - w), y + 0.5 * (cg.refdef_current->height - h), w, h, 0, 0, 1, 1, hShader );
 
@@ -2652,6 +2702,7 @@ static void CG_DrawCrosshair(void) {
 
 		trap_R_DrawStretchPic( x + 0.5 * (cg.refdef_current->width - w), y + 0.5 * (cg.refdef_current->height - h), w, h, 0, 0, 1, 1, cg.crosshairShaderAlt[ cg_drawCrosshair.integer % NUM_CROSSHAIRS ] );
 	}
+	trap_R_SetColor(NULL);
 }
 
 static void CG_DrawNoShootIcon( void ) {
@@ -2659,7 +2710,7 @@ static void CG_DrawNoShootIcon( void ) {
 	float *color;
 
 	if( cg.predictedPlayerState.eFlags & EF_PRONE &&
-	    (cg.snap->ps.weapon == WP_PANZERFAUST || cg.snap->ps.weapon == WP_PARAZIT_LAUNCHER) ) {
+	    cg.snap->ps.weapon == WP_PANZERFAUST ) {
 		trap_R_SetColor( colorRed );
 	} else if ( cg.crosshairClientNoShoot 
 				// xkan, 1/6/2003 - don't shoot friend or civilian
@@ -2756,47 +2807,6 @@ static int CG_DynamiteRemaining(const entityState_t& charge, int fuseTime) {
 	const int64_t elapsed = static_cast<int64_t>(cg.time) - charge.effect1Time;
 	if (elapsed <= 0) return fuseTime;
 	return elapsed >= fuseTime ? 0 : fuseTime - static_cast<int>(elapsed);
-}
-
-static void CG_DrawAlarmHint() {
-	const auto &ps = cg.snap->ps;
-	if ( cg.showGameView || cg.renderingThirdPerson || ps.clientNum != cg.clientNum ||
-		ps.pm_type != PM_NORMAL || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ) return;
-
-	const auto team = ps.persistant[PERS_TEAM];
-	if ( team != TEAM_AXIS && team != TEAM_ALLIES ) return;
-
-	const auto &eye = cg.refdef.vieworg;
-	const auto &forward = cg.refdef.viewaxis[0];
-	for ( int i = 0; i < cg.snap->numEntities; ++i ) {
-		const auto &alarm = cg.snap->entities[i];
-		if ( alarm.eType != ET_GENERAL || alarm.teamNum != team ||
-			alarm.modelindex <= 0 || alarm.modelindex >= MAX_MODELS ) continue;
-
-		vec3_t center, offset, closest;
-		VectorCopy( alarm.pos.trBase, center );
-		center[2] += 16;
-		VectorSubtract( center, eye, offset );
-		const float depth = DotProduct( offset, forward );
-		if ( depth <= 0 || depth > 128 ) continue;
-		VectorMA( eye, depth, forward, closest );
-		if ( DistanceSquared( closest, center ) > SQR(9) ) continue;
-		if ( Q_stricmp( CG_ConfigString(CS_MODELS + alarm.modelindex),
-			"models/parazit/charges/alarm.md3" ) ) continue;
-
-		trace_t trace;
-		CG_Trace( &trace, eye, nullptr, nullptr, center, cg.clientNum, MASK_SHOT );
-		if ( trace.startsolid || trace.fraction < 1.0f ) continue;
-
-		trap_R_SetColor( nullptr );
-		const float middle = Ccg_WideX(SCREEN_WIDTH) / 2;
-		CG_DrawPic( middle - 18, SCREEN_HEIGHT / 2 + 18, 36, 36, cgs.media.alarmTrapHintShader );
-		const char *label = "^7ALARM ^1!";
-		const int labelWidth = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
-		CG_DrawSmallString( static_cast<int>(middle - labelWidth / 2.0f),
-			SCREEN_HEIGHT / 2 + 5, label, 1.0f );
-		return;
-	}
 }
 
 static void CG_DrawObjectiveDynamiteCountdown() {
@@ -5609,6 +5619,46 @@ static void CG_DrawObjectiveStatus( void ) {
 	trap_R_SetColor(NULL);
 }
 
+static void CG_DrawCompactSelector() {
+	const int age = cg.time - cg.weaponSelectTime;
+	if (!cg_compactSelector.integer || age < 0 || age >= 1400 || !cg.weaponSelectTime ||
+	    cg.mvTotalClients || cg.snap->ps.clientNum != cg.clientNum ||
+	    cg.snap->ps.pm_type != PM_NORMAL || cg.snap->ps.stats[STAT_HEALTH] <= 0)
+		return;
+
+	// One slot per occupied bank. Prefer the selected variant within its bank.
+	qhandle_t icons[MAX_WEAP_BANKS_MP] = {};
+	int count = 0, selected = -1;
+	for (int b = 0; b < MAX_WEAP_BANKS_MP; ++b) {
+		int choice = WP_NONE;
+		for (int j = 0; j < MAX_WEAPS_IN_BANK_MP; ++j) {
+			const int w = weapBanksMultiPlayer[b][j];
+			if (!w) break;
+			if (w <= WP_NONE || w >= WP_NUM_WEAPONS || !COM_BitCheck(cg.predictedPlayerState.weapons, w))
+				continue;
+			if (!choice || w == cg.weaponSelect) choice = w;
+		}
+		if (!choice) continue;
+		const auto *media = CG_WeaponMediaForPlayer(choice, cg.clientNum);
+		if (!media) continue;
+		icons[count] = media->weaponIcon[1] ? media->weaponIcon[1] : media->weaponIcon[0];
+		if (!icons[count]) continue;
+		if (choice == cg.weaponSelect) selected = count;
+		++count;
+	}
+	if (selected < 0) return;
+	vec4_t gold = {0.91f, 0.74f, 0.4f, 1.f}, background;
+	CG_GetHudBackgroundColor(background);
+	float x = 320 + cgs.wideXoffset - count * 18;
+	for (int i = 0; i < count; ++i, x += 36) {
+		CG_FillRect(x, 378, 35, 20, background);
+		if (i == selected) CG_DrawRect_FixedBorder(x, 378, 35, 20, 1, gold);
+		trap_R_SetColor(i == selected ? gold : colorWhite);
+		CG_DrawPic(x + 2, 380, 31, 16, icons[i]);
+		trap_R_SetColor(NULL);
+	}
+}
+
 static void CG_DrawPlayerStatus( void ) {
 	int				value, value2, value3;
 	char			buffer[32];
@@ -5619,6 +5669,7 @@ static void CG_DrawPlayerStatus( void ) {
 
 	ps = &cg.snap->ps;
 	
+	CG_DrawCompactSelector();
 	// Draw weapon icon and overheat bar
 	rect.x = Ccg_WideX(SCREEN_WIDTH) - 82;
 	rect.y = SCREEN_HEIGHT - 56;
@@ -6057,7 +6108,6 @@ static void CG_Draw2D( void ) {
 				CG_DrawCrosshair();
 
 				CG_DrawNoShootIcon();
-				CG_DrawAlarmHint();
 			}
 
 			CG_DrawTeamInfo();
@@ -6387,8 +6437,6 @@ void CG_DrawMissileCamera( void ) {
 	const char *label;
 	if ( s1->weapon == WP_PANZERFAUST ) {
 		label = "PANZER CAM";
-	} else if (s1->weapon == WP_PARAZIT_LAUNCHER) {
-		label = s1->time2 == static_cast<int>(ArsenalWeapon::Bazooka) ? "BAZOOKA CAM" : "SCHRECK CAM";
 	} else if ( s1->weapon == WP_GPG40 || s1->weapon == WP_M7 ) {
 		label = "RIFLENADE CAM";
 	} else if ( s1->weapon == WP_GRENADE_LAUNCHER || s1->weapon == WP_GRENADE_PINEAPPLE ) {

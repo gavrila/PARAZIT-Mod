@@ -319,8 +319,8 @@ void AssetCache() {
 	uiInfo.uiDC.Assets.checkboxCheckNo = trap_R_RegisterShaderNoMip( ASSET_CHECKBOX_CHECK_NO );
 
 	for( n = 0; n < NUM_CROSSHAIRS; n++ ) {
-		uiInfo.uiDC.Assets.crosshairShader[n] = trap_R_RegisterShaderNoMip( va("gfx/2d/crosshair%c", 'a' + n ) );
-		uiInfo.uiDC.Assets.crosshairAltShader[n] = trap_R_RegisterShaderNoMip( va("gfx/2d/crosshair%c_alt", 'a' + n ) );
+		uiInfo.uiDC.Assets.crosshairShader[n] = trap_R_RegisterShaderNoMip( va(n < 10 ? "gfx/2d/crosshair%c" : "gfx/parazit/reticle_%c", 'a' + n ) );
+		uiInfo.uiDC.Assets.crosshairAltShader[n] = trap_R_RegisterShaderNoMip( va(n < 10 ? "gfx/2d/crosshair%c_alt" : "gfx/parazit/reticle_%c_alt", 'a' + n ) );
 	}
 
 	//uiInfo.newHighScoreSound = trap_S_RegisterSound("sound/feedback/voc_newhighscore.wav");
@@ -1383,6 +1383,14 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 				break;
 			}
 		}
+	}
+
+	// Older menu lists can omit Player Profile and its pages.
+	if (!Menus_FindByName("parazit_playerprofile")) {
+		UI_ParseMenu("ui/parazit_playerprofile.menu");
+	}
+	if (!Menus_FindByName("parazit_leaderboard")) {
+		UI_ParseMenu("ui/parazit_leaderboard.menu");
 	}
 
 	UI_ApplyParazitMenuArt();
@@ -4412,6 +4420,20 @@ void UI_RunMenuScript(char **args) {
 	menuDef_t *menu;
 
 	if (String_Parse(args, &name)) {
+
+		if (!Q_stricmp(name, "parazitProfileNavigate")) {
+			const char *from;
+			const char *target;
+			if (String_Parse(args, &from) && String_Parse(args, &target)) {
+				if (Menus_FindByName(target)) {
+					Menus_CloseByName(from);
+					Menus_ActivateByName(target, qtrue);
+				} else {
+					Com_Printf(S_COLOR_YELLOW "Player Profile menu is unavailable: %s\n", target);
+				}
+			}
+			return;
+		}
 
 		if (!Q_stricmp(name, "parazitProfileRequest")) {
 			for (const char* field : {"Rank", "XP", "Combat", "Accuracy", "Matches", "Playtime", "Daily", "Weekly", "Title", "Flag", "Fraction"}) {

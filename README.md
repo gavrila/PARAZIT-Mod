@@ -6,17 +6,34 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## PARAZIT-Mod 2.4.5 Stable
+## PARAZIT-Mod 3.0.0 (Stable)
+
+This release builds `parazit-3.0.0.pk3`. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
+
+The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
+
+## Validation scope
+
+See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified CI evidence, recorded checks, and explicit waivers/non-executed checks. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
+
+## Commands
+
+- Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
+- Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined MP40, Thompson, Sten and PPSh kills.
+- Enable `cg_compactSelector 1` for a short bank display, `cg_drawFireteamOverlay 2` for health gauges and `cg_obituaryLocation 2` for graphical death notifications.
+- Optional Lua modules can call `et.GetHitRegions(slot)` for a snapshot with head, body, arms and legs counters. Disconnected slots return nil.
+- Administrators can list trusted preset names in `g_customVotes`. For example, `set g_customVotes "practice"` permits `/callvote custom practice` if the server provides `votes/practice.cfg`. Keep the list empty to disable presets. Review all commands in the file and ensure supplemental packages cannot override it.
+
+## Package and gameplay features
 
 The Full package includes the client PK3, matching server modules, public
 configuration, and installation documentation. Upgrade the server and clients
-together. The release preserves authenticated player identities and migrates
-supported previous database and PRZAC files.
+together. Back up player databases and PRZAC files before any migration.
 
 - Use time windows, weights, persistent history, and MapVote popularity to configure objective rotation.
 - Manage Omni-Bot population, difficulty, and classes per map, with population and skill-based balancing.
 - Save lifetime player stats, enforce temporary punishments, and retain eligible reconnect cooldowns and round XP.
-- View the authenticated Player Profile from the main menu or bind `parazitprofile` to a key. The 2.5.0 development branch includes permanent ranks and UTC challenges when lifetime statistics are enabled.
+- View the authenticated Player Profile from the main menu or bind `parazitprofile` to a key. Enable lifetime statistics for permanent ranks and UTC challenges.
 - Browse permanent ranks, UTC challenges, and five lifetime progression medals from the Player Profile. Medal unlocks use credited kills against authenticated human opponents and survive reconnects.
 - View the authenticated lifetime kill leaderboard from the Player Profile or `!stats --top`.
 - Configure server-authorized Panzer, mortar, rifle-grenade, hand-grenade, artillery, Limbo objective, and optional post-death camera views in **PARAZIT Options → Cameras**.
@@ -541,9 +558,9 @@ All platforms include full Lua 5.4.7 integration.
 
 ## License
 
-This source is bound to the original terms from **id Software**. Additionally, this source is released under the **Apache 2.0 License**.
+Applicable PARAZIT/ETBub-derived source code is released under the **Apache 2.0 License** (see `LICENSE`), subject to notices preserved in the relevant files.
 
-Feel free to use this codebase as you please, as long as both licenses are bundled and proper credit is given.
+Original PARAZIT-Mod media is licensed under **CC BY 4.0** (see `ASSET_LICENSE.txt`). Stock Panzerfaust uses resources from the lawful ET installation. The replacement media and other withdrawn arsenal assets are no longer shipped.
 
 ---
 

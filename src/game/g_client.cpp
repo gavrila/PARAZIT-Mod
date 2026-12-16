@@ -917,12 +917,7 @@ static void AddExtraSpawnAmmo( gclient_t *client, weapon_t weaponNum)
 	}
 }
 
-bool G_CanUseArsenalVariant(const gclient_t *client, int weapon, int id, int playerClass) {
-    return g_parazitLaunchers.integer == 1 && !g_knifeonly.integer && !cvars::bg_sniperWar.ivalue &&
-           !cvars::bg_panzerWar.ivalue && client->pers.parazitRifleTest &&
-           BG_ArsenalNeedsVariantSelection(weapon) && BG_ArsenalCarrier(id) == weapon &&
-           BG_ArsenalAvailable(static_cast<ArsenalWeapon>(id), client->sess.sessionTeam, playerClass);
-}
+bool G_CanUseArsenalVariant(const gclient_t *, int, int, int) { return false; }
 
 static const char *G_CarriedArsenalConfigValue(const gclient_t *client) {
     const int id = client->ps.stats[STAT_PARAZIT_ARSENAL];
@@ -948,7 +943,7 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
     const int variantId = client->sess.playerArsenalWeapon;
     if ((BG_ArsenalNeedsVariantSelection(weapon) &&
          !G_CanUseArsenalVariant(client, weapon, variantId, client->sess.playerType)) ||
-        BG_IsRetiredArsenalCarrier(weapon) ||
+        BG_IsRetiredArsenalCarrier(weapon) || weapon == WP_PPSH ||
         (weapon == WP_BOMB && client->sess.sessionTeam != TEAM_AXIS) ||
         (weapon == WP_BOMB_ALLIES && client->sess.sessionTeam != TEAM_ALLIES)) {
         return qfalse;
@@ -957,6 +952,11 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
 	if (BG_ArsenalNeedsVariantSelection(weapon)) {
 		client->ps.stats[STAT_PARAZIT_ARSENAL] = variantId;
 		G_QueueArsenalConfigstring(client);
+	}
+	if (weapon == WP_PARAZIT_AUTOMATIC) {
+		const auto profile = BG_ArsenalAutomaticProfile(variantId);
+		ammo = profile.spawnReserve;
+		ammoclip = profile.clipSize;
 	}
 	client->ps.ammoclip[BG_FindClipForWeapon(weapon)] = ammoclip;
 	client->ps.ammo[BG_FindAmmoForWeapon(weapon)] = ammo;
@@ -1119,7 +1119,7 @@ static bool G_IsPrimaryWeapon(const gclient_t *client, weapon_t weapnum) {
 		case WP_THOMPSON:
 			return (teamnum == TEAM_ALLIES);
 		case WP_PPSH:
-			return true;
+			return false;
 		default:
 			break;
 		}
@@ -1191,13 +1191,13 @@ static weapon_t G_DefaultSecondaryWeapon(gclient_t* client) {
     team_t teamnum = client->sess.sessionTeam;
 
     if (classnum == PC_COVERTOPS) {
-        if (client->sess.skill[SK_LIGHT_WEAPONS] >= 4) {
+        if ((client->sess.skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY))) {
             return (teamnum == TEAM_AXIS) ? WP_AKIMBO_SILENCEDLUGER : WP_AKIMBO_SILENCEDCOLT;
         }
         return (teamnum == TEAM_AXIS) ? WP_SILENCER : WP_SILENCED_COLT;
     }
 
-    if (client->sess.skill[SK_LIGHT_WEAPONS] >= 4) {
+    if ((client->sess.skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY))) {
         return (teamnum == TEAM_AXIS) ? WP_AKIMBO_LUGER : WP_AKIMBO_COLT;
     }
     return (teamnum == TEAM_AXIS) ? WP_LUGER : WP_COLT;
@@ -1210,48 +1210,48 @@ static bool G_IsSecondaryWeapon(gclient_t* client, weapon_t weapnum) {
     // Soldier is somewhat special because it offers more than pistols
     if (classnum == PC_SOLDIER) {
         if (weapnum == WP_M97)
-            return (client->sess.skill[SK_HEAVY_WEAPONS] >= 4);
+            return ((client->sess.skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)));
         if (weapnum == WP_MP40)
-            return (teamnum == TEAM_AXIS && client->sess.skill[SK_HEAVY_WEAPONS] >= 4);
+            return (teamnum == TEAM_AXIS && (client->sess.skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)));
         if (weapnum == WP_THOMPSON)
-            return (teamnum == TEAM_ALLIES && client->sess.skill[SK_HEAVY_WEAPONS] >= 4);
+            return (teamnum == TEAM_ALLIES && (client->sess.skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)));
     }
 
     if (classnum == PC_COVERTOPS) {
         // Allied weapons
         if (weapnum == WP_SILENCED_COLT) {
             // If player has akimbo skill, reject single pistol so default gives akimbo
-            return (teamnum == TEAM_ALLIES && client->sess.skill[SK_LIGHT_WEAPONS] < 4);
+            return (teamnum == TEAM_ALLIES && (client->sess.skill[SK_LIGHT_WEAPONS] < 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)));
         }
         else if (weapnum == WP_AKIMBO_SILENCEDCOLT) {
-            return (client->sess.skill[SK_LIGHT_WEAPONS] >= 4 && teamnum == TEAM_ALLIES);
+            return ((client->sess.skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && teamnum == TEAM_ALLIES);
         }
 
         // Axis weapons
         if (weapnum == WP_SILENCER) {
             // If player has akimbo skill, reject single pistol so default gives akimbo
-            return (teamnum == TEAM_AXIS && client->sess.skill[SK_LIGHT_WEAPONS] < 4);
+            return (teamnum == TEAM_AXIS && (client->sess.skill[SK_LIGHT_WEAPONS] < 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)));
         }
         else if (weapnum == WP_AKIMBO_SILENCEDLUGER) {
-            return (client->sess.skill[SK_LIGHT_WEAPONS] >= 4 && teamnum == TEAM_AXIS);
+            return ((client->sess.skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && teamnum == TEAM_AXIS);
         }
     } else {
         // Allied weapons
         if (weapnum == WP_COLT) {
             // If player has akimbo skill, reject single pistol so default gives akimbo
-            return (teamnum == TEAM_ALLIES && client->sess.skill[SK_LIGHT_WEAPONS] < 4);
+            return (teamnum == TEAM_ALLIES && (client->sess.skill[SK_LIGHT_WEAPONS] < 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)));
         }
         else if (weapnum == WP_AKIMBO_COLT) {
-            return (client->sess.skill[SK_LIGHT_WEAPONS] >= 4 && teamnum == TEAM_ALLIES);
+            return ((client->sess.skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && teamnum == TEAM_ALLIES);
         }
 
         // Axis weapons
         if (weapnum == WP_LUGER) {
             // If player has akimbo skill, reject single pistol so default gives akimbo
-            return (teamnum == TEAM_AXIS && client->sess.skill[SK_LIGHT_WEAPONS] < 4);
+            return (teamnum == TEAM_AXIS && (client->sess.skill[SK_LIGHT_WEAPONS] < 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)));
         }
         else if (weapnum == WP_AKIMBO_LUGER) {
-            return (client->sess.skill[SK_LIGHT_WEAPONS] >= 4 && teamnum == TEAM_AXIS);
+            return ((client->sess.skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && teamnum == TEAM_AXIS);
         }
     }
 
@@ -1919,6 +1919,8 @@ void ClientUserinfoChanged( int clientNum ) {
     client->pers.tacticalAmmoInfo = !strcmp(Info_ValueForKey(userinfo, PARAZIT_AMMO_STATUS_CAPABILITY), "1");
     client->pers.parazitRifleTest = !(ent->r.svFlags & SVF_BOT) &&
         !strcmp(Info_ValueForKey(userinfo, PARAZIT_RIFLE_TEST_CAPABILITY), "1");
+    client->pers.parazitAutomatics = client->pers.parazitRifleTest &&
+        !strcmp(Info_ValueForKey(userinfo, PARAZIT_AUTOMATICS_CAPABILITY), "1");
 
     // check for local client
     s = Info_ValueForKey( userinfo, "ip" );

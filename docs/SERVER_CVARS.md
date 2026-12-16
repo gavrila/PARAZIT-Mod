@@ -14,6 +14,7 @@ Latched settings take effect after a restart.
 | `g_admin` | `empty` | `1` (latched) | Admin command system; set to 1 to enable (!help, !levedit, etc.). |
 | `g_adminChat` | `1` | `1` | enables admin chat visibility for privileged players. |
 | `g_adminLog` | `admin.log` | `admin.log` | set filename used for admin command logging. |
+| `g_airstrikeCooldown` | `0` | `0` | Per-player delay in seconds between airstrike marker throws (0: disabled, maximum: 300). |
 | `g_alliedmapxp` | `0` | Read-only |  |
 | `g_alliedmaxlives` | `0` | `0` (latched) | sets maximum number of lives for Allied players. |
 | `g_alliedwins` | `0` | Read-only |  |
@@ -28,6 +29,7 @@ Latched settings take effect after a restart.
 | `g_antirush` | `0` | `0` | 0 = off; 1 = legacy name rules; 2 = native Antirush. See ANTIRUSH.md. |
 | `g_antirushTime` | `30` | `30` | Protection seconds for legacy mode 1 only. Mode 2 uses antirush/antirush.cfg. |
 | `g_antiwarp` | `1` | `1` | enable/set bitflags for antiwarp functionality. |
+| `g_artilleryCooldown` | `0` | `0` | Per-player delay in seconds between accepted artillery calls (0: disabled, maximum: 300). |
 | `g_artilleryHints` | `1` | `1` | enable friendly artillery zone warnings. |
 | `g_autoFireteams` | `1` | `1` | enables/disables automatic fireteam placement. |
 | `g_autoReferee` | `empty` | `server-private.cfg` |  |
@@ -60,6 +62,7 @@ Latched settings take effect after a restart.
 | `g_currentCampaign` | `empty` | Read-only |  |
 | `g_currentCampaignMap` | `0` | Read-only |  |
 | `g_currentRound` | `0` | Engine or session state |  |
+| `g_customVotes` | `empty` | `empty` | Comma-separated preset names for /callvote custom NAME. Use lowercase letters, digits, underscores or hyphens (1-32 characters). Only allow trusted server files under votes/NAME.cfg. Empty disables custom presets. |
 | `g_damageweapons` | `0` | `0` | controls weapon damage modifications. |
 | `g_damagexp` | `0` | `0` | enables XP for weapons damage awarded based on damage inflicted. |
 | `g_debugAlloc` | `0` | `0` | enables debugging of the game's server stack. |
@@ -163,25 +166,23 @@ Latched settings take effect after a restart.
 | `g_oldCampaign` | `empty` | Read-only |  |
 | `g_oss` | `2047` | `2047` | Supported-client OS/architecture bitmask advertised to the server browser. |
 | `g_packDistance` | `1` | `1` | sets the multiplier of throw distance for ammo and health packs. |
+| `g_packLifetime` | `30` | `30` | Seconds before dropped health and ammo packs begin to sink (1 to 300, default: 30). |
 | `g_panzerWar` | `0` | `0` | enable/disable panzer-war game mode. |
 | `g_parazit_buildTarget` | `<build-dependent>` | Read-only |  |
 | `g_parazit_repoLCDate` | `<build-dependent>` | Read-only |  |
 | `g_parazit_repoLCRev` | `<build-dependent>` | Read-only |  |
 | `g_parazit_repoUUID` | `<build-dependent>` | Read-only |  |
 | `g_parazit_title` | `<build-dependent>` | Read-only |  |
-| `g_parazitAlarmLifetime` | `30` | `30` | Lifetime of deployed alarms in seconds (5-120). |
-| `g_parazitAlarmRadius` | `96` | `96` | Enemy detection range in game units (48-160), with clear line of sight required. |
-| `g_parazitAlarmTrap` | `0` | `0` | Permit Engineers to deploy a one-use sound alarm during live play. |
 | `g_parazitAmmoDrop` | `0` | `0` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `15` | Lifetime of a dropped player magazine in seconds (3-30). |
 | `g_parazitBounty` | `0` | `0` | Optional live human kill-streak bounty announcements and rewards (0: off, 1: on). |
 | `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
 | `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |
+| `g_parazitCPR` | `0` | `0` | Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on). |
 | `g_parazitFirstBlood` | `0` | `0` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `0` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |
 | `g_parazitKillCam` | `1` | `1` | Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent. |
-| `g_parazitLaunchers` | `0` | `0` (latched) | Enable team-specific Soldier launchers for capable clients (0: off, 1: on). Takes effect on map load. |
 | `g_parazitMVP` | `0` | `0` | Announce the highest-scoring human player at live match end (0: off, 1: on). |
 | `g_parazitNemesis` | `0` | `0` | Optional repeated-opponent kill announcements and rewards (0: off, 1: on). |
 | `g_parazitNemesisKills` | `3` | `3` | Human kills of the same opponent that trigger nemesis status (2-100 per map). |
@@ -260,7 +261,7 @@ Latched settings take effect after a restart.
 | `g_watermark` | `parazit` | `parazit` | set server watermark used for client display. |
 | `g_watermarkFadeAfter` | `60` | `60` | set amount of time before watermark begins to fade. |
 | `g_watermarkFadeTime` | `60` | `60` | set amount of time to fade watermark. |
-| `g_weapons` | `0` | `0` | set bitflags for various weapons behavior. |
+| `g_weapons` | `0` | `0` | Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Add 8388608 to unlock level-four secondary choices without granting XP. Bits 1 and 2 independently disable Sten and mobile MG42 heat. |
 | `g_weaponScriptsDir` | `empty` | `empty` (latched) | Custom weapon script directory. Must be distributed to clients; restart the map after changing. |
 | `g_weaponsenable` | `0` | `0` | enable/disable special weapons. |
 | `g_wolfrof` | `0` | `0` | enable/disable &rtcw:name; rate of fire. |
@@ -346,11 +347,10 @@ Latched settings take effect after a restart.
 | `team_maxMortars` | `-1` | `-1` | sets the maximum number of mortars per team. |
 | `team_maxPanzers` | `-1` | `-1` | sets maximum number of panzerfausts per team. |
 | `team_maxplayers` | `0` | `0` | sets maximum number of players per team. |
-| `team_maxPPSHs` | `-1` | `-1` |  |
 | `team_maxTripmines` | `3` | `3` | sets the maximum number of tripmines per team. |
 | `team_nocontrols` | `1` | `1` | enable/disable arbitrary control of teams. |
 | `timelimit` | `0` | `0` |  |
-| `URL` | `empty` | `server.cfg` |  |
+| `URL` | `empty` | `server.cfg` | Public server website shown on the loading screen. Leave empty to hide. Use a short public address. |
 | `vote_allow_balancedteams` | `1` | `1` | enable/disable balanced teams. |
 | `vote_allow_comp` | `1` | `1` | enable/disable competition settings. |
 | `vote_allow_friendlyfire` | `1` | `1` | enable/disable friendly-fire. |

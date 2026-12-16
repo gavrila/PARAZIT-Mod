@@ -45,6 +45,42 @@ typedef struct {
 	const char *pszVoteHelp;
 } vote_reference_t;
 
+extern vmCvar_t g_customVotes;
+
+static int G_CustomPreset_v(gentity_t *ent, unsigned int, char *arg, char *arg2, qboolean) {
+	const char *preset = arg ? arg2 : level.voteInfo.vote_value;
+	const char *allowed = g_customVotes.string;
+	const size_t len = preset ? strlen(preset) : 0;
+	bool found = false;
+	if (len && len <= 32 && strspn(preset, "abcdefghijklmnopqrstuvwxyz0123456789_-") == len) {
+		while (*allowed) {
+			const size_t n = strcspn(allowed, ",");
+			if (n == len && !strncmp(allowed, preset, n)) {
+				found = true;
+				break;
+			}
+			allowed += n;
+			if (*allowed) ++allowed;
+		}
+	}
+	if (!found) {
+		if (arg && ent) G_refPrintf(ent, "No such custom vote preset.");
+		return G_INVALID;
+	}
+	char path[MAX_QPATH];
+	Com_sprintf(path, sizeof(path), "votes/%s.cfg", preset);
+	fileHandle_t file = 0;
+	const int length = trap_FS_FOpenFile(path, &file, FS_READ);
+	if (file) trap_FS_FCloseFile(file);
+	if (!file || length <= 0) {
+		if (arg && ent) G_refPrintf(ent, "Vote preset unavailable.");
+		return G_INVALID;
+	}
+	if (arg) Q_strncpyz(level.voteInfo.vote_value, preset, sizeof(level.voteInfo.vote_value));
+	else trap_SendConsoleCommand(EXEC_APPEND, va("exec %s\n", path));
+	return G_OK;
+}
+
 // VC optimizes for dup strings :)
 static const vote_reference_t aVoteInfo[] = {
 	{ 0x1ff, "comp",		 G_Comp_v,			"Load Competition Settings", "^7\n  Loads standard competition settings for the current mode" },
@@ -69,6 +105,7 @@ static const vote_reference_t aVoteInfo[] = {
 	{ 0x1ff, "unreferee",	 G_Unreferee_v,		"UNReferee",		" <player_id>^7\n  Elects a player to have admin abilities removed" },
 	{ 0x1ff, "warmupdamage", G_Warmupfire_v,	"Warmup Damage",	" <0|1|2>^7\n  Specifies if players can inflict damage during warmup" },
 	{ 0x1ff, "balancedteams",G_BalancedTeams_v,	"Balanced Teams",	" <0|1>^7\n  Toggles team balance forcing" },
+	{ 0x1ff, "custom", G_CustomPreset_v, "Apply preset", " <name>^7\n  Apply a server-approved vote preset" },
 	{ 0, 0, NULL, 0 }
 };
 
@@ -78,7 +115,7 @@ int G_voteCmdCheck(gentity_t *ent, char *arg, char *arg2, qboolean fRefereeCmd)
 {
 	unsigned int i, cVoteCommands = sizeof(aVoteInfo)/sizeof(aVoteInfo[0]);
 
-	for(i=0; i<cVoteCommands; i++) {
+	for(i=0; i + 1 < cVoteCommands; i++) {
 		if(!Q_stricmp(arg, aVoteInfo[i].pszVoteName)) {
 			int hResult = aVoteInfo[i].pVoteCommand(ent, i, arg, arg2, fRefereeCmd);
 

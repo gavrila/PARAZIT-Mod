@@ -107,6 +107,7 @@ vmCvar_t		g_redlimbotime;
 vmCvar_t		g_bluelimbotime;
 // charge times for character class special weapons
 vmCvar_t		g_medicChargeTime;
+vmCvar_t g_parazitCPR;
 vmCvar_t		g_engineerChargeTime;
 vmCvar_t		g_LTChargeTime;
 vmCvar_t		g_soldierChargeTime;
@@ -220,6 +221,10 @@ vmCvar_t		g_xpCap;
 vmCvar_t		g_ammoRechargeTime;
 vmCvar_t		g_healthRechargeTime;
 vmCvar_t		g_packDistance;
+vmCvar_t g_customVotes;
+vmCvar_t		g_packLifetime;
+vmCvar_t g_airstrikeCooldown;
+vmCvar_t g_artilleryCooldown;
 vmCvar_t		g_dropHealth;
 vmCvar_t		g_dropAmmo;
 vmCvar_t		g_saveCampaignStats;
@@ -397,9 +402,6 @@ vmCvar_t        g_canisterKickOwner;
 vmCvar_t        g_canisterKickDistance;
 vmCvar_t        g_parazitGrenadeKickCooldown;
 vmCvar_t        g_parazitGrenadeThrowback;
-vmCvar_t        g_parazitAlarmTrap;
-vmCvar_t        g_parazitAlarmLifetime;
-vmCvar_t        g_parazitAlarmRadius;
 vmCvar_t        g_parazitRevengeXP;
 
 // Dual SMG
@@ -431,7 +433,6 @@ vmCvar_t        g_parazitMVP;
 vmCvar_t        g_parazitFirstBlood;
 vmCvar_t        g_parazitKillCam;
 vmCvar_t        g_parazitObjectiveCam;
-vmCvar_t        g_parazitLaunchers;
 vmCvar_t        g_noReload;          // Unlimited ammo, clips auto-refill
 vmCvar_t        g_noCharge;          // No charge usage
 vmCvar_t        g_instantSpawn;      // Players respawn instantly
@@ -492,6 +493,10 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_ammoRechargeTime,	"g_ammoRechargeTime",	"60000",	CVAR_ARCHIVE },
 	{ &g_healthRechargeTime,"g_healthRechargeTime",	"10000",	CVAR_ARCHIVE },
 	{ &g_packDistance,		"g_packDistance",		"1",		CVAR_ARCHIVE },
+	{ &g_customVotes, "g_customVotes", "", CVAR_ARCHIVE },
+	{ &g_packLifetime, "g_packLifetime", "30", CVAR_ARCHIVE },
+	{ &g_airstrikeCooldown, "g_airstrikeCooldown", "0", CVAR_ARCHIVE },
+	{ &g_artilleryCooldown, "g_artilleryCooldown", "0", CVAR_ARCHIVE },
 	{ &g_dropHealth,		"g_dropHealth",			"0",		CVAR_ARCHIVE },
 	{ &g_dropAmmo,			"g_dropAmmo",			"0",		CVAR_ARCHIVE },
 	{ &g_saveCampaignStats,	"g_saveCampaignStats",	"1",		CVAR_ARCHIVE },
@@ -601,9 +606,6 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitBountyMinStreak, "g_parazitBountyMinStreak", "5", CVAR_ARCHIVE },
     { &g_parazitGrenadeKickCooldown, "g_parazitGrenadeKickCooldown", "500", CVAR_ARCHIVE },
     { &g_parazitGrenadeThrowback, "g_parazitGrenadeThrowback", "0", CVAR_ARCHIVE },
-    { &g_parazitAlarmTrap, "g_parazitAlarmTrap", "0", CVAR_ARCHIVE },
-    { &g_parazitAlarmLifetime, "g_parazitAlarmLifetime", "30", CVAR_ARCHIVE },
-    { &g_parazitAlarmRadius, "g_parazitAlarmRadius", "96", CVAR_ARCHIVE },
     { &g_parazitRevengeXP, "g_parazitRevengeXP", "1", CVAR_ARCHIVE },
     { &g_parazitBountyXP,   "g_parazitBountyXP",    "5",        CVAR_ARCHIVE },
     { &g_parazitNemesis,    "g_parazitNemesis",     "0",        CVAR_ARCHIVE },
@@ -611,7 +613,6 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitNemesisXP,  "g_parazitNemesisXP",   "2",        CVAR_ARCHIVE },
     { &g_parazitMVP,        "g_parazitMVP",         "0",        CVAR_ARCHIVE },
     { &g_parazitFirstBlood, "g_parazitFirstBlood",  "0",        CVAR_ARCHIVE },
-    { &g_parazitLaunchers, "g_parazitLaunchers", "0", CVAR_ARCHIVE | CVAR_LATCH | CVAR_SERVERINFO },
     { &g_parazitKillCam,    "g_parazitKillCam",     "1",        CVAR_ARCHIVE },
     { &g_parazitObjectiveCam, "g_parazitObjectiveCam", "1",     CVAR_ARCHIVE | CVAR_PARAZITINFO },
     // g_noReload/g_noCharge synced via PARAZITINFO - both gameCvarTable and static.cpp need CVAR_PARAZITINFO
@@ -666,6 +667,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_redlimbotime, "g_redlimbotime", "30000", CVAR_SERVERINFO | CVAR_LATCH, 0, qfalse },
 	{ &g_bluelimbotime, "g_bluelimbotime", "30000", CVAR_SERVERINFO | CVAR_LATCH, 0, qfalse },
 	{ &g_medicChargeTime, "g_medicChargeTime", "45000", CVAR_LATCH, 0, qfalse, qtrue },
+	{ &g_parazitCPR, "g_parazitCPR", "0", CVAR_ARCHIVE, 0, qfalse, qtrue },
 	{ &g_engineerChargeTime, "g_engineerChargeTime", "30000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_LTChargeTime, "g_LTChargeTime", "40000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_soldierChargeTime, "g_soldierChargeTime", "20000", CVAR_LATCH, 0, qfalse, qtrue },
@@ -824,7 +826,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_currentCampaignMap,	"g_currentCampaignMap",		"0",	CVAR_WOLFINFO | CVAR_ROM, 0, },
 	
 	// configured by the server admin, points to the web pages for the server
-	{ &url, "URL", "", CVAR_ARCHIVE, 0, qfalse },
+	{ &url, "URL", "", CVAR_ARCHIVE | CVAR_SERVERINFO, 0, qfalse },
 
 	{ &g_letterbox, "cg_letterbox", "0", CVAR_TEMP	},
 	{ &bot_enable,	"bot_enable",	"0", 0			},
@@ -2454,10 +2456,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// parse the key/value pairs and spawn gentities
 	G_SpawnEntitiesFromString();
 
-	// Include the alarm resources in the initial model and sound tables.
-	char alarmModel[] = "models/parazit/charges/alarm.md3";
-	G_ModelIndex( alarmModel );
-	G_SoundIndex( "sound/parazit/alarm_trap.wav" );
+
 
 	// TAT 11/13/2002 - entities are spawned, so now we can do setup
 	InitialServerEntitySetup();

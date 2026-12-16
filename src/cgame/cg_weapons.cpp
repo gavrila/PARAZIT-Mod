@@ -1476,6 +1476,24 @@ static qboolean CG_RW_ParseClient( int handle, weaponInfo_t *weaponInfo )
 			} else {
 				weaponInfo->missileSound = trap_S_RegisterSound( filename, qfalse );
 			}
+		} else if( !Q_stricmp( token.string, "missileImpactSound" ) ) {
+			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
+				return CG_RW_ParseError( handle, "expected missileImpactSound filename" );
+			} else {
+				weaponInfo->missileImpactSound = trap_S_RegisterSound( filename, qfalse );
+			}
+		} else if( !Q_stricmp( token.string, "missileImpactFarSound" ) ) {
+			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
+				return CG_RW_ParseError( handle, "expected missileImpactFarSound filename" );
+			} else {
+				weaponInfo->missileImpactFarSound = trap_S_RegisterSound( filename, qfalse );
+			}
+		} else if( !Q_stricmp( token.string, "missileImpactWaterSound" ) ) {
+			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
+				return CG_RW_ParseError( handle, "expected missileImpactWaterSound filename" );
+			} else {
+				weaponInfo->missileImpactWaterSound = trap_S_RegisterSound( filename, qfalse );
+			}
 		} else if( !Q_stricmp( token.string, "missileTrailFunc" ) ) {
 			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
 				return CG_RW_ParseError( handle, "expected missileTrailFunc" );
@@ -1660,7 +1678,7 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_MP40:					filename = "mp40.weap"; break;
 		case WP_THOMPSON:				filename = "thompson.weap"; break;
 		case WP_M97:					filename = "m97.weap"; break;
-		case WP_PPSH:					filename = "ppsh.weap"; break;
+		case WP_PPSH:                 return;
 		case WP_STEN:					filename = "sten.weap"; break;
 		case WP_GRENADE_LAUNCHER:		filename = "grenade.weap"; break;
 		case WP_GRENADE_PINEAPPLE:		filename = "pineapple.weap"; break;
@@ -1712,7 +1730,7 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_PARAZIT_RIFLE:
 		case WP_PARAZIT_AUTOMATIC:
 		case WP_PARAZIT_SCOPED:			return; // Reserved protocol slots.
-		case WP_PARAZIT_LAUNCHER:		filename = "bazooka_m1.weap"; break;
+		case WP_PARAZIT_LAUNCHER: return;
 		case WP_ARTY:					return;	// to shut the game up
 		default:						CG_Printf( S_COLOR_RED "WARNING: trying to register weapon %i but there is no weapon file entry for it.\n", weaponNum ); return;
 	}
@@ -1726,8 +1744,17 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 	}
 	
 	// If not loaded from custom dir, try standard "weapons/" folder
-	if ( !loaded && !CG_RegisterWeaponFromWeaponFile( va( "weapons/%s", filename ), weaponInfo ) ) {
-		CG_Printf( S_COLOR_RED "WARNING: failed to register media for weapon %i from %s\n", weaponNum, filename );
+	if ( !loaded ) {
+		loaded = CG_RegisterWeaponFromWeaponFile( va( "weapons/%s", filename ), weaponInfo );
+		if ( !loaded ) {
+			CG_Printf( S_COLOR_RED "WARNING: failed to register media for weapon %i from %s\n", weaponNum, filename );
+		}
+	}
+
+	// Keep custom server weapon scripts authoritative.
+	if (weaponNum == WP_PANZERFAUST && (!loaded || !weaponInfo->weaponIcon[1])) {
+		const qhandle_t icon = trap_R_RegisterShaderNoMip("icons/iconw_panzerfaust");
+		if (icon) weaponInfo->weaponIcon[1] = icon;
 	}
 }
 
@@ -5715,6 +5742,19 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, in
 		return;
 		break;
 	}
+	if (weapon == WP_PANZERFAUST || weapon == WP_PARAZIT_LAUNCHER) {
+		const weaponInfo_t *weaponMedia = &cg_weapons[weapon];
+		if (CG_PointContents(origin, 0) & CONTENTS_WATER) {
+			if (weaponMedia->missileImpactWaterSound) {
+				sfx = weaponMedia->missileImpactWaterSound;
+			}
+		} else if (weaponMedia->missileImpactSound) {
+			sfx = weaponMedia->missileImpactSound;
+		}
+		if (weaponMedia->missileImpactFarSound) {
+			sfx2 = weaponMedia->missileImpactFarSound;
+		}
+	}
 	if ( light > 0.0f ) {
 		CG_AddDetailedExplosion( origin, dir );
 	}
@@ -6234,35 +6274,7 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 		return;
 	}
 
-	// A local, rate-limited near-miss cue. It uses only the bullet segment that
-	// the client already receives and never changes hit registration or reports.
-	if (cg_parazitBulletWhizz.integer && cg.snap && sourceEntityNum >= 0 &&
-		sourceEntityNum < MAX_CLIENTS && sourceEntityNum != cg.snap->ps.clientNum &&
-		fleshEntityNum != cg.snap->ps.clientNum && cgs.clientinfo[sourceEntityNum].infoValid &&
-		cgs.clientinfo[sourceEntityNum].team != cg.snap->ps.persistant[PERS_TEAM]) {
-		static int lastParazitWhizzTime = 0;
-		if (cg.time - lastParazitWhizzTime >= 200) {
-			vec3_t muzzle, segment, toPlayer, closest, delta;
-			if (CG_CalcMuzzlePoint(sourceEntityNum, muzzle)) {
-				VectorSubtract(end, muzzle, segment);
-				VectorSubtract(cg.predictedPlayerState.origin, muzzle, toPlayer);
-				const float segmentLengthSquared = DotProduct(segment, segment);
-				if (segmentLengthSquared > 1.0f) {
-					float along = DotProduct(toPlayer, segment) / segmentLengthSquared;
-					along = along < 0.0f ? 0.0f : along > 1.0f ? 1.0f : along;
-					VectorMA(muzzle, along, segment, closest);
-					VectorSubtract(cg.predictedPlayerState.origin, closest, delta);
-					if (VectorLength(delta) <= 96.0f) {
-						const int variant = rand() % 3;
-						if (cgs.media.parazitBulletWhizz[variant]) {
-							trap_S_StartLocalSound(cgs.media.parazitBulletWhizz[variant], CHAN_AUTO);
-							lastParazitWhizzTime = cg.time;
-						}
-					}
-				}
-			}
-		}
-	}
+
 
 	// Arnout: snap tracers for MG42 to viewangle of client when antilag is enabled
 	if( cgs.antilag && otherEntNum2 == cg.snap->ps.clientNum && cg_entities[otherEntNum2].currentState.eFlags & EF_MG42_ACTIVE ) {

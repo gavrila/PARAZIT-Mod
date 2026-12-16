@@ -235,6 +235,12 @@ void Weapon_Knife( gentity_t *ent ) {
 // JPW NERVE
 
 //make it TR_LINEAR so it doesnt chew bandwidth...
+void G_ScheduleSupplyPackExpiry(gentity_t *pack) {
+    const int seconds = static_cast<int>(Com_Clamp(1, 300, g_packLifetime.integer));
+    pack->think = MagicSink;
+    pack->nextthink = level.time + seconds * 1000;
+}
+
 void MagicSink( gentity_t *self ) {
     self->clipmask = 0;
     self->r.contents = 0;
@@ -320,8 +326,7 @@ void Weapon_Medic( gentity_t *ent ) {
 	}
 
     ent2 = LaunchItem( item, tosspos, velocity, ent->s.number );
-    ent2->think = MagicSink;
-    ent2->nextthink = level.time + 30000;
+    G_ScheduleSupplyPackExpiry(ent2);
 //	ent2->timestamp = level.time + 31200;
 
 	ent2->parent = ent; // JPW NERVE so we can score properly later
@@ -540,8 +545,7 @@ void Weapon_MagicAmmo( gentity_t *ent )  {
 	}
 
     ent2 = LaunchItem( item, tosspos, velocity, ent->s.number );
-    ent2->think = MagicSink;
-    ent2->nextthink = level.time + 30000;
+    G_ScheduleSupplyPackExpiry(ent2);
 //	ent2->timestamp = level.time + 31200;
 
 	ent2->parent = ent;
@@ -629,7 +633,7 @@ qboolean ReviveEntity(gentity_t *ent, gentity_t *traceEnt)
 	}
 
 	traceEnt->r.contents = CONTENTS_CORPSE;
-	trap_LinkEntity( ent );
+	trap_LinkEntity( traceEnt );
 
 
 	// DHM - Nerve :: Let the person being revived know about it
@@ -690,7 +694,9 @@ void Weapon_Syringe(gentity_t *ent) {
 		traceEnt = &g_entities[ tr.entityNum ];
 		if (traceEnt->client != NULL) {
 
-			if ( traceEnt->client->ps.pm_type == PM_DEAD && traceEnt->client->sess.sessionTeam == ent->client->sess.sessionTeam ) {
+			if ( traceEnt->client->ps.pm_type == PM_DEAD &&
+				!(traceEnt->client->ps.pm_flags & PMF_LIMBO) &&
+				traceEnt->client->sess.sessionTeam == ent->client->sess.sessionTeam ) {
 				// MISC_NODROWREVIVE - Don't allow reviving players who drowned
 				if ((cvars::bg_misc.ivalue & MISC_NODROWREVIVE) && traceEnt->deathType == MOD_WATER) {
 					trap_SendServerCommand( ent-g_entities, "cp \"Cannot revive drowned player!\n\"" );
@@ -3201,6 +3207,14 @@ void G_GlobalClientEvent( int event, int param, int client ) {
 Weapon_Artillery
 ==================
 */
+static bool G_FireSupportOnCooldown(const gentity_t *ent, int nextTime, const char *label) {
+    if (nextTime <= level.time) return false;
+
+    const int seconds = (nextTime - level.time + 999) / 1000;
+    trap_SendServerCommand(ent->s.number, va("cp \"%s ready in %d s.\"", label, seconds));
+    return true;
+}
+
 void Weapon_Artillery(gentity_t *ent) {
 	trace_t trace;
 	int i, count;	
@@ -3214,6 +3228,9 @@ void Weapon_Artillery(gentity_t *ent) {
 	}
 
 	// TAT - 10/27/2002 - moved energy check into a func, so I can use same check in bot code
+	if (g_artilleryCooldown.integer > 0 &&
+	    G_FireSupportOnCooldown(ent, ent->client->pers.nextArtilleryTime, "Artillery")) return;
+
 	if( !ReadyToCallArtillery(ent) ) {
 		return;
 	}
@@ -3262,6 +3279,9 @@ void Weapon_Artillery(gentity_t *ent) {
 		return;
 	}
 
+	// Only accepted targets start the artillery cooldown.
+	ent->client->pers.nextArtilleryTime = level.time +
+	    static_cast<int>(Com_Clamp(0, 300, g_artilleryCooldown.integer)) * 1000;
 	G_AddAirstrikeToCounters( ent );
 
 	G_SayTo( ent, ent, 2, COLOR_YELLOW, "Fire Mission: ", "Firing for effect!", true );
@@ -4842,6 +4862,9 @@ void FireWeapon( gentity_t *ent ) {
 		break;
 
 	case WP_SMOKE_MARKER:
+		if (g_airstrikeCooldown.integer > 0 &&
+		    G_FireSupportOnCooldown(ent, ent->client->pers.nextAirstrikeTime, "Airstrike")) return;
+
 		if( level.time - ent->client->ps.classWeaponTime > level.lieutenantChargeTime[ent->client->sess.sessionTeam-1] ) {
 			ent->client->ps.classWeaponTime = level.time - level.lieutenantChargeTime[ent->client->sess.sessionTeam-1];
 		}
@@ -4857,6 +4880,10 @@ void FireWeapon( gentity_t *ent ) {
 		}
 
 		pFiredShot = weapon_grenadelauncher_fire(ent, WP_SMOKE_MARKER);
+		if (pFiredShot) {
+			ent->client->pers.nextAirstrikeTime = level.time +
+			    static_cast<int>(Com_Clamp(0, 300, g_airstrikeCooldown.integer)) * 1000;
+		}
 		break;
 	// -NERVE - SMF
 	case WP_MEDIC_SYRINGE:
@@ -4908,27 +4935,10 @@ void FireWeapon( gentity_t *ent ) {
 		aimSpreadScale = 1.0f;
 		Bullet_Fire( ent, KAR98_SPREAD*aimSpreadScale, KAR98_DAMAGE, qfalse );
 		break;
-	case WP_PARAZIT_AUTOMATIC: {
-		const int id = ent->client->ps.stats[STAT_PARAZIT_ARSENAL];
-		const auto profile = BG_ArsenalAutomaticProfile(id);
-		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_AUTOMATIC) ||
-		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_AUTOMATIC, id, ent->client->sess.playerType)) return;
-		Bullet_Fire(ent, profile.spread * aimSpreadScale, profile.damage, qtrue);
-		break;
-	}
-	case WP_PARAZIT_SCOPED: {
-		const auto &ps = ent->client->ps;
-		if (!COM_BitCheck(ps.weapons, WP_PARAZIT_SCOPED) ||
-		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_SCOPED, ps.stats[STAT_PARAZIT_ARSENAL],
-		                           ent->client->sess.playerType)) return;
-		const float spread = BG_IsArsenalScopeActive(ps) ? 160.0f : 560.0f;
-		Bullet_Fire(ent, spread * aimSpreadScale, 52, qtrue);
-		break;
-	}
+	case WP_PARAZIT_AUTOMATIC:
+	case WP_PARAZIT_SCOPED:
 	case WP_PARAZIT_RIFLE:
-		Bullet_Fire(ent, G_GetWeaponSpread(WP_PARAZIT_RIFLE) * aimSpreadScale,
-		            G_GetWeaponDamage(WP_PARAZIT_RIFLE), qtrue);
-		break;
+		return;
 	case WP_CARBINE:
 		aimSpreadScale = 1.0f;
 		Bullet_Fire( ent, CARBINE_SPREAD*aimSpreadScale, CARBINE_DAMAGE, qfalse );
@@ -4986,17 +4996,12 @@ void FireWeapon( gentity_t *ent ) {
 		Bullet_Fire( ent, THOMPSON_SPREAD*aimSpreadScale, THOMPSON_DAMAGE, qtrue );
 		break;
 	case WP_PPSH:
-		Bullet_Fire(ent, PPSH_SPREAD * aimSpreadScale, PPSH_DAMAGE, qtrue);
-		break;
+		return;
 	case WP_M97:
 		Weapon_M97( ent );
 		break;
 	case WP_PARAZIT_LAUNCHER:
-		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_LAUNCHER) ||
-		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_LAUNCHER,
-		                           ent->client->ps.stats[STAT_PARAZIT_ARSENAL], ent->client->sess.playerType)) return;
-		pFiredShot = Weapon_Panzerfaust_Fire(ent);
-		break;
+		return;
 	case WP_PANZERFAUST:
 		if( level.time - ent->client->ps.classWeaponTime > level.soldierChargeTime[ent->client->sess.sessionTeam-1] ) {
 			ent->client->ps.classWeaponTime = level.time - level.soldierChargeTime[ent->client->sess.sessionTeam-1];

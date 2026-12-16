@@ -2,12 +2,16 @@
 
 import gzip
 import hashlib
+import io
 from pathlib import Path
 import shutil
 import tarfile
+import re
+import struct
+import wave
 import zipfile
 
-from check_generated_combat_media import ASSETS
+from check_generated_combat_media import ASSETS, RESTRICTED_ASSETS
 from stage_server_files import ROOT, check_private, stage, version
 
 PLATFORMS = (
@@ -56,7 +60,53 @@ def create_tar_gz(target, entries):
 def verify_combat_media(pk3):
     media = [path for paths in ASSETS.values() for path in paths]
     media.append("pak/scripts/parazit_charges.shader")
+    retired_media = re.compile(
+        r"(?:^|/)(?:bazooka|panzerschreck|ppsh|iconw_ppsh|stg44|mp34|bar[._/]|bulletwhizz|alarm_trap|parazit_alarm_hint|"
+        r"bangalore_?cam|landmine_?cam|gun_?game|zombie_?mode)[^/]*"
+        r"|^models/parazit/charges/alarm[.]|^(?:models|sound)/parazit/arsenal/|^weapons/panzerfaust[.]weap|^scripts/parazit_arsenal[.]shader",
+        re.IGNORECASE,
+    )
+    unlicensed_paths = {
+        "gfx/limbo/weaponcard03.tga",
+        "models/ammo/bazooka.md3",
+        "models/ammo/panzerfaust.md3",
+        "models/parazit/arsenal/nq_bazooka_body.jpg",
+        "models/parazit/arsenal/nq_bazooka_tube.jpg",
+        "models/parazit/arsenal/bazooka_m1_stand.md3",
+        "models/parazit/arsenal/bazooka_m1_hands.md3",
+        "models/parazit/arsenal/bazooka_m1_gloves.md3",
+        "models/parazit/arsenal/bar/barbarrel.jpg",
+        "models/parazit/arsenal/bar/barclipbolt.jpg",
+        "models/parazit/arsenal/bar/barmisc.jpg",
+        "models/parazit/arsenal/bar/barsight.jpg",
+        "models/parazit/arsenal/bar/barstock.jpg",
+        "models/parazit/arsenal/bar/v_bar_barrel.md3",
+        "models/parazit/arsenal/bar/v_bar_barrel2.md3",
+        "models/parazit/arsenal/bar/v_bar_barrel3.md3",
+        "models/parazit/arsenal/bar/v_bar_barrel4.md3",
+        "models/parazit/arsenal/bar/v_bar_barrel5.md3",
+        "models/parazit/arsenal/bar/v_bar_barrel6.md3",
+        "models/parazit/arsenal/bar/v_bar_hand.md3",
+        "models/parazit/arsenal/stg44/mp44body.jpg",
+        "models/parazit/arsenal/stg44/mp44stock.jpg",
+        "models/parazit/arsenal/stg44/v_mp44_barrel.md3",
+        "models/parazit/arsenal/stg44/v_mp44_barrel2.md3",
+        "models/parazit/arsenal/stg44/v_mp44_hand.md3",
+        "models/parazit/arsenal/mp34/mp34stock.jpg",
+        "models/parazit/arsenal/mp34/v_mp34_barrel.md3",
+        "models/parazit/arsenal/mp34/v_mp34_barrel2.md3",
+        "models/parazit/arsenal/mp34/v_mp34_barrel3.md3",
+        "models/parazit/arsenal/mp34/v_mp34_hand.md3",
+    }
+    restricted_hashes = set(RESTRICTED_ASSETS.values())
     with zipfile.ZipFile(pk3) as archive:
+        for name in archive.namelist():
+            if retired_media.search(name):
+                raise ValueError(f"Retired combat resource in {pk3}: {name}")
+            if name.casefold() in {path.casefold() for path in unlicensed_paths}:
+                raise ValueError(f"Uncleared NoQuarter asset path in {pk3}: {name}")
+            if hashlib.sha256(archive.read(name)).hexdigest() in restricted_hashes:
+                raise ValueError(f"Uncleared NoQuarter asset bytes in {pk3}: {name}")
         for path in media:
             name = path.removeprefix("pak/")
             try:
@@ -65,6 +115,22 @@ def verify_combat_media(pk3):
                 raise ValueError(f"{pk3.name} is missing combat media {name}") from error
             if payload != (ROOT / path).read_bytes():
                 raise ValueError(f"{pk3.name} has unexpected bytes for {name}")
+            if name.startswith("sound/parazit/arsenal/") and name.endswith(".wav"):
+                with wave.open(io.BytesIO(payload), "rb") as sound:
+                    if (sound.getnchannels(), sound.getsampwidth(), sound.getframerate()) != (1, 2, 22050):
+                        raise ValueError(f"{pk3.name} has incompatible WAV format for {name}")
+                    if sound.getnframes() < 1:
+                        raise ValueError(f"{pk3.name} has empty audio for {name}")
+            if name.endswith(".tga"):
+                if len(payload) < 18 or payload[2] != 2:
+                    raise ValueError(f"{pk3.name} has unsupported or invalid TGA data for {name}")
+                width, height = struct.unpack_from("<HH", payload, 12)
+                depth = payload[16]
+                if not width or not height or depth not in (24, 32):
+                    raise ValueError(f"{pk3.name} has invalid TGA dimensions/depth for {name}")
+                expected_size = 18 + payload[0] + width * height * (depth // 8)
+                if len(payload) < expected_size:
+                    raise ValueError(f"{pk3.name} has truncated TGA data for {name}")
 
 
 def module_bytes(path):
@@ -89,13 +155,13 @@ def package():
     staged = stage(mod, strict_private=True)
     check_private(mod)
     staged.append(mod / "server-private.cfg")
-    for filename in ("README.md", "LICENSE", "SUPPORT.md", "docs/MAP_ROTATION_2.3.7.md",
+    for filename in ("README.md", "LICENSE", "AUTHORS", "THIRD_PARTY_NOTICES.md",
+                     "SUPPORT.md", "docs/MAP_ROTATION_2.3.7.md",
                      "docs/MAP_VOTING_2.3.6.md"):
         source = ROOT / filename
         target = mod / source.name
         shutil.copyfile(source, target)
         staged.append(target)
-
     entries = []
     for path in sorted((ROOT / "pak").rglob("*")):
         if not path.is_file():
@@ -114,6 +180,8 @@ def package():
     entries.append((f"parazit-{release_version}.dat", None))
     entries.append(("docs/PARAZIT-ASSET-MANIFEST.md", ROOT / "docs/development/ASSET_MANIFEST.md"))
     entries.append(("docs/PARAZIT-LICENSE.txt", ROOT / "LICENSE"))
+    entries.append(("docs/PARAZIT-ASSET-LICENSE.txt", ROOT / "ASSET_LICENSE.txt"))
+    entries.append(("docs/PARAZIT-THIRD-PARTY-NOTICES.md", ROOT / "THIRD_PARTY_NOTICES.md"))
 
     client_modules = set()
     modules_by_platform = {}
@@ -140,7 +208,16 @@ def package():
                 entries.append((source.name, source))
         modules_by_platform[platform] = modules
 
-    assert len(client_modules) == 22
+    expected = 2 * len([platform for platform in PLATFORMS if platform != "linux-musl-x64"])
+    if len(client_modules) != expected:
+        raise ValueError(f"Expected {expected} client modules, found {len(client_modules)}")
+    # ET resolves virtual paths without regard to case on all platforms.
+    paths = {}
+    for name, _ in entries:
+        key = name.replace("\\", "/").casefold()
+        if key in paths:
+            raise ValueError(f"Conflicting PK3 paths: {paths[key]} and {name}")
+        paths[key] = name
     create_zip(pk3, entries)
     verify_combat_media(pk3)
     configs = [(filepath.relative_to(root).as_posix(), filepath) for filepath in staged]
@@ -174,7 +251,7 @@ def package():
         platform_packages.append(target)
 
     documentation = output / f"{prefix}-Documentation.zip"
-    pages = [(path.name, path) for path in staged if path.suffix == ".md"]
+    pages = [(path.name, path) for path in staged if path.suffix in {".md", ".txt"}]
     create_zip(documentation, pages)
     platform_packages.append(documentation)
     assets = sorted([pk3, full, config, *platform_packages])

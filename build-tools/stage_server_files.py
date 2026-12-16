@@ -91,10 +91,12 @@ def stage(destination, strict_private=False):
             factory.parent.mkdir(exist_ok=True)
             shutil.copy2(source, factory)
             files.append(factory)
-    for source in (ROOT / "CHANGELOG.md", ROOT / "docs/ANTIRUSH.md",
-                   ROOT / "docs/VPN_BLOCKER.md", ROOT / "docs/PRZAC.md",
-                   ROOT / "docs/SERVER_SETUP.md", ROOT / "docs/SERVER_CVARS.md",
-                   ROOT / "docs/WWII_ARSENAL.md", ROOT / "docs/development/ASSET_MANIFEST.md"):
+    for source in (ROOT / "CHANGELOG.md", ROOT / "ASSET_LICENSE.txt",
+                   ROOT / "docs/ANTIRUSH.md",
+                    ROOT / "docs/VPN_BLOCKER.md", ROOT / "docs/PRZAC.md",
+                    ROOT / "docs/SERVER_SETUP.md", ROOT / "docs/SERVER_CVARS.md",
+                    ROOT / "docs/WWII_ARSENAL.md", ROOT / "docs/LOCAL_ASSET_IMPORT.md",
+                    ROOT / "docs/development/ASSET_MANIFEST.md"):
         target = destination / source.name
         shutil.copy2(source, target)
         files.append(target)

@@ -13,10 +13,10 @@ void alarmbox_updateparts(gentity_t *ent, qboolean matestoo)
 	qboolean	alarming = (ent->s.frame == 1) ? qtrue : qfalse;
 
 	// update teammates
- 	if(matestoo)
+	if(matestoo)
 	{
 		for (mate = ent->teammaster; mate; mate = mate->teamchain)
-		{	
+		{
 			if( mate == ent )
 				continue;
 
@@ -33,7 +33,7 @@ void alarmbox_updateparts(gentity_t *ent, qboolean matestoo)
 	}
 
 	// update lights
-  	if ( !ent->target ) {
+	if ( !ent->target ) {
 		return;
 	}
 
@@ -167,7 +167,7 @@ void SP_alarm_box(gentity_t *ent)
 	ent->soundPos3 = G_SoundIndex("sound/world/alarmswitch.wav");
 
 
-	G_SetOrigin (ent, ent->s.origin); 
+	G_SetOrigin (ent, ent->s.origin);
 	G_SetAngle (ent, ent->s.angles);
 
 	// Gordon: FIXME: temp
@@ -191,5 +191,3 @@ void SP_alarm_box(gentity_t *ent)
 
 	trap_LinkEntity (ent);
 }
-
-

@@ -407,7 +407,14 @@ void CG_DrawFireTeamOverlay( rectDef_t* rect ) {
 		CG_Text_Paint_Ext(x, y + FT_BAR_HEIGHT, .2f, .2f, tclr, ci->name, 0, 17, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont2 );
 		x += 110;
 
-        // Draw health
+        // Mode 2 adds a health gauge within the existing numeric column.
+		if (cg_drawFireteamOverlay.integer == 2) {
+			const float fraction = Com_Clamp(0, 100, ci->health) / 100.f;
+			CG_FillRect(x, y + FT_BAR_HEIGHT + 1, 19, 1, colorBlack);
+			if (fraction > 0)
+				CG_FillRect(x, y + FT_BAR_HEIGHT + 1, 19 * fraction, 1,
+					fraction < .35f ? colorRed : (fraction < .8f ? colorYellow : colorGreen));
+		}
 		if( ci->health > 80 ) {
 			CG_Text_Paint_Ext(x, y + FT_BAR_HEIGHT,  .2f, .2f, tclr, va("%i", ci->health < 0 ? 0 : ci->health ), 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont2 );
 		} else if( ci->health > 0 ) {

@@ -197,8 +197,7 @@ void TossClientItems( gentity_t *self ) {
 		for (i = 0; i < g_dropHealth.integer; i++) {
 			item = BG_FindItemForClassName("item_health");
 			ent = Drop_Item(self, item, crandom() * 360, qfalse);
-			ent->think=MagicSink;
-			ent->nextthink = level.time + 30000;
+			G_ScheduleSupplyPackExpiry(ent);
 		}
 	}
 
@@ -207,8 +206,7 @@ void TossClientItems( gentity_t *self ) {
 		for (i = 0; i < g_dropAmmo.integer; i++) {
 			item = BG_FindItemForClassName("weapon_magicammo");
 			ent = Drop_Item(self, item, crandom() * 360, qfalse);
-			ent->think=MagicSink;
-			ent->nextthink = level.time + 30000;
+			G_ScheduleSupplyPackExpiry(ent);
 			ent->count = 1;
 			ent->s.density = 1;
 		}
@@ -379,6 +377,8 @@ char *modNames[] =
 	"MOD_PARAZIT_ENFIELD",
 	"MOD_PARAZIT_BAZOOKA",
 	"MOD_PARAZIT_PANZERSCHRECK",
+	"MOD_PARAZIT_STG44",
+	"MOD_PARAZIT_MP34",
 };
 
 /*
@@ -719,8 +719,9 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				attacker->client->sess.sessionTeam != TEAM_SPECTATOR &&
 				!OnSameTeam(attacker, self));
 			trap_SendServerCommand(self->s.number,
-				va("xdeath %d %d %d %d", attacker->s.number, isRevenge ? 1 : 0, attackerHP,
-					allowKillCam ? 1 : 0));
+				va("xdeath %d %d %d %d %d", attacker->s.number, isRevenge ? 1 : 0, attackerHP,
+					allowKillCam ? 1 : 0,
+					OnSameTeam(attacker, self) ? -1 : (int)(Distance(attacker->r.currentOrigin, self->r.currentOrigin) * 0.0254f + 0.5f)));
 
 			if( g_gametype.integer == GT_WOLF_LMS ) {
 				if( level.firstbloodTeam == -1 )
@@ -923,6 +924,8 @@ qboolean IsHeadShotWeapon (int mod) {
         case MOD_K43_SCOPE:
         case MOD_CARBINE:
         case MOD_PARAZIT_RIFLE:
+        case MOD_PARAZIT_STG44:
+        case MOD_PARAZIT_MP34:
         case MOD_PARAZIT_BAR:
         case MOD_PARAZIT_DP27:
         case MOD_PARAZIT_MP38:

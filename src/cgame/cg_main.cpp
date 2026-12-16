@@ -284,6 +284,8 @@ vmCvar_t	cg_fastSolids;
 vmCvar_t	cg_instanttapout;
 
 vmCvar_t	cg_debugSkills;
+vmCvar_t cg_liveStats;
+vmCvar_t cg_compactSelector;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
 
@@ -349,7 +351,6 @@ vmCvar_t	cg_parazitMissileCamTypes;
 vmCvar_t	cg_parazitKillCam;
 vmCvar_t	cg_parazitSupportCam;
 vmCvar_t	cg_parazitObjectiveCam;
-vmCvar_t	cg_parazitBulletWhizz;
 vmCvar_t	cg_parazitDynamiteVariant;
 vmCvar_t	cg_parazitExplosionDetail;
 
@@ -375,7 +376,6 @@ typedef struct {
 cvarTable_t		cvarTable[] = {
     { NULL, PARAZIT_WIRE_CLIENT_TITLE,       PARAZIT_title,       CVAR_ROM | CVAR_USERINFO },
     { NULL, PARAZIT_AMMO_STATUS_CAPABILITY,  "1",                CVAR_ROM | CVAR_USERINFO },
-    { NULL, PARAZIT_RIFLE_TEST_CAPABILITY,    "1",                CVAR_USERINFO },
     { NULL, "cg_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
     { NULL, "cg_parazit_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
     { NULL, "cg_parazit_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
@@ -579,6 +579,8 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_instanttapout,	"cg_instanttapout",	"0",	CVAR_ARCHIVE },	
 	{ &cg_debugSkills,		"cg_debugSkills",	"0",	0 },
 	{ NULL,					"cg_etVersion",		"",		CVAR_USERINFO | CVAR_ROM },
+	{ &cg_liveStats, "cg_liveStats", "0", CVAR_ARCHIVE },
+	{ &cg_compactSelector, "cg_compactSelector", "0", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },
 
@@ -635,7 +637,6 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitKillCam, "cg_parazitKillCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitSupportCam, "cg_parazitSupportCam", "0", CVAR_ARCHIVE },
 	{ &cg_parazitObjectiveCam, "cg_parazitObjectiveCam", "1", CVAR_ARCHIVE },
-	{ &cg_parazitBulletWhizz, "cg_parazitBulletWhizz", "1", CVAR_ARCHIVE },
 	{ &cg_parazitDynamiteVariant, "cg_parazitDynamiteVariant", "0", CVAR_ARCHIVE },
 	{ &cg_parazitExplosionDetail, "cg_parazitExplosionDetail", "0", CVAR_ARCHIVE },
 
@@ -1469,9 +1470,6 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.multikill[6] = trap_S_RegisterSound( "sound/multikill/holyshit.wav", qfalse );
 
 	cgs.media.firstblood = trap_S_RegisterSound( "sound/parazit/firstblood.wav", qfalse );
-	cgs.media.parazitBulletWhizz[0] = trap_S_RegisterSound( "sound/parazit/bulletwhizz1.wav", qfalse );
-	cgs.media.parazitBulletWhizz[1] = trap_S_RegisterSound( "sound/parazit/bulletwhizz2.wav", qfalse );
-	cgs.media.parazitBulletWhizz[2] = trap_S_RegisterSound( "sound/parazit/bulletwhizz3.wav", qfalse );
 	cgs.media.headshot = trap_S_RegisterSound( "sound/parazit/headshot.wav", qfalse );
 	cgs.media.pmsound = trap_S_RegisterSound( "sound/parazit/privatemessage.wav", qfalse );
 	cgs.media.counterTickSound = trap_S_RegisterSound( "sound/parazit/countertick.wav", qfalse );
@@ -1664,7 +1662,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.inventoryHintShader	= trap_R_RegisterShader( "gfx/2d/inventoryHint" );	
 
 	cgs.media.friendShader			= trap_R_RegisterShaderNoMip( "gfx/2d/friendlycross" );
-	cgs.media.alarmTrapHintShader = trap_R_RegisterShaderNoMip( "sprites/parazit_alarm_hint" );
+
 
 	// (SA) not used yet
 //	cgs.media.hintPlrFriendShader	= trap_R_RegisterShader( "gfx/2d/hintPlrFriend" );	
@@ -1735,8 +1733,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.objectiveIndicatorRegroupShader   = trap_R_RegisterShaderNoMip( "sprites/waypoint_regroup" );
 
 	for ( i = 0 ; i < NUM_CROSSHAIRS ; i++ ) {
-		cgs.media.crosshairShader[i] = trap_R_RegisterShader( va("gfx/2d/crosshair%c", 'a'+i) );
-		cg.crosshairShaderAlt[i] = trap_R_RegisterShader( va("gfx/2d/crosshair%c_alt", 'a'+i) );
+		cgs.media.crosshairShader[i] = trap_R_RegisterShader( va(i < 10 ? "gfx/2d/crosshair%c" : "gfx/parazit/reticle_%c", 'a'+i) );
+		cg.crosshairShaderAlt[i] = trap_R_RegisterShader( va(i < 10 ? "gfx/2d/crosshair%c_alt" : "gfx/parazit/reticle_%c_alt", 'a'+i) );
 	}
 
 	for ( i = 0 ; i < SK_NUM_SKILLS ; i++ ) {
@@ -2275,7 +2273,6 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.limboWeaponCard2 =				trap_R_RegisterShaderNoMip( "gfx/limbo/weaponcard02"	);
 	cgs.media.limboWeaponCardArrow =			trap_R_RegisterShaderNoMip( "gfx/limbo/weap_dnarrow.tga");
     cgs.media.limboWeaponCard_M97 =             trap_R_RegisterShaderNoMip( "models/weapons2/m97/card.tga" );
-    cgs.media.limboWeaponCard3 =                trap_R_RegisterShaderNoMip( "gfx/limbo/weaponcard03" );
 
 	cgs.media.limboObjectiveBack[0]	=			trap_R_RegisterShaderNoMip( "gfx/limbo/objective_back_axis" );
 	cgs.media.limboObjectiveBack[1]	=			trap_R_RegisterShaderNoMip( "gfx/limbo/objective_back_allied" );

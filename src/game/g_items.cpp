@@ -582,7 +582,7 @@ qboolean G_CanPickupWeapon( weapon_t weapon, gentity_t* ent ) {
 		}
 		return qfalse;
 	}
-	if (BG_IsRetiredArsenalCarrier(weapon)) return qfalse;
+	if (BG_IsRetiredArsenalCarrier(weapon) || weapon == WP_PPSH) return qfalse;
 
 	weapon_t originalWeapon = weapon;
 	
@@ -1415,6 +1415,10 @@ be on an entity that hasn't spawned yet.
 ============
 */
 void G_SpawnItem (gentity_t *ent, gitem_t *item) {
+	if (item->giType == IT_WEAPON && (item->giTag == WP_PPSH || BG_IsRetiredArsenalCarrier(item->giTag))) {
+		G_FreeEntity(ent);
+		return;
+	}
 	char	*noise;
 	
 	G_SpawnFloat( "random", "0", &ent->random );

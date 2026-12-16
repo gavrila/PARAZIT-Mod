@@ -52,12 +52,15 @@ static void CG_ParseScore( team_t team ) {
 
 	numScores = atoi( CG_Argv( offset - 1 ) );
 
-	for(j = 0; j < numScores; j++) {
+	const int availableRows = (trap_Argc() - offset) / 9;
+	for(j = 0; j < numScores && j < availableRows && cg.numScores < MAX_CLIENTS; j++) {
 		i = cg.numScores;
 
-		int clientNum = atoi( CG_Argv( offset + 0 + (j*9)) );
+		const char *id = CG_Argv(offset + j * 9);
+		if (!*id || strlen(id) > 2 || strspn(id, "0123456789") != strlen(id)) continue;
+		const int clientNum = atoi(id);
 		if ( clientNum < 0 || clientNum >= MAX_CLIENTS ) {
-			clientNum = 0;
+			continue;
 		}
 
 		// Deduplicate: skip if this client is already in the scores list
@@ -308,7 +311,6 @@ void CG_ParseParazitinfo( void) {
 	cvars::bg_maxGrenLaunchers.set ( Info_ValueForKey( info, "l" ));
 	cvars::bg_maxFlamers.set       ( Info_ValueForKey( info, "m" ));
 	cvars::bg_maxM97s.set          ( Info_ValueForKey( info, "n" ));
-	cvars::bg_maxPPSHs.set         ( Info_ValueForKey( info, "K" ));
 
     // Skill-5 cvar propagation.
     cvars::bg_sk5_battle.set    ( Info_ValueForKey( info, "o" ));
@@ -1289,6 +1291,10 @@ static void CG_MapRestart( void ) {
 
 	cg.intermissionStarted = qfalse;
 	cg.lightstylesInited = qfalse;
+	cg.scorePage = 0;
+	cg.speedTime = 0;
+	cg.lastSpeed = cg.peakSpeed = 0;
+	cg.reinforcementPeriodMs = 0;
 	cg.mapRestart = qtrue;
     cgs.rpcsRoundAwards[0] = 0;
     cgs.rpcsCombatAwards[0] = 0;
@@ -2794,7 +2800,7 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
-	// The final xdeath field is optional for compatibility with older servers.
+	// Trailing xdeath fields are optional for compatibility with older servers.
 	if( !Q_stricmp( cmd, "xdeath" )) {
 		int killerNum = atoi(CG_Argv(1));
 		qboolean wasRevenged = (qboolean)(atoi(CG_Argv(2)) != 0);
@@ -2805,6 +2811,13 @@ static void CG_ServerCommand( void ) {
 		
 		if( killerNum >= 0 && killerNum < MAX_CLIENTS && cgs.clientinfo[killerNum].infoValid ) {
 			CG_SetDeathNotification( cgs.clientinfo[killerNum].name, wasRevenged, attackerHP );
+			// Optional distance field; older servers omit it.
+			if (trap_Argc() > 5) {
+				const int distance = atoi(CG_Argv(5));
+				if (distance >= 0) {
+					Q_strcat(cg.deathNotifyText, sizeof(cg.deathNotifyText), va(" / ^7~%dm", distance));
+				}
+			}
 			if (allowKillCam && cg_parazitKillCam.integer && cg.snap &&
 			    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR &&
 			    !(cg.snap->ps.pm_flags & PMF_FOLLOW) && killerNum != cg.clientNum) {

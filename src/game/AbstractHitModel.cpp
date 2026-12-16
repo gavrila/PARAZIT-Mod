@@ -275,8 +275,16 @@ AbstractHitModel::recordHit( AbstractHitVolume::zone_t z )
 void
 AbstractHitModel::run()
 {
-    snapshotPrune();
-    snapshot();  // must be before _time is set
+    // Never interpolate across a round clock reset or retain duplicate frames.
+    if (_time > level.time) {
+        while (!_snapshots.empty()) {
+            delete _snapshots.front();
+            _snapshots.pop_front();
+        }
+    } else if (_time < level.time) {
+        snapshotPrune();
+        snapshot();
+    }
 
     _time = level.time;
 
@@ -570,7 +578,8 @@ AbstractHitModel::tracePlayerBegin( TraceContext& trx )
             << "\n" << colA( "level.time" )  << colB( level.time );
     }
 
-    if (cvars::g_hitmodeAntilag.ivalue && trx.time < level.time) {
+    if (cvars::g_hitmodeAntilag.ivalue > 0 && trx.time < level.time &&
+        trx.time >= level.time - cvars::g_hitmodeAntilag.ivalue) {
         AbstractHitModel* hmUpper = _contextHitModel;
         AbstractHitModel* hmLower = _contextHitModel;
 

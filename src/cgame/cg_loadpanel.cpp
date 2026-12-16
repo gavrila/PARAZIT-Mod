@@ -308,6 +308,18 @@ void CG_DrawConnectScreen( qboolean interactive, qboolean forcerefresh ) {
 			y += 10;
 		}
 
+		// Reserve the last line between the MOTD and the filter icons.
+		str = Info_ValueForKey( buffer, "URL" );
+		if (str && *str) {
+			char website[64];
+			Q_strncpyz(website, str, sizeof(website));
+			Q_CleanStr(website);
+			size_t length = strlen(website);
+			while (length && CG_Text_Width_Ext(website, 0.18f, 0, &bg_loadscreenfont2) > 176)
+				website[--length] = 0;
+			CG_Text_Paint_Centred_Ext(540 + cgs.wideXoffset, 414, 0.18f, 0.18f, clr3, website, 0, 0, 0, &bg_loadscreenfont2);
+		}
+
 		y = 417;
 
 		str = Info_ValueForKey( buffer, "g_friendlyfire" );

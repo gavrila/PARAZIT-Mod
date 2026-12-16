@@ -69,6 +69,7 @@ build_output.log
 screenshots/
 codex-clipboard-*.png
 *.log
+/optional-assets/
 /tests/
 /Testing/
 /antirush_v2.tgz
@@ -80,3 +81,4 @@ __pycache__/
 **/server-private.cfg
 docs/_build/
 docs/_generated/
+.aider*

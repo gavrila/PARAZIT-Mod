@@ -2,7 +2,10 @@ Weapon Scripts Documentation
 ============================
 
 Weapon scripts allow server administrators to customize weapon properties
-through .weap files. This system is based on NoQuarter's weaponscripts system.
+through .weap files. PARAZIT-Mod maintains its own parser and shipped scripts.
+The configurable weapon-script concept is historically associated with
+NoQuarter; this note is attribution, not a license grant for NoQuarter media.
+See the repository's THIRD_PARTY_NOTICES.md for code and asset provenance.
 
 Configuration
 -------------

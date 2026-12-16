@@ -40,6 +40,7 @@ BUILD_ANDROID
 BUILD_MACOS
 LUA_MIGRATION
 PRZAC_IMPLEMENTATION
+LOCAL_ASSET_IMPORT
 README
 ```
 
@@ -63,4 +64,9 @@ development/ADVANCED_COMBAT_PLAN
 development/ADVANCED_COMBAT_PROGRESS
 development/ADVANCED_COMBAT_RESUME
 development/ADVANCED_COMBAT_TEST_MATRIX
+development/3.0.0-roadmap
+development/3.0.0-status
+development/3.0.0-upstream-audit
+development/3.0.0-testing
+development/3.0.0-release-checklist
 ```

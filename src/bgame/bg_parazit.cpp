@@ -70,6 +70,11 @@ BG_updateAmmoTable()
         ammoTableMP[WP_MOBILE_MG42_SET].maxHeat = 0;
     }
 
+    if (cvars::bg_weapons.ivalue & SBW_NO_HEAT) {
+        for (int i = 0; i < WP_NUM_WEAPONS; ++i)
+            ammoTableMP[i].maxHeat = 0;
+    }
+
     if (cvars::bg_ammoUnlimited.ivalue) {
         for (int i = 0; i < WP_NUM_WEAPONS; i++) {
             ammoTableMP[i].uses = 0;

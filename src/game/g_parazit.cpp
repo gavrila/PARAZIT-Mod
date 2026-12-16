@@ -1382,8 +1382,7 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
     Info_SetValueForKey( cs, "m", val_buf );
     Com_sprintf(val_buf, sizeof(val_buf), "%d", cvars::bg_maxM97s.ivalue);
 	Info_SetValueForKey( cs, "n", val_buf );
-	Com_sprintf(val_buf, sizeof(val_buf), "%d", cvars::bg_maxPPSHs.ivalue);
-	Info_SetValueForKey(cs, "K", val_buf);
+	Info_SetValueForKey(cs, "K", "0"); // Reserved PPSh slot: disabled for old clients.
 
     // Skill-5 cvars
     Info_SetValueForKey( cs, "o", cvars::bg_sk5_battle.svalue );
@@ -2483,6 +2482,8 @@ qboolean IsReflectable( int mod ) {
 	case MOD_POISON_SYRINGE:
 	case MOD_THROWING_KNIFE:
 	case MOD_PPSH:
+	case MOD_PARAZIT_STG44:
+	case MOD_PARAZIT_MP34:
 	case MOD_PARAZIT_BAR:
 	case MOD_PARAZIT_DP27:
 	case MOD_PARAZIT_MP38:
@@ -2491,7 +2492,6 @@ qboolean IsReflectable( int mod ) {
 	case MOD_PARAZIT_RIFLE:
 	case MOD_PARAZIT_ENFIELD:
 	case MOD_PARAZIT_BAZOOKA:
-	case MOD_PARAZIT_PANZERSCHRECK:
     case MOD_M97:
 		return qtrue;
 	}

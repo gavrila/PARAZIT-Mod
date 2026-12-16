@@ -1,0 +1,25 @@
+# Authors and credits
+
+Project credits recorded in `README.md`:
+
+- Jaybird — original Parazit mod.
+- jay1110 — maintainer credited by the project.
+- Zinx — anti-warp code (June 2007).
+- PARAZIT-Mod contributors — see repository history.
+- Gavrila — original PARAZIT weapon geometry, textures, icons, cards and
+  procedural audio generated for the withdrawn 3.0.0 replacement media.
+- Are Kristiansen — author of the CC0 Panzerfaust MS3D source and diffuse
+  texture used in the former replacement (no longer shipped).
+
+`LICENSE` retains the upstream copyright notice for Bud Byrd and Mike Miscevic
+on the code to which that license applies. This does not establish rights to
+third-party models, textures, sounds, or other game media. See
+`THIRD_PARTY_NOTICES.md` for asset-specific provenance and licensing status.
+
+For the NoQuarter Bazooka assets, ET:Legacy's asset catalog credits Meyer and
+lists NoQuarter as the resource. NoQuarter's own asset readme attributes
+original PK3 content to the NoQuarter mod team and prohibits use without
+consent. Those original NQ assets are retained only in the local ignored
+`optional-assets/` backup and the existing public Git history; they are not
+credited as PARAZIT work or included in the current package. No rights-holder
+permission for PARAZIT-Mod redistribution is asserted here.

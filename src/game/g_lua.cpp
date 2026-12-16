@@ -3658,7 +3658,23 @@ static int _et_G_GetEntitySvFlags(lua_State* L)
 // Lua library registration
 ///////////////////////////////////////////////////////////////////////////////
 
+static int _et_GetHitRegions(lua_State *L) {
+    const auto slot = luaL_checkinteger(L, 1);
+    if (slot < 0 || slot >= level.maxclients || level.clients[slot].pers.connected != CON_CONNECTED) {
+        lua_pushnil(L);
+        return 1;
+    }
+    const auto &hits = level.clients[slot].pers.playerStats.hitRegions;
+    lua_createtable(L, 0, 4);
+    lua_pushinteger(L, hits[HR_HEAD]); lua_setfield(L, -2, "head");
+    lua_pushinteger(L, hits[HR_BODY]); lua_setfield(L, -2, "body");
+    lua_pushinteger(L, hits[HR_ARMS]); lua_setfield(L, -2, "arms");
+    lua_pushinteger(L, hits[HR_LEGS]); lua_setfield(L, -2, "legs");
+    return 1;
+}
+
 static const luaL_Reg etlib[] = {
+    { "GetHitRegions", _et_GetHitRegions },
     // Printing
     { "G_Print",                 _et_G_Print                 },
     { "G_LogPrint",              _et_G_LogPrint              },

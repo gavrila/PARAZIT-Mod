@@ -669,6 +669,27 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
     if (take < 1)
         return;
 
+    if (wasAlive && !onSameTeam && actor.slot != slot && actor.slot >= 0 &&
+        actor.slot < level.maxclients && cvars::gameState.ivalue == GS_PLAYING) {
+        hitRegion_t region = hr;
+        switch (trx.hitvol->zone) {
+            case AbstractHitVolume::ZONE_ARM_LEFT:
+            case AbstractHitVolume::ZONE_ARM_RIGHT:
+            case AbstractHitVolume::ZONE_HAND_LEFT:
+            case AbstractHitVolume::ZONE_HAND_RIGHT:
+                region = HR_ARMS;
+                break;
+            case AbstractHitVolume::ZONE_LEGS:
+            case AbstractHitVolume::ZONE_LEG_LEFT:
+            case AbstractHitVolume::ZONE_LEG_RIGHT:
+            case AbstractHitVolume::ZONE_FOOT_LEFT:
+            case AbstractHitVolume::ZONE_FOOT_RIGHT:
+                region = HR_LEGS;
+                break;
+            default: break;
+        }
+        G_LogRegionHit(&actor.gentity, region);
+    }
     gentity.health -= take;
 
     // Ridah, can't gib with bullet weapons (except VENOM)

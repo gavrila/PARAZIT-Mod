@@ -135,7 +135,7 @@ is transferred.
 ## Client HUD and scoreboard
 
 These settings are archived locally by the client. Each accepts `0` for off or
-`1` for on. `cg_parazitKillCam` and `cg_parazitBulletWhizz` default to `1`; the
+`1` for on. `cg_parazitKillCam` defaults to `1`; the
 other settings in this table default to `0`.
 
 | Setting | Effect |
@@ -143,7 +143,6 @@ other settings in this table default to `0`.
 | `cg_parazitKillDetails` | Adds lethal headshots, streaks of at least three, and qualifying multikills to the existing kill message. Enable `cg_drawKillNotifications` to see the text. |
 | `cg_parazitKillCam` | Draws the optional post-death camera when the server also enables `g_parazitKillCam`. Defaults to `1`; set to `0` to disable it locally. |
 | `cg_parazitMissileCamTypes` | Client feed preference bitmask (`0`–`63`, default `47`): Panzer `1`, mortar `2`, rifle grenade `4`, hand grenade `8`, artillery `32`. Bit `16` is ignored. Server authorization still applies. |
-| `cg_parazitBulletWhizz` | Plays one of three packaged original near-miss sounds when an enemy bullet passes within 96 game units. Defaults to `1`; set to `0` to disable. |
 | `cg_parazitHeadshotSound` | Plays the packaged headshot sound for a lethal headshot. |
 | `cg_parazitScoreboardRank` | Shows team rank in the scoreboard's current XP or kills order. |
 | `cg_parazitScoreboardRoles` | Shows `R` for referees and `SC` for shoutcasters. |
@@ -224,21 +223,17 @@ authentication, privileges, and statistics before reopening the server.
 
 ## Optional combat equipment
 
-The following settings are available on the 2.6 development branch and default to off.
+The following optional settings are disabled by default.
 
 | Server setting | Player command | Behavior |
 | --- | --- | --- |
-| `g_parazitAlarmTrap 1` | `/deployalarm` | During live play an Engineer can place one active alarm on level ground. After a short arming delay, an enemy with a clear line of sight triggers a one-use positional sound. |
 | `g_parazitAmmoDrop 1` | `/dropmagazine` | A player can drop one full spare magazine from reserve. A teammate needs a compatible weapon and enough reserve space to collect it. |
 | `g_parazitGrenadeThrowback 1` with `g_canisterKick 1` | `/throwback` | Aimed interaction redirects a slow, nearby live hand grenade. The original owner and fuse remain in effect. |
 
-Alarm range is controlled by `g_parazitAlarmRadius` in game units (default 96, range 48–160). Alarm lifetime is controlled by `g_parazitAlarmLifetime` in seconds (default 30, range 5–120). Set `g_parazitAmmoDropLifetime` for player-dropped magazines (default 15 seconds, range 3–30).
 
-## Launcher loadouts and player commands
+## Player commands
 
-Set `g_parazitLaunchers 1` before loading a map to offer M1 Bazooka to
-Allied Soldiers and Panzerschreck to Axis Soldiers using a compatible
-client. The setting defaults to `0`. See [WWII launchers](WWII_ARSENAL.md).
+Stock Panzerfaust gameplay and its missile camera remain available. The optional custom arsenal was retired; see [weapon roster](WWII_ARSENAL.md).
 
 The following commands take no arguments.
 
@@ -248,4 +243,3 @@ The following commands take no arguments.
 | `/shareclip` | Requires `g_allowShareClip 1`, a magazine-fed weapon with reserve ammo, and a compatible teammate in aim within 192 game units. |
 | `/parazitprofile` | Opens Player Profile on clients that load the native PARAZIT-Mod UI. |
 | `/records` | Requests current map records from the server. |
-| `/arsenalstats` | Shows match counters for the two launchers to clients advertising arsenal support. |

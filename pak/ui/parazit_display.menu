@@ -46,7 +46,7 @@ menuDef {
 	// HUD Options
 	SUBWINDOW( LEFT_X, 174, (SUBWINDOW_WIDTH), 116, "^oHUD" )
 	MULTI(  LEFT_X+2, 190, (SUBWINDOW_WIDTH)-4, 10, "^7Use Parazit-style HUD:",   .2, 8, "cg_althud",              cvarFloatList { "^2No" 0 "^dYes" 1 }, "Use the Parazit-style Heads-Up-Display." )
-	MULTI(  LEFT_X+2, 202, (SUBWINDOW_WIDTH)-4, 10, "^7Obituary Location:",    .2, 8, "cg_obituaryLocation",    cvarFloatList { "^dLeft Side" 0 "^dChat Area" 1 }, "The area of the screen you want obituaries to be displayed." )
+	MULTI(  LEFT_X+2, 202, (SUBWINDOW_WIDTH)-4, 10, "^7Obituary Location:",    .2, 8, "cg_obituaryLocation",    cvarFloatList { "^dLeft Side" 0 "^dChat Area" 1 "^dIcons" 2 }, "The area of the screen you want obituaries to be displayed." )
 	MULTI(  LEFT_X+2, 214, (SUBWINDOW_WIDTH)-4, 10, "^7Obituary Filter:",      .2, 8, "cg_obituaryFilter",      cvarFloatList { "^dShow all" 0 "^dRelevant" 1 "^dShow None" 2 }, "Choose which obituaries you want to see." )
 	MULTI(  LEFT_X+2, 226, (SUBWINDOW_WIDTH)-4, 10, "^7HUD Background Color:", .2, 8, "cg_hudBackgroundColor",  cvarStrList { "Default"; ".16 .2 .17 .8"; "White"; "1 1 1 .8"; "Yellow"; "1 1 0 .8"; "Red"; "1 0 0 .8"; "Green"; "0 1 0 .8"; "Blue"; "0 0 1 .8"; "Black"; "0 0 0 .8" }, "HUD Background Color" )
 	MULTI(  LEFT_X+2, 238, (SUBWINDOW_WIDTH)-4, 10, "^7HUD Border Color:",     .2, 8, "cg_hudBorderColor",      cvarStrList { "Default"; ".5 .5 .5 .5"; "White"; "1 1 1 .8"; "Yellow"; "1 1 0 .8"; "Red"; "1 0 0 .8"; "Green"; "0 1 0 .8"; "Blue"; "0 0 1 .8"; "Black"; "0 0 0 .8" }, "HUD Border Color" )
@@ -56,12 +56,12 @@ menuDef {
 
 	// Crosshair & Names
 	SUBWINDOW( LEFT_X, 294, (SUBWINDOW_WIDTH), 80, "^oCROSSHAIR & NAMES" )
-	LABEL( LEFT_X+10, 308, (SUBWINDOW_WIDTH)-4, 10, "^7Crosshair Name Drawing", .20, ITEM_ALIGN_LEFT, 8, 8 )
+	MULTI( LEFT_X+2, 310, (SUBWINDOW_WIDTH)-4, 10, "^7Fireteam HUD:", .2, 8, "cg_drawFireteamOverlay", cvarFloatList { "^dOff" 0 "^dStandard" 1 "^dHealth bars" 2 }, "Show fireteam details with optional health bars." )
 	//CHECKBOXACTIONBITFLAG( LEFT_X+140, 308, 60, 10, "Enable", .2, 10, 8, "cg_drawCrosshairNames", 1, togglecvarbit cg_drawCrosshairNames 1, "Enable Name Drawing" )
 	//CHECKBOXACTIONBITFLAG( LEFT_X+210, 320, 60, 10, "Ranks", .2, 10, 8, "cg_drawCrosshairNames", 2, togglecvarbit cg_drawCrosshairNames 2, "Draw Player Ranks" )
 	YESNO(  LEFT_X+2, 324, (SUBWINDOW_WIDTH)-4, 10, "^7Wounded Player Names:",  .2, 8, "cg_woundedNames",        "Draw names above players waiting for revives" )
 	YESNO(  LEFT_X+2, 336, (SUBWINDOW_WIDTH)-4, 10, "^7Descriptive Text:",      .2, 8, "cg_descriptiveText",     "Show Spectator Info" )
-	MULTI(  LEFT_X+2, 348, (SUBWINDOW_WIDTH)-4, 10, "^7Spectator Names:",      .2, 8, "cg_drawSpectatorNames",      cvarFloatList { "^dOff" 0 "^dShow" 1 "^dShow" 2 }, "Show spectator names" )
+	MULTI(  LEFT_X+2, 348, (SUBWINDOW_WIDTH)-4, 10, "^7Spectator Names:",      .2, 8, "cg_drawSpectatorNames",      cvarFloatList { "^dOff" 0 "^dShow (1)" 1 "^dShow (2)" 2 }, "Show spectator names" )
 	YESNO(  LEFT_X+2, 360, (SUBWINDOW_WIDTH)-4, 10, "^7Kill Notification:",      .2, 8, "cg_drawKillNotifications",     "Show kill notification" )
 	// RECHTE SPALTE //
 
@@ -73,10 +73,10 @@ menuDef {
 	MULTI(  RIGHT_X+2, 84,  (SUBWINDOW_WIDTH)-4, 10, "^7Local Time:",               .2, 8, "cg_drawClock",   cvarFloatList { "^dOff" 0 "^d12 Hour" 1 "^d24 Hour" 2 }, "Display the local time" )
 	MULTI(  RIGHT_X+2, 96,  (SUBWINDOW_WIDTH)-4, 10, "^7Spawnshield Timer:",        .2, 8, "cg_drawSpawnShieldTimer",   cvarFloatList { "^dOff" 0 "^dOn" 1 }, "Display spawnshield indicator and timer" )
 	MULTI(  RIGHT_X+2, 108,  (SUBWINDOW_WIDTH)-4, 10, "^7Speedometer:",              .2, 8, "cg_drawSpeed",   cvarFloatList { "^dOff" 0 "^dUPS" 1 "^dUPS + Max" 2 "^dkm/hr" 3 "^dkm/hr + Max" 4 "^dmi/hr" 5 "^dmi/hr + Max" 6 }, "Display player's speed" )
-	SLIDER( RIGHT_X+2, 120, (SUBWINDOW_WIDTH)-4, 10, "^7Speedometer Delay:", .2, 8, "cg_speedRefresh" 25 0 200, "Update delay for speedometer" )
+	SLIDER( RIGHT_X+2, 120, (SUBWINDOW_WIDTH)-4, 10, "^7Speedometer Delay:", .2, 8, "cg_speedRefresh" 25 0 1000, "Speed display refresh interval in milliseconds" )
 	MULTI(  RIGHT_X+2, 132, (SUBWINDOW_WIDTH)-4, 10, "^7Country Flags:",            .2, 8, "cg_countryflags", cvarFloatList { "^dOff" 0 "^dOn" 1 }, "Draw Country Flags" )
 	MULTI(  RIGHT_X+2, 144, (SUBWINDOW_WIDTH)-4, 10, "^7Objective Hints:",          .2, 8, "cg_drawObjectiveIndicators", cvarFloatList { "^dOff" 0 "^dOn" 1 "^dOn+Distance" 2 }, "Draw objective hints" )
-	MULTI(  RIGHT_X+2, 156, (SUBWINDOW_WIDTH)-4, 10, "^7OBJ hints distance:",  .2, 8, "cg_objectiveIndicatorMaxDist",           cvarFloatList { "^dMax distance" 0 "^d1" 100 "^d200" 200 "^d300" 300 "^d400" 400 "^d500" 500 "^d600" 600 "^d700" 700 "^d800" 800 "^d900" 900 "^d1000" 1000 "^d1100" 1100 "^d1200" 1200 "^d1300" 1300 "^d1400" 1400 "^d1500" 1500 "^d1600" 1600 "^d1700" 1700 "^d1800" 1800 "^d1900" 1900 "^d2000" 2000 }, "hide objective hints, when reaching the value" )
+	MULTI(  RIGHT_X+2, 156, (SUBWINDOW_WIDTH)-4, 10, "^7OBJ hints distance:",  .2, 8, "cg_objectiveIndicatorMaxDist",           cvarFloatList { "^dMax distance" 0 "^d100" 100 "^d200" 200 "^d300" 300 "^d400" 400 "^d500" 500 "^d600" 600 "^d700" 700 "^d800" 800 "^d900" 900 "^d1000" 1000 "^d1100" 1100 "^d1200" 1200 "^d1300" 1300 "^d1400" 1400 "^d1500" 1500 "^d1600" 1600 "^d1700" 1700 "^d1800" 1800 "^d1900" 1900 "^d2000" 2000 }, "hide objective hints, when reaching the value" )
 	YESNO(  RIGHT_X+2, 168, (SUBWINDOW_WIDTH)-4, 10, "^7Friendly Arty Hints:",      .2, 8, "cg_artilleryHints",     "Show friendly artillery hints" )
 
 	// Popups
@@ -98,6 +98,9 @@ menuDef {
 	SUBWINDOW( RIGHT_X, 342, (SUBWINDOW_WIDTH), 43, "^oCOMBAT EFFECTS" )
 	MULTI( RIGHT_X+2, 357, (SUBWINDOW_WIDTH)-4, 10, "^7Explosion Detail:", .2, 8, "cg_parazitExplosionDetail", cvarFloatList { "^dStock" 0 "^dSmoke" 1 "^dSmoke, debris and sound" 2 "^dFull with lighting" 3 }, "Add nearby effects; use Stock for the original effects" )
 	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dCanvas" 1 "^dWaxed Paper" 2 }, "Choose how unarmed dynamite looks" )
+
+	YESNO( RIGHT_X+2, 386, 142, 10, "^7Live stats:", .2, 8, "cg_liveStats", "Show score, kills and deaths." )
+	YESNO( RIGHT_X+150, 386, 144, 10, "^7Quick slots:", .2, 8, "cg_compactSelector", "Show selected weapon bank." )
 
 	// Back Button
 	BUTTON( 6, 378, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )
