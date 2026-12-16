@@ -8,7 +8,6 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-from generate_original_weapon_media import OUTPUTS as ORIGINAL_WEAPON_ASSETS
 
 ASSETS = {
     "generate_charge_variants.py": tuple(
@@ -16,7 +15,6 @@ ASSETS = {
         for name in ("canvas", "waxed")
         for extension in ("md3", "tga")
     ),
-    "generate_original_weapon_media.py": ORIGINAL_WEAPON_ASSETS,
     "generate_explosion_audio.py": (
         "pak/sound/parazit/explosion_tail.wav",
     ),
@@ -98,14 +96,6 @@ RESTRICTED_ASSETS = {
     "pak/sound/parazit/arsenal/bazooka_m1_far.wav": "69414f39d6b0bee879d3374f76f99e643a2d945ee6d69fdc1acf85fc0f65b068",
 }
 
-CC0_PANZERFAUST_SOURCE = {
-    "third_party/etl_weapons/panzerfaust/panzerfaust.ms3d":
-        "5dff167b9bd7401da11808fe933309ac78fcad6e2737ebc3f14992bfda115cf5",
-    "third_party/etl_weapons/panzerfaust/panzerfaust_d.tga":
-        "492c6c1ec118890220ad7c5627546310dbd46ca88b205f204582567227235235",
-}
-
-
 def asset_bytes(path):
     if path.suffix in {".cfg", ".shader", ".weap"}:
         return path.read_text(encoding="ascii").encode("ascii")
@@ -113,9 +103,6 @@ def asset_bytes(path):
 
 
 def main():
-    for path, digest in CC0_PANZERFAUST_SOURCE.items():
-        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != digest:
-            raise SystemExit(f"CC0 source asset changed without manifest update: {path}")
     restricted_hashes = set(RESTRICTED_ASSETS.values())
     for path in (ROOT / "pak").rglob("*"):
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() in restricted_hashes:
@@ -129,7 +116,6 @@ def main():
             shutil.copyfile(ROOT / "build-tools" / generator, tools / generator)
         shutil.copyfile(ROOT / "build-tools/generate_charge_variants.py",
                         tools / "generate_charge_variants.py")
-        shutil.copytree(ROOT / "third_party", generated / "third_party")
         for generator, assets in ASSETS.items():
             for asset in assets:
                 (generated / asset).parent.mkdir(parents=True, exist_ok=True)

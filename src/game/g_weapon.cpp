@@ -4935,27 +4935,10 @@ void FireWeapon( gentity_t *ent ) {
 		aimSpreadScale = 1.0f;
 		Bullet_Fire( ent, KAR98_SPREAD*aimSpreadScale, KAR98_DAMAGE, qfalse );
 		break;
-	case WP_PARAZIT_AUTOMATIC: {
-		const int id = ent->client->ps.stats[STAT_PARAZIT_ARSENAL];
-		const auto profile = BG_ArsenalAutomaticProfile(id);
-		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_AUTOMATIC) ||
-		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_AUTOMATIC, id, ent->client->sess.playerType)) return;
-		Bullet_Fire(ent, profile.spread * aimSpreadScale, profile.damage, qtrue);
-		break;
-	}
-	case WP_PARAZIT_SCOPED: {
-		const auto &ps = ent->client->ps;
-		if (!COM_BitCheck(ps.weapons, WP_PARAZIT_SCOPED) ||
-		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_SCOPED, ps.stats[STAT_PARAZIT_ARSENAL],
-		                           ent->client->sess.playerType)) return;
-		const float spread = BG_IsArsenalScopeActive(ps) ? 160.0f : 560.0f;
-		Bullet_Fire(ent, spread * aimSpreadScale, 52, qtrue);
-		break;
-	}
+	case WP_PARAZIT_AUTOMATIC:
+	case WP_PARAZIT_SCOPED:
 	case WP_PARAZIT_RIFLE:
-		Bullet_Fire(ent, G_GetWeaponSpread(WP_PARAZIT_RIFLE) * aimSpreadScale,
-		            G_GetWeaponDamage(WP_PARAZIT_RIFLE), qtrue);
-		break;
+		return;
 	case WP_CARBINE:
 		aimSpreadScale = 1.0f;
 		Bullet_Fire( ent, CARBINE_SPREAD*aimSpreadScale, CARBINE_DAMAGE, qfalse );
@@ -5013,17 +4996,12 @@ void FireWeapon( gentity_t *ent ) {
 		Bullet_Fire( ent, THOMPSON_SPREAD*aimSpreadScale, THOMPSON_DAMAGE, qtrue );
 		break;
 	case WP_PPSH:
-		Bullet_Fire(ent, PPSH_SPREAD * aimSpreadScale, PPSH_DAMAGE, qtrue);
-		break;
+		return;
 	case WP_M97:
 		Weapon_M97( ent );
 		break;
 	case WP_PARAZIT_LAUNCHER:
-		if (!COM_BitCheck(ent->client->ps.weapons, WP_PARAZIT_LAUNCHER) ||
-		    !G_CanUseArsenalVariant(ent->client, WP_PARAZIT_LAUNCHER,
-		                           ent->client->ps.stats[STAT_PARAZIT_ARSENAL], ent->client->sess.playerType)) return;
-		pFiredShot = Weapon_Panzerfaust_Fire(ent);
-		break;
+		return;
 	case WP_PANZERFAUST:
 		if( level.time - ent->client->ps.classWeaponTime > level.soldierChargeTime[ent->client->sess.sessionTeam-1] ) {
 			ent->client->ps.classWeaponTime = level.time - level.soldierChargeTime[ent->client->sess.sessionTeam-1];

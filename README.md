@@ -560,7 +560,7 @@ All platforms include full Lua 5.4.7 integration.
 
 Applicable PARAZIT/ETBub-derived source code is released under the **Apache 2.0 License** (see `LICENSE`), subject to notices preserved in the relevant files.
 
-Original PARAZIT-Mod media is licensed under **CC BY 4.0** (see `ASSET_LICENSE.txt`). The Panzerfaust source model and diffuse texture, and their derivatives, remain **CC0 1.0** as documented in `THIRD_PARTY_NOTICES.md`. The Apache code license does not license game media. Enemy Territory base-game files referenced by the mod are not redistributed. Preserve all third-party notices.
+Original PARAZIT-Mod media is licensed under **CC BY 4.0** (see `ASSET_LICENSE.txt`). Stock Panzerfaust uses resources from the lawful ET installation. The replacement media and other withdrawn arsenal assets are no longer shipped.
 
 ---
 

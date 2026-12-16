@@ -917,15 +917,7 @@ static void AddExtraSpawnAmmo( gclient_t *client, weapon_t weaponNum)
 	}
 }
 
-bool G_CanUseArsenalVariant(const gclient_t *client, int weapon, int id, int playerClass) {
-    const bool enabled = weapon == WP_PARAZIT_AUTOMATIC
-        ? g_parazitAutomatics.integer == 1 && client->pers.parazitAutomatics
-        : g_parazitLaunchers.integer == 1;
-    return enabled && !g_knifeonly.integer && !cvars::bg_sniperWar.ivalue &&
-           !cvars::bg_panzerWar.ivalue && client->pers.parazitRifleTest &&
-           BG_ArsenalNeedsVariantSelection(weapon) && BG_ArsenalCarrier(id) == weapon &&
-           BG_ArsenalAvailable(static_cast<ArsenalWeapon>(id), client->sess.sessionTeam, playerClass);
-}
+bool G_CanUseArsenalVariant(const gclient_t *, int, int, int) { return false; }
 
 static const char *G_CarriedArsenalConfigValue(const gclient_t *client) {
     const int id = client->ps.stats[STAT_PARAZIT_ARSENAL];
@@ -951,7 +943,7 @@ qboolean AddWeaponToPlayer( gclient_t *client, weapon_t weapon, int ammo, int am
     const int variantId = client->sess.playerArsenalWeapon;
     if ((BG_ArsenalNeedsVariantSelection(weapon) &&
          !G_CanUseArsenalVariant(client, weapon, variantId, client->sess.playerType)) ||
-        BG_IsRetiredArsenalCarrier(weapon) ||
+        BG_IsRetiredArsenalCarrier(weapon) || weapon == WP_PPSH ||
         (weapon == WP_BOMB && client->sess.sessionTeam != TEAM_AXIS) ||
         (weapon == WP_BOMB_ALLIES && client->sess.sessionTeam != TEAM_ALLIES)) {
         return qfalse;
@@ -1127,7 +1119,7 @@ static bool G_IsPrimaryWeapon(const gclient_t *client, weapon_t weapnum) {
 		case WP_THOMPSON:
 			return (teamnum == TEAM_ALLIES);
 		case WP_PPSH:
-			return true;
+			return false;
 		default:
 			break;
 		}
@@ -1137,7 +1129,6 @@ static bool G_IsPrimaryWeapon(const gclient_t *client, weapon_t weapnum) {
     case PC_SOLDIER:
         switch (weapnum) {
         case WP_PANZERFAUST:
-            return teamnum == TEAM_AXIS;
         case WP_MORTAR:
         case WP_MOBILE_MG42:
         case WP_FLAMETHROWER:

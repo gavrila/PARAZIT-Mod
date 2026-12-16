@@ -2675,21 +2675,8 @@ void CG_LimboPanel_GetWeaponCardIconData( weapon_t weap, qhandle_t* shader, floa
             *shader = cgs.media.limboWeaponCard_M97;
             return;
 
-        case WP_PANZERFAUST:
-            if (cgs.media.limboWeaponCard_Panzerfaust) {
-                *shader = cgs.media.limboWeaponCard_Panzerfaust;
-                return;
-            }
-            *shader = cgs.media.limboWeaponCard1;
-            *t0 = 1.0f / 8.0f;
-            *t1 = 2.0f / 8.0f;
-            return;
-
-        case WP_PPSH:
-            *shader = cgs.media.limboWeaponCard_PPSH;
-            return;
-
 		case WP_MORTAR:
+		case WP_PANZERFAUST:
 		case WP_FLAMETHROWER:
 		case WP_FG42:
 		case WP_MOBILE_MG42:
@@ -2838,25 +2825,6 @@ static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant) {
 	if ((cvars::bg_weapons.ivalue & SBW_ENGI) &&
 	    (playerType == PC_ENGINEER || playerType == PC_MEDIC)) {
 		if (index++ == number) return WP_STEN;
-	}
-
-	if (!cvars::bg_sniperWar.ivalue && !cvars::bg_panzerWar.ivalue) {
-		const char *serverInfo = CG_ConfigString(CS_SERVERINFO);
-		const bool launchers = !strcmp(Info_ValueForKey(serverInfo, "g_parazitLaunchers"), "1");
-		const bool automatics = !strcmp(Info_ValueForKey(serverInfo, "g_parazitAutomatics"), "1");
-		char enabled[8];
-		trap_Cvar_VariableStringBuffer(PARAZIT_RIFLE_TEST_CAPABILITY, enabled, sizeof(enabled));
-		if (!strcmp(enabled, "1")) {
-			for (const auto &definition : parazitArsenal) {
-				const int id = static_cast<int>(definition.id);
-				const auto carrier = BG_ArsenalCarrier(id);
-				if ((carrier == WP_PARAZIT_AUTOMATIC ? !automatics : !launchers) ||
-				    !BG_ArsenalAvailable(definition.id, CG_LimboPanel_GetTeam(), playerType) ||
-				    index++ != number) continue;
-				if (variant) *variant = id;
-				return carrier;
-			}
-		}
 	}
 
 	return WP_NONE;
@@ -3141,21 +3109,7 @@ qboolean CG_LimboPanel_RealWeaponIsDisabled( weapon_t weap ) {
 			break;
 
 		case WP_PPSH:
-			if (!(cvars::bg_weaponsenable.ivalue & WPEN_PPSH)) {
-				return qtrue;
-			}
-
-			if (cvars::bg_maxPPSHs.ivalue < 0) {
-				break;
-			}
-
-			if (cvars::bg_maxPPSHs.ivalue == 0) {
-				return qtrue;
-			}
-
-			percent = BG_IsPercent(cvars::bg_maxPPSHs.svalue);
-			count = cvars::bg_maxPPSHs.ivalue;
-			break;
+			return qtrue;
 
 		case WP_PANZERFAUST:
 			if (cvars::bg_maxPanzers.ivalue < 0)

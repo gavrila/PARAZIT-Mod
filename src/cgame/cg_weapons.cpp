@@ -1678,7 +1678,7 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_MP40:					filename = "mp40.weap"; break;
 		case WP_THOMPSON:				filename = "thompson.weap"; break;
 		case WP_M97:					filename = "m97.weap"; break;
-		case WP_PPSH:					filename = "ppsh.weap"; break;
+		case WP_PPSH:                 return;
 		case WP_STEN:					filename = "sten.weap"; break;
 		case WP_GRENADE_LAUNCHER:		filename = "grenade.weap"; break;
 		case WP_GRENADE_PINEAPPLE:		filename = "pineapple.weap"; break;
@@ -1730,7 +1730,7 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 		case WP_PARAZIT_RIFLE:
 		case WP_PARAZIT_AUTOMATIC:
 		case WP_PARAZIT_SCOPED:			return; // Reserved protocol slots.
-		case WP_PARAZIT_LAUNCHER:		filename = "bazooka_m1.weap"; break;
+		case WP_PARAZIT_LAUNCHER: return;
 		case WP_ARTY:					return;	// to shut the game up
 		default:						CG_Printf( S_COLOR_RED "WARNING: trying to register weapon %i but there is no weapon file entry for it.\n", weaponNum ); return;
 	}

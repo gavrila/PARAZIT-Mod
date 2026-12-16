@@ -61,9 +61,9 @@ def verify_combat_media(pk3):
     media = [path for paths in ASSETS.values() for path in paths]
     media.append("pak/scripts/parazit_charges.shader")
     retired_media = re.compile(
-        r"(?:^|/)(?:panzerschreck|bulletwhizz|alarm_trap|parazit_alarm_hint|"
+        r"(?:^|/)(?:bazooka|panzerschreck|ppsh|iconw_ppsh|stg44|mp34|bar[._/]|bulletwhizz|alarm_trap|parazit_alarm_hint|"
         r"bangalore_?cam|landmine_?cam|gun_?game|zombie_?mode)[^/]*"
-        r"|^models/parazit/charges/alarm[.]",
+        r"|^models/parazit/charges/alarm[.]|^(?:models|sound)/parazit/arsenal/|^weapons/panzerfaust[.]weap|^scripts/parazit_arsenal[.]shader",
         re.IGNORECASE,
     )
     unlicensed_paths = {
@@ -162,11 +162,6 @@ def package():
         target = mod / source.name
         shutil.copyfile(source, target)
         staged.append(target)
-    cc0_source = ROOT / "third_party/etl_weapons/panzerfaust/LICENSE"
-    cc0_target = mod / "ETL-PANZERFAUST-CC0-1.0.txt"
-    shutil.copyfile(cc0_source, cc0_target)
-    staged.append(cc0_target)
-
     entries = []
     for path in sorted((ROOT / "pak").rglob("*")):
         if not path.is_file():
@@ -187,8 +182,6 @@ def package():
     entries.append(("docs/PARAZIT-LICENSE.txt", ROOT / "LICENSE"))
     entries.append(("docs/PARAZIT-ASSET-LICENSE.txt", ROOT / "ASSET_LICENSE.txt"))
     entries.append(("docs/PARAZIT-THIRD-PARTY-NOTICES.md", ROOT / "THIRD_PARTY_NOTICES.md"))
-    entries.append(("docs/ETL-PANZERFAUST-CC0-1.0.txt",
-                    ROOT / "third_party/etl_weapons/panzerfaust/LICENSE"))
 
     client_modules = set()
     modules_by_platform = {}

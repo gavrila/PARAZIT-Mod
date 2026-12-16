@@ -311,7 +311,6 @@ void CG_ParseParazitinfo( void) {
 	cvars::bg_maxGrenLaunchers.set ( Info_ValueForKey( info, "l" ));
 	cvars::bg_maxFlamers.set       ( Info_ValueForKey( info, "m" ));
 	cvars::bg_maxM97s.set          ( Info_ValueForKey( info, "n" ));
-	cvars::bg_maxPPSHs.set         ( Info_ValueForKey( info, "K" ));
 
     // Skill-5 cvar propagation.
     cvars::bg_sk5_battle.set    ( Info_ValueForKey( info, "o" ));

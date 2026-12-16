@@ -231,11 +231,9 @@ The following optional settings are disabled by default.
 | `g_parazitGrenadeThrowback 1` with `g_canisterKick 1` | `/throwback` | Aimed interaction redirects a slow, nearby live hand grenade. The original owner and fuse remain in effect. |
 
 
-## Launcher loadouts and player commands
+## Player commands
 
-Set `g_parazitLaunchers 1` before loading a map to offer M1 Bazooka to
-Allied Soldiers and Panzerschreck to Axis Soldiers using a compatible
-client. The setting defaults to `0`. See [WWII launchers](WWII_ARSENAL.md).
+Stock Panzerfaust gameplay and its missile camera remain available. The optional custom arsenal was retired; see [weapon roster](WWII_ARSENAL.md).
 
 The following commands take no arguments.
 
@@ -245,4 +243,3 @@ The following commands take no arguments.
 | `/shareclip` | Requires `g_allowShareClip 1`, a magazine-fed weapon with reserve ammo, and a compatible teammate in aim within 192 game units. |
 | `/parazitprofile` | Opens Player Profile on clients that load the native PARAZIT-Mod UI. |
 | `/records` | Requests current map records from the server. |
-| `/arsenalstats` | Shows match counters for the two launchers to clients advertising arsenal support. |

@@ -1,13 +1,7 @@
-# WWII Soldier loadouts
+# Weapon roster in 3.0.0
 
-| Team | Weapon | Server setting |
-| --- | --- | --- |
-| Allies | M1 Bazooka | `g_parazitLaunchers 1` |
-| Axis | Panzerfaust | Stock Soldier loadout |
-| Allies | BAR | `g_parazitAutomatics 1` |
-| Axis | StG44 and MP34 | `g_parazitAutomatics 1` |
-
-Optional loadouts default to off and take effect on map load. They appear in
-Limbo for capable clients. The M1 Bazooka uses the Panzer missile-camera
-preference. Use `/arsenalstats` to see current match counters for the
-available variants. The historical Panzerschreck variant remains reserved.
+At the maintainer's direction, M1 Bazooka, Panzerschreck, BAR, StG44, MP34 and PPSh
+are retired. The optional arsenal loadout CVARs and custom weapon media have
+been removed; former IDs and historical statistics are reserved to avoid
+changing the protocol. Both teams can select the standard Soldier Panzerfaust again. Panzerfaust uses the standard ET resources and retains
+the existing Panzer missile camera. All unrelated gameplay options remain.

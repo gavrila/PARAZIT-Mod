@@ -1,5 +1,8 @@
 # Resume
 
+> **Maintainer scope update (2026-12-16):** Retire M1 Bazooka, Panzerschreck, BAR, StG44, MP34 and PPSh. Remove their dedicated assets, active selection and settings. Restore stock ET Panzerfaust assets, keeping its missile camera and guidance. Preserve other approved 3.0.0 features and the previous permanent removals. Reserve former IDs/statistics for compatibility. Earlier plans and evidence below are historical where inconsistent; do not reintroduce the withdrawn arsenal. Final current-head CI and runtime validation remain pending.
+
+
 Read MASTER_ROADMAP.md and IMPLEMENTATION_PROGRESS.md, then verify the tip of `parazit-2.6-development` and the current CI runs for draft PR #17. Use one writer per checkout.
 
 The isolated v2.5.3 connection-announcement gate passed. Dedicated-engine tests on Oasis passed for Grenade Throwback and for exact Kar98 and Carbine ammunition transfer. The shared-reserve Luger case also passed. Interactive client checks remain open. Continue the arsenal protocol audit while those checks are pending. The four remaining stock weapon slots do not accommodate all nine weapons as independent wire IDs. Develop the compatible selection and serialization approach without changing the engine player-state layout, and update the roadmap with the chosen architecture before assigning new IDs.

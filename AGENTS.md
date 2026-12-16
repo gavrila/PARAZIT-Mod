@@ -1,5 +1,8 @@
 # Project rules
 
+> **Maintainer scope update (2026-12-16):** Retire M1 Bazooka, Panzerschreck, BAR, StG44, MP34 and PPSh. Remove their dedicated assets, active selection and settings. Restore stock ET Panzerfaust assets, keeping its missile camera and guidance. Preserve other approved 3.0.0 features and the previous permanent removals. Reserve former IDs/statistics for compatibility. Earlier plans and evidence below are historical where inconsistent; do not reintroduce the withdrawn arsenal. Final current-head CI and runtime validation remain pending.
+
+
 - Update `CHANGELOG.md` with PARAZIT-Mod changes.
 - Write concise English entries in GitHub-compatible Markdown.
 - Put each entry under the applicable version in `Fixed`, `Modified`, `Added`, or `Removed`.

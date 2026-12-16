@@ -175,7 +175,6 @@ Latched settings take effect after a restart.
 | `g_parazit_title` | `<build-dependent>` | Read-only |  |
 | `g_parazitAmmoDrop` | `0` | `0` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `15` | Lifetime of a dropped player magazine in seconds (3-30). |
-| `g_parazitAutomatics` | `0` | `0` (latched) | Enable BAR, StG44 and MP34 loadouts for capable clients (0: off, 1: on). Takes effect on map load. |
 | `g_parazitBounty` | `0` | `0` | Optional live human kill-streak bounty announcements and rewards (0: off, 1: on). |
 | `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
 | `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |
@@ -184,7 +183,6 @@ Latched settings take effect after a restart.
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `0` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |
 | `g_parazitKillCam` | `1` | `1` | Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent. |
-| `g_parazitLaunchers` | `0` | `0` (latched) | Enable team-specific Soldier launchers for capable clients (0: off, 1: on). Takes effect on map load. |
 | `g_parazitMVP` | `0` | `0` | Announce the highest-scoring human player at live match end (0: off, 1: on). |
 | `g_parazitNemesis` | `0` | `0` | Optional repeated-opponent kill announcements and rewards (0: off, 1: on). |
 | `g_parazitNemesisKills` | `3` | `3` | Human kills of the same opponent that trigger nemesis status (2-100 per map). |
@@ -349,7 +347,6 @@ Latched settings take effect after a restart.
 | `team_maxMortars` | `-1` | `-1` | sets the maximum number of mortars per team. |
 | `team_maxPanzers` | `-1` | `-1` | sets maximum number of panzerfausts per team. |
 | `team_maxplayers` | `0` | `0` | sets maximum number of players per team. |
-| `team_maxPPSHs` | `-1` | `-1` |  |
 | `team_maxTripmines` | `3` | `3` | sets the maximum number of tripmines per team. |
 | `team_nocontrols` | `1` | `1` | enable/disable arbitrary control of teams. |
 | `timelimit` | `0` | `0` |  |

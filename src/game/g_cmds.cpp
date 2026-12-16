@@ -1169,6 +1169,7 @@ Modified by Jaybird
 ==================
 */
 qboolean G_IsWeaponDisabled( gentity_t* ent, weapon_t weapon, qboolean quiet ) {
+	if (BG_IsRetiredArsenalCarrier(weapon) || weapon == WP_PPSH) return qtrue;
 	int count, wcount;
 	char *msg1 = "^7Sorry, all available^1";
 	char *msg2 = "S ^7are in use.";
@@ -1297,30 +1298,6 @@ qboolean G_IsWeaponDisabled( gentity_t* ent, weapon_t weapon, qboolean quiet ) {
 			    return qtrue;
 		    }
         }
-		break;
-	case WP_PPSH:
-		if (!(cvars::bg_weaponsenable.ivalue & WPEN_PPSH)) {
-			if (!quiet) {
-				CP("cp \"^7Sorry, but ^1PPSHs ^7are not enabled on this server.");
-			}
-			return qtrue;
-		}
-		if (cvars::bg_maxPPSHs.ivalue == -1) {
-			return qfalse;
-		}
-		if (BG_IsPercent(cvars::bg_maxPPSHs.svalue)) {
-			int percent = cvars::bg_maxPPSHs.ivalue;
-			if (wcount >= ceil(count * percent * 0.01f)) {
-				return qtrue;
-			}
-		} else {
-			if (wcount >= cvars::bg_maxPPSHs.ivalue) {
-				if (!quiet) {
-					CP(va("cp \"%s %s%s\" 1", msg1, "PPSH", msg2));
-				}
-				return qtrue;
-			}
-		}
 		break;
 	default:
 		break;
@@ -3937,16 +3914,6 @@ void ClientCommand( int clientNum ) {
 		return;
 	} else if( !Q_stricmp( cmd, "imready" ) ) {		
 		Cmd_IntermissionReady_f( ent );
-		return;
-	} else if (!Q_stricmp(cmd, "arsenalstats")) {
-		if (!ent->client->pers.parazitRifleTest) return;
-		char stats[768] = "Arsenal stats (shots / hits / kills / deaths / headshots)\n";
-		for (const auto &definition : parazitArsenal) {
-			const auto &entry = ent->client->pers.arsenalStats[static_cast<int>(definition.id) - 1];
-			Q_strcat(stats, sizeof(stats), va("%s  %d / %d / %d / %d / %d\n",
-			         definition.displayName, entry.atts, entry.hits, entry.kills, entry.deaths, entry.headshots));
-		}
-		trap_SendServerCommand(ent->s.number, va("print \"%s\"", stats));
 		return;
 	} else if (Q_stricmp (cmd, "ws") == 0) {
 		Cmd_WeaponStat_f( ent );

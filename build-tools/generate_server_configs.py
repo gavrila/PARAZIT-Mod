@@ -68,8 +68,6 @@ NOTES = {
     "g_customVotes": "Comma-separated preset names for /callvote custom NAME. Use lowercase letters, digits, underscores or hyphens (1-32 characters). Only allow trusted server files under votes/NAME.cfg. Empty disables custom presets.",
     "g_packLifetime": "Seconds before dropped health and ammo packs begin to sink (1 to 300, default: 30).",
     "g_parazitCPR": "Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on).",
-    "g_parazitAutomatics": "Enable BAR, StG44 and MP34 loadouts for capable clients (0: off, 1: on). Takes effect on map load.",
-    "g_parazitLaunchers": "Enable team-specific Soldier launchers for capable clients (0: off, 1: on). Takes effect on map load.",
     "g_parazitObjectiveCam": "Enable the native Limbo objective camera (0: off, 1: on). Clients also control this view with cg_parazitObjectiveCam.",
     "g_allowShareClip": "Allow players to share a full spare magazine with a nearby teammate who can use it (0: off, 1: on).",
     "g_parazitAmmoDrop": "Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on).",

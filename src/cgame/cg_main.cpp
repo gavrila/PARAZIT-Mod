@@ -376,8 +376,6 @@ typedef struct {
 cvarTable_t		cvarTable[] = {
     { NULL, PARAZIT_WIRE_CLIENT_TITLE,       PARAZIT_title,       CVAR_ROM | CVAR_USERINFO },
     { NULL, PARAZIT_AMMO_STATUS_CAPABILITY,  "1",                CVAR_ROM | CVAR_USERINFO },
-    { NULL, PARAZIT_RIFLE_TEST_CAPABILITY,    "1",                CVAR_USERINFO },
-    { NULL, PARAZIT_AUTOMATICS_CAPABILITY,    "1",                CVAR_USERINFO | CVAR_ROM },
     { NULL, "cg_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
     { NULL, "cg_parazit_repoLCDate",  PARAZIT_repoLCDate,  CVAR_ROM },
     { NULL, "cg_parazit_repoLCRev",   PARAZIT_repoLCRev,   CVAR_ROM },
@@ -2275,8 +2273,6 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.limboWeaponCard2 =				trap_R_RegisterShaderNoMip( "gfx/limbo/weaponcard02"	);
 	cgs.media.limboWeaponCardArrow =			trap_R_RegisterShaderNoMip( "gfx/limbo/weap_dnarrow.tga");
     cgs.media.limboWeaponCard_M97 =             trap_R_RegisterShaderNoMip( "models/weapons2/m97/card.tga" );
-    cgs.media.limboWeaponCard_PPSH =             trap_R_RegisterShaderNoMip( "icons/iconw_ppsh_1" );
-    cgs.media.limboWeaponCard_Panzerfaust =     trap_R_RegisterShaderNoMip( "models/parazit/arsenal/panzerfaust_card.tga" );
 
 	cgs.media.limboObjectiveBack[0]	=			trap_R_RegisterShaderNoMip( "gfx/limbo/objective_back_axis" );
 	cgs.media.limboObjectiveBack[1]	=			trap_R_RegisterShaderNoMip( "gfx/limbo/objective_back_allied" );

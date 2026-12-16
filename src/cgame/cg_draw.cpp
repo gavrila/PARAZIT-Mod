@@ -2710,7 +2710,7 @@ static void CG_DrawNoShootIcon( void ) {
 	float *color;
 
 	if( cg.predictedPlayerState.eFlags & EF_PRONE &&
-	    (cg.snap->ps.weapon == WP_PANZERFAUST || cg.snap->ps.weapon == WP_PARAZIT_LAUNCHER) ) {
+	    cg.snap->ps.weapon == WP_PANZERFAUST ) {
 		trap_R_SetColor( colorRed );
 	} else if ( cg.crosshairClientNoShoot 
 				// xkan, 1/6/2003 - don't shoot friend or civilian
@@ -6437,8 +6437,6 @@ void CG_DrawMissileCamera( void ) {
 	const char *label;
 	if ( s1->weapon == WP_PANZERFAUST ) {
 		label = "PANZER CAM";
-	} else if (s1->weapon == WP_PARAZIT_LAUNCHER) {
-		label = s1->time2 == static_cast<int>(ArsenalWeapon::Bazooka) ? "BAZOOKA CAM" : "SCHRECK CAM";
 	} else if ( s1->weapon == WP_GPG40 || s1->weapon == WP_M7 ) {
 		label = "RIFLENADE CAM";
 	} else if ( s1->weapon == WP_GRENADE_LAUNCHER || s1->weapon == WP_GRENADE_PINEAPPLE ) {

@@ -1382,8 +1382,7 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
     Info_SetValueForKey( cs, "m", val_buf );
     Com_sprintf(val_buf, sizeof(val_buf), "%d", cvars::bg_maxM97s.ivalue);
 	Info_SetValueForKey( cs, "n", val_buf );
-	Com_sprintf(val_buf, sizeof(val_buf), "%d", cvars::bg_maxPPSHs.ivalue);
-	Info_SetValueForKey(cs, "K", val_buf);
+	Info_SetValueForKey(cs, "K", "0"); // Reserved PPSh slot: disabled for old clients.
 
     // Skill-5 cvars
     Info_SetValueForKey( cs, "o", cvars::bg_sk5_battle.svalue );

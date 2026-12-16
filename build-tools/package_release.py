@@ -44,7 +44,6 @@ def main():
     for source, name in (
         (ROOT / "LICENSE", "LICENSE"),
         (ROOT / "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.md"),
-        (ROOT / "third_party/etl_weapons/panzerfaust/LICENSE", "ETL-PANZERFAUST-CC0-1.0.txt"),
     ):
         target = folder / name
         shutil.copyfile(source, target)
@@ -74,7 +73,6 @@ def main():
             (ROOT / "LICENSE", "PARAZIT-LICENSE.txt"),
             (ROOT / "ASSET_LICENSE.txt", "PARAZIT-ASSET-LICENSE.txt"),
             (ROOT / "THIRD_PARTY_NOTICES.md", "PARAZIT-THIRD-PARTY-NOTICES.md"),
-            (ROOT / "third_party/etl_weapons/panzerfaust/LICENSE", "ETL-PANZERFAUST-CC0-1.0.txt"),
         ):
             archive.write(source, "docs/" + name)
         for source in modules:
