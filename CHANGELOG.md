@@ -26,6 +26,8 @@
 
 ### Fixed
 
+- Fix the retired asset importer documentation link to the repository-level third-party notice.
+
 - Expose existing CPR and scoreboard paging commands in Misc controls.
 - Include successful CPR in revive awards and standard Medic_Revive logs without syringe statistics or XP.
 - Reset speedometer samples on player changes and clock rewinds; align the menu refresh range with 0–1000 ms.
