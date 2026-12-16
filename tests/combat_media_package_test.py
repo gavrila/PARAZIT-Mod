@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build-tools"))
-from check_generated_combat_media import ASSETS, IMPORTED_ASSETS
+from check_generated_combat_media import ASSETS
 from package_ci import verify_combat_media
 
 
@@ -20,7 +20,6 @@ class CombatMediaPackageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         paths = [asset for group in ASSETS.values() for asset in group]
-        paths.extend(IMPORTED_ASSETS)
         paths.append("pak/scripts/parazit_charges.shader")
         cls.payloads = {path.removeprefix("pak/"): (ROOT / path).read_bytes() for path in paths}
 
@@ -50,9 +49,11 @@ class CombatMediaPackageTest(unittest.TestCase):
             with self.subTest(weapon=stem):
                 base = f"models/parazit/arsenal/{stem}"
                 script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
-                for suffix in (".md3", "_view.md3", "_hands.md3", "_icon.tga", "_anim.cfg"):
+                for suffix in (".md3", "_view.md3", "_icon.tga", "_anim.cfg",
+                               "_flash.md3", "_projectile.md3"):
                     self.assertIn(f"{base}{suffix}", self.payloads)
                     self.assertIn(f"{base}{suffix}", script)
+                self.assertIn(f"{base}_card.tga", self.payloads)
                 self.assertNotRegex(script, r'v_m1_garand_barrel[35][.]md3')
                 card = self.payloads[f"{base}_card.tga"]
                 self.assertEqual(struct.unpack_from("<HHBB", card, 12), (256, 64, 32, 40))
@@ -64,27 +65,22 @@ class CombatMediaPackageTest(unittest.TestCase):
                 cfg = self.payloads[f"{base}_anim.cfg"].decode("ascii").splitlines()
                 self.assertEqual(cfg[0], "newfmt")
                 self.assertEqual(len(cfg) - 1, 24)
-                hand = self.payloads[f"{base}_hands.md3"]
-                header = struct.unpack_from("<4si64s9i", hand)
+                view = self.payloads[f"{base}_view.md3"]
+                header = struct.unpack_from("<4si64s9i", view)
                 self.assertEqual(header[:2], (b"IDP3", 15))
-                frames, tags, surfaces = header[4:7]
-                self.assertEqual((tags, surfaces), (2, 0))
-                hand_tags = {
-                    struct.unpack_from("<64s", hand, header[9] + index * 112)[0].split(b"\0")[0]
-                    for index in range(tags)
-                }
-                self.assertEqual(hand_tags, {b"tag_weapon", b"tag_barrel"})
+                frames = header[4]
+                self.assertEqual(frames, 36)
                 for row in cfg[1:]:
                     start, length, fps, loop, *_ = map(int, row.split())
                     self.assertGreater(length, 0)
                     self.assertGreater(fps, 0)
                     self.assertLessEqual(loop, length)
                     self.assertLessEqual(start + length, frames)
-                self.assertEqual(header[-1], len(hand))
+                self.assertEqual(header[-1], len(view))
 
     def test_launcher_md3_surfaces_and_tags_are_consistent(self):
         for stem in ("bazooka_m1",):
-            for suffix in ("", "_view", "_hands", "_projectile", "_flash", "_gloves", "_pickup", "_stand"):
+            for suffix in ("", "_view", "_projectile", "_flash", "_pickup"):
                 name = f"models/parazit/arsenal/{stem}{suffix}.md3"
                 with self.subTest(asset=name):
                     data = self.payloads[name]
@@ -97,7 +93,7 @@ class CombatMediaPackageTest(unittest.TestCase):
                     self.assertEqual(surface_start, tag_start + frames * tags * 112)
                     self.assertEqual(end, len(data))
                     self.assertGreater(frames, 0)
-                    self.assertEqual(surfaces == 0, suffix == "_hands")
+                    self.assertGreater(surfaces, 0)
                     offset = surface_start
                     for _ in range(surfaces):
                         surface = struct.unpack_from("<4s64s10i", data, offset)
@@ -123,16 +119,9 @@ class CombatMediaPackageTest(unittest.TestCase):
                         offset += surface_end
                     self.assertEqual(offset, end)
 
-    def test_imported_bazooka_models_reference_available_textures(self):
-        stock_textures = {
-            "models/ammo/rocket/rockfls2.jpg",
-            "models/ammo/rocket/rockflar.jpg",
-            "models/weapons2/mp40/hand16.jpg",
-            "models/weapons2/knife/arm2.jpg",
-            "models/weapons2/arms/arm_allied.jpg",
-        }
+    def test_generated_weapon_models_reference_packaged_textures(self):
         for path, model in self.payloads.items():
-            if f"pak/{path}" not in IMPORTED_ASSETS or not path.endswith(".md3"):
+            if not path.endswith(".md3") or not model.startswith(b"IDP3"):
                 continue
             with self.subTest(path=path):
                 _, _, _, _, _, _, surfaces, _, _, _, offset, _ = struct.unpack_from("<4si64s9i", model)
@@ -141,16 +130,23 @@ class CombatMediaPackageTest(unittest.TestCase):
                     for index in range(surface[4]):
                         shader = struct.unpack_from("<64s", model, offset + surface[8] + index * 68)[0]
                         texture = shader.split(b"\0", 1)[0].decode("ascii")
-                        self.assertTrue(texture in self.payloads or texture in stock_textures, texture)
+                        self.assertIn(f"{texture}.tga", self.payloads, texture)
                     offset += surface[11]
 
     def test_launcher_projectile_models_match_their_weapon_scripts(self):
-        for stem in ("bazooka_m1",):
+        for stem, model_path in (
+            ("bazooka_m1", "models/parazit/arsenal/bazooka_m1_projectile.md3"),
+            ("panzerfaust", "models/parazit/arsenal/panzerfaust/panzerfaust_projectile.md3"),
+        ):
             with self.subTest(weapon=stem):
-                model_path = f"models/parazit/arsenal/{stem}_projectile.md3"
                 script = self.payloads[f"weapons/{stem}.weap"].decode("ascii")
                 self.assertIn(f'missileModel "{model_path}"', script)
                 self.assertIn('missileTrailFunc "RocketTrail"', script)
+                for sound_key in ("missileSound", "missileImpactSound", "missileImpactFarSound",
+                                  "missileImpactWaterSound"):
+                    match = re.search(rf'{sound_key}\s+"([^"]+)"', script)
+                    self.assertIsNotNone(match, sound_key)
+                    self.assertIn(match.group(1), self.payloads)
                 model = self.payloads[model_path]
                 header = struct.unpack_from("<4si64s9i", model)
                 self.assertEqual(header[:2], (b"IDP3", 15))

@@ -20,12 +20,14 @@
 - Add an optional global heat override to `g_weapons` (4194304), including mounted guns.
 - Add six original custom crosshair options (K-P) with primary and alternate layers.
 - Add an optional local NoQuarter PK3 asset importer that writes outside the checkout and does not alter PARAZIT weapon scripts.
-- Preserve the original PARAZIT-generated Bazooka fallback assets separately from the current NoQuarter-derived source files.
+- Add original PARAZIT-generated Bazooka, BAR, StG44 and MP34 model, texture, animation, card, icon and sound replacements.
+- Add CC0 Panzerfaust model/texture conversion with source attribution, plus original projectile, animation, effects, icons and synthesized sounds.
+- License original project media separately from source code and ship the CC0 Panzerfaust notice with packages.
 - Add optional per-player cooldowns for airstrike markers and artillery calls.
 - Add a server setting for dropped health and ammo pack lifetime, including packs dropped on death.
 - Add optional Medic CPR with a full class charge cost and feedback when the charge is insufficient.
 
-- Add optional BAR, StG44 and MP34 Soldier loadouts; imported media still requires verified redistribution rights before Stable release.
+- Add optional BAR, StG44 and MP34 Soldier loadouts using original PARAZIT-generated media.
 
 ### Fixed
 
@@ -41,7 +43,10 @@
 
 ### Modified
 
-- Keep imported NoQuarter assets unchanged in the development source tree while their asset-specific licensing is investigated; this is not redistribution clearance.
+- Support per-weapon projectile flight, impact, distant-impact and water-impact sounds in client weapon scripts.
+- Replace identified NoQuarter-derived Bazooka, Panzerfaust, BAR, StG44 and MP34 package assets; remove unused imported ammo models and the NoQuarter Limbo card.
+- Preserve the PPSh Limbo preview using its existing standalone icon; correct generated first-person attachment tag positioning and launcher HUD icon fallback.
+- Apply combat-media verification and include attribution notices in local as well as CI packages.
 
 ### Removed
 

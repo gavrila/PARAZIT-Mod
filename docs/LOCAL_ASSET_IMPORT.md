@@ -27,17 +27,17 @@ generated archive.
 The importer has not been executed against a user-supplied PK3 in this audit;
 no visual or gameplay validation is claimed.
 
-## Original fallback assets
+## Original and independently licensed replacements
 
-Original PARAZIT-generated Bazooka fallback assets recovered from project
-commit `c75e967` are preserved under
-`build-tools/fallback-assets/nq-free-bazooka/`. They use original generated
-geometry, texture, icon, and synthesized audio, while the fallback weapon
-definition references stock Enemy Territory animation/hands/flash assets
-already supplied by the user's game installation. These are separate from and
-do not overwrite the current NoQuarter-derived files in `pak/`.
+The current `pak/` tree uses reproducible PARAZIT-generated Bazooka, BAR,
+StG44 and MP34 media. The Panzerfaust is converted from the independently
+licensed CC0 source in `third_party/etl_weapons/panzerfaust/`. Rebuild the
+replacement media with:
 
-The fallback files are preserved as a source for release packaging work; they
-have not yet been wired into the release PK3. The Stable release remains blocked
-until all unverified third-party assets in the package are excluded or replaced
-and package validation confirms the final contents.
+```powershell
+python build-tools/generate_original_weapon_media.py
+```
+
+Historical original Bazooka fallback files from commit `c75e967` remain
+preserved under `build-tools/fallback-assets/nq-free-bazooka/`; they do not
+replace or overwrite the current generated set.

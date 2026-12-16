@@ -21,10 +21,12 @@ ALIASES = {
     "icons/iconw_bazooka_1_select.tga": (
         "icons/iconw_bazooka_1_select.tga",
         "icons/parazit_bazooka_hud.tga",
+        "models/parazit/arsenal/bazooka_m1_icon.tga",
     ),
     "icons/iconw_panzerfaust.tga": (
         "icons/iconw_panzerfaust.tga",
         "icons/parazit_panzerfaust_hud.tga",
+        "models/parazit/arsenal/panzerfaust/icon.tga",
     ),
     "models/weapons2/bazooka/bazooka.jpg": (
         "models/weapons2/bazooka/bazooka.jpg",

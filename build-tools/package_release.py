@@ -8,6 +8,7 @@ import re
 import shutil
 import zipfile
 
+from package_ci import verify_combat_media
 from stage_server_files import ROOT, private_template, stage, version
 
 PLATFORMS = {
@@ -39,6 +40,15 @@ def main():
                 raise ValueError(f"Missing or mismatched version: {source}")
             modules.append(source)
     files = stage(folder)
+    # Match the official CI media-license notices in both local and CI releases.
+    for source, name in (
+        (ROOT / "LICENSE", "LICENSE"),
+        (ROOT / "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.md"),
+        (ROOT / "third_party/etl_weapons/panzerfaust/LICENSE", "ETL-PANZERFAUST-CC0-1.0.txt"),
+    ):
+        target = folder / name
+        shutil.copyfile(source, target)
+        files.append(target)
     blank_private = private_template().encode("utf-8")
     for source in modules:
         target = folder / source.name
@@ -50,6 +60,8 @@ def main():
         for source in sorted((ROOT / "pak").rglob("*")):
             if not source.is_file():
                 continue
+            if source.is_symlink():
+                raise ValueError(f"Unexpected symlink in PK3: {source}")
             relative = source.relative_to(ROOT / "pak")
             if relative.parts[0].lower() in ("antirush", "vpn", "jxac", "przac") or source.suffix.lower() in (".sqlite", ".db", ".log", ".cache", ".bak") or source.name.lower() in ("server.cfg", "server-private.cfg", "parazit.cfg", "xmod.cfg"):
                 raise ValueError(f"Server configuration/runtime data must not be packaged in a PK3: {relative}")
@@ -57,9 +69,18 @@ def main():
                 continue
             archive.write(source, relative.as_posix())
         archive.writestr("parazit-" + release_version + ".dat", "")
+        for source, name in (
+            (ROOT / "docs/development/ASSET_MANIFEST.md", "PARAZIT-ASSET-MANIFEST.md"),
+            (ROOT / "LICENSE", "PARAZIT-LICENSE.txt"),
+            (ROOT / "ASSET_LICENSE.txt", "PARAZIT-ASSET-LICENSE.txt"),
+            (ROOT / "THIRD_PARTY_NOTICES.md", "PARAZIT-THIRD-PARTY-NOTICES.md"),
+            (ROOT / "third_party/etl_weapons/panzerfaust/LICENSE", "ETL-PANZERFAUST-CC0-1.0.txt"),
+        ):
+            archive.write(source, "docs/" + name)
         for source in modules:
             if not source.name.startswith("qagame"):
                 archive.write(source, source.name)
+    verify_combat_media(pk3)
     files.append(pk3)
 
     install = folder / "INSTALL.txt"

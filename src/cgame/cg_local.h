@@ -664,6 +664,9 @@ typedef struct weaponInfo_s {
 	qhandle_t		missileAlliedSkin;
 	qhandle_t		missileAxisSkin;
 	sfxHandle_t		missileSound;
+	sfxHandle_t		missileImpactSound;
+	sfxHandle_t		missileImpactFarSound;
+	sfxHandle_t		missileImpactWaterSound;
 	void			(*missileTrailFunc)( centity_t *, const struct weaponInfo_s *wi );
 	float			missileDlight;
 	vec3_t			missileDlightColor;
@@ -1920,7 +1923,8 @@ typedef struct {
 	qhandle_t		limboWeaponCard2;
 	qhandle_t		limboWeaponCardArrow;	
 	qhandle_t		limboWeaponCard_M97;
-	qhandle_t		limboWeaponCard3;
+	qhandle_t		limboWeaponCard_PPSH;
+	qhandle_t		limboWeaponCard_Panzerfaust;
 	qhandle_t		limboObjectiveBack[3];
 	qhandle_t		limboClassBar;
 	qhandle_t		limboBriefingButtonOn;

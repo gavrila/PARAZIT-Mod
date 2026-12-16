@@ -1476,6 +1476,24 @@ static qboolean CG_RW_ParseClient( int handle, weaponInfo_t *weaponInfo )
 			} else {
 				weaponInfo->missileSound = trap_S_RegisterSound( filename, qfalse );
 			}
+		} else if( !Q_stricmp( token.string, "missileImpactSound" ) ) {
+			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
+				return CG_RW_ParseError( handle, "expected missileImpactSound filename" );
+			} else {
+				weaponInfo->missileImpactSound = trap_S_RegisterSound( filename, qfalse );
+			}
+		} else if( !Q_stricmp( token.string, "missileImpactFarSound" ) ) {
+			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
+				return CG_RW_ParseError( handle, "expected missileImpactFarSound filename" );
+			} else {
+				weaponInfo->missileImpactFarSound = trap_S_RegisterSound( filename, qfalse );
+			}
+		} else if( !Q_stricmp( token.string, "missileImpactWaterSound" ) ) {
+			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
+				return CG_RW_ParseError( handle, "expected missileImpactWaterSound filename" );
+			} else {
+				weaponInfo->missileImpactWaterSound = trap_S_RegisterSound( filename, qfalse );
+			}
 		} else if( !Q_stricmp( token.string, "missileTrailFunc" ) ) {
 			if( !PC_String_ParseNoAlloc( handle, filename, sizeof(filename) ) ) {
 				return CG_RW_ParseError( handle, "expected missileTrailFunc" );
@@ -1726,13 +1744,16 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 	}
 	
 	// If not loaded from custom dir, try standard "weapons/" folder
-	if ( !loaded && !CG_RegisterWeaponFromWeaponFile( va( "weapons/%s", filename ), weaponInfo ) ) {
-		CG_Printf( S_COLOR_RED "WARNING: failed to register media for weapon %i from %s\n", weaponNum, filename );
+	if ( !loaded ) {
+		loaded = CG_RegisterWeaponFromWeaponFile( va( "weapons/%s", filename ), weaponInfo );
+		if ( !loaded ) {
+			CG_Printf( S_COLOR_RED "WARNING: failed to register media for weapon %i from %s\n", weaponNum, filename );
+		}
 	}
 
 	// Keep custom server weapon scripts authoritative.
-	if (!loaded && weaponNum == WP_PANZERFAUST) {
-		const qhandle_t icon = trap_R_RegisterShaderNoMip("icons/parazit_panzerfaust_hud.tga");
+	if (weaponNum == WP_PANZERFAUST && (!loaded || !weaponInfo->weaponIcon[1])) {
+		const qhandle_t icon = trap_R_RegisterShaderNoMip("icons/iconw_panzerfaust");
 		if (icon) weaponInfo->weaponIcon[1] = icon;
 	}
 }
@@ -5720,6 +5741,19 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, in
 	case WP_FLAMETHROWER:
 		return;
 		break;
+	}
+	if (weapon == WP_PANZERFAUST || weapon == WP_PARAZIT_LAUNCHER) {
+		const weaponInfo_t *weaponMedia = &cg_weapons[weapon];
+		if (CG_PointContents(origin, 0) & CONTENTS_WATER) {
+			if (weaponMedia->missileImpactWaterSound) {
+				sfx = weaponMedia->missileImpactWaterSound;
+			}
+		} else if (weaponMedia->missileImpactSound) {
+			sfx = weaponMedia->missileImpactSound;
+		}
+		if (weaponMedia->missileImpactFarSound) {
+			sfx2 = weaponMedia->missileImpactFarSound;
+		}
 	}
 	if ( light > 0.0f ) {
 		CG_AddDetailedExplosion( origin, dir );

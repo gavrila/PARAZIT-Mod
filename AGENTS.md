@@ -143,6 +143,9 @@ Rules for removals:
 - Inspect original NoQuarter resources; verify source and asset redistribution licenses. Import licensed compatible resources or create original replacements when necessary.
 - Complete applicable resources: first/third-person MD3, world/dropped/projectile/ammo models as relevant, textures, UV mapping, shaders, Weapon Cards, HUD/Limbo icons, animations, attachment tags, firing/reload sounds.
 - Validate models in-game. Preserve PARAZIT graphical identity.
+- Audit code and media licenses separately. Never assume a GPL/Apache source-code license covers MD3s, textures, sounds, cards, icons, animations or other media.
+- Keep any unverified local source copies outside release/package inputs in ignored storage. Do not put them in the official PK3, source archive or server downloads.
+- Do not rewrite public Git history to purge former asset copies without explicit maintainer authorization; document historical exposure and remediation separately.
 
 ## Upstream references (verify URLs/versions/licenses; do not copy restricted code/assets)
 - PARAZIT: https://github.com/gavrila/PARAZIT-Mod

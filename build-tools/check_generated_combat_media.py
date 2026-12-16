@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ARSENAL = ("bazooka_m1",)
+from generate_original_weapon_media import OUTPUTS as ORIGINAL_WEAPON_ASSETS
 
 ASSETS = {
     "generate_charge_variants.py": tuple(
@@ -16,20 +16,18 @@ ASSETS = {
         for name in ("canvas", "waxed")
         for extension in ("md3", "tga")
     ),
-    "generate_wwii_arsenal.py": (
-        tuple(f"pak/models/parazit/arsenal/{name}{suffix}" for name in ARSENAL
-              for suffix in ("_icon.tga", "_card.tga", "_flash.md3", "_flash.tga"))
-        + tuple(f"pak/sound/parazit/arsenal/{name}_{kind}.wav" for name in ARSENAL
-                for kind in ("reload", "dry", "select", "mag_out", "mag_in"))
-        + tuple(f"pak/weapons/{name}.weap" for name in ARSENAL)
-        + ("pak/scripts/parazit_arsenal.shader",)
-    ),
+    "generate_original_weapon_media.py": ORIGINAL_WEAPON_ASSETS,
     "generate_explosion_audio.py": (
         "pak/sound/parazit/explosion_tail.wav",
     ),
 }
 
-IMPORTED_ASSETS = {
+RESTRICTED_ASSETS = {
+    "history/06a3fd6/pak/weapons/bazooka_m1.weap": "0af04ef2ff16081d812aa24ebb5e2030a750280479d8dc1b089cbc075ac6c142",
+    "history/49f9736/pak/weapons/bazooka_m1.weap": "4d9dff186e1ea81e32ce818bbbe2123a3fbd48526b65e4453b69faa177bd394a",
+    "pak/gfx/limbo/weaponcard03.tga": "652f2400fbf00c821ae229366ab605027ec2627390c3ed9127fd888ce5129a5a",
+    "pak/models/ammo/bazooka.md3": "e66e86f766b4a73cc09cb58861835945640b4de18d3201f148e986fa4c6ada35",
+    "pak/models/ammo/panzerfaust.md3": "35294af7e28c97ded5f95ecbf131afb5a9b25062ac90207b12ee51e887947ae9",
     "pak/models/parazit/arsenal/bar/anim.cfg": "ebea6b2081905aa3b8fb89422afe0ad5db8066e1869bc01e13127543b3efcfa6",
     "pak/models/parazit/arsenal/bar/bar3rd.md3": "708183bea710b14eff27bd0ec3b08fc1f8465839889c734ec3a725345286ab94",
     "pak/models/parazit/arsenal/bar/bar_pickup.md3": "27e9904561920959bdea7578bb6102af6797d2a8b9c0820b885455dd6409ee33",
@@ -100,6 +98,13 @@ IMPORTED_ASSETS = {
     "pak/sound/parazit/arsenal/bazooka_m1_far.wav": "69414f39d6b0bee879d3374f76f99e643a2d945ee6d69fdc1acf85fc0f65b068",
 }
 
+CC0_PANZERFAUST_SOURCE = {
+    "third_party/etl_weapons/panzerfaust/panzerfaust.ms3d":
+        "5dff167b9bd7401da11808fe933309ac78fcad6e2737ebc3f14992bfda115cf5",
+    "third_party/etl_weapons/panzerfaust/panzerfaust_d.tga":
+        "492c6c1ec118890220ad7c5627546310dbd46ca88b205f204582567227235235",
+}
+
 
 def asset_bytes(path):
     if path.suffix in {".cfg", ".shader", ".weap"}:
@@ -108,9 +113,13 @@ def asset_bytes(path):
 
 
 def main():
-    for path, digest in IMPORTED_ASSETS.items():
-        if hashlib.sha256(asset_bytes(ROOT / path)).hexdigest() != digest:
-            raise SystemExit(f"{path} differs from the authorized NoQuarter resource")
+    for path, digest in CC0_PANZERFAUST_SOURCE.items():
+        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"CC0 source asset changed without manifest update: {path}")
+    restricted_hashes = set(RESTRICTED_ASSETS.values())
+    for path in (ROOT / "pak").rglob("*"):
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() in restricted_hashes:
+            raise SystemExit(f"Uncleared NoQuarter media remains in the source package tree: {path.relative_to(ROOT)}")
 
     with tempfile.TemporaryDirectory(prefix="parazit-media-") as directory:
         generated = Path(directory)
@@ -118,6 +127,9 @@ def main():
         tools.mkdir()
         for generator in ASSETS:
             shutil.copyfile(ROOT / "build-tools" / generator, tools / generator)
+        shutil.copyfile(ROOT / "build-tools/generate_charge_variants.py",
+                        tools / "generate_charge_variants.py")
+        shutil.copytree(ROOT / "third_party", generated / "third_party")
         for generator, assets in ASSETS.items():
             for asset in assets:
                 (generated / asset).parent.mkdir(parents=True, exist_ok=True)

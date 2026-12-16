@@ -2275,7 +2275,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.limboWeaponCard2 =				trap_R_RegisterShaderNoMip( "gfx/limbo/weaponcard02"	);
 	cgs.media.limboWeaponCardArrow =			trap_R_RegisterShaderNoMip( "gfx/limbo/weap_dnarrow.tga");
     cgs.media.limboWeaponCard_M97 =             trap_R_RegisterShaderNoMip( "models/weapons2/m97/card.tga" );
-    cgs.media.limboWeaponCard3 =                trap_R_RegisterShaderNoMip( "gfx/limbo/weaponcard03" );
+    cgs.media.limboWeaponCard_PPSH =             trap_R_RegisterShaderNoMip( "icons/iconw_ppsh_1" );
+    cgs.media.limboWeaponCard_Panzerfaust =     trap_R_RegisterShaderNoMip( "models/parazit/arsenal/panzerfaust_card.tga" );
 
 	cgs.media.limboObjectiveBack[0]	=			trap_R_RegisterShaderNoMip( "gfx/limbo/objective_back_axis" );
 	cgs.media.limboObjectiveBack[1]	=			trap_R_RegisterShaderNoMip( "gfx/limbo/objective_back_allied" );

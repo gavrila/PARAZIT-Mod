@@ -1,29 +1,29 @@
 weaponDef {
     client {
-        standModel "models/parazit/arsenal/bazooka_m1_stand.md3"
+        standModel "models/parazit/arsenal/bazooka_m1.md3"
         pickupModel "models/parazit/arsenal/bazooka_m1_pickup.md3"
         weaponConfig "models/parazit/arsenal/bazooka_m1_anim.cfg"
-        handsModel "models/parazit/arsenal/bazooka_m1_hands.md3"
+        handsModel "models/multiplayer/m1_garand/v_m1_garand_hand.md3"
         weaponIcon "models/parazit/arsenal/bazooka_m1_icon.tga"
-        weaponSelectedIcon "icons/parazit_bazooka_hud.tga"
+        weaponSelectedIcon "models/parazit/arsenal/bazooka_m1_icon.tga"
         flashDlightColor 1.0 0.62 0.26
         flashSound "sound/parazit/arsenal/bazooka_m1_fire.wav"
         flashEchoSound "sound/parazit/arsenal/bazooka_m1_far.wav"
         dryFireSound "sound/parazit/arsenal/bazooka_m1_dry.wav"
         switchSound "sound/parazit/arsenal/bazooka_m1_select.wav"
         reloadSound "sound/parazit/arsenal/bazooka_m1_reload.wav"
-        reloadFastSound "sound/parazit/arsenal/bazooka_m1_reload.wav"
+        reloadFastSound "sound/parazit/arsenal/bazooka_m1_reload_fast.wav"
         missileModel "models/parazit/arsenal/bazooka_m1_projectile.md3"
+        missileSound "sound/parazit/arsenal/bazooka_m1_missile_fly.wav"
         missileTrailFunc "RocketTrail"
+        missileDlight 200
+        missileDlightColor 0.75 0.3 0.0
+        missileImpactSound "sound/parazit/arsenal/bazooka_m1_impact.wav"
+        missileImpactFarSound "sound/parazit/arsenal/bazooka_m1_impact_far.wav"
+        missileImpactWaterSound "sound/parazit/arsenal/bazooka_m1_impact_water.wav"
         firstPerson {
             model "models/parazit/arsenal/bazooka_m1_view.md3"
             flashModel "models/parazit/arsenal/bazooka_m1_flash.md3"
-            weaponLink {
-                part 0 {
-                    tag "tag_barrel"
-                    model "models/parazit/arsenal/bazooka_m1_gloves.md3"
-                }
-            }
         }
         thirdPerson {
             model "models/parazit/arsenal/bazooka_m1.md3"
