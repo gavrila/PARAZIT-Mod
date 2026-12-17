@@ -291,6 +291,11 @@ vmCvar_t cg_constructionProgress;
 vmCvar_t cg_hitmarker;
 vmCvar_t cg_hitmarkerDuration;
 vmCvar_t cg_hitmarkerPalette;
+vmCvar_t cg_damageIndicator;
+vmCvar_t cg_damageIndicatorPalette;
+vmCvar_t cg_damageIndicatorOpacity;
+vmCvar_t cg_damageIndicatorDuration;
+vmCvar_t cg_damageIndicatorIntensity;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
 
@@ -591,6 +596,11 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_hitmarker, "cg_hitmarker", "0", CVAR_ARCHIVE },
 	{ &cg_hitmarkerDuration, "cg_hitmarkerDuration", "300", CVAR_ARCHIVE },
 	{ &cg_hitmarkerPalette, "cg_hitmarkerPalette", "0", CVAR_ARCHIVE },
+	{ &cg_damageIndicator, "cg_damageIndicator", "0", CVAR_ARCHIVE },
+	{ &cg_damageIndicatorPalette, "cg_damageIndicatorPalette", "0", CVAR_ARCHIVE },
+	{ &cg_damageIndicatorOpacity, "cg_damageIndicatorOpacity", "80", CVAR_ARCHIVE },
+	{ &cg_damageIndicatorDuration, "cg_damageIndicatorDuration", "650", CVAR_ARCHIVE },
+	{ &cg_damageIndicatorIntensity, "cg_damageIndicatorIntensity", "100", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },
 

@@ -26,7 +26,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 165 | Cinematic Death Camera | Existing kill/death camera; scope audit pending; retired cameras excluded |
 | 168 | Spectator MultiView | Existing client/server MultiView; permissions and behavior audit pending |
 | 169 | Best Kill of the Match | Pending audit |
-| 173 | Advanced Damage Indicator | Existing damage-feedback screen blend; directional HUD pending |
+| 173 | Advanced Damage Indicator | Implemented optional eight-sector HUD with palette/opacity/duration/intensity; runtime pending |
 | 174 | Advanced Hitmarker | Partial: optional visual body/head notices, palettes and duration; authorized elimination marker and runtime pending |
 | 175 | Animated Kill Feed | Existing graphical death popups and fading; enhanced animation pending |
 | 176 | Objective Progress HUD | Existing objective indicators and dynamite timer; progression audit pending |
@@ -76,3 +76,13 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Pending for 174: confirmed elimination marker from already-authorized obituary events, runtime verification. Next: 173 directional damage feedback from existing playerstate damage events, then complete gaps in 147/151/174.
 
 - Build evidence: clean Linux x86_64 client build and rebuild after moving marker state handling ahead of transition resets succeeded. Runtime and multi-platform CI pending.
+
+### HUD increment 3
+
+- Previous commit `8c832f92481987df901f893df56e5e4509e956de`: all five GitHub Actions completed successfully (Documentation 49974733819, Linux PR 49974733778, Mixed 49974733965, Multi-Platform 49974733787, Linux push 49974726649).
+- `cg_damageIndicator 0`: optional eight-sector chevron indicating the existing local playerstate incoming-damage vector; the newest notification is shown relative to current view yaw. World/near-vertical damage displays four symmetric dots instead of a misleading direction. Existing damage blend and view kick are unchanged. No new attacker identity, location, network or gameplay data.
+- `cg_damageIndicatorPalette 0` selects red (1 gold, 2 cyan, 3 white); `cg_damageIndicatorOpacity 80` clamps to 0–100 percent, `cg_damageIndicatorDuration 650` clamps to 150–1500 ms, `cg_damageIndicatorIntensity 100` clamps to 50–200 percent. Shape and placement convey direction independently of color; size reflects the capped existing damage count. Smooth fade, no flashing, default disabled. Display menu exposes all five preferences.
+- Shared local combat HUD transition validation clears state on map restart, respawn, team/client change, nonliving, spectator, follow, Limbo or demo/MultiView. Rendering also excludes third person, camera, binoculars, scoreboard and HUD-off. Compile-time checks verify direction reversal, sector wrap and duration bounds. Runtime/visual validation remains pending; no claim of an exact attacker position or direction for world/vertical damage.
+- Next increment: complete 174 with an existing authorized elimination notice, then audit 147/151 remaining requirements, optional injury/bleeding systems, and web backlog.
+
+- Build evidence: clean Linux x86_64 release client compilation and final renderer rebuild/link succeeded; `cgame.mp.x86_64.so` generated. Other platforms and runtime pending.

@@ -210,3 +210,10 @@ These checks are planned, not recorded as passed.
 
 - [ ] Verify `cg_hitmarker 0` leaves the existing hit sounds and display unchanged. Enable it and compare normal/head enemy hit notices, friendly hits, misses, counter wrap and rapid hits; no victim identity or damage amount should be displayed.
 - [ ] Test both palettes and low/high duration via Display, with hitsounds on/off. Verify the marker fades, and does not appear when spectating, following, in Limbo, in MultiView, or in a camera. Check respawn, map restart, resolution and scoped weapons.
+
+
+## Post-3.0: optional directional damage indicator (pending runtime)
+
+- [ ] Verify `cg_damageIndicator 0` leaves the old damage blend and HUD unchanged. Enable it and compare front, sides, rear and diagonal incoming direction; rotate during fade and check that the cue remains relative to the latest reported world direction.
+- [ ] Compare damage with no reliable horizontal direction (falling/world and near vertical) against a directional event; check for four symmetric dots rather than a false direction. Rapid events should replace the previous cue; no attacker identity or new data should be displayed.
+- [ ] Check all four palettes, opacity 0/100, min/max duration and intensity. Verify smooth fade and fit with normal/alternate HUD, wide aspect, hitmarker, construction hint and scoped weapons. Verify no cue on respawn, map restart, death, Limbo, follow, MultiView, demo playback, third-person/camera, binoculars, scoreboard or HUD-off.

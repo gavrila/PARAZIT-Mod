@@ -9,6 +9,8 @@
 
 - Add an optional original hitmarker (`cg_hitmarker 0` by default) for existing enemy hit notices, with distinct body/head shapes, two palettes and bounded duration. Existing hitsound settings remain independent.
 
+- Add optional directional incoming-damage HUD (`cg_damageIndicator 0` by default) with eight source sectors, neutral world-damage feedback, adjustable colors, opacity, duration and intensity. Reuse existing local playerstate damage events.
+
 ### Fixed
 
 - Bound team-info row count and client indices before updating client HUD data.

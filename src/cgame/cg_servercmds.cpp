@@ -1225,6 +1225,7 @@ static void CG_MapRestart( void ) {
 	for (auto &ci : cgs.clientinfo) ci.teamHealthKnown = false;
 	cg.tacticalAmmo = {};
 	cg.hitmarker = {};
+	cg.damageIndicator = {};
 
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );

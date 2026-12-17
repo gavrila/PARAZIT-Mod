@@ -966,6 +966,11 @@ typedef struct {
 		int time;
 		int kind; // existing server hit notice: 0 none, 1 body, 2 head
 	} hitmarker;
+	struct {
+		int time;
+		int damage; // existing local playerstate damage count; zero means inactive
+		int sourceYaw; // quantized world yaw; -1 means no horizontal direction
+	} damageIndicator;
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 
@@ -2551,6 +2556,11 @@ extern vmCvar_t cg_constructionProgress;
 extern vmCvar_t cg_hitmarker;
 extern vmCvar_t cg_hitmarkerDuration;
 extern vmCvar_t cg_hitmarkerPalette;
+extern vmCvar_t cg_damageIndicator;
+extern vmCvar_t cg_damageIndicatorPalette;
+extern vmCvar_t cg_damageIndicatorOpacity;
+extern vmCvar_t cg_damageIndicatorDuration;
+extern vmCvar_t cg_damageIndicatorIntensity;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 

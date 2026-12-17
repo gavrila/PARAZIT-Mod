@@ -39,6 +39,38 @@ static_assert(HitmarkerFromCounters(0, 0x0101) == HitmarkerKind::Head);
 static_assert(HitmarkerDuration(0) == 100);
 static_assert(HitmarkerDuration(10000) == 750);
 
+// The authoritative playerstate describes the incoming vector, not an attacker
+// position. Reverse its yaw to indicate the source sector. Near-vertical and
+// world damage have no reliable horizontal direction.
+constexpr int DamageSourceYaw(int yaw, int pitch) {
+    if (yaw < 0 || yaw > 255 || pitch < 0 || pitch > 255 ||
+        (yaw == 255 && pitch == 255) ||
+        (pitch >= 56 && pitch <= 72) || (pitch >= 184 && pitch <= 200)) return -1;
+    return (yaw + 128) % 256;
+}
+// Sector 0 is front, 1 front-left, 2 left, ..., 7 front-right.
+constexpr int DamageSector(int sourceYaw, int viewYaw) {
+    return sourceYaw < 0 || sourceYaw > 255 || viewYaw < 0 || viewYaw > 255
+        ? -1 : ((sourceYaw - viewYaw + 272) % 256) / 32;
+}
+constexpr int DamageIndicatorDuration(int value) {
+    return value < 150 ? 150 : value > 1500 ? 1500 : value;
+}
+constexpr int DamageIndicatorPercent(int value, int low, int high) {
+    return value < low ? low : value > high ? high : value;
+}
+static_assert(DamageSourceYaw(128, 0) == 0);
+static_assert(DamageSourceYaw(255, 255) == -1);
+static_assert(DamageSourceYaw(0, 64) == -1);
+static_assert(DamageSector(0, 0) == 0);
+static_assert(DamageSector(64, 0) == 2);
+static_assert(DamageSector(128, 0) == 4);
+static_assert(DamageSector(192, 0) == 6);
+static_assert(DamageSector(255, 0) == 0);
+static_assert(DamageSector(0, 64) == 6);
+static_assert(DamageIndicatorDuration(0) == 150);
+static_assert(DamageIndicatorDuration(2000) == 1500);
+
 static_assert(HealthCapacity(125, true) == 140);
 static_assert(HealthCapacity(125, false) == 125);
 static_assert(HealthPercent(25, 100) == 25);

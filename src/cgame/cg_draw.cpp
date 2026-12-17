@@ -6128,6 +6128,57 @@ static void CG_DrawHitmarker() {
     }
 }
 
+// Asset-free, eight-sector incoming-damage cue. No attacker identity, position
+// or new network data: display only the existing local damage direction.
+static void CG_DrawDamageIndicator() {
+    if (!cg_damageIndicator.integer || !cg.damageIndicator.damage || cg.cameraMode ||
+        cg.renderingThirdPerson || cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView || cg.zoomedBinoc) return;
+    const auto &ps = cg.snap->ps;
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
+        (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        (ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES)) return;
+    const int duration = parazit_hud::DamageIndicatorDuration(cg_damageIndicatorDuration.integer);
+    const int age = cg.time - cg.damageIndicator.time;
+    if (age < 0 || age >= duration) { cg.damageIndicator = {}; return; }
+    const float opacity = parazit_hud::DamageIndicatorPercent(cg_damageIndicatorOpacity.integer, 0, 100) / 100.f;
+    const float alpha = opacity * Com_Clamp(0.f, 1.f, 2.f * (duration - age) / duration);
+    if (alpha <= 0.f) return;
+    vec4_t color = {1.f, .28f, .22f, alpha};
+    switch (cg_damageIndicatorPalette.integer) {
+        case 1: Vector4Set(color, 1.f, .78f, .22f, alpha); break;
+        case 2: Vector4Set(color, .32f, 1.f, 1.f, alpha); break;
+        case 3: Vector4Set(color, 1.f, 1.f, 1.f, alpha); break;
+        default: break;
+    }
+    const float intensity = parazit_hud::DamageIndicatorPercent(cg_damageIndicatorIntensity.integer, 50, 200) / 100.f;
+    const float strength = .8f + parazit_hud::DamageIndicatorPercent(cg.damageIndicator.damage, 1, 60) / 100.f;
+    const float size = intensity * strength;
+    const int viewYaw = ANGLE2SHORT(cg.refdefViewAngles[YAW]) >> 8;
+    const int sector = parazit_hud::DamageSector(cg.damageIndicator.sourceYaw, viewYaw);
+    constexpr float dx[8] = {0.f, -.7071f, -1.f, -.7071f, 0.f, .7071f, 1.f, .7071f};
+    constexpr float dy[8] = {-1.f, -.7071f, 0.f, .7071f, 1.f, .7071f, 0.f, -.7071f};
+    const float cx = .5f * Ccg_WideX(SCREEN_WIDTH);
+    const float cy = .5f * SCREEN_HEIGHT;
+    // Keep the bottom cue clear of the construction progress hint.
+    constexpr float radius = 112.f;
+    vec4_t outline = {0.f, 0.f, 0.f, alpha * .85f};
+    for (int i = 0; i < 8; ++i) {
+        if (sector >= 0 ? i != sector : (i & 1) != 0) continue;
+        // Unknown/vertical damage appears as four equal dots, not a false direction.
+        const int steps = sector >= 0 ? 2 : 0;
+        const float thickness = (sector >= 0 ? 2.8f : 3.5f) * size;
+        // Draw the dark silhouette first, then the continuous colored shape.
+        for (int pass = 0; pass < 2; ++pass) for (int j = -steps; j <= steps; ++j) {
+            const float tangent = j * 2.5f * size;
+            const float radial = radius - (j < 0 ? -j : j) * 2.25f * size;
+            const float x = cx + dx[i] * radial - dy[i] * tangent;
+            const float y = cy + dy[i] * radial + dx[i] * tangent;
+            const float width = thickness + (pass == 0 ? 1.6f : 0.f);
+            CG_FillRect(x - width * .5f, y - width * .5f, width, width, pass == 0 ? outline : color);
+        }
+    }
+}
+
 static void CG_Draw2D( void ) {
 	CG_ScreenFade();
 
@@ -6208,6 +6259,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawObjectiveDynamiteCountdown();
 				CG_DrawSupportMarker();
 				CG_DrawHitmarker();
+				CG_DrawDamageIndicator();
 				CG_DrawPlayerStats();
 			}
 
