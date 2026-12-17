@@ -27,7 +27,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 168 | Spectator MultiView | Existing client/server MultiView; permissions and behavior audit pending |
 | 169 | Best Kill of the Match | Pending audit |
 | 173 | Advanced Damage Indicator | Implemented optional eight-sector HUD with palette/opacity/duration/intensity; runtime pending |
-| 174 | Advanced Hitmarker | Partial: optional visual body/head notices, palettes and duration; authorized elimination marker and runtime pending |
+| 174 | Advanced Hitmarker | Implemented optional body/head/confirmed elimination cues, palettes, duration and independent sound; runtime pending |
 | 175 | Animated Kill Feed | Existing graphical death popups and fading; enhanced animation pending |
 | 176 | Objective Progress HUD | Existing objective indicators and dynamite timer; progression audit pending |
 | 204 | Welcome Menu | Pending audit |
@@ -86,3 +86,9 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Next increment: complete 174 with an existing authorized elimination notice, then audit 147/151 remaining requirements, optional injury/bleeding systems, and web backlog.
 
 - Build evidence: clean Linux x86_64 release client compilation and final renderer rebuild/link succeeded; `cgame.mp.x86_64.so` generated. Other platforms and runtime pending.
+
+### HUD increment 4
+
+- `cg_hitmarkerElimination 0` adds a distinct optional confirmed-elimination cue when `cg_hitmarker` is enabled. It is driven exclusively by the existing private server `xkill` command, which is sent to the enemy killer. Strict victim parsing, opposing team check and matching living local playerstate on both snapshot sides prevent self/team, follow/spectator, respawn or map-restart cues. No new network data, obituary inference or new assets.
+- The elimination cue uses a larger shape with additional corner dots, green in Classic and white in High contrast, prioritizing it over simultaneous body/head notices while maintaining their existing independent timing and shared duration bounds. Existing `cg_hitsounds` behavior is preserved. `cg_hitmarkerEliminationSound 0` optionally uses the existing general feedback sample independently of the visual toggle; existing enabled revenge/headshot sounds take priority. Display and Sound menus expose the new preferences.
+- 174 code requirements now implemented with the existing supported notification path; servers that do not send `xkill` retain body/head feedback only. Runtime/visual validation remains pending. Clean Linux x86_64 client build succeeded. Next: 151 construction and repair semantics and objective name availability, then the remaining combat and web backlog.

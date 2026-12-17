@@ -379,7 +379,7 @@ CG_CheckLocalSounds
 */
 // Both optional HUD cues consume only the live local player's existing
 // authoritative playerstate fields, before follow/respawn transitions reset them.
-static bool CG_LocalCombatHudTransition(const playerState_t *ps, const playerState_t *ops) {
+bool CG_LocalCombatHudTransition(const playerState_t *ps, const playerState_t *ops) {
     return !cg.mapRestart && !cg.demoPlayback && cg.mvTotalClients == 0 &&
         ps->clientNum == cg.clientNum && ops->clientNum == cg.clientNum &&
         ps->persistant[PERS_TEAM] == ops->persistant[PERS_TEAM] &&
@@ -399,6 +399,7 @@ static void CG_UpdateCombatHud(const playerState_t *ps, const playerState_t *ops
     if (!cg_hitmarker.integer) {
         cg.hitmarker = {};
     } else {
+        if (!cg_hitmarkerElimination.integer) cg.hitmarker.eliminationActive = false;
         const auto kind = parazit_hud::HitmarkerFromCounters(ops->holdable[HOLDABLE_HIT], ps->holdable[HOLDABLE_HIT]);
         if (kind != parazit_hud::HitmarkerKind::None) {
             cg.hitmarker.time = cg.time;

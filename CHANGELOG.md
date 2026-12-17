@@ -11,6 +11,8 @@
 
 - Add optional directional incoming-damage HUD (`cg_damageIndicator 0` by default) with eight source sectors, neutral world-damage feedback, adjustable colors, opacity, duration and intensity. Reuse existing local playerstate damage events.
 
+- Complete optional hitmarker feedback with a distinct confirmed enemy elimination cue (`cg_hitmarkerElimination 0`) and independent general hitsound (`cg_hitmarkerEliminationSound 0`) from the existing private `xkill` command.
+
 ### Fixed
 
 - Bound team-info row count and client indices before updating client HUD data.

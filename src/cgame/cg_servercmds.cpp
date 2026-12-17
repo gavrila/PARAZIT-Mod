@@ -2805,17 +2805,43 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
-	// xkill: Custom kill notification (includes revenge status)
-	// Older servers send only the victim and revenge fields.
+	// xkill: the server sends this private confirmation only to the enemy killer.
+	// Older servers send only the victim and revenge fields. Do not infer a
+	// confirmed elimination from an obituary, prediction or hit counter.
 	if( !Q_stricmp( cmd, "xkill" )) {
-		int victimNum = atoi(CG_Argv(1));
+		if (trap_Argc() < 3) return;
+		const char *victimText = CG_Argv(1);
+		char *end = nullptr;
+		const long parsed = strtol(victimText, &end, 10);
+		if (end == victimText || *end != '\0' || parsed < 0 || parsed >= MAX_CLIENTS) return;
+		const int victimNum = static_cast<int>(parsed);
 		qboolean isRevenge = (qboolean)(atoi(CG_Argv(2)) != 0);
-		
-		if( victimNum >= 0 && victimNum < MAX_CLIENTS && cgs.clientinfo[victimNum].infoValid ) {
+		if (cgs.clientinfo[victimNum].infoValid) {
 			const bool headshot = atoi(CG_Argv(3)) == 1;
 			const int streak = atoi(CG_Argv(4));
 			const int multikill = atoi(CG_Argv(5));
 			CG_SetKillNotification(cgs.clientinfo[victimNum].name, isRevenge, headshot, streak, multikill);
+			// Commands are executed before nextSnap becomes current. Require the
+			// same living local client on both sides of that transition.
+			if (cg.snap && cg.nextSnap && victimNum != cg.clientNum &&
+			    CG_LocalCombatHudTransition(&cg.nextSnap->ps, &cg.snap->ps)) {
+				const int victimTeam = cgs.clientinfo[victimNum].team;
+				const int localTeam = cg.nextSnap->ps.persistant[PERS_TEAM];
+				if ((victimTeam == TEAM_AXIS || victimTeam == TEAM_ALLIES) && victimTeam != localTeam) {
+					if (cg_hitmarker.integer && cg_hitmarkerElimination.integer) {
+						cg.hitmarker.eliminationTime = cg.time;
+						cg.hitmarker.eliminationActive = true;
+					}
+					// Reuse the already registered general hitsound. Existing headshot
+					// and revenge sounds retain priority when those options are enabled.
+					if (cg_hitmarkerEliminationSound.integer && cgs.media.hitsound_general &&
+					    !cg.cameraMode && !cg.renderingThirdPerson && !cg.showGameView &&
+					    !(headshot && cg_parazitHeadshotSound.integer && cgs.media.headshot) &&
+					    !(isRevenge && cg_killspreesounds.integer && cgs.media.sndSkillUp)) {
+						trap_S_StartLocalSound(cgs.media.hitsound_general, CHAN_LOCAL_SOUND);
+					}
+				}
+			}
 		}
 		return;
 	}

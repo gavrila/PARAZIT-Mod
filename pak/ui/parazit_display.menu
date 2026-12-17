@@ -106,8 +106,9 @@ menuDef {
 	YESNO( RIGHT_X+150, 398, 144, 10, "^7Build progress:", .2, 8, "cg_constructionProgress", "Show construction stage percentage while near a buildable objective." )
 
 	YESNO( RIGHT_X+2, 410, 142, 10, "^7Hitmarker:", .2, 8, "cg_hitmarker", "Visual feedback from your existing enemy hit notices. Hitsounds are controlled separately in Sound." )
-	MULTI( RIGHT_X+150, 410, 144, 10, "^7Hit colors:", .2, 8, "cg_hitmarkerPalette", cvarFloatList { "^dWhite/Gold" 0 "^dCyan/Pink" 1 }, "Use distinct colors and sizes for body and head notices." )
-	SLIDER( RIGHT_X+2, 422, (SUBWINDOW_WIDTH)-4, 10, "^7Hitmarker duration:", .2, 8, "cg_hitmarkerDuration" 300 100 750, "Marker duration in milliseconds." )
+	MULTI( RIGHT_X+150, 410, 144, 10, "^7Hit colors:", .2, 8, "cg_hitmarkerPalette", cvarFloatList { "^dClassic" 0 "^dHigh contrast" 1 }, "Distinct colors/shapes for normal, head and confirmed elimination notices." )
+	SLIDER( RIGHT_X+2, 422, 142, 10, "^7Hit duration:", .2, 8, "cg_hitmarkerDuration" 300 100 750, "Marker duration in milliseconds." )
+	YESNO( RIGHT_X+150, 422, 144, 10, "^7Elimination cue:", .2, 8, "cg_hitmarkerElimination", "Show a distinct confirmed enemy elimination when Hitmarker is enabled." )
 
 	YESNO( LEFT_X+2, 398, 142, 10, "^7Damage direction:", .2, 8, "cg_damageIndicator", "Show the direction of your own incoming damage." )
 	MULTI( LEFT_X+150, 398, 144, 10, "^7Damage color:", .2, 8, "cg_damageIndicatorPalette", cvarFloatList { "^dRed" 0 "^dGold" 1 "^dCyan" 2 "^dWhite" 3 }, "Select a visible color; direction also uses shape and position." )

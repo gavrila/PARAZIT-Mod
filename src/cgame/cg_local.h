@@ -965,6 +965,8 @@ typedef struct {
 	struct {
 		int time;
 		int kind; // existing server hit notice: 0 none, 1 body, 2 head
+		int eliminationTime;
+		bool eliminationActive; // private server xkill notice
 	} hitmarker;
 	struct {
 		int time;
@@ -2556,6 +2558,8 @@ extern vmCvar_t cg_constructionProgress;
 extern vmCvar_t cg_hitmarker;
 extern vmCvar_t cg_hitmarkerDuration;
 extern vmCvar_t cg_hitmarkerPalette;
+extern vmCvar_t cg_hitmarkerElimination;
+extern vmCvar_t cg_hitmarkerEliminationSound;
 extern vmCvar_t cg_damageIndicator;
 extern vmCvar_t cg_damageIndicatorPalette;
 extern vmCvar_t cg_damageIndicatorOpacity;
@@ -3245,6 +3249,7 @@ void CG_scores_cmd(void);
 // cg_playerstate.c
 //
 void CG_Respawn( qboolean revived );
+bool CG_LocalCombatHudTransition(const playerState_t *ps, const playerState_t *ops);
 void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops );
 
 //
