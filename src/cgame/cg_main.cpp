@@ -288,6 +288,9 @@ vmCvar_t cg_liveStats;
 vmCvar_t cg_compactSelector;
 vmCvar_t cg_advancedHealthIndicator;
 vmCvar_t cg_constructionProgress;
+vmCvar_t cg_hitmarker;
+vmCvar_t cg_hitmarkerDuration;
+vmCvar_t cg_hitmarkerPalette;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
 
@@ -585,6 +588,9 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_compactSelector, "cg_compactSelector", "0", CVAR_ARCHIVE },
 	{ &cg_advancedHealthIndicator, "cg_advancedHealthIndicator", "0", CVAR_ARCHIVE },
 	{ &cg_constructionProgress, "cg_constructionProgress", "0", CVAR_ARCHIVE },
+	{ &cg_hitmarker, "cg_hitmarker", "0", CVAR_ARCHIVE },
+	{ &cg_hitmarkerDuration, "cg_hitmarkerDuration", "300", CVAR_ARCHIVE },
+	{ &cg_hitmarkerPalette, "cg_hitmarkerPalette", "0", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },
 

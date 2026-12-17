@@ -962,6 +962,10 @@ typedef struct {
 		int status;
 		int expires;
 	} tacticalAmmo;
+	struct {
+		int time;
+		int kind; // existing server hit notice: 0 none, 1 body, 2 head
+	} hitmarker;
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 
@@ -2544,6 +2548,9 @@ extern vmCvar_t cg_liveStats;
 extern vmCvar_t cg_compactSelector;
 extern vmCvar_t cg_advancedHealthIndicator;
 extern vmCvar_t cg_constructionProgress;
+extern vmCvar_t cg_hitmarker;
+extern vmCvar_t cg_hitmarkerDuration;
+extern vmCvar_t cg_hitmarkerPalette;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 

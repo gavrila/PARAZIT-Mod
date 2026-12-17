@@ -27,7 +27,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 168 | Spectator MultiView | Existing client/server MultiView; permissions and behavior audit pending |
 | 169 | Best Kill of the Match | Pending audit |
 | 173 | Advanced Damage Indicator | Existing damage-feedback screen blend; directional HUD pending |
-| 174 | Advanced Hitmarker | Existing hitsounds; visual marker pending |
+| 174 | Advanced Hitmarker | Partial: optional visual body/head notices, palettes and duration; authorized elimination marker and runtime pending |
 | 175 | Animated Kill Feed | Existing graphical death popups and fading; enhanced animation pending |
 | 176 | Objective Progress HUD | Existing objective indicators and dynamite timer; progression audit pending |
 | 204 | Welcome Menu | Pending audit |
@@ -68,3 +68,11 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Next increment: audit existing hitsounds and damage-feedback paths, then extend a non-duplicated HUD feature and compile; continue with server-authoritative optional combat systems and web scope in the register.
 
 - Build evidence: clean Linux x86_64 release client compilation (`src/lua src/base src/cgame`) succeeded; linked `cgame.mp.x86_64.so`. Visual/runtime and other-platform CI validation pending.
+
+### HUD increment 2
+
+- `cg_hitmarker 0`: optional original asset-free corner marker from the existing server enemy-hit notification counters, never a predicted trace or a friendly counter. Larger shape for head-region notices; `cg_hitmarkerPalette 0` selects white/gold or 1 cyan/pink; `cg_hitmarkerDuration 300` is clamped to 100–750 ms. Existing `cg_hitsounds` controls sound independently. Display menu exposes all three preferences.
+- Local living player only, no follow, Limbo, MultiView, demo playback, binoculars, third person or camera. Clears across respawn/map restart and does not render for expired/rewound time. Compile-time checks cover wrapping hit counters and duration bounds. Existing notices may count a hit before damage immunity checks; the marker does not claim damage amount or an elimination. No new server data or assets.
+- Pending for 174: confirmed elimination marker from already-authorized obituary events, runtime verification. Next: 173 directional damage feedback from existing playerstate damage events, then complete gaps in 147/151/174.
+
+- Build evidence: clean Linux x86_64 client build and rebuild after moving marker state handling ahead of transition resets succeeded. Runtime and multi-platform CI pending.

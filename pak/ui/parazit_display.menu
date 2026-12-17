@@ -3,7 +3,7 @@
 #define WINDOW_X        16
 #define WINDOW_Y        16
 #define WINDOW_WIDTH    608
-#define WINDOW_HEIGHT   420
+#define WINDOW_HEIGHT   444
 #define GROUP_NAME      "grpxDisplay"
 
 #include "ui/menumacros.h"
@@ -104,6 +104,10 @@ menuDef {
 
 	YESNO( RIGHT_X+2, 398, 142, 10, "^7Advanced health:", .2, 8, "cg_advancedHealthIndicator", "Show maximum health and low-health colors; Medics see teammate HP and distance." )
 	YESNO( RIGHT_X+150, 398, 144, 10, "^7Build progress:", .2, 8, "cg_constructionProgress", "Show construction stage percentage while near a buildable objective." )
+
+	YESNO( RIGHT_X+2, 410, 142, 10, "^7Hitmarker:", .2, 8, "cg_hitmarker", "Visual feedback from your existing enemy hit notices. Hitsounds are controlled separately in Sound." )
+	MULTI( RIGHT_X+150, 410, 144, 10, "^7Hit colors:", .2, 8, "cg_hitmarkerPalette", cvarFloatList { "^dWhite/Gold" 0 "^dCyan/Pink" 1 }, "Use distinct colors and sizes for body and head notices." )
+	SLIDER( RIGHT_X+2, 422, (SUBWINDOW_WIDTH)-4, 10, "^7Hitmarker duration:", .2, 8, "cg_hitmarkerDuration" 300 100 750, "Marker duration in milliseconds." )
 
 	// Back Button
 	BUTTON( 6, 378, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )

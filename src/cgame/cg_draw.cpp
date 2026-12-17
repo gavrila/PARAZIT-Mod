@@ -6096,6 +6096,38 @@ static void CG_DrawSupportMarker() {
 	CG_DrawSmallStringColor( textX, textY, label, accent );
 }
 
+// Original, asset-free corner marker for the local player's existing hit notice.
+static void CG_DrawHitmarker() {
+    if (!cg_hitmarker.integer || !cg.hitmarker.kind || cg.cameraMode || cg.renderingThirdPerson ||
+        cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView || cg.zoomedBinoc || cg_drawCrosshair.integer < 0) return;
+    const auto &ps = cg.snap->ps;
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
+        (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        (ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES)) return;
+    const int duration = parazit_hud::HitmarkerDuration(cg_hitmarkerDuration.integer);
+    const int age = cg.time - cg.hitmarker.time;
+    if (age < 0 || age >= duration) { cg.hitmarker = {}; return; }
+    const bool head = cg.hitmarker.kind == static_cast<int>(parazit_hud::HitmarkerKind::Head);
+    const float alpha = Com_Clamp(0.f, 1.f, 2.f * (duration - age) / duration);
+    vec4_t color = {1.f, 1.f, 1.f, alpha};
+    if (cg_hitmarkerPalette.integer == 1) {
+        if (head) Vector4Set(color, 1.f, .48f, .86f, alpha);
+        else Vector4Set(color, .32f, 1.f, 1.f, alpha);
+    } else if (head) Vector4Set(color, 1.f, .73f, .22f, alpha);
+    const float cx = .5f * Ccg_WideX(SCREEN_WIDTH);
+    const float cy = .5f * SCREEN_HEIGHT;
+    const float gap = head ? 9.f : 7.f;
+    const float arm = head ? 7.f : 5.f;
+    constexpr float thickness = 1.5f;
+    // Four corners: larger shape for a head-region notice, so color is not the only cue.
+    for (int sx : {-1, 1}) for (int sy : {-1, 1}) {
+        const float x = cx + sx * gap;
+        const float y = cy + sy * gap;
+        CG_FillRect(sx < 0 ? x - arm : x, sy < 0 ? y - thickness : y, arm, thickness, color);
+        CG_FillRect(sx < 0 ? x - thickness : x, sy < 0 ? y - arm : y, thickness, arm, color);
+    }
+}
+
 static void CG_Draw2D( void ) {
 	CG_ScreenFade();
 
@@ -6175,6 +6207,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawObjectiveStatus();
 				CG_DrawObjectiveDynamiteCountdown();
 				CG_DrawSupportMarker();
+				CG_DrawHitmarker();
 				CG_DrawPlayerStats();
 			}
 

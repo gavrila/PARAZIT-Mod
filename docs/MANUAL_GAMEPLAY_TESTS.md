@@ -204,3 +204,9 @@ These checks are planned, not recorded as passed.
 - [ ] As a live Medic, identify a friendly player and check HP/distance; send a team Medic request and compare the marker. Verify no enemy readout, and no new readout on class/team change, in Limbo or while following another player. Change map and reconnect; verify no stale teammate health.
 - [ ] Enable `cg_constructionProgress 1` as a live Engineer; inspect a buildable objective at zero, intermediate, and nearly complete stage progress. Check stage resets, no progress on an unrelated repair hint, and no extra bar when following or in third person.
 - [ ] Toggle both settings through Display; verify saved configuration is respected after restart.
+
+
+## Post-3.0: optional hitmarker
+
+- [ ] Verify `cg_hitmarker 0` leaves the existing hit sounds and display unchanged. Enable it and compare normal/head enemy hit notices, friendly hits, misses, counter wrap and rapid hits; no victim identity or damage amount should be displayed.
+- [ ] Test both palettes and low/high duration via Display, with hitsounds on/off. Verify the marker fades, and does not appear when spectating, following, in Limbo, in MultiView, or in a camera. Check respawn, map restart, resolution and scoped weapons.

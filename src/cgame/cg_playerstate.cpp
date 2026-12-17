@@ -1,3 +1,4 @@
+#include "parazit_hud_values.h"
 
 
 // cg_playerstate.c -- this file acts on changes in a new playerState_t
@@ -212,6 +213,7 @@ A respawn happened this snapshot
 ================
 */
 void CG_Respawn( qboolean revived ) {
+	cg.hitmarker = {};
 	cg.serverRespawning = qfalse;	// Arnout: just in case
 
 	// no error decay on player movement
@@ -374,6 +376,28 @@ void CG_CheckChangedPredictableEvents( playerState_t *ps ) {
 CG_CheckLocalSounds
 ==================
 */
+static void CG_UpdateHitmarker(playerState_t *ps, playerState_t *ops) {
+    // Never derive a marker from a locally predicted trace, enemy snapshot,
+    // spectator/follow state or a friendly-fire counter. Reuse the same
+    // server notice already used by the hitsound preference.
+    if (!cg_hitmarker.integer || cg.mapRestart || cg.demoPlayback || cg.mvTotalClients > 0 ||
+        ps->clientNum != cg.clientNum || ops->clientNum != cg.clientNum ||
+        ps->persistant[PERS_TEAM] != ops->persistant[PERS_TEAM] ||
+        (ps->persistant[PERS_TEAM] != TEAM_AXIS && ps->persistant[PERS_TEAM] != TEAM_ALLIES) ||
+        ps->persistant[PERS_SPAWN_COUNT] != ops->persistant[PERS_SPAWN_COUNT] ||
+        ps->pm_type != PM_NORMAL || ops->pm_type != PM_NORMAL ||
+        ps->stats[STAT_HEALTH] <= 0 || ops->stats[STAT_HEALTH] <= 0 ||
+        ((ps->pm_flags | ops->pm_flags) & (PMF_FOLLOW | PMF_LIMBO))) {
+        cg.hitmarker = {};
+    } else {
+        const auto kind = parazit_hud::HitmarkerFromCounters(ops->holdable[HOLDABLE_HIT], ps->holdable[HOLDABLE_HIT]);
+        if (kind != parazit_hud::HitmarkerKind::None) {
+            cg.hitmarker.time = cg.time;
+            cg.hitmarker.kind = static_cast<int>(kind);
+        }
+    }
+}
+
 void
 CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops )
 {
@@ -494,6 +518,7 @@ CG_TransitionPlayerState
 */
 void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops )
 {
+	CG_UpdateHitmarker(ps, ops);
 	// OSP - MV client handling
 	if(cg.mvTotalClients > 0) {
 		if (ps->clientNum != ops->clientNum) {

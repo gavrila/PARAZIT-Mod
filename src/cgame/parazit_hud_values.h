@@ -21,6 +21,24 @@ constexpr int ConstructionPercent(int progress) {
     return progress <= 0 ? 0 : progress >= 250 ? 100 : progress * 100 / 250;
 }
 
+// The server packs one wrapping four-bit counter per hit region. Use the
+// existing enemy-hit notification only; a change is not a kill or damage value.
+enum class HitmarkerKind { None, Body, Head };
+constexpr HitmarkerKind HitmarkerFromCounters(int previous, int current) {
+    if ((previous & 0x000f) != (current & 0x000f)) return HitmarkerKind::Head;
+    if ((previous & 0xfff0) != (current & 0xfff0)) return HitmarkerKind::Body;
+    return HitmarkerKind::None;
+}
+constexpr int HitmarkerDuration(int value) {
+    return value < 100 ? 100 : value > 750 ? 750 : value;
+}
+static_assert(HitmarkerFromCounters(0, 0) == HitmarkerKind::None);
+static_assert(HitmarkerFromCounters(0x000f, 0) == HitmarkerKind::Head);
+static_assert(HitmarkerFromCounters(0x00f0, 0) == HitmarkerKind::Body);
+static_assert(HitmarkerFromCounters(0, 0x0101) == HitmarkerKind::Head);
+static_assert(HitmarkerDuration(0) == 100);
+static_assert(HitmarkerDuration(10000) == 750);
+
 static_assert(HealthCapacity(125, true) == 140);
 static_assert(HealthCapacity(125, false) == 125);
 static_assert(HealthPercent(25, 100) == 25);
