@@ -691,6 +691,7 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
             default: break;
         }
         G_LogRegionHit(&actor.gentity, region);
+        G_RecordBodyInjury(&gentity, &actor.gentity, region, take);
     }
     gentity.health -= take;
 

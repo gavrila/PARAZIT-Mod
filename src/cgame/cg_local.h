@@ -981,6 +981,13 @@ typedef struct {
 		int sourceYaw; // quantized world yaw; -1 means no horizontal direction
 	} damageIndicator;
 	qboolean	bleedingActive;          // private server xbleed state for the local player
+	struct {
+		int clientNum;
+		int armSeverity;
+		int legSeverity;
+		int bleeding;
+		int expires;
+	} injuryHud;
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 

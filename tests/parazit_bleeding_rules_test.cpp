@@ -1,4 +1,5 @@
 #include "../src/game/parazit_bleeding_rules.h"
+#include "../src/game/parazit_body_injury_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -29,5 +30,28 @@ int main() {
 		"repeated qualifying hits refresh one active bleed without stacking damage");
 	check(BleedRefreshEndTime(10000, 1000, 8000, 6000, 12000) == 13000,
 		"repeated hits cannot extend one bleed beyond its per-life cap");
+
+	check(BodyInjuryMinDamage(-1) == 1 && BodyInjuryMinDamage(101) == 100,
+		"body-injury eligibility threshold is bounded");
+	check(BodyInjuryDuration(0) == 1000 && BodyInjuryDuration(90000) == 30000,
+		"body-injury duration is bounded");
+	check(BodyInjuryMaximumDuration(10000, 5000) == 10000 &&
+		BodyInjuryMaximumDuration(10000, 90000) == 60000,
+		"body-injury maximum duration is bounded and not shorter than one duration");
+	check(BodyInjurySeverityAfterHit(0, false) == 1 &&
+		BodyInjurySeverityAfterHit(1, true) == 2 &&
+		BodyInjurySeverityAfterHit(3, true) == 3,
+		"injury severity increases to a fixed cap rather than stacking without limit");
+	check(BodyInjuryRefreshEndTime(2000, 1000, 7000, 10000, 30000) == 12000 &&
+		BodyInjuryRefreshEndTime(25000, 1000, 12000, 10000, 30000) == 31000,
+		"repeated hits refresh injuries only to their per-life cap");
+	check(LegInjurySpeedPercent(1, 15) == 85 &&
+		LegInjurySpeedPercent(3, 15) == 55 &&
+		LegInjurySpeedPercent(3, 100) == 40,
+		"leg-mobility penalties are severity-scaled and bounded");
+	check(ArmInjurySpreadPercent(1, 15) == 115 &&
+		ArmInjurySpreadPercent(3, 15) == 145 &&
+		ArmInjurySpreadPercent(3, 100) == 250,
+		"arm-spread penalties are severity-scaled and bounded");
 	return 0;
 }

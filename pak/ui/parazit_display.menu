@@ -102,7 +102,7 @@ menuDef {
 	YESNO( RIGHT_X+2, 386, 142, 10, "^7Live stats:", .2, 8, "cg_liveStats", "Show score, kills and deaths." )
 	YESNO( RIGHT_X+150, 386, 144, 10, "^7Quick slots:", .2, 8, "cg_compactSelector", "Show selected weapon bank." )
 
-	YESNO( RIGHT_X+2, 398, 142, 10, "^7Advanced health:", .2, 8, "cg_advancedHealthIndicator", "Show maximum health and low-health colors; Medics see teammate HP and distance." )
+	YESNO( RIGHT_X+2, 398, 142, 10, "^7Advanced health:", .2, 8, "cg_advancedHealthIndicator", "Show maximum health and low-health colors; Medics see teammate HP, distance and current injury severity." )
 	YESNO( RIGHT_X+150, 398, 144, 10, "^7Build progress:", .2, 8, "cg_constructionProgress", "Show construction/repair progress, with objective name and stage on compatible servers." )
 
 	YESNO( RIGHT_X+2, 410, 142, 10, "^7Hitmarker:", .2, 8, "cg_hitmarker", "Visual feedback from your existing enemy hit notices. Hitsounds are controlled separately in Sound." )

@@ -18,7 +18,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 138 | Destructible Helmets | Pending audit |
 | 139 | Bleeding System | Implemented; final build/CI and runtime verification pending |
 | 142 | Weapon Melee | Pending audit |
-| 147 | Advanced Health Indicator | Partial: optional own HP/capacity and Medic teammate HP/distance; injury-specific severity and runtime pending |
+| 147 | Advanced Health Indicator | Implemented: optional own HP/capacity and Medic teammate HP/distance/injury severity; current build/runtime verification pending |
 | 151 | Construction Progress HUD | Implemented stage/build and emplaced-gun repair percent/bar, exact objective name/stage on compatible servers; runtime pending |
 | 155 | Artillery Warning HUD | Existing friendly artillery hint; directional/audio/duration audit pending |
 | 158 | Sniper Breath Control | Pending audit |
@@ -43,7 +43,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 230 | Custom PARAZIT Announcer | Pending audit |
 | 231 | Animated PARAZIT Logo | Pending audit |
 | 232 | Dynamic Main Menu Background | Pending audit |
-| Combat 2 | Advanced Body Injuries (leg mobility and arm accuracy) | Pending audit |
+| Combat 2 | Advanced Body Injuries (leg mobility and arm accuracy) | Implemented; current build/runtime verification pending |
 | Combat 3 | Explosion Mobility Penalty | Pending audit |
 | Combat 1 | Advanced Bleeding | Implemented with 139; final build/CI and runtime verification pending |
 | Combat 6 | Advanced Weapon Recoil | Pending audit |
@@ -52,7 +52,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | Combat 19 | Dynamic Death Animations | Pending audit |
 | Old 2.6.0 arsenal | Nine weapon models, textures, HUD, meshes, animations, sounds, identities, stats, ammo, pickups, Limbo, packaging | SUSPENDED; no retired weapons or assets |
 
-Registered bleeding CVARs: `g_parazitBleeding=0`, `g_parazitBleedMinDamage=20`, `g_parazitBleedDamage=2`, `g_parazitBleedInterval=1500`, `g_parazitBleedDuration=6000`, and `g_parazitBleedMaxDuration=12000`. Remaining proposed injury/effect CVARs still require duplicate and architecture audits before registration.
+Registered bleeding CVARs: `g_parazitBleeding=0`, `g_parazitBleedMinDamage=20`, `g_parazitBleedDamage=2`, `g_parazitBleedInterval=1500`, `g_parazitBleedDuration=6000`, and `g_parazitBleedMaxDuration=12000`. Registered injury CVARs: `g_parazitInjuries=0`, independent `g_parazitArmInjury=0` / `g_parazitLegInjury=0` switches, `g_parazitInjuryMinDamage=20`, duration `10000` ms, maximum `30000` ms, and severity-scaled spread/speed penalties defaulting to `15%` per level. `cg_advancedHealthIndicator` remains default off and is opt-in via userinfo for Medic injury detail. All new effects remain disabled by default.
 
 Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evidence dashboard to administrators. Cinematic Death Camera is not Bangalore/Landmine Camera. Use original/licensed media only.
 
@@ -107,4 +107,11 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Compatible friendly Medic health packs treat bleeding, including when a patient has already healed to their health cap. The private `xbleed` command reports only the recipient's own state; the local `cg_bleedingIndicator 0` preference draws a text-only cue. Neither the playerState layout, database, nor existing damage/weapon statistics are extended; DOT damage skips hit, weapon-damage, XP and assist-damage counters while retaining standard kill attribution when the source connection is still valid.
 - Added pure rule-bound tests to CMake/CTest and the quick Linux Actions job. These test limits/stack prevention only; they do not simulate gameplay. Initial Actions builds found C++ `bool`-to-`qboolean` conversions in the status helper and pack gate; both now return explicit enum values, with fresh builds pending. Runtime validation is pending and manual testing has not been performed.
 - Local regression evidence: `python build-tools/generate_server_configs.py --check` passed (376 unique registrations); `python tests/player_profile_menu_test.py` passed (2 tests); `python tests/combat_media_package_test.py` passed (9 tests); Python compile check and `git diff --check` passed. This Windows environment has no C++ compiler, CMake, or installed WSL distribution, so the new C++ test and module compile are pending CI.
-- Next: implement server-authoritative body injury state from existing hit-volume zones, then complete Medic-only injury severity in 147 without duplicating health/crosshair/support HUD paths.
+- Next: validate the new body-injury/147 implementation, then continue with Explosion Mobility Penalty and Advanced Shell Shock.
+
+### Combat increment 2 — body injuries and Medic severity (build pending)
+
+- Added optional `g_parazitInjuries 0` with independent default-off arm and leg injury toggles. Only actual enemy bullet hits mapped to existing arm/hand or leg/foot hit regions can raise severity; values cap at three, hit cadence and per-injury lifetime prevent unbounded stacking, and expiry/reset/Medic-pack treatment clear the state.
+- Leg severity scales the existing `playerState.speed` before server Pmove; arm severity increases server bullet spread, including the native M97 path. No new playerState fields, DB schema, persistent statistics or weapon identifiers are introduced.
+- Completed the injury-severity portion of 147 by extending the existing optional Medic HUD. Only opted-in Medics (`cg_advancedHealthIndicator` userinfo) receive an expiring private `xinjury` update for either a server-traced line-of-sight teammate or a same-team player with a current Medic voice request. Client rendering rechecks local Medic/team/crosshair/support-marker state; malformed and stale messages are rejected/hidden. Severity is appended to the existing Medic request marker.
+- Added rule-bound tests for severity, refresh caps, speed/spread limits; runtime and graphical checks remain explicitly unexecuted. Local cvar generation/check passed with 384 unique registrations, the existing Python regression scripts passed (2 + 9 tests), and the generator py_compile check passed. The new C++ test/module build and CI for this increment remain pending; this Windows host has no compiler.

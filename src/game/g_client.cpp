@@ -1921,6 +1921,8 @@ void ClientUserinfoChanged( int clientNum ) {
         !strcmp(Info_ValueForKey(userinfo, PARAZIT_CONSTRUCTION_HUD_CAPABILITY), "1");
     if (client->pers.constructionHudInfo != constructionHudInfo) client->constructionHud = {};
     client->pers.constructionHudInfo = constructionHudInfo;
+    client->pers.advancedHealthInfo = !(ent->r.svFlags & SVF_BOT) &&
+        !strcmp(Info_ValueForKey(userinfo, "cg_advancedHealthIndicator"), "1");
     client->pers.parazitRifleTest = !(ent->r.svFlags & SVF_BOT) &&
         !strcmp(Info_ValueForKey(userinfo, PARAZIT_RIFLE_TEST_CAPABILITY), "1");
     client->pers.parazitAutomatics = client->pers.parazitRifleTest &&
@@ -3018,6 +3020,15 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	const int index = ent - g_entities;
 	gclient_t* const client = ent->client;
 	G_ResetBleeding(ent);
+	G_ResetBodyInjuries(ent);
+	client->medicRequestTarget = -1;
+	client->medicRequestConnectTime = 0;
+	client->medicRequestUntil = 0;
+	if (client->injuryHud.targetClient >= 0)
+		trap_SendServerCommand(index, "xinjury -1 0 0 0");
+	client->injuryHud = {};
+	client->injuryHud.targetClient = -1;
+	client->nextInjuryHudTime = 0;
     antirush::clientReset(index);
 
 	G_UpdateSpawnCounts();
@@ -3467,6 +3478,10 @@ void ClientDisconnect( int clientNum ) {
 		return;
 	}
 	G_ResetBleeding(ent);
+	G_ResetBodyInjuries(ent);
+	ent->client->medicRequestTarget = -1;
+	ent->client->medicRequestConnectTime = 0;
+	ent->client->medicRequestUntil = 0;
 	parazit::rememberPlayerDisconnect(clientNum);
 
 	//////////////////////////////////////////////////////////////////////////

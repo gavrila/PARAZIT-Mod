@@ -175,6 +175,8 @@ Latched settings take effect after a restart.
 | `g_parazit_title` | `<build-dependent>` | Read-only |  |
 | `g_parazitAmmoDrop` | `0` | `0` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `15` | Lifetime of a dropped player magazine in seconds (3-30). |
+| `g_parazitArmInjury` | `0` | `0` | Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
+| `g_parazitArmSpreadPenalty` | `15` | `15` | Percent increase to bullet spread per arm-injury severity level (clamped to 0-50; total spread capped at 250%). |
 | `g_parazitBleedDamage` | `2` | `2` | Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer. |
 | `g_parazitBleedDuration` | `6000` | `6000` | Duration after a qualifying hit in milliseconds (clamped to 1000-15000). |
 | `g_parazitBleeding` | `0` | `0` | Enable optional server-authoritative bleeding after qualifying enemy damage (0: off, 1: on). Off by default. |
@@ -188,7 +190,13 @@ Latched settings take effect after a restart.
 | `g_parazitFirstBlood` | `0` | `0` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `0` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |
+| `g_parazitInjuries` | `0` | `0` | Master enable for optional arm/leg hit injuries (0: off, 1: on). Off by default. |
+| `g_parazitInjuryDuration` | `10000` | `10000` | Body-injury duration in milliseconds (clamped to 1000-30000). |
+| `g_parazitInjuryMaxDuration` | `30000` | `30000` | Per-injury maximum duration despite repeated hits (clamped to 1000-60000 and never below g_parazitInjuryDuration). |
+| `g_parazitInjuryMinDamage` | `20` | `20` | Minimum post-mitigation direct arm/leg hit damage that can cause an injury (clamped to 1-100). |
 | `g_parazitKillCam` | `1` | `1` | Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent. |
+| `g_parazitLegInjury` | `0` | `0` | Enable bounded leg-mobility penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
+| `g_parazitLegSpeedPenalty` | `15` | `15` | Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%). |
 | `g_parazitMVP` | `0` | `0` | Announce the highest-scoring human player at live match end (0: off, 1: on). |
 | `g_parazitNemesis` | `0` | `0` | Optional repeated-opponent kill announcements and rewards (0: off, 1: on). |
 | `g_parazitNemesisKills` | `3` | `3` | Human kills of the same opponent that trigger nemesis status (2-100 per map). |

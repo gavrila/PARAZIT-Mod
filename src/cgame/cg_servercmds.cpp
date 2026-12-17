@@ -2811,6 +2811,34 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	// xinjury is sent privately to a client who opted into the Medic health HUD,
+	// and only describes the currently identified friendly teammate.
+	if (!Q_stricmp(cmd, "xinjury")) {
+		cg.injuryHud = {};
+		if (trap_Argc() != 5) return;
+		long values[4];
+		for (int i = 0; i < 4; ++i) {
+			const char *arg = CG_Argv(i + 1);
+			char *end = nullptr;
+			values[i] = strtol(arg, &end, 10);
+			if (end == arg || *end != '\0') return;
+		}
+		if (values[0] < -1 || values[0] >= MAX_CLIENTS ||
+			values[1] < 0 || values[1] > 3 || values[2] < 0 ||
+			values[2] > 3 || (values[3] != 0 && values[3] != 1) ||
+			(values[0] == -1 && (values[1] || values[2] || values[3]))) {
+			return;
+		}
+		if (values[0] >= 0) {
+			cg.injuryHud.clientNum = static_cast<int>(values[0]);
+			cg.injuryHud.armSeverity = static_cast<int>(values[1]);
+			cg.injuryHud.legSeverity = static_cast<int>(values[2]);
+			cg.injuryHud.bleeding = static_cast<int>(values[3]);
+			cg.injuryHud.expires = cg.time + 1250;
+		}
+		return;
+	}
+
 	if( !Q_stricmp( cmd, "ksmsg" )) {
 		CG_KillSpreeMessages( CG_TranslateString(CG_Argv(1)), atoi(CG_Argv(2)), CG_TranslateString(CG_Argv(3)));
 		return;

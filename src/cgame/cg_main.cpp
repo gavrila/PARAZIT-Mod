@@ -594,7 +594,7 @@ cvarTable_t		cvarTable[] = {
 	{ NULL,					"cg_etVersion",		"",		CVAR_USERINFO | CVAR_ROM },
 	{ &cg_liveStats, "cg_liveStats", "0", CVAR_ARCHIVE },
 	{ &cg_compactSelector, "cg_compactSelector", "0", CVAR_ARCHIVE },
-	{ &cg_advancedHealthIndicator, "cg_advancedHealthIndicator", "0", CVAR_ARCHIVE },
+	{ &cg_advancedHealthIndicator, "cg_advancedHealthIndicator", "0", CVAR_ARCHIVE | CVAR_USERINFO },
 	{ &cg_constructionProgress, PARAZIT_CONSTRUCTION_HUD_CAPABILITY, "0", CVAR_ARCHIVE | CVAR_USERINFO },
 	{ &cg_bleedingIndicator, "cg_bleedingIndicator", "0", CVAR_ARCHIVE },
 	{ &cg_hitmarker, "cg_hitmarker", "0", CVAR_ARCHIVE },

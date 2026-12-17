@@ -3412,10 +3412,27 @@ static void CG_DrawCrosshairNames( void ) {
 	    cgs.clientinfo[cg.crosshairClientNum].team == ps.persistant[PERS_TEAM]) {
 		const int hp = ps.identifyClientHealth;
 		const int meters = static_cast<int>(Distance(ps.origin, cg_entities[cg.crosshairClientNum].lerpOrigin) / OBJIND_UNITS_PER_METER + .5f);
+		const bool showInjury = cg.injuryHud.expires > cg.time &&
+			cg.injuryHud.clientNum == cg.crosshairClientNum;
+		const char *const injuryLevels[] = {"", "Mild", "Moderate", "Severe"};
+		char injuryText[96] = "";
+		if (showInjury && cg.injuryHud.armSeverity > 0) {
+			Q_strcat(injuryText, sizeof(injuryText),
+				va("  Arm: %s", injuryLevels[cg.injuryHud.armSeverity]));
+		}
+		if (showInjury && cg.injuryHud.legSeverity > 0) {
+			Q_strcat(injuryText, sizeof(injuryText),
+				va("  Leg: %s", injuryLevels[cg.injuryHud.legSeverity]));
+		}
+		if (showInjury && cg.injuryHud.bleeding) {
+			Q_strcat(injuryText, sizeof(injuryText), "  Bleeding");
+		}
 		vec4_t tint = {.42f, .90f, 1.f, color[3]};
 		if (hp <= 25) Vector4Set(tint, 1.f, .32f, .32f, color[3]);
 		else if (hp <= 50) Vector4Set(tint, 1.f, .78f, .25f, color[3]);
-		const char *info = va("HP: %d  %d m", hp, meters);
+		else if (showInjury && (cg.injuryHud.armSeverity >= 2 || cg.injuryHud.legSeverity >= 2))
+			Vector4Set(tint, 1.f, .65f, .25f, color[3]);
+		const char *info = va("HP: %d  %d m%s", hp, meters, injuryText);
 		const int width = CG_DrawStrlen(info) * SMALLCHAR_WIDTH;
 		CG_DrawSmallStringColor(static_cast<int>((Ccg_WideX(SCREEN_WIDTH) - width) / 2), 204, info, tint);
 	}
@@ -6077,12 +6094,30 @@ static void CG_DrawSupportMarker() {
 	const auto &sender = cgs.clientinfo[cg.supportRequest.sender];
 	const bool showHealth = cg_advancedHealthIndicator.integer &&
 		cg.supportRequest.playerClass == PC_MEDIC && sender.teamHealthKnown && sender.health >= 0;
+	const bool showInjury = cg_advancedHealthIndicator.integer &&
+		cg.injuryHud.expires > cg.time &&
+		cg.injuryHud.clientNum == cg.supportRequest.sender;
+	const char *const injuryLevels[] = {"", "Mild", "Moderate", "Severe"};
+	char injuryText[96] = "";
+	if (showInjury && cg.injuryHud.armSeverity > 0) {
+		Q_strcat(injuryText, sizeof(injuryText),
+			va("  Arm: %s", injuryLevels[cg.injuryHud.armSeverity]));
+	}
+	if (showInjury && cg.injuryHud.legSeverity > 0) {
+		Q_strcat(injuryText, sizeof(injuryText),
+			va("  Leg: %s", injuryLevels[cg.injuryHud.legSeverity]));
+	}
+	if (showInjury && cg.injuryHud.bleeding) {
+		Q_strcat(injuryText, sizeof(injuryText), "  Bleeding");
+	}
 	// CG_SupportPosition already validates the local class, team and live request.
 	const char *label = showHealth
-		? va("%s%s  %d HP  %d m%s", !onScreen && left ? "< " : "",
-			CG_TranslateString(cg.supportRequest.label), sender.health, distance, !onScreen && !left ? " >" : "")
-		: va("%s%s  %d m%s", !onScreen && left ? "< " : "",
-			CG_TranslateString(cg.supportRequest.label), distance, !onScreen && !left ? " >" : "");
+		? va("%s%s  %d HP  %d m%s%s", !onScreen && left ? "< " : "",
+			CG_TranslateString(cg.supportRequest.label), sender.health, distance,
+			injuryText, !onScreen && !left ? " >" : "")
+		: va("%s%s  %d m%s%s", !onScreen && left ? "< " : "",
+			CG_TranslateString(cg.supportRequest.label), distance, injuryText,
+			!onScreen && !left ? " >" : "");
 	const int width = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
 	const float center = onScreen ? x : (left ? 16.0f : screenWidth - 16.0f);
 	const int textX = static_cast<int>(Com_Clamp(12.0f, screenWidth - width - 12.0f, center - width * 0.5f));

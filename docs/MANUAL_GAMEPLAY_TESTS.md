@@ -92,6 +92,23 @@ team-balance scenarios.
   condition.
 - [ ] Verify health-over-time preserves valid attacker kill attribution but
   does not add repeated hit, weapon-damage, XP or kill-assist damage statistics.
+- [ ] With all `g_parazitInjuries`, `g_parazitArmInjury`, and
+  `g_parazitLegInjury` defaults at `0`, verify baseline movement, weapon spread,
+  hit regions, statistics and Medic readouts are unchanged.
+- [ ] In an isolated server, enable the injury master and each limb toggle
+  independently. Hit arm/hand and leg/foot hit volumes above/below
+  `g_parazitInjuryMinDamage`; verify severity escalation/caps, expiry and
+  recovery, leg speed penalty, arm bullet spread, and no effect from torso,
+  head, friendly or environmental damage.
+- [ ] Enable `cg_advancedHealthIndicator` for a Medic and verify only a
+  currently identified visible teammate or a teammate with an active Medic
+  voice request shows arm/leg severity and bleeding status. Verify severity is
+  appended to the existing request marker until its expiry. Test aiming through
+  walls, an enemy, spectator/camera, userinfo opt-out, target disconnect/team
+  change and stale-command expiry.
+- [ ] Use a friendly Medic health pack on an injured teammate at full and
+  reduced health. Verify injuries stop, normal healing/awards are preserved,
+  and map, enemy or unrelated packs cannot treat the state.
 
 ## Baseline and Last Man Standing
 

@@ -11,6 +11,7 @@
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_parazit.h>
 #include <game/g_weaponscripts.h>
+#include <game/parazit_body_injury_rules.h>
 #include <game/parazit_camera_rules.h>
 #include <climits>
 
@@ -3712,6 +3713,12 @@ float G_GetWeaponSpread(int weapon) {
     return spread * BG_WeaponScriptValue(weapon, WSF_SPREAD_RATIO, 1);
 }
 
+static float G_ArmInjurySpreadMultiplier(const gentity_t *attacker) {
+	const int severity = G_GetArmInjurySeverity(attacker);
+	return parazit::ArmInjurySpreadPercent(
+		severity, g_parazitArmSpreadPenalty.integer) * 0.01f;
+}
+
 #define LUGER_SPREAD	G_GetWeaponSpread(WP_LUGER)
 #define LUGER_DAMAGE	G_GetWeaponDamage(WP_LUGER) // JPW
 
@@ -4074,6 +4081,7 @@ void Bullet_Fire (gentity_t *ent, float spread, int damage, qboolean distance_fa
 			break;
 	}
 
+	spread *= G_ArmInjurySpreadMultiplier(ent);
  	Bullet_Endpos(ent, spread, &end);
 
     Bullet_Fire_Extended( ent, ent, __muzzleTrace, end, damage, distance_falloff, false );
@@ -4120,8 +4128,9 @@ void Weapon_M97( gentity_t *ent ) {
         float		r, u;
 
         // Get the endpoint
-		r = Q_crandom( &seed ) * G_GetWeaponSpread(WP_M97) * 16;
-		u = Q_crandom( &seed ) * G_GetWeaponSpread(WP_M97) * 16;
+		const float injurySpread = G_ArmInjurySpreadMultiplier(ent);
+		r = Q_crandom( &seed ) * G_GetWeaponSpread(WP_M97) * injurySpread * 16;
+		u = Q_crandom( &seed ) * G_GetWeaponSpread(WP_M97) * injurySpread * 16;
 		VectorMA( ev->s.pos.trBase, 8192 * 16, __forward, end);
 		VectorMA (end, r, __right, end);
 		VectorMA (end, u, __up, end);

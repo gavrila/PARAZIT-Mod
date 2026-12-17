@@ -865,8 +865,9 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 
 //======================================================================
 
-static qboolean G_HealthPackCanTreatBleeding( gentity_t *pack, gentity_t *patient ) {
-	if (!pack || !patient || !patient->client || !G_IsBleeding(patient) ||
+static qboolean G_HealthPackCanTreatCondition( gentity_t *pack, gentity_t *patient ) {
+	if (!pack || !patient || !patient->client ||
+		(!G_IsBleeding(patient) && !G_HasBodyInjury(patient)) ||
 		!pack->parent || !pack->parent->inuse || !pack->parent->client ||
 		pack->parent->client->sess.playerType != PC_MEDIC ||
 		(pack->parent != patient && !OnSameTeam(pack->parent, patient))) {
@@ -877,7 +878,7 @@ static qboolean G_HealthPackCanTreatBleeding( gentity_t *pack, gentity_t *patien
 
 int Pickup_Health (gentity_t *ent, gentity_t *other) {
 	int max;
-	const qboolean treatsBleeding = G_HealthPackCanTreatBleeding(ent, other);
+	const qboolean treatsCondition = G_HealthPackCanTreatCondition(ent, other);
 
 	// Jaybird - poison syringes
 	// do NOT let them pick up health that is either theirs or does not have an owner
@@ -917,11 +918,12 @@ int Pickup_Health (gentity_t *ent, gentity_t *other) {
 			max = int(max * 1.12f);
 	}
 
-	// A friendly Medic pack can stop bleeding even if its patient needs no HP.
+	// A friendly Medic pack can treat injury/bleeding even if its patient needs no HP.
 	if (other->health >= max) {
-		if (!treatsBleeding)
+		if (!treatsCondition)
 			return 0;
 		G_ResetBleeding(other);
+		G_ResetBodyInjuries(other);
 		return -1;
 	}
 
@@ -948,8 +950,10 @@ int Pickup_Health (gentity_t *ent, gentity_t *other) {
 		other->health = max;
 	other->client->ps.stats[STAT_HEALTH] = other->health;
 
-	if (treatsBleeding)
+	if (treatsCondition) {
 		G_ResetBleeding(other);
+		G_ResetBodyInjuries(other);
+	}
 
 	// Omni-bot event
 	if (ent->parent)
@@ -1096,11 +1100,11 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
     }
 
 	// the same pickup rules are used for client side and server side
-	const qboolean canTreatBleeding = (ent->item->giType == IT_HEALTH &&
-		G_HealthPackCanTreatBleeding(ent, other)) ? qtrue : qfalse;
+	const qboolean canTreatCondition = (ent->item->giType == IT_HEALTH &&
+		G_HealthPackCanTreatCondition(ent, other)) ? qtrue : qfalse;
 	if ( ent->droppedMagazineAmmo == WP_NONE &&
 		 !BG_CanItemBeGrabbed( &ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam ) &&
-		 !canTreatBleeding ) {
+		 !canTreatCondition ) {
 		return;
 	}
 

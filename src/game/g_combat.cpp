@@ -7,6 +7,7 @@
 
 #include <bgame/impl.h>
 #include "parazit_globals.h"
+#include "parazit_body_injury_rules.h"
 #include "parazit_bleeding_rules.h"
 #include "parazit_combat_rewards.h"
 #include <omnibot/et/g_etbot_interface.h>
@@ -498,6 +499,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		return;
 	}
 	G_ResetBleeding(self);
+	G_ResetBodyInjuries(self);
 	// Player isn't playing dead now, he really is dead!
 	self->client->ps.eFlags &= ~EF_PLAYDEAD;
 
@@ -1024,7 +1026,8 @@ void G_StartBleeding( gentity_t *target, gentity_t *attacker, int mod, int damag
 	if (!g_parazitBleeding.integer || !target || !target->client ||
 		!attacker || !attacker->client || target == attacker ||
 		(dflags & DAMAGE_NO_STATS) || damage <= 0 ||
-		target->health <= 0 || target->client->pers.connected != CON_CONNECTED ||
+		target->health <= 0 || target->s.number < 0 || target->s.number >= level.maxclients ||
+		target->client->pers.connected != CON_CONNECTED ||
 		cvars::gameState.ivalue != GS_PLAYING ||
 		(targetTeam != TEAM_AXIS && targetTeam != TEAM_ALLIES) ||
 		(attackerTeam != TEAM_AXIS && attackerTeam != TEAM_ALLIES) ||
@@ -1101,6 +1104,115 @@ void G_UpdateBleeding( gentity_t *target ) {
 	// bypass weapon, hit, accuracy and kill-assist damage statistics.
 	G_Damage(target, attacker, attacker, NULL, NULL, damage,
 		DAMAGE_NO_KNOCKBACK | DAMAGE_NO_STATS, mod);
+}
+
+int G_GetArmInjurySeverity( const gentity_t *target ) {
+	if (!g_parazitInjuries.integer || !g_parazitArmInjury.integer ||
+		!target || !target->client || target->client->armInjuryEndTime <= level.time) {
+		return 0;
+	}
+	return target->client->armInjurySeverity;
+}
+
+int G_GetLegInjurySeverity( const gentity_t *target ) {
+	if (!g_parazitInjuries.integer || !g_parazitLegInjury.integer ||
+		!target || !target->client || target->client->legInjuryEndTime <= level.time) {
+		return 0;
+	}
+	return target->client->legInjurySeverity;
+}
+
+qboolean G_HasBodyInjury( const gentity_t *target ) {
+	return (G_GetArmInjurySeverity(target) > 0 || G_GetLegInjurySeverity(target) > 0)
+		? qtrue : qfalse;
+}
+
+void G_ResetBodyInjuries( gentity_t *target ) {
+	if (!target || !target->client) {
+		return;
+	}
+	gclient_t *client = target->client;
+	client->armInjuryStartTime = 0;
+	client->armInjuryEndTime = 0;
+	client->armInjuryLastHitTime = 0;
+	client->armInjurySeverity = 0;
+	client->legInjuryStartTime = 0;
+	client->legInjuryEndTime = 0;
+	client->legInjuryLastHitTime = 0;
+	client->legInjurySeverity = 0;
+}
+
+void G_UpdateBodyInjuries( gentity_t *target ) {
+	if (!target || !target->client) {
+		return;
+	}
+	gclient_t *client = target->client;
+	if (!g_parazitInjuries.integer || !g_parazitArmInjury.integer ||
+		client->armInjuryEndTime <= level.time) {
+		client->armInjuryStartTime = 0;
+		client->armInjuryEndTime = 0;
+		client->armInjuryLastHitTime = 0;
+		client->armInjurySeverity = 0;
+	}
+	if (!g_parazitInjuries.integer || !g_parazitLegInjury.integer ||
+		client->legInjuryEndTime <= level.time) {
+		client->legInjuryStartTime = 0;
+		client->legInjuryEndTime = 0;
+		client->legInjuryLastHitTime = 0;
+		client->legInjurySeverity = 0;
+	}
+}
+
+void G_RecordBodyInjury( gentity_t *target, gentity_t *attacker, int region, int damage ) {
+	if (!g_parazitInjuries.integer || !target || !target->client ||
+		!attacker || !attacker->client || target == attacker ||
+		target->health <= 0 || target->client->pers.connected != CON_CONNECTED ||
+		attacker->s.number < 0 || attacker->s.number >= level.maxclients ||
+		attacker->client->pers.connected != CON_CONNECTED ||
+		cvars::gameState.ivalue != GS_PLAYING ||
+		!((target->client->sess.sessionTeam == TEAM_AXIS ||
+		   target->client->sess.sessionTeam == TEAM_ALLIES) &&
+		  (attacker->client->sess.sessionTeam == TEAM_AXIS ||
+		   attacker->client->sess.sessionTeam == TEAM_ALLIES)) ||
+		OnSameTeam(target, attacker) ||
+		damage < parazit::BodyInjuryMinDamage(g_parazitInjuryMinDamage.integer)) {
+		return;
+	}
+
+	const int duration = parazit::BodyInjuryDuration(g_parazitInjuryDuration.integer);
+	const int maximumDuration =
+		parazit::BodyInjuryMaximumDuration(duration, g_parazitInjuryMaxDuration.integer);
+	gclient_t *client = target->client;
+
+	int *startTime = nullptr;
+	int *endTime = nullptr;
+	int *lastHitTime = nullptr;
+	int *severity = nullptr;
+	if (region == HR_ARMS && g_parazitArmInjury.integer) {
+		startTime = &client->armInjuryStartTime;
+		endTime = &client->armInjuryEndTime;
+		lastHitTime = &client->armInjuryLastHitTime;
+		severity = &client->armInjurySeverity;
+	} else if (region == HR_LEGS && g_parazitLegInjury.integer) {
+		startTime = &client->legInjuryStartTime;
+		endTime = &client->legInjuryEndTime;
+		lastHitTime = &client->legInjuryLastHitTime;
+		severity = &client->legInjurySeverity;
+	} else {
+		return;
+	}
+
+	const bool active = *endTime > level.time;
+	if (!active) {
+		*startTime = level.time;
+		*severity = 0;
+	}
+	if (!active || level.time - *lastHitTime >= 500) {
+		*severity = parazit::BodyInjurySeverityAfterHit(*severity, active);
+		*lastHitTime = level.time;
+	}
+	*endTime = parazit::BodyInjuryRefreshEndTime(level.time, *startTime,
+		*endTime, duration, maximumDuration);
 }
 
 void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const vec3_t in_dir, vec3_t point, int damage, int dflags, int mod ) {

@@ -760,6 +760,7 @@ typedef struct {
 	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
 	bool		constructionHudInfo;
+	bool		advancedHealthInfo;
 	bool		parazitRifleTest;
 	bool		parazitAutomatics;
 	weapon_stat_t arsenalStats[parazitArsenalSlotCount];
@@ -1025,6 +1026,25 @@ struct gclient_s {
 	int			bleedAttackerConnectTime;
 	int			bleedMeansOfDeath;
 	qboolean	suppressDamageStats;
+	int			medicRequestTarget;
+	int			medicRequestConnectTime;
+	int			medicRequestUntil;
+	int			armInjuryStartTime;
+	int			armInjuryEndTime;
+	int			armInjuryLastHitTime;
+	int			armInjurySeverity;
+	int			legInjuryStartTime;
+	int			legInjuryEndTime;
+	int			legInjuryLastHitTime;
+	int			legInjurySeverity;
+	struct {
+		int targetClient;
+		int armSeverity;
+		int legSeverity;
+		int bleeding;
+		int sentTime;
+	} injuryHud;
+	int			nextInjuryHudTime;
 
 	int			lastConstructibleBlockingWarnTime;
 	int			lastConstructibleBlockingWarnEnt;
@@ -1553,6 +1573,13 @@ void G_StartBleeding( gentity_t *target, gentity_t *attacker, int mod, int damag
 void G_UpdateBleeding( gentity_t *target );
 void G_ResetBleeding( gentity_t *target );
 qboolean G_IsBleeding( const gentity_t *target );
+void G_RecordBodyInjury( gentity_t *target, gentity_t *attacker, int region, int damage );
+void G_UpdateBodyInjuries( gentity_t *target );
+void G_ResetBodyInjuries( gentity_t *target );
+int G_GetArmInjurySeverity( const gentity_t *target );
+int G_GetLegInjurySeverity( const gentity_t *target );
+qboolean G_HasBodyInjury( const gentity_t *target );
+void G_UpdateInjuryHud( gentity_t *viewer );
 void TossClientItems( gentity_t *self );
 // Jaybird
 void G_displayLastKill();
@@ -1997,6 +2024,14 @@ extern vmCvar_t		g_parazitBleedDamage;
 extern vmCvar_t		g_parazitBleedInterval;
 extern vmCvar_t		g_parazitBleedDuration;
 extern vmCvar_t		g_parazitBleedMaxDuration;
+extern vmCvar_t		g_parazitInjuries;
+extern vmCvar_t		g_parazitArmInjury;
+extern vmCvar_t		g_parazitLegInjury;
+extern vmCvar_t		g_parazitInjuryMinDamage;
+extern vmCvar_t		g_parazitInjuryDuration;
+extern vmCvar_t		g_parazitInjuryMaxDuration;
+extern vmCvar_t		g_parazitLegSpeedPenalty;
+extern vmCvar_t		g_parazitArmSpreadPenalty;
 
 // What level of detail do we want script printing to go to.
 extern vmCvar_t		g_scriptDebugLevel;

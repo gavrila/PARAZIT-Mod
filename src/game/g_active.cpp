@@ -2,6 +2,7 @@
 #include <game/g_antirush.h>
 #include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
+#include "parazit_body_injury_rules.h"
 
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -1563,12 +1564,19 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 
 	client->ps.aiState = AISTATE_COMBAT;
 	client->ps.gravity = g_gravity.integer;
+	G_UpdateBodyInjuries(ent);
 
 	// set speed
 	client->ps.speed = g_speed.integer;
 
 	if( client->speedScale )				// Goalitem speed scale
 		client->ps.speed = int( client->ps.speed * (client->speedScale * 0.01f) );
+	const int legInjurySeverity = G_GetLegInjurySeverity(ent);
+	if (legInjurySeverity > 0) {
+		const int speedPercent = parazit::LegInjurySpeedPercent(
+			legInjurySeverity, g_parazitLegSpeedPenalty.integer);
+		client->ps.speed = int(client->ps.speed * (speedPercent * 0.01f));
+	}
 
 	// set up for pmove
 	oldEventSequence = client->ps.eventSequence;
@@ -1768,6 +1776,7 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 	}
 
 	G_UpdateTacticalAmmoStatus( ent );
+	G_UpdateInjuryHud( ent );
 
 	// Omni-bot: used for class changes, bot will /kill 2 seconds before spawn
 	Bot_Util_CheckForSuicide(ent);

@@ -1872,6 +1872,21 @@ void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *id, qboo
 		}
 	}
 
+	// Medic request markers already make this teammate explicitly visible to
+	// the receiving Medic. Retain the request locally so the same authorized
+	// marker can carry optional injury severity without exposing a team list.
+	if ((mode == SAY_TEAM || mode == SAY_BUDDY) && id && !Q_stricmp(id, "Medic") &&
+		ent->client && ent->client->health > 0 &&
+		(ent->client->sess.sessionTeam == TEAM_AXIS || ent->client->sess.sessionTeam == TEAM_ALLIES) &&
+		other->client->sess.playerType == PC_MEDIC &&
+		other->client->pers.advancedHealthInfo && other->client->health > 0 &&
+		other->client->sess.sessionTeam == ent->client->sess.sessionTeam &&
+		ent != other && cvars::gameState.ivalue == GS_PLAYING) {
+		other->client->medicRequestTarget = ent->s.number;
+		other->client->medicRequestConnectTime = ent->client->pers.connectTime;
+		other->client->medicRequestUntil = level.time + 8000;
+	}
+
 	if( mode == SAY_TEAM ) {
 		color = COLOR_CYAN;
 		cmd = "vtchat";
@@ -3738,6 +3753,103 @@ void G_UpdateTacticalAmmoStatus( gentity_t *ent ) {
 	const auto status = available >= capacity ? PARAZIT_AMMO_FULL :
 		available <= (loadedOnly ? capacity / 4 : clipSize) ? PARAZIT_AMMO_LOW : PARAZIT_AMMO_READY;
 	trap_SendServerCommand( ent->s.number, va("%s %d %d", PARAZIT_AMMO_STATUS_COMMAND, identified, status) );
+}
+
+void G_UpdateInjuryHud( gentity_t *ent ) {
+	if (!ent || !ent->client) {
+		return;
+	}
+
+	gclient_t &viewer = *ent->client;
+	int targetNum = -1;
+	int armSeverity = 0;
+	int legSeverity = 0;
+	int bleeding = 0;
+	const bool allowed = viewer.pers.advancedHealthInfo &&
+		viewer.pers.connected == CON_CONNECTED &&
+		viewer.sess.playerType == PC_MEDIC &&
+		(g_parazitInjuries.integer || g_parazitBleeding.integer) &&
+		cvars::gameState.ivalue == GS_PLAYING &&
+		level.match_pause == PAUSE_NONE &&
+		!(viewer.ps.eFlags & EF_VIEWING_CAMERA) &&
+		viewer.ps.viewlocked == 0 &&
+		G_CanShareAmmo(ent);
+	auto &state = viewer.injuryHud;
+	if (!allowed) {
+		if (state.targetClient >= 0) {
+			trap_SendServerCommand(ent->s.number, "xinjury -1 0 0 0");
+			state = {};
+			state.targetClient = -1;
+		}
+		return;
+	}
+	if (level.time < viewer.nextInjuryHudTime) {
+		return;
+	}
+	viewer.nextInjuryHudTime = level.time + 250;
+
+	if (viewer.medicRequestUntil <= level.time) {
+		viewer.medicRequestTarget = -1;
+		viewer.medicRequestConnectTime = 0;
+		viewer.medicRequestUntil = 0;
+	}
+	gentity_t *target = nullptr;
+	if (allowed && viewer.medicRequestUntil > level.time &&
+		viewer.medicRequestTarget >= 0 && viewer.medicRequestTarget < level.maxclients &&
+		viewer.medicRequestTarget != ent->s.number) {
+		gentity_t *requester = &g_entities[viewer.medicRequestTarget];
+		if (requester->inuse && requester->client &&
+			requester->client->pers.connected == CON_CONNECTED &&
+			requester->client->pers.connectTime == viewer.medicRequestConnectTime &&
+			requester->health > 0 && OnSameTeam(ent, requester) &&
+			requester->client->sess.sessionTeam == viewer.sess.sessionTeam) {
+			target = requester;
+		} else {
+			viewer.medicRequestTarget = -1;
+			viewer.medicRequestConnectTime = 0;
+			viewer.medicRequestUntil = 0;
+		}
+	}
+
+	if (allowed && !target) {
+		const int identified = viewer.ps.identifyClient;
+		if (identified >= 0 && identified < level.maxclients && identified != ent->s.number) {
+			// Re-trace on the server so a client cannot spoof identifyClient to
+			// request a teammate's injury state through walls.
+			gentity_t *aimed = G_AimedAmmoTeammate(ent, 2048.0f);
+			if (aimed && aimed->s.number == identified && aimed->inuse && aimed->client &&
+				aimed->client->pers.connected == CON_CONNECTED &&
+				aimed->health > 0 && OnSameTeam(ent, aimed) &&
+				aimed->client->sess.sessionTeam == viewer.sess.sessionTeam) {
+				target = aimed;
+			}
+		}
+	}
+
+	if (target) {
+		targetNum = target->s.number;
+		armSeverity = G_GetArmInjurySeverity(target);
+		legSeverity = G_GetLegInjurySeverity(target);
+		bleeding = G_IsBleeding(target) ? 1 : 0;
+	}
+
+	const bool changed = state.targetClient != targetNum ||
+		state.armSeverity != armSeverity || state.legSeverity != legSeverity ||
+		state.bleeding != bleeding;
+	const bool refresh = targetNum >= 0 &&
+		(armSeverity > 0 || legSeverity > 0 || bleeding) &&
+		level.time >= state.sentTime + 750;
+	if (!changed && !refresh) {
+		return;
+	}
+
+	trap_SendServerCommand(ent->s.number,
+		va("xinjury %d %d %d %d", targetNum, armSeverity, legSeverity, bleeding));
+	state.targetClient = targetNum;
+	state.armSeverity = armSeverity;
+	state.legSeverity = legSeverity;
+	state.bleeding = bleeding;
+	state.sentTime = level.time;
 }
 
 
