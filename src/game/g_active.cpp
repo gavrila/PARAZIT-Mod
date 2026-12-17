@@ -1579,6 +1579,7 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 		client->ps.speed = int(client->ps.speed * (speedPercent * 0.01f));
 	}
 	G_UpdateExplosionSlowdown(ent);
+	G_UpdateShellShock(ent);
 	const int explosionSlowSeverity = G_GetExplosionSlowdownSeverity(ent);
 	if (explosionSlowSeverity > 0) {
 		const int speedPercent = parazit::ExplosionSlowdownSpeedPercent(

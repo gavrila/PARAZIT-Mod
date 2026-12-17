@@ -1227,6 +1227,7 @@ static void CG_MapRestart( void ) {
 	cg.hitmarker = {};
 	cg.damageIndicator = {};
 	cg.constructionHud = {};
+	cg.shellShock = {};
 
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );
@@ -2835,6 +2836,40 @@ static void CG_ServerCommand( void ) {
 			cg.injuryHud.legSeverity = static_cast<int>(values[2]);
 			cg.injuryHud.bleeding = static_cast<int>(values[3]);
 			cg.injuryHud.expires = cg.time + 1250;
+		}
+		return;
+	}
+
+	// xshellshock is a private self-only shell-shock state update; the local
+	// client controls which optional effects are enabled with its own cvar.
+	if (!Q_stricmp(cmd, "xshellshock")) {
+		const bool wasActive = cg.shellShock.expires > cg.time;
+		const int previousSeverity = cg.shellShock.severity;
+		cg.shellShock = {};
+		if (trap_Argc() != 4) return;
+		long values[3];
+		for (int i = 0; i < 3; ++i) {
+			const char *arg = CG_Argv(i + 1);
+			char *end = nullptr;
+			values[i] = strtol(arg, &end, 10);
+			if (end == arg || *end != '\0') return;
+		}
+		if (values[0] < 0 || values[0] > 3 || values[1] < 0 || values[1] > 30000 ||
+			values[2] < 0 || values[2] > 200 ||
+			(values[0] == 0 && (values[1] != 0 || values[2] != 0))) {
+			return;
+		}
+		if (values[0] == 0 || values[1] == 0) {
+			return;
+		}
+		cg.shellShock.severity = static_cast<int>(values[0]);
+		cg.shellShock.expires = cg.time + static_cast<int>(values[1]);
+		cg.shellShock.intensity = static_cast<int>(values[2]);
+		cg.shellShock.startTime = cg.time;
+		cg.shellShock.duration = static_cast<int>(values[1]);
+		if ((cg_shellShockEffects.integer & 4) && cgs.media.sfx_parazitShellShockRing &&
+			(!wasActive || cg.shellShock.severity > previousSeverity)) {
+			trap_S_StartLocalSound(cgs.media.sfx_parazitShellShockRing, CHAN_LOCAL_SOUND);
 		}
 		return;
 	}

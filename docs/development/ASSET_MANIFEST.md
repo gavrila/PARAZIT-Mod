@@ -9,6 +9,7 @@ are added by this change.
 Remaining reproducible combat media:
 - `models/parazit/charges/{canvas,waxed}.*`: original charge model and texture variants.
 - `sound/parazit/explosion_tail.wav`: original generated explosion audio.
+- `sound/parazit/shellshock_ring.wav`: original generated shell-shock ringing audio.
 - `scripts/parazit_charges.shader`: charge rendering configuration.
 
 Original project media is licensed under CC BY 4.0 (see `ASSET_LICENSE.txt`).

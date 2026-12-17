@@ -119,6 +119,17 @@ team-balance scenarios.
   Verify friendly, self, environmental/map and below-threshold explosions do
   not trigger the penalty, and existing damage, knockback, stats and kill
   attribution are unchanged.
+- [ ] With `g_parazitShellShock` at its default `0`, verify baseline damage,
+  camera, HUD and sound are unchanged. Enable it on an isolated server and
+  apply enemy explosions above and below `g_parazitShellShockMinDamage`:
+  verify severity caps at three, repeated hits within 500 ms do not escalate,
+  duration refreshes respect `g_parazitShellShockMaxDuration`, intensity
+  respects `g_parazitShellShockIntensity`, and the private state clears on
+  expiry, death, respawn, disconnect, map restart and server disable.
+  Verify friendly, self, environmental/map, spectator and demo sources never
+  trigger it, and test `cg_shellShockEffects` values `0`, `1`, `3` and `7`
+  (screen, camera sway, audio) independently, including accessibility removal
+  of camera sway while HUD/audio remain enabled.
 
 ## Baseline and Last Man Standing
 

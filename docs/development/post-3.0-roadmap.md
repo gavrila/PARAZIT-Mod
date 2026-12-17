@@ -47,7 +47,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | Combat 3 | Explosion Mobility Penalty | Implemented; current build/runtime verification pending |
 | Combat 1 | Advanced Bleeding | Implemented with 139; final build/CI and runtime verification pending |
 | Combat 6 | Advanced Weapon Recoil | Pending audit |
-| Combat 9 | Advanced Shell Shock | Merge with 137 |
+| Combat 9 | Advanced Shell Shock (137) | Implemented; current build/runtime verification pending |
 | Combat 18 | Advanced Wound Effects | Pending audit |
 | Combat 19 | Dynamic Death Animations | Pending audit |
 | Old 2.6.0 arsenal | Nine weapon models, textures, HUD, meshes, animations, sounds, identities, stats, ammo, pickups, Limbo, packaging | SUSPENDED; no retired weapons or assets |
@@ -55,6 +55,8 @@ All pending rows require duplicate audit. Partial implementations are not comple
 Registered bleeding CVARs: `g_parazitBleeding=0`, `g_parazitBleedMinDamage=20`, `g_parazitBleedDamage=2`, `g_parazitBleedInterval=1500`, `g_parazitBleedDuration=6000`, and `g_parazitBleedMaxDuration=12000`. Registered injury CVARs: `g_parazitInjuries=0`, independent `g_parazitArmInjury=0` / `g_parazitLegInjury=0` switches, `g_parazitInjuryMinDamage=20`, duration `10000` ms, maximum `30000` ms, and severity-scaled spread/speed penalties defaulting to `15%` per level. `cg_advancedHealthIndicator` remains default off and is opt-in via userinfo for Medic injury detail. All new effects remain disabled by default.
 
 Registered explosion-mobility CVARs: `g_parazitExplosionSlowdown=0`, `g_parazitExplosionSlowMinDamage=20`, `g_parazitExplosionSlowDuration=4000` ms, `g_parazitExplosionSlowMaxDuration=12000` ms, and `g_parazitExplosionSlowPercent=20` per severity level (capped at 60%).
+
+Registered shell-shock CVARs: server `g_parazitShellShock=0`, `g_parazitShellShockMinDamage=20`, `g_parazitShellShockDuration=3000` ms, `g_parazitShellShockMaxDuration=9000` ms, `g_parazitShellShockIntensity=100`; client `cg_shellShockEffects=7` (bit 1 screen, bit 2 camera sway, bit 4 audio; `0` gives optional audio/camera reduction while retaining server state). All disabled or effect-free at the stock baseline.
 
 Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evidence dashboard to administrators. Cinematic Death Camera is not Bangalore/Landmine Camera. Use original/licensed media only.
 
@@ -123,3 +125,10 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Implemented the optional `g_parazitExplosionSlowdown 0` server system. Only post-mitigation positive explosion damage from a connected enemy player (existing `G_WeaponIsExplosive` means-of-death set, excluding self/friendly/map sources) starts or refreshes one bounded per-life penalty. Severity caps at three, repeated hits within 500 ms do not escalate, and the end time is capped by the per-life maximum duration. No health damage, stats, playerState, protocol layout or database fields are added.
 - Severity scales the existing server `playerState.speed` after the optional leg-injury scale (each bounded, penalties multiply). The penalty scales from default `20%` per level with a `60%` cap, expires on its own, and is cleared on death, respawn, disconnect or feature disable. All state is per-life server memory only.
 - Added bounded pure-rule checks to the existing C++ rules test. Registered CVARs: `g_parazitExplosionSlowdown=0`, `g_parazitExplosionSlowMinDamage=20`, `g_parazitExplosionSlowDuration=4000`, `g_parazitExplosionSlowMaxDuration=12000`, `g_parazitExplosionSlowPercent=20`; generated starter config and CVAR reference updated (389 unique registrations). Runtime validation remains pending.
+
+### Combat increment 4 - advanced shell shock (137 / Combat 9)
+
+- Implemented the optional `g_parazitShellShock 0` server system. Only post-mitigation positive explosion damage from a connected enemy player (existing `G_WeaponIsExplosive` means-of-death set, excluding self/friendly/map sources) starts or refreshes one bounded per-life state. Severity caps at three, repeated hits within 500 ms do not escalate, and refresh end time is bounded by the per-life cap. No damage, stats, playerState, protocol layout or database fields are added.
+- The server sends only the affected player's private `xshellshock severity remaining intensity` update and a private `xshellshock 0 0 0` clear on expiry, death, respawn, disconnect or feature disable. The client stores it in per-life client memory only and rejects malformed, stale or out-of-range values. All client effects are opt-in via `cg_shellShockEffects` (default 7: 1 screen edge/tint, 2 camera sway, 4 audio; set 0 for no effects); `cg_shellShockEffects` is exposed in Display.
+- Added an original procedurally generated ringing-audio asset (`pak/sound/parazit/shellshock_ring.wav`, generator `build-tools/generate_shellshock_audio.py` under CC BY 4.0 project media terms) and registered it with the existing combat media checks. Added rule-bound C++ tests for bounds, escalation, refresh caps and remaining time. Runtime/manual gameplay verification remains unexecuted.
+- Registered server CVARs: `g_parazitShellShock=0`, `g_parazitShellShockMinDamage=20`, `g_parazitShellShockDuration=3000`, `g_parazitShellShockMaxDuration=9000`, `g_parazitShellShockIntensity=100`; regenerated `pkg/parazit.cfg.m4` and `docs/SERVER_CVARS.md`.

@@ -299,6 +299,7 @@ vmCvar_t cg_damageIndicatorPalette;
 vmCvar_t cg_damageIndicatorOpacity;
 vmCvar_t cg_damageIndicatorDuration;
 vmCvar_t cg_damageIndicatorIntensity;
+vmCvar_t cg_shellShockEffects;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
 
@@ -607,6 +608,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_damageIndicatorOpacity, "cg_damageIndicatorOpacity", "80", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorDuration, "cg_damageIndicatorDuration", "650", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorIntensity, "cg_damageIndicatorIntensity", "100", CVAR_ARCHIVE },
+	{ &cg_shellShockEffects, "cg_shellShockEffects", "7", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },
 
@@ -1401,6 +1403,7 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.sfx_airstrikeDist =	trap_S_RegisterSound( "sound/weapons/airstrike/airstrike_expl_far.wav", qfalse );
 
 	cgs.media.sfx_parazitExplosionTail = trap_S_RegisterSound( "sound/parazit/explosion_tail.wav", qfalse );
+	cgs.media.sfx_parazitShellShockRing = trap_S_RegisterSound( "sound/parazit/shellshock_ring.wav", qfalse );
 	cgs.media.sfx_dynamiteexp =		trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl.wav", qfalse );
 	cgs.media.sfx_dynamiteexpDist = trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl_far.wav", qfalse );
 

@@ -18,6 +18,9 @@ ASSETS = {
     "generate_explosion_audio.py": (
         "pak/sound/parazit/explosion_tail.wav",
     ),
+    "generate_shellshock_audio.py": (
+        "pak/sound/parazit/shellshock_ring.wav",
+    ),
 }
 
 RESTRICTED_ASSETS = {

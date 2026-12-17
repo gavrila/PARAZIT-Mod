@@ -1,6 +1,7 @@
 #include "../src/game/parazit_bleeding_rules.h"
 #include "../src/game/parazit_body_injury_rules.h"
 #include "../src/game/parazit_explosion_slowdown_rules.h"
+#include "../src/game/parazit_shell_shock_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -75,5 +76,28 @@ int main() {
 		ExplosionSlowdownSpeedPercent(3, 100) == 40 &&
 		ExplosionSlowdownSpeedPercent(3, -5) == 100,
 		"explosion-mobility penalties are severity-scaled and bounded");
+
+	check(ShellShockMinDamage(-1) == 1 && ShellShockMinDamage(101) == 100,
+		"shell-shock eligibility threshold is bounded");
+	check(ShellShockDuration(0) == 1000 && ShellShockDuration(90000) == 15000,
+		"shell-shock duration is bounded");
+	check(ShellShockMaximumDuration(3000, 1000) == 3000 &&
+		ShellShockMaximumDuration(3000, 90000) == 30000,
+		"shell-shock maximum duration is bounded and not shorter than one duration");
+	check(ShellShockSeverityAfterHit(0, false) == 1 &&
+		ShellShockSeverityAfterHit(1, true) == 2 &&
+		ShellShockSeverityAfterHit(3, true) == 3,
+		"shell-shock severity increases to a fixed cap");
+	check(ShellShockRefreshEndTime(2000, 1000, 6000, 3000, 9000) == 6000 &&
+		ShellShockRefreshEndTime(8000, 1000, 9000, 3000, 9000) == 10000 &&
+		ShellShockRefreshEndTime(10000, 1000, 10000, 3000, 9000) == 10000,
+		"shell-shock refreshes are bounded by hit and per-life cap");
+	check(ShellShockIntensity(-1) == 0 && ShellShockIntensity(100) == 100 &&
+		ShellShockIntensity(500) == 200,
+		"shell-shock intensity is bounded");
+	check(ShellShockRemaining(5000, 2000) == 3000 &&
+		ShellShockRemaining(2000, 2000) == 0 &&
+		ShellShockRemaining(1000, 2000) == 0,
+		"shell-shock remaining time never reports expired state");
 	return 0;
 }

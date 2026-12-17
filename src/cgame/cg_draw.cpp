@@ -6250,6 +6250,47 @@ static void CG_DrawBleedingIndicator() {
 	CG_DrawSmallStringColor(x, y, label, accent);
 }
 
+static void CG_DrawShellShock() {
+	const int effects = cg_shellShockEffects.integer;
+	if (!(effects & 1) || cg.shellShock.expires <= cg.time ||
+		cg.shellShock.severity <= 0 || cg.cameraMode || cg.renderingThirdPerson ||
+		cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView || !cg.snap) {
+		return;
+	}
+	const playerState_t &ps = cg.snap->ps;
+	if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL ||
+		ps.stats[STAT_HEALTH] <= 0 || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+		(ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES)) {
+		return;
+	}
+	const int remaining = cg.shellShock.expires - cg.time;
+	const int duration = cg.shellShock.duration > 0 ? cg.shellShock.duration : 1;
+	float fade = static_cast<float>(remaining) / static_cast<float>(duration);
+	if (fade > 1.f) fade = 1.f;
+	if (fade < 0.f) fade = 0.f;
+	const int severity = cg.shellShock.severity > 3 ? 3 : cg.shellShock.severity;
+	int intensity = cg.shellShock.intensity;
+	if (intensity < 0) intensity = 0;
+	if (intensity > 200) intensity = 200;
+	const float strength = fade * severity * (intensity * 0.01f);
+	if (strength <= 0.01f) {
+		return;
+	}
+	// Subtle non-flashing warm tint and edge bands; their opacity recovers
+	// continuously as the server-supplied interval runs out.
+	vec4_t edge = {0.16f, 0.12f, 0.08f, 0.05f * strength};
+	if (edge[3] > 0.35f) edge[3] = 0.35f;
+	const float bandX = SCREEN_WIDTH * 0.07f;
+	const float bandY = SCREEN_HEIGHT * 0.07f;
+	CG_FillRect(0, 0, SCREEN_WIDTH, bandY, edge);
+	CG_FillRect(0, SCREEN_HEIGHT - bandY, SCREEN_WIDTH, bandY, edge);
+	CG_FillRect(0, 0, bandX, SCREEN_HEIGHT, edge);
+	CG_FillRect(SCREEN_WIDTH - bandX, 0, bandX, SCREEN_HEIGHT, edge);
+	vec4_t tint = {0.38f, 0.33f, 0.22f, 0.035f * strength};
+	if (tint[3] > 0.08f) tint[3] = 0.08f;
+	CG_FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, tint);
+}
+
 static void CG_Draw2D( void ) {
 	CG_ScreenFade();
 
@@ -6288,6 +6329,7 @@ static void CG_Draw2D( void ) {
 
 	if( !cg.cameraMode ) {
 		CG_DrawFlashBlendBehindHUD();
+		CG_DrawShellShock();
 
 		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
 			CG_DrawSpectator();

@@ -1051,6 +1051,12 @@ struct gclient_s {
 	int			explosionSlowEndTime;
 	int			explosionSlowLastHitTime;
 	int			explosionSlowSeverity;
+	// Optional server-authoritative shell shock; per-life state stays outside
+	// playerState, persistent statistics and the database.
+	int			shellShockStartTime;
+	int			shellShockEndTime;
+	int			shellShockLastHitTime;
+	int			shellShockSeverity;
 
 	int			lastConstructibleBlockingWarnTime;
 	int			lastConstructibleBlockingWarnEnt;
@@ -1590,6 +1596,10 @@ void G_ApplyExplosionSlowdown( gentity_t *target, gentity_t *attacker, int mod, 
 void G_UpdateExplosionSlowdown( gentity_t *target );
 void G_ResetExplosionSlowdown( gentity_t *target );
 int G_GetExplosionSlowdownSeverity( const gentity_t *target );
+void G_ApplyShellShock( gentity_t *target, gentity_t *attacker, int mod, int damage );
+void G_UpdateShellShock( gentity_t *target );
+void G_ResetShellShock( gentity_t *target );
+int G_GetShellShockSeverity( const gentity_t *target );
 void TossClientItems( gentity_t *self );
 // Jaybird
 void G_displayLastKill();
@@ -2047,6 +2057,11 @@ extern vmCvar_t		g_parazitExplosionSlowMinDamage;
 extern vmCvar_t		g_parazitExplosionSlowDuration;
 extern vmCvar_t		g_parazitExplosionSlowMaxDuration;
 extern vmCvar_t		g_parazitExplosionSlowPercent;
+extern vmCvar_t		g_parazitShellShock;
+extern vmCvar_t		g_parazitShellShockMinDamage;
+extern vmCvar_t		g_parazitShellShockDuration;
+extern vmCvar_t		g_parazitShellShockMaxDuration;
+extern vmCvar_t		g_parazitShellShockIntensity;
 
 // What level of detail do we want script printing to go to.
 extern vmCvar_t		g_scriptDebugLevel;

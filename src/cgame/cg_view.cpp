@@ -635,6 +635,27 @@ static void CG_OffsetFirstPersonView( void ) {
 		}
 	}
 
+	// Optional shell shock camera sway; render-only, bounded and fading with
+	// the private server interval. Disabled unless the client opts in.
+	if ((cg_shellShockEffects.integer & 2) && cg.shellShock.expires > cg.time &&
+		cg.shellShock.severity > 0 && !cg.demoPlayback && cg.mvTotalClients == 0 &&
+		cg.snap && cg.snap->ps.clientNum == cg.clientNum &&
+		cg.snap->ps.stats[STAT_HEALTH] > 0 &&
+		!(cg.snap->ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO))) {
+		const int remaining = cg.shellShock.expires - cg.time;
+		const int duration = cg.shellShock.duration > 0 ? cg.shellShock.duration : 1;
+		float fade = static_cast<float>(remaining) / static_cast<float>(duration);
+		if (fade > 1.f) fade = 1.f;
+		if (fade < 0.f) fade = 0.f;
+		const int severity = cg.shellShock.severity > 3 ? 3 : cg.shellShock.severity;
+		int intensity = cg.shellShock.intensity;
+		if (intensity < 0) intensity = 0;
+		if (intensity > 200) intensity = 200;
+		const float strength = fade * severity * (intensity * 0.01f);
+		angles[PITCH] += sin(cg.time * 0.019f) * 0.22f * strength;
+		angles[ROLL] += sin(cg.time * 0.013f + 0.7f) * 0.35f * strength;
+	}
+
 	// add pitch based on fall kick
 #if 0
 	ratio = ( cg.time - cg.landTime) / FALL_TIME;

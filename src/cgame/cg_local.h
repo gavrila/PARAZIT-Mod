@@ -988,6 +988,15 @@ typedef struct {
 		int bleeding;
 		int expires;
 	} injuryHud;
+	// Private server xshellshock state for the local player only. Effects are
+	// client preferences; the server remains authoritative for intensity/life.
+	struct {
+		int severity;
+		int expires;
+		int intensity;
+		int startTime;
+		int duration;
+	} shellShock;
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 
@@ -1731,6 +1740,7 @@ typedef struct {
 
 	sfxHandle_t	sfx_dynamiteexp;
 	sfxHandle_t	sfx_parazitExplosionTail;
+	sfxHandle_t	sfx_parazitShellShockRing;
 	sfxHandle_t sfx_dynamiteexpDist;
 	sfxHandle_t	sfx_spearhit;
 	sfxHandle_t	sfx_knifehit[5];
@@ -2581,6 +2591,7 @@ extern vmCvar_t cg_damageIndicatorPalette;
 extern vmCvar_t cg_damageIndicatorOpacity;
 extern vmCvar_t cg_damageIndicatorDuration;
 extern vmCvar_t cg_damageIndicatorIntensity;
+extern vmCvar_t cg_shellShockEffects;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 
