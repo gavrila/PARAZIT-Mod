@@ -1,3 +1,4 @@
+#include "parazit_hud_values.h"
 #include <bgame/impl.h> 
 
 int CG_DrawField (int x, int y, int width, int value, int charWidth, int charHeight, qboolean dodrawpic, qboolean leftAlign );		// NERVE - SMF
@@ -606,6 +607,25 @@ void CG_DrawCursorhint(rectDef_t *rect) {
 	}
 
 	trap_R_SetColor( NULL );
+
+	// Use only current, authoritative construction hints (not MG42 repair HP or a faded old hint).
+	const auto &ps = cg.snap->ps;
+	if (cg_constructionProgress.integer && cg.cursorHintIcon == HINT_CONSTRUCTIBLE &&
+	    ps.serverCursorHint == HINT_CONSTRUCTIBLE && !cg.renderingThirdPerson &&
+	    ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL && ps.stats[STAT_HEALTH] > 0 &&
+	    ps.stats[STAT_PLAYER_CLASS] == PC_ENGINEER && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO))) {
+		const int percent = parazit_hud::ConstructionPercent(ps.serverCursorHintVal);
+		const float center = rect->x + rect->w * .5f;
+		const float y = rect->y + rect->h + 4.f;
+		vec4_t background = {.06f, .07f, .06f, .8f};
+		vec4_t gold = {.95f, .76f, .36f, 1.f};
+		CG_FillRect(center - 50.f, y, 100.f, 8.f, background);
+		if (percent > 0) CG_FillRect(center - 50.f, y, static_cast<float>(percent), 8.f, gold);
+		const char *label = va("Build %d%%", percent);
+		const float width = CG_Text_Width_Ext(label, .2f, 0, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(center - width * .5f, y + 20.f, .2f, .2f, gold, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+		return;
+	}
 
 	// draw status bar under the cursor hint
 	if(cg.cursorHintValue) {

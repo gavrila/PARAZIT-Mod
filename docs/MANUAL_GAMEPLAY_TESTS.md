@@ -193,3 +193,14 @@ team-balance scenarios.
 - [ ] Cycle scoreboard overflow pages with team and spectator rows.
 
 These are pending runtime checks, not recorded passes.
+
+
+## Post-3.0: optional health and construction HUD
+
+These checks are planned, not recorded as passed.
+
+- [ ] With both new CVARs at 0, verify the existing HUD and cursor hint are unchanged.
+- [ ] Enable `cg_advancedHealthIndicator 1`; check HP/capacity and low-health colors on both HUD layouts, with stock Medic bonus and custom class max HP. Check 4:3 and widescreen.
+- [ ] As a live Medic, identify a friendly player and check HP/distance; send a team Medic request and compare the marker. Verify no enemy readout, and no new readout on class/team change, in Limbo or while following another player. Change map and reconnect; verify no stale teammate health.
+- [ ] Enable `cg_constructionProgress 1` as a live Engineer; inspect a buildable objective at zero, intermediate, and nearly complete stage progress. Check stage resets, no progress on an unrelated repair hint, and no extra bar when following or in third person.
+- [ ] Toggle both settings through Display; verify saved configuration is respected after restart.

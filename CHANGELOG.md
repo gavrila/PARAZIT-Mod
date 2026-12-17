@@ -1,5 +1,16 @@
 # PARAZIT-Mod changelog
 
+## Unreleased (post-3.0 development)
+
+### Added
+
+- Add optional `cg_advancedHealthIndicator` for own current/capacity HP and color thresholds, plus Medic teammate HP and distance in the existing crosshair/support readouts.
+- Add optional `cg_constructionProgress` for the current construction stage percentage and progress bar on the Engineer cursor hint. Both options default to off and are available in Display.
+
+### Fixed
+
+- Bound team-info row count and client indices before updating client HUD data.
+
 ## 3.0.0 (2026-12-16)
 
 ### Added

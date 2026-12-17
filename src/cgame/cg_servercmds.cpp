@@ -107,15 +107,32 @@ static void CG_ParseTeamInfo( void ) {
 	int		numSortedTeamPlayers;
 
 	numSortedTeamPlayers = atoi( CG_Argv( 1 ) );
+	// Ignore malformed or incomplete rows before indexing clientinfo.
+	if (numSortedTeamPlayers < 0 || numSortedTeamPlayers > MAX_CLIENTS ||
+	    trap_Argc() < 2 + NUMARGS * numSortedTeamPlayers) return;
+	bool present[MAX_CLIENTS] = {};
+	bool reportedTeam[TEAM_NUM_TEAMS] = {};
 
 	for ( i = 0 ; i < numSortedTeamPlayers ; i++ ) {
 		client = atoi( CG_Argv( i * NUMARGS + 2 ) );
+		if (client < 0 || client >= MAX_CLIENTS) continue;
+		const int team = cgs.clientinfo[client].team;
+		if (team == TEAM_ALLIES || team == TEAM_AXIS) {
+			present[client] = true;
+			reportedTeam[team] = true;
+		}
 
 		cgs.clientinfo[	client ].location[0] =			atoi( CG_Argv( i * NUMARGS + 3 ) ) * 64;
 		cgs.clientinfo[	client ].location[1] =			atoi( CG_Argv( i * NUMARGS + 4 ) ) * 64;
 		cgs.clientinfo[	client ].location[2] =			atoi( CG_Argv( i * NUMARGS + 5 ) ) * 64;
 		cgs.clientinfo[	client ].health =				atoi( CG_Argv( i * NUMARGS + 6 ) );
 		cgs.clientinfo[	client ].powerups =				atoi( CG_Argv( i * NUMARGS + 7 ) );
+		cgs.clientinfo[client].teamHealthKnown = present[client];
+	}
+	for (i = 0; i < MAX_CLIENTS; ++i) {
+		const int team = cgs.clientinfo[i].team;
+		if ((team == TEAM_AXIS || team == TEAM_ALLIES) && reportedTeam[team] && !present[i])
+			cgs.clientinfo[i].teamHealthKnown = false;
 	}
 }
 
@@ -1205,6 +1222,7 @@ static void CG_MapRestart( void ) {
 	przac::Client::onMapRestart();
 	cg.artilleryCameraEnd = 0;
 	cg.supportRequest = {};
+	for (auto &ci : cgs.clientinfo) ci.teamHealthKnown = false;
 	cg.tacticalAmmo = {};
 
 	if ( cg_showmiss.integer ) {

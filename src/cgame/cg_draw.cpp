@@ -1,6 +1,7 @@
 // cg_draw.c -- draw all of the graphical elements during
 // active (after loading) gameplay
 
+#include "parazit_hud_values.h"
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
 #include <bgame/parazit_arsenal.h>
@@ -3014,6 +3015,7 @@ void CG_CheckForCursorHints( void ) {
 CG_DrawCrosshairNames
 =====================
 */
+#define OBJIND_UNITS_PER_METER   52.5f
 static void CG_DrawCrosshairNames( void ) {
 	float		*color;
 	char		*name;
@@ -3398,6 +3400,25 @@ static void CG_DrawCrosshairNames( void ) {
 
 	const auto &ammo = cg.tacticalAmmo;
 	const playerState_t &ps = cg.snap->ps;
+	// Additional readout for this Medic's current identified teammate only.
+	if (cg_advancedHealthIndicator.integer && hitClient &&
+	    cg.crosshairClientNum >= 0 && cg.crosshairClientNum < MAX_CLIENTS &&
+	    cg.crosshairClientNum == ps.identifyClient && cg.crosshairClientTime == cg.time &&
+	    ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
+	    ps.stats[STAT_HEALTH] > 0 && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+	    ps.stats[STAT_PLAYER_CLASS] == PC_MEDIC &&
+	    (ps.persistant[PERS_TEAM] == TEAM_AXIS || ps.persistant[PERS_TEAM] == TEAM_ALLIES) &&
+	    cgs.clientinfo[cg.crosshairClientNum].infoValid &&
+	    cgs.clientinfo[cg.crosshairClientNum].team == ps.persistant[PERS_TEAM]) {
+		const int hp = ps.identifyClientHealth;
+		const int meters = static_cast<int>(Distance(ps.origin, cg_entities[cg.crosshairClientNum].lerpOrigin) / OBJIND_UNITS_PER_METER + .5f);
+		vec4_t tint = {.42f, .90f, 1.f, color[3]};
+		if (hp <= 25) Vector4Set(tint, 1.f, .32f, .32f, color[3]);
+		else if (hp <= 50) Vector4Set(tint, 1.f, .78f, .25f, color[3]);
+		const char *info = va("HP: %d  %d m", hp, meters);
+		const int width = CG_DrawStrlen(info) * SMALLCHAR_WIDTH;
+		CG_DrawSmallStringColor(static_cast<int>((Ccg_WideX(SCREEN_WIDTH) - width) / 2), 204, info, tint);
+	}
 	if ( hitClient && ammo.expires > cg.time && ammo.clientNum == cg.crosshairClientNum &&
 		ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
 		!(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) && ps.stats[STAT_PLAYER_CLASS] == PC_FIELDOPS &&
@@ -4375,7 +4396,7 @@ static qboolean CG_WorldCoordToScreenCoordFloat( vec3_t point, float *x, float *
 CG_DrawObjectiveIndicators / CG_WorldCoordToScreenCoordForObjective constants
 =================
 */
-#define OBJIND_UNITS_PER_METER   52.5f
+
 #define OBJIND_DIST_TEXT_MIN     0.12f
 #define OBJIND_DIST_TEXT_MAX     0.20f
 #define OBJIND_EDGE_MARGIN       18.0f  // px from screen border for edge-pinned indicators
@@ -5805,19 +5826,31 @@ static void CG_DrawPlayerStats( void ) {
 	float				h;
 	vec_t*				clr;
 
-	str = va( "%i", cg.snap->ps.stats[STAT_HEALTH] );
-	// Jaybird - Alternate Hud
-	if (cg_althud.integer == 0) {
-		w = CG_Text_Width_Ext( str, 0.25f, 0, &cgs.media.limboFont1 );
-		h = CG_Text_Height_Ext( str, 0.25f, 0, &cgs.media.limboFont1 );
-		CG_Text_Paint_Ext( SKILLS_X - 28 - w, SCREEN_HEIGHT - 4, 0.25f, 0.25f, colorWhite, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
-		CG_Text_Paint_Ext( SKILLS_X - 28 + 2, SCREEN_HEIGHT - 4, 0.2f, 0.2f, colorWhite, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
+	const int health = cg.snap->ps.stats[STAT_HEALTH];
+	const bool medicBonus = cgs.clientinfo[cg.snap->ps.clientNum].cls == PC_MEDIC && !cgs.sv_customClassMaxHP;
+	const int capacity = parazit_hud::HealthCapacity(cg.snap->ps.stats[STAT_MAX_HEALTH], medicBonus);
+	const bool advanced = cg_advancedHealthIndicator.integer && capacity > 0;
+	vec4_t healthTint = {1.f, 1.f, 1.f, 1.f};
+	if (advanced) {
+		const int percent = parazit_hud::HealthPercent(health, capacity);
+		if (percent <= 25) Vector4Set(healthTint, 1.f, .32f, .32f, 1.f);
+		else if (percent <= 50) Vector4Set(healthTint, 1.f, .78f, .25f, 1.f);
 	}
-	else {
-		w = CG_Text_Width_Ext( str, 0.2f, 0, &cgs.media.limboFont1 );
-		h = CG_Text_Height_Ext( str, 0.2f, 0, &cgs.media.limboFont1 );
-		CG_Text_Paint_Ext( Ccg_WideX(SCREEN_WIDTH) - 40 - w, SCREEN_HEIGHT - 92 + h + 3, 0.2f, 0.2f, colorWhite, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
-		CG_Text_Paint_Ext( Ccg_WideX(SCREEN_WIDTH) - 40 + 2, SCREEN_HEIGHT - 92 + h + 3, 0.16f, 0.16f, colorWhite, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
+	str = advanced ? va("%i/%i", health, capacity) : va("%i", health);
+	// Reuse the stock health readout position in both HUD layouts; no extra panel.
+	float healthScale = cg_althud.integer ? .2f : .25f;
+	w = CG_Text_Width_Ext(str, healthScale, 0, &cgs.media.limboFont1);
+	if (advanced && w > 48.f) {
+		healthScale *= 48.f / w;
+		w = CG_Text_Width_Ext(str, healthScale, 0, &cgs.media.limboFont1);
+	}
+	if (!cg_althud.integer) {
+		CG_Text_Paint_Ext(SKILLS_X - 28 - w, SCREEN_HEIGHT - 4, healthScale, healthScale, healthTint, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(SKILLS_X - 28 + 2, SCREEN_HEIGHT - 4, .2f, .2f, healthTint, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+	} else {
+		h = CG_Text_Height_Ext(str, .2f, 0, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(Ccg_WideX(SCREEN_WIDTH) - 40 - w, SCREEN_HEIGHT - 92 + h + 3, healthScale, healthScale, healthTint, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(Ccg_WideX(SCREEN_WIDTH) - 40 + 2, SCREEN_HEIGHT - 92 + h + 3, .16f, .16f, healthTint, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
 	}
 	if( cgs.gametype == GT_WOLF_LMS ) {
 		return;
@@ -5997,7 +6030,8 @@ CG_Draw2D
 */
 static bool CG_SupportPosition( vec3_t position ) {
 	const auto &request = cg.supportRequest;
-	if ( request.expires <= cg.time || !cg.snap || cg.showGameView ||
+	if ( request.sender < 0 || request.sender >= MAX_CLIENTS ||
+		request.expires <= cg.time || !cg.snap || cg.showGameView ||
 		cg.cameraMode || cg.intermissionStarted ) {
 		return false;
 	}
@@ -6040,14 +6074,23 @@ static void CG_DrawSupportMarker() {
 	VectorSubtract( position, cg.refdef.vieworg, direction );
 	const bool left = DotProduct(direction, cg.refdef.viewaxis[1]) > 0;
 	const int distance = static_cast<int>(Distance(cg.snap->ps.origin, position) / OBJIND_UNITS_PER_METER + 0.5f);
-	const char *label = va("%s%s  %d m%s", !onScreen && left ? "< " : "",
-		CG_TranslateString(cg.supportRequest.label), distance, !onScreen && !left ? " >" : "");
+	const auto &sender = cgs.clientinfo[cg.supportRequest.sender];
+	const bool showHealth = cg_advancedHealthIndicator.integer &&
+		cg.supportRequest.playerClass == PC_MEDIC && sender.teamHealthKnown && sender.health >= 0;
+	// CG_SupportPosition already validates the local class, team and live request.
+	const char *label = showHealth
+		? va("%s%s  %d HP  %d m%s", !onScreen && left ? "< " : "",
+			CG_TranslateString(cg.supportRequest.label), sender.health, distance, !onScreen && !left ? " >" : "")
+		: va("%s%s  %d m%s", !onScreen && left ? "< " : "",
+			CG_TranslateString(cg.supportRequest.label), distance, !onScreen && !left ? " >" : "");
 	const int width = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
 	const float center = onScreen ? x : (left ? 16.0f : screenWidth - 16.0f);
 	const int textX = static_cast<int>(Com_Clamp(12.0f, screenWidth - width - 12.0f, center - width * 0.5f));
 	const int textY = onScreen ? static_cast<int>(Com_Clamp(54.0f, 388.0f, y - 16.0f)) : 152;
 	vec4_t background = { 0.04f, 0.08f, 0.10f, 0.86f };
 	vec4_t accent = { 0.42f, 0.90f, 1.0f, 1.0f };
+	if (showHealth && sender.health <= 25) Vector4Set(accent, 1.f, .32f, .32f, 1.f);
+	else if (showHealth && sender.health <= 50) Vector4Set(accent, 1.f, .78f, .25f, 1.f);
 	CG_FillRect( textX - 5, textY - 3, width + 10, SMALLCHAR_HEIGHT + 6, background );
 	CG_FillRect( textX - 5, textY - 3, 2, SMALLCHAR_HEIGHT + 6, accent );
 	CG_DrawSmallStringColor( textX, textY, label, accent );

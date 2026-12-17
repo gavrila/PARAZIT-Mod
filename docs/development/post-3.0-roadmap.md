@@ -6,7 +6,7 @@ Historical backlog labels are not new release numbers. No new Stable publication
 
 ## Work register
 
-All pending rows require duplicate audit; no implementation or test success claimed here.
+All pending rows require duplicate audit. Partial implementations are not completion or runtime validation.
 
 | ID | Requirement | Status |
 |---|---|---|
@@ -18,26 +18,26 @@ All pending rows require duplicate audit; no implementation or test success clai
 | 138 | Destructible Helmets | Pending audit |
 | 139 | Bleeding System | Pending audit |
 | 142 | Weapon Melee | Pending audit |
-| 147 | Advanced Health Indicator | Pending audit |
-| 151 | Construction Progress HUD | Pending audit |
-| 155 | Artillery Warning HUD | Pending audit |
+| 147 | Advanced Health Indicator | Partial: optional own HP/capacity and Medic teammate HP/distance; injury-specific severity and runtime pending |
+| 151 | Construction Progress HUD | Partial: current construction-stage bar/percentage; objective name, repair progress and runtime pending |
+| 155 | Artillery Warning HUD | Existing friendly artillery hint; directional/audio/duration audit pending |
 | 158 | Sniper Breath Control | Pending audit |
-| 160 | Disguise Indicator | Pending audit |
-| 165 | Cinematic Death Camera | Pending audit |
-| 168 | Spectator MultiView | Pending audit |
+| 160 | Disguise Indicator | Existing own disguise icon and uniform mechanics; further behavior pending |
+| 165 | Cinematic Death Camera | Existing kill/death camera; scope audit pending; retired cameras excluded |
+| 168 | Spectator MultiView | Existing client/server MultiView; permissions and behavior audit pending |
 | 169 | Best Kill of the Match | Pending audit |
-| 173 | Advanced Damage Indicator | Pending audit |
-| 174 | Advanced Hitmarker | Pending audit |
-| 175 | Animated Kill Feed | Pending audit |
-| 176 | Objective Progress HUD | Pending audit |
+| 173 | Advanced Damage Indicator | Existing damage-feedback screen blend; directional HUD pending |
+| 174 | Advanced Hitmarker | Existing hitsounds; visual marker pending |
+| 175 | Animated Kill Feed | Existing graphical death popups and fading; enhanced animation pending |
+| 176 | Objective Progress HUD | Existing objective indicators and dynamite timer; progression audit pending |
 | 204 | Welcome Menu | Pending audit |
 | 205 | Player Report System | Pending audit |
 | 209 | Suspicious Gameplay Statistics | Pending audit |
 | 210 | Anti-Cheat Evidence Dashboard | Pending audit |
-| 223 | Dynamic Rain Effects | Pending audit |
-| 224 | Improved Muzzle Flash | Pending audit |
-| 225 | Bullet Impact Effects | Pending audit |
-| 226 | Improved Smoke Grenades | Pending audit |
+| 223 | Dynamic Rain Effects | Existing map-authored atmospheric effects; dynamic extension audit pending |
+| 224 | Improved Muzzle Flash | Existing muzzle flashes; improvement audit pending |
+| 225 | Bullet Impact Effects | Existing bullet impact particles; improvement audit pending |
+| 226 | Improved Smoke Grenades | Existing smoke effects; improvement audit pending |
 | 227 | Weapon Sound Overhaul | Pending audit |
 | 228 | Indoor and Outdoor Sound Effects | Pending audit |
 | 230 | Custom PARAZIT Announcer | Pending audit |
@@ -58,3 +58,13 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 ## Checkpoint
 2026-12-17 UTC: roadmap initialization, documentation only; no code changes, no new compilation claimed. Next: inventory existing combat/HUD/CVAR and web implementations against the register, then implement the first non-duplicated feature with build evidence.
+
+### HUD increment 1
+
+- `cg_advancedHealthIndicator 0`: optional current/max HP in both stock HUD layouts; low-health colors at 25% and 50%; Medic-only friendly crosshair HP/distance and existing support-request HP/distance, no new enemy readout. Team-info validity is cleared for changed teams/map restart. Existing crosshair and support visibility controls still apply. The numerical HP thresholds are not limb-injury diagnosis.
+- `cg_constructionProgress 0`: optional Engineer stage percentage, derived from the existing server cursor hint (250 progress units = complete). No reuse of MG42 repair-health values. No additional network fields, gameplay stats, assets, or weapon identities.
+- Both settings are exposed in the PARAZIT Display menu. `src/cgame/parazit_hud_values.h` includes compile-time arithmetic checks. See `docs/MANUAL_GAMEPLAY_TESTS.md` for unexecuted runtime scenarios.
+- Current gaps: objective name/stage numbering and repair semantics for 151; injury-specific severity for 147. Existing MultiView, disguise, objective, atmosphere, damage and combat effects must be extended rather than duplicated. Suppression must not restore the retired Bullet Whizz feature.
+- Next increment: audit existing hitsounds and damage-feedback paths, then extend a non-duplicated HUD feature and compile; continue with server-authoritative optional combat systems and web scope in the register.
+
+- Build evidence: clean Linux x86_64 release client compilation (`src/lua src/base src/cgame`) succeeded; linked `cgame.mp.x86_64.so`. Visual/runtime and other-platform CI validation pending.

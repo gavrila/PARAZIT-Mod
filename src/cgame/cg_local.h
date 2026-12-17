@@ -548,6 +548,7 @@ typedef struct clientInfo_s {
 	int				score;			// updated by score servercmds
 	int				location[3];	// location in 2d for team mode
 	int				health;			// you only get this info about your teammates
+	bool				teamHealthKnown; // received from a validated team-info row
 	int				curWeapon;
 	int				powerups;		// so can display quad/flag status
 	int				breathPuffTime;
@@ -2541,6 +2542,8 @@ extern vmCvar_t			cg_drawRoundTimer;
 extern vmCvar_t			cg_debugSkills;
 extern vmCvar_t cg_liveStats;
 extern vmCvar_t cg_compactSelector;
+extern vmCvar_t cg_advancedHealthIndicator;
+extern vmCvar_t cg_constructionProgress;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 
