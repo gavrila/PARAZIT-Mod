@@ -1876,10 +1876,10 @@ void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *id, qboo
 	// the receiving Medic. Retain the request locally so the same authorized
 	// marker can carry optional injury severity without exposing a team list.
 	if ((mode == SAY_TEAM || mode == SAY_BUDDY) && id && !Q_stricmp(id, "Medic") &&
-		ent->client && ent->client->health > 0 &&
+		ent->client && ent->health > 0 &&
 		(ent->client->sess.sessionTeam == TEAM_AXIS || ent->client->sess.sessionTeam == TEAM_ALLIES) &&
 		other->client->sess.playerType == PC_MEDIC &&
-		other->client->pers.advancedHealthInfo && other->client->health > 0 &&
+		other->client->pers.advancedHealthInfo && other->health > 0 &&
 		other->client->sess.sessionTeam == ent->client->sess.sessionTeam &&
 		ent != other && cvars::gameState.ivalue == GS_PLAYING) {
 		other->client->medicRequestTarget = ent->s.number;
