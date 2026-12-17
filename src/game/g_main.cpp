@@ -458,6 +458,12 @@ vmCvar_t        g_dropObj;           // Max times per life a player can drop the
 vmCvar_t        g_allowShareClip;
 vmCvar_t        g_parazitAmmoDrop;
 vmCvar_t        g_parazitAmmoDropLifetime;
+vmCvar_t        g_parazitBleeding;
+vmCvar_t        g_parazitBleedMinDamage;
+vmCvar_t        g_parazitBleedDamage;
+vmCvar_t        g_parazitBleedInterval;
+vmCvar_t        g_parazitBleedDuration;
+vmCvar_t        g_parazitBleedMaxDuration;
 vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support
@@ -668,6 +674,12 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_bluelimbotime, "g_bluelimbotime", "30000", CVAR_SERVERINFO | CVAR_LATCH, 0, qfalse },
 	{ &g_medicChargeTime, "g_medicChargeTime", "45000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_parazitCPR, "g_parazitCPR", "0", CVAR_ARCHIVE, 0, qfalse, qtrue },
+	{ &g_parazitBleeding, "g_parazitBleeding", "0", CVAR_ARCHIVE },
+	{ &g_parazitBleedMinDamage, "g_parazitBleedMinDamage", "20", CVAR_ARCHIVE },
+	{ &g_parazitBleedDamage, "g_parazitBleedDamage", "2", CVAR_ARCHIVE },
+	{ &g_parazitBleedInterval, "g_parazitBleedInterval", "1500", CVAR_ARCHIVE },
+	{ &g_parazitBleedDuration, "g_parazitBleedDuration", "6000", CVAR_ARCHIVE },
+	{ &g_parazitBleedMaxDuration, "g_parazitBleedMaxDuration", "12000", CVAR_ARCHIVE },
 	{ &g_engineerChargeTime, "g_engineerChargeTime", "30000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_LTChargeTime, "g_LTChargeTime", "40000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_soldierChargeTime, "g_soldierChargeTime", "20000", CVAR_LATCH, 0, qfalse, qtrue },

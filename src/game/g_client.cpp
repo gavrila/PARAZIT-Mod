@@ -3017,6 +3017,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 
 	const int index = ent - g_entities;
 	gclient_t* const client = ent->client;
+	G_ResetBleeding(ent);
     antirush::clientReset(index);
 
 	G_UpdateSpawnCounts();
@@ -3465,6 +3466,7 @@ void ClientDisconnect( int clientNum ) {
 	if ( !ent->client ) {
 		return;
 	}
+	G_ResetBleeding(ent);
 	parazit::rememberPlayerDisconnect(clientNum);
 
 	//////////////////////////////////////////////////////////////////////////

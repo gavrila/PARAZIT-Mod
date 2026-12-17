@@ -7,6 +7,7 @@
 
 #include <bgame/impl.h>
 #include "parazit_globals.h"
+#include "parazit_bleeding_rules.h"
 #include "parazit_combat_rewards.h"
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -496,6 +497,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	if( self->client->ps.pm_type == PM_DEAD || cvars::gameState.ivalue == GS_INTERMISSION ) {
 		return;
 	}
+	G_ResetBleeding(self);
 	// Player isn't playing dead now, he really is dead!
 	self->client->ps.eFlags &= ~EF_PLAYDEAD;
 
@@ -503,14 +505,18 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	self->client->ps.eFlags &= ~EF_POISON;
 	G_ResetPoisonEvents(self);
 
-	// OSP - death stats handled out-of-band of G_Damage for external calls
-	if( meansOfDeath == MOD_FEAR ) {
-		G_addStats( self, attacker, damage, self->client->lasthurt_mod );
-		// tjw: this would normally be handled in G_Damage()
-		G_AddKillSkillPoints( attacker, (meansOfDeath_t)self->client->lasthurt_mod, HR_HEAD, qfalse );
-	}
-	else {
-		G_addStats(self, attacker, damage, meansOfDeath);
+	// OSP - death stats handled out-of-band of G_Damage for external calls.
+	// Internal health-over-time effects may preserve kill attribution while
+	// explicitly suppressing duplicate weapon/hit statistics.
+	if (!self->client->suppressDamageStats) {
+		if( meansOfDeath == MOD_FEAR ) {
+			G_addStats( self, attacker, damage, self->client->lasthurt_mod );
+			// tjw: this would normally be handled in G_Damage()
+			G_AddKillSkillPoints( attacker, (meansOfDeath_t)self->client->lasthurt_mod, HR_HEAD, qfalse );
+		}
+		else {
+			G_addStats(self, attacker, damage, meansOfDeath);
+		}
 	}
 	// OSP
 
@@ -988,6 +994,114 @@ dflags		these flags are used to control how T_Damage works
 ============
 */
 
+qboolean G_IsBleeding( const gentity_t *target ) {
+	return target && target->client && target->client->bleedEndTime > level.time;
+}
+
+void G_ResetBleeding( gentity_t *target ) {
+	if (!target || !target->client) {
+		return;
+	}
+
+	gclient_t *client = target->client;
+	const bool wasBleeding = client->bleedEndTime > 0;
+	client->bleedStartTime = 0;
+	client->bleedEndTime = 0;
+	client->bleedNextTickTime = 0;
+	client->bleedAttackerClient = ENTITYNUM_WORLD;
+	client->bleedAttackerConnectTime = 0;
+	client->bleedMeansOfDeath = MOD_UNKNOWN;
+
+	if (wasBleeding && client->pers.connected == CON_CONNECTED) {
+		trap_SendServerCommand(target - g_entities, "xbleed 0");
+	}
+}
+
+void G_StartBleeding( gentity_t *target, gentity_t *attacker, int mod, int damage, int dflags ) {
+	const int targetTeam = target && target->client ? target->client->sess.sessionTeam : TEAM_FREE;
+	const int attackerTeam = attacker && attacker->client ? attacker->client->sess.sessionTeam : TEAM_FREE;
+	if (!g_parazitBleeding.integer || !target || !target->client ||
+		!attacker || !attacker->client || target == attacker ||
+		(dflags & DAMAGE_NO_STATS) || damage <= 0 ||
+		target->health <= 0 || target->client->pers.connected != CON_CONNECTED ||
+		cvars::gameState.ivalue != GS_PLAYING ||
+		(targetTeam != TEAM_AXIS && targetTeam != TEAM_ALLIES) ||
+		(attackerTeam != TEAM_AXIS && attackerTeam != TEAM_ALLIES) ||
+		OnSameTeam(target, attacker)) {
+		return;
+	}
+
+	const int minimumDamage = parazit::BleedMinimumDamage(g_parazitBleedMinDamage.integer);
+	if (damage < minimumDamage) {
+		return;
+	}
+
+	gclient_t *client = target->client;
+	const int interval = parazit::BleedInterval(g_parazitBleedInterval.integer);
+	const int duration = parazit::BleedDuration(g_parazitBleedDuration.integer);
+	const int maximumDuration = parazit::BleedMaximumDuration(duration, g_parazitBleedMaxDuration.integer);
+	const bool alreadyBleeding = G_IsBleeding(target);
+
+	if (!alreadyBleeding) {
+		client->bleedStartTime = level.time;
+		client->bleedEndTime = level.time + duration;
+		client->bleedNextTickTime = level.time + interval;
+		trap_SendServerCommand(target - g_entities, "xbleed 1");
+	} else {
+		client->bleedEndTime = parazit::BleedRefreshEndTime(level.time,
+			client->bleedStartTime, client->bleedEndTime, duration, maximumDuration);
+	}
+
+	// Attribution follows the latest qualifying hit, but the attacker identity
+	// is bound to this connection so a reused client slot cannot inherit it.
+	client->bleedAttackerClient = attacker->s.number;
+	client->bleedAttackerConnectTime = attacker->client->pers.connectTime;
+	client->bleedMeansOfDeath = (mod >= 0 && mod < MOD_NUM_MODS) ? mod : MOD_UNKNOWN;
+}
+
+void G_UpdateBleeding( gentity_t *target ) {
+	if (!target || !target->client || target->client->bleedEndTime <= 0) {
+		return;
+	}
+
+	gclient_t *client = target->client;
+	if (!g_parazitBleeding.integer || target->health <= 0 ||
+		client->ps.pm_type == PM_DEAD || client->sess.sessionTeam == TEAM_SPECTATOR ||
+		level.time >= client->bleedEndTime) {
+		G_ResetBleeding(target);
+		return;
+	}
+	if (level.time < client->bleedNextTickTime) {
+		return;
+	}
+
+	const int interval = parazit::BleedInterval(g_parazitBleedInterval.integer);
+	const int damage = parazit::BleedDamage(g_parazitBleedDamage.integer);
+	client->bleedNextTickTime = level.time + interval;
+
+	gentity_t *attacker = &g_entities[ENTITYNUM_WORLD];
+	int mod = MOD_TRIGGER_HURT;
+	const int attackerNum = client->bleedAttackerClient;
+	if (attackerNum >= 0 && attackerNum < level.maxclients) {
+		gentity_t *candidate = &g_entities[attackerNum];
+		if (candidate->inuse && candidate->client &&
+			candidate->client->pers.connected == CON_CONNECTED &&
+			candidate->client->pers.connectTime == client->bleedAttackerConnectTime &&
+			candidate != target &&
+			(candidate->client->sess.sessionTeam == TEAM_AXIS ||
+			 candidate->client->sess.sessionTeam == TEAM_ALLIES) &&
+			!OnSameTeam(candidate, target)) {
+			attacker = candidate;
+			mod = client->bleedMeansOfDeath;
+		}
+	}
+
+	// One bounded tick per server timer update. These health ticks deliberately
+	// bypass weapon, hit, accuracy and kill-assist damage statistics.
+	G_Damage(target, attacker, attacker, NULL, NULL, damage,
+		DAMAGE_NO_KNOCKBACK | DAMAGE_NO_STATS, mod);
+}
+
 void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const vec3_t in_dir, vec3_t point, int damage, int dflags, int mod ) {
 	if (damage <= 0) return;
 	gclient_t	*client;
@@ -1216,7 +1330,8 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 
 	take = damage;
 
-	if ( attacker->client && targ->client && targ != attacker && targ->health > 0 ) {
+	if ( !(dflags & DAMAGE_NO_STATS) && attacker->client && targ->client &&
+		targ != attacker && targ->health > 0 ) {
 		// Jaybird - Hitsounds
 		// vsay "hold your fire" on the first hit of a teammate
 		// only applies if the player has been hurt before
@@ -1309,6 +1424,10 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 		take = take / 2;
 	}
 
+	if (take > 0) {
+		G_StartBleeding(targ, attacker, mod, take, dflags);
+	}
+
 	// add to the damage inflicted on a player this frame
 	// the total will be turned into screen blends and view angle kicks
 	// at the end of the frame
@@ -1342,7 +1461,8 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 		// Kill assistance tracking - only for valid player-to-player damage
 		// attacker->client ensures the attacker is a player entity with client data
 		// The s.number bounds checks ensure we don't access array out of bounds
-		if (attacker->client && attacker->s.number < MAX_CLIENTS && targ->s.number < MAX_CLIENTS) {
+		if (!(dflags & DAMAGE_NO_STATS) && attacker->client &&
+			attacker->s.number < MAX_CLIENTS && targ->s.number < MAX_CLIENTS) {
 			targ->client->damageReceivedFrom[attacker->s.number] += take;
 		}
 	}
@@ -1365,7 +1485,8 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 			}
 		}
 
-		if( g_damagexp.integer && client && G_GetTeamFromEntity( inflictor ) != G_GetTeamFromEntity( targ )) {
+		if( !(dflags & DAMAGE_NO_STATS) && g_damagexp.integer && client &&
+			G_GetTeamFromEntity( inflictor ) != G_GetTeamFromEntity( targ )) {
 			// Jaybird - give them some per hit
 			// They get 1 XP per 50 damage, so multiple .02 * take
 			int skill = G_SkillForMOD( mod );
@@ -1389,7 +1510,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 			if( client && !wasAlive ) {
 				targ->flags |= FL_NO_KNOCKBACK;
 				// OSP - special hack to not count attempts for body gibbage
-				if( targ->client->ps.pm_type == PM_DEAD ) {
+				if( targ->client->ps.pm_type == PM_DEAD && !(dflags & DAMAGE_NO_STATS) ) {
 					G_addStats(targ, attacker, take, mod);
 				}
 
@@ -1409,7 +1530,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 				targ->sound2to1 = mod;
 				targ->sound2to3 = (dflags & DAMAGE_RADIUS) ? 1 : 0;
 
-				if( client ) {
+				if( client && !(dflags & DAMAGE_NO_STATS) ) {
 					if( G_GetTeamFromEntity( inflictor ) != G_GetTeamFromEntity( targ ) ) {
 						G_AddKillSkillPoints( attacker, (meansOfDeath_t)mod, hr, (qboolean)(dflags & DAMAGE_RADIUS)  );
 					}
@@ -1427,7 +1548,14 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 				if( targ->die ) {	
 					// Kill the entity.  Note that this funtion can set ->die to another
 					// function pointer, so that next time die is applied to the dead body.
+					const qboolean oldSuppressDamageStats = client ? client->suppressDamageStats : qfalse;
+					if (client && (dflags & DAMAGE_NO_STATS)) {
+						client->suppressDamageStats = qtrue;
+					}
 					targ->die( targ, inflictor, attacker, take, mod );
+					if (client) {
+						client->suppressDamageStats = oldSuppressDamageStats;
+					}
 					// OSP - kill stats in player_die function
 				}
 
@@ -1460,7 +1588,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 			}
 
 			targ->pain (targ, attacker, take, point);
-		} else {
+		} else if (!(dflags & DAMAGE_NO_STATS)) {
 			// OSP - update weapon/dmg stats
 			G_addStats(targ, attacker, take, mod);
 			// OSP

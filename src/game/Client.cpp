@@ -669,6 +669,8 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
     if (take < 1)
         return;
 
+    G_StartBleeding(&gentity, &actor.gentity, mod, take, 0);
+
     if (wasAlive && !onSameTeam && actor.slot != slot && actor.slot >= 0 &&
         actor.slot < level.maxclients && cvars::gameState.ivalue == GS_PLAYING) {
         hitRegion_t region = hr;

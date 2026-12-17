@@ -52,6 +52,11 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_combat_rewards_test.cpp -o "$RUNNER_TEMP/parazit_combat_rewards_test"
           "$RUNNER_TEMP/parazit_combat_rewards_test"
+
+      - name: Test native bleeding bounds and stacking rules
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_bleeding_rules_test.cpp -o "$RUNNER_TEMP/parazit_bleeding_rules_test"
+          "$RUNNER_TEMP/parazit_bleeding_rules_test"
       
       - name: Upload Linux 64-bit artifacts
         uses: actions/upload-artifact@v7

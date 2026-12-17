@@ -75,6 +75,24 @@ team-balance scenarios.
   does not get the caller's camera and that disabling bit 32 or restarting the
   map clears the view.
 
+## Optional bleeding system (post-3.0; not yet executed)
+
+- [ ] With the server default `g_parazitBleeding 0`, compare damage, health,
+  weapon statistics, Medic packs, revive and respawn behavior against baseline.
+- [ ] In an isolated two-client server, enable bleeding and hit an enemy above
+  and below `g_parazitBleedMinDamage`. Check actual post-mitigation threshold,
+  one active effect at a time, tick damage/interval, duration refresh cap,
+  expiry, death, disconnect, team change and `g_parazitBleeding 0` cleanup.
+- [ ] Use a friendly Medic's pack on an actively bleeding teammate, both below
+  and at maximum health. Verify treatment, normal healing/reward accounting,
+  and that enemy or map health pickups do not treat bleeding.
+- [ ] Verify `cg_bleedingIndicator 0/1`, server-only private state delivery,
+  and cleanup on death, revive, respawn, map restart, disconnect, spectator,
+  camera, MultiView and demo transitions. Confirm it reveals no other player's
+  condition.
+- [ ] Verify health-over-time preserves valid attacker kill attribution but
+  does not add repeated hit, weapon-damage, XP or kill-assist damage statistics.
+
 ## Baseline and Last Man Standing
 
 - [ ] Run Objective gameplay with random events off.

@@ -865,9 +865,19 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 
 //======================================================================
 
+static qboolean G_HealthPackCanTreatBleeding( gentity_t *pack, gentity_t *patient ) {
+	if (!pack || !patient || !patient->client || !G_IsBleeding(patient) ||
+		!pack->parent || !pack->parent->inuse || !pack->parent->client ||
+		pack->parent->client->sess.playerType != PC_MEDIC ||
+		(pack->parent != patient && !OnSameTeam(pack->parent, patient))) {
+		return qfalse;
+	}
+	return qtrue;
+}
+
 int Pickup_Health (gentity_t *ent, gentity_t *other) {
-	int			max;
-//	int			quantity = 0;
+	int max;
+	const qboolean treatsBleeding = G_HealthPackCanTreatBleeding(ent, other);
 
 	// Jaybird - poison syringes
 	// do NOT let them pick up health that is either theirs or does not have an owner
@@ -875,57 +885,75 @@ int Pickup_Health (gentity_t *ent, gentity_t *other) {
 	if( G_IsPoisoned( other ) && ( !ent->parent || ent->parent == other ))
 		return 0;
 
-	// if medic isn't giving ammo to self or another medic or the enemy, give him some props
-	if( other->client->ps.stats[STAT_PLAYER_CLASS] != PC_MEDIC ) {
-		if( ent->parent && ent->parent->client && other->client->sess.sessionTeam == ent->parent->client->sess.sessionTeam ) {
-			if (!(ent->parent->client->PCSpecialPickedUpCount % MEDIC_SPECIAL_PICKUP_MOD)) {
-				AddScore(ent->parent, WOLF_HEALTH_UP);
-				G_LogPrintf("Health_Pack: %d %d\n", (int)(ent->parent - g_entities), (int)(other - g_entities));	// OSP
-			}
-			// Jaybird - shrubbot text shortcuts
-			Q_strncpyz(other->client->pers.lasthealth, ent->parent->client->pers.netname, sizeof(other->client->pers.lasthealth));
+	// Medic pack restrictions remain in force.
+	if (other->client->sess.playerType == PC_MEDIC) {
+		if ((g_medics.integer & MEDIC_NOSELFMEDPACK) && ent->parent == other)
+			return 0;
+		if (g_medicSelfHealDelay.integer < 0)
+			return 0;
+		if (g_medicSelfHealDelay.integer > 0 && ent->parent && ent->parent->client &&
+			ent->parent->s.teamNum == other->s.teamNum &&
+			(level.time - ent->spawnTime) < g_medicSelfHealDelay.integer)
+			return 0;
+	}
 
-			if (cvars::gameState.ivalue == GS_PLAYING) ent->parent->client->pers.roundAwards.heals++;
-			G_AddSkillPoints( ent->parent, SK_FIRST_AID, 1.f );
-			G_DebugAddSkillPoints( ent->parent, SK_FIRST_AID, 1.f, "health pack picked up" ); 
-			ent->parent->client->PCSpecialPickedUpCount++;
-		}
-	}	
-	
-	// Jaybird - clear poison
-	//G_ResetPoisonEvents( other );
-	if( G_IsPoisoned( other ) && (!ent->parent || ent->parent != other ))
-		G_ResetOnePoisonEvent( other );
+	// Jaybird - clear poison from a teammate's pack.
+	if (G_IsPoisoned(other) && ent->parent && ent->parent != other)
+		G_ResetOnePoisonEvent(other);
 
 	max = other->client->ps.stats[STAT_MAX_HEALTH];
-	if( other->client->sess.playerType == PC_MEDIC ) {
-		// When g_classesMaxHP sets a custom value, don't allow medic overheal
+	if (other->client->sess.playerType == PC_MEDIC) {
+		// When g_classesMaxHP sets a custom value, do not allow medic overheal.
 		qboolean customMaxHP = qfalse;
-		if ( g_classesMaxHP.string[0] ) {
+		if (g_classesMaxHP.string[0]) {
 			int classHP[NUM_PLAYER_CLASSES] = {0};
-			int numScanned = sscanf( g_classesMaxHP.string, "%i %i %i %i %i",
+			int numScanned = sscanf(g_classesMaxHP.string, "%i %i %i %i %i",
 				&classHP[PC_SOLDIER], &classHP[PC_MEDIC], &classHP[PC_ENGINEER],
-				&classHP[PC_FIELDOPS], &classHP[PC_COVERTOPS] );
-			if ( numScanned == NUM_PLAYER_CLASSES && classHP[PC_MEDIC] > 0 )
+				&classHP[PC_FIELDOPS], &classHP[PC_COVERTOPS]);
+			if (numScanned == NUM_PLAYER_CLASSES && classHP[PC_MEDIC] > 0)
 				customMaxHP = qtrue;
 		}
-		if ( !customMaxHP )
-			max = int( max * 1.12f );
+		if (!customMaxHP)
+			max = int(max * 1.12f);
 	}
 
-	// Don't pick up if already at max health
-	if ( other->health >= max )
-		return 0;
+	// A friendly Medic pack can stop bleeding even if its patient needs no HP.
+	if (other->health >= max) {
+		if (!treatsBleeding)
+			return 0;
+		G_ResetBleeding(other);
+		return -1;
+	}
+
+	// Credit healing only when the pack will actually restore health.
+	if (other->client->ps.stats[STAT_PLAYER_CLASS] != PC_MEDIC && ent->parent &&
+		ent->parent->client &&
+		other->client->sess.sessionTeam == ent->parent->client->sess.sessionTeam) {
+		if (!(ent->parent->client->PCSpecialPickedUpCount % MEDIC_SPECIAL_PICKUP_MOD)) {
+			AddScore(ent->parent, WOLF_HEALTH_UP);
+			G_LogPrintf("Health_Pack: %d %d\n", (int)(ent->parent - g_entities),
+				(int)(other - g_entities));
+		}
+		Q_strncpyz(other->client->pers.lasthealth, ent->parent->client->pers.netname,
+			sizeof(other->client->pers.lasthealth));
+		if (cvars::gameState.ivalue == GS_PLAYING)
+			ent->parent->client->pers.roundAwards.heals++;
+		G_AddSkillPoints(ent->parent, SK_FIRST_AID, 1.f);
+		G_DebugAddSkillPoints(ent->parent, SK_FIRST_AID, 1.f, "health pack picked up");
+		ent->parent->client->PCSpecialPickedUpCount++;
+	}
 
 	other->health += ent->item->quantity;
-	if (other->health > max ) {
+	if (other->health > max)
 		other->health = max;
-	}
 	other->client->ps.stats[STAT_HEALTH] = other->health;
 
-	//omni-bot event
-	if ( ent->parent )
-		Bot_Event_Healed(other-g_entities, ent->parent);
+	if (treatsBleeding)
+		G_ResetBleeding(other);
+
+	// Omni-bot event
+	if (ent->parent)
+		Bot_Event_Healed(other - g_entities, ent->parent);
 
 	return -1;
 }
@@ -1068,8 +1096,11 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
     }
 
 	// the same pickup rules are used for client side and server side
+	const qboolean canTreatBleeding = ent->item->giType == IT_HEALTH &&
+		G_HealthPackCanTreatBleeding(ent, other);
 	if ( ent->droppedMagazineAmmo == WP_NONE &&
-		 !BG_CanItemBeGrabbed( &ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam ) ) {
+		 !BG_CanItemBeGrabbed( &ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam ) &&
+		 !canTreatBleeding ) {
 		return;
 	}
 

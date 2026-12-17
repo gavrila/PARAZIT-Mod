@@ -175,6 +175,12 @@ Latched settings take effect after a restart.
 | `g_parazit_title` | `<build-dependent>` | Read-only |  |
 | `g_parazitAmmoDrop` | `0` | `0` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `15` | Lifetime of a dropped player magazine in seconds (3-30). |
+| `g_parazitBleedDamage` | `2` | `2` | Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer. |
+| `g_parazitBleedDuration` | `6000` | `6000` | Duration after a qualifying hit in milliseconds (clamped to 1000-15000). |
+| `g_parazitBleeding` | `0` | `0` | Enable optional server-authoritative bleeding after qualifying enemy damage (0: off, 1: on). Off by default. |
+| `g_parazitBleedInterval` | `1500` | `1500` | Bleeding tick interval in milliseconds (clamped to 1000-5000). |
+| `g_parazitBleedMaxDuration` | `12000` | `12000` | Per-bleed maximum duration despite repeated hits (clamped to 1000-30000 and never below g_parazitBleedDuration). |
+| `g_parazitBleedMinDamage` | `20` | `20` | Minimum post-mitigation hit damage that can start or refresh bleeding (clamped to 1-100). |
 | `g_parazitBounty` | `0` | `0` | Optional live human kill-streak bounty announcements and rewards (0: off, 1: on). |
 | `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
 | `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add opt-in server-authoritative bleeding (`g_parazitBleeding 0` by default), bounded bleed rate/duration controls, Medic-pack treatment, and a private self-only HUD cue controlled by `cg_bleedingIndicator 0`.
 - Add optional `cg_advancedHealthIndicator` for own current/capacity HP and color thresholds, plus Medic teammate HP and distance in the existing crosshair/support readouts.
 - Add optional `cg_constructionProgress` for the current construction stage percentage and progress bar on the Engineer cursor hint. Both options default to off and are available in Display.
 

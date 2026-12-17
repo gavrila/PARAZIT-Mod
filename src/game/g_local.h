@@ -1016,6 +1016,16 @@ struct gclient_s {
 		int sentTime;
 	} constructionHud;
 
+	// Optional server-authoritative bleeding; per-life state stays outside
+	// playerState, persistent statistics and the database.
+	int			bleedStartTime;
+	int			bleedEndTime;
+	int			bleedNextTickTime;
+	int			bleedAttackerClient;
+	int			bleedAttackerConnectTime;
+	int			bleedMeansOfDeath;
+	qboolean	suppressDamageStats;
+
 	int			lastConstructibleBlockingWarnTime;
 	int			lastConstructibleBlockingWarnEnt;
 
@@ -1539,6 +1549,10 @@ void G_Damage (gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 qboolean G_RadiusDamage (vec3_t origin, gentity_t *inflictor, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
 qboolean etpro_RadiusDamage( vec3_t origin, gentity_t *inflictor, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod, RadiusScope scope );
 void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath );
+void G_StartBleeding( gentity_t *target, gentity_t *attacker, int mod, int damage, int dflags );
+void G_UpdateBleeding( gentity_t *target );
+void G_ResetBleeding( gentity_t *target );
+qboolean G_IsBleeding( const gentity_t *target );
 void TossClientItems( gentity_t *self );
 // Jaybird
 void G_displayLastKill();
@@ -1552,6 +1566,7 @@ void G_killSpreeSounds(char * sound);
 #define DAMAGE_NO_TEAM_PROTECTION	0x00000010  // armor, shields, invulnerability, and godmode have no effect
 #define DAMAGE_DISTANCEFALLOFF		0x00000040	// distance falloff
 #define DAMAGE_JAY_NO_PROTECTION	0X00000080	// since DAMAGE_NO_PROTECTION didn't really work heh.
+#define DAMAGE_NO_STATS				0x00000100	// internal damage must not alter weapon/hit statistics
 
 //
 // g_missile.c
@@ -1975,6 +1990,13 @@ extern vmCvar_t		g_soldierChargeTime;
 extern vmCvar_t		g_covertopsChargeTime;
 extern vmCvar_t		g_debugConstruct;
 extern vmCvar_t		g_landminetimeout;
+
+extern vmCvar_t		g_parazitBleeding;
+extern vmCvar_t		g_parazitBleedMinDamage;
+extern vmCvar_t		g_parazitBleedDamage;
+extern vmCvar_t		g_parazitBleedInterval;
+extern vmCvar_t		g_parazitBleedDuration;
+extern vmCvar_t		g_parazitBleedMaxDuration;
 
 // What level of detail do we want script printing to go to.
 extern vmCvar_t		g_scriptDebugLevel;

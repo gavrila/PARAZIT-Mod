@@ -16,7 +16,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 136 | Suppression Effect | Pending audit |
 | 137 | Shell Shock | Pending audit |
 | 138 | Destructible Helmets | Pending audit |
-| 139 | Bleeding System | Pending audit |
+| 139 | Bleeding System | Implemented; final build/CI and runtime verification pending |
 | 142 | Weapon Melee | Pending audit |
 | 147 | Advanced Health Indicator | Partial: optional own HP/capacity and Medic teammate HP/distance; injury-specific severity and runtime pending |
 | 151 | Construction Progress HUD | Implemented stage/build and emplaced-gun repair percent/bar, exact objective name/stage on compatible servers; runtime pending |
@@ -45,14 +45,14 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 232 | Dynamic Main Menu Background | Pending audit |
 | Combat 2 | Advanced Body Injuries (leg mobility and arm accuracy) | Pending audit |
 | Combat 3 | Explosion Mobility Penalty | Pending audit |
-| Combat 1 | Advanced Bleeding | Merge with 139 |
+| Combat 1 | Advanced Bleeding | Implemented with 139; final build/CI and runtime verification pending |
 | Combat 6 | Advanced Weapon Recoil | Pending audit |
 | Combat 9 | Advanced Shell Shock | Merge with 137 |
 | Combat 18 | Advanced Wound Effects | Pending audit |
 | Combat 19 | Dynamic Death Animations | Pending audit |
 | Old 2.6.0 arsenal | Nine weapon models, textures, HUD, meshes, animations, sounds, identities, stats, ammo, pickups, Limbo, packaging | SUSPENDED; no retired weapons or assets |
 
-Proposed CVARs (audit before registration): g_parazitInjuries=0, g_parazitLegInjury=0, g_parazitArmInjury=0, g_parazitBleeding=0, g_parazitBleedDamage=2, g_parazitBleedInterval=3000, g_parazitExplosionSlowdown=0, g_parazitShellShock=0, g_parazitAdvancedRecoil=0, g_parazitRecoilScale=1.0, g_parazitWoundEffects=0, g_parazitDeathAnimations=0.
+Registered bleeding CVARs: `g_parazitBleeding=0`, `g_parazitBleedMinDamage=20`, `g_parazitBleedDamage=2`, `g_parazitBleedInterval=1500`, `g_parazitBleedDuration=6000`, and `g_parazitBleedMaxDuration=12000`. Remaining proposed injury/effect CVARs still require duplicate and architecture audits before registration.
 
 Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evidence dashboard to administrators. Cinematic Death Camera is not Bangalore/Landmine Camera. Use original/licensed media only.
 
@@ -100,3 +100,11 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Display menu retains the existing default-off toggle. Compile-time checks distinguish 250 construction units from 255 repair units. No runtime or graphical validation performed. Up next: injury-specific severity for 147 after server-authoritative injury/bleeding audit; continue the remaining approved work.
 
 - Build evidence: clean Linux x86_64 release client/server objects compiled; linked both modules using the full SQLite and JSON dependencies, and final rebuild completed successfully. The initial incomplete link command omitted required libraries; the corrected CI-equivalent module list succeeded. Runtime and other platforms pending.
+
+### Combat increment 1 — bleeding system
+
+- Implemented the optional `g_parazitBleeding 0` server system. Qualifying post-mitigation enemy damage starts or refreshes one bounded per-life bleed; a stored attacker is tied to its connection lifetime. DOT ticks are rate/damage/duration bounded and stop on expiry, death, respawn, disconnect or feature disable.
+- Compatible friendly Medic health packs treat bleeding, including when a patient has already healed to their health cap. The private `xbleed` command reports only the recipient's own state; the local `cg_bleedingIndicator 0` preference draws a text-only cue. Neither the playerState layout, database, nor existing damage/weapon statistics are extended; DOT damage skips hit, weapon-damage, XP and assist-damage counters while retaining standard kill attribution when the source connection is still valid.
+- Added pure rule-bound tests to CMake/CTest and the quick Linux Actions job. These test limits/stack prevention only; they do not simulate gameplay. Full module compilation, CI and runtime validation are pending for this commit. Manual testing has not been performed.
+- Local regression evidence: `python build-tools/generate_server_configs.py --check` passed (376 unique registrations); `python tests/player_profile_menu_test.py` passed (2 tests); `python tests/combat_media_package_test.py` passed (9 tests); Python compile check and `git diff --check` passed. This Windows environment has no C++ compiler, CMake, or installed WSL distribution, so the new C++ test and module compile are pending CI.
+- Next: implement server-authoritative body injury state from existing hit-volume zones, then complete Medic-only injury severity in 147 without duplicating health/crosshair/support HUD paths.

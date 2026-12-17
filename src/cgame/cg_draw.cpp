@@ -6190,6 +6190,31 @@ static void CG_DrawDamageIndicator() {
     }
 }
 
+static void CG_DrawBleedingIndicator() {
+	if (!cg_bleedingIndicator.integer || !cg.bleedingActive || cg.cameraMode ||
+		cg.renderingThirdPerson || cg.demoPlayback || cg.mvTotalClients > 0 ||
+		cg.showGameView || cg.zoomedBinoc || !cg.snap) {
+		return;
+	}
+
+	const playerState_t &ps = cg.snap->ps;
+	if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL ||
+		ps.stats[STAT_HEALTH] <= 0 || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+		(ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES)) {
+		return;
+	}
+
+	const char *label = CG_TranslateString("BLEEDING");
+	const int x = 18;
+	const int y = SCREEN_HEIGHT - 54;
+	const int width = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
+	vec4_t background = {0.08f, 0.02f, 0.02f, 0.84f};
+	vec4_t accent = {1.f, 0.28f, 0.22f, 1.f};
+	CG_FillRect(x - 5, y - 3, width + 10, SMALLCHAR_HEIGHT + 6, background);
+	CG_FillRect(x - 5, y - 3, 2, SMALLCHAR_HEIGHT + 6, accent);
+	CG_DrawSmallStringColor(x, y, label, accent);
+}
+
 static void CG_Draw2D( void ) {
 	CG_ScreenFade();
 
@@ -6269,6 +6294,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawObjectiveStatus();
 				CG_DrawObjectiveDynamiteCountdown();
 				CG_DrawSupportMarker();
+				CG_DrawBleedingIndicator();
 				CG_DrawHitmarker();
 				CG_DrawDamageIndicator();
 				CG_DrawPlayerStats();

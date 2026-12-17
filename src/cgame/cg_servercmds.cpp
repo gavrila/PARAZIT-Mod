@@ -2801,6 +2801,16 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	// The server sends only the local player's bleeding state; no other
+	// player's health, injury or location is disclosed.
+	if (!Q_stricmp(cmd, "xbleed")) {
+		if (trap_Argc() != 2) return;
+		const char *active = CG_Argv(1);
+		if (!Q_stricmp(active, "1")) cg.bleedingActive = qtrue;
+		else if (!Q_stricmp(active, "0")) cg.bleedingActive = qfalse;
+		return;
+	}
+
 	if( !Q_stricmp( cmd, "ksmsg" )) {
 		CG_KillSpreeMessages( CG_TranslateString(CG_Argv(1)), atoi(CG_Argv(2)), CG_TranslateString(CG_Argv(3)));
 		return;

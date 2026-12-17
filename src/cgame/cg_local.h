@@ -980,6 +980,7 @@ typedef struct {
 		int damage; // existing local playerstate damage count; zero means inactive
 		int sourceYaw; // quantized world yaw; -1 means no horizontal direction
 	} damageIndicator;
+	qboolean	bleedingActive;          // private server xbleed state for the local player
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 
@@ -2562,6 +2563,7 @@ extern vmCvar_t cg_liveStats;
 extern vmCvar_t cg_compactSelector;
 extern vmCvar_t cg_advancedHealthIndicator;
 extern vmCvar_t cg_constructionProgress;
+extern vmCvar_t cg_bleedingIndicator;
 extern vmCvar_t cg_hitmarker;
 extern vmCvar_t cg_hitmarkerDuration;
 extern vmCvar_t cg_hitmarkerPalette;

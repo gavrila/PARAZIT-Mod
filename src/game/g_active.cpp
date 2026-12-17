@@ -891,6 +891,9 @@ static void G_MedicRegen( gentity_t* ent )
     // No regeneration for poisoned players
     if (G_IsPoisoned( ent ))
         return;
+	// Healing regeneration must not silently cancel the optional bleed effect.
+	if (G_IsBleeding(ent))
+		return;
 
     // Completely disabled
     if (g_medics.integer & MEDIC_NOREGEN)
@@ -980,6 +983,8 @@ void ClientTimerActions( gentity_t *ent, int msec ) {
 	while( client->timeResidual >= 1000 ) {
 		client->timeResidual -= 1000;
 
+		G_UpdateBleeding(ent);
+
 		// Medic regeneration
         if( client->sess.playerType == PC_MEDIC ) {
             G_MedicRegen( ent );
@@ -1028,6 +1033,8 @@ void ClientTimerRegenCarryOver( gentity_t *ent, int msec ) {
 			continue;
 
 		if (G_IsPoisoned(ent))
+			continue;
+		if (G_IsBleeding(ent))
 			continue;
 
 		// When g_classesMaxHP sets a custom value, cap at exactly STAT_MAX_HEALTH (no overheal)
