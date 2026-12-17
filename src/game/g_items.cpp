@@ -1096,8 +1096,8 @@ void Touch_Item( gentity_t *ent, gentity_t *other, trace_t *trace ) {
     }
 
 	// the same pickup rules are used for client side and server side
-	const qboolean canTreatBleeding = ent->item->giType == IT_HEALTH &&
-		G_HealthPackCanTreatBleeding(ent, other);
+	const qboolean canTreatBleeding = (ent->item->giType == IT_HEALTH &&
+		G_HealthPackCanTreatBleeding(ent, other)) ? qtrue : qfalse;
 	if ( ent->droppedMagazineAmmo == WP_NONE &&
 		 !BG_CanItemBeGrabbed( &ent->s, &other->client->ps, other->client->sess.skill, other->client->sess.sessionTeam ) &&
 		 !canTreatBleeding ) {
