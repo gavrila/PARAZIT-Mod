@@ -304,6 +304,9 @@ vmCvar_t cg_parazitWeaponRecoil;
 vmCvar_t cg_parazitRecoilScale;
 vmCvar_t cg_parazitRecoilRecovery;
 vmCvar_t cg_parazitRecoilMaxAngle;
+vmCvar_t cg_parazitWoundEffects;
+vmCvar_t cg_parazitWoundIntensity;
+vmCvar_t cg_parazitWoundMinInterval;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
 
@@ -617,6 +620,9 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitRecoilScale, "cg_parazitRecoilScale", "100", CVAR_ARCHIVE },
 	{ &cg_parazitRecoilRecovery, "cg_parazitRecoilRecovery", "100", CVAR_ARCHIVE },
 	{ &cg_parazitRecoilMaxAngle, "cg_parazitRecoilMaxAngle", "12", CVAR_ARCHIVE },
+	{ &cg_parazitWoundEffects, "cg_parazitWoundEffects", "0", CVAR_ARCHIVE },
+	{ &cg_parazitWoundIntensity, "cg_parazitWoundIntensity", "100", CVAR_ARCHIVE },
+	{ &cg_parazitWoundMinInterval, "cg_parazitWoundMinInterval", "80", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },
 

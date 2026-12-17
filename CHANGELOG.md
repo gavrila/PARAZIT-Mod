@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add opt-in advanced wound effects (`cg_parazitWoundEffects 0` by default): client-only region-aware extra blood streaks and flesh mist on existing bullet/missile flesh impacts, with configurable intensity and throttle, using existing generated media and no server or protocol changes.
 - Add opt-in advanced weapon recoil (`cg_parazitWeaponRecoil 0` by default): client-only scaling and bounded accumulation of existing view kick with configurable recovery speed and maximum kick angle, leaving stock recoil, hit registration and server state untouched when disabled.
 - Add opt-in shell shock (`g_parazitShellShock 0` by default) from qualifying enemy explosion damage: a private self-only, bounded severity/duration state with configurable intensity plus optional client screen, camera-sway and audio effects (`cg_shellShockEffects 7`, each bit independently removable, including an Off setting).
 - Add opt-in explosion mobility penalty (`g_parazitExplosionSlowdown 0` by default): bounded per-life severity and duration from qualifying enemy explosion damage, scaling server movement speed, cleared on expiry, death, respawn and disconnect.

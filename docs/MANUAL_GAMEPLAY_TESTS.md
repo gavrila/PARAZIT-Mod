@@ -138,6 +138,13 @@ team-balance scenarios.
   recovery follows the configured spring speed, and disabling the cvar
   restores stock behavior without changing aim/hit registration, server state
   or persisted statistics.
+- [ ] With `cg_parazitWoundEffects 0` (default), verify stock flesh impacts are
+  unchanged. Enable it and test bullet, head, limb/torso-height and explosion/
+  knife flesh hits on teammates/enemies: verify existing bleed/decals/sound are
+  preserved, extra streaks/mist respect `cg_parazitWoundIntensity`, rapid hits
+  respect `cg_parazitWoundMinInterval`, and effects remain client-only with
+  `cg_showblood 0` still suppressing all blood. Verify map change, spectating,
+  demo and MultiView do not leak or persist extra effects.
 
 ## Baseline and Last Man Standing
 

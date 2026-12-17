@@ -1,7 +1,8 @@
 // cg_effects.c -- these functions generate localentities, usually as a result
 // of event processing
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include "parazit_wound_effects_rules.h"
 
 /*
 ==================
@@ -365,7 +366,64 @@ void CG_Bleed( vec3_t origin, int entityNum ) {
 							   450 + (int)(crandom () * 50),	// duration
 							   2 + rand()%2,	// count
 							   0.1 );	// rand scale
-		}			
+		}
+	}
+}
+
+/*
+=================
+CG_ParazitWoundEffects
+
+Optional client-only enhancement of existing flesh impacts: region-aware
+extra blood streaks and a small flesh mist, using existing generated media.
+Disabled by default; stock CG_Bleed behavior is unchanged.
+=================
+*/
+void CG_ParazitWoundEffects( vec3_t origin, int entityNum, qboolean headshot ) {
+	static int lastWoundTime[MAX_CLIENTS];
+
+	if ( !cg_parazitWoundEffects.integer || !cg_blood.integer ||
+		entityNum < 0 || entityNum >= MAX_CLIENTS || !cg.snap ) {
+		return;
+	}
+	const int interval = parazit::WoundMinInterval(cg_parazitWoundMinInterval.integer);
+	if ( !parazit::WoundThrottleAllows(cg.time, lastWoundTime[entityNum], interval) ) {
+		return;
+	}
+	lastWoundTime[entityNum] = cg.time;
+
+	vec3_t vhead, vbody, dir, ndir, velocity;
+	CG_GetBleedOrigin(vhead, vbody, entityNum);
+	const int region = parazit::WoundRegionForHit(origin[2], vbody[2], vhead[2], headshot != qfalse);
+	const int intensity = parazit::WoundIntensityPercent(cg_parazitWoundIntensity.integer);
+	VectorSubtract(origin, vbody, dir);
+	if ( VectorNormalize(dir) < 0.1f ) {
+		VectorSet(dir, 0, 0, 1);
+	}
+
+	const int bursts = parazit::WoundSpurtBursts(region, intensity);
+	const int trails = parazit::WoundTrailsPerBurst(region, intensity);
+	const int duration = parazit::WoundSpurtDurationMs(region, intensity);
+	const int speed = parazit::WoundTrailSpeed(region, intensity);
+	for (int b = 0; b < bursts; ++b) {
+		for (int j = 0; j < 3; ++j) {
+			ndir[j] = dir[j] + crandom() * 0.35f;
+		}
+		VectorNormalize(ndir);
+		CG_AddBloodTrails(origin, ndir, speed, duration, trails, 0.12f);
+	}
+
+	const int puffs = parazit::WoundMistPuffs(region, intensity);
+	for (int i = 0; i < puffs; ++i) {
+		VectorScale(dir, 12.f + random() * 14.f, velocity);
+		velocity[0] += crandom() * 8.f;
+		velocity[1] += crandom() * 8.f;
+		velocity[2] += crandom() * 8.f;
+		const float shade = region == parazit::WOUND_REGION_HEAD ? 0.72f : 0.55f;
+		CG_SmokePuff(origin, velocity, 3.f + random() * 4.f,
+			shade, 0.08f, 0.07f, 0.22f,
+			duration * 2 + rand() % 250, cg.time, 0, 0,
+			cgs.media.fleshSmokePuffShader);
 	}
 }
 

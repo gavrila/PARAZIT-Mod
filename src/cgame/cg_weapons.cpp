@@ -5923,6 +5923,7 @@ CG_MissileHitPlayer
 void CG_MissileHitPlayer( centity_t *cent, int weapon, vec3_t origin, vec3_t dir, int entityNum ) {
 	
 	CG_Bleed( origin, entityNum );
+	CG_ParazitWoundEffects( origin, entityNum, qfalse );
 
 	// some weapons will make an explosion with the blood, while
 	// others will just make the blood
@@ -6374,6 +6375,9 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 		tmpv[2] += 5;
 		VectorSubtract(tmpv, origin, tmpv2);
 		headshot = (VectorLength(tmpv2) < 10);
+		if ( fleshEntityNum >= 0 && fleshEntityNum < MAX_CLIENTS ) {
+			CG_ParazitWoundEffects( end, fleshEntityNum, headshot ? qtrue : qfalse );
+		}
 
 		if (headshot && cg_blood.integer) {
 			for (i=0;i<5;i++) {

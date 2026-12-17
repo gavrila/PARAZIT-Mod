@@ -48,7 +48,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | Combat 1 | Advanced Bleeding | Implemented with 139; final build/CI and runtime verification pending |
 | Combat 6 | Advanced Weapon Recoil | Implemented; current build/runtime verification pending |
 | Combat 9 | Advanced Shell Shock (137) | Implemented; current build/runtime verification pending |
-| Combat 18 | Advanced Wound Effects | Pending audit |
+| Combat 18 | Advanced Wound Effects | Implemented; current build/runtime verification pending |
 | Combat 19 | Dynamic Death Animations | Pending audit |
 | Old 2.6.0 arsenal | Nine weapon models, textures, HUD, meshes, animations, sounds, identities, stats, ammo, pickups, Limbo, packaging | SUSPENDED; no retired weapons or assets |
 
@@ -59,6 +59,8 @@ Registered explosion-mobility CVARs: `g_parazitExplosionSlowdown=0`, `g_parazitE
 Registered shell-shock CVARs: server `g_parazitShellShock=0`, `g_parazitShellShockMinDamage=20`, `g_parazitShellShockDuration=3000` ms, `g_parazitShellShockMaxDuration=9000` ms, `g_parazitShellShockIntensity=100`; client `cg_shellShockEffects=7` (bit 1 screen, bit 2 camera sway, bit 4 audio; `0` gives optional audio/camera reduction while retaining server state). All disabled or effect-free at the stock baseline.
 
 Registered weapon-recoil CVARs (client-only): `cg_parazitWeaponRecoil=0`, `cg_parazitRecoilScale=100` (0-200%), `cg_parazitRecoilRecovery=100` (25-200%), and `cg_parazitRecoilMaxAngle=12` degrees (4-25). When disabled, stock view recoil code runs unchanged; no protocol, server state or hit-registration behavior is modified.
+
+Registered wound-effect CVARs (client-only): `cg_parazitWoundEffects=0`, `cg_parazitWoundIntensity=100` (25-200%), and `cg_parazitWoundMinInterval=80` ms (40-500). Enhanced effects layer on existing flesh impact media and require `cg_showblood 1`; no new persistent state, assets, protocol or server behavior are added.
 
 Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evidence dashboard to administrators. Cinematic Death Camera is not Bangalore/Landmine Camera. Use original/licensed media only.
 
@@ -139,3 +141,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - Implemented optional client-only view recoil (`cg_parazitWeaponRecoil 0` by default). When enabled, the existing per-weapon fire recoil impulse is scaled (`cg_parazitRecoilScale`, 0-200%) and added to the existing bounded spring velocity instead of replacing it, with bounded maximum kick angle (`cg_parazitRecoilMaxAngle`, 4-25 degrees) and configurable spring recovery (`cg_parazitRecoilRecovery`, 25-200%). When disabled the stock code path is unchanged.
 - No server code, protocol, playerState, statistics, database or hit-registration behavior is touched. Added pure C++ rule tests for bounds, scaling, accumulation and spring speed; runtime/graphical verification remains pending.
+
+### Combat increment 6 - advanced wound effects (Combat 18)
+
+- Implemented optional client-only wound enrichment (`cg_parazitWoundEffects 0` by default). Existing bullet and missile flesh impacts keep all stock bleed, decal, sound and damage behavior; when enabled and `cg_showblood` is active, the client adds region-aware (head/torso/limb) extra blood streaks and flesh mist using existing generated media, scaled by `cg_parazitWoundIntensity` (25-200%) and throttled per player by `cg_parazitWoundMinInterval` (40-500 ms).
+- All state is transient client memory; no server code, protocol, playerState, stats, database or new media are changed. Added pure C++ rule tests for classification, counts, duration, speed, intensity and throttle bounds; runtime/graphical verification remains pending.

@@ -2596,6 +2596,9 @@ extern vmCvar_t cg_parazitWeaponRecoil;
 extern vmCvar_t cg_parazitRecoilScale;
 extern vmCvar_t cg_parazitRecoilRecovery;
 extern vmCvar_t cg_parazitRecoilMaxAngle;
+extern vmCvar_t cg_parazitWoundEffects;
+extern vmCvar_t cg_parazitWoundIntensity;
+extern vmCvar_t cg_parazitWoundMinInterval;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 
@@ -3112,6 +3115,7 @@ void CG_GibPlayer( centity_t *cent, vec3_t playerOrigin, vec3_t gdir );
 void CG_LoseHat		( centity_t *cent, vec3_t dir );	//----(SA)	added
 
 void CG_Bleed( vec3_t origin, int entityNum );
+void CG_ParazitWoundEffects( vec3_t origin, int entityNum, qboolean headshot );
 
 localEntity_t *CG_MakeExplosion( vec3_t origin, vec3_t dir,
 								qhandle_t hModel, qhandle_t shader, int msec,

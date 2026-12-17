@@ -3,6 +3,7 @@
 #include "../src/game/parazit_explosion_slowdown_rules.h"
 #include "../src/game/parazit_shell_shock_rules.h"
 #include "../src/cgame/parazit_weapon_recoil_rules.h"
+#include "../src/cgame/parazit_wound_effects_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -124,5 +125,43 @@ int main() {
 		WeaponRecoilCenterSpeed(2400.f, 250) > 4799.99f &&
 		WeaponRecoilCenterSpeed(1.f, 25) >= 1.f,
 		"weapon recoil spring center speed is bounded");
+
+	check(WoundIntensityPercent(0) == 25 && WoundIntensityPercent(100) == 100 &&
+		WoundIntensityPercent(900) == 200,
+		"wound effect intensity is bounded");
+	check(WoundMinInterval(0) == 40 && WoundMinInterval(80) == 80 &&
+		WoundMinInterval(900) == 500,
+		"wound effect throttle interval is bounded");
+	check(WoundRegionForHit(0.f, 10.f, 40.f, true) == WOUND_REGION_HEAD &&
+		WoundRegionForHit(8.f, 10.f, 40.f, false) == WOUND_REGION_LIMB &&
+		WoundRegionForHit(20.f, 10.f, 40.f, false) == WOUND_REGION_TORSO &&
+		WoundRegionForHit(38.f, 10.f, 40.f, false) == WOUND_REGION_HEAD &&
+		WoundRegionForHit(20.f, 40.f, 40.f, false) == WOUND_REGION_TORSO,
+		"wound region classification uses local hit height only");
+	check(WoundSpurtBursts(WOUND_REGION_LIMB, 25) == 1 &&
+		WoundSpurtBursts(WOUND_REGION_TORSO, 100) == 3 &&
+		WoundSpurtBursts(WOUND_REGION_HEAD, 200) == 5 &&
+		WoundSpurtBursts(WOUND_REGION_HEAD, 900) == 5,
+		"wound spurt bursts are region-aware and bounded");
+	check(WoundTrailsPerBurst(WOUND_REGION_TORSO, 25) == 2 &&
+		WoundTrailsPerBurst(WOUND_REGION_HEAD, 200) == 3,
+		"wound trails per burst are bounded");
+	check(WoundSpurtDurationMs(WOUND_REGION_LIMB, 25) == 200 &&
+		WoundSpurtDurationMs(WOUND_REGION_HEAD, 100) == 500 &&
+		WoundSpurtDurationMs(WOUND_REGION_HEAD, 900) == 900,
+		"wound spurt duration is bounded");
+	check(WoundTrailSpeed(WOUND_REGION_LIMB, 25) == 60 &&
+		WoundTrailSpeed(WOUND_REGION_TORSO, 100) == 110 &&
+		WoundTrailSpeed(WOUND_REGION_HEAD, 900) == 200,
+		"wound trail speed is bounded");
+	check(WoundMistPuffs(WOUND_REGION_LIMB, 200) == 1 &&
+		WoundMistPuffs(WOUND_REGION_TORSO, 100) == 1 &&
+		WoundMistPuffs(WOUND_REGION_HEAD, 200) == 3,
+		"wound mist puffs are region-aware and bounded");
+	check(WoundThrottleAllows(100, 0, 80) &&
+		!WoundThrottleAllows(100, 60, 80) &&
+		WoundThrottleAllows(140, 60, 80) &&
+		WoundThrottleAllows(10, 100, 80),
+		"wound effect throttle rejects rapid repeats and handles reset clocks");
 	return 0;
 }
