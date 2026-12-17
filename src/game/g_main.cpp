@@ -482,6 +482,7 @@ vmCvar_t        g_parazitShellShockMinDamage;
 vmCvar_t        g_parazitShellShockDuration;
 vmCvar_t        g_parazitShellShockMaxDuration;
 vmCvar_t        g_parazitShellShockIntensity;
+vmCvar_t        g_parazitDynamicDeaths;
 vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support
@@ -716,6 +717,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_parazitShellShockDuration, "g_parazitShellShockDuration", "3000", CVAR_ARCHIVE },
 	{ &g_parazitShellShockMaxDuration, "g_parazitShellShockMaxDuration", "9000", CVAR_ARCHIVE },
 	{ &g_parazitShellShockIntensity, "g_parazitShellShockIntensity", "100", CVAR_ARCHIVE },
+	{ &g_parazitDynamicDeaths, "g_parazitDynamicDeaths", "0", CVAR_ARCHIVE },
 	{ &g_engineerChargeTime, "g_engineerChargeTime", "30000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_LTChargeTime, "g_LTChargeTime", "40000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_soldierChargeTime, "g_soldierChargeTime", "20000", CVAR_LATCH, 0, qfalse, qtrue },

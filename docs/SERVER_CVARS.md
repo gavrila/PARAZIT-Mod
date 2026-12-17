@@ -187,6 +187,7 @@ Latched settings take effect after a restart.
 | `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
 | `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |
 | `g_parazitCPR` | `0` | `0` | Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on). |
+| `g_parazitDynamicDeaths` | `0` | `0` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
 | `g_parazitExplosionSlowdown` | `0` | `0` | Enable optional temporary movement slowdown after qualifying enemy explosion damage (0: off, 1: on). Off by default. |
 | `g_parazitExplosionSlowDuration` | `4000` | `4000` | Mobility-penalty duration in milliseconds after a qualifying explosion (clamped to 1000-15000). |
 | `g_parazitExplosionSlowMaxDuration` | `12000` | `12000` | Per-penalty maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitExplosionSlowDuration). |

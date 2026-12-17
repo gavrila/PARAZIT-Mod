@@ -49,7 +49,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | Combat 6 | Advanced Weapon Recoil | Implemented; current build/runtime verification pending |
 | Combat 9 | Advanced Shell Shock (137) | Implemented; current build/runtime verification pending |
 | Combat 18 | Advanced Wound Effects | Implemented; current build/runtime verification pending |
-| Combat 19 | Dynamic Death Animations | Pending audit |
+| Combat 19 | Dynamic Death Animations | Implemented; current build/runtime verification pending |
 | Old 2.6.0 arsenal | Nine weapon models, textures, HUD, meshes, animations, sounds, identities, stats, ammo, pickups, Limbo, packaging | SUSPENDED; no retired weapons or assets |
 
 Registered bleeding CVARs: `g_parazitBleeding=0`, `g_parazitBleedMinDamage=20`, `g_parazitBleedDamage=2`, `g_parazitBleedInterval=1500`, `g_parazitBleedDuration=6000`, and `g_parazitBleedMaxDuration=12000`. Registered injury CVARs: `g_parazitInjuries=0`, independent `g_parazitArmInjury=0` / `g_parazitLegInjury=0` switches, `g_parazitInjuryMinDamage=20`, duration `10000` ms, maximum `30000` ms, and severity-scaled spread/speed penalties defaulting to `15%` per level. `cg_advancedHealthIndicator` remains default off and is opt-in via userinfo for Medic injury detail. All new effects remain disabled by default.
@@ -61,6 +61,8 @@ Registered shell-shock CVARs: server `g_parazitShellShock=0`, `g_parazitShellSho
 Registered weapon-recoil CVARs (client-only): `cg_parazitWeaponRecoil=0`, `cg_parazitRecoilScale=100` (0-200%), `cg_parazitRecoilRecovery=100` (25-200%), and `cg_parazitRecoilMaxAngle=12` degrees (4-25). When disabled, stock view recoil code runs unchanged; no protocol, server state or hit-registration behavior is modified.
 
 Registered wound-effect CVARs (client-only): `cg_parazitWoundEffects=0`, `cg_parazitWoundIntensity=100` (25-200%), and `cg_parazitWoundMinInterval=80` ms (40-500). Enhanced effects layer on existing flesh impact media and require `cg_showblood 1`; no new persistent state, assets, protocol or server behavior are added.
+
+Registered dynamic-death CVAR (server): `g_parazitDynamicDeaths=0` enables context-aware selection among existing stock death animations (prone, headshot, explosive, melee, default) without new assets, animation definitions, playerState fields or protocol changes. Missing model animations keep stock selection.
 
 Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evidence dashboard to administrators. Cinematic Death Camera is not Bangalore/Landmine Camera. Use original/licensed media only.
 
@@ -146,3 +148,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - Implemented optional client-only wound enrichment (`cg_parazitWoundEffects 0` by default). Existing bullet and missile flesh impacts keep all stock bleed, decal, sound and damage behavior; when enabled and `cg_showblood` is active, the client adds region-aware (head/torso/limb) extra blood streaks and flesh mist using existing generated media, scaled by `cg_parazitWoundIntensity` (25-200%) and throttled per player by `cg_parazitWoundMinInterval` (40-500 ms).
 - All state is transient client memory; no server code, protocol, playerState, stats, database or new media are changed. Added pure C++ rule tests for classification, counts, duration, speed, intensity and throttle bounds; runtime/graphical verification remains pending.
+
+### Combat increment 7 - dynamic death animations (Combat 19)
+
+- Implemented optional server-side `g_parazitDynamicDeaths 0` (off by default). On enabled servers the existing death script event still runs first (preserving death sound, timing and stock fallback), then the server overrides torso/legs with an existing stock animation selected from death context: prone `prone_die1`, headshot `death_rifle_head_2`, non-gib explosive `death_gut`, knife/melee `death_machinegun_2`, otherwise `death_machinegun_1`.
+- Added a non-fatal animation-name lookup (`BG_FindAnimationIndex`) and safe play helper (`BG_PlayAnimSafeName`) so custom models lacking a named animation keep the stock script selection without `Com_Error`. No new animation assets, playerState layout, protocol, stats, database or existing stock behavior when disabled are changed. Added pure C++ rule tests for mapping, priority and names; runtime/manual verification remains pending.

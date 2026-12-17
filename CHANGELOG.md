@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add opt-in context-aware death animations (`g_parazitDynamicDeaths 0` by default): server-side selection among existing stock death animations for prone, headshot, explosive, melee and default deaths, preserving the stock death script, sound and fallback when disabled or when a model lacks a named animation; no new state, protocol or assets.
 - Add opt-in advanced wound effects (`cg_parazitWoundEffects 0` by default): client-only region-aware extra blood streaks and flesh mist on existing bullet/missile flesh impacts, with configurable intensity and throttle, using existing generated media and no server or protocol changes.
 - Add opt-in advanced weapon recoil (`cg_parazitWeaponRecoil 0` by default): client-only scaling and bounded accumulation of existing view kick with configurable recovery speed and maximum kick angle, leaving stock recoil, hit registration and server state untouched when disabled.
 - Add opt-in shell shock (`g_parazitShellShock 0` by default) from qualifying enemy explosion damage: a private self-only, bounded severity/duration state with configurable intensity plus optional client screen, camera-sway and audio effects (`cg_shellShockEffects 7`, each bit independently removable, including an Off setting).

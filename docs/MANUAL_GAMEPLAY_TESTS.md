@@ -145,6 +145,13 @@ team-balance scenarios.
   respect `cg_parazitWoundMinInterval`, and effects remain client-only with
   `cg_showblood 0` still suppressing all blood. Verify map change, spectating,
   demo and MultiView do not leak or persist extra effects.
+- [ ] With `g_parazitDynamicDeaths 0` (default), verify all stock death
+  animations, sounds, timing and corpses are unchanged. Enable it on an
+  isolated server and test prone, headshot, non-gib explosion, knife/melee and
+  ordinary bullet deaths: verify the expected stock animation plays for each
+  context, gib/limbo/respawn behavior is preserved, death sound remains the
+  stock sound, and custom models lacking an animation fall back to stock
+  selection without errors. Verify disabling the cvar restores baseline.
 
 ## Baseline and Last Man Standing
 

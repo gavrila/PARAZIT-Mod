@@ -11,6 +11,7 @@
 #include "parazit_bleeding_rules.h"
 #include "parazit_explosion_slowdown_rules.h"
 #include "parazit_shell_shock_rules.h"
+#include "parazit_dynamic_death_rules.h"
 #include "parazit_combat_rewards.h"
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -391,6 +392,36 @@ player_die
 ==================
 */
 void BotRecordTeamDeath( int client );
+
+static qboolean G_IsDynamicDeathMeleeMod( int meansOfDeath ) {
+	switch ( meansOfDeath ) {
+		case MOD_KNIFE:
+		case MOD_THROWING_KNIFE:
+		case MOD_KICKED:
+		case MOD_SHOVED:
+			return qtrue;
+		default:
+			return qfalse;
+	}
+}
+
+static int G_PlayDynamicDeathAnimation( gentity_t *self, int meansOfDeath, qboolean headshot ) {
+	if ( !g_parazitDynamicDeaths.integer || !self || !self->client ||
+		!self->client->pers.character || !self->client->pers.character->animModelInfo ) {
+		return -1;
+	}
+
+	animModelInfo_t *animModelInfo = self->client->pers.character->animModelInfo;
+	const int animation = parazit::DynamicDeathAnimationFor(
+		( self->client->ps.eFlags & EF_PRONE ) != 0,
+		headshot == qtrue,
+		G_WeaponIsExplosive( (meansOfDeath_t)meansOfDeath ) == qtrue,
+		G_IsDynamicDeathMeleeMod( meansOfDeath ) == qtrue );
+	const char *animName = parazit::DynamicDeathAnimationName( animation );
+
+	return BG_PlayAnimSafeName( &self->client->ps, animModelInfo, animName,
+		ANIM_BP_BOTH, qtrue, qfalse, qtrue );
+}
 
 void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath ) {
 	const qboolean headshot = self->deathWasHeadshot;
@@ -880,6 +911,14 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				self->client->ps.pm_time = BG_AnimScriptEvent( &self->client->ps, self->client->pers.character->animModelInfo, ANIM_ET_DEATH, qfalse, qtrue );
 				// death animation script already contains sound
 			//}
+
+			// optional dynamic death animation override; stock selection remains fallback
+			{
+				const int dynamicDeathDuration = G_PlayDynamicDeathAnimation( self, meansOfDeath, headshot );
+				if ( dynamicDeathDuration >= 0 ) {
+					self->client->ps.pm_time = dynamicDeathDuration;
+				}
+			}
 
 			// record the death animation to be used later on by the corpse
 			self->client->torsoDeathAnim = self->client->ps.torsoAnim;

@@ -2062,6 +2062,7 @@ extern vmCvar_t		g_parazitShellShockMinDamage;
 extern vmCvar_t		g_parazitShellShockDuration;
 extern vmCvar_t		g_parazitShellShockMaxDuration;
 extern vmCvar_t		g_parazitShellShockIntensity;
+extern vmCvar_t		g_parazitDynamicDeaths;
 
 // What level of detail do we want script printing to go to.
 extern vmCvar_t		g_scriptDebugLevel;

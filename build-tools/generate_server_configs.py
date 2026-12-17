@@ -82,6 +82,7 @@ NOTES = {
     "g_parazitShellShockDuration": "Shell-shock duration in milliseconds after a qualifying explosion (clamped to 1000-15000).",
     "g_parazitShellShockMaxDuration": "Per-shell-shock maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitShellShockDuration).",
     "g_parazitShellShockIntensity": "Client effect intensity percent supplied to opted-in clients (clamped to 0-200).",
+    "g_parazitDynamicDeaths": "Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.",
     "g_parazitFirstBlood": "Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).",
     "g_parazitMVP": "Announce the highest-scoring human player at live match end (0: off, 1: on).",
     "g_parazitKillCam": "Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.",

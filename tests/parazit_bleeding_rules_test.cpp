@@ -2,11 +2,13 @@
 #include "../src/game/parazit_body_injury_rules.h"
 #include "../src/game/parazit_explosion_slowdown_rules.h"
 #include "../src/game/parazit_shell_shock_rules.h"
+#include "../src/game/parazit_dynamic_death_rules.h"
 #include "../src/cgame/parazit_weapon_recoil_rules.h"
 #include "../src/cgame/parazit_wound_effects_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 static void check(bool condition, const char* message) {
 	if (!condition) {
@@ -163,5 +165,24 @@ int main() {
 		WoundThrottleAllows(140, 60, 80) &&
 		WoundThrottleAllows(10, 100, 80),
 		"wound effect throttle rejects rapid repeats and handles reset clocks");
+
+	check(DynamicDeathAnimationFor(false, false, false, false) == DYNAMIC_DEATH_ANIMATION_DEFAULT &&
+		DynamicDeathAnimationFor(true, false, false, false) == DYNAMIC_DEATH_ANIMATION_PRONE &&
+		DynamicDeathAnimationFor(false, true, false, false) == DYNAMIC_DEATH_ANIMATION_HEADSHOT &&
+		DynamicDeathAnimationFor(false, false, true, false) == DYNAMIC_DEATH_ANIMATION_EXPLOSIVE &&
+		DynamicDeathAnimationFor(false, false, false, true) == DYNAMIC_DEATH_ANIMATION_MELEE,
+		"dynamic death animation selection maps each death context");
+	check(DynamicDeathAnimationFor(true, true, true, true) == DYNAMIC_DEATH_ANIMATION_PRONE &&
+		DynamicDeathAnimationFor(false, true, true, true) == DYNAMIC_DEATH_ANIMATION_HEADSHOT &&
+		DynamicDeathAnimationFor(false, false, true, true) == DYNAMIC_DEATH_ANIMATION_EXPLOSIVE &&
+		DynamicDeathAnimationFor(false, false, false, true) == DYNAMIC_DEATH_ANIMATION_MELEE,
+		"dynamic death animation priority is prone, headshot, explosive, melee, default");
+	check(std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_DEFAULT), "death_machinegun_1") == 0 &&
+		std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_PRONE), "prone_die1") == 0 &&
+		std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_HEADSHOT), "death_rifle_head_2") == 0 &&
+		std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_EXPLOSIVE), "death_gut") == 0 &&
+		std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_MELEE), "death_machinegun_2") == 0 &&
+		std::strcmp(DynamicDeathAnimationName(999), "death_machinegun_1") == 0,
+		"dynamic death animation names use stock animations with a default fallback");
 	return 0;
 }
