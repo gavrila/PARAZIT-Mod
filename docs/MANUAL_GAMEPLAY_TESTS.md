@@ -226,7 +226,7 @@ team-balance scenarios.
 
 ## Unarmed dynamite appearances
 
-- [ ] Set cg_parazitDynamiteVariant to 0, 1, then 2 while viewing unarmed charges. Confirm stock, canvas and waxed-paper appearances. Invalid values should use the stock appearance.
+- [ ] Set cg_parazitDynamiteVariant to 0, 1, then 2 while viewing unarmed charges. Confirm stock, brown bundle and red-brown bundle appearances. Invalid values should use the stock appearance.
 - [ ] Arm and disarm the charge on an objective. Confirm armed appearance, fuse cues, defuse HUD, collision and objective behavior remain correct with each client setting.
 
 ## Explosion detail
@@ -304,3 +304,9 @@ These checks are planned, not recorded as passed.
 
 - [ ] Enable construction progress and inspect a named single-/multi-stage construction, including no progress, stage reset, decay and completion; compare objective name and stage with the actual server target. Try two nearby objectives, switching team/class, dying/respawning and leaving/reentering the trigger.
 - [ ] Repair a damaged MG42/AA gun in a stock-compatible map and compare 0–255 repair units with the distinct repair bar/label. Verify no repair bar when the gun is fixed. With the new client and an older server, construction percent should still work without metadata; older clients should receive no new command from a new server. Verify opt-out at runtime, stale metadata timeout, and malformed command rejection.
+
+### Post-3.0 Bomb visual replacement
+
+- [ ] On both teams, equip and throw the existing Bomb; confirm the larger spherical metal shell, legible matching HUD icon and preserved hand/throw animation.
+- [ ] Inspect the settled projectile from different angles and on slopes; ensure it neither floats nor clips excessively through the floor. Confirm pickup art displays and the original gameplay behavior is unchanged.
+- [ ] Confirm unarmed dynamite variants 1 and 2, original mode 0, and armed dynamite appearance.

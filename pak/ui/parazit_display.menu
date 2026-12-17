@@ -97,7 +97,7 @@ menuDef {
 
 	SUBWINDOW( RIGHT_X, 342, (SUBWINDOW_WIDTH), 43, "^oCOMBAT EFFECTS" )
 	MULTI( RIGHT_X+2, 357, (SUBWINDOW_WIDTH)-4, 10, "^7Explosion Detail:", .2, 8, "cg_parazitExplosionDetail", cvarFloatList { "^dStock" 0 "^dSmoke" 1 "^dSmoke, debris and sound" 2 "^dFull with lighting" 3 }, "Add nearby effects; use Stock for the original effects" )
-	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dCanvas" 1 "^dWaxed Paper" 2 }, "Choose how unarmed dynamite looks" )
+	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dBrown Bundle" 1 "^dRed-Brown Bundle" 2 }, "Choose how unarmed dynamite looks" )
 
 	YESNO( RIGHT_X+2, 386, 142, 10, "^7Live stats:", .2, 8, "cg_liveStats", "Show score, kills and deaths." )
 	YESNO( RIGHT_X+150, 386, 144, 10, "^7Quick slots:", .2, 8, "cg_compactSelector", "Show selected weapon bank." )

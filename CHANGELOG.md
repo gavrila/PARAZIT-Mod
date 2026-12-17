@@ -22,6 +22,11 @@
 
 - Complete optional Engineer construction HUD with separate emplaced-gun repair progress and the exact objective name/stage on compatible servers; private opt-in `xbuild` metadata with expiry and legacy fallback.
 
+### Modified
+
+- Replace the two optional unarmed dynamite appearances with original brown and weathered red-brown bundle media; stock mode 0, armed charges and archived variant values remain unchanged.
+- Replace both existing Bomb weapons' small projectile, held body, pickup and HUD artwork with original riveted, weathered-metal spherical media. The projectile is visually larger without changing its damage, collision, ammunition, sounds or throw timing.
+
 ### Fixed
 
 - Bound team-info row count and client indices before updating client HUD data.

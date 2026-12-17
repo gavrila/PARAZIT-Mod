@@ -153,3 +153,9 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - Implemented optional server-side `g_parazitDynamicDeaths 0` (off by default). On enabled servers the existing death script event still runs first (preserving death sound, timing and stock fallback), then the server overrides torso/legs with an existing stock animation selected from death context: prone `prone_die1`, headshot `death_rifle_head_2`, non-gib explosive `death_gut`, knife/melee `death_machinegun_2`, otherwise `death_machinegun_1`.
 - Added a non-fatal animation-name lookup (`BG_FindAnimationIndex`) and safe play helper (`BG_PlayAnimSafeName`) so custom models lacking a named animation keep the stock script selection without `Com_Error`. No new animation assets, playerState layout, protocol, stats, database or existing stock behavior when disabled are changed. Added pure C++ rule tests for mapping, priority and names; runtime/manual verification remains pending.
+
+### Maintainer-requested charge and Bomb visual refresh
+
+- Unarmed dynamite: original brown and red-brown bundle artwork, replacing the two previous alternative models under their existing filenames and cvar values. Stock mode 0, held and armed dynamite remain unchanged.
+- Existing Axis and Allied Bomb: original dark, worn metallic spherical mesh, shared texture and HUD icon; enlarged projectile and pickup, compact held body and unchanged existing hand carrier and animation configuration. Only client display origin changes; no gameplay rules, weapon IDs, damage, fuse, collision or other retired arsenal media changes.
+- Deterministic asset checks and package reference checks cover the new media. Actual ET:Legacy/2.60b gameplay and first-person fit remain pending.

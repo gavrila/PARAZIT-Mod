@@ -55,6 +55,53 @@ class CombatMediaPackageTest(unittest.TestCase):
                         self.assertIn(f"{texture}.tga", self.payloads, texture)
                     offset += surface[11]
 
+    def test_original_charge_models_fit_legacy_md3_limits(self):
+        for name in ("canvas", "waxed", "bomb_world", "bomb_held", "bomb_pickup"):
+            with self.subTest(model=name):
+                data = self.payloads[f"models/parazit/charges/{name}.md3"]
+                header = struct.unpack_from("<4si64s9i", data)
+                self.assertEqual(header[:2], (b"IDP3", 15))
+                self.assertEqual(header[4:7], (1, 0, 1))
+                self.assertEqual(header[-1], len(data))
+                offset = header[10]
+                surface = struct.unpack_from("<4s64s10i", data, offset)
+                verts, triangles = surface[5:7]
+                self.assertTrue(0 < verts <= 512)
+                self.assertTrue(0 < triangles)
+                self.assertEqual(offset + surface[-1], len(data))
+                for i in range(triangles):
+                    indices = struct.unpack_from("<3i", data, offset + surface[7] + i*12)
+                    self.assertTrue(all(0 <= j < verts for j in indices))
+                    self.assertEqual(len(set(indices)), 3)
+                for i in range(verts):
+                    uv = struct.unpack_from("<2f", data, offset + surface[9] + i*8)
+                    self.assertTrue(all(0 <= v <= 1 for v in uv))
+        def bounds(name):
+            data = self.payloads[f"models/parazit/charges/{name}.md3"]
+            header = struct.unpack_from("<4si64s9i", data)
+            return struct.unpack_from("<6f", data, header[8])
+        world = bounds("bomb_world")
+        held = bounds("bomb_held")
+        pickup = bounds("bomb_pickup")
+        self.assertGreater(world[3]-world[0], 16)
+        self.assertLess(held[3]-held[0], world[3]-world[0])
+        self.assertLess(abs(pickup[2]), .1)
+
+    def test_existing_bombs_use_matching_original_media(self):
+        for name in ("bomb", "bombax"):
+            weapon = (ROOT / f"pak/weapons/{name}.weap").read_text()
+            with self.subTest(weapon=name):
+                self.assertIn('missileModel\t\t"models/parazit/charges/bomb_world.md3"', weapon)
+                self.assertIn('pickupModel\t\t"models/parazit/charges/bomb_pickup.md3"', weapon)
+                self.assertEqual(weapon.count('"models/parazit/charges/bomb_held.md3"'), 2)
+                self.assertEqual(weapon.count('"icons/parazit_bomb"'), 2)
+                self.assertRegex(weapon, r'handsModel\s+"models/multiplayer/bomb2?/')
+                self.assertIn('tag_barrel', weapon)
+        shader = self.payloads["scripts/parazit_charges.shader"].decode()
+        self.assertIn("map models/parazit/charges/bomb_metal.tga", shader)
+        header = struct.unpack_from("<BBBHHBHHHHBB", self.payloads["icons/parazit_bomb.tga"])
+        self.assertEqual(header[8:11], (64, 64, 32))
+
     def test_rejects_retired_combat_resources(self):
         for path in (
             "weapons/panzerschreck.weap",

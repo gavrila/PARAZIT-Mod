@@ -17,7 +17,7 @@ weaponDef
 
 	client {
 		//standModel		""										// weapon pickup 'stand' (do we still use this?)
-		//pickupModel		""
+		pickupModel		"models/parazit/charges/bomb_pickup.md3"
 		//pickupSound		"sound/misc/w_pkup.wav"
 		
 		weaponConfig		"models/multiplayer/bomb2/weapon.cfg"
@@ -36,10 +36,10 @@ weaponDef
 		//spinupSound		""									// sound started when fire button goes down, and stepped on when the first fire event happens
 		//spindownSound		""									// sound called if the above is running but player doesn't follow through and fire
 		//switchSound		""									// allow overriding of weaponswitch sound
-		weaponIcon "icons/iconw_bomb2"
-		weaponSelectedIcon "icons/iconw_bomb2"
+		weaponIcon "icons/parazit_bomb"
+		weaponSelectedIcon "icons/parazit_bomb"
 		
-		missileModel		"models/multiplayer/bomb2/grenade2.md3"
+		missileModel		"models/parazit/charges/bomb_world.md3"
 		//missileSound		""
 		missileTrailFunc	"GrenadeTrail"						// supports "GrenadeTrail", "RocketTrail", "PyroSmokeTrail" and "DynamiteTrail" (we REALLY want a particle system for this)
 		//missileDlight		0
@@ -60,13 +60,13 @@ weaponDef
 				part 0
 				{
 					tag		"tag_barrel"
-					model	"models/multiplayer/bomb2/v_grenade_barrel2.md3"
+					model	"models/parazit/charges/bomb_held.md3"
 				}
 			}
 		}
 		
 		thirdPerson {
-			model			"models/multiplayer/bomb2/ss_grenade2.md3"
+			model			"models/parazit/charges/bomb_held.md3"
 			//flashmodel		""
 		}
 	}

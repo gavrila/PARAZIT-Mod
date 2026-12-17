@@ -1359,6 +1359,14 @@ void CG_Missile( centity_t *cent ) {
 		RotateAroundDirection( ent.axis, s1->time );
 	}
 
+	// The new spherical Bomb artwork is centered around its local origin.
+	// Lift only the rendered mesh, keeping the server projectile/collision
+	// origin, trail, detonation, damage and pickup rules unchanged.
+	if ( s1->weapon == WP_BOMB || s1->weapon == WP_BOMB_ALLIES ) {
+		ent.origin[2] += 8.5f;
+		ent.oldorigin[2] += 8.5f;
+	}
+
 	// Rafael
 	// Added this since it may be a propExlosion
 	if (ent.hModel) 

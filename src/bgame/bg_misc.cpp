@@ -2905,13 +2905,13 @@ model="models/powerups/xp_key/key.md3"
 */
 
     {
-        "weapon_bomb_axis", "", { "models/multiplayer/bomb2/grenade2.md3", "models/multiplayer/bomb2/v_grenade.mdc", 0 },
-        "icons/iconw_bomb2", NULL, "Axis Bomb", 1, IT_WEAPON,
+        "weapon_bomb_axis", "", { "models/parazit/charges/bomb_pickup.md3", "models/multiplayer/bomb2/v_grenade.mdc", 0 },
+        "icons/parazit_bomb", NULL, "Axis Bomb", 1, IT_WEAPON,
         WP_BOMB, WP_BOMB, WP_BOMB, "", ""
     },
     {
-        "weapon_bomb_allies", "", { "models/multiplayer/bomb/pineapple3.md3", "models/multiplayer/bomb/v_pineapple.mdc", 0 },
-        "icons/iconw_bomb", NULL, "Allied Bomb", 1, IT_WEAPON,
+        "weapon_bomb_allies", "", { "models/parazit/charges/bomb_pickup.md3", "models/multiplayer/bomb/v_pineapple.mdc", 0 },
+        "icons/parazit_bomb", NULL, "Allied Bomb", 1, IT_WEAPON,
         WP_BOMB_ALLIES, WP_BOMB_ALLIES, WP_BOMB_ALLIES, "", ""
     },
     { "weapon_parazit_rifle", nullptr, {}, nullptr, nullptr, nullptr, 0, IT_BAD },

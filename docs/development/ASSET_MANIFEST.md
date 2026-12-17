@@ -7,7 +7,8 @@ installation; its missile camera remains supported. No base-game asset files
 are added by this change.
 
 Remaining reproducible combat media:
-- `models/parazit/charges/{canvas,waxed}.*`: original charge model and texture variants.
+- `models/parazit/charges/{canvas,waxed}.*`: original brown and red-brown bundle models and textures.
+- `models/parazit/charges/bomb_{world,held,pickup}.md3`, `bomb_metal.tga`, `icons/parazit_bomb.tga`: original weathered-metal spherical Bomb artwork; procedural, no imported reference images.
 - `sound/parazit/explosion_tail.wav`: original generated explosion audio.
 - `sound/parazit/shellshock_ring.wav`: original generated shell-shock ringing audio.
 - `scripts/parazit_charges.shader`: charge rendering configuration.

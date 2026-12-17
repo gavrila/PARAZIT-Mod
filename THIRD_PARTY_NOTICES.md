@@ -21,7 +21,7 @@ verification.
 
 ## PARAZIT-Mod original media
 
-Remaining original generated assets (charge variants and explosion tail) are
+Remaining original generated assets (charge variants, spherical Bomb models, textures and HUD icon, explosion tail and shell-shock audio) are
 licensed under CC BY 4.0; see `ASSET_LICENSE.txt`. The withdrawn arsenal
 replacement models and media are no longer distributed. Standard Panzerfaust
 assets come from the user's lawful ET installation.
