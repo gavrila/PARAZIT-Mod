@@ -995,7 +995,8 @@ dflags		these flags are used to control how T_Damage works
 */
 
 qboolean G_IsBleeding( const gentity_t *target ) {
-	return target && target->client && target->client->bleedEndTime > level.time;
+	return (target && target->client && target->client->bleedEndTime > level.time)
+		? qtrue : qfalse;
 }
 
 void G_ResetBleeding( gentity_t *target ) {
