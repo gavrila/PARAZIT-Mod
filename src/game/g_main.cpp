@@ -472,6 +472,11 @@ vmCvar_t        g_parazitInjuryDuration;
 vmCvar_t        g_parazitInjuryMaxDuration;
 vmCvar_t        g_parazitLegSpeedPenalty;
 vmCvar_t        g_parazitArmSpreadPenalty;
+vmCvar_t        g_parazitExplosionSlowdown;
+vmCvar_t        g_parazitExplosionSlowMinDamage;
+vmCvar_t        g_parazitExplosionSlowDuration;
+vmCvar_t        g_parazitExplosionSlowMaxDuration;
+vmCvar_t        g_parazitExplosionSlowPercent;
 vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support
@@ -696,6 +701,11 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_parazitInjuryMaxDuration, "g_parazitInjuryMaxDuration", "30000", CVAR_ARCHIVE },
 	{ &g_parazitLegSpeedPenalty, "g_parazitLegSpeedPenalty", "15", CVAR_ARCHIVE },
 	{ &g_parazitArmSpreadPenalty, "g_parazitArmSpreadPenalty", "15", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowdown, "g_parazitExplosionSlowdown", "0", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowMinDamage, "g_parazitExplosionSlowMinDamage", "20", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowDuration, "g_parazitExplosionSlowDuration", "4000", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowMaxDuration, "g_parazitExplosionSlowMaxDuration", "12000", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowPercent, "g_parazitExplosionSlowPercent", "20", CVAR_ARCHIVE },
 	{ &g_engineerChargeTime, "g_engineerChargeTime", "30000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_LTChargeTime, "g_LTChargeTime", "40000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_soldierChargeTime, "g_soldierChargeTime", "20000", CVAR_LATCH, 0, qfalse, qtrue },

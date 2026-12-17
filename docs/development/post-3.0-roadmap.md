@@ -44,7 +44,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 231 | Animated PARAZIT Logo | Pending audit |
 | 232 | Dynamic Main Menu Background | Pending audit |
 | Combat 2 | Advanced Body Injuries (leg mobility and arm accuracy) | Implemented; current build/runtime verification pending |
-| Combat 3 | Explosion Mobility Penalty | Pending audit |
+| Combat 3 | Explosion Mobility Penalty | Implemented; current build/runtime verification pending |
 | Combat 1 | Advanced Bleeding | Implemented with 139; final build/CI and runtime verification pending |
 | Combat 6 | Advanced Weapon Recoil | Pending audit |
 | Combat 9 | Advanced Shell Shock | Merge with 137 |
@@ -53,6 +53,8 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | Old 2.6.0 arsenal | Nine weapon models, textures, HUD, meshes, animations, sounds, identities, stats, ammo, pickups, Limbo, packaging | SUSPENDED; no retired weapons or assets |
 
 Registered bleeding CVARs: `g_parazitBleeding=0`, `g_parazitBleedMinDamage=20`, `g_parazitBleedDamage=2`, `g_parazitBleedInterval=1500`, `g_parazitBleedDuration=6000`, and `g_parazitBleedMaxDuration=12000`. Registered injury CVARs: `g_parazitInjuries=0`, independent `g_parazitArmInjury=0` / `g_parazitLegInjury=0` switches, `g_parazitInjuryMinDamage=20`, duration `10000` ms, maximum `30000` ms, and severity-scaled spread/speed penalties defaulting to `15%` per level. `cg_advancedHealthIndicator` remains default off and is opt-in via userinfo for Medic injury detail. All new effects remain disabled by default.
+
+Registered explosion-mobility CVARs: `g_parazitExplosionSlowdown=0`, `g_parazitExplosionSlowMinDamage=20`, `g_parazitExplosionSlowDuration=4000` ms, `g_parazitExplosionSlowMaxDuration=12000` ms, and `g_parazitExplosionSlowPercent=20` per severity level (capped at 60%).
 
 Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evidence dashboard to administrators. Cinematic Death Camera is not Bangalore/Landmine Camera. Use original/licensed media only.
 
@@ -115,3 +117,9 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Leg severity scales the existing `playerState.speed` before server Pmove; arm severity increases server bullet spread, including the native M97 path. No new playerState fields, DB schema, persistent statistics or weapon identifiers are introduced.
 - Completed the injury-severity portion of 147 by extending the existing optional Medic HUD. Only opted-in Medics (`cg_advancedHealthIndicator` userinfo) receive an expiring private `xinjury` update for either a server-traced line-of-sight teammate or a same-team player with a current Medic voice request. Client rendering rechecks local Medic/team/crosshair/support-marker state; malformed and stale messages are rejected/hidden. Severity is appended to the existing Medic request marker.
 - Added rule-bound tests for severity, refresh caps, speed/spread limits; runtime and graphical checks remain explicitly unexecuted. Local cvar generation/check passed with 384 unique registrations, the existing Python regression scripts passed (2 + 9 tests), and the generator py_compile check passed. The new C++ test/module build and CI for this increment remain pending; this Windows host has no compiler.
+
+### Combat increment 3 — explosion mobility penalty
+
+- Implemented the optional `g_parazitExplosionSlowdown 0` server system. Only post-mitigation positive explosion damage from a connected enemy player (existing `G_WeaponIsExplosive` means-of-death set, excluding self/friendly/map sources) starts or refreshes one bounded per-life penalty. Severity caps at three, repeated hits within 500 ms do not escalate, and the end time is capped by the per-life maximum duration. No health damage, stats, playerState, protocol layout or database fields are added.
+- Severity scales the existing server `playerState.speed` after the optional leg-injury scale (each bounded, penalties multiply). The penalty scales from default `20%` per level with a `60%` cap, expires on its own, and is cleared on death, respawn, disconnect or feature disable. All state is per-life server memory only.
+- Added bounded pure-rule checks to the existing C++ rules test. Registered CVARs: `g_parazitExplosionSlowdown=0`, `g_parazitExplosionSlowMinDamage=20`, `g_parazitExplosionSlowDuration=4000`, `g_parazitExplosionSlowMaxDuration=12000`, `g_parazitExplosionSlowPercent=20`; generated starter config and CVAR reference updated (389 unique registrations). Runtime validation remains pending.

@@ -1,5 +1,6 @@
 #include "../src/game/parazit_bleeding_rules.h"
 #include "../src/game/parazit_body_injury_rules.h"
+#include "../src/game/parazit_explosion_slowdown_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -53,5 +54,26 @@ int main() {
 		ArmInjurySpreadPercent(3, 15) == 145 &&
 		ArmInjurySpreadPercent(3, 100) == 250,
 		"arm-spread penalties are severity-scaled and bounded");
+
+	check(ExplosionSlowdownMinDamage(-1) == 1 && ExplosionSlowdownMinDamage(101) == 100,
+		"explosion-slowdown eligibility threshold is bounded");
+	check(ExplosionSlowdownDuration(0) == 1000 && ExplosionSlowdownDuration(90000) == 15000,
+		"explosion-slowdown duration is bounded");
+	check(ExplosionSlowdownMaximumDuration(4000, 1000) == 4000 &&
+		ExplosionSlowdownMaximumDuration(4000, 90000) == 30000,
+		"explosion-slowdown maximum duration is bounded and not shorter than one duration");
+	check(ExplosionSlowdownSeverityAfterHit(0, false) == 1 &&
+		ExplosionSlowdownSeverityAfterHit(1, true) == 2 &&
+		ExplosionSlowdownSeverityAfterHit(3, true) == 3,
+		"explosion-slowdown severity increases to a fixed cap");
+	check(ExplosionSlowdownRefreshEndTime(2000, 1000, 7000, 4000, 12000) == 7000 &&
+		ExplosionSlowdownRefreshEndTime(2500, 1000, 6000, 4000, 12000) == 6500 &&
+		ExplosionSlowdownRefreshEndTime(10000, 1000, 12000, 4000, 12000) == 13000,
+		"explosion-slowdown refreshes are bounded per hit and by their per-life cap");
+	check(ExplosionSlowdownSpeedPercent(1, 20) == 80 &&
+		ExplosionSlowdownSpeedPercent(3, 20) == 40 &&
+		ExplosionSlowdownSpeedPercent(3, 100) == 40 &&
+		ExplosionSlowdownSpeedPercent(3, -5) == 100,
+		"explosion-mobility penalties are severity-scaled and bounded");
 	return 0;
 }

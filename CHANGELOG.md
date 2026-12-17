@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add opt-in explosion mobility penalty (`g_parazitExplosionSlowdown 0` by default): bounded per-life severity and duration from qualifying enemy explosion damage, scaling server movement speed, cleared on expiry, death, respawn and disconnect.
 - Add opt-in arm and leg injuries from direct enemy hit volumes, with bounded severity and duration, configurable spread/speed penalties, Medic-pack treatment, and server-validated Medic injury detail in the existing health HUD.
 - Add opt-in server-authoritative bleeding (`g_parazitBleeding 0` by default), bounded bleed rate/duration controls, Medic-pack treatment, and a private self-only HUD cue controlled by `cg_bleedingIndicator 0`.
 - Add optional `cg_advancedHealthIndicator` for own current/capacity HP and color thresholds, plus Medic teammate HP, distance and current injury severity in existing crosshair/support readouts.

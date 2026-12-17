@@ -187,6 +187,11 @@ Latched settings take effect after a restart.
 | `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
 | `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |
 | `g_parazitCPR` | `0` | `0` | Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on). |
+| `g_parazitExplosionSlowdown` | `0` | `0` | Enable optional temporary movement slowdown after qualifying enemy explosion damage (0: off, 1: on). Off by default. |
+| `g_parazitExplosionSlowDuration` | `4000` | `4000` | Mobility-penalty duration in milliseconds after a qualifying explosion (clamped to 1000-15000). |
+| `g_parazitExplosionSlowMaxDuration` | `12000` | `12000` | Per-penalty maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitExplosionSlowDuration). |
+| `g_parazitExplosionSlowMinDamage` | `20` | `20` | Minimum post-mitigation explosion damage that can trigger or refresh the mobility penalty (clamped to 1-100). |
+| `g_parazitExplosionSlowPercent` | `20` | `20` | Percent reduction to base player speed per explosion-penalty severity level (clamped to 0-20; total reduction capped at 60%). |
 | `g_parazitFirstBlood` | `0` | `0` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `0` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |

@@ -9,6 +9,7 @@
 #include "parazit_globals.h"
 #include "parazit_body_injury_rules.h"
 #include "parazit_bleeding_rules.h"
+#include "parazit_explosion_slowdown_rules.h"
 #include "parazit_combat_rewards.h"
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -500,6 +501,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	}
 	G_ResetBleeding(self);
 	G_ResetBodyInjuries(self);
+	G_ResetExplosionSlowdown(self);
 	// Player isn't playing dead now, he really is dead!
 	self->client->ps.eFlags &= ~EF_PLAYDEAD;
 
@@ -1215,6 +1217,72 @@ void G_RecordBodyInjury( gentity_t *target, gentity_t *attacker, int region, int
 		*endTime, duration, maximumDuration);
 }
 
+int G_GetExplosionSlowdownSeverity( const gentity_t *target ) {
+	if (!g_parazitExplosionSlowdown.integer || !target || !target->client ||
+		target->client->explosionSlowEndTime <= level.time) {
+		return 0;
+	}
+	return target->client->explosionSlowSeverity;
+}
+
+void G_ResetExplosionSlowdown( gentity_t *target ) {
+	if (!target || !target->client) {
+		return;
+	}
+	gclient_t *client = target->client;
+	client->explosionSlowStartTime = 0;
+	client->explosionSlowEndTime = 0;
+	client->explosionSlowLastHitTime = 0;
+	client->explosionSlowSeverity = 0;
+}
+
+void G_UpdateExplosionSlowdown( gentity_t *target ) {
+	if (!target || !target->client) {
+		return;
+	}
+	gclient_t *client = target->client;
+	if (!g_parazitExplosionSlowdown.integer ||
+		client->explosionSlowEndTime <= level.time) {
+		G_ResetExplosionSlowdown(target);
+	}
+}
+
+void G_ApplyExplosionSlowdown( gentity_t *target, gentity_t *attacker, int mod, int damage ) {
+	if (!g_parazitExplosionSlowdown.integer || !target || !target->client ||
+		!attacker || !attacker->client || target == attacker ||
+		target->health <= 0 || target->client->pers.connected != CON_CONNECTED ||
+		attacker->s.number < 0 || attacker->s.number >= level.maxclients ||
+		attacker->client->pers.connected != CON_CONNECTED ||
+		cvars::gameState.ivalue != GS_PLAYING ||
+		!G_WeaponIsExplosive((meansOfDeath_t)mod) ||
+		!((target->client->sess.sessionTeam == TEAM_AXIS ||
+		   target->client->sess.sessionTeam == TEAM_ALLIES) &&
+		  (attacker->client->sess.sessionTeam == TEAM_AXIS ||
+		   attacker->client->sess.sessionTeam == TEAM_ALLIES)) ||
+		OnSameTeam(target, attacker) ||
+		damage < parazit::ExplosionSlowdownMinDamage(g_parazitExplosionSlowMinDamage.integer)) {
+		return;
+	}
+
+	const int duration = parazit::ExplosionSlowdownDuration(g_parazitExplosionSlowDuration.integer);
+	const int maximumDuration = parazit::ExplosionSlowdownMaximumDuration(
+		duration, g_parazitExplosionSlowMaxDuration.integer);
+	gclient_t *client = target->client;
+	const bool active = client->explosionSlowEndTime > level.time;
+	if (!active) {
+		client->explosionSlowStartTime = level.time;
+		client->explosionSlowSeverity = 0;
+	}
+	if (!active || level.time - client->explosionSlowLastHitTime >= 500) {
+		client->explosionSlowSeverity = parazit::ExplosionSlowdownSeverityAfterHit(
+			client->explosionSlowSeverity, active);
+		client->explosionSlowLastHitTime = level.time;
+	}
+	client->explosionSlowEndTime = parazit::ExplosionSlowdownRefreshEndTime(
+		level.time, client->explosionSlowStartTime, client->explosionSlowEndTime,
+		duration, maximumDuration);
+}
+
 void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const vec3_t in_dir, vec3_t point, int damage, int dflags, int mod ) {
 	if (damage <= 0) return;
 	gclient_t	*client;
@@ -1539,6 +1607,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 
 	if (take > 0) {
 		G_StartBleeding(targ, attacker, mod, take, dflags);
+		G_ApplyExplosionSlowdown(targ, attacker, mod, take);
 	}
 
 	// add to the damage inflicted on a player this frame

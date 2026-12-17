@@ -3,6 +3,7 @@
 #include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
 #include "parazit_body_injury_rules.h"
+#include "parazit_explosion_slowdown_rules.h"
 
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -1575,6 +1576,13 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 	if (legInjurySeverity > 0) {
 		const int speedPercent = parazit::LegInjurySpeedPercent(
 			legInjurySeverity, g_parazitLegSpeedPenalty.integer);
+		client->ps.speed = int(client->ps.speed * (speedPercent * 0.01f));
+	}
+	G_UpdateExplosionSlowdown(ent);
+	const int explosionSlowSeverity = G_GetExplosionSlowdownSeverity(ent);
+	if (explosionSlowSeverity > 0) {
+		const int speedPercent = parazit::ExplosionSlowdownSpeedPercent(
+			explosionSlowSeverity, g_parazitExplosionSlowPercent.integer);
 		client->ps.speed = int(client->ps.speed * (speedPercent * 0.01f));
 	}
 

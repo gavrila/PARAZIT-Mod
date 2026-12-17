@@ -1045,6 +1045,12 @@ struct gclient_s {
 		int sentTime;
 	} injuryHud;
 	int			nextInjuryHudTime;
+	// Optional server-authoritative explosion mobility penalty; per-life state
+	// stays outside playerState, persistent statistics and the database.
+	int			explosionSlowStartTime;
+	int			explosionSlowEndTime;
+	int			explosionSlowLastHitTime;
+	int			explosionSlowSeverity;
 
 	int			lastConstructibleBlockingWarnTime;
 	int			lastConstructibleBlockingWarnEnt;
@@ -1580,6 +1586,10 @@ int G_GetArmInjurySeverity( const gentity_t *target );
 int G_GetLegInjurySeverity( const gentity_t *target );
 qboolean G_HasBodyInjury( const gentity_t *target );
 void G_UpdateInjuryHud( gentity_t *viewer );
+void G_ApplyExplosionSlowdown( gentity_t *target, gentity_t *attacker, int mod, int damage );
+void G_UpdateExplosionSlowdown( gentity_t *target );
+void G_ResetExplosionSlowdown( gentity_t *target );
+int G_GetExplosionSlowdownSeverity( const gentity_t *target );
 void TossClientItems( gentity_t *self );
 // Jaybird
 void G_displayLastKill();
@@ -2032,6 +2042,11 @@ extern vmCvar_t		g_parazitInjuryDuration;
 extern vmCvar_t		g_parazitInjuryMaxDuration;
 extern vmCvar_t		g_parazitLegSpeedPenalty;
 extern vmCvar_t		g_parazitArmSpreadPenalty;
+extern vmCvar_t		g_parazitExplosionSlowdown;
+extern vmCvar_t		g_parazitExplosionSlowMinDamage;
+extern vmCvar_t		g_parazitExplosionSlowDuration;
+extern vmCvar_t		g_parazitExplosionSlowMaxDuration;
+extern vmCvar_t		g_parazitExplosionSlowPercent;
 
 // What level of detail do we want script printing to go to.
 extern vmCvar_t		g_scriptDebugLevel;

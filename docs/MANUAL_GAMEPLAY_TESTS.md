@@ -109,6 +109,16 @@ team-balance scenarios.
 - [ ] Use a friendly Medic health pack on an injured teammate at full and
   reduced health. Verify injuries stop, normal healing/awards are preserved,
   and map, enemy or unrelated packs cannot treat the state.
+- [ ] With `g_parazitExplosionSlowdown` at its default `0`, verify baseline
+  movement and explosion behavior are unchanged. Enable it on an isolated
+  server and apply qualifying direct/radius enemy explosions above and below
+  `g_parazitExplosionSlowMinDamage`: verify severity escalation caps at three,
+  repeated hits within 500 ms do not escalate, duration refresh respects
+  `g_parazitExplosionSlowMaxDuration`, movement slows by the configured percent
+  per level, and state clears on expiry, death, respawn, disconnect and disable.
+  Verify friendly, self, environmental/map and below-threshold explosions do
+  not trigger the penalty, and existing damage, knockback, stats and kill
+  attribution are unchanged.
 
 ## Baseline and Last Man Standing
 

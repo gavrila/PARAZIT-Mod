@@ -3021,6 +3021,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	gclient_t* const client = ent->client;
 	G_ResetBleeding(ent);
 	G_ResetBodyInjuries(ent);
+	G_ResetExplosionSlowdown(ent);
 	client->medicRequestTarget = -1;
 	client->medicRequestConnectTime = 0;
 	client->medicRequestUntil = 0;
@@ -3479,6 +3480,7 @@ void ClientDisconnect( int clientNum ) {
 	}
 	G_ResetBleeding(ent);
 	G_ResetBodyInjuries(ent);
+	G_ResetExplosionSlowdown(ent);
 	ent->client->medicRequestTarget = -1;
 	ent->client->medicRequestConnectTime = 0;
 	ent->client->medicRequestUntil = 0;
