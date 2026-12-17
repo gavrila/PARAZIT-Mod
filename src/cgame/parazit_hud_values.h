@@ -21,6 +21,15 @@ constexpr int ConstructionPercent(int progress) {
     return progress <= 0 ? 0 : progress >= 250 ? 100 : progress * 100 / 250;
 }
 
+// MG repair completes at 255 accumulated repair units, not restored MG HP.
+constexpr int RepairPercent(int progress) {
+    return progress <= 0 ? 0 : progress >= 255 ? 100 : progress * 100 / 255;
+}
+static_assert(RepairPercent(0) == 0);
+static_assert(RepairPercent(128) == 50);
+static_assert(RepairPercent(254) == 99);
+static_assert(RepairPercent(255) == 100);
+
 // The server packs one wrapping four-bit counter per hit region. Use the
 // existing enemy-hit notification only; a change is not a kill or damage value.
 enum class HitmarkerKind { None, Body, Head };

@@ -220,3 +220,9 @@ These checks are planned, not recorded as passed.
 
 - [ ] With hitmarker enabled, toggle `cg_hitmarkerElimination` and compare authorized enemy eliminations to nonlethal hits, teammate/self kills and assists. Check simultaneous hit and elimination, both palettes, duration, and clearing on death/respawn, spectator/follow and map restart. On an older server without `xkill`, only normal/head notices should appear.
 - [ ] Toggle `cg_hitmarkerEliminationSound` independently of visual cues and `cg_hitsounds`; compare confirmed enemy eliminations with existing revenge/headshot sounds enabled or disabled, verify no new sound for teammates, self or assists.
+
+
+## Post-3.0: construction and repair extension (pending runtime)
+
+- [ ] Enable construction progress and inspect a named single-/multi-stage construction, including no progress, stage reset, decay and completion; compare objective name and stage with the actual server target. Try two nearby objectives, switching team/class, dying/respawning and leaving/reentering the trigger.
+- [ ] Repair a damaged MG42/AA gun in a stock-compatible map and compare 0–255 repair units with the distinct repair bar/label. Verify no repair bar when the gun is fixed. With the new client and an older server, construction percent should still work without metadata; older clients should receive no new command from a new server. Verify opt-out at runtime, stale metadata timeout, and malformed command rejection.

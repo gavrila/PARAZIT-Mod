@@ -759,6 +759,7 @@ typedef struct {
 	int			connectTime;		// DHM - Nerve :: level.time the client first connected to the server
 	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
+	bool		constructionHudInfo;
 	bool		parazitRifleTest;
 	bool		parazitAutomatics;
 	weapon_stat_t arsenalStats[parazitArsenalSlotCount];
@@ -1008,6 +1009,12 @@ struct gclient_s {
 	int			saved_persistant[MAX_PERSISTANT];	// DHM - Nerve :: Save ps->persistant here during Limbo
 
 	gentity_t	*touchingTOI;	// Arnout: the trigger_objective_info a player is touching this frame
+	struct {
+		int oidPlusOne; // zero means no metadata has been sent
+		int stage;
+		int stages;
+		int sentTime;
+	} constructionHud;
 
 	int			lastConstructibleBlockingWarnTime;
 	int			lastConstructibleBlockingWarnEnt;

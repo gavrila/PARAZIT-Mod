@@ -1917,6 +1917,10 @@ void ClientUserinfoChanged( int clientNum ) {
     }
 
     client->pers.tacticalAmmoInfo = !strcmp(Info_ValueForKey(userinfo, PARAZIT_AMMO_STATUS_CAPABILITY), "1");
+    const bool constructionHudInfo = !(ent->r.svFlags & SVF_BOT) &&
+        !strcmp(Info_ValueForKey(userinfo, PARAZIT_CONSTRUCTION_HUD_CAPABILITY), "1");
+    if (client->pers.constructionHudInfo != constructionHudInfo) client->constructionHud = {};
+    client->pers.constructionHudInfo = constructionHudInfo;
     client->pers.parazitRifleTest = !(ent->r.svFlags & SVF_BOT) &&
         !strcmp(Info_ValueForKey(userinfo, PARAZIT_RIFLE_TEST_CAPABILITY), "1");
     client->pers.parazitAutomatics = client->pers.parazitRifleTest &&

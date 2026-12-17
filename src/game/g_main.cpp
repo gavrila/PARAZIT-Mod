@@ -1113,6 +1113,41 @@ qboolean G_EmplacedGunIsRepairable( gentity_t* ent, gentity_t* other ) {
 	return qtrue;
 }
 
+// This private, optional message identifies the exact objective that produced
+// HINT_CONSTRUCTIBLE. Older clients never advertise the opt-in userinfo key.
+static void G_UpdateConstructionHud(gentity_t *ent, const gentity_t *constructible) {
+    auto &client = *ent->client;
+    auto &last = client.constructionHud;
+    if (!client.pers.constructionHudInfo || client.pers.connected != CON_CONNECTED) {
+        last = {};
+        return;
+    }
+    const auto &ps = client.ps;
+    const auto *toi = client.touchingTOI;
+    if (!constructible || !toi || ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
+        (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        (client.sess.sessionTeam != TEAM_AXIS && client.sess.sessionTeam != TEAM_ALLIES) ||
+        toi->s.teamNum < 0 || toi->s.teamNum >= MAX_OID_TRIGGERS) {
+        if (last.oidPlusOne) trap_SendServerCommand(ent->s.number, "xbuild -1 0 0");
+        last = {};
+        return;
+    }
+    static_assert(MAX_CONSTRUCT_STAGES <= PARAZIT_CONSTRUCTION_HUD_MAX_STAGES);
+    const int oid = toi->s.teamNum;
+    const int stages = Com_Clamp(1, MAX_CONSTRUCT_STAGES, constructible->count2);
+    // grenadeFired records the started stage. At zero progress, the next
+    // stage is active (or stage one on a fresh single-stage construction).
+    const int current = constructible->grenadeFired + (constructible->s.angles2[0] <= 0.f ? 1 : 0);
+    const int stage = Com_Clamp(1, stages, current);
+    if (last.oidPlusOne == oid + 1 && last.stage == stage && last.stages == stages &&
+        level.time >= last.sentTime && level.time - last.sentTime < PARAZIT_CONSTRUCTION_HUD_REFRESH_MS) return;
+    trap_SendServerCommand(ent->s.number, va("xbuild %d %d %d", oid, stage, stages));
+    last.oidPlusOne = oid + 1;
+    last.stage = stage;
+    last.stages = stages;
+    last.sentTime = level.time;
+}
+
 void G_CheckForCursorHints( gentity_t *ent ) {
 	vec3_t		forward, right, up, offset, end;
 	trace_t		*tr;
@@ -1180,9 +1215,12 @@ void G_CheckForCursorHints( gentity_t *ent ) {
 		if ((constructible = G_IsConstructible( ent->client->sess.sessionTeam, ent->client->touchingTOI ))) {
 			ps->serverCursorHint = HINT_CONSTRUCTIBLE;
 			ps->serverCursorHintVal = (int)constructible->s.angles2[0];
+			G_UpdateConstructionHud(ent, constructible);
 			return;
 		}
 	}
+
+	G_UpdateConstructionHud(ent, nullptr);
 
 	if( ps->stats[ STAT_PLAYER_CLASS ] == PC_COVERTOPS ) {
 		if(ent->client->landmineSpottedTime && level.time - ent->client->landmineSpottedTime < 500) {

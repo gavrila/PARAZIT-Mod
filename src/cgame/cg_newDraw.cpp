@@ -608,22 +608,46 @@ void CG_DrawCursorhint(rectDef_t *rect) {
 
 	trap_R_SetColor( NULL );
 
-	// Use only current, authoritative construction hints (not MG42 repair HP or a faded old hint).
+	// Use only the current server hint and live local Engineer, not a faded or
+	// predicted hint. MG/AA-gun repair and construction have different units.
 	const auto &ps = cg.snap->ps;
-	if (cg_constructionProgress.integer && cg.cursorHintIcon == HINT_CONSTRUCTIBLE &&
-	    ps.serverCursorHint == HINT_CONSTRUCTIBLE && !cg.renderingThirdPerson &&
+	const bool building = ps.serverCursorHint == HINT_CONSTRUCTIBLE;
+	const bool repairing = ps.serverCursorHint == HINT_BUILD;
+	if (cg_constructionProgress.integer && (building || repairing) &&
+	    cg.cursorHintIcon == ps.serverCursorHint && !cg.renderingThirdPerson &&
+	    !cg.cameraMode && !cg.showGameView && !cg.demoPlayback && cg.mvTotalClients == 0 &&
 	    ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL && ps.stats[STAT_HEALTH] > 0 &&
-	    ps.stats[STAT_PLAYER_CLASS] == PC_ENGINEER && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO))) {
-		const int percent = parazit_hud::ConstructionPercent(ps.serverCursorHintVal);
+	    ps.stats[STAT_PLAYER_CLASS] == PC_ENGINEER && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+	    (ps.persistant[PERS_TEAM] == TEAM_AXIS || ps.persistant[PERS_TEAM] == TEAM_ALLIES)) {
+		const int percent = building ? parazit_hud::ConstructionPercent(ps.serverCursorHintVal)
+		                            : parazit_hud::RepairPercent(ps.serverCursorHintVal);
 		const float center = rect->x + rect->w * .5f;
 		const float y = rect->y + rect->h + 4.f;
 		vec4_t background = {.06f, .07f, .06f, .8f};
-		vec4_t gold = {.95f, .76f, .36f, 1.f};
+		vec4_t tint = {.95f, .76f, .36f, 1.f};
+		if (repairing) Vector4Set(tint, .40f, .90f, .95f, 1.f);
 		CG_FillRect(center - 50.f, y, 100.f, 8.f, background);
-		if (percent > 0) CG_FillRect(center - 50.f, y, static_cast<float>(percent), 8.f, gold);
-		const char *label = va("Build %d%%", percent);
-		const float width = CG_Text_Width_Ext(label, .2f, 0, &cgs.media.limboFont1);
-		CG_Text_Paint_Ext(center - width * .5f, y + 20.f, .2f, .2f, gold, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+		if (percent > 0) CG_FillRect(center - 50.f, y, static_cast<float>(percent), 8.f, tint);
+		char label[120];
+		if (building) {
+			const auto &info = cg.constructionHud;
+			char name[48] = {};
+			if (cg.time >= info.received && cg.time < info.expires && info.stage > 0 &&
+			    info.oid >= 0 && info.oid < MAX_OID_TRIGGERS) {
+				const char *objective = cgs.oidInfo[info.oid].name;
+				if (!objective[0]) objective = CG_ConfigString(CS_OID_TRIGGERS + info.oid);
+				Q_strncpyz(name, objective, sizeof(name));
+				Q_CleanStr(name);
+				if (name[0]) Com_sprintf(label, sizeof(label), "%s %s (%d/%d) %d%%", "Build", name, info.stage, info.stages, percent);
+				else Com_sprintf(label, sizeof(label), "Build (%d/%d) %d%%", info.stage, info.stages, percent);
+			} else Com_sprintf(label, sizeof(label), "Build %d%%", percent);
+		} else {
+			Com_sprintf(label, sizeof(label), "Repair emplaced gun %d%%", percent);
+		}
+		float scale = .2f;
+		float width = CG_Text_Width_Ext(label, scale, 0, &cgs.media.limboFont1);
+		if (width > 220.f) { scale *= 220.f / width; width = CG_Text_Width_Ext(label, scale, 0, &cgs.media.limboFont1); }
+		CG_Text_Paint_Ext(center - width * .5f, y + 20.f, scale, scale, tint, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
 		return;
 	}
 

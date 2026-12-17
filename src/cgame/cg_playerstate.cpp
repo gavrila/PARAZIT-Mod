@@ -215,6 +215,7 @@ A respawn happened this snapshot
 void CG_Respawn( qboolean revived ) {
 	cg.hitmarker = {};
 	cg.damageIndicator = {};
+	cg.constructionHud = {};
 	cg.serverRespawning = qfalse;	// Arnout: just in case
 
 	// no error decay on player movement
@@ -394,8 +395,11 @@ static void CG_UpdateCombatHud(const playerState_t *ps, const playerState_t *ops
     if (!CG_LocalCombatHudTransition(ps, ops)) {
         cg.hitmarker = {};
         cg.damageIndicator = {};
+        cg.constructionHud = {};
         return;
     }
+    if (!cg_constructionProgress.integer || ps->stats[STAT_PLAYER_CLASS] != PC_ENGINEER ||
+        ps->serverCursorHint != HINT_CONSTRUCTIBLE) cg.constructionHud = {};
     if (!cg_hitmarker.integer) {
         cg.hitmarker = {};
     } else {

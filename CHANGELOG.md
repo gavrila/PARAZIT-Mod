@@ -13,6 +13,8 @@
 
 - Complete optional hitmarker feedback with a distinct confirmed enemy elimination cue (`cg_hitmarkerElimination 0`) and independent general hitsound (`cg_hitmarkerEliminationSound 0`) from the existing private `xkill` command.
 
+- Complete optional Engineer construction HUD with separate emplaced-gun repair progress and the exact objective name/stage on compatible servers; private opt-in `xbuild` metadata with expiry and legacy fallback.
+
 ### Fixed
 
 - Bound team-info row count and client indices before updating client HUD data.

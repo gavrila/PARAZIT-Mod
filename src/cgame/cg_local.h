@@ -963,6 +963,13 @@ typedef struct {
 		int expires;
 	} tacticalAmmo;
 	struct {
+		int oid;
+		int stage;
+		int stages;
+		int expires;
+		int received;
+	} constructionHud;
+	struct {
 		int time;
 		int kind; // existing server hit notice: 0 none, 1 body, 2 head
 		int eliminationTime;

@@ -1226,6 +1226,7 @@ static void CG_MapRestart( void ) {
 	cg.tacticalAmmo = {};
 	cg.hitmarker = {};
 	cg.damageIndicator = {};
+	cg.constructionHud = {};
 
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );
@@ -2802,6 +2803,28 @@ static void CG_ServerCommand( void ) {
 
 	if( !Q_stricmp( cmd, "ksmsg" )) {
 		CG_KillSpreeMessages( CG_TranslateString(CG_Argv(1)), atoi(CG_Argv(2)), CG_TranslateString(CG_Argv(3)));
+		return;
+	}
+
+	// xbuild carries only the authorized local Engineer's current objective ID
+	// and stage, never locations, enemy progress or map-script text.
+	if (!Q_stricmp(cmd, "xbuild")) {
+		cg.constructionHud = {};
+		if (!cg_constructionProgress.integer || trap_Argc() != 4) return;
+		long values[3];
+		for (int i = 0; i < 3; ++i) {
+			const char *arg = CG_Argv(i + 1);
+			char *end = nullptr;
+			values[i] = strtol(arg, &end, 10);
+			if (end == arg || *end != '\0') return;
+		}
+		if (values[0] < 0 || values[0] >= MAX_OID_TRIGGERS || values[1] < 1 ||
+		    values[2] < values[1] || values[2] > PARAZIT_CONSTRUCTION_HUD_MAX_STAGES ||
+		    !cg.snap || !cg.nextSnap || !CG_LocalCombatHudTransition(&cg.nextSnap->ps, &cg.snap->ps) ||
+		    cg.nextSnap->ps.stats[STAT_PLAYER_CLASS] != PC_ENGINEER ||
+		    cg.nextSnap->ps.serverCursorHint != HINT_CONSTRUCTIBLE) return;
+		cg.constructionHud = {static_cast<int>(values[0]), static_cast<int>(values[1]),
+		    static_cast<int>(values[2]), cg.time + PARAZIT_CONSTRUCTION_HUD_TIMEOUT_MS, cg.time};
 		return;
 	}
 

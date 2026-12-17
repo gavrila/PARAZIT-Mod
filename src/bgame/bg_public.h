@@ -2156,6 +2156,11 @@ void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float *deltaTime
 int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill );
 
 #define PARAZIT_AMMO_STATUS_CAPABILITY "cg_parazitAmmoInfo"
+// An enabled new client explicitly opts in to private construction metadata.
+#define PARAZIT_CONSTRUCTION_HUD_CAPABILITY "cg_constructionProgress"
+#define PARAZIT_CONSTRUCTION_HUD_MAX_STAGES 3
+#define PARAZIT_CONSTRUCTION_HUD_REFRESH_MS 500
+#define PARAZIT_CONSTRUCTION_HUD_TIMEOUT_MS 1250
 #define PARAZIT_RIFLE_TEST_CAPABILITY "cg_parazitRifleTest"
 #define PARAZIT_AUTOMATICS_CAPABILITY "cg_parazitAutomatics"
 constexpr char PARAZIT_AMMO_STATUS_COMMAND[] = "parazit_ammo_status";
