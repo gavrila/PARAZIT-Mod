@@ -310,3 +310,8 @@ These checks are planned, not recorded as passed.
 - [ ] On both teams, equip and throw the existing Bomb; confirm the larger spherical metal shell, legible matching HUD icon and preserved hand/throw animation.
 - [ ] Inspect the settled projectile from different angles and on slopes; ensure it neither floats nor clips excessively through the floor. Confirm pickup art displays and the original gameplay behavior is unchanged.
 - [ ] Confirm unarmed dynamite variants 1 and 2, original mode 0, and armed dynamite appearance.
+
+### Animated kill feed (post-3.0, feature 175)
+
+- [ ] In Display enable Animated kill feed; with both left-side and Icons obituary modes, verify icon and colored text ease in together, remain at the original position, then fade/slide out. Verify kills, suicides and teamkill colors, rapid bursts, long player names and both popup icon sizes.
+- [ ] Verify popup fade 0, short hold, popup count 0, demo seek and changing settings during active notices. Disable animation to restore stock rows; chat, objective/pickup popups and personal notification stay independent.

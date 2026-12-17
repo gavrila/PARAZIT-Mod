@@ -333,6 +333,8 @@ vmCvar_t	cg_pmblock;
 vmCvar_t	cg_drawDisconnectIcon;
 vmCvar_t	cg_popupTime;
 vmCvar_t	cg_popupFadeTime;
+vmCvar_t	cg_parazitKillFeedAnim;
+vmCvar_t	cg_parazitKillFeedAnimTime;
 vmCvar_t	cg_popupWaitTime;
 vmCvar_t	cg_numPopups;
 vmCvar_t	cg_drawClock;
@@ -639,6 +641,8 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_drawDisconnectIcon,"cg_drawDisconnectIcon","0",	CVAR_ARCHIVE },
 	{ &cg_popupTime,		"cg_popupTime",			"0",	CVAR_ARCHIVE },
 	{ &cg_popupFadeTime,	"cg_popupFadeTime",		"2500",	CVAR_ARCHIVE },
+	{ &cg_parazitKillFeedAnim, "cg_parazitKillFeedAnim", "0", CVAR_ARCHIVE },
+	{ &cg_parazitKillFeedAnimTime, "cg_parazitKillFeedAnimTime", "200", CVAR_ARCHIVE },
 	{ &cg_popupWaitTime,	"cg_popupWaitTime",		"5000",	CVAR_ARCHIVE },
 	{ &cg_numPopups,		"cg_numPopups",			"10",	CVAR_ARCHIVE },
 	{ &cg_drawClock,		"cg_drawClock",			"0",	CVAR_ARCHIVE },

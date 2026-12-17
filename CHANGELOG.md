@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional animated kill feed (`cg_parazitKillFeedAnim 0` by default), with bounded eased entrance, synchronized icon/text motion, existing fade timing and independent speed in Display. Existing obituary filtering, chat, other popups and kill notifications remain unchanged; guard zero-duration fades.
+
 - Add opt-in context-aware death animations (`g_parazitDynamicDeaths 0` by default): server-side selection among existing stock death animations for prone, headshot, explosive, melee and default deaths, preserving the stock death script, sound and fallback when disabled or when a model lacks a named animation; no new state, protocol or assets.
 - Add opt-in advanced wound effects (`cg_parazitWoundEffects 0` by default): client-only region-aware extra blood streaks and flesh mist on existing bullet/missile flesh impacts, with configurable intensity and throttle, using existing generated media and no server or protocol changes.
 - Add opt-in advanced weapon recoil (`cg_parazitWeaponRecoil 0` by default): client-only scaling and bounded accumulation of existing view kick with configurable recovery speed and maximum kick angle, leaving stock recoil, hit registration and server state untouched when disabled.

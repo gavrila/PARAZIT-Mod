@@ -1,4 +1,5 @@
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include "parazit_killfeed_rules.h"
 
 #define NUM_PM_STACK_ITEMS	32
 #define MAX_VISIBLE_ITEMS	CG_PopupNumPopups()
@@ -426,93 +427,65 @@ void CG_AddPMItemBig( popupMessageBigType_t type, const char* message, qhandle_t
 
 #define PM_ICON_SIZE_NORMAL 20
 #define PM_ICON_SIZE_SMALL 12
+// The obituary feed is the existing PM_DEATH popup queue. Do not animate
+// pickups, objective announcements, chat or the separate personal kill notices.
+static void CG_DrawPopupRow( const pmListItem_t *item, float y, int size ) {
+    const bool animated = cg_parazitKillFeedAnim.integer != 0 && item->type == PM_DEATH;
+    const parazit::PopupVisual visual = parazit::PopupAppearance(
+        cg.time, item->time, CG_TimeForPopup(item->type) + PM_WAITTIME,
+        PM_FADETIME, animated, cg_parazitKillFeedAnimTime.integer);
+    if ( visual.alpha <= 0.f ) {
+        return;
+    }
+
+    float x = 4.f;
+    if ( visual.offsetX > 0.f ) {
+        // Preserve the original right-edge fit for a long colored name/message.
+        const float width = CG_Text_Width_Ext(item->message, .2f, 0, &cgs.media.limboFont2);
+        const float available = Ccg_WideX(SCREEN_WIDTH) - (x + size + 2.f + width);
+        if ( available > 0.f ) {
+            x += visual.offsetX < available ? visual.offsetX : available;
+        }
+    }
+
+    vec4_t colorText = { 1.f, 1.f, 1.f, visual.alpha };
+    // Preserve existing suicide/teamkill icon color and original message text.
+    if ( item->flag == 1 ) {
+        colorText[2] = 0.f;
+    } else if ( item->flag == 2 ) {
+        colorText[1] = colorText[2] = 0.f;
+    }
+    trap_R_SetColor( colorText );
+    CG_DrawPic( x, y, size, size, item->shader );
+    trap_R_SetColor( NULL );
+    colorText[1] = colorText[2] = 1.f;
+    CG_Text_Paint_Ext( x + size + 2.f, y + 12.f, .2f, .2f,
+        colorText, item->message, 0, 0, 0, &cgs.media.limboFont2 );
+}
+
 void CG_DrawPMItems( void ) {
-	vec4_t colour = { 0.f, 0.f, 0.f, 1.f };
-	vec4_t colourText = { 1.f, 1.f, 1.f, 1.f };
-	float t;
-	int i, size;
-	pmListItem_t* listItem = cg_pmOldList;
-	// base y=320: bottom of icon (320+size) stays above objective indicator at y=344
-	float y = 320;
+    // base y=320: bottom of icon stays above the objective indicator.
+    float y = 320.f;
+    int size = PM_ICON_SIZE_NORMAL;
+    if ( cg_drawSmallPopupIcons.integer ) {
+        size = PM_ICON_SIZE_SMALL;
+        y += 4.f;
+    }
+    if ( cg.snap->ps.persistant[PERS_RESPAWNS_LEFT] >= 0 ) {
+        y -= 20.f;
+    }
 
-	if( cg_drawSmallPopupIcons.integer ) {
-		size = PM_ICON_SIZE_SMALL;
+    const int visible = MAX_VISIBLE_ITEMS;
+    if ( !cg_pmWaitingList || visible < 1 ) {
+        return;
+    }
 
-		y += 4;
-	} else {
-		size = PM_ICON_SIZE_NORMAL;
-	}
-
-	if( cg.snap->ps.persistant[PERS_RESPAWNS_LEFT] >= 0 ) {
-		y -= 20;
-	}
-
-	if( !cg_pmWaitingList ) {
-		return;
-	}
-
-	// Jaybird
-	if( !cg_numPopups.integer ) {
-		return;
-	}
-
-	t = cg_pmWaitingList->time + CG_TimeForPopup( cg_pmWaitingList->type ) + PM_WAITTIME;
-	if( cg.time > t ) {
-		colourText[3] = colour[3] = 1 - ((cg.time - t) / (float)PM_FADETIME);
-	}
-
-	// Jaybird - colored death shader
-	switch( cg_pmWaitingList->flag ) {
-		case 1:
-			colourText[2] = 0.f;
-			break;
-		case 2:
-			colourText[1] = colourText[2] = 0.f;
-			break;
-		default:
-			break;
-	}
-
-	trap_R_SetColor( colourText );
-	CG_DrawPic( 4, y, size, size, cg_pmWaitingList->shader );
-	trap_R_SetColor( NULL );
-
-	// Jaybird - colored death shader
-	colourText[1] = colourText[2] = 1.f;
-
-	CG_Text_Paint_Ext( 4 + size + 2, y + 12, 0.2f, 0.2f, colourText, cg_pmWaitingList->message, 0, 0, 0, &cgs.media.limboFont2 );
-
-	for( i = 0; i < MAX_VISIBLE_ITEMS - 1 && listItem; i++, listItem = listItem->next ) {
-		y -= size + 2;
-
-		t = listItem->time + CG_TimeForPopup( listItem->type ) + PM_WAITTIME;
-		if( cg.time > t ) {
-			colourText[3] = colour[3] = 1 - ((cg.time - t) / (float)PM_FADETIME);
-		} else {
-			colourText[3] = colour[3] = 1.f;
-		}
-
-		// Jaybird - colored death shader
-		switch( listItem->flag ) {
-			case 1:
-				colourText[2] = 0.f;
-				break;
-			case 2:
-				colourText[1] = colourText[2] = 0.f;
-				break;
-			default:
-				break;
-		}
-
-		trap_R_SetColor( colourText );
-		CG_DrawPic( 4, y, size, size, listItem->shader );
-		trap_R_SetColor( NULL );
-
-		// Jaybird - colored death shader
-		colourText[1] = colourText[2] = 1.f;
-
-		CG_Text_Paint_Ext( 4 + size + 2, y + 12, 0.2f, 0.2f, colourText, listItem->message, 0, 0, 0, &cgs.media.limboFont2 );
-	}
+    CG_DrawPopupRow( cg_pmWaitingList, y, size );
+    const pmListItem_t *item = cg_pmOldList;
+    for ( int i = 1; i < visible && item; ++i, item = item->next ) {
+        y -= size + 2;
+        CG_DrawPopupRow( item, y, size );
+    }
 }
 
 void CG_DrawPMItemsBig( void ) {

@@ -2626,6 +2626,8 @@ extern	vmCvar_t		cg_althud;
 extern	vmCvar_t		cg_drawDisconnectIcon;
 extern	vmCvar_t		cg_popupTime;
 extern	vmCvar_t		cg_popupFadeTime;
+extern vmCvar_t cg_parazitKillFeedAnim;
+extern vmCvar_t cg_parazitKillFeedAnimTime;
 extern	vmCvar_t		cg_popupWaitTime;
 extern	vmCvar_t		cg_numPopups;
 extern	vmCvar_t		cg_drawClock;

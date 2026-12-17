@@ -118,6 +118,9 @@ menuDef {
 	YESNO( LEFT_X+2, 434, 142, 10, "^7Bleeding cue:", .2, 8, "cg_bleedingIndicator", "Show your own active bleeding state when the server enables the optional system." )
 	MULTI( LEFT_X+150, 434, 144, 10, "^7Shell shock:", .2, 8, "cg_shellShockEffects", cvarFloatList { "^dOff" 0 "^dScreen" 1 "^dScreen+Cam" 3 "^dAll" 7 }, "Client effects for server-enabled shell shock: 1 screen, 2 camera, 4 audio." )
 
+	YESNO( RIGHT_X+2, 434, 142, 10, "^7Animated kill feed:", .2, 8, "cg_parazitKillFeedAnim", "Animate existing left-side/icon death popups only." )
+	SLIDER( RIGHT_X+150, 434, 144, 10, "^7Animation time:", .2, 8, "cg_parazitKillFeedAnimTime" 200 80 600, "Kill-feed entrance animation duration in milliseconds." )
+
 	// Back Button
 	BUTTON( 6, 378, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )
 }

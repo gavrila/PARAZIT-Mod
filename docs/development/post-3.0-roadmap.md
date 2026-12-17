@@ -14,7 +14,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 2.6.0–2.6.9 | Equipment, combat systems, approved arsenal audit, release validation | Pending audit |
 | 2.7.0–2.7.9 | Web API, administration, player data, theme, packaging | Pending audit; authentication, authorization, minimization, rate limits |
 | 136 | Suppression Effect | Pending audit |
-| 137 | Shell Shock | Pending audit |
+| 137 | Shell Shock | Implemented with Combat 9; runtime pending |
 | 138 | Destructible Helmets | Pending audit |
 | 139 | Bleeding System | Implemented; final build/CI and runtime verification pending |
 | 142 | Weapon Melee | Pending audit |
@@ -28,7 +28,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 169 | Best Kill of the Match | Pending audit |
 | 173 | Advanced Damage Indicator | Implemented optional eight-sector HUD with palette/opacity/duration/intensity; runtime pending |
 | 174 | Advanced Hitmarker | Implemented optional body/head/confirmed elimination cues, palettes, duration and independent sound; runtime pending |
-| 175 | Animated Kill Feed | Existing graphical death popups and fading; enhanced animation pending |
+| 175 | Animated Kill Feed | Implemented optional eased entrance/exit for existing death popup queue, speed setting and safe zero fade; runtime pending |
 | 176 | Objective Progress HUD | Existing objective indicators and dynamite timer; progression audit pending |
 | 204 | Welcome Menu | Pending audit |
 | 205 | Player Report System | Pending audit |
@@ -159,3 +159,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Unarmed dynamite: original brown and red-brown bundle artwork, replacing the two previous alternative models under their existing filenames and cvar values. Stock mode 0, held and armed dynamite remain unchanged.
 - Existing Axis and Allied Bomb: original dark, worn metallic spherical mesh, shared texture and HUD icon; enlarged projectile and pickup, compact held body and unchanged existing hand carrier and animation configuration. Only client display origin changes; no gameplay rules, weapon IDs, damage, fuse, collision or other retired arsenal media changes.
 - Deterministic asset checks and package reference checks cover the new media. Actual ET:Legacy/2.60b gameplay and first-person fit remain pending.
+
+### Visual increment — animated kill feed (175)
+
+- New archived client-only `cg_parazitKillFeedAnim=0` and `cg_parazitKillFeedAnimTime=200` (80–600 ms), exposed in Display. Existing PM_DEATH rows ease into their original position, fade using the existing lifetime, and slide subtly on exit. Icon and text move together, constrained by available screen width; icon tint, event ordering, counts, filters, console/chat and non-death popups remain intact. Guard zero fade and out-of-range opacity. No network, server, media, stats or database changes.
+- Existing native pure-rule suite extended with entrance, exit, disabled, short-duration, expired, zero-fade and clock-reset cases; compilation and execution with C++11 and warnings-as-errors passed. Linux x86_64 client, server and UI modules rebuilt successfully; 11 combat media package cases and 2 profile menu cases passed. Actual ET gameplay/rendering and remote CI verification remain pending.

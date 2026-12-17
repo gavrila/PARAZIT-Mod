@@ -5,6 +5,7 @@
 #include "../src/game/parazit_dynamic_death_rules.h"
 #include "../src/cgame/parazit_weapon_recoil_rules.h"
 #include "../src/cgame/parazit_wound_effects_rules.h"
+#include "../src/cgame/parazit_killfeed_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -184,5 +185,33 @@ int main() {
 		std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_MELEE), "death_machinegun_2") == 0 &&
 		std::strcmp(DynamicDeathAnimationName(999), "death_machinegun_1") == 0,
 		"dynamic death animation names use stock animations with a default fallback");
+    check(KillFeedAnimationDuration(-1) == 80 && KillFeedAnimationDuration(10000) == 600,
+        "kill-feed animation duration is clamped");
+    const auto stock = PopupAppearance(100, 100, 1000, 500, false, 200);
+    check(stock.alpha == 1.f && stock.offsetX == 0.f,
+        "disabled and non-death popups retain stock position and opacity");
+    const auto beginning = PopupAppearance(100, 100, 1000, 500, true, 200);
+    const auto middle = PopupAppearance(200, 100, 1000, 500, true, 200);
+    const auto done = PopupAppearance(300, 100, 1000, 500, true, 200);
+    check(beginning.alpha == .25f && beginning.offsetX == 12.f &&
+        middle.alpha > beginning.alpha && middle.alpha < 1.f &&
+        middle.offsetX > 0.f && middle.offsetX < beginning.offsetX &&
+        done.alpha == 1.f && done.offsetX == 0.f,
+        "death popup eases in without altering lifetime");
+    const auto fade = PopupAppearance(1350, 100, 1000, 500, true, 200);
+    const auto stockFade = PopupAppearance(1350, 100, 1000, 500, false, 200);
+    check(fade.alpha == .5f && fade.offsetX == 4.f &&
+        stockFade.alpha == .5f && stockFade.offsetX == 0.f,
+        "exit slide respects configured fade and disabled position");
+    check(PopupAppearance(1600, 100, 1000, 500, true, 200).alpha == 0.f &&
+        PopupAppearance(1101, 100, 1000, 0, true, 200).alpha == 0.f &&
+        PopupAppearance(100, 100, 0, 0, true, 200).alpha == 1.f,
+        "normal expiry and zero fade cannot yield invalid opacity");
+    const auto rewound = PopupAppearance(0, 200, 1000, 500, true, 200);
+    check(rewound.alpha == 1.f && rewound.offsetX == 0.f,
+        "rewound popup timestamp does not animate");
+    const auto fast = PopupAppearance(60, 0, 50, 500, true, 600);
+    check(fast.alpha > 0.f && fast.alpha <= 1.f && fast.offsetX < 8.f,
+        "short configured hold bounds entrance animation");
 	return 0;
 }
