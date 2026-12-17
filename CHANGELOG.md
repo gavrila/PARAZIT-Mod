@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add opt-in advanced weapon recoil (`cg_parazitWeaponRecoil 0` by default): client-only scaling and bounded accumulation of existing view kick with configurable recovery speed and maximum kick angle, leaving stock recoil, hit registration and server state untouched when disabled.
 - Add opt-in shell shock (`g_parazitShellShock 0` by default) from qualifying enemy explosion damage: a private self-only, bounded severity/duration state with configurable intensity plus optional client screen, camera-sway and audio effects (`cg_shellShockEffects 7`, each bit independently removable, including an Off setting).
 - Add opt-in explosion mobility penalty (`g_parazitExplosionSlowdown 0` by default): bounded per-life severity and duration from qualifying enemy explosion damage, scaling server movement speed, cleared on expiry, death, respawn and disconnect.
 - Add opt-in arm and leg injuries from direct enemy hit volumes, with bounded severity and duration, configurable spread/speed penalties, Medic-pack treatment, and server-validated Medic injury detail in the existing health HUD.

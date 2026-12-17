@@ -46,7 +46,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | Combat 2 | Advanced Body Injuries (leg mobility and arm accuracy) | Implemented; current build/runtime verification pending |
 | Combat 3 | Explosion Mobility Penalty | Implemented; current build/runtime verification pending |
 | Combat 1 | Advanced Bleeding | Implemented with 139; final build/CI and runtime verification pending |
-| Combat 6 | Advanced Weapon Recoil | Pending audit |
+| Combat 6 | Advanced Weapon Recoil | Implemented; current build/runtime verification pending |
 | Combat 9 | Advanced Shell Shock (137) | Implemented; current build/runtime verification pending |
 | Combat 18 | Advanced Wound Effects | Pending audit |
 | Combat 19 | Dynamic Death Animations | Pending audit |
@@ -57,6 +57,8 @@ Registered bleeding CVARs: `g_parazitBleeding=0`, `g_parazitBleedMinDamage=20`, 
 Registered explosion-mobility CVARs: `g_parazitExplosionSlowdown=0`, `g_parazitExplosionSlowMinDamage=20`, `g_parazitExplosionSlowDuration=4000` ms, `g_parazitExplosionSlowMaxDuration=12000` ms, and `g_parazitExplosionSlowPercent=20` per severity level (capped at 60%).
 
 Registered shell-shock CVARs: server `g_parazitShellShock=0`, `g_parazitShellShockMinDamage=20`, `g_parazitShellShockDuration=3000` ms, `g_parazitShellShockMaxDuration=9000` ms, `g_parazitShellShockIntensity=100`; client `cg_shellShockEffects=7` (bit 1 screen, bit 2 camera sway, bit 4 audio; `0` gives optional audio/camera reduction while retaining server state). All disabled or effect-free at the stock baseline.
+
+Registered weapon-recoil CVARs (client-only): `cg_parazitWeaponRecoil=0`, `cg_parazitRecoilScale=100` (0-200%), `cg_parazitRecoilRecovery=100` (25-200%), and `cg_parazitRecoilMaxAngle=12` degrees (4-25). When disabled, stock view recoil code runs unchanged; no protocol, server state or hit-registration behavior is modified.
 
 Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evidence dashboard to administrators. Cinematic Death Camera is not Bangalore/Landmine Camera. Use original/licensed media only.
 
@@ -132,3 +134,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - The server sends only the affected player's private `xshellshock severity remaining intensity` update and a private `xshellshock 0 0 0` clear on expiry, death, respawn, disconnect or feature disable. The client stores it in per-life client memory only and rejects malformed, stale or out-of-range values. All client effects are opt-in via `cg_shellShockEffects` (default 7: 1 screen edge/tint, 2 camera sway, 4 audio; set 0 for no effects); `cg_shellShockEffects` is exposed in Display.
 - Added an original procedurally generated ringing-audio asset (`pak/sound/parazit/shellshock_ring.wav`, generator `build-tools/generate_shellshock_audio.py` under CC BY 4.0 project media terms) and registered it with the existing combat media checks. Added rule-bound C++ tests for bounds, escalation, refresh caps and remaining time. Runtime/manual gameplay verification remains unexecuted.
 - Registered server CVARs: `g_parazitShellShock=0`, `g_parazitShellShockMinDamage=20`, `g_parazitShellShockDuration=3000`, `g_parazitShellShockMaxDuration=9000`, `g_parazitShellShockIntensity=100`; regenerated `pkg/parazit.cfg.m4` and `docs/SERVER_CVARS.md`.
+
+### Combat increment 5 - advanced weapon recoil (Combat 6)
+
+- Implemented optional client-only view recoil (`cg_parazitWeaponRecoil 0` by default). When enabled, the existing per-weapon fire recoil impulse is scaled (`cg_parazitRecoilScale`, 0-200%) and added to the existing bounded spring velocity instead of replacing it, with bounded maximum kick angle (`cg_parazitRecoilMaxAngle`, 4-25 degrees) and configurable spring recovery (`cg_parazitRecoilRecovery`, 25-200%). When disabled the stock code path is unchanged.
+- No server code, protocol, playerState, statistics, database or hit-registration behavior is touched. Added pure C++ rule tests for bounds, scaling, accumulation and spring speed; runtime/graphical verification remains pending.

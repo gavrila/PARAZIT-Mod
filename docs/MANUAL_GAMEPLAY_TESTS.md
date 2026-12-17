@@ -130,6 +130,14 @@ team-balance scenarios.
   trigger it, and test `cg_shellShockEffects` values `0`, `1`, `3` and `7`
   (screen, camera sway, audio) independently, including accessibility removal
   of camera sway while HUD/audio remain enabled.
+- [ ] With `cg_parazitWeaponRecoil 0` (default), verify stock view kick and
+  recovery are unchanged. Enable it and test `cg_parazitRecoilScale`,
+  `cg_parazitRecoilRecovery` and `cg_parazitRecoilMaxAngle` at low/default/high
+  values across pistols, rifles, scoped weapons and automatic weapons: verify
+  kick scales and accumulates without exceeding the configured maximum angle,
+  recovery follows the configured spring speed, and disabling the cvar
+  restores stock behavior without changing aim/hit registration, server state
+  or persisted statistics.
 
 ## Baseline and Last Man Standing
 

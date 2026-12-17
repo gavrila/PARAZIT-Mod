@@ -2592,6 +2592,10 @@ extern vmCvar_t cg_damageIndicatorOpacity;
 extern vmCvar_t cg_damageIndicatorDuration;
 extern vmCvar_t cg_damageIndicatorIntensity;
 extern vmCvar_t cg_shellShockEffects;
+extern vmCvar_t cg_parazitWeaponRecoil;
+extern vmCvar_t cg_parazitRecoilScale;
+extern vmCvar_t cg_parazitRecoilRecovery;
+extern vmCvar_t cg_parazitRecoilMaxAngle;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 

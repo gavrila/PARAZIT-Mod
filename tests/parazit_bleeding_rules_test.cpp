@@ -2,6 +2,7 @@
 #include "../src/game/parazit_body_injury_rules.h"
 #include "../src/game/parazit_explosion_slowdown_rules.h"
 #include "../src/game/parazit_shell_shock_rules.h"
+#include "../src/cgame/parazit_weapon_recoil_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -99,5 +100,29 @@ int main() {
 		ShellShockRemaining(2000, 2000) == 0 &&
 		ShellShockRemaining(1000, 2000) == 0,
 		"shell-shock remaining time never reports expired state");
+
+	check(WeaponRecoilScalePercent(-1) == 0 && WeaponRecoilScalePercent(100) == 100 &&
+		WeaponRecoilScalePercent(300) == 200,
+		"weapon recoil scale is bounded");
+	check(WeaponRecoilRecoveryPercent(0) == 25 && WeaponRecoilRecoveryPercent(100) == 100 &&
+		WeaponRecoilRecoveryPercent(300) == 200,
+		"weapon recoil recovery is bounded");
+	check(WeaponRecoilMaxAngle(0) == 4 && WeaponRecoilMaxAngle(12) == 12 &&
+		WeaponRecoilMaxAngle(90) == 25,
+		"weapon recoil maximum angle is bounded");
+	check(WeaponRecoilScaledImpulse(30.f, 50) > 14.99f &&
+		WeaponRecoilScaledImpulse(30.f, 50) < 15.01f &&
+		WeaponRecoilScaledImpulse(30.f, 300) > 59.99f &&
+		WeaponRecoilScaledImpulse(30.f, 300) < 60.01f,
+		"weapon recoil impulse scales with a bounded percentage");
+	check(WeaponRecoilAddVelocity(20.f, 30.f, 40.f) > 39.99f &&
+		WeaponRecoilAddVelocity(-20.f, -30.f, 40.f) < -39.99f &&
+		WeaponRecoilAddVelocity(5.f, 2.f, 40.f) > 6.99f &&
+		WeaponRecoilAddVelocity(5.f, 2.f, 0.f) == 0.f,
+		"weapon recoil velocity accumulation is bounded");
+	check(WeaponRecoilCenterSpeed(2400.f, 0) > 599.99f &&
+		WeaponRecoilCenterSpeed(2400.f, 250) > 4799.99f &&
+		WeaponRecoilCenterSpeed(1.f, 25) >= 1.f,
+		"weapon recoil spring center speed is bounded");
 	return 0;
 }

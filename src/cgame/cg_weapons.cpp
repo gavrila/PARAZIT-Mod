@@ -7,6 +7,7 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
+#include "parazit_weapon_recoil_rules.h"
 
 vec3_t	ejectBrassCasingOrigin;
 
@@ -4857,8 +4858,19 @@ void CG_WeaponFireRecoil( int weapon ) {
 	// scale it up a bit (easier to modify this while tweaking)
 	VectorScale( recoil, 30, recoil );
 
-	// set the recoil
-	VectorCopy( recoil, cg.kickAVel );
+	// Set the recoil. The optional advanced mode scales and accumulates
+	// impulses with a bounded angular velocity while stock behavior remains
+	// unchanged when disabled.
+	if (cg_parazitWeaponRecoil.integer) {
+		const int scale = parazit::WeaponRecoilScalePercent(cg_parazitRecoilScale.integer);
+		const float maxVelocity = parazit::WeaponRecoilMaxAngle(cg_parazitRecoilMaxAngle.integer) * 6.0f;
+		for (int i = 0; i < 3; ++i) {
+			const float impulse = parazit::WeaponRecoilScaledImpulse(recoil[i], scale);
+			cg.kickAVel[i] = parazit::WeaponRecoilAddVelocity(cg.kickAVel[i], impulse, maxVelocity);
+		}
+	} else {
+		VectorCopy( recoil, cg.kickAVel );
+	}
 	// set the recoil
 	cg.recoilPitch -= pitchRecoilAdd;
 }

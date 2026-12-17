@@ -5,6 +5,7 @@
 #include <bgame/parazit_arsenal.h>
 #include <cgame/przac/przac_client.h>
 #include <cgame/parazit_client_auth.h>
+#include "parazit_weapon_recoil_rules.h"
 
 //========================
 extern 	pmove_t		cg_pmove;
@@ -347,16 +348,25 @@ CG_KickAngles
 ================
 */
 void CG_KickAngles(void) {
-	const vec3_t centerSpeed = {2400, 2400, 2400};
+	vec3_t centerSpeed = {2400, 2400, 2400};
 	const float	recoilCenterSpeed = 200;
 	const float recoilIgnoreCutoff = 15;
 	const float recoilMaxSpeed = 50;
-	const vec3_t maxKickAngles = {10,10,10};
+	vec3_t maxKickAngles = {10,10,10};
 	float idealCenterSpeed, kickChange;
 	int i, frametime, t;
 	float	ft;
 	#define STEP 20
 	char buf[32];				// NERVE - SMF
+
+	if (cg_parazitWeaponRecoil.integer) {
+		for (i = 0; i < 3; i++) {
+			centerSpeed[i] = parazit::WeaponRecoilCenterSpeed(
+				centerSpeed[i], cg_parazitRecoilRecovery.integer);
+			maxKickAngles[i] = parazit::WeaponRecoilMaxAngle(
+				cg_parazitRecoilMaxAngle.integer);
+		}
+	}
 
 	// this code is frametime-dependant, so split it up into small chunks
 	//cg.kickAngles[PITCH] = 0;
