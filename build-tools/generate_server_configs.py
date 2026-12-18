@@ -86,6 +86,7 @@ NOTES = {
     "g_parazitWeaponMelee": "Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics.",
     "g_parazitDynamicDeaths": "Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.",
     "g_parazitFirstBlood": "Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).",
+    "g_parazitEvidenceDashboard": "Enable on-demand private moderator evidence dashboard (0: off, 1: on). Requires B/evidenceReview; report counts additionally require B/reportReview.",
     "g_parazitSuspiciousStats": "Enable private, non-punitive classic SMG review statistics (0: off, 1: on). Grant B/evidenceReview to trusted moderators; no automatic actions.",
     "g_parazitPlayerReports": "Enable authenticated player reports with private review, persistent rate limits and 90-day history (0: off, 1: on). Grant B/reportReview only to trusted moderators.",
     "g_parazitBestKill": "Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay.",

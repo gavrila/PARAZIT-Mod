@@ -90,6 +90,26 @@ inline bool ReadPlayerReports(sqlite3* db, int owner, int64_t before, int64_t no
     if (!ok || rc!=SQLITE_DONE) { rows.clear(); return false; }
     return true;
 }
+// Aggregate cheating-allegation counts only; no reporter names, text or IDs.
+struct ReportReviewCounts { int64_t status[4]; };
+inline bool CountTargetCheatingReports(sqlite3* db, int target, int64_t now, ReportReviewCounts& counts) {
+    counts = {};
+    if (!db || target <= 0 || now <= 0) return false;
+    sqlite3_stmt* s = nullptr;
+    bool ok = sqlite3_prepare_v2(db, "SELECT status, count(*) FROM player_reports "
+        "WHERE target=?1 AND category=1 AND created>=?2 GROUP BY status", -1, &s, nullptr)==SQLITE_OK;
+    if (ok) ok=sqlite3_bind_int(s,1,target)==SQLITE_OK &&
+        sqlite3_bind_int64(s,2,now-90LL*86400)==SQLITE_OK;
+    int rc=SQLITE_ERROR;
+    while (ok && (rc=sqlite3_step(s))==SQLITE_ROW) {
+        const int status=sqlite3_column_int(s,0);
+        if (!ReportStatus(status)) { ok=false; break; }
+        counts.status[status]=sqlite3_column_int64(s,1);
+    }
+    sqlite3_finalize(s);
+    if (!ok || rc!=SQLITE_DONE) { counts={}; return false; }
+    return true;
+}
 inline bool UpdatePlayerReport(sqlite3* db, int64_t id, int reviewer, int status, int64_t now) {
     if (!db || id<=0 || reviewer<=0 || !ReportStatus(status) || now<=0) return false;
     sqlite3_stmt* s=nullptr;

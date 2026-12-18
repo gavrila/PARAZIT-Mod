@@ -156,6 +156,7 @@ extern vmCvar_t g_parazitNemesisXP;
 extern vmCvar_t g_parazitMVP;
 extern vmCvar_t g_parazitPlayerReports;
 extern vmCvar_t g_parazitSuspiciousStats;
+extern vmCvar_t g_parazitEvidenceDashboard;
 extern vmCvar_t g_parazitBestKill;
 extern vmCvar_t g_parazitBestKillCriteria;
 extern vmCvar_t g_parazitFirstBlood;

@@ -301,6 +301,87 @@ static bool HandleReviewStats(int slot, const char* cmd) {
     return true;
 }
 
+// Fixed, bounded snapshot fields; never return raw anti-cheat details or IDs.
+static void EvidenceReply(int slot, int64_t request, const std::string& status,
+                          const std::string& target = "", const std::string& prz = "",
+                          const std::string& reports = "", const std::string& mp40 = "",
+                          const std::string& thompson = "", const std::string& sten = "") {
+    std::string command = "xevidence " + std::to_string(request);
+    for (const auto* field : {&status, &target, &prz, &reports, &mp40, &thompson, &sten}) {
+        // Use a single-space placeholder because older engines may discard an empty quoted arg.
+        const auto clean = ReportClean(field->c_str(), 112);
+        command += " \"" + (clean.empty() ? std::string(" ") : clean) + "\"";
+    }
+    trap_SendServerCommand(slot, command.c_str());
+}
+
+static std::string EvidenceRatio(const char* weapon, const ReviewCounters& c) {
+    if (!ReviewCountersValid(c)) return std::string(weapon) + ": unavailable";
+    const auto hints = ReviewHints(c);
+    const char* label = !ReviewEnough(c) ? "insufficient" : hints ? "review hint" : "no hint";
+    return va("%s: shots %u, hits %u (%u%%), heads %u (%u%%), opponents %u%s - %s",
+        weapon, c.shots, c.hits, ReviewPercent(c.hits,c.shots), c.heads,
+        ReviewPercent(c.heads,c.hits), ReviewOpponentCount(c),
+        ReviewOpponentCount(c) >= ReviewMinOpponents ? "+" : "", label);
+}
+
+static bool HandleEvidenceDashboard(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "evidenceview")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int64_t target = -1, hash = 0, request = 0;
+    if (trap_Argc() != 4 || !ReportArg(3, INT_MAX, request) || !request) return true;
+    int& last = level.parazitReviewLastCommand[slot];
+    if (last && level.time >= last && level.time - last < 2000) return true;
+    last = level.time;
+    if (!g_parazitEvidenceDashboard.integer || !CanReviewEvidence(slot)) {
+        EvidenceReply(slot, request, "Dashboard disabled or evidence review permission required.");
+        return true;
+    }
+    if (!ReportArg(1, MAX_CLIENTS-1, target) || target >= level.maxclients ||
+        !ReportArg(2, UINT32_MAX, hash)) {
+        EvidenceReply(slot, request, "Select a connected player."); return true;
+    }
+    const int user = authenticatedPlayerId(static_cast<int>(target));
+    char name[64];
+    Q_strncpyz(name, Info_ValueForKey(level.csPlayersData[target], "n"), sizeof(name));
+    if (!user || !*name || ReportNameHash(name) != static_cast<uint32_t>(hash)) {
+        EvidenceReply(slot, request, "Player unavailable or list changed. Select again.");
+        return true;
+    }
+    const auto displayName = ReportClean(name, 48);
+    const std::string who = va("Slot %d - %s", static_cast<int>(target), displayName.empty() ? "Player" : displayName.c_str());
+    const std::string przStatus = ReportClean(przac::Server::getStatusString(static_cast<int>(target)), 24);
+    const auto* pd = przac::Server::getPlayerData(static_cast<int>(target));
+    std::string prz = "PRZAC: " + przStatus;
+    if (pd && przStatus != "DISABLED" && przStatus != "UNKNOWN") {
+        prz += va(" | recorded events %d | memory %s", (std::max)(0,pd->violations),
+            przac::Server::getMemoryStatusString(static_cast<int>(target)));
+    }
+    std::string reports = "Cheating allegations (90d): unavailable";
+    if (!CanReviewReports(slot)) reports = "Cheating allegations: separate report review permission required";
+    else if (g_parazitPlayerReports.integer && g_database && g_database->isOpened()) {
+        ReportReviewCounts counts = {};
+        if (g_database->countTargetCheatingReports(user, static_cast<int64_t>(time(nullptr)), counts)) {
+            reports = va("Allegations (90d): open %lld, reviewing %lld, resolved %lld, dismissed %lld",
+                static_cast<long long>(counts.status[0]), static_cast<long long>(counts.status[1]),
+                static_cast<long long>(counts.status[2]), static_cast<long long>(counts.status[3]));
+        }
+    }
+    ReviewCheckConfig();
+    const auto& sample = level.parazitReviewSamples[target];
+    std::string mp40 = "SMG review: disabled or no current authenticated sample", thompson, sten;
+    if (ReviewNormalMode() && sample.userId == user &&
+        level.clients[target].sess.sessionTeam == sample.team && ReviewTeam(sample.team)) {
+        mp40 = EvidenceRatio("MP40", sample.weapon[0]);
+        thompson = EvidenceRatio("Thompson", sample.weapon[1]);
+        sten = EvidenceRatio("Sten", sample.weapon[2]);
+    }
+    EvidenceReply(slot, request, "Private snapshot. Indicators and allegations are not proof.", who,
+        prz, reports, mp40, thompson, sten);
+    return true;
+}
+
 static bool HandlePlayerReport(int slot, const char* cmd) {
     const bool clear = !Q_stricmp(cmd, "reportclear");
     const bool prepare = !Q_stricmp(cmd, "reportprepare");
@@ -422,7 +503,7 @@ static bool HandlePlayerReport(int slot, const char* cmd) {
 }
 
 qboolean OnClientCommand(int clientNum, const char* cmd) {
-	if (HandleReviewStats(clientNum, cmd)) return qtrue;
+	if (HandleReviewStats(clientNum, cmd) || HandleEvidenceDashboard(clientNum, cmd)) return qtrue;
 	if (HandlePlayerReport(clientNum, cmd)) return qtrue;
 	const bool profileRequest = !Q_stricmp(cmd, "parazit_profile_request");
 	const bool profileSave = !Q_stricmp(cmd, "parazit_profile_save");

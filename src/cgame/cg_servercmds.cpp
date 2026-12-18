@@ -1222,6 +1222,9 @@ require a reload of all the media
 ===============
 */
 static void CG_MapRestart( void ) {
+    trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+    trap_Cvar_Set("ui_parazitEvidenceStatus", "Map changed. Refresh selected player.");
+    for (const char* field : {"ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");
 	// The server resets its PRZAC counters even when client time stays monotonic.
 	przac::Client::onMapRestart();
 	cg.artilleryCameraEnd = 0;
@@ -3012,6 +3015,23 @@ static void CG_ServerCommand( void ) {
 		}
 		return;
 	}
+
+    if (!Q_stricmp(cmd, "xevidence")) {
+        if (trap_Argc() != 9 || cg.demoPlayback) return;
+        char active[24];
+        trap_Cvar_VariableStringBuffer("ui_parazitEvidenceRequest", active, sizeof(active));
+        int64_t requested = 0, received = 0;
+        if (!parazit::ReportNumber(active, INT32_MAX, requested) || !requested ||
+            !parazit::ReportNumber(CG_Argv(1), INT32_MAX, received) || requested != received) return;
+        const char* fields[] = {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget",
+            "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports",
+            "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"};
+        for (int i=0; i<7; ++i)
+            trap_Cvar_Set(fields[i], parazit::ReportClean(CG_Argv(i+2), 112).c_str());
+        // Consume once; late or duplicate replies are ignored.
+        trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+        return;
+    }
 
 	if (!Q_stricmp(cmd, "xreportui")) {
 		if (trap_Argc() == 2) trap_Cvar_Set("ui_parazitReportFeedback", parazit::ReportClean(CG_Argv(1), 180).c_str());

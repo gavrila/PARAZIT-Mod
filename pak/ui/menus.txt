@@ -75,6 +75,7 @@
 	loadMenu { "ui/parazit_options.menu" }
 	loadMenu { "ui/parazit_welcome.menu" }
 	loadMenu { "ui/parazit_report.menu" }
+	loadMenu { "ui/parazit_evidence.menu" }
 	loadMenu { "ui/parazit_camera.menu" }
 	loadMenu { "ui/parazit_playerprofile.menu" }
 	loadMenu { "ui/parazit_leaderboard.menu" }

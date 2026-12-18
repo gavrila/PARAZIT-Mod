@@ -62,11 +62,18 @@ int main() {
     assert(ReadPlayerReports(db,2,0,now+6000,rows) && rows.size()==1 && rows[0].id==other.id);
     assert(ReadPlayerReports(db,0,0,now+6000,rows) && rows.size()==10);
     assert(ReadPlayerReports(db,0,rows.back().id,now+6000,rows) && rows.size()==1 && rows[0].id==first);
+    ReportReviewCounts counts = {};
+    assert(CountTargetCheatingReports(db,2,now+6000,counts) && counts.status[0]==2);
+    assert(CountTargetCheatingReports(db,3,now+6000,counts) && counts.status[0]==0); // category 2 omitted
+    assert(!CountTargetCheatingReports(db,0,now+6000,counts));
     assert(!UpdatePlayerReport(db,first,99,1,now+6000));
     assert(!UpdatePlayerReport(db,first,3,9,now+6000));
     assert(UpdatePlayerReport(db,first,3,2,now+6000));
+    assert(CountTargetCheatingReports(db,2,now+6000,counts) && counts.status[0]==1 && counts.status[2]==1);
+    assert(CountTargetCheatingReports(db,2,now+100LL*86400,counts) && counts.status[0]==0 && counts.status[2]==0);
     assert(ReadPlayerReports(db,1,first+1,now+6000,rows) && rows.size()==1 && rows[0].status==2);
     exec(db,"DELETE FROM users WHERE id=2;");
+    assert(CountTargetCheatingReports(db,2,now+6000,counts) && counts.status[0]==0 && counts.status[2]==0);
     assert(ReadPlayerReports(db,2,0,now+6000,rows) && rows.empty());
     assert(ReadPlayerReports(db,1,first+1,now+6000,rows) && rows.empty());
     assert(ReportPrune(db,now+100LL*86400));

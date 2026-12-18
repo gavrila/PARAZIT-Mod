@@ -1295,6 +1295,7 @@ void CG_InitConsoleCommands( void ) {
 	//
 	trap_AddCommand ("kill");
 	trap_AddCommand("reviewstats");
+	trap_AddCommand("evidenceview");
 	trap_AddCommand("reportprepare");
 	trap_AddCommand("reportclear");
 	trap_AddCommand("reportsubmit");

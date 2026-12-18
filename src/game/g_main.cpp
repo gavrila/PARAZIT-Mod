@@ -433,6 +433,7 @@ vmCvar_t        g_parazitNemesisXP;
 vmCvar_t        g_parazitMVP;
 vmCvar_t        g_parazitPlayerReports;
 vmCvar_t        g_parazitSuspiciousStats;
+vmCvar_t        g_parazitEvidenceDashboard;
 vmCvar_t        g_parazitBestKill;
 vmCvar_t        g_parazitBestKillCriteria;
 vmCvar_t        g_parazitFirstBlood;
@@ -646,6 +647,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitMVP,        "g_parazitMVP",         "0",        CVAR_ARCHIVE },
     { &g_parazitPlayerReports, "g_parazitPlayerReports", "0", CVAR_ARCHIVE },
     { &g_parazitSuspiciousStats, "g_parazitSuspiciousStats", "0", CVAR_ARCHIVE },
+    { &g_parazitEvidenceDashboard, "g_parazitEvidenceDashboard", "0", CVAR_ARCHIVE },
     { &g_parazitBestKill,   "g_parazitBestKill",    "0",        CVAR_ARCHIVE },
     { &g_parazitBestKillCriteria, "g_parazitBestKillCriteria", "3", CVAR_ARCHIVE },
     { &g_parazitFirstBlood, "g_parazitFirstBlood",  "0",        CVAR_ARCHIVE },

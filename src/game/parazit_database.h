@@ -98,6 +98,7 @@ public:
     bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows);
     ReportInsert submitReport(PlayerReport& report) { return isOpen ? StorePlayerReport(db, report) : ReportInsert::Error; }
     bool readReports(int owner, int64_t before, int64_t now, std::vector<PlayerReport>& rows) { return isOpen && ReadPlayerReports(db, owner, before, now, rows); }
+    bool countTargetCheatingReports(int target, int64_t now, ReportReviewCounts& counts) { return isOpen && CountTargetCheatingReports(db, target, now, counts); }
     bool updateReport(int64_t id, int reviewer, int status, int64_t now) { return isOpen && UpdatePlayerReport(db, id, reviewer, status, now); }
     int mapPopularity(const char* map);
     void addMapVotes(const char* map, int votes);

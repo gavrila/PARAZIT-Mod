@@ -3083,6 +3083,9 @@ Will perform callbacks to make the loading info screen update.
 #define DEBUG_INITPROFILE_EXEC(f) if( developer.integer ) { CG_Printf("^5%s passed in %i msec\n", f, elapsed = trap_Milliseconds()-dbgTime );  dbgTime += elapsed; }
 #endif // _DEBUG
 void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qboolean demoPlayback ) {
+    trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+    for (const char* field : {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");
+
 	CG_ResetParazitProfileCommand();
     BG_InitWeaponScriptState();
     CG_ClearForcedCvars();
@@ -3417,6 +3420,9 @@ Called before every level change or subsystem restart
 =================
 */
 void CG_Shutdown( void ) {
+    trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+    for (const char* field : {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");
+
 	// some mods may need to do cleanup work here,
 	// like closing files or archiving session data
 
