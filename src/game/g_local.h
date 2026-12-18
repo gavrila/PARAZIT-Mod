@@ -12,6 +12,7 @@
 #include <bgame/parazit_arsenal.h>
 #include <game/g_public.h>
 #include <game/parazit_connection_announcement.h>
+#include <game/parazit_review_rules.h>
 
 #include <ui/menudef.h>
 
@@ -1289,6 +1290,9 @@ typedef struct {
     struct {
         int reporterId, targetId, targetSlot, selectedAt, lastCommand;
     } parazitReportSelection[MAX_CLIENTS];
+    parazit::ReviewSample parazitReviewSamples[MAX_CLIENTS];
+    int parazitReviewLastCommand[MAX_CLIENTS];
+    int parazitReviewGeneration, parazitReviewConfig, parazitReviewHeadshotConfig, parazitReviewSniperMode;
     // Map-local highlight: snapshot names and context, never a live slot reference.
     struct {
         int score, metres, elapsedSeconds, team, headshot;

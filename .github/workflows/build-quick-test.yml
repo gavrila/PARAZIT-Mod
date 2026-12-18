@@ -63,6 +63,11 @@ jobs:
           g++ -std=c++11 -Wall -Wextra -Werror -I src tests/parazit_reports_test.cpp build.linux64-release/sqlite3/libsqlite3.a -ldl -lpthread -lm -o "$RUNNER_TEMP/parazit_reports_test"
           "$RUNNER_TEMP/parazit_reports_test"
 
+      - name: Test non-punitive SMG review statistics
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_review_test.cpp -o "$RUNNER_TEMP/parazit_review_test"
+          "$RUNNER_TEMP/parazit_review_test"
+
       - name: Upload Linux 64-bit artifacts
         uses: actions/upload-artifact@v7
         with:

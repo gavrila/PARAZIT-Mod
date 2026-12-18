@@ -1,5 +1,6 @@
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
+#include <game/parazit_review.h>
 #include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
@@ -2222,6 +2223,7 @@ restarts.
 */
 bool
 ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot ) {
+    parazit::ReviewResetSlot(clientNum);
     antirush::clientReset(clientNum);
     outmsg.clear();
     vpnblocker::clientDisconnect(clientNum);
@@ -3455,6 +3457,7 @@ void G_ClearRevengeTargets( int clientNum ) {
 }
 
 void ClientDisconnect( int clientNum ) {
+    parazit::ReviewResetSlot(clientNum);
 	G_ClearRevengeTargets(clientNum);
 	G_ParazitMapVoteClear(clientNum);
     antirush::clientReset(clientNum);

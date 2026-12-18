@@ -13,6 +13,7 @@
 #include <game/g_weaponscripts.h>
 #include <game/parazit_body_injury_rules.h>
 #include <game/parazit_camera_rules.h>
+#include <game/parazit_review.h>
 #include <climits>
 
 namespace {
@@ -3945,7 +3946,8 @@ Bullet_Fire_Extended(
     int        damage,
     bool       distanceFalloff,
     bool       noEvents,
-    int        reflections = 0)
+    int        reflections = 0,
+    parazit::ReviewShot* review = nullptr)
 {
     distanceFalloff = BG_WeaponScriptValue(actor->s.weapon, WSF_FALLOFF, distanceFalloff ? 1 : 0) != 0;
     // Give active bullet-model a chance to adjust start point.
@@ -4015,7 +4017,7 @@ Bullet_Fire_Extended(
             g_clientObjects[ actor->s.number ],
             damage,
             distanceFalloff,
-            mod);
+            mod, review);
     } else if (traceEnt.takedamage) {
         G_Damage(
             &traceEnt,
@@ -4084,7 +4086,10 @@ void Bullet_Fire (gentity_t *ent, float spread, int damage, qboolean distance_fa
 	spread *= G_ArmInjurySpreadMultiplier(ent);
  	Bullet_Endpos(ent, spread, &end);
 
-    Bullet_Fire_Extended( ent, ent, __muzzleTrace, end, damage, distance_falloff, false );
+    auto review = parazit::ReviewBeginShot(ent);
+    Bullet_Fire_Extended( ent, ent, __muzzleTrace, end, damage, distance_falloff, false, 0,
+        review.userId > 0 ? &review : nullptr );
+    parazit::ReviewEndShot(ent, review);
 }
 
 /*

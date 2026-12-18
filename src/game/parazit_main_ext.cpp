@@ -2,6 +2,7 @@
 #include <bgame/impl.h>
 #include <game/g_local.h>
 #include <game/parazit_main_ext.h>
+#include <game/parazit_review.h>
 #include <game/przac/przac_server.h>
 #include <bgame/parazit_auth_shared.h>
 #include <bgame/przac_common.h>
@@ -137,6 +138,169 @@ static bool ReportArg(int arg, int64_t limit, int64_t& value) {
     return strlen(buffer) < sizeof(buffer)-1 && ReportNumber(buffer, limit, value);
 }
 
+// Map-local, server-only review telemetry. It neither consumes nor modifies
+// legacy XP/accuracy/PRZAC verdicts and never runs a punishment path.
+static bool ReviewNormalMode() {
+    return g_parazitSuspiciousStats.integer != 0 &&
+        !(g_headshot.integer & (HEADSHOT_ONLY | HEADSHOT_INSTAGIB)) &&
+        !cvars::bg_sniperWar.ivalue;
+}
+
+static void ReviewCheckConfig() {
+    if (level.parazitReviewConfig == g_parazitSuspiciousStats.modificationCount &&
+        level.parazitReviewHeadshotConfig == g_headshot.modificationCount &&
+        level.parazitReviewSniperMode == cvars::bg_sniperWar.ivalue) return;
+    level.parazitReviewConfig = g_parazitSuspiciousStats.modificationCount;
+    level.parazitReviewHeadshotConfig = g_headshot.modificationCount;
+    level.parazitReviewSniperMode = cvars::bg_sniperWar.ivalue;
+    level.parazitReviewGeneration = level.parazitReviewGeneration == INT_MAX ? 1 :
+        level.parazitReviewGeneration + 1;
+    for (auto& sample : level.parazitReviewSamples) sample = {};
+}
+
+void ReviewResetSlot(int slot) {
+    if (slot < 0 || slot >= MAX_CLIENTS) return;
+    level.parazitReviewSamples[slot] = {};
+    level.parazitReviewLastCommand[slot] = 0;
+}
+
+static bool ReviewTeam(int team) { return team == TEAM_AXIS || team == TEAM_ALLIES; }
+
+void ReviewSync() {
+    ReviewCheckConfig();
+    if (!ReviewNormalMode()) return;
+    for (int slot = 0; slot < level.maxclients && slot < MAX_CLIENTS; ++slot) {
+        auto& sample = level.parazitReviewSamples[slot];
+        if (sample.userId && (authenticatedPlayerId(slot) != sample.userId ||
+            level.clients[slot].sess.sessionTeam != sample.team)) sample = {};
+    }
+}
+
+static int ReviewWeapon(int weapon) {
+    switch (weapon) {
+        case WP_MP40: return 0;
+        case WP_THOMPSON: return 1;
+        case WP_STEN: return 2;
+        default: return -1;
+    }
+}
+
+static bool ReviewMatchActive() {
+    return ReviewNormalMode() && cvars::gameState.ivalue == GS_PLAYING &&
+        level.match_pause == PAUSE_NONE && !level.intermissionQueued &&
+        !level.intermissiontime;
+}
+
+static int ReviewPlayer(const gentity_t* player, bool requireAlive) {
+    if (!player || !player->inuse || !player->client || player->s.number < 0 ||
+        player->s.number >= MAX_CLIENTS || player->s.number >= level.maxclients ||
+        !ReviewTeam(player->client->sess.sessionTeam)) return 0;
+    if (requireAlive && (player->health <= 0 ||
+        (player->client->ps.pm_flags & PMF_LIMBO))) return 0;
+    return authenticatedPlayerId(player->s.number);
+}
+
+ReviewShot ReviewBeginShot(const gentity_t* shooter) {
+    ReviewShot shot = {};
+    if (!g_parazitSuspiciousStats.integer) return shot;
+    ReviewCheckConfig();
+    if (!ReviewMatchActive() || !shooter) return shot;
+    const int weapon = ReviewWeapon(shooter->s.weapon);
+    if (weapon < 0) return shot;
+    const int user = ReviewPlayer(shooter, true);
+    if (!user) return shot;
+    shot.userId = user;
+    shot.team = shooter->client->sess.sessionTeam;
+    shot.weaponIndex = weapon;
+    shot.generation = level.parazitReviewGeneration;
+    return shot;
+}
+
+void ReviewObserveHit(ReviewShot* shot, const gentity_t* shooter,
+                      const gentity_t* target, int mod, bool head) {
+    if (!shot || shot->userId <= 0 || shot->targetId || !ReviewMatchActive() ||
+        !shooter || shooter == target || shot->weaponIndex < 0 ||
+        shot->weaponIndex >= ReviewWeaponCount || ReviewPlayer(shooter, true) != shot->userId ||
+        shooter->client->sess.sessionTeam != shot->team) return;
+    const int expectedMods[ReviewWeaponCount] = { MOD_MP40, MOD_THOMPSON, MOD_STEN };
+    if (mod != expectedMods[shot->weaponIndex]) return;
+    const int targetId = ReviewPlayer(target, true);
+    if (!targetId || targetId == shot->userId || target->client->sess.sessionTeam == shot->team) return;
+    shot->targetId = targetId;
+    shot->head = head;
+}
+
+void ReviewEndShot(const gentity_t* shooter, const ReviewShot& shot) {
+    if (!shot.userId) return;
+    ReviewCheckConfig();
+    if (!ReviewMatchActive() || shot.generation != level.parazitReviewGeneration ||
+        shot.weaponIndex < 0 || shot.weaponIndex >= ReviewWeaponCount ||
+        ReviewPlayer(shooter, false) != shot.userId ||
+        shooter->client->sess.sessionTeam != shot.team) return;
+    auto& sample = level.parazitReviewSamples[shooter->s.number];
+    if (sample.userId != shot.userId || sample.team != shot.team) {
+        sample = {};
+        sample.userId = shot.userId;
+        sample.team = shot.team;
+    }
+    ReviewRecord(sample.weapon[shot.weaponIndex], shot.targetId, shot.head);
+}
+
+static bool CanReviewEvidence(int slot) {
+    return authenticatedPlayerId(slot) > 0 && getClientLevel(slot) > 0 &&
+        hasClientPrivilege(slot, priv::base::evidenceReview);
+}
+
+static void ReviewPrint(int slot, const std::string& message) {
+    trap_SendServerCommand(slot, va("print \"%s\n\"", ReportClean(message.c_str(), 360).c_str()));
+}
+
+static bool HandleReviewStats(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "reviewstats")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int& last = level.parazitReviewLastCommand[slot];
+    if (last && level.time >= last && level.time - last < 2000) return true;
+    last = level.time;
+    if (!CanReviewEvidence(slot)) { ReviewPrint(slot, "Evidence review permission required."); return true; }
+    ReviewCheckConfig();
+    if (!ReviewNormalMode()) {
+        ReviewPrint(slot, "Review statistics disabled or unavailable in special headshot modes.");
+        return true;
+    }
+    int64_t target = -1;
+    if (trap_Argc() != 2 || !ReportArg(1, MAX_CLIENTS-1, target) || target >= level.maxclients) {
+        ReviewPrint(slot, "Usage: /reviewstats <connected player slot>");
+        return true;
+    }
+    const int user = authenticatedPlayerId(static_cast<int>(target));
+    const auto& sample = level.parazitReviewSamples[target];
+    if (!user || sample.userId != user || !ReviewTeam(sample.team) ||
+        level.clients[target].sess.sessionTeam != sample.team) {
+        ReviewPrint(slot, "No current review sample for this connected player.");
+        return true;
+    }
+    const auto name = ReportClean(level.clients[target].pers.netname, 48);
+    ReviewPrint(slot, va("Map-local SMG review for slot %d %s. Statistical hints only, not a cheat verdict.",
+        static_cast<int>(target), name.c_str()));
+    const char* names[ReviewWeaponCount] = {"MP40", "Thompson", "Sten"};
+    for (int weapon = 0; weapon < ReviewWeaponCount; ++weapon) {
+        const auto& c = sample.weapon[weapon];
+        if (!ReviewCountersValid(c)) continue;
+        const unsigned hints = ReviewHints(c);
+        const char* qualifier = !ReviewEnough(c) ? "insufficient sample" :
+            hints == (ReviewHighHits | ReviewHighHeads) ? "high hit and head ratios" :
+            hints == ReviewHighHits ? "high human-hit ratio" :
+            hints == ReviewHighHeads ? "high head ratio" : "no statistical hint";
+        ReviewPrint(slot, va("%s: shots %u, human hits %u (%u%%), heads %u (%u%% of hits), opponents %u%s - %s",
+            names[weapon], c.shots, c.hits, ReviewPercent(c.hits,c.shots), c.heads,
+            ReviewPercent(c.heads,c.hits), ReviewOpponentCount(c),
+            ReviewOpponentCount(c) >= ReviewMinOpponents ? "+" : "", qualifier));
+    }
+    ReviewPrint(slot, "All eligible shots are counted; only direct confirmed enemy human hits qualify. Map, skill, rules and latency affect ratios. Never punish from these hints alone.");
+    return true;
+}
+
 static bool HandlePlayerReport(int slot, const char* cmd) {
     const bool clear = !Q_stricmp(cmd, "reportclear");
     const bool prepare = !Q_stricmp(cmd, "reportprepare");
@@ -258,6 +422,7 @@ static bool HandlePlayerReport(int slot, const char* cmd) {
 }
 
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+	if (HandleReviewStats(clientNum, cmd)) return qtrue;
 	if (HandlePlayerReport(clientNum, cmd)) return qtrue;
 	const bool profileRequest = !Q_stricmp(cmd, "parazit_profile_request");
 	const bool profileSave = !Q_stricmp(cmd, "parazit_profile_save");

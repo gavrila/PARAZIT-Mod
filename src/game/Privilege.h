@@ -47,6 +47,7 @@ namespace priv {
         extern const Privilege
             adminChat,
             reportReview,
+            evidenceReview,
             balanceImmunity,
             banPermanent,
             censorImmunity,
