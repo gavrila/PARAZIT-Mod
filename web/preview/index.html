@@ -52,7 +52,7 @@
         <h1>PARAZIT-Mod</h1>
         <p class="muted">Secure live server overview — Game Plus visual identity.</p>
         <div class="stats">
-          <div class="stat"><span class="muted">SERVER</span><strong class="online">ONLINE</strong></div>
+          <div class="stat"><span class="muted">SERVER</span><strong id="server-status" class="online">ONLINE</strong></div>
           <div class="stat"><span class="muted">PLAYERS</span><strong>18 / 40</strong></div>
           <div class="stat"><span class="muted">MAP</span><strong>Goldrush</strong></div>
         </div>
@@ -61,7 +61,7 @@
         <h2>Round status</h2>
         <p><span class="badge">ALLIES</span> Escort the tank</p>
         <p><span class="badge">TIME</span> 12:48 remaining</p>
-        <p class="muted">Data is shown here as a design preview. Production API data will require authenticated deployment.</p>
+        <p id="api-status" class="muted">Design preview mode — checking API capability when deployed.</p>
       </div>
     </section>
     <section class="grid">
@@ -83,5 +83,18 @@
     </section>
     <footer>Design preview only · No live server, database, credentials or player data connected.</footer>
   </main>
+  <script>
+    (async function () {
+      const status = document.getElementById("api-status");
+      try {
+        const response = await fetch("/api/v1/health", { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error("API unavailable");
+        const data = await response.json();
+        status.textContent = data.ok ? "Read-only API online; live player data remains permission-gated." : "API reported unavailable.";
+      } catch (error) {
+        status.textContent = "Design preview only — no production API connected.";
+      }
+    }());
+  </script>
 </body>
 </html>
