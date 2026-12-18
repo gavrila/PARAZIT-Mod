@@ -1547,6 +1547,11 @@ void CG_RenderSmokeGrenadeSmoke( centity_t *cent, const weaponInfo_t *weapon, we
 		if( !spritesNeeded )
 			return;
 
+		if ( cg_parazitSmokeDetail.integer ) {
+			// Increase density modestly while retaining the existing bounded
+			// sprite pool and smoke physics. Stock density is the default.
+			spritesNeeded += spritesNeeded < 2 ? spritesNeeded : 2;
+		}
 
         // Set smoke color according to weapon type.
         switch (wtype) {

@@ -35,6 +35,7 @@ menuDef {
 	MULTI(  LEFT_X+2, 60,  (SUBWINDOW_WIDTH)-4, 10, "^7Bullet Tracers:",   .2, 8, "cg_tracers",         cvarFloatList { "^1No" 0 "^dYes" 1 "^dYes, but not my own" 2 }, "^0Toggle Bullet Tracers" )
 	YESNO(  LEFT_X+2, 72,  (SUBWINDOW_WIDTH)-4, 10, "^7Explosions:",       .2, 8, "cg_wolfParticles",   "^0Toggle Explosions" )
 	YESNO(  LEFT_X+2, 84,  (SUBWINDOW_WIDTH)-4, 10, "^7Smoke:",            .2, 8, "cg_smokeparticles",  "^0Toggle Smoke Particles" )
+	YESNO(  LEFT_X+150, 84, 142, 10, "^7Smoke Detail:",      .2, 8, "cg_parazitSmokeDetail", "Optional denser grenade smoke using the existing bounded sprite pool." )
 	YESNO(  LEFT_X+2, 96,  (SUBWINDOW_WIDTH)-4, 10, "^7Impact Particles:", .2, 8, "cg_impactparticles", "^0Toggle Impact Particles" )
 	YESNO(  LEFT_X+150, 96, 142, 10, "^7Impact Detail:", .2, 8, "cg_parazitImpactEffects", "Optional extra dust/debris burst using existing impact materials." )
 	YESNO(  LEFT_X+2, 108, (SUBWINDOW_WIDTH)-4, 10, "^7Trails:",           .2, 8, "cg_trailparticles",  "^0Toggle Grenade, Panzer, and Mortar Trails" )
