@@ -38,8 +38,8 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 224 | Improved Muzzle Flash | Implemented optional client-only local muzzle lighting; runtime pending |
 | 225 | Bullet Impact Effects | Implemented optional client-only impact detail; runtime pending |
 | 226 | Improved Smoke Grenades | Implemented optional client-only smoke density; runtime pending |
-| 227 | Weapon Sound Overhaul | Pending audit |
-| 228 | Indoor and Outdoor Sound Effects | Pending audit |
+| 227 | Weapon Sound Overhaul | Existing per-weapon fire/reload/echo sound routing audited; no duplicate replacement layer added |
+| 228 | Indoor and Outdoor Sound Effects | Existing spatial sound and material-specific impact routing audited; no fabricated indoor classifier added |
 | 230 | Custom PARAZIT Announcer | Implemented optional original round-ready cue; runtime pending |
 | 231 | Animated PARAZIT Logo | Implemented optional shader-pulsed logo; runtime pending |
 | 232 | Dynamic Main Menu Background | Implemented optional shader-pulsed background; runtime pending |
@@ -291,3 +291,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - Existing `src/cgame/cg_atmospheric.cpp` already implements map-authored rain and snow, gust parameters, trace-map visibility, bounded particle allocation, shader registration and `cg_atmosphericEffects` density control. Rendering is integrated into the normal view and MultiView paths.
 - No new generic weather toggle was added: forcing rain on maps without authored atmospheric metadata would fabricate weather and alter stock maps. The feature remains compatible with ET 2.60b/ET:Legacy and requires no protocol or asset changes.
+
+### Audio audit — weapon and environment routing (227–228)
+
+- Weapon fire, reload, echo, impact, material and distance variants are already selected through the native `weaponInfo_t` media tables and `CG_MissileHitWall`/`CG_MissileHitWallSmall` paths. Replacing those tables globally would alter stock weapon identity and ET 2.60b compatibility, so no duplicate overhaul was introduced.
+- Spatial attenuation is delegated to the engine through positional `trap_S_StartSound*` calls; material-specific impact sounds already distinguish metal, wood, glass, stone, water, snow and flesh. The code has no authoritative indoor/outdoor map classification, so no client-side heuristic or unauthorized protocol field was added. The original opt-in announcer cue is the only new audio layer.
