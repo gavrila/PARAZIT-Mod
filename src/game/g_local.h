@@ -1057,6 +1057,8 @@ struct gclient_s {
 	int			shellShockEndTime;
 	int			shellShockLastHitTime;
 	int			shellShockSeverity;
+	int lastWeaponMeleeTime;
+	bool weaponMeleeUsed;
 
 	int			lastConstructibleBlockingWarnTime;
 	int			lastConstructibleBlockingWarnEnt;
@@ -2063,6 +2065,7 @@ extern vmCvar_t		g_parazitShellShockDuration;
 extern vmCvar_t		g_parazitShellShockMaxDuration;
 extern vmCvar_t		g_parazitShellShockIntensity;
 extern vmCvar_t		g_parazitDynamicDeaths;
+extern vmCvar_t		g_parazitWeaponMelee;
 
 // What level of detail do we want script printing to go to.
 extern vmCvar_t		g_scriptDebugLevel;

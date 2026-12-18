@@ -1229,6 +1229,7 @@ static void CG_MapRestart( void ) {
 	cg.constructionHud = {};
 	cg.shellShock = {};
 	cg.suppression = {};
+	cg.meleeSwing = {};
 	cg.disguiseLost = {};
 	cg.artilleryHintActive = false;
 
@@ -2844,6 +2845,23 @@ static void CG_ServerCommand( void ) {
 		}
 		return;
 	}
+
+    // A server-accepted swing only affects the local first-person weapon pose.
+    if (!Q_stricmp(cmd, "xmelee")) {
+        cg.meleeSwing = {};
+        if (trap_Argc() != 2 || !cg.snap || !cg.nextSnap ||
+            !CG_LocalCombatHudTransition(&cg.nextSnap->ps, &cg.snap->ps) ||
+            cg.renderingThirdPerson || cg.cameraMode || cg.showGameView) return;
+        const char *arg = CG_Argv(1);
+        char *end = nullptr;
+        const long weapon = strtol(arg, &end, 10);
+        if (end == arg || *end != '\0' || weapon <= WP_NONE ||
+            weapon >= WP_NUM_WEAPONS || weapon != cg.nextSnap->ps.weapon) return;
+        cg.meleeSwing.time = cg.time;
+        cg.meleeSwing.weapon = static_cast<int>(weapon);
+        cg.meleeSwing.active = true;
+        return;
+    }
 
 	// xshellshock is a private self-only shell-shock state update; the local
 	// client controls which optional effects are enabled with its own cvar.

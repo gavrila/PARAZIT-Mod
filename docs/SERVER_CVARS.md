@@ -218,6 +218,7 @@ Latched settings take effect after a restart.
 | `g_parazitShellShockIntensity` | `100` | `100` | Client effect intensity percent supplied to opted-in clients (clamped to 0-200). |
 | `g_parazitShellShockMaxDuration` | `9000` | `9000` | Per-shell-shock maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitShellShockDuration). |
 | `g_parazitShellShockMinDamage` | `20` | `20` | Minimum post-mitigation explosion damage that can trigger or refresh shell shock (clamped to 1-100). |
+| `g_parazitWeaponMelee` | `0` | `0` | Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics. |
 | `g_password` | `none` | `server-private.cfg` | set password for connecting clients. |
 | `g_pickAnyWeapon` | `0` | `0` | allow players to pick up any weapon regardless of class. |
 | `g_playDead` | `0` | `0` | enables players to play dead. |

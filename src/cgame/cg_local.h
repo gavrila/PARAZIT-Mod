@@ -1002,6 +1002,7 @@ typedef struct {
 		int time;
 		float strength;
 	} suppression; // visual-only local impact cue
+	struct { int time; int weapon; bool active; } meleeSwing;
 	struct { int time; bool active; } disguiseLost; // local snapshot transition
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text

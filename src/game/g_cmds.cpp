@@ -7,6 +7,7 @@
 #include <game/przac/przac_server.h>
 #include <bgame/parazit_auth_shared.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_melee_rules.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_main_ext.h>
 #include <game/parazit_camera_rules.h>
@@ -3945,6 +3946,58 @@ static void Cmd_ShareClip_f( gentity_t *ent ) {
 	trap_SendServerCommand( teammate->s.number, "cp \"A teammate shared one magazine.\"" );
 }
 
+// Deliberately limited to classic handheld primary weapons, not retired arsenal IDs.
+static bool G_WeaponMeleeEligible(int weapon) {
+    switch (weapon) {
+        case WP_MP40: case WP_THOMPSON: case WP_STEN: case WP_M97:
+        case WP_KAR98: case WP_CARBINE: case WP_GARAND: case WP_K43: case WP_FG42:
+            return true;
+        default: return false;
+    }
+}
+
+static void Cmd_WeaponMelee(gentity_t *ent) {
+    if (!g_parazitWeaponMelee.integer || trap_Argc() != 1 ||
+        cvars::gameState.ivalue != GS_PLAYING || level.intermissionQueued ||
+        level.match_pause != PAUSE_NONE || !G_CanShareAmmo(ent)) return;
+    auto &client = *ent->client;
+    auto &ps = client.ps;
+    if (!G_WeaponMeleeEligible(ps.weapon) || client.noclip ||
+        (ps.pm_flags & PMF_LADDER) || ps.viewlocked || ps.leanf ||
+        (ps.eFlags & (EF_PRONE | EF_PRONE_MOVING | EF_ZOOMING | EF_PLAYDEAD |
+                      EF_FIRING | EF_VIEWING_CAMERA)) ||
+        BG_PlayerMounted(ps.eFlags) || ps.weaponstate != WEAPON_READY ||
+        ps.weaponTime > 0 || ps.weaponDelay > 0 ||
+        !parazit::MeleeReady(client.weaponMeleeUsed, level.time,
+                             client.lastWeaponMeleeTime)) return;
+
+    // Consume a swing even on a miss and set the existing weapon timer.
+    client.weaponMeleeUsed = true;
+    client.lastWeaponMeleeTime = level.time;
+    ps.weaponTime = parazit::MeleeWeaponLock;
+    ps.powerups[PW_OPS_DISGUISED] = 0;
+    ++G_WeaponStatsForMod(client, MOD_KNIFE).atts;
+    trap_SendServerCommand(ent->s.number, va("xmelee %d", ps.weapon));
+
+    vec3_t eye, forward, end;
+    VectorCopy(ps.origin, eye);
+    eye[2] += ps.viewheight;
+    AngleVectors(ps.viewangles, forward, nullptr, nullptr);
+    VectorMA(eye, parazit::MeleeReach, forward, end);
+    trace_t trace;
+    trap_Trace(&trace, eye, nullptr, nullptr, end, ent->s.number, MASK_SHOT);
+    if (trace.startsolid || trace.allsolid || trace.fraction >= 1.f ||
+        trace.entityNum < 0 || trace.entityNum >= level.maxclients) return;
+    gentity_t *target = &g_entities[trace.entityNum];
+    if (!G_CanShareAmmo(target) || !target->takedamage ||
+        OnSameTeam(ent, target)) return;
+    // Retain the existing knife damage/stat/obituary classification.
+    const int health = target->health;
+    G_Damage(target, ent, ent, forward, trace.endpos, parazit::MeleeDamage,
+             DAMAGE_NO_KNOCKBACK, MOD_KNIFE);
+    if (target->health < health) G_ClientSound(ent, "sound/parazit/slap.wav");
+}
+
 void ClientCommand( int clientNum ) {
 	gentity_t *ent;
 	char	cmd[MAX_TOKEN_CHARS];
@@ -4178,6 +4231,8 @@ void ClientCommand( int clientNum ) {
             Q_strcat(ranks, sizeof(ranks), va("%d. %s^7  %d\n", j+1, name, kills[j]));
         }
         trap_SendServerCommand(clientNum, va("print \"%s\"", ranks));
+    } else if (!Q_stricmp(cmd, "weaponmelee")) {
+        Cmd_WeaponMelee(ent);
     } else if (!Q_stricmp(cmd, "cpr")) {
         // Optional native teammate revive; no syringe statistics or XP.
         if (!g_parazitCPR.integer ||

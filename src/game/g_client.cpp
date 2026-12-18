@@ -2739,6 +2739,8 @@ void ClientBegin( int clientNum )
 	}
 	flags = client->ps.eFlags;
 	memset( &client->ps, 0, sizeof( client->ps ) );
+	client->weaponMeleeUsed = false;
+	client->lastWeaponMeleeTime = 0;
 	client->ps.eFlags = flags;
 	client->ps.persistant[PERS_SPAWN_COUNT] = spawn_count;
 	client->ps.persistant[PERS_RESPAWNS_LEFT] = lives_left;

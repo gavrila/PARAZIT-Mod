@@ -153,6 +153,16 @@ team-balance scenarios.
   stock sound, and custom models lacking an animation fall back to stock
   selection without errors. Verify disabling the cvar restores baseline.
 
+- [ ] With `g_parazitWeaponMelee 0` (default), the command causes no
+  damage, timer, animation or stat changes. Enable it and bind Weapon Melee
+  in Misc; test valid close-range enemy, miss, friendly, wall, repeated
+  command, empty magazine, reload, firing, weapon switch, prone, ladder,
+  mounted, zoomed, paused, dead, spectator, respawn and disguise loss.
+  Verify one knife attempt per accepted swing, ordinary knife kill/damage
+  classification, no new ammo consumption, stock spawn protection and a
+  short local weapon pose. Test stale pose cleanup across map and life
+  transitions. Existing knife and Panzerfaust camera must be unchanged.
+
 ## Baseline and Last Man Standing
 
 - [ ] Run Objective gameplay with random events off.

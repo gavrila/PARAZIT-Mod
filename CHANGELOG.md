@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional Weapon Melee (`g_parazitWeaponMelee 0`) with an unbound `weaponmelee` control, server-validated close-range enemy-only contact, per-life cooldown and a local first-person swing. Classic handheld primary weapons only; reuse the knife damage/stat/obituary category and existing media, with no new weapon identity or dedicated third-person animation.
+
 - Add optional own disguise status label (`cg_parazitDisguiseStatus 0`), extending the existing uniform icon with active/lost feedback from local snapshots only. No additional enemy disguise detection.
 
 - Add optional high-contrast friendly artillery warning banner (`cg_parazitArtilleryAlert 0`); use the existing private friendly-zone signal with immediate entry, periodic refresh and timeout/exit cleanup. Stock hint remains the default.

@@ -7,6 +7,7 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_melee_rules.h>
 #include "parazit_weapon_recoil_rules.h"
 
 vec3_t	ejectBrassCasingOrigin;
@@ -2915,6 +2916,16 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	vec3_t		gunoff;
 	weaponInfo_t	*weapon;
 
+    if (cg.meleeSwing.active &&
+        (cg.demoPlayback || cg.renderingThirdPerson || cg.cameraMode ||
+         cg.mvTotalClients > 0 || cg.showGameView || ps->clientNum != cg.clientNum || ps->pm_type != PM_NORMAL ||
+         (ps->pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+         BG_PlayerMounted(ps->eFlags) || ps->weapon != cg.meleeSwing.weapon ||
+         cg.time < cg.meleeSwing.time ||
+         static_cast<long long>(cg.time) - cg.meleeSwing.time >= parazit::MeleeSwingDuration)) {
+        cg.meleeSwing = {};
+    }
+
 	if ( ps->persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
 		return;
 	}
@@ -3051,6 +3062,12 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 
 		// set up gun position
 		CG_CalculateWeaponPosition( hand.origin, angles );
+        if (cg.meleeSwing.active) {
+            const float swing = parazit::MeleeSwingAmount(cg.time, cg.meleeSwing.time);
+            angles[PITCH] += 18.f * swing;
+            angles[YAW] -= 12.f * swing;
+            VectorMA(hand.origin, 4.f * swing, cg.refdef_current->viewaxis[0], hand.origin);
+        }
 
 		gunoff[0] = cg_gun_x.value;
 		gunoff[1] = cg_gun_y.value;

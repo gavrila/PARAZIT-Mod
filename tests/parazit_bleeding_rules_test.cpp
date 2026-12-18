@@ -9,6 +9,7 @@
 #include "../src/cgame/parazit_suppression_rules.h"
 #include "../src/bgame/parazit_artillery_warning_rules.h"
 #include "../src/cgame/parazit_disguise_rules.h"
+#include "../src/bgame/parazit_melee_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -248,5 +249,16 @@ int main() {
         DisguiseStatus(true, false, true, false, true, 100, 100) == DisguiseCue::None &&
         DisguiseStatus(true, true, true, true, true, 100, 100) == DisguiseCue::None,
         "disguise status is own-only, opt-in, expires and preserves objective priority");
+    check(MeleeReady(false, 0, 0) && !MeleeReady(true, 799, 0) &&
+        MeleeReady(true, 800, 0) && MeleeReady(true, 0, 100),
+        "melee cooldown includes misses, resets and accepts a rewound clock");
+    check(MeleeSwingAmount(100, 100) == 0.f &&
+        MeleeSwingAmount(244, 100) > .99f &&
+        MeleeSwingAmount(440, 100) < .1f &&
+        MeleeSwingAmount(460, 100) == 0.f &&
+        MeleeSwingAmount(99, 100) == 0.f,
+        "melee cosmetic swing peaks, expires and rejects rewound time");
+    check(MeleeWeaponLock < MeleeCooldown && MeleeSwingDuration < MeleeWeaponLock,
+        "melee gameplay and cosmetic timing remain bounded");
 	return 0;
 }
