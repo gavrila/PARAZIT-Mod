@@ -21,6 +21,7 @@ See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified
 - Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
 - Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined MP40, Thompson, Sten and PPSh kills.
 - Enable `cg_compactSelector 1` for a short bank display, `cg_drawFireteamOverlay 2` for health gauges and `cg_obituaryLocation 2` for graphical death notifications.
+- Development option: `g_parazitSniperBreath 1` enables stationary scoped breath control with the existing Sprint key and stamina meter. Release to recover stamina.
 - Development option: `g_parazitWeaponMelee 1` enables an optional unbound `weaponmelee` control in Misc; only eligible classic primary weapons, with an enemy-only server trace and local swing. Knife statistics are shared.
 - Development option: `cg_parazitDisguiseStatus 1` adds own disguise active/lost labels beside the existing uniform icon in Display.
 - Development option: `cg_parazitArtilleryAlert 1` replaces the existing friendly artillery hint with a high-contrast banner (Display), respecting `cg_artilleryHints`.

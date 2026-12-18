@@ -4,6 +4,7 @@
 #include <bgame/impl.h>
 #include <bgame/bg_local.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_sniper_breath_rules.h>
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -3323,6 +3324,25 @@ PM_AdjustAimSpreadScale
 #define	AIMSPREAD_VIEWRATE_MIN		30.0f		// degrees per second
 #define	AIMSPREAD_VIEWRATE_RANGE	120.0f		// degrees per second
 
+// Shared movement simulation: no extra input bit or client-only accuracy change.
+static bool PM_SniperBreathRequested() {
+    const auto &ps = *pm->ps;
+    return cvars::bg_sniperBreath.ivalue == 1 &&
+        (ps.weapon == WP_K43_SCOPE || ps.weapon == WP_GARAND_SCOPE ||
+         ps.weapon == WP_FG42SCOPE) &&
+        (pm->cmd.buttons & BUTTON_SPRINT) && pm->cmd.weapon == ps.weapon &&
+        !pm->cmd.forwardmove && !pm->cmd.rightmove && pm->cmd.upmove <= 0 &&
+        ps.pm_type == PM_NORMAL && ps.stats[STAT_HEALTH] > 0 &&
+        (ps.persistant[PERS_TEAM] == TEAM_AXIS || ps.persistant[PERS_TEAM] == TEAM_ALLIES) &&
+        !(ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW | PMF_LADDER)) &&
+        !(ps.eFlags & (EF_PRONE_MOVING | EF_PLAYDEAD | EF_ZOOMING | EF_VIEWING_CAMERA)) &&
+        !BG_PlayerMounted(ps.eFlags) && !ps.viewlocked && !ps.leanf &&
+        !ps.persistant[PERS_HWEAPON_USE] &&
+        ps.groundEntityNum != ENTITYNUM_NONE && pm->waterlevel < 2 &&
+        VectorLengthSquared(ps.velocity) <= 16.f &&
+        ps.weaponstate == WEAPON_READY && ps.weaponTime <= 0 && ps.weaponDelay <= 0;
+}
+
 void PM_AdjustAimSpreadScale( void ) {
 //	int		increase, decrease, i;
 	int		i;
@@ -3447,6 +3467,7 @@ void PM_AdjustAimSpreadScale( void ) {
         }
 
 		decrease = (cmdTime * AIMSPREAD_DECREASE_RATE) / wpnScale;
+        decrease *= parazit::BreathRecoveryMultiplier(PM_SniperBreathRequested(), pm->pmext->sprintTime);
 
 		viewchange = 0;
 		// take player movement into account (even if only for the scoped weapons)
@@ -6041,6 +6062,13 @@ PM_Sprint
 ==============
 */
 void PM_Sprint( void ) {
+    // When the stationary scope control is held, use the existing stamina
+    // reservoir; release to recharge, and never recharge while holding at zero.
+    if (PM_SniperBreathRequested()) {
+        pm->pmext->sprintTime = parazit::BreathRemaining(pm->pmext->sprintTime, pml.msec);
+        pm->ps->sprintExertTime = 0; // not a movement sprint
+        return;
+    }
 	if (pm->cmd.buttons & BUTTON_SPRINT && (pm->cmd.forwardmove || pm->cmd.rightmove) && !(pm->ps->pm_flags & PMF_DUCKED) && !(pm->ps->eFlags & EF_PRONE) ) {
 		if( pm->ps->powerups[PW_ADRENALINE] ) {
 			pm->pmext->sprintTime = int(SPRINTTIME);

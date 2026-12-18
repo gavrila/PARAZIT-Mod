@@ -21,7 +21,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 147 | Advanced Health Indicator | Implemented: optional own HP/capacity and Medic teammate HP/distance/injury severity; current build/runtime verification pending |
 | 151 | Construction Progress HUD | Implemented stage/build and emplaced-gun repair percent/bar, exact objective name/stage on compatible servers; runtime pending |
 | 155 | Artillery Warning HUD | Enhanced existing friendly artillery hint with optional high-contrast banner and bounded refresh/expiry; runtime pending |
-| 158 | Sniper Breath Control | Pending audit |
+| 158 | Sniper Breath Control | Implemented opt-in stationary scoped stamina/recovery control; runtime pending |
 | 160 | Disguise Indicator | Existing own disguise icon augmented with optional active/lost label; runtime pending |
 | 165 | Cinematic Death Camera | Existing kill/death camera; scope audit pending; retired cameras excluded |
 | 168 | Spectator MultiView | Existing client/server MultiView; permissions and behavior audit pending |
@@ -194,4 +194,7 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - New default-off server setting `g_parazitWeaponMelee`, with unbound `weaponmelee` in the Misc controls. No retired weapon IDs, new network state, media files or database changes. Server checks the player's life, team, pause, weapon and stance; accepted swings consume a bounded cooldown even on misses and use an obstructed enemy-only trace. Existing knife damage classification covers attacks, kills and obituaries, intentionally sharing the existing statistics bucket.
 - Matching client receives a private accepted-swing cue and animates the local weapon pose without changing aim; no dedicated third-person animation. Existing knife controls and Panzerfaust camera are untouched. Manual two-client runtime validation remains pending.
 - Validation: clean Linux x86_64 release builds for game/cgame/ui, C++11 pure-rule tests with warnings-as-errors, all 13 Python package/profile tests and generated cvar checks passed. Other-platform CI and interactive validation pending.
-- Next audit checkpoint: 158 must preserve matching server CalcMuzzlePoints and client CG_ZoomSway calculations; verify existing aim-spread and stamina state before adding any optional control.
+### 158 — Sniper Breath Control
+
+- The stock scope sway already combines minimum amplitude and authoritative aim spread; existing sprint stamina and server/client movement code provide a compatible control surface. Default-off `g_parazitSniperBreath` is synchronized using an unused optional PARAZITINFO2 key; older servers omit it and the matching client defaults to off. Hold Sprint with an idle, stationary, grounded classic scoped weapon for twice the normal spread recovery rate while consuming existing stamina. No new weapon, state field, aim formula, damage modifier or separate binding. Exhausted held control cannot regenerate; release or leave the eligible stance to return to stock stamina handling. No extra minimum sway reduction.
+- Validation: Linux x86_64 release rebuild for game/cgame/ui, C++11 pure-rule tests with warnings-as-errors, 13 media/profile Python tests and generated cvar checks passed. Interactive scope/impact alignment, stamina prediction and compatibility validation pending. Next audit: 165 existing death camera and 168 existing MultiView; do not duplicate or reintroduce retired cameras.

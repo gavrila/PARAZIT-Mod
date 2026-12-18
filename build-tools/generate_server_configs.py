@@ -82,6 +82,7 @@ NOTES = {
     "g_parazitShellShockDuration": "Shell-shock duration in milliseconds after a qualifying explosion (clamped to 1000-15000).",
     "g_parazitShellShockMaxDuration": "Per-shell-shock maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitShellShockDuration).",
     "g_parazitShellShockIntensity": "Client effect intensity percent supplied to opted-in clients (clamped to 0-200).",
+    "g_parazitSniperBreath": "Enable optional stationary scoped breath control using Sprint and the existing stamina reservoir (0: off, 1: on). Faster stock spread recovery; no extra input binding.",
     "g_parazitWeaponMelee": "Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics.",
     "g_parazitDynamicDeaths": "Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.",
     "g_parazitFirstBlood": "Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).",

@@ -163,6 +163,15 @@ team-balance scenarios.
   short local weapon pose. Test stale pose cleanup across map and life
   transitions. Existing knife and Panzerfaust camera must be unchanged.
 
+- [ ] With `g_parazitSniperBreath 0` (default), verify existing scope sway,
+  sprint and stamina unchanged. Enable on a matching server and client and
+  hold Sprint while stationary with each classic scope: stamina drains, stock
+  spread recovers faster, and minimum sway remains. Check release, exhaustion,
+  movement, ladder, swimming, zoomed binoculars, reload, fire, switching weapons,
+  death, spectator, respawn, reconnect, prone delay, adrenaline and server cvar
+  toggle. Compare scope view and server hit alignment with live two-client
+  tests; older servers lacking the optional info key must default to off.
+
 ## Baseline and Last Man Standing
 
 - [ ] Run Objective gameplay with random events off.

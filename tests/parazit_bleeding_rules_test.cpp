@@ -10,6 +10,7 @@
 #include "../src/bgame/parazit_artillery_warning_rules.h"
 #include "../src/cgame/parazit_disguise_rules.h"
 #include "../src/bgame/parazit_melee_rules.h"
+#include "../src/bgame/parazit_sniper_breath_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -260,5 +261,14 @@ int main() {
         "melee cosmetic swing peaks, expires and rejects rewound time");
     check(MeleeWeaponLock < MeleeCooldown && MeleeSwingDuration < MeleeWeaponLock,
         "melee gameplay and cosmetic timing remain bounded");
+    check(BreathRecoveryMultiplier(false, 20000) == 1.f &&
+        BreathRecoveryMultiplier(true, 49) == 1.f &&
+        BreathRecoveryMultiplier(true, 50) == 2.f,
+        "sniper breath is opt-in and requires available stamina");
+    check(BreathRemaining(20000, 1000) == 15000 &&
+        BreathRemaining(15000, 1000) == BreathRemaining(20000, 2000) &&
+        BreathRemaining(50, 20) == 0 &&
+        BreathRemaining(0, 100) == 0 && BreathRemaining(100, -1) == 100,
+        "sniper breath stamina cost is time-based, bounded and cannot underflow");
 	return 0;
 }
