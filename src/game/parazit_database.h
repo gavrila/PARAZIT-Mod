@@ -8,6 +8,7 @@
 #include <map>
 #include <cstdint>
 #include <sqlite3.h>
+#include "parazit_report_store.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 // SQLite-based database for parazit authentication and user management
@@ -95,6 +96,9 @@ public:
     bool readPlayerProgress(int userId, int64_t now, PlayerProgress& progress);
     bool setPlayerProfile(int userId, int avatar, const char* title);
     bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows);
+    ReportInsert submitReport(PlayerReport& report) { return isOpen ? StorePlayerReport(db, report) : ReportInsert::Error; }
+    bool readReports(int owner, int64_t before, int64_t now, std::vector<PlayerReport>& rows) { return isOpen && ReadPlayerReports(db, owner, before, now, rows); }
+    bool updateReport(int64_t id, int reviewer, int status, int64_t now) { return isOpen && UpdatePlayerReport(db, id, reviewer, status, now); }
     int mapPopularity(const char* map);
     void addMapVotes(const char* map, int votes);
 

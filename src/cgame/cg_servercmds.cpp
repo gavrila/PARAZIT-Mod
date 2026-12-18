@@ -1,3 +1,4 @@
+#include <bgame/parazit_report_rules.h>
 #include <bgame/parazit_compat.h>
 // cg_servercmds.c -- reliably sequenced text commands sent by the server
 // these are processed at snapshot transition time, so there will definately
@@ -3009,6 +3010,11 @@ static void CG_ServerCommand( void ) {
                 }
             }
 		}
+		return;
+	}
+
+	if (!Q_stricmp(cmd, "xreportui")) {
+		if (trap_Argc() == 2) trap_Cvar_Set("ui_parazitReportFeedback", parazit::ReportClean(CG_Argv(1), 180).c_str());
 		return;
 	}
 

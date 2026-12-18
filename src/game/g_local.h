@@ -1286,6 +1286,9 @@ typedef struct {
 	int			parazitBountyClient;
 	int			parazitBountyStreak;
 	unsigned short parazitNemesisKills[MAX_CLIENTS][MAX_CLIENTS];
+    struct {
+        int reporterId, targetId, targetSlot, selectedAt, lastCommand;
+    } parazitReportSelection[MAX_CLIENTS];
     // Map-local highlight: snapshot names and context, never a live slot reference.
     struct {
         int score, metres, elapsedSeconds, team, headshot;

@@ -53,6 +53,25 @@ class PlayerProfileMenuTest(unittest.TestCase):
                        "parazit_website", "parazit_discord", "parazit_options"):
             self.assertIn("open " + target, menu)
 
+    def test_report_menu_registration_and_private_submission(self):
+        ui = ROOT / "pak/ui"
+        loader = (ROOT / "src/ui/ui_main.cpp").read_text(encoding="utf-8")
+        server = (ROOT / "src/game/parazit_main_ext.cpp").read_text(encoding="utf-8")
+        menu = (ui / "parazit_report.menu").read_text()
+        self.assertIn('"ui/parazit_report.menu"', (ui / "menus.txt").read_text())
+        self.assertIn('UI_ParseMenu("ui/parazit_report.menu")', loader)
+        self.assertIn('open parazit_report', (ui / "parazit_options.menu").read_text())
+        for script in ("parazitReportOpen", "parazitReportSelect", "parazitReportSubmit"):
+            self.assertIn("uiScript " + script, menu)
+            self.assertIn('!Q_stricmp(name, "' + script + '")', loader)
+        self.assertIn("ReportNameHash(selectedName)", loader)
+        self.assertIn("ReportNameHash(name)", server)
+        self.assertIn("authenticatedPlayerId(selection.targetSlot) != selection.targetId", server)
+        self.assertIn("g_database->readReports(mine ? user : 0", server)
+        self.assertIn("priv::base::reportReview", server)
+        self.assertIn("if (!g_parazitPlayerReports.integer)", server)
+        self.assertNotIn("trap_SendServerCommand(-1", server.split("static bool HandlePlayerReport", 1)[1].split("qboolean OnClientCommand", 1)[0])
+
     def test_supplemental_pk3_cannot_override_ui_sources(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "old.pk3"

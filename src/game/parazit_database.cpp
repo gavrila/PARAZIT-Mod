@@ -347,6 +347,10 @@ bool Database::createTables() {
                       "DELETE FROM player_progress WHERE player=OLD.id;"
                       "DELETE FROM progression_pairs WHERE player=OLD.id OR victim=OLD.id; END;");
     
+    if (result) result = executeSQL(ReportSchema);
+    // Keep reports distinct from legacy data; prune only the new report table.
+    if (result) ReportPrune(db, static_cast<int64_t>(time(nullptr)));
+
     // Add mute columns if they don't exist (migration for existing databases)
     // Use silent execution since these columns are already in the schema for new databases
     // For old databases without these columns, they will be added

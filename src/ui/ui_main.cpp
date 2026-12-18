@@ -7,6 +7,7 @@ USER INTERFACE MAIN
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_report_rules.h>
 
 // NERVE - SMF
 #define AXIS_TEAM		0
@@ -1395,6 +1396,7 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
     if (!Menus_FindByName("parazit_welcome")) {
         UI_ParseMenu("ui/parazit_welcome.menu");
     }
+    if (!Menus_FindByName("parazit_report")) UI_ParseMenu("ui/parazit_report.menu");
 
 	UI_ApplyParazitMenuArt();
 	Com_DPrintf("UI menu load time = %d milli seconds\n", trap_Milliseconds() - start);
@@ -2889,6 +2891,7 @@ static void UI_BuildPlayerList() {
 	team = atoi(Info_ValueForKey(info, "t"));
 	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
 	count = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
+    if (count > MAX_CLIENTS) count = MAX_CLIENTS;
 	uiInfo.playerCount = 0;
 	uiInfo.myTeamCount = 0;
 	playerTeamNumber = 0;
@@ -4424,6 +4427,44 @@ void UI_RunMenuScript(char **args) {
 
 	if (String_Parse(args, &name)) {
 
+        if (!Q_stricmp(name, "parazitReportOpen")) {
+            UI_BuildPlayerList();
+            Menu_SetFeederSelection(NULL, FEEDER_PLAYER_LIST, 0, NULL);
+            trap_Cvar_Set("ui_parazitReportFeedback", "Select a player, then confirm the target.");
+            trap_Cvar_Set("ui_parazitReportCategory", "1");
+            trap_Cvar_Set("ui_parazitReportDescription", "");
+            trap_Cmd_ExecuteText(EXEC_APPEND, "reportclear\n");
+            return;
+        }
+        if (!Q_stricmp(name, "parazitReportSelect")) {
+            const int index = uiInfo.playerIndex;
+            if (index < 0 || index >= uiInfo.playerCount) {
+                trap_Cmd_ExecuteText(EXEC_APPEND, "reportclear\n");
+                trap_Cvar_Set("ui_parazitReportFeedback", "Select a player first.");
+                return;
+            }
+            const int slot = uiInfo.playerClientNums[index];
+            char selectedName[64];
+            Q_strncpyz(selectedName, uiInfo.playerNames[index], sizeof(selectedName));
+            trap_Cvar_Set("ui_parazitReportFeedback", "Waiting for server confirmation...");
+            trap_Cmd_ExecuteText(EXEC_APPEND, va("reportprepare %d %u\n",
+                slot, static_cast<unsigned>(parazit::ReportNameHash(selectedName))));
+            return;
+        }
+        if (!Q_stricmp(name, "parazitReportSubmit")) {
+            char category[16], description[parazit::ReportDescriptionMax+1];
+            trap_Cvar_VariableStringBuffer("ui_parazitReportCategory", category, sizeof(category));
+            trap_Cvar_VariableStringBuffer("ui_parazitReportDescription", description, sizeof(description));
+            int64_t value = 0;
+            if (!parazit::ReportNumber(category, parazit::ReportCategories, value) || !value) {
+                trap_Cvar_Set("ui_parazitReportFeedback", "Choose a report reason.");
+                return;
+            }
+            trap_Cvar_Set("ui_parazitReportFeedback", "Sending report; wait for confirmation...");
+            trap_Cmd_ExecuteText(EXEC_APPEND, va("reportsubmit %d \"%s\"\n",
+                static_cast<int>(value), parazit::ReportClean(description, parazit::ReportDescriptionMax).c_str()));
+            return;
+        }
         if (!Q_stricmp(name, "parazitWelcomeInfo")) {
             uiClientState_t state;
             trap_GetClientState(&state);
@@ -8783,6 +8824,9 @@ void UI_RegisterCvars( void ) {
     trap_Cvar_Register(NULL, "ui_parazitWelcomeAuto", "0", CVAR_ARCHIVE);
     trap_Cvar_Register(NULL, "ui_parazitWelcomeSeen", "0", CVAR_ARCHIVE);
     trap_Cvar_Register(NULL, "ui_parazitWelcomeServer", "", 0);
+    trap_Cvar_Register(NULL, "ui_parazitReportFeedback", "", 0);
+    trap_Cvar_Register(NULL, "ui_parazitReportCategory", "1", 0);
+    trap_Cvar_Register(NULL, "ui_parazitReportDescription", "", 0);
 
 	for ( i = 0, cv = cvarTable ; i < cvarTableSize ; i++, cv++ ) {
 		trap_Cvar_Register( cv->vmCvar, cv->cvarName, cv->defaultString, cv->cvarFlags );

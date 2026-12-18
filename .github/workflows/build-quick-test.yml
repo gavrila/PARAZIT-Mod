@@ -58,6 +58,11 @@ jobs:
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_bleeding_rules_test.cpp -o "$RUNNER_TEMP/parazit_bleeding_rules_test"
           "$RUNNER_TEMP/parazit_bleeding_rules_test"
       
+      - name: Test private player report storage and limits
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -I src tests/parazit_reports_test.cpp build.linux64-release/sqlite3/libsqlite3.a -ldl -lpthread -lm -o "$RUNNER_TEMP/parazit_reports_test"
+          "$RUNNER_TEMP/parazit_reports_test"
+
       - name: Upload Linux 64-bit artifacts
         uses: actions/upload-artifact@v7
         with:

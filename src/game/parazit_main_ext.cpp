@@ -8,6 +8,9 @@
 #include <game/parazit_globals.h>
 #include <game/Client.h>
 #include <game/UserManager.h>
+#include <game/Privilege.h>
+#include <ctime>
+#include <climits>
 #include <sqlite3/sqlite3.h>
 #include <sstream>
 
@@ -116,7 +119,146 @@ static void ApplyAutoRoles(int clientNum) {
 // Called from ClientCommand BEFORE the ent->client check
 // This is critical for authentication - the authenticate command arrives
 // before the client is fully connected (ent->client may be NULL)
+// Reports are private account-bound evidence, not an automatic enforcement signal.
+static bool CanReviewReports(int slot) {
+    return authenticatedPlayerId(slot) > 0 && getClientLevel(slot) > 0 &&
+           hasClientPrivilege(slot, priv::base::reportReview);
+}
+
+static void ReportReply(int slot, const std::string& message) {
+    const std::string clean = ReportClean(message.c_str(), 180);
+    trap_SendServerCommand(slot, va("print \"%s\n\"", clean.c_str()));
+    trap_SendServerCommand(slot, va("xreportui \"%s\"", clean.c_str()));
+}
+
+static bool ReportArg(int arg, int64_t limit, int64_t& value) {
+    char buffer[32];
+    trap_Argv(arg, buffer, sizeof(buffer));
+    return strlen(buffer) < sizeof(buffer)-1 && ReportNumber(buffer, limit, value);
+}
+
+static bool HandlePlayerReport(int slot, const char* cmd) {
+    const bool clear = !Q_stricmp(cmd, "reportclear");
+    const bool prepare = !Q_stricmp(cmd, "reportprepare");
+    const bool submit = !Q_stricmp(cmd, "reportsubmit");
+    const bool mine = !Q_stricmp(cmd, "myreports");
+    const bool list = !Q_stricmp(cmd, "reports");
+    const bool status = !Q_stricmp(cmd, "reportstatus");
+    if (!clear && !prepare && !submit && !mine && !list && !status) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    auto& selection = level.parazitReportSelection[slot];
+    // Always invalidate previous selection on a new selection attempt, even if rate-limited.
+    if (clear || prepare) { selection.reporterId = 0; selection.targetId = 0; }
+    if (clear) return true;
+    if (selection.lastCommand && level.time >= selection.lastCommand &&
+        level.time - selection.lastCommand < 750) return true;
+    selection.lastCommand = level.time;
+    const int user = authenticatedPlayerId(slot);
+    if (!g_parazitPlayerReports.integer) { ReportReply(slot, "Player reporting is disabled."); return true; }
+    if (!user || !g_database || !g_database->isOpened()) {
+        ReportReply(slot, "Player reporting requires an authenticated account and available database.");
+        return true;
+    }
+    const int argc = trap_Argc();
+    const int64_t now = static_cast<int64_t>(time(nullptr));
+    if (prepare) {
+        int64_t target = -1, hash = 0;
+        if ((argc != 2 && argc != 3) || !ReportArg(1, MAX_CLIENTS-1, target) ||
+            target >= level.maxclients || target == slot ||
+            (argc == 3 && !ReportArg(2, UINT32_MAX, hash))) {
+            ReportReply(slot, "Choose a connected player other than yourself."); return true;
+        }
+        const int account = authenticatedPlayerId(static_cast<int>(target));
+        char name[64];
+        Q_strncpyz(name, Info_ValueForKey(level.csPlayersData[target], "n"), sizeof(name));
+        if (!account || account == user || !*name ||
+            (argc == 3 && ReportNameHash(name) != static_cast<uint32_t>(hash))) {
+            ReportReply(slot, "Player unavailable or list changed. Select again."); return true;
+        }
+        selection.reporterId = user; selection.targetId = account;
+        selection.targetSlot = static_cast<int>(target); selection.selectedAt = level.time;
+        const auto clean = ReportClean(name, 48);
+        ReportReply(slot, va("Selected player %d: %s. Choose reason and submit within 60 seconds.",
+                            selection.targetSlot, clean.empty() ? "Player" : clean.c_str()));
+        return true;
+    }
+    if (submit) {
+        int64_t category = 0;
+        if ((argc != 2 && argc != 3) || !ReportArg(1, ReportCategories, category) ||
+            !ReportCategory(static_cast<int>(category))) {
+            ReportReply(slot, "Usage: reportsubmit <category 1-5> [description]"); return true;
+        }
+        if (selection.reporterId != user || !selection.targetId ||
+            selection.targetSlot == slot || level.time < selection.selectedAt ||
+            level.time - selection.selectedAt > 60000 ||
+            authenticatedPlayerId(selection.targetSlot) != selection.targetId) {
+            selection.reporterId = selection.targetId = 0;
+            ReportReply(slot, "Selection expired or player changed. Select again."); return true;
+        }
+        PlayerReport row;
+        row.reporter = user; row.target = selection.targetId; row.category = static_cast<int>(category);
+        row.created = now;
+        row.matchSeconds = level.timeCurrent >= level.startTime ? (level.timeCurrent-level.startTime)/1000 : 0;
+        row.reporterName = ReportClean(level.clients[slot].pers.netname, 64);
+        row.targetName = ReportClean(level.clients[selection.targetSlot].pers.netname, 64);
+        row.map = ReportClean(level.rawmapname, 64);
+        if (row.reporterName.empty()) row.reporterName = "Player";
+        if (row.targetName.empty()) row.targetName = "Player";
+        if (row.map.empty()) row.map = "Unknown";
+        char description[ReportDescriptionMax+1] = {};
+        if (argc == 3) trap_Argv(2, description, sizeof(description));
+        row.description = ReportClean(description, ReportDescriptionMax);
+        const auto result = g_database->submitReport(row);
+        selection.reporterId = selection.targetId = 0;
+        if (result == ReportInsert::Saved) {
+            ReportReply(slot, va("Report #%lld saved for private review.", static_cast<long long>(row.id)));
+            for (int i=0; i<level.maxclients; ++i)
+                if (i != slot && CanReviewReports(i))
+                    trap_SendServerCommand(i, va("print \"New player report #%lld. Use /reports.\n\"", static_cast<long long>(row.id)));
+        } else if (result == ReportInsert::Limited) {
+            ReportReply(slot, "Report not saved: cooldown, duplicate or daily limit. Select again later.");
+        } else ReportReply(slot, "Report could not be saved. Select again later.");
+        return true;
+    }
+    if ((list || status) && !CanReviewReports(slot)) {
+        ReportReply(slot, "Report review permission required."); return true;
+    }
+    if (status) {
+        int64_t id = 0, value = 0;
+        if (argc != 3 || !ReportArg(1, INT64_MAX, id) || !id || !ReportArg(2, 3, value)) {
+            ReportReply(slot, "Usage: reportstatus <id> <0=open 1=reviewing 2=resolved 3=dismissed>");
+        } else if (g_database->updateReport(id, user, static_cast<int>(value), now)) {
+            ReportReply(slot, "Report status updated. No automatic penalty applied.");
+        } else ReportReply(slot, "Report not found or update unavailable.");
+        return true;
+    }
+    int64_t before = 0;
+    if (argc > 2 || (argc == 2 && (!ReportArg(1, INT64_MAX, before) || !before))) {
+        ReportReply(slot, "Usage: reports or myreports [before report ID]"); return true;
+    }
+    std::vector<PlayerReport> rows;
+    if (!g_database->readReports(mine ? user : 0, before, now, rows)) {
+        ReportReply(slot, "Report history unavailable."); return true;
+    }
+    if (rows.empty()) { ReportReply(slot, "No reports found."); return true; }
+    for (const auto& row : rows) {
+        const auto reporter = ReportClean(row.reporterName.c_str(),64);
+        const auto target = ReportClean(row.targetName.c_str(),64);
+        const auto map = ReportClean(row.map.c_str(),64);
+        const auto description = ReportClean(row.description.c_str(),ReportDescriptionMax);
+        trap_SendServerCommand(slot, va("print \"#%lld %s | %s | %s%s%s | %s @ %ds | UTC %lld | %s\n\"",
+            static_cast<long long>(row.id), ReportStatus(row.status), ReportCategory(row.category),
+            mine ? "" : reporter.c_str(), mine ? "" : " -> ", target.c_str(),
+            map.c_str(), row.matchSeconds, static_cast<long long>(row.created), description.c_str()));
+    }
+    ReportReply(slot, rows.size() == 10 ? va("For older reports use /%s %lld (console).", cmd,
+        static_cast<long long>(rows.back().id)) : "History shown in console.");
+    return true;
+}
+
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+	if (HandlePlayerReport(clientNum, cmd)) return qtrue;
 	const bool profileRequest = !Q_stricmp(cmd, "parazit_profile_request");
 	const bool profileSave = !Q_stricmp(cmd, "parazit_profile_save");
 	if (profileRequest || profileSave) {

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional authenticated Player Report System (`g_parazitPlayerReports 0`), private SQLite history, target confirmation, bounded descriptions, persistent duplicate/cooldown/daily limits, and authorized reviewer status changes. Reports are evidence for manual review only; no automatic punishments.
+
 - Add an original PARAZIT Welcome guide accessible from PARAZIT Options, displaying the connected server and class/fair-play guidance, with native shortcuts to server info, Player Profile, Cameras, Website and community. Optional one-time display on the next in-game menu opening is off by default; Continue and Do not show again preserve the user's choice.
 
 - Add optional Objective Progress HUD (`cg_parazitObjectiveProgress 0`), displaying the local team's confirmed completed/total and numbered open, complete, failed or unknown map-script objectives below the existing round timer. No new server data, guessed objective classifications or duplicate construction/dynamite indicators.

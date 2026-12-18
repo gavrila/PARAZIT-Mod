@@ -1294,6 +1294,12 @@ void CG_InitConsoleCommands( void ) {
 	// forwarded to the server after they are not recognized locally
 	//
 	trap_AddCommand ("kill");
+	trap_AddCommand("reportprepare");
+	trap_AddCommand("reportclear");
+	trap_AddCommand("reportsubmit");
+	trap_AddCommand("myreports");
+	trap_AddCommand("reports");
+	trap_AddCommand("reportstatus");
 	trap_AddCommand ("throwback");
 	trap_AddCommand ("dropmagazine");
 	trap_AddCommand ("say");
