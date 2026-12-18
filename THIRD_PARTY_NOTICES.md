@@ -26,6 +26,15 @@ licensed under CC BY 4.0; see `ASSET_LICENSE.txt`. The withdrawn arsenal
 replacement models and media are no longer distributed. Standard Panzerfaust
 assets come from the user's lawful ET installation.
 
+## Supplied Game Plus e107 theme
+
+The source archive supplied by the maintainer is preserved under
+`web/e107_themes/gameplus/`. Its `theme.xml` identifies it as “BS Game Plus”
+by Gavrila, dated 2017-04-14, compatible with e107 2.0. The PHP source retains
+the e107 copyright and GPL notice where present; the theme archive's images,
+fonts and other presentation files are not relicensed by this repository.
+Review the upstream distribution terms before a public web deployment.
+
 ## Historical CC0 Panzerfaust source
 
 The former replacement used independently licensed CC0 1.0 material by Are
