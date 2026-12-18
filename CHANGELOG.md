@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional Best Kill of the Match (`g_parazitBestKill 0`), using original direct firearm kill events and configurable distance/headshot scoring, with spawn and repeat-pair exclusions. The existing Roll of Honor performance page shows the captured winner, weapon, distance, headshot and match time. No XP, persistent statistics, new wire fields or replay.
+
 - Add opt-in spectator MultiView (`g_parazitMultiView 0`). Reuse native private snapshot portals and the existing 32-slot mask with up to four inset views per authorized free spectator, strict ID and permission checks, immediate lifecycle cleanup and a global portal cap. The legacy snapshot-mutating window UI remains disabled; no private ammo/health packing, new protocol fields or live-player access.
 
 - Add optional cinematic styling for the existing private kill-camera inset (`cg_parazitCinematicDeathCam 0`): bounded inward zoom and lifetime bar. Restrict its lifetime to the local player's actual death transition, clear stale state across respawn/map changes, and suppress spectator, Limbo, demo and unrelated camera views. No new snapshot or recorded replay.

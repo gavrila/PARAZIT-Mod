@@ -714,6 +714,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			G_UpdateLastKill(attacker);
 			G_AddMultiKill(attacker);
 			G_ParazitCombatKill(attacker, self);
+			G_ParazitRecordBestKill(attacker, self, inflictor, meansOfDeath, headshot);
 			if (cvars::gameState.ivalue == GS_PLAYING && (attacker->r.svFlags & SVF_BOT) == 0) {
 				auto& awards = attacker->client->pers.roundAwards;
 				const int distance = static_cast<int>(Distance(attacker->r.currentOrigin, self->r.currentOrigin));

@@ -177,6 +177,8 @@ Latched settings take effect after a restart.
 | `g_parazitAmmoDropLifetime` | `15` | `15` | Lifetime of a dropped player magazine in seconds (3-30). |
 | `g_parazitArmInjury` | `0` | `0` | Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
 | `g_parazitArmSpreadPenalty` | `15` | `15` | Percent increase to bullet spread per arm-injury severity level (clamped to 0-50; total spread capped at 250%). |
+| `g_parazitBestKill` | `0` | `0` | Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay. |
+| `g_parazitBestKillCriteria` | `3` | `3` | Best Kill score: 1 distance in approximate metres, 2 confirmed headshot (100 points), 3 both. Other values select no winner. Changing settings resets the highlight. |
 | `g_parazitBleedDamage` | `2` | `2` | Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer. |
 | `g_parazitBleedDuration` | `6000` | `6000` | Duration after a qualifying hit in milliseconds (clamped to 1000-15000). |
 | `g_parazitBleeding` | `0` | `0` | Enable optional server-authoritative bleeding after qualifying enemy damage (0: off, 1: on). Off by default. |

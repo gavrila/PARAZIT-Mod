@@ -372,3 +372,9 @@ These checks are planned, not recorded as passed.
 ### Disguise status (post-3.0, feature 160)
 
 - [ ] Enable Disguise status in Display. As Covert Ops on both teams, acquire a uniform, verify the existing icon with active label, then lose the disguise and verify the 1.8 s loss label. Reacquire, switch class/team, die/respawn, follow/spectate, record/play demo, disable setting and capture objective. Verify no enemy status or disclosure changes and no overlay overlap in both HUD layouts.
+
+
+### Best Kill of the Match (post-3.0, feature 169)
+
+- [ ] Default off: existing awards unchanged. Enable on a controlled live two-human round; after distinct qualifying direct firearm deaths, check performance row winner, weapon, approximate distance, confirmed headshot and elapsed match time. Test all three criteria, score ties, unknown masks, and setting changes mid-round.
+- [ ] Verify warmup, pause, bots, teamkills, suicides, delayed damage, unsupported weapons, short victim life, alternating same-pair kills and repeats inside the 30-second cooldown cannot win. Confirm no XP, lifetime stats, new camera feed or replay. Test long/color-coded names, disconnect/reconnect, name/team changes, late join during intermission and next map reset.

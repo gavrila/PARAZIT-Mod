@@ -27,7 +27,7 @@ static const char* const combatAwardTitles[PARAZIT_ROUND_AWARDS] = {
 };
 static const char* const performanceAwardTitles[PARAZIT_ROUND_AWARDS] = {
     "Most Unlucky Player", "Selfkill King", "Longest Kill (units)", "Longest Survival (s)",
-    "Best Medic", "Best Team Player", "Match MVP", "", "", "", "", ""
+    "Best Medic", "Best Team Player", "Match MVP", "Best Kill of the Match", "", "", "", ""
 };
 static const int roundAwardIconIds[PARAZIT_ROUND_AWARDS] = {0,1,3,4,5,7,9,10,11,13,14,15};
 #include <cstring>
