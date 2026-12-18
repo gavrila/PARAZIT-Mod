@@ -34,7 +34,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 205 | Player Report System | Implemented authenticated, private durable reports with explicit review privilege; runtime pending |
 | 209 | Suspicious Gameplay Statistics | Implemented optional private match-local direct SMG sample and conservative review hints; runtime pending |
 | 210 | Anti-Cheat Evidence Dashboard | Implemented optional native private on-demand moderator dashboard; runtime pending |
-| 223 | Dynamic Rain Effects | Existing map-authored atmospheric effects; dynamic extension audit pending |
+| 223 | Dynamic Rain Effects | Existing map-authored rain/snow particle system audited; no duplicate extension required |
 | 224 | Improved Muzzle Flash | Implemented optional client-only local muzzle lighting; runtime pending |
 | 225 | Bullet Impact Effects | Implemented optional client-only impact detail; runtime pending |
 | 226 | Improved Smoke Grenades | Implemented optional client-only smoke density; runtime pending |
@@ -286,3 +286,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - Added the optional archived `ui_parazitDynamicBackground 0` setting. The native menu-art integration selects a restrained shader-pulsed version of the existing original PARAZIT panel only when enabled; no new assets, protocol, server state or gameplay behavior is introduced.
 - Runtime UI rendering and remote compilation validation remain pending.
+
+### Atmospheric audit — dynamic rain (223)
+
+- Existing `src/cgame/cg_atmospheric.cpp` already implements map-authored rain and snow, gust parameters, trace-map visibility, bounded particle allocation, shader registration and `cg_atmosphericEffects` density control. Rendering is integrated into the normal view and MultiView paths.
+- No new generic weather toggle was added: forcing rain on maps without authored atmospheric metadata would fabricate weather and alter stock maps. The feature remains compatible with ET 2.60b/ET:Legacy and requires no protocol or asset changes.
