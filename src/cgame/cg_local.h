@@ -923,6 +923,7 @@ typedef struct {
 
 	// artillery hint
 	int			artilleryHintTime;
+	bool artilleryHintActive;
 
 	// Jaybird - bprinting
 	int			bPrintTime;
@@ -2686,6 +2687,8 @@ extern vmCvar_t cg_parazitScoreboardRank;
 
 // Artillery Hints
 extern	vmCvar_t		cg_artilleryHints;
+extern vmCvar_t cg_parazitArtilleryAlert;
+bool CG_LocalArtilleryHintEligible();
 
 //
 // cg_main.c

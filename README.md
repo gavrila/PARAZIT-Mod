@@ -21,6 +21,7 @@ See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified
 - Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
 - Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined MP40, Thompson, Sten and PPSh kills.
 - Enable `cg_compactSelector 1` for a short bank display, `cg_drawFireteamOverlay 2` for health gauges and `cg_obituaryLocation 2` for graphical death notifications.
+- Development option: `cg_parazitArtilleryAlert 1` replaces the existing friendly artillery hint with a high-contrast banner (Display), respecting `cg_artilleryHints`.
 - Development option: `cg_parazitSuppression 1` enables subtle fading screen edges on nearby visible enemy wall impacts (Display), without audio or gameplay penalties.
 - Development option: `cg_parazitKillFeedAnim 1` animates the existing obituary popup feed (Display); `cg_parazitKillFeedAnimTime` controls the 80–600 ms entrance duration, default 200 ms.
 - Optional Lua modules can call `et.GetHitRegions(slot)` for a snapshot with head, body, arms and legs counters. Disconnected slots return nil.

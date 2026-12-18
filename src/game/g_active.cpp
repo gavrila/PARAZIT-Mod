@@ -4,6 +4,7 @@
 #include <game/parazit_globals.h>
 #include "parazit_body_injury_rules.h"
 #include "parazit_explosion_slowdown_rules.h"
+#include <bgame/parazit_artillery_warning_rules.h>
 
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -2223,6 +2224,13 @@ A fast client will have multiple ClientThink for each ClientEndFrame,
 while a slow client may have multiple ClientEndFrame between ClientThink.
 ==============
 */
+static void G_ClearArtilleryHint(gentity_t *ent) {
+    if (ent->client->pers.lastArtilleryHintTime) {
+        trap_SendServerCommand(ent - g_entities, "artilleryHintOff");
+        ent->client->pers.lastArtilleryHintTime = 0;
+    }
+}
+
 void ClientEndFrame( gentity_t *ent ) {
 	int			i;
 //unlagged - smooth clients #1
@@ -2234,6 +2242,7 @@ void ClientEndFrame( gentity_t *ent ) {
 	ent->client->ps.powerups[PW_BLACKOUT] = 0;
 
 	if (( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) || (ent->client->ps.pm_flags & PMF_LIMBO)) { // JPW NERVE
+		G_ClearArtilleryHint(ent);
 		SpectatorClientEndFrame( ent );
 		return;
 	}
@@ -2411,7 +2420,8 @@ void ClientEndFrame( gentity_t *ent ) {
 
 	// Artillery zone hints - check if player is in friendly artillery zone
 	// Radius 650 = 250 (bomb scatter) + 400 (splash radius), matching original ET values
-	if ( g_artilleryHints.integer ) {
+	if ( g_artilleryHints.integer && ent->health > 0 && ent->client->ps.pm_type == PM_NORMAL &&
+		(ent->client->sess.sessionTeam == TEAM_AXIS || ent->client->sess.sessionTeam == TEAM_ALLIES) ) {
 		qboolean inZone = qfalse;
 		gentity_t *check;
 		int i;
@@ -2437,14 +2447,14 @@ void ClientEndFrame( gentity_t *ent ) {
 			}
 		}
 
-		if ( inZone && level.time - ent->client->pers.lastArtilleryHintTime > 1000 ) {
+		if ( inZone && parazit::ArtilleryWarningRefreshDue(level.time, ent->client->pers.lastArtilleryHintTime) ) {
 			trap_SendServerCommand( ent - g_entities, "artilleryHint" );
-			ent->client->pers.lastArtilleryHintTime = level.time;
+			ent->client->pers.lastArtilleryHintTime = level.time ? level.time : 1;
+		} else if (!inZone) {
+			G_ClearArtilleryHint(ent);
 		}
-		if ( !inZone && ent->client->pers.lastArtilleryHintTime ) {
-			trap_SendServerCommand( ent - g_entities, "artilleryHintOff" );
-			ent->client->pers.lastArtilleryHintTime = 0;
-		}
+	} else {
+		G_ClearArtilleryHint(ent);
 	}
 }
 

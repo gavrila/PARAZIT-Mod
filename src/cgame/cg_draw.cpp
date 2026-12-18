@@ -3,6 +3,7 @@
 
 #include "parazit_hud_values.h"
 #include "parazit_suppression_rules.h"
+#include <bgame/parazit_artillery_warning_rules.h>
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
 #include <bgame/parazit_arsenal.h>
@@ -2111,15 +2112,46 @@ static void CG_DrawCenterString( void ) {
 CG_DrawArtilleryHint
 ===================
 */
+bool CG_LocalArtilleryHintEligible() {
+    if (!cg_artilleryHints.integer || !cg.snap || cg.demoPlayback ||
+        cg.mvTotalClients > 0 || cg.showGameView || cg.cameraMode) return false;
+    const playerState_t &ps = cg.snap->ps;
+    return ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
+        ps.stats[STAT_HEALTH] > 0 && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+        (ps.persistant[PERS_TEAM] == TEAM_AXIS || ps.persistant[PERS_TEAM] == TEAM_ALLIES);
+}
+
 static void CG_DrawArtilleryHint( void ) {
 	vec4_t hintColor;
 	int iconSize = 32;
 	int x, y, w;
 	const char *text = "friendly artillery area";
 
-	if ( !cg.artilleryHintTime ) {
+	if (!CG_LocalArtilleryHintEligible() ||
+        !parazit::ArtilleryWarningVisible(cg.artilleryHintActive, cg.time, cg.artilleryHintTime)) {
+        cg.artilleryHintActive = false;
 		return;
 	}
+
+    if (cg_parazitArtilleryAlert.integer) {
+        // Only the existing private friendly-zone signal, not enemy positions
+        // or an invented countdown. Place a high contrast banner at the hint.
+        const char *label = CG_TranslateString("WARNING: FRIENDLY ARTILLERY");
+        const int labelWidth = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
+        const float center = Ccg_WideX(SCREEN_WIDTH) / 2.f;
+        const float panelWidth = labelWidth + 18.f + 28.f;
+        const float top = SCREEN_HEIGHT * .80f - 32.f;
+        vec4_t bg = {.09f, .07f, .025f, .86f};
+        vec4_t accent = {1.f, .77f, .23f, 1.f};
+        CG_FillRect(center - panelWidth / 2.f, top, panelWidth, 32, bg);
+        CG_FillRect(center - panelWidth / 2.f, top, 3, 32, accent);
+        trap_R_SetColor(accent);
+        CG_DrawPic(center - panelWidth / 2.f + 5, top + 4, 24, 24, cgs.media.artilleryHintShader);
+        trap_R_SetColor(nullptr);
+        CG_DrawSmallStringColor(static_cast<int>(center - panelWidth / 2.f + 33),
+            static_cast<int>(top + (32 - SMALLCHAR_HEIGHT) / 2), label, accent);
+        return;
+    }
 
 	// yellow with slight transparency
 	hintColor[0] = 1.0f;

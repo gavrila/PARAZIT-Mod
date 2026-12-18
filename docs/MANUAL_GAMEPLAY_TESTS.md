@@ -324,3 +324,7 @@ These checks are planned, not recorded as passed.
 ### Existing destructible helmets (post-3.0 audit, feature 138)
 
 - [ ] Verify first eligible headshot removes helmet and spawns the existing lost-hat effect; later headshots do not spawn another hat or apply the initial helmet protection. Check scoped-rifle behavior, both teams, dead bodies and respawn. Verify ammo-pack replacement only with `g_weapons` bit 16384, including restoration of visual and protection state.
+
+### Artillery warning HUD (post-3.0, feature 155)
+
+- [ ] Verify immediate stock hint when entering a pending friendly artillery zone; with enhanced banner enabled, verify readability at 4:3 and widescreen. Confirm enemy artillery alone does not trigger it. Stay in zone across refreshes and leave it, disable server/client hints, die, respawn, join spectator/Limbo, map restart and demo playback. Without a refresh the hint must vanish after 2500 ms even on an older server. No simulated countdown or enemy position.

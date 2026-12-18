@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional high-contrast friendly artillery warning banner (`cg_parazitArtilleryAlert 0`); use the existing private friendly-zone signal with immediate entry, periodic refresh and timeout/exit cleanup. Stock hint remains the default.
+
 - Add optional visual suppression (`cg_parazitSuppression 0`): bounded, fading screen-edge darkening from nearby visible enemy wall impacts, including manned MG42 impacts with a known hostile shooter. Disabled by default; no Bullet Whizz audio, aim/movement changes, statistics or network fields.
 
 - Add optional animated kill feed (`cg_parazitKillFeedAnim 0` by default), with bounded eased entrance, synchronized icon/text motion, existing fade timing and independent speed in Display. Existing obituary filtering, chat, other popups and kill notifications remain unchanged; guard zero-duration fades.

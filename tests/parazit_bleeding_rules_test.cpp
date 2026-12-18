@@ -7,6 +7,7 @@
 #include "../src/cgame/parazit_wound_effects_rules.h"
 #include "../src/cgame/parazit_killfeed_rules.h"
 #include "../src/cgame/parazit_suppression_rules.h"
+#include "../src/bgame/parazit_artillery_warning_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -231,5 +232,12 @@ int main() {
         SuppressionCanRefresh(99, 100, 1.f) &&
         SuppressionAfterImpact(.7f, .5f) == 1.f,
         "suppression rate limits bursts and caps intensity");
+    check(ArtilleryWarningRefreshDue(1, 0) && !ArtilleryWarningRefreshDue(1999, 1000) &&
+        ArtilleryWarningRefreshDue(2000, 1000) && ArtilleryWarningRefreshDue(10, 1000),
+        "friendly artillery hint sends immediately on entry and refreshes once per second");
+    check(ArtilleryWarningVisible(true, 0, 0) && ArtilleryWarningVisible(true, 3499, 1000) &&
+        !ArtilleryWarningVisible(true, 3500, 1000) && !ArtilleryWarningVisible(false, 1000, 1000) &&
+        !ArtilleryWarningVisible(true, 999, 1000),
+        "friendly artillery hint expires, clears and handles rewind");
 	return 0;
 }

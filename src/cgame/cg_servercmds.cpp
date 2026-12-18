@@ -1229,6 +1229,7 @@ static void CG_MapRestart( void ) {
 	cg.constructionHud = {};
 	cg.shellShock = {};
 	cg.suppression = {};
+	cg.artilleryHintActive = false;
 
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );
@@ -2686,14 +2687,16 @@ static void CG_ServerCommand( void ) {
 	}
 
 	if ( !strcmp( cmd, "artilleryHint" ) ) {
-		if ( cg_artilleryHints.integer ) {
+		if ( CG_LocalArtilleryHintEligible() ) {
 			cg.artilleryHintTime = cg.time;
-		}
+			cg.artilleryHintActive = true;
+		} else cg.artilleryHintActive = false;
 		return;
 	}
 
 	if ( !strcmp( cmd, "artilleryHintOff" ) ) {
 		cg.artilleryHintTime = 0;
+		cg.artilleryHintActive = false;
 		return;
 	}
 

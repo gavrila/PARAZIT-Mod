@@ -388,6 +388,7 @@ vmCvar_t cg_parazitScoreboardRank;
 
 // Artillery Hints
 vmCvar_t	cg_artilleryHints;
+vmCvar_t cg_parazitArtilleryAlert;
 
 typedef struct {
 	vmCvar_t	*vmCvar;
@@ -698,6 +699,7 @@ cvarTable_t		cvarTable[] = {
 
 	// Artillery Hints
 	{ &cg_artilleryHints, "cg_artilleryHints", "1", CVAR_ARCHIVE },
+	{ &cg_parazitArtilleryAlert, "cg_parazitArtilleryAlert", "0", CVAR_ARCHIVE },
 
 	//bani - demo recording cvars
 	{ &cl_demorecording, "cl_demorecording", "0", CVAR_ROM },
@@ -822,6 +824,7 @@ void CG_UpdateCvars( void ) {
                 cv->modificationCount = cv->vmCvar->modificationCount;
 
                 if (cv->vmCvar == &cg_parazitSuppression || cv->vmCvar == &cg_draw2D) cg.suppression = {};
+                if (cv->vmCvar == &cg_artilleryHints) cg.artilleryHintActive = false;
 
                 // Check if we need to update any client flags to be sent to the server
                 if (cv->vmCvar == &cg_autoAction || cv->vmCvar == &cg_autoReload ||

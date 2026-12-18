@@ -20,7 +20,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 142 | Weapon Melee | Pending audit |
 | 147 | Advanced Health Indicator | Implemented: optional own HP/capacity and Medic teammate HP/distance/injury severity; current build/runtime verification pending |
 | 151 | Construction Progress HUD | Implemented stage/build and emplaced-gun repair percent/bar, exact objective name/stage on compatible servers; runtime pending |
-| 155 | Artillery Warning HUD | Existing friendly artillery hint; directional/audio/duration audit pending |
+| 155 | Artillery Warning HUD | Enhanced existing friendly artillery hint with optional high-contrast banner and bounded refresh/expiry; runtime pending |
 | 158 | Sniper Breath Control | Pending audit |
 | 160 | Disguise Indicator | Existing own disguise icon and uniform mechanics; further behavior pending |
 | 165 | Cinematic Death Camera | Existing kill/death camera; scope audit pending; retired cameras excluded |
@@ -175,3 +175,10 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - No duplicate helmet health system: `Client.cpp` already applies first-headshot protection (except scoped-rifle cases), sends `EV_LOSE_HAT`, and sets `EF_HEADSHOT`. Client event rendering calls `CG_LoseHat`; `cg_players.cpp` suppresses the equipped hat/rank attachments while the flag is set. `BG_AddMagicAmmo` in `bg_misc.cpp` restores the helmet when `g_weapons` includes `SBW_HELMET` (16384). Existing pop command, respawn, HUD portrait and other approved hit paths remain intact. Verify stock loss/restoration and damage behavior in actual gameplay; no new gameplay implementation claimed.
 
 - Build evidence: clean Linux x86_64 release client/server/UI modules linked successfully; C++11 native rules passed with warnings as errors, generated combat assets verified (11), combat media package tests (11) and player profile menu tests (2) passed. Actual ET gameplay/rendering remains unverified.
+
+### HUD increment — artillery warning (155)
+
+- The existing server sends a private friendly artillery zone warning only. Preserve its radius, team restriction, and legacy command syntax. Send immediately on entry, refresh once per second and clear on exit, feature disable, death or spectator/Limbo. Client independently expires the hint after 2500 ms without refresh and resets it on map/life transitions and toggling `cg_artilleryHints`.
+- Optional `cg_parazitArtilleryAlert 0` in Display replaces the stock icon/text with a prominent high-contrast banner; stock presentation remains default. No enemy disclosure, direction, countdown, new audio, or new server protocol. Existing command has no directional or timing metadata beyond the zone flag, so no fabricated information is displayed. Runtime pending.
+
+- Build evidence: Linux x86_64 release client/server/UI rebuilt and linked; C++11 pure-rule tests with warnings-as-errors and all 13 Python package/profile cases passed. Interactive ET and other-platform CI pending.
