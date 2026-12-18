@@ -2587,6 +2587,7 @@ extern vmCvar_t cg_liveStats;
 extern vmCvar_t cg_compactSelector;
 extern vmCvar_t cg_advancedHealthIndicator;
 extern vmCvar_t cg_constructionProgress;
+extern vmCvar_t cg_parazitObjectiveProgress;
 extern vmCvar_t cg_bleedingIndicator;
 extern vmCvar_t cg_hitmarker;
 extern vmCvar_t cg_hitmarkerDuration;

@@ -124,6 +124,8 @@ menuDef {
 	YESNO( RIGHT_X+2, 434, 142, 10, "^7Animated kill feed:", .2, 8, "cg_parazitKillFeedAnim", "Animate existing left-side/icon death popups only." )
 	SLIDER( RIGHT_X+150, 434, 144, 10, "^7Animation time:", .2, 8, "cg_parazitKillFeedAnimTime" 200 80 600, "Kill-feed entrance animation duration in milliseconds." )
 
+	YESNO( LEFT_X+2, 446, (SUBWINDOW_WIDTH)-4, 10, "^7Objective progress:", .2, 8, "cg_parazitObjectiveProgress", "Own team map objectives: + complete, - open, X failed, ? not reported. Uses map script status." )
+
 	// Back Button
 	BUTTON( 6, 378, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )
 }

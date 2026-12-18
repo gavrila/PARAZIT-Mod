@@ -2,6 +2,7 @@
 // active (after loading) gameplay
 
 #include "parazit_hud_values.h"
+#include "parazit_objective_rules.h"
 #include "parazit_suppression_rules.h"
 #include "parazit_disguise_rules.h"
 #include <bgame/parazit_artillery_warning_rules.h>
@@ -893,6 +894,70 @@ CG_DrawUpperRight
 
 =====================
 */
+// Render only the local team's existing map-script status values, not inferred
+// construction progress or enemy objective visibility. Integrate with the
+// existing stacked right-hand HUD below the round timer.
+static float CG_DrawParazitObjectiveProgress(float y) {
+    if (!cg_parazitObjectiveProgress.integer || !cg_drawStatus.integer ||
+        !cg.snap || cg.cameraMode || cg.showGameView || cg.demoPlayback ||
+        cg.mvTotalClients || cgs.gamestate != GS_PLAYING ||
+        (cg_gameType.integer != GT_WOLF && cg_gameType.integer != GT_WOLF_STOPWATCH &&
+         cg_gameType.integer != GT_WOLF_CAMPAIGN)) return y;
+    const auto& ps = cg.snap->ps;
+    const int team = ps.persistant[PERS_TEAM];
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL ||
+        ps.stats[STAT_HEALTH] <= 0 || (ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+        (team != TEAM_AXIS && team != TEAM_ALLIES)) return y;
+
+    const int count = ParazitObjectiveCount(
+        Info_ValueForKey(CG_ConfigString(CS_MULTI_INFO), "numobjectives"), MAX_OBJECTIVES);
+    if (!count) return y;
+    const char* status = CG_ConfigString(CS_MULTI_OBJECTIVE);
+    ParazitObjectiveState items[MAX_OBJECTIVES];
+    int complete = 0, known = 0;
+    for (int i = 0; i < count; ++i) {
+        char key[4];
+        Com_sprintf(key, sizeof(key), "%c%d", team == TEAM_AXIS ? 'x' : 'a', i + 1);
+        items[i] = ParazitParseObjectiveState(Info_ValueForKey(status, key));
+        if (items[i] == ParazitObjectiveState::Complete) ++complete;
+        if (items[i] != ParazitObjectiveState::Unknown) ++known;
+    }
+    // A map that supplies no status has no truthful progress bar.
+    if (!known) return y;
+
+    const float width = 122.f, x = UPPERRIGHT_X - width;
+    vec4_t background, border;
+    CG_GetHudBackgroundColor(background);
+    CG_GetHudBorderColor(border);
+    CG_FillRect(x, y, width, 28, background);
+    CG_DrawRect_FixedBorder(x, y, width, 28, 1, border);
+    char summary[32];
+    Com_sprintf(summary, sizeof(summary), "%d/%d objectives complete", complete, count);
+    float scale = .17f;
+    const int titleWidth = CG_Text_Width_Ext(summary, scale, 0, &cgs.media.limboFont1);
+    if (titleWidth > width - 8) scale *= (width - 8) / titleWidth;
+    CG_Text_Paint_Ext(x + 4, y + 10, scale, scale, colorWhite, summary,
+        0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+
+    const float tile = (width - 8) / MAX_OBJECTIVES;
+    for (int i = 0; i < count; ++i) {
+        vec4_t color = { .75f, .75f, .75f, 1.f };
+        switch (items[i]) {
+        case ParazitObjectiveState::Complete: color[0] = .45f; color[1] = 1.f; color[2] = .5f; break;
+        case ParazitObjectiveState::Failed: color[0] = 1.f; color[1] = .42f; color[2] = .42f; break;
+        case ParazitObjectiveState::Open: color[0] = 1.f; color[1] = .86f; color[2] = .45f; break;
+        default: break;
+        }
+        char label[4];
+        Com_sprintf(label, sizeof(label), "%d%c", i + 1, ParazitObjectiveSymbol(items[i]));
+        const float labelScale = .15f;
+        const float labelWidth = CG_Text_Width_Ext(label, labelScale, 0, &cgs.media.limboFont1);
+        CG_Text_Paint_Ext(x + 4 + i * tile + (tile - labelWidth) * .5f, y + 23,
+            labelScale, labelScale, color, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+    }
+    return y + 30;
+}
+
 static void CG_DrawUpperRight( void ) {
 	float	y;
 
@@ -915,6 +980,7 @@ static void CG_DrawUpperRight( void ) {
 	if ( cg_drawRoundTimer.integer ) {
 		y = CG_DrawTimer( y );
 	}
+    y = CG_DrawParazitObjectiveProgress(y);
 
 	if (cg_liveStats.integer && cg.snap->ps.clientNum == cg.clientNum &&
 	    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR) {

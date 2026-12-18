@@ -378,3 +378,9 @@ These checks are planned, not recorded as passed.
 
 - [ ] Default off: existing awards unchanged. Enable on a controlled live two-human round; after distinct qualifying direct firearm deaths, check performance row winner, weapon, approximate distance, confirmed headshot and elapsed match time. Test all three criteria, score ties, unknown masks, and setting changes mid-round.
 - [ ] Verify warmup, pause, bots, teamkills, suicides, delayed damage, unsupported weapons, short victim life, alternating same-pair kills and repeats inside the 30-second cooldown cannot win. Confirm no XP, lifetime stats, new camera feed or replay. Test long/color-coded names, disconnect/reconnect, name/team changes, late join during intermission and next map reset.
+
+
+### Objective progress HUD (post-3.0, feature 176)
+
+- [ ] Default off: existing HUD unchanged. Enable in Display on both teams; compare numbered states to Limbo on Objective, Stopwatch, Campaign and custom maps with stock objective script statuses. Verify complete, failed, explicitly open, omitted and malformed statuses, 1–8 count, and map restart.
+- [ ] Verify missing metadata hides the panel, partial metadata marks unknown, other team's state is not shown, HUD-off, spectator/follow, death, Limbo, intermission, camera and demos suppress it. Check right-side stack at 4:3 and widescreen with round timer, Live Stats, reinforcement counter and legacy construction/dynamite hints.

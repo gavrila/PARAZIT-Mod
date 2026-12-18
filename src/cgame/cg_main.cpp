@@ -288,6 +288,7 @@ vmCvar_t cg_liveStats;
 vmCvar_t cg_compactSelector;
 vmCvar_t cg_advancedHealthIndicator;
 vmCvar_t cg_constructionProgress;
+vmCvar_t cg_parazitObjectiveProgress;
 vmCvar_t cg_bleedingIndicator;
 vmCvar_t cg_hitmarker;
 vmCvar_t cg_hitmarkerDuration;
@@ -610,6 +611,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_compactSelector, "cg_compactSelector", "0", CVAR_ARCHIVE },
 	{ &cg_advancedHealthIndicator, "cg_advancedHealthIndicator", "0", CVAR_ARCHIVE | CVAR_USERINFO },
 	{ &cg_constructionProgress, PARAZIT_CONSTRUCTION_HUD_CAPABILITY, "0", CVAR_ARCHIVE | CVAR_USERINFO },
+    { &cg_parazitObjectiveProgress, "cg_parazitObjectiveProgress", "0", CVAR_ARCHIVE },
 	{ &cg_bleedingIndicator, "cg_bleedingIndicator", "0", CVAR_ARCHIVE },
 	{ &cg_hitmarker, "cg_hitmarker", "0", CVAR_ARCHIVE },
 	{ &cg_hitmarkerDuration, "cg_hitmarkerDuration", "300", CVAR_ARCHIVE },

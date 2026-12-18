@@ -1,5 +1,6 @@
 #include "../src/game/parazit_combat_rewards.h"
 #include "../src/game/parazit_best_kill_rules.h"
+#include "../src/cgame/parazit_objective_rules.h"
 #include "../src/game/parazit_projectile_rules.h"
 #include "../src/bgame/round_awards.h"
 #include <cstdio>
@@ -84,5 +85,16 @@ int main() {
           !ParazitBestKillEligibleTime(1000, 2000, 0), "spawn and pair cooldown boundaries");
     check(ParseRoundAwards(";; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;Player ^7[Thompson 25m HS @1:02]; 2 ;; 0 ;; 0 ;; 0 ;; 0 ", awards)
           && awards[7].team == 2, "highlight uses the existing performance row");
+    check(ParazitObjectiveCount("8", 8) == 8 && ParazitObjectiveCount("0", 8) == 0 &&
+          ParazitObjectiveCount("9", 8) == 0 && ParazitObjectiveCount("1junk", 8) == 0 &&
+          ParazitObjectiveCount("", 8) == 0 && ParazitObjectiveCount(nullptr, 8) == 0,
+          "objective counts are strict and bounded");
+    check(ParazitParseObjectiveState("0") == ParazitObjectiveState::Open &&
+          ParazitParseObjectiveState("1") == ParazitObjectiveState::Complete &&
+          ParazitParseObjectiveState("2") == ParazitObjectiveState::Failed &&
+          ParazitParseObjectiveState("") == ParazitObjectiveState::Unknown &&
+          ParazitParseObjectiveState("1x") == ParazitObjectiveState::Unknown &&
+          ParazitObjectiveSymbol(ParazitObjectiveState::Unknown) == '?',
+          "map script states do not guess missing values");
     return 0;
 }

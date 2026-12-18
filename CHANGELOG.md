@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional Objective Progress HUD (`cg_parazitObjectiveProgress 0`), displaying the local team's confirmed completed/total and numbered open, complete, failed or unknown map-script objectives below the existing round timer. No new server data, guessed objective classifications or duplicate construction/dynamite indicators.
+
 - Add optional Best Kill of the Match (`g_parazitBestKill 0`), using original direct firearm kill events and configurable distance/headshot scoring, with spawn and repeat-pair exclusions. The existing Roll of Honor performance page shows the captured winner, weapon, distance, headshot and match time. No XP, persistent statistics, new wire fields or replay.
 
 - Add opt-in spectator MultiView (`g_parazitMultiView 0`). Reuse native private snapshot portals and the existing 32-slot mask with up to four inset views per authorized free spectator, strict ID and permission checks, immediate lifecycle cleanup and a global portal cap. The legacy snapshot-mutating window UI remains disabled; no private ammo/health packing, new protocol fields or live-player access.

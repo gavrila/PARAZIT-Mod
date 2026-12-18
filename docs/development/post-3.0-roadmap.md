@@ -29,7 +29,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 173 | Advanced Damage Indicator | Implemented optional eight-sector HUD with palette/opacity/duration/intensity; runtime pending |
 | 174 | Advanced Hitmarker | Implemented optional body/head/confirmed elimination cues, palettes, duration and independent sound; runtime pending |
 | 175 | Animated Kill Feed | Implemented optional eased entrance/exit for existing death popup queue, speed setting and safe zero fade; runtime pending |
-| 176 | Objective Progress HUD | Existing objective indicators and dynamite timer; progression audit pending |
+| 176 | Objective Progress HUD | Implemented optional numbered own-team map-script status; primary/secondary labels unavailable in generic metadata, runtime pending |
 | 204 | Welcome Menu | Pending audit |
 | 205 | Player Report System | Pending audit |
 | 209 | Suspicious Gameplay Statistics | Pending audit |
@@ -220,3 +220,10 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Next: 176 Objective Progress HUD and 204 Welcome Menu.
 
 - Validation: clean native Linux x86_64 release builds of game, cgame and UI succeeded; C++11 combat rules with warnings as errors, all 13 Python tests and generated 400-cvar configuration checks passed. Remote CI and interactive gameplay remain pending.
+
+### Objective progress HUD (176)
+
+- Added `cg_parazitObjectiveProgress 0` in Display. Uses the existing public map-script CS_MULTI_INFO numobjectives (strict 1–8) and CS_MULTI_OBJECTIVE local-team xN/aN keys from the same authoritative source as Limbo. Compact right-side stacked panel below the round timer shows confirmed completions/total and numbered symbols/colors: + complete, - open, X failed, ? unreported/malformed. No panel if all states are unknown; invalid objective counts are rejected. Unknown does not imply pending or completed.
+- Active local player in Objective, Stopwatch or Campaign only; no spectator/follow, Limbo, camera, demo or HUD-off display. Compatible custom maps that publish stock script statuses work without custom map edits. Existing 151 construction/repair and objective dynamite countdown render independently; no duplicate timers or progress values. No additional server data, media, gameplay or protocol changes. Generic map metadata does not classify numbered objectives as primary/secondary, so the HUD does not invent classifications or names; that part requires map-authored metadata.
+- Validation: C++11 scoring/parse rules (warnings-as-errors), Linux x86_64 release rebuild and Python package/profile tests passed. Actual rendering and custom-map/interactive validation remain pending.
+- Next: 204 Welcome Menu, then 205 Player Report System with access controls and durable storage.
