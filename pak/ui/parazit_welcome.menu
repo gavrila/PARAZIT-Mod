@@ -1,0 +1,48 @@
+#include "ui/menudef.h"
+
+#define WINDOW_WIDTH 500
+#define WINDOW_HEIGHT 346
+#define GROUP_NAME "grpParazitWelcome"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
+#include "ui/menumacros.h"
+
+menuDef {
+    name "parazit_welcome"
+    visible 0
+    fullscreen 0
+    rect 70 67 WINDOW_WIDTH WINDOW_HEIGHT
+    onOpen { uiScript parazitWelcomeInfo }
+    onEsc { close parazit_welcome ; open ingame_main }
+
+    itemDef {
+        rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT
+        style WINDOW_STYLE_FILLED
+        backcolor .04 .035 .025 .97
+        border WINDOW_BORDER_FULL
+        bordercolor .62 .47 .24 1
+        visible 1
+        decoration
+    }
+    itemDef { rect 8 8 56 34 style WINDOW_STYLE_SHADER background "ui/przclean/logo" visible 1 decoration }
+    LABELWHITE( 74, 12, 410, 23, "^1PA^3RA^4ZIT ^7WELCOME", .31, ITEM_ALIGN_LEFT, 0, 17 )
+    LABELWHITE( 16, 43, 74, 14, "Server:", .21, ITEM_ALIGN_LEFT, 0, 11 )
+    itemDef { rect 90 43 394 15 type ITEM_TYPE_TEXT cvar "ui_parazitWelcomeServer" textfont UI_FONT_ARIBLK_16 textscale .20 textaligny 11 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
+    LABELWHITE( 16, 62, 468, 18, "^3PLAY THE OBJECTIVE", .25, ITEM_ALIGN_LEFT, 0, 14 )
+    LABELWHITE( 16, 81, 468, 15, "Use Limbo to choose a team, class and weapon. Work with your fireteam.", .19, ITEM_ALIGN_LEFT, 0, 11 )
+    LABELWHITE( 16, 100, 468, 15, "Soldier: combat support. Medic: heal and revive.", .19, ITEM_ALIGN_LEFT, 0, 11 )
+    LABELWHITE( 16, 117, 468, 15, "Engineer: build, repair and complete objectives.", .19, ITEM_ALIGN_LEFT, 0, 11 )
+    LABELWHITE( 16, 134, 468, 15, "Field Ops: supplies and support. Covert Ops: reconnaissance.", .19, ITEM_ALIGN_LEFT, 0, 11 )
+    LABELWHITE( 16, 155, 468, 18, "^3FAIR PLAY & ACCOUNT", .25, ITEM_ALIGN_LEFT, 0, 14 )
+    LABELWHITE( 16, 174, 468, 15, "Respect teammates and opponents; follow the current server rules.", .19, ITEM_ALIGN_LEFT, 0, 11 )
+    LABELWHITE( 16, 191, 468, 15, "PRZAC supports fair play. Player Profile displays eligible progression.", .19, ITEM_ALIGN_LEFT, 0, 11 )
+    LABELWHITE( 16, 208, 468, 15, "Camera and display preferences are under PARAZIT Options.", .19, ITEM_ALIGN_LEFT, 0, 11 )
+    BUTTON( 16, 231, 150, 23, "SERVER INFO", .23, 16, close parazit_welcome ; open ingame_main ; open ingame_serverinfo )
+    BUTTON( 175, 231, 150, 23, "PLAYER PROFILE", .23, 16, close parazit_welcome ; open parazit_playerprofile )
+    BUTTON( 334, 231, 150, 23, "CAMERAS", .23, 16, close parazit_welcome ; open parazit_camera )
+    BUTTON( 16, 260, 150, 23, "WEBSITE", .23, 16, close parazit_welcome ; open parazit_website )
+    BUTTON( 175, 260, 150, 23, "COMMUNITY", .23, 16, close parazit_welcome ; open parazit_discord )
+    BUTTON( 334, 260, 150, 23, "OPTIONS", .23, 16, close parazit_welcome ; open parazit_options )
+    BUTTON( 16, 306, 147, 23, "SHOW NEXT TIME", .19, 16, setcvar ui_parazitWelcomeAuto 1 ; setcvar ui_parazitWelcomeSeen 0 ; close parazit_welcome )
+    BUTTON( 175, 306, 150, 23, "DO NOT SHOW AGAIN", .19, 16, setcvar ui_parazitWelcomeAuto 0 ; setcvar ui_parazitWelcomeSeen 1 ; close parazit_welcome )
+    BUTTON( 334, 306, 150, 23, "CONTINUE", .24, 16, setcvar ui_parazitWelcomeSeen 1 ; close parazit_welcome )
+}

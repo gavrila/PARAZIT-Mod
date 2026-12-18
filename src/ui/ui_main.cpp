@@ -1392,6 +1392,9 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 	if (!Menus_FindByName("parazit_leaderboard")) {
 		UI_ParseMenu("ui/parazit_leaderboard.menu");
 	}
+    if (!Menus_FindByName("parazit_welcome")) {
+        UI_ParseMenu("ui/parazit_welcome.menu");
+    }
 
 	UI_ApplyParazitMenuArt();
 	Com_DPrintf("UI menu load time = %d milli seconds\n", trap_Milliseconds() - start);
@@ -4421,6 +4424,21 @@ void UI_RunMenuScript(char **args) {
 
 	if (String_Parse(args, &name)) {
 
+        if (!Q_stricmp(name, "parazitWelcomeInfo")) {
+            uiClientState_t state;
+            trap_GetClientState(&state);
+            char hostname[96] = "Not connected";
+            if (state.connState == CA_ACTIVE) {
+                char info[MAX_INFO_STRING];
+                trap_GetConfigString(CS_SERVERINFO, info, sizeof(info));
+                const char* server = Info_ValueForKey(info, "sv_hostname");
+                Q_strncpyz(hostname, *server ? server : "Connected server", sizeof(hostname));
+                for (char* p = hostname; *p; ++p)
+                    if ((unsigned char)*p < 32 || (unsigned char)*p == 127) *p = ' ';
+            }
+            trap_Cvar_Set("ui_parazitWelcomeServer", hostname);
+            return;
+        }
 		if (!Q_stricmp(name, "parazitProfileNavigate")) {
 			const char *from;
 			const char *target;
@@ -7960,7 +7978,20 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			Menu_SetFeederSelection( NULL, FEEDER_PLAYER_LIST, 0, NULL );
 			Menus_CloseAll();
 			//trap_Cvar_Set( "authLevel", "0" ); // just used for testing...
-			Menus_ActivateByName( "ingame_main", qtrue );
+            {
+                uiClientState_t state;
+                trap_GetClientState(&state);
+                if (state.connState == CA_ACTIVE && g_gameType.integer >= GT_WOLF &&
+                    trap_Cvar_VariableValue("ui_parazitWelcomeAuto") == 1.f &&
+                    trap_Cvar_VariableValue("ui_parazitWelcomeSeen") == 0.f &&
+                    Menus_FindByName("parazit_welcome")) {
+                    // Show once on opening the in-game menu, never while playing.
+                    trap_Cvar_Set("ui_parazitWelcomeSeen", "1");
+                    Menus_ActivateByName("parazit_welcome", qtrue);
+                } else {
+                    Menus_ActivateByName("ingame_main", qtrue);
+                }
+            }
 			return;
 
 		// NERVE - SMF
@@ -8749,6 +8780,9 @@ UI_RegisterCvars
 void UI_RegisterCvars( void ) {
 	int			i;
 	cvarTable_t	*cv;
+    trap_Cvar_Register(NULL, "ui_parazitWelcomeAuto", "0", CVAR_ARCHIVE);
+    trap_Cvar_Register(NULL, "ui_parazitWelcomeSeen", "0", CVAR_ARCHIVE);
+    trap_Cvar_Register(NULL, "ui_parazitWelcomeServer", "", 0);
 
 	for ( i = 0, cv = cvarTable ; i < cvarTableSize ; i++, cv++ ) {
 		trap_Cvar_Register( cv->vmCvar, cv->cvarName, cv->defaultString, cv->cvarFlags );

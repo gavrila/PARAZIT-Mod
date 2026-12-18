@@ -30,7 +30,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 174 | Advanced Hitmarker | Implemented optional body/head/confirmed elimination cues, palettes, duration and independent sound; runtime pending |
 | 175 | Animated Kill Feed | Implemented optional eased entrance/exit for existing death popup queue, speed setting and safe zero fade; runtime pending |
 | 176 | Objective Progress HUD | Implemented optional numbered own-team map-script status; primary/secondary labels unavailable in generic metadata, runtime pending |
-| 204 | Welcome Menu | Pending audit |
+| 204 | Welcome Menu | Implemented original opt-in guide with native navigation, runtime/translation coverage pending |
 | 205 | Player Report System | Pending audit |
 | 209 | Suspicious Gameplay Statistics | Pending audit |
 | 210 | Anti-Cheat Evidence Dashboard | Pending audit |
@@ -227,3 +227,9 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Active local player in Objective, Stopwatch or Campaign only; no spectator/follow, Limbo, camera, demo or HUD-off display. Compatible custom maps that publish stock script statuses work without custom map edits. Existing 151 construction/repair and objective dynamite countdown render independently; no duplicate timers or progress values. No additional server data, media, gameplay or protocol changes. Generic map metadata does not classify numbered objectives as primary/secondary, so the HUD does not invent classifications or names; that part requires map-authored metadata.
 - Validation: C++11 scoring/parse rules (warnings-as-errors), Linux x86_64 release rebuild and Python package/profile tests passed. Actual rendering and custom-map/interactive validation remain pending.
 - Next: 204 Welcome Menu, then 205 Player Report System with access controls and durable storage.
+
+### Welcome Menu (204)
+
+- New original `parazit_welcome` panel is registered in the native list and loader fallback for older menu lists. Manual access in PARAZIT Options; connected server display name read from existing CS_SERVERINFO, class and objective guidance, fair-play/PRZAC introduction, native shortcuts to server info, Player Profile, Cameras, Options, Website and community. Existing website/community dialogs retain their confirmation behavior. No new server commands, statistics, network fields or external requests on open.
+- `ui_parazitWelcomeAuto 0` and `ui_parazitWelcomeSeen 0` are archived. Show next time opts in to one automatic presentation on the next active multiplayer in-game menu opening; it is marked seen before activation. Continue dismisses it; Do not show again disables automatic display; the manual entry stays available. It does not interrupt live gameplay. Custom labels are in English; no unsupported new translations or exact rules from external B4 media are claimed. Existing server-specific rules are not overwritten.
+- Validation: native Linux x86_64 UI rebuilt successfully, full 14 Python tests passed, menu registration/navigation/opt-in checked by regression, traditional preprocessing balanced braces. Standard C preprocessor rejects the repository's existing game-specific string-token-paste macros; the game uses its own menu parser, so actual in-game parser/rendering remains unverified. Next: 205 Player Report System with authenticated access/limits, then evidence statistics/dashboard.

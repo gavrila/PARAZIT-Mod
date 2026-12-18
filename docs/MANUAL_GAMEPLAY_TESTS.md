@@ -384,3 +384,9 @@ These checks are planned, not recorded as passed.
 
 - [ ] Default off: existing HUD unchanged. Enable in Display on both teams; compare numbered states to Limbo on Objective, Stopwatch, Campaign and custom maps with stock objective script statuses. Verify complete, failed, explicitly open, omitted and malformed statuses, 1–8 count, and map restart.
 - [ ] Verify missing metadata hides the panel, partial metadata marks unknown, other team's state is not shown, HUD-off, spectator/follow, death, Limbo, intermission, camera and demos suppress it. Check right-side stack at 4:3 and widescreen with round timer, Live Stats, reinforcement counter and legacy construction/dynamite hints.
+
+
+### Welcome Menu (post-3.0, feature 204)
+
+- [ ] Open PARAZIT Options > Welcome on an active server, verify hostname, class guidance, all navigation shortcuts, website/community confirmation, Esc and Continue. Check 4:3 and widescreen, custom menu list fallback, long/color-coded hostname, language rendering and no overlapping text.
+- [ ] Default auto-off: no new popup. Select Show next time, open the in-game menu and confirm one presentation, no repeat across menu openings, reconnect or map changes. Do not show again should persist while manual access remains available. Verify no forced popup in active play, loading, intermission or front-end.
