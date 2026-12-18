@@ -25,6 +25,6 @@ stats endpoint is added.
 
 Set `PARAZIT_API_READ_TOKEN` outside the web root and route `/api/v1/` to
 `v1/index.php` using the host's existing e107/PHP front controller. Do not put
-the token in source, HTML, JavaScript, URLs, logs or browser storage. Deploy
-only after PHP 7.4+ syntax/security testing and HTTPS proxy configuration have
-been verified.
+the token in source, HTML, JavaScript, URLs, logs or browser storage. There is
+no insecure-production override: deploy only after PHP 7.4+ syntax/security
+testing and HTTPS proxy configuration have been verified.

@@ -89,7 +89,7 @@ function parazit_path(): string
     return is_string($path) ? rtrim($path, '/') : '';
 }
 
-if (!parazit_https() && getenv('PARAZIT_API_ALLOW_INSECURE') !== '1') {
+if (!parazit_https()) {
     parazit_json(403, array('error' => 'https_required'));
 }
 
