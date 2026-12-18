@@ -8,6 +8,7 @@
 - Add optional client-only bullet-impact detail (`cg_parazitImpactEffects 0` by default), adding a bounded second dust/debris burst with existing impact materials while preserving stock impact marks, sounds, gameplay and protocol.
 - Add optional client-only smoke detail (`cg_parazitSmokeDetail 0` by default), modestly increasing grenade smoke density within the existing bounded sprite pool and preserving stock smoke physics and media.
 - Add an original generated PARAZIT round-ready announcer cue (`cg_parazitAnnouncer 0` by default), layered only when the existing announcer setting is enabled; stock countdown and fight sounds remain unchanged when disabled.
+- Add optional animated PARAZIT logo presentation (`ui_parazitAnimatedLogo 0` by default) using the existing original logo texture and a restrained shader pulse; the stock static logo remains unchanged by default.
 
 - Add optional native private Evidence Review dashboard (`g_parazitEvidenceDashboard 0`), combining current PRZAC status, authorized aggregate cheating-allegation counts and map-local SMG review samples for a selected authenticated player. Explicit request, separate permissions, transient 30-second snapshot and no automated enforcement.
 

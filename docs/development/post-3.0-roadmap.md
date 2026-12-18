@@ -41,7 +41,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 227 | Weapon Sound Overhaul | Pending audit |
 | 228 | Indoor and Outdoor Sound Effects | Pending audit |
 | 230 | Custom PARAZIT Announcer | Implemented optional original round-ready cue; runtime pending |
-| 231 | Animated PARAZIT Logo | Pending audit |
+| 231 | Animated PARAZIT Logo | Implemented optional shader-pulsed logo; runtime pending |
 | 232 | Dynamic Main Menu Background | Pending audit |
 | Combat 2 | Advanced Body Injuries (leg mobility and arm accuracy) | Implemented; current build/runtime verification pending |
 | Combat 3 | Explosion Mobility Penalty | Implemented; current build/runtime verification pending |
@@ -276,3 +276,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - Added `build-tools/generate_parazit_announcer.py` and the original generated `pak/sound/parazit/announcer_ready.wav`. `cg_parazitAnnouncer 0` is default-off and layers the cue only on the existing local round-start announcement; it adds no server command, protocol field, gameplay effect or replacement of stock announcer media.
 - Runtime and remote compilation validation remain pending.
+
+### UI increment — animated logo (231)
+
+- Added the optional archived `ui_parazitAnimatedLogo 0` setting. The native menu-art integration selects a shader-pulsed version of the existing original PARAZIT logo only when enabled; no new model, protocol, server state or external media is introduced.
+- Runtime UI rendering and remote compilation validation remain pending.

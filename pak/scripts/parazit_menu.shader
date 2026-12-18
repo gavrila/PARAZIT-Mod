@@ -34,6 +34,18 @@ ui/przclean/logo
  }
 }
 
+ui/przclean/logo_animated
+{
+ nopicmip
+ nomipmaps
+ {
+  clampmap ui/przclean/logo.tga
+  blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+  rgbGen wave sin 0.82 0.18 0 0.65
+  alphaGen identity
+ }
+}
+
 ui/przclean/panel
 {
  nopicmip

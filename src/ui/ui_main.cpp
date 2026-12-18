@@ -1330,7 +1330,10 @@ static void UI_ApplyParazitMenuArt() {
 			if (front) {
 				if (!Q_stricmp(window.name, "window")) shader = "ui/przclean/panel_main";
 				if (!Q_stricmp(window.name, "titlebar")) shader = "ui/przclean/header";
-				if (!Q_stricmp(window.name, "et_logo")) shader = "ui/przclean/logo";
+				if (!Q_stricmp(window.name, "et_logo")) {
+					shader = trap_Cvar_VariableValue("ui_parazitAnimatedLogo") != 0.0f
+						? "ui/przclean/logo_animated" : "ui/przclean/logo";
+				}
 				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/przclean/button";
 			} else if (voice) {
 				if (!Q_stricmp(window.name, "window")) shader = "ui/przclean/chat_panel";
@@ -8882,6 +8885,7 @@ void UI_RegisterCvars( void ) {
 	cvarTable_t	*cv;
     trap_Cvar_Register(NULL, "ui_parazitWelcomeAuto", "0", CVAR_ARCHIVE);
     trap_Cvar_Register(NULL, "ui_parazitWelcomeSeen", "0", CVAR_ARCHIVE);
+    trap_Cvar_Register(NULL, "ui_parazitAnimatedLogo", "0", CVAR_ARCHIVE);
     trap_Cvar_Register(NULL, "ui_parazitWelcomeServer", "", 0);
     trap_Cvar_Register(NULL, "ui_parazitReportFeedback", "", 0);
     trap_Cvar_Register(NULL, "ui_parazitReportCategory", "1", 0);
