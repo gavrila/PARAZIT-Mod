@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional cinematic styling for the existing private kill-camera inset (`cg_parazitCinematicDeathCam 0`): bounded inward zoom and lifetime bar. Restrict its lifetime to the local player's actual death transition, clear stale state across respawn/map changes, and suppress spectator, Limbo, demo and unrelated camera views. No new snapshot or recorded replay.
+
 - Add optional Sniper Breath Control (`g_parazitSniperBreath 0`): hold the existing Sprint control while stationary with a ready classic scoped weapon to spend existing stamina for faster stock aim-spread recovery. Server and client share the movement rule; normal sway formulas, minimum sway and recoil remain unchanged.
 
 - Add optional Weapon Melee (`g_parazitWeaponMelee 0`) with an unbound `weaponmelee` control, server-validated close-range enemy-only contact, per-life cooldown and a local first-person swing. Classic handheld primary weapons only; reuse the knife damage/stat/obituary category and existing media, with no new weapon identity or dedicated third-person animation.

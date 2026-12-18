@@ -213,6 +213,7 @@ A respawn happened this snapshot
 ================
 */
 void CG_Respawn( qboolean revived ) {
+	cg.killCam = {};
 	cg.hitmarker = {};
 	cg.damageIndicator = {};
 	cg.constructionHud = {};

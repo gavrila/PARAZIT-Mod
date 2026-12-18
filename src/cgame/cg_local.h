@@ -947,8 +947,7 @@ typedef struct {
 	int			deathNotifyTime;         // Time when death notification was shown
 	char		deathNotifyText[256];    // Death notification text
 	qboolean	deathNotifyIsRevenged;   // Did enemy get revenge on me?
-	int			killCamClientNum;        // Private kill-cam target from the death command
-	int			killCamEndTime;          // Short camera lifetime; never used by spectators
+	struct { int clientNum; int start; int team; int spawn; bool active; } killCam;
 	struct {
 		const char *label;
 		int sender;
@@ -2675,6 +2674,7 @@ extern	vmCvar_t		cg_drawSpawnShieldTimer;
 extern	vmCvar_t		cg_drawCam;
 extern	vmCvar_t		cg_parazitMissileCamTypes;
 extern	vmCvar_t		cg_parazitKillCam;
+extern	vmCvar_t		cg_parazitCinematicDeathCam;
 extern	vmCvar_t		cg_parazitSupportCam;
 extern	vmCvar_t		cg_parazitObjectiveCam;
 extern	vmCvar_t		cg_parazitDynamiteVariant;

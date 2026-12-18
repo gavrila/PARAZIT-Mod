@@ -34,5 +34,16 @@ int main() {
 		PARAZIT_ObjectiveCameraRequestAllowed( true, true, true, -2 ) ) {
 		return EXIT_FAILURE;
 	}
+    if (!PARAZIT_DeathCameraLive(100, 100) ||
+        !PARAZIT_DeathCameraLive(2599, 100) ||
+        PARAZIT_DeathCameraLive(2600, 100) ||
+        PARAZIT_DeathCameraLive(99, 100) ||
+        PARAZIT_DeathCameraProgress(1350, 100) != .5f ||
+        PARAZIT_DeathCameraProgress(2600, 100) != 1.f ||
+        PARAZIT_DeathCameraProgress(99, 100) != 0.f ||
+        PARAZIT_DeathCameraFovScale(-1.f) != 1.f ||
+        PARAZIT_DeathCameraFovScale(.5f) >= 1.f ||
+        PARAZIT_DeathCameraFovScale(2.f) < .87f ||
+        PARAZIT_DeathCameraFovScale(2.f) > .89f) return EXIT_FAILURE;
 	return EXIT_SUCCESS;
 }

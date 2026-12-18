@@ -172,6 +172,15 @@ team-balance scenarios.
   toggle. Compare scope view and server hit alignment with live two-client
   tests; older servers lacking the optional info key must default to off.
 
+- [ ] With `g_parazitKillCam 1`, test an enemy-caused death with the attacker
+  present in the existing client snapshot; verify the stock inset lasts no
+  more than 2500 ms. Enable `cg_parazitCinematicDeathCam 1` and check smooth
+  inward zoom and countdown bar, then disable it and verify stock styling.
+  Test suicide, friendly kill, world death, simultaneous death, respawn,
+  revival, team switch, follow, spectator, Limbo, map restart, demo,
+  scoreboard, HUD-off, and disabled server/client camera. Confirm no new
+  server portal, replay or data; Panzerfaust camera remains unchanged.
+
 ## Baseline and Last Man Standing
 
 - [ ] Run Objective gameplay with random events off.

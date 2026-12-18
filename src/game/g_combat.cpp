@@ -758,9 +758,13 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			// Send custom death notification to victim (includes if they were revenged and attacker's HP)
 			int attackerHP = attacker->health;
 			const qboolean allowKillCam = (qboolean)(g_parazitKillCam.integer &&
-				self->client->sess.sessionTeam != TEAM_SPECTATOR &&
-				attacker->client->sess.sessionTeam != TEAM_SPECTATOR &&
-				!OnSameTeam(attacker, self));
+                cvars::gameState.ivalue == GS_PLAYING &&
+                self->client->pers.connected == CON_CONNECTED &&
+                attacker->client->pers.connected == CON_CONNECTED && attacker->health > 0 &&
+                !(self->client->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) &&
+                (self->client->sess.sessionTeam == TEAM_AXIS || self->client->sess.sessionTeam == TEAM_ALLIES) &&
+                (attacker->client->sess.sessionTeam == TEAM_AXIS || attacker->client->sess.sessionTeam == TEAM_ALLIES) &&
+                !OnSameTeam(attacker, self));
 			trap_SendServerCommand(self->s.number,
 				va("xdeath %d %d %d %d %d", attacker->s.number, isRevenge ? 1 : 0, attackerHP,
 					allowKillCam ? 1 : 0,

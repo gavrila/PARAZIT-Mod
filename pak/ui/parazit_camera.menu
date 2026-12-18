@@ -22,7 +22,7 @@ menuDef {
 
 	WINDOW( "^1PA^3RA^4ZIT ^7Cameras", 108 )
 
-	SUBWINDOW( 6, 32, WINDOW_WIDTH-12, 104, "^oCAMERA SETTINGS" )
+	SUBWINDOW( 6, 32, WINDOW_WIDTH-12, 112, "^oCAMERA SETTINGS" )
 	YESNO( 8, 48, WINDOW_WIDTH-16, 10, "^7Kill Camera:", .2, 8,
 	       "cg_parazitKillCam", "Private post-death view; also requires server permission" )
 	YESNO( 8, 64, WINDOW_WIDTH-16, 10, "^7Missile Camera:", .2, 8,
@@ -36,8 +36,11 @@ menuDef {
 	YESNO( 8, 112, WINDOW_WIDTH-16, 10, "^7Support Preview:", .2, 8,
 	       "cg_parazitSupportCam", "Show a brief inset for visible teammates requesting your class" )
 
+	YESNO( 8, 128, WINDOW_WIDTH-16, 10, "^7Cinematic Kill Cam:", .2, 8,
+	       "cg_parazitCinematicDeathCam", "Optional smooth inset zoom and lifetime bar" )
+
 	BUTTON( 6, 148, WINDOW_WIDTH-12, 18, "^7RESTORE DEFAULTS", .25, 14,
-	        set cg_parazitKillCam 1 ; set cg_drawCam 1 ; set cg_parazitMissileCamTypes 47 ; set cg_parazitObjectiveCam 1 ; set cg_parazitSupportCam 0 )
+	        set cg_parazitKillCam 1 ; set cg_drawCam 1 ; set cg_parazitMissileCamTypes 47 ; set cg_parazitObjectiveCam 1 ; set cg_parazitSupportCam 0 ; set cg_parazitCinematicDeathCam 0 )
 	BUTTON( 6, 178, WINDOW_WIDTH-12, 18, "BACK", .3, 14,
 	        close parazit_camera ; open parazit_options )
 }

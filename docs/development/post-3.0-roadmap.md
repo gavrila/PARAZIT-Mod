@@ -23,7 +23,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 155 | Artillery Warning HUD | Enhanced existing friendly artillery hint with optional high-contrast banner and bounded refresh/expiry; runtime pending |
 | 158 | Sniper Breath Control | Implemented opt-in stationary scoped stamina/recovery control; runtime pending |
 | 160 | Disguise Indicator | Existing own disguise icon augmented with optional active/lost label; runtime pending |
-| 165 | Cinematic Death Camera | Existing kill/death camera; scope audit pending; retired cameras excluded |
+| 165 | Cinematic Death Camera | Existing private kill camera hardened with optional cinematic styling; runtime pending |
 | 168 | Spectator MultiView | Existing client/server MultiView; permissions and behavior audit pending |
 | 169 | Best Kill of the Match | Pending audit |
 | 173 | Advanced Damage Indicator | Implemented optional eight-sector HUD with palette/opacity/duration/intensity; runtime pending |
@@ -198,3 +198,9 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - The stock scope sway already combines minimum amplitude and authoritative aim spread; existing sprint stamina and server/client movement code provide a compatible control surface. Default-off `g_parazitSniperBreath` is synchronized using an unused optional PARAZITINFO2 key; older servers omit it and the matching client defaults to off. Hold Sprint with an idle, stationary, grounded classic scoped weapon for twice the normal spread recovery rate while consuming existing stamina. No new weapon, state field, aim formula, damage modifier or separate binding. Exhausted held control cannot regenerate; release or leave the eligible stance to return to stock stamina handling. No extra minimum sway reduction.
 - Validation: Linux x86_64 release rebuild for game/cgame/ui, C++11 pure-rule tests with warnings-as-errors, 13 media/profile Python tests and generated cvar checks passed. Interactive scope/impact alignment, stamina prediction and compatibility validation pending. Next audit: 165 existing death camera and 168 existing MultiView; do not duplicate or reintroduce retired cameras.
+
+### 165 — Cinematic Death Camera
+
+- Existing server permission `g_parazitKillCam` and private `xdeath` command retain their wire format. Camera requires a connected living enemy attacker, active match and a local living-to-dead snapshot transition of the same life; client cancels on expiry, rewind, respawn, map restart, invalid target, follow/Limbo/spectator/demo/MultiView. HUD and conflicting view states suppress rendering.
+- New optional client-only `cg_parazitCinematicDeathCam 0` in Cameras adds a modest inward zoom and lifetime bar within the existing 2500 ms inset. No new snapshot data, spectator portal, replay, or additional camera category. Panzerfaust camera and permanent camera removals remain untouched. Interactive validation pending.
+- Validation: clean Linux x86_64 game/cgame/UI release build, camera rules (C++17 with warnings-as-errors), 13 Python package/profile tests and generated server cvar checks passed. Other-platform CI and visual validation pending.

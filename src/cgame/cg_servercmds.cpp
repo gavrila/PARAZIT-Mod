@@ -1223,6 +1223,7 @@ static void CG_MapRestart( void ) {
 	// The server resets its PRZAC counters even when client time stays monotonic.
 	przac::Client::onMapRestart();
 	cg.artilleryCameraEnd = 0;
+	cg.killCam = {};
 	cg.supportRequest = {};
 	for (auto &ci : cgs.clientinfo) ci.teamHealthKnown = false;
 	cg.tacticalAmmo = {};
@@ -2969,12 +2970,16 @@ static void CG_ServerCommand( void ) {
 
 	// Trailing xdeath fields are optional for compatibility with older servers.
 	if( !Q_stricmp( cmd, "xdeath" )) {
-		int killerNum = atoi(CG_Argv(1));
+        cg.killCam = {};
+        if (trap_Argc() < 4) return;
+        const char *killerArg = CG_Argv(1);
+        char *end = nullptr;
+        const long killerID = strtol(killerArg, &end, 10);
+        if (end == killerArg || *end != '\0' || killerID < 0 || killerID >= MAX_CLIENTS) return;
+        const int killerNum = static_cast<int>(killerID);
 		qboolean wasRevenged = (qboolean)(atoi(CG_Argv(2)) != 0);
 		int attackerHP = atoi(CG_Argv(3));
-		qboolean allowKillCam = (qboolean)(atoi(CG_Argv(4)) != 0);
-		cg.killCamClientNum = -1;
-		cg.killCamEndTime = 0;
+        const bool allowKillCam = trap_Argc() >= 5 && !strcmp(CG_Argv(4), "1");
 		
 		if( killerNum >= 0 && killerNum < MAX_CLIENTS && cgs.clientinfo[killerNum].infoValid ) {
 			CG_SetDeathNotification( cgs.clientinfo[killerNum].name, wasRevenged, attackerHP );
@@ -2985,12 +2990,23 @@ static void CG_ServerCommand( void ) {
 					Q_strcat(cg.deathNotifyText, sizeof(cg.deathNotifyText), va(" / ^7~%dm", distance));
 				}
 			}
-			if (allowKillCam && cg_parazitKillCam.integer && cg.snap &&
-			    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR &&
-			    !(cg.snap->ps.pm_flags & PMF_FOLLOW) && killerNum != cg.clientNum) {
-				cg.killCamClientNum = killerNum;
-				cg.killCamEndTime = cg.time + 2500;
-			}
+            // The death command arrives before the next snapshot transition.
+            // Only grant a camera for a living-to-dead transition of this life.
+            if (allowKillCam && cg_parazitKillCam.integer && cg.snap && cg.nextSnap &&
+                !cg.demoPlayback && !cg.mapRestart && !cg.mvTotalClients && killerNum != cg.clientNum) {
+                const auto &old = cg.snap->ps;
+                const auto &dead = cg.nextSnap->ps;
+                const int team = dead.persistant[PERS_TEAM];
+                const int killerTeam = cgs.clientinfo[killerNum].team;
+                if (old.clientNum == cg.clientNum && dead.clientNum == cg.clientNum &&
+                    old.stats[STAT_HEALTH] > 0 && dead.stats[STAT_HEALTH] <= 0 &&
+                    dead.pm_type == PM_DEAD && !((old.pm_flags | dead.pm_flags) & (PMF_LIMBO | PMF_FOLLOW)) &&
+                    (team == TEAM_AXIS || team == TEAM_ALLIES) && old.persistant[PERS_TEAM] == team &&
+                    old.persistant[PERS_SPAWN_COUNT] == dead.persistant[PERS_SPAWN_COUNT] &&
+                    (killerTeam == TEAM_AXIS || killerTeam == TEAM_ALLIES) && killerTeam != team) {
+                    cg.killCam = {killerNum, cg.time, team, dead.persistant[PERS_SPAWN_COUNT], true};
+                }
+            }
 		}
 		return;
 	}

@@ -6860,44 +6860,65 @@ void CG_DrawSupportCamera( void ) {
 }
 
 void CG_DrawKillCam( void ) {
-	if ( !cg_parazitKillCam.integer || cg.killCamClientNum < 0 ||
-		cg.killCamClientNum >= MAX_CLIENTS || cg.time >= cg.killCamEndTime ||
-		!cg.snap || cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ||
-		(cg.snap->ps.pm_flags & PMF_FOLLOW) ||
-		cg.snap->ps.stats[STAT_HEALTH] > 0 || cg.showGameView || cg.intermissionStarted ||
-		!cg.refdef_current ) {
-		return;
-	}
+    if (!cg.killCam.active) return;
+    if (!cg.snap || !cg_parazitKillCam.integer ||
+        !PARAZIT_DeathCameraLive(cg.time, cg.killCam.start) ||
+        cg.killCam.clientNum < 0 || cg.killCam.clientNum >= MAX_CLIENTS ||
+        cg.demoPlayback || cg.mvTotalClients || cg.intermissionStarted) {
+        cg.killCam = {};
+        return;
+    }
+    const auto &ps = cg.snap->ps;
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_DEAD ||
+        ps.stats[STAT_HEALTH] > 0 || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        ps.persistant[PERS_TEAM] != cg.killCam.team ||
+        ps.persistant[PERS_SPAWN_COUNT] != cg.killCam.spawn) {
+        cg.killCam = {};
+        return;
+    }
+    if (!cg_draw2D.integer || cg.showGameView || cg.cameraMode ||
+        cg.scoreBoardShowing || !cg.refdef_current) return;
 
-	const int killerNum = cg.killCamClientNum;
-	centity_t *cent = &cg_entities[killerNum];
-	const team_t viewerTeam = (team_t)cg.snap->ps.persistant[PERS_TEAM];
-	const team_t killerTeam = cgs.clientinfo[killerNum].team;
-	if ( !cgs.clientinfo[killerNum].infoValid || !cent->currentValid ||
-		cent->currentState.eType != ET_PLAYER || killerNum == cg.clientNum ||
-		(killerTeam != TEAM_AXIS && killerTeam != TEAM_ALLIES) || killerTeam == viewerTeam ) {
-		cg.killCamClientNum = -1;
-		cg.killCamEndTime = 0;
-		return;
-	}
+    const int killerNum = cg.killCam.clientNum;
+    centity_t *cent = &cg_entities[killerNum];
+    const int killerTeam = cgs.clientinfo[killerNum].team;
+    if (!cgs.clientinfo[killerNum].infoValid || !cent->currentValid ||
+        cent->currentState.eType != ET_PLAYER || (cent->currentState.eFlags & EF_DEAD) ||
+        killerNum == cg.clientNum ||
+        (killerTeam != TEAM_AXIS && killerTeam != TEAM_ALLIES) || killerTeam == cg.killCam.team) {
+        cg.killCam = {};
+        return;
+    }
 
-	refdef_t refdef{};
-	const float x = CG_ConfigureCombatInset(refdef);
-	const float y = combatInsetTop;
-	VectorCopy( cent->lerpOrigin, refdef.vieworg );
-	refdef.vieworg[2] += 40.0f;
-	vec3_t angles;
-	VectorCopy( cent->lerpAngles, angles );
-	angles[PITCH] = PARAZIT_CombatCameraGroundPitch( AngleNormalize180(angles[PITCH]) );
-	angles[ROLL] = 0;
-	AnglesToAxis( angles, refdef.viewaxis );
+    refdef_t refdef{};
+    const float x = CG_ConfigureCombatInset(refdef);
+    const float y = combatInsetTop;
+    VectorCopy(cent->lerpOrigin, refdef.vieworg);
+    refdef.vieworg[2] += 40.f;
+    vec3_t angles;
+    VectorCopy(cent->lerpAngles, angles);
+    angles[PITCH] = PARAZIT_CombatCameraGroundPitch(AngleNormalize180(angles[PITCH]));
+    angles[ROLL] = 0;
+    AnglesToAxis(angles, refdef.viewaxis);
 
-	CG_RenderSnapshotInset( &refdef );
+    // Optional presentation only: narrow the existing inset smoothly, never
+    // expand its field of view, extend the event or request more snapshots.
+    const float progress = PARAZIT_DeathCameraProgress(cg.time, cg.killCam.start);
+    if (cg_parazitCinematicDeathCam.integer) {
+        refdef.fov_x *= PARAZIT_DeathCameraFovScale(progress);
+        refdef.fov_y = RAD2DEG(2.f * atan2(refdef.height * tan(DEG2RAD(refdef.fov_x / 2.f)), refdef.width));
+    }
+    CG_RenderSnapshotInset(&refdef);
 
-	vec4_t shade = { 0, 0, 0, 0.8f };
-	vec4_t foreground = { 1, 1, 1, 0.95f };
-	CG_DrawSmallStringColor( (int)x + 32, (int)y - 14, "KILL CAM", shade );
-	CG_DrawSmallStringColor( (int)x + 33, (int)y - 15, "KILL CAM", foreground );
+    vec4_t shade = {0, 0, 0, .8f};
+    vec4_t foreground = {1, 1, 1, .95f};
+    CG_DrawSmallStringColor(static_cast<int>(x) + 32, static_cast<int>(y) - 14, "KILL CAM", shade);
+    CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) - 15, "KILL CAM", foreground);
+    if (cg_parazitCinematicDeathCam.integer) {
+        vec4_t accent = {.92f, .68f, .28f, .95f};
+        CG_FillRect(x, y + 120.f, 160.f, 3.f, shade);
+        CG_FillRect(x, y + 120.f, 160.f * (1.f - progress), 3.f, accent);
+    }
 }
 
 void CG_DrawActive( stereoFrame_t stereoView ) {
