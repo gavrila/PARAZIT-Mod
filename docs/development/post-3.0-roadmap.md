@@ -11,8 +11,8 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | ID | Requirement | Status |
 |---|---|---|
 | 2.5.3 | Two-client connection announcements | Runtime blocked pending real authorized two-client session |
-| 2.6.0–2.6.9 | Equipment, combat systems, approved arsenal audit, release validation | Pending audit |
-| 2.7.0–2.7.9 | Web API, administration, player data, theme, packaging | Pending audit; authentication, authorization, minimization, rate limits |
+| 2.6.0–2.6.9 | Equipment, combat systems, approved arsenal audit, release validation | Stock-compatible audit complete; withdrawn custom arsenal remains suspended; interactive release validation pending |
+| 2.7.0–2.7.9 | Web API, administration, player data, theme, packaging | Repository dependency blocked: no web implementation or `gameplus.zip` theme archive is present; native authenticated reporting/review remains implemented |
 | 136 | Suppression Effect | Implemented optional visual cue on nearby visible enemy wall impacts; runtime pending |
 | 137 | Shell Shock | Implemented with Combat 9; runtime pending |
 | 138 | Destructible Helmets | Existing: first eligible head hit removes helmet and protection; optional ammo-pack replacement; runtime pending |
@@ -296,3 +296,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - Weapon fire, reload, echo, impact, material and distance variants are already selected through the native `weaponInfo_t` media tables and `CG_MissileHitWall`/`CG_MissileHitWallSmall` paths. Replacing those tables globally would alter stock weapon identity and ET 2.60b compatibility, so no duplicate overhaul was introduced.
 - Spatial attenuation is delegated to the engine through positional `trap_S_StartSound*` calls; material-specific impact sounds already distinguish metal, wood, glass, stone, water, snow and flesh. The code has no authoritative indoor/outdoor map classification, so no client-side heuristic or unauthorized protocol field was added. The original opt-in announcer cue is the only new audio layer.
+
+### Historical release/dependency audit (2.6.x–2.7.x)
+
+- The current package and source tree contain no PHP, e107 plugin, web API, `gameplus.zip`, production database, credentials or live-site deployment target. Implementing a web backend in this repository would invent an integration boundary and violate the documented no-live-deploy/no-production-data constraints.
+- The retired nine-weapon arsenal remains excluded by package checks and the asset manifest. Stock Panzerfaust and PANZER CAM compatibility remain preserved. The remaining 2.6.x status is therefore interactive package/runtime validation, not reintroduction of retired weapon identities.
