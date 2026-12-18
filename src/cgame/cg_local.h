@@ -2610,6 +2610,7 @@ extern vmCvar_t cg_parazitRecoilMaxAngle;
 extern vmCvar_t cg_parazitWoundEffects;
 extern vmCvar_t cg_parazitWoundIntensity;
 extern vmCvar_t cg_parazitWoundMinInterval;
+extern vmCvar_t cg_parazitMuzzleFlash;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 

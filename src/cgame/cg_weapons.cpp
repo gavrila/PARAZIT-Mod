@@ -2862,6 +2862,18 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 			// RF, changed this so the muzzle flash stays onscreen for long enough to be seen
 			if ( cg.time - cent->muzzleFlashTime < MUZZLE_FLASH_TIME ) {
 			//if (firing) {	// Ridah
+				// Optional client-only enhancement using the existing weapon
+				// flash color and tag origin. Disabled by default.
+				if ( cg_parazitMuzzleFlash.integer && !cg.demoPlayback &&
+						( weapon->flashDlightColor[0] || weapon->flashDlightColor[1] ||
+						  weapon->flashDlightColor[2] ) ) {
+					const float age = (float)( cg.time - cent->muzzleFlashTime ) /
+						(float)MUZZLE_FLASH_TIME;
+					const float fade = 1.0f - Com_Clamp( 0.0f, 1.0f, age );
+					trap_R_AddLightToScene( flash.origin, 96.0f + 32.0f * fade,
+						0.55f * fade, weapon->flashDlightColor[0],
+						weapon->flashDlightColor[1], weapon->flashDlightColor[2], 0, 0 );
+				}
 				trap_R_AddRefEntityToScene( &flash );
 			}
 		}

@@ -31,6 +31,7 @@ menuDef {
 	// Draw Options
 	SUBWINDOW( LEFT_X, 32, (SUBWINDOW_WIDTH), 138, "^oDRAW" )
 	YESNO(  LEFT_X+2, 48,  (SUBWINDOW_WIDTH)-4, 10, "^7Muzzle Flash:",     .2, 8, "cg_muzzleFlash",     "^0Toggle Muzzle Flash" )
+	YESNO(  LEFT_X+150, 48, 142, 10, "^7Flash Lighting:",     .2, 8, "cg_parazitMuzzleFlash",     "Optional short local light using the weapon's existing muzzle color." )
 	MULTI(  LEFT_X+2, 60,  (SUBWINDOW_WIDTH)-4, 10, "^7Bullet Tracers:",   .2, 8, "cg_tracers",         cvarFloatList { "^1No" 0 "^dYes" 1 "^dYes, but not my own" 2 }, "^0Toggle Bullet Tracers" )
 	YESNO(  LEFT_X+2, 72,  (SUBWINDOW_WIDTH)-4, 10, "^7Explosions:",       .2, 8, "cg_wolfParticles",   "^0Toggle Explosions" )
 	YESNO(  LEFT_X+2, 84,  (SUBWINDOW_WIDTH)-4, 10, "^7Smoke:",            .2, 8, "cg_smokeparticles",  "^0Toggle Smoke Particles" )

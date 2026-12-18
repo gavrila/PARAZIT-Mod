@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional client-only muzzle-flash lighting (`cg_parazitMuzzleFlash 0` by default), using each weapon's existing flash color and tag origin without changing stock flash models, sounds, gameplay, protocol, or media.
+
 - Add optional native private Evidence Review dashboard (`g_parazitEvidenceDashboard 0`), combining current PRZAC status, authorized aggregate cheating-allegation counts and map-local SMG review samples for a selected authenticated player. Explicit request, separate permissions, transient 30-second snapshot and no automated enforcement.
 
 - Add optional private match-local SMG review statistics (`g_parazitSuspiciousStats 0`), collecting only direct positive human enemy hits from authoritative MP40, Thompson and Sten shots, with per-weapon sample minimums and conservative ratios. Authorized reviewers can inspect raw counts using `/reviewstats SLOT`; no automatic verdicts, enforcement, public leaderboard or database changes.

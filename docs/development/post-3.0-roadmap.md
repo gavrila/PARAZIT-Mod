@@ -35,7 +35,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 209 | Suspicious Gameplay Statistics | Implemented optional private match-local direct SMG sample and conservative review hints; runtime pending |
 | 210 | Anti-Cheat Evidence Dashboard | Implemented optional native private on-demand moderator dashboard; runtime pending |
 | 223 | Dynamic Rain Effects | Existing map-authored atmospheric effects; dynamic extension audit pending |
-| 224 | Improved Muzzle Flash | Existing muzzle flashes; improvement audit pending |
+| 224 | Improved Muzzle Flash | Implemented optional client-only local muzzle lighting; runtime pending |
 | 225 | Bullet Impact Effects | Existing bullet impact particles; improvement audit pending |
 | 226 | Improved Smoke Grenades | Existing smoke effects; improvement audit pending |
 | 227 | Weapon Sound Overhaul | Pending audit |
