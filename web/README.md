@@ -12,6 +12,7 @@ its original contents and metadata:
 - source theme date: 2017-04-14
 - supplied documentation: e107 2.3.3 / PHP 7.4
 - author metadata: Gavrila / parazit.ro
+- supplied archive SHA-256: `e75dfe0e9ed838c37159169e06486ca58a37e01257de501ff40fa168452a8d8d`
 
 The theme is a presentation dependency for future PARAZIT e107 plugins. It
 does not implement the web API, administrator actions, statistics endpoints,
