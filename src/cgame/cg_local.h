@@ -1747,6 +1747,7 @@ typedef struct {
 	sfxHandle_t	sfx_dynamiteexp;
 	sfxHandle_t	sfx_parazitExplosionTail;
 	sfxHandle_t	sfx_parazitShellShockRing;
+	sfxHandle_t	sfx_parazitAnnouncerReady;
 	sfxHandle_t sfx_dynamiteexpDist;
 	sfxHandle_t	sfx_spearhit;
 	sfxHandle_t	sfx_knifehit[5];
@@ -2613,6 +2614,7 @@ extern vmCvar_t cg_parazitWoundMinInterval;
 extern vmCvar_t cg_parazitMuzzleFlash;
 extern vmCvar_t cg_parazitImpactEffects;
 extern vmCvar_t cg_parazitSmokeDetail;
+extern vmCvar_t cg_parazitAnnouncer;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 

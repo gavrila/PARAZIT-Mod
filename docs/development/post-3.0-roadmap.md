@@ -40,7 +40,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 226 | Improved Smoke Grenades | Implemented optional client-only smoke density; runtime pending |
 | 227 | Weapon Sound Overhaul | Pending audit |
 | 228 | Indoor and Outdoor Sound Effects | Pending audit |
-| 230 | Custom PARAZIT Announcer | Pending audit |
+| 230 | Custom PARAZIT Announcer | Implemented optional original round-ready cue; runtime pending |
 | 231 | Animated PARAZIT Logo | Pending audit |
 | 232 | Dynamic Main Menu Background | Pending audit |
 | Combat 2 | Advanced Body Injuries (leg mobility and arm accuracy) | Implemented; current build/runtime verification pending |
@@ -271,3 +271,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Added optional client-only `cg_parazitMuzzleFlash 0`, `cg_parazitImpactEffects 0`, and `cg_parazitSmokeDetail 0`. Enabled clients receive bounded local muzzle lighting from existing weapon flash colors, a restrained second dust/debris burst on eligible wall impacts, and modestly denser grenade smoke using the existing sprite pool and physics.
 - Defaults preserve the stock renderer, sounds, media, gameplay, protocol and statistics. The settings are exposed in the PARAZIT Display menu; runtime/rendering validation remains pending.
 - Validation after commits `61de0be`, `9dff932`, and `349e400`: generated server configuration integrity passed (403 registrations), Python profile/media regressions passed (5 + 11 tests), and `git diff --check` passed. Remote compilation is pending for the latest smoke-detail commit.
+
+### Audio increment — custom announcer cue (230)
+
+- Added `build-tools/generate_parazit_announcer.py` and the original generated `pak/sound/parazit/announcer_ready.wav`. `cg_parazitAnnouncer 0` is default-off and layers the cue only on the existing local round-start announcement; it adds no server command, protocol field, gameplay effect or replacement of stock announcer media.
+- Runtime and remote compilation validation remain pending.

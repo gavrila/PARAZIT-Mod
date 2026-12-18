@@ -313,6 +313,7 @@ vmCvar_t cg_parazitWoundMinInterval;
 vmCvar_t cg_parazitMuzzleFlash;
 vmCvar_t cg_parazitImpactEffects;
 vmCvar_t cg_parazitSmokeDetail;
+vmCvar_t cg_parazitAnnouncer;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
 
@@ -639,6 +640,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitMuzzleFlash, "cg_parazitMuzzleFlash", "0", CVAR_ARCHIVE },
 	{ &cg_parazitImpactEffects, "cg_parazitImpactEffects", "0", CVAR_ARCHIVE },
 	{ &cg_parazitSmokeDetail, "cg_parazitSmokeDetail", "0", CVAR_ARCHIVE },
+	{ &cg_parazitAnnouncer, "cg_parazitAnnouncer", "0", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },
 
@@ -1442,6 +1444,7 @@ static void CG_RegisterSounds( void ) {
 
 	cgs.media.sfx_parazitExplosionTail = trap_S_RegisterSound( "sound/parazit/explosion_tail.wav", qfalse );
 	cgs.media.sfx_parazitShellShockRing = trap_S_RegisterSound( "sound/parazit/shellshock_ring.wav", qfalse );
+	cgs.media.sfx_parazitAnnouncerReady = trap_S_RegisterSound( "sound/parazit/announcer_ready.wav", qfalse );
 	cgs.media.sfx_dynamiteexp =		trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl.wav", qfalse );
 	cgs.media.sfx_dynamiteexpDist = trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl_far.wav", qfalse );
 

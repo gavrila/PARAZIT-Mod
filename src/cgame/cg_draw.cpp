@@ -453,6 +453,8 @@ static void CG_DrawGameState() {
 
                 if (cg_announcer.integer > 0)
                     trap_S_StartLocalSound( cgs.media.countFight, CHAN_ANNOUNCER );
+                if (cg_announcer.integer > 0 && cg_parazitAnnouncer.integer)
+                    trap_S_StartLocalSound( cgs.media.sfx_parazitAnnouncerReady, CHAN_ANNOUNCER );
             }
 
             if (cg.time > drawUntil)
