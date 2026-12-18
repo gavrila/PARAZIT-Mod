@@ -12,7 +12,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 |---|---|---|
 | 2.5.3 | Two-client connection announcements | Runtime blocked pending real authorized two-client session |
 | 2.6.0–2.6.9 | Equipment, combat systems, approved arsenal audit, release validation | Stock-compatible audit complete; withdrawn custom arsenal remains suspended; interactive release validation pending |
-| 2.7.0–2.7.9 | Web API, administration, player data, theme, packaging | Theme dependency supplied and integrated; API/admin/player-data implementation and security/release validation remain pending |
+| 2.7.0–2.7.9 | Web API, administration, player data, theme, packaging | Game Plus theme and read-only API foundation integrated; stats/admin/player-data implementation and security/release validation remain pending |
 | 136 | Suppression Effect | Implemented optional visual cue on nearby visible enemy wall impacts; runtime pending |
 | 137 | Shell Shock | Implemented with Combat 9; runtime pending |
 | 138 | Destructible Helmets | Existing: first eligible head hit removes helmet and protection; optional ammo-pack replacement; runtime pending |
@@ -301,4 +301,5 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - The current package and source tree contain no web API, e107 plugin, production database, credentials or live-site deployment target. Implementing a web backend in this repository would invent an integration boundary and violate the documented no-live-deploy/no-production-data constraints.
 - The supplied `gameplus.zip` is preserved under `web/e107_themes/gameplus/` with `web/README.md`; it provides the e107 presentation theme only, not the missing authenticated API or admin plugins.
+- A PHP 7.4-compatible `web/api/v1/index.php` now provides HTTPS-enforced health and authenticated theme metadata routes. It fails closed without APCu for protected-route rate limiting and intentionally has no database or administrative access.
 - The retired nine-weapon arsenal remains excluded by package checks and the asset manifest. Stock Panzerfaust and PANZER CAM compatibility remain preserved. The remaining 2.6.x status is therefore interactive package/runtime validation, not reintroduction of retired weapon identities.

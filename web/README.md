@@ -23,3 +23,7 @@ documentation before packaging.
 The supplied theme assets and code retain their upstream notices. Do not mix
 this directory into the game PK3 or deploy it to the live website without a
 separate reviewed web release.
+
+The initial read-only API foundation is under `api/`. It exposes only health
+and authenticated theme metadata; it does not expose game statistics or
+administrative operations.
