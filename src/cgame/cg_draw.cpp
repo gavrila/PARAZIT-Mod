@@ -2,6 +2,7 @@
 // active (after loading) gameplay
 
 #include "parazit_hud_values.h"
+#include "parazit_suppression_rules.h"
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
 #include <bgame/parazit_arsenal.h>
@@ -6291,6 +6292,27 @@ static void CG_DrawShellShock() {
 	CG_FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, tint);
 }
 
+static void CG_DrawSuppression() {
+    if (!CG_LocalSuppressionEligible()) { cg.suppression = {}; return; }
+    const float level = parazit::SuppressionLevel(cg.time, cg.suppression.time, cg.suppression.strength);
+    if (level <= 0.f) { cg.suppression = {}; return; }
+    // Never stack two full edge effects during active shell shock.
+    if ((cg_shellShockEffects.integer & 1) && cg.shellShock.expires > cg.time &&
+        cg.shellShock.severity > 0 && cg.shellShock.intensity > 0) return;
+    const float width = Ccg_WideX(SCREEN_WIDTH);
+    // Fading peripheral darkening, no flashing, sound, directional cue, or view kick.
+    for (int i = 0; i < 3; ++i) {
+        const float inset = i * 7.f;
+        const float thickness = 7.f;
+        vec4_t color = {0.08f, 0.09f, 0.10f, level * (0.18f - .05f * i)};
+        CG_FillRect(inset, inset, width - 2.f * inset, thickness, color);
+        CG_FillRect(inset, SCREEN_HEIGHT - inset - thickness, width - 2.f * inset, thickness, color);
+        CG_FillRect(inset, inset + thickness, thickness, SCREEN_HEIGHT - 2.f * (inset + thickness), color);
+        CG_FillRect(width - inset - thickness, inset + thickness, thickness,
+            SCREEN_HEIGHT - 2.f * (inset + thickness), color);
+    }
+}
+
 static void CG_Draw2D( void ) {
 	CG_ScreenFade();
 
@@ -6330,6 +6352,7 @@ static void CG_Draw2D( void ) {
 	if( !cg.cameraMode ) {
 		CG_DrawFlashBlendBehindHUD();
 		CG_DrawShellShock();
+		CG_DrawSuppression();
 
 		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
 			CG_DrawSpectator();

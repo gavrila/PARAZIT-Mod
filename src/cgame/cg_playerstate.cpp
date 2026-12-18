@@ -217,6 +217,7 @@ void CG_Respawn( qboolean revived ) {
 	cg.damageIndicator = {};
 	cg.constructionHud = {};
 	cg.shellShock = {};
+	cg.suppression = {};
 	cg.serverRespawning = qfalse;	// Arnout: just in case
 
 	// no error decay on player movement
@@ -398,6 +399,7 @@ static void CG_UpdateCombatHud(const playerState_t *ps, const playerState_t *ops
         cg.damageIndicator = {};
         cg.constructionHud = {};
         cg.shellShock = {};
+        cg.suppression = {};
         return;
     }
     if (!cg_constructionProgress.integer || ps->stats[STAT_PLAYER_CLASS] != PC_ENGINEER ||

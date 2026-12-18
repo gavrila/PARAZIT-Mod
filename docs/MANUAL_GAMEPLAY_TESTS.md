@@ -315,3 +315,12 @@ These checks are planned, not recorded as passed.
 
 - [ ] In Display enable Animated kill feed; with both left-side and Icons obituary modes, verify icon and colored text ease in together, remain at the original position, then fade/slide out. Verify kills, suicides and teamkill colors, rapid bursts, long player names and both popup icon sizes.
 - [ ] Verify popup fade 0, short hold, popup count 0, demo seek and changing settings during active notices. Disable animation to restore stock rows; chat, objective/pickup popups and personal notification stay independent.
+
+### Visual suppression (post-3.0, feature 136)
+
+- [ ] With `cg_parazitSuppression 0`, verify unchanged impact effects. Enable Suppression in Display; nearby unobstructed hostile wall impacts should produce subtle fading peripheral darkening; distant impacts, hits behind opaque geometry, teammate and self impacts, flesh hits, non-player shooters and normal projectile explosions must not trigger it.
+- [ ] Verify manned MG42, rapid repeated impacts, 4:3 and widescreen, overlap with shell shock, respawn, team switch, demo/follow/third-person, Limbo, HUD off and disable during active effect. No audio, aim change, additional damage or statistics.
+
+### Existing destructible helmets (post-3.0 audit, feature 138)
+
+- [ ] Verify first eligible headshot removes helmet and spawns the existing lost-hat effect; later headshots do not spawn another hat or apply the initial helmet protection. Check scoped-rifle behavior, both teams, dead bodies and respawn. Verify ammo-pack replacement only with `g_weapons` bit 16384, including restoration of visual and protection state.

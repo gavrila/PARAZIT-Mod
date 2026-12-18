@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional visual suppression (`cg_parazitSuppression 0`): bounded, fading screen-edge darkening from nearby visible enemy wall impacts, including manned MG42 impacts with a known hostile shooter. Disabled by default; no Bullet Whizz audio, aim/movement changes, statistics or network fields.
+
 - Add optional animated kill feed (`cg_parazitKillFeedAnim 0` by default), with bounded eased entrance, synchronized icon/text motion, existing fade timing and independent speed in Display. Existing obituary filtering, chat, other popups and kill notifications remain unchanged; guard zero-duration fades.
 
 - Add opt-in context-aware death animations (`g_parazitDynamicDeaths 0` by default): server-side selection among existing stock death animations for prone, headshot, explosive, melee and default deaths, preserving the stock death script, sound and fallback when disabled or when a model lacks a named animation; no new state, protocol or assets.

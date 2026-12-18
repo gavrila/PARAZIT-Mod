@@ -6,6 +6,7 @@
 #include "../src/cgame/parazit_weapon_recoil_rules.h"
 #include "../src/cgame/parazit_wound_effects_rules.h"
 #include "../src/cgame/parazit_killfeed_rules.h"
+#include "../src/cgame/parazit_suppression_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -213,5 +214,22 @@ int main() {
     const auto fast = PopupAppearance(60, 0, 50, 500, true, 600);
     check(fast.alpha > 0.f && fast.alpha <= 1.f && fast.offsetX < 8.f,
         "short configured hold bounds entrance animation");
+    check(SuppressionImpactStrength(-1.f) == 0.f &&
+        SuppressionImpactStrength(160.f * 160.f) == 0.f &&
+        SuppressionImpactStrength(0.f) > SuppressionImpactStrength(120.f * 120.f) &&
+        SuppressionImpactStrength(120.f * 120.f) > 0.f,
+        "suppression only responds to bounded nearby impact distances");
+    check(SuppressionLevel(100, 100, 1.f) == 1.f &&
+        SuppressionLevel(500, 100, 1.f) == .5f &&
+        SuppressionLevel(900, 100, 1.f) == 0.f &&
+        SuppressionLevel(99, 100, 1.f) == 0.f &&
+        SuppressionLevel(100, 100, 5.f) == 1.f,
+        "suppression decays, expires, clamps and handles rewound clocks");
+    check(SuppressionCanRefresh(100, 100, 0.f) &&
+        !SuppressionCanRefresh(199, 100, 1.f) &&
+        SuppressionCanRefresh(200, 100, 1.f) &&
+        SuppressionCanRefresh(99, 100, 1.f) &&
+        SuppressionAfterImpact(.7f, .5f) == 1.f,
+        "suppression rate limits bursts and caps intensity");
 	return 0;
 }

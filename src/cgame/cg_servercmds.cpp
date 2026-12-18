@@ -1228,6 +1228,7 @@ static void CG_MapRestart( void ) {
 	cg.damageIndicator = {};
 	cg.constructionHud = {};
 	cg.shellShock = {};
+	cg.suppression = {};
 
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );

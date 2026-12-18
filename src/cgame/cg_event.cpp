@@ -1,10 +1,49 @@
 // cg_event.c -- handle entity events at snapshot or playerstate transitions
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include "parazit_suppression_rules.h"
 
 extern void CG_StartShakeCamera( float param );
 extern void CG_Tracer( vec3_t source, vec3_t dest, int sparks );
 //==========================================================================
+
+// Only normal local first-person play receives this cosmetic cue.
+bool CG_LocalSuppressionEligible() {
+    if (!cg_parazitSuppression.integer || !cg_draw2D.integer || !cg.snap ||
+        cg.cameraMode || cg.renderingThirdPerson || cg.demoPlayback ||
+        cg.mvTotalClients > 0 || cg.showGameView || cg.zoomedBinoc) return false;
+    const playerState_t &ps = cg.snap->ps;
+    return ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
+        ps.stats[STAT_HEALTH] > 0 && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+        (ps.persistant[PERS_TEAM] == TEAM_AXIS || ps.persistant[PERS_TEAM] == TEAM_ALLIES);
+}
+
+static void CG_RecordSuppressionImpact(const vec3_t impact, int shooter) {
+    if (!CG_LocalSuppressionEligible()) { cg.suppression = {}; return; }
+    if (shooter < 0 || shooter >= cgs.maxclients || shooter >= MAX_CLIENTS ||
+        shooter == cg.clientNum || !cgs.clientinfo[shooter].infoValid) return;
+    const auto team = cgs.clientinfo[shooter].team;
+    const playerState_t &ps = cg.snap->ps;
+    if ((team != TEAM_AXIS && team != TEAM_ALLIES) || team == ps.persistant[PERS_TEAM]) return;
+    if (!parazit::SuppressionCanRefresh(cg.time, cg.suppression.time, cg.suppression.strength)) return;
+
+    vec3_t eye, delta;
+    VectorCopy(ps.origin, eye);
+    eye[2] += ps.viewheight;
+    VectorSubtract(impact, eye, delta);
+    const float strength = parazit::SuppressionImpactStrength(DotProduct(delta, delta));
+    if (strength <= 0.f) return;
+    trace_t trace;
+    CG_Trace(&trace, eye, nullptr, nullptr, impact, ps.clientNum, MASK_SOLID);
+    if (trace.startsolid || trace.allsolid) return;
+    // The impact may lie just inside the surface. Reject occluded impacts
+    // unless the trace reaches the immediate endpoint (snap rounding).
+    VectorSubtract(impact, trace.endpos, delta);
+    if (DotProduct(delta, delta) > 4.f * 4.f) return;
+    cg.suppression.strength = parazit::SuppressionAfterImpact(
+        parazit::SuppressionLevel(cg.time, cg.suppression.time, cg.suppression.strength), strength);
+    cg.suppression.time = cg.time;
+}
 
 static void CG_BotDebugLine(vec3_t start, vec3_t end, vec3_t color)
 {
@@ -2647,6 +2686,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_MG42BULLET_HIT_WALL:
 		DEBUGNAME("EV_MG42BULLET_HIT_WALL");
+		CG_RecordSuppressionImpact(es->pos.trBase, es->otherEntityNum2);
 		ByteToDir( es->eventParm, dir );
 		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD, es->otherEntityNum2, es->origin2[0], es->effect1Time );
 		break;
@@ -2659,6 +2699,7 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 
 	case EV_BULLET_HIT_WALL:
 		DEBUGNAME("EV_BULLET_HIT_WALL");
+		CG_RecordSuppressionImpact(es->pos.trBase, es->otherEntityNum);
 		ByteToDir( es->eventParm, dir );
 		CG_Bullet( es->pos.trBase, es->otherEntityNum, dir, qfalse, ENTITYNUM_WORLD, es->otherEntityNum2, es->origin2[0], 0 );
 		break;

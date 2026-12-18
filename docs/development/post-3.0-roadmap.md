@@ -13,9 +13,9 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 2.5.3 | Two-client connection announcements | Runtime blocked pending real authorized two-client session |
 | 2.6.0–2.6.9 | Equipment, combat systems, approved arsenal audit, release validation | Pending audit |
 | 2.7.0–2.7.9 | Web API, administration, player data, theme, packaging | Pending audit; authentication, authorization, minimization, rate limits |
-| 136 | Suppression Effect | Pending audit |
+| 136 | Suppression Effect | Implemented optional visual cue on nearby visible enemy wall impacts; runtime pending |
 | 137 | Shell Shock | Implemented with Combat 9; runtime pending |
-| 138 | Destructible Helmets | Pending audit |
+| 138 | Destructible Helmets | Existing: first eligible head hit removes helmet and protection; optional ammo-pack replacement; runtime pending |
 | 139 | Bleeding System | Implemented; final build/CI and runtime verification pending |
 | 142 | Weapon Melee | Pending audit |
 | 147 | Advanced Health Indicator | Implemented: optional own HP/capacity and Medic teammate HP/distance/injury severity; current build/runtime verification pending |
@@ -164,3 +164,14 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - New archived client-only `cg_parazitKillFeedAnim=0` and `cg_parazitKillFeedAnimTime=200` (80–600 ms), exposed in Display. Existing PM_DEATH rows ease into their original position, fade using the existing lifetime, and slide subtly on exit. Icon and text move together, constrained by available screen width; icon tint, event ordering, counts, filters, console/chat and non-death popups remain intact. Guard zero fade and out-of-range opacity. No network, server, media, stats or database changes.
 - Existing native pure-rule suite extended with entrance, exit, disabled, short-duration, expired, zero-fade and clock-reset cases; compilation and execution with C++11 and warnings-as-errors passed. Linux x86_64 client, server and UI modules rebuilt successfully; 11 combat media package cases and 2 profile menu cases passed. Actual ET gameplay/rendering and remote CI verification remain pending.
+
+### Visual increment — suppression (136)
+
+- Client-only, default-off `cg_parazitSuppression` in Display. Existing ordinary and MG42 wall impact events with a valid hostile player trigger a local bounded screen-edge darkening only when near the local player's eye and unobstructed by solid geometry. Unknown/friendly/self shooters, flesh hits, observers, demos, third-person and inactive players are excluded. Rate-limited fading, capped intensity and reset on map restart/respawn/transitions; shell shock takes precedence. No Bullet Whizz audio, near-miss trajectory reconstruction, aim, movement, damage, protocol, assets or gameplay statistics changes.
+- Pure native rule tests cover radius, expiry, time rewind, accumulation and rate limiting; runtime scenarios in MANUAL_GAMEPLAY_TESTS remain pending.
+
+### Existing feature audit — destructible helmets (138)
+
+- No duplicate helmet health system: `Client.cpp` already applies first-headshot protection (except scoped-rifle cases), sends `EV_LOSE_HAT`, and sets `EF_HEADSHOT`. Client event rendering calls `CG_LoseHat`; `cg_players.cpp` suppresses the equipped hat/rank attachments while the flag is set. `BG_AddMagicAmmo` in `bg_misc.cpp` restores the helmet when `g_weapons` includes `SBW_HELMET` (16384). Existing pop command, respawn, HUD portrait and other approved hit paths remain intact. Verify stock loss/restoration and damage behavior in actual gameplay; no new gameplay implementation claimed.
+
+- Build evidence: clean Linux x86_64 release client/server/UI modules linked successfully; C++11 native rules passed with warnings as errors, generated combat assets verified (11), combat media package tests (11) and player profile menu tests (2) passed. Actual ET gameplay/rendering remains unverified.

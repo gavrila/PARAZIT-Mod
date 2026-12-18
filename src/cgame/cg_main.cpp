@@ -300,6 +300,7 @@ vmCvar_t cg_damageIndicatorOpacity;
 vmCvar_t cg_damageIndicatorDuration;
 vmCvar_t cg_damageIndicatorIntensity;
 vmCvar_t cg_shellShockEffects;
+vmCvar_t cg_parazitSuppression;
 vmCvar_t cg_parazitWeaponRecoil;
 vmCvar_t cg_parazitRecoilScale;
 vmCvar_t cg_parazitRecoilRecovery;
@@ -618,6 +619,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_damageIndicatorDuration, "cg_damageIndicatorDuration", "650", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorIntensity, "cg_damageIndicatorIntensity", "100", CVAR_ARCHIVE },
 	{ &cg_shellShockEffects, "cg_shellShockEffects", "7", CVAR_ARCHIVE },
+	{ &cg_parazitSuppression, "cg_parazitSuppression", "0", CVAR_ARCHIVE },
 	{ &cg_parazitWeaponRecoil, "cg_parazitWeaponRecoil", "0", CVAR_ARCHIVE },
 	{ &cg_parazitRecoilScale, "cg_parazitRecoilScale", "100", CVAR_ARCHIVE },
 	{ &cg_parazitRecoilRecovery, "cg_parazitRecoilRecovery", "100", CVAR_ARCHIVE },
@@ -818,6 +820,8 @@ void CG_UpdateCvars( void ) {
             trap_Cvar_Update( cv->vmCvar );
             if(cv->modificationCount != cv->vmCvar->modificationCount) {
                 cv->modificationCount = cv->vmCvar->modificationCount;
+
+                if (cv->vmCvar == &cg_parazitSuppression || cv->vmCvar == &cg_draw2D) cg.suppression = {};
 
                 // Check if we need to update any client flags to be sent to the server
                 if (cv->vmCvar == &cg_autoAction || cv->vmCvar == &cg_autoReload ||
