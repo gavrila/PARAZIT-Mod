@@ -27,6 +27,9 @@ ASSETS = {
     "generate_shellshock_audio.py": (
         "pak/sound/parazit/shellshock_ring.wav",
     ),
+    "generate_parazit_announcer.py": (
+        "pak/sound/parazit/announcer_ready.wav",
+    ),
 }
 
 RESTRICTED_ASSETS = {

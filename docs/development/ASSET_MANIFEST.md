@@ -11,6 +11,7 @@ Remaining reproducible combat media:
 - `models/parazit/charges/bomb_{world,held,pickup}.md3`, `bomb_metal.tga`, `icons/parazit_bomb.tga`: original weathered-metal spherical Bomb artwork; procedural, no imported reference images.
 - `sound/parazit/explosion_tail.wav`: original generated explosion audio.
 - `sound/parazit/shellshock_ring.wav`: original generated shell-shock ringing audio.
+- `sound/parazit/announcer_ready.wav`: original generated PARAZIT round-ready cue.
 - `scripts/parazit_charges.shader`: charge rendering configuration.
 
 Original project media is licensed under CC BY 4.0 (see `ASSET_LICENSE.txt`).
