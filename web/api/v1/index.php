@@ -31,7 +31,8 @@ function parazit_https(): bool
         return true;
     }
 
-    return isset($_SERVER['HTTP_X_FORWARDED_PROTO']) &&
+    return getenv('PARAZIT_API_TRUST_PROXY') === '1' &&
+        isset($_SERVER['HTTP_X_FORWARDED_PROTO']) &&
         strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https';
 }
 

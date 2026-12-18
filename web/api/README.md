@@ -8,9 +8,10 @@ It is intentionally read-only and does not connect to the game database.
 - `GET /api/v1/health` — public service/version and theme metadata.
 - `GET /api/v1/theme` — public Game Plus theme compatibility metadata.
 
-The implementation rejects non-GET requests, requires HTTPS (including a
-trusted `X-Forwarded-Proto: https` reverse-proxy value), emits JSON only, and
-adds conservative security headers. A protected route must use a Bearer token
+The implementation rejects non-GET requests, requires HTTPS, and emits JSON
+only with conservative security headers. If TLS terminates at a trusted
+reverse proxy, set `PARAZIT_API_TRUST_PROXY=1` before accepting
+`X-Forwarded-Proto: https`; the header is ignored by default. A protected route must use a Bearer token
 from `PARAZIT_API_READ_TOKEN`; token comparison is constant-time. APCu is
 required for protected-route rate limiting and requests fail closed when it is
 unavailable.
