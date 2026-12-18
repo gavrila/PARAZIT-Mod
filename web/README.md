@@ -27,3 +27,12 @@ separate reviewed web release.
 The initial read-only API foundation is under `api/`. It exposes only health
 and authenticated theme metadata; it does not expose game statistics or
 administrative operations.
+
+The integration archive is generated with:
+
+```text
+python build-tools/package_web_integration.py
+```
+
+The command writes the archive and checksum under `release/`, which are build
+outputs and must not be committed or deployed automatically.
