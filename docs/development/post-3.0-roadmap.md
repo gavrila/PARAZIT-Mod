@@ -22,7 +22,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 151 | Construction Progress HUD | Implemented stage/build and emplaced-gun repair percent/bar, exact objective name/stage on compatible servers; runtime pending |
 | 155 | Artillery Warning HUD | Enhanced existing friendly artillery hint with optional high-contrast banner and bounded refresh/expiry; runtime pending |
 | 158 | Sniper Breath Control | Pending audit |
-| 160 | Disguise Indicator | Existing own disguise icon and uniform mechanics; further behavior pending |
+| 160 | Disguise Indicator | Existing own disguise icon augmented with optional active/lost label; runtime pending |
 | 165 | Cinematic Death Camera | Existing kill/death camera; scope audit pending; retired cameras excluded |
 | 168 | Spectator MultiView | Existing client/server MultiView; permissions and behavior audit pending |
 | 169 | Best Kill of the Match | Pending audit |
@@ -182,3 +182,11 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Optional `cg_parazitArtilleryAlert 0` in Display replaces the stock icon/text with a prominent high-contrast banner; stock presentation remains default. No enemy disclosure, direction, countdown, new audio, or new server protocol. Existing command has no directional or timing metadata beyond the zone flag, so no fabricated information is displayed. Runtime pending.
 
 - Build evidence: Linux x86_64 release client/server/UI rebuilt and linked; C++11 pure-rule tests with warnings-as-errors and all 13 Python package/profile cases passed. Interactive ET and other-platform CI pending.
+
+### HUD increment — disguise status (160)
+
+- Existing uniform powerup, disguise acquisition/loss, objective priority and level-four Field Ops detection are unchanged. Optional `cg_parazitDisguiseStatus 0` adds a local active label beside the uniform icon or a brief loss label after the authoritative local Covert Ops snapshot changes from disguised to undisguised within one life. No new enemy information, server state, stats, protocol or audio. Cleared on cvar change, respawn, invalid transitions and map restart. Objective icons take precedence. Runtime pending.
+
+- Build evidence: Linux x86_64 release client/server/UI rebuilt and linked; C++11 pure-rule tests with warnings-as-errors and all 13 Python package/profile cases passed. Interactive ET and other-platform CI pending.
+
+- Next audit checkpoint: 142 generic weapon melee remains missing (existing knife/throwing knife is not a new rifle-butt mechanic; do not reuse retired Zombie Mode melee). 158 must preserve matching server CalcMuzzlePoints and client CG_ZoomSway calculations; verify existing aim-spread and stamina state before adding any optional control.

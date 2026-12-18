@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add optional own disguise status label (`cg_parazitDisguiseStatus 0`), extending the existing uniform icon with active/lost feedback from local snapshots only. No additional enemy disguise detection.
+
 - Add optional high-contrast friendly artillery warning banner (`cg_parazitArtilleryAlert 0`); use the existing private friendly-zone signal with immediate entry, periodic refresh and timeout/exit cleanup. Stock hint remains the default.
 
 - Add optional visual suppression (`cg_parazitSuppression 0`): bounded, fading screen-edge darkening from nearby visible enemy wall impacts, including manned MG42 impacts with a known hostile shooter. Disabled by default; no Bullet Whizz audio, aim/movement changes, statistics or network fields.

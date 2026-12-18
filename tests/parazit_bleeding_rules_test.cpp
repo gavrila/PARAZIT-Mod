@@ -8,6 +8,7 @@
 #include "../src/cgame/parazit_killfeed_rules.h"
 #include "../src/cgame/parazit_suppression_rules.h"
 #include "../src/bgame/parazit_artillery_warning_rules.h"
+#include "../src/cgame/parazit_disguise_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -239,5 +240,13 @@ int main() {
         !ArtilleryWarningVisible(true, 3500, 1000) && !ArtilleryWarningVisible(false, 1000, 1000) &&
         !ArtilleryWarningVisible(true, 999, 1000),
         "friendly artillery hint expires, clears and handles rewind");
+    check(DisguiseStatus(true, true, true, false, false, 100, 0) == DisguiseCue::Active &&
+        DisguiseStatus(true, true, false, false, true, 1899, 100) == DisguiseCue::Lost &&
+        DisguiseStatus(true, true, false, false, true, 1900, 100) == DisguiseCue::None &&
+        DisguiseStatus(true, true, false, false, true, 99, 100) == DisguiseCue::None &&
+        DisguiseStatus(false, true, true, false, true, 100, 100) == DisguiseCue::None &&
+        DisguiseStatus(true, false, true, false, true, 100, 100) == DisguiseCue::None &&
+        DisguiseStatus(true, true, true, true, true, 100, 100) == DisguiseCue::None,
+        "disguise status is own-only, opt-in, expires and preserves objective priority");
 	return 0;
 }

@@ -3,6 +3,7 @@
 
 #include "parazit_hud_values.h"
 #include "parazit_suppression_rules.h"
+#include "parazit_disguise_rules.h"
 #include <bgame/parazit_artillery_warning_rules.h>
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
@@ -5961,6 +5962,29 @@ static void CG_DrawPlayerStats( void ) {
 	} else if ( ps->powerups[PW_OPS_DISGUISED] ) { // Disguised?
 		CG_DrawPic( Ccg_WideX(SCREEN_WIDTH) - 40, SCREEN_HEIGHT - 140 - value, 36, 36, ps->persistant[PERS_TEAM] == TEAM_AXIS ? cgs.media.alliedUniformShader : cgs.media.axisUniformShader );
 	}
+    // Augment the local uniform icon without introducing enemy detection or
+    // changing the objective icon priority. Read only the local snapshot.
+    const bool ownCovert = ps->clientNum == cg.clientNum && ps->pm_type == PM_NORMAL &&
+        ps->stats[STAT_HEALTH] > 0 && ps->stats[STAT_PLAYER_CLASS] == PC_COVERTOPS &&
+        !(ps->pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+        (ps->persistant[PERS_TEAM] == TEAM_AXIS || ps->persistant[PERS_TEAM] == TEAM_ALLIES) &&
+        !cg.demoPlayback && !cg.cameraMode && !cg.showGameView && cg.mvTotalClients == 0;
+    const auto cue = parazit::DisguiseStatus(cg_parazitDisguiseStatus.integer != 0, ownCovert,
+        ps->powerups[PW_OPS_DISGUISED] != 0,
+        ps->powerups[PW_REDFLAG] || ps->powerups[PW_BLUEFLAG],
+        cg.disguiseLost.active, cg.time, cg.disguiseLost.time);
+    if (cue != parazit::DisguiseCue::None) {
+        const bool active = cue == parazit::DisguiseCue::Active;
+        const char *label = CG_TranslateString(active ? "DISGUISED" : "DISGUISE LOST");
+        const int right = static_cast<int>(Ccg_WideX(SCREEN_WIDTH) - 44);
+        const int top = SCREEN_HEIGHT - 140 - value + 12;
+        const int width = CG_DrawStrlen(label) * TINYCHAR_WIDTH;
+        vec4_t bg = {.06f, .08f, .07f, .78f};
+        vec4_t fg = {active ? .62f : 1.f, active ? .92f : .65f, active ? .66f : .28f, 1.f};
+        CG_FillRect(right - width - 8, top - 3, width + 8, TINYCHAR_HEIGHT + 6, bg);
+        CG_DrawStringExt(right - width - 4, top, label, fg, qfalse, qtrue,
+            TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0);
+    }
 }
 
 static char statsDebugStrings[6][512];

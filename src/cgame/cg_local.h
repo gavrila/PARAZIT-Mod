@@ -1002,6 +1002,7 @@ typedef struct {
 		int time;
 		float strength;
 	} suppression; // visual-only local impact cue
+	struct { int time; bool active; } disguiseLost; // local snapshot transition
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 
@@ -2598,6 +2599,7 @@ extern vmCvar_t cg_damageIndicatorDuration;
 extern vmCvar_t cg_damageIndicatorIntensity;
 extern vmCvar_t cg_shellShockEffects;
 extern vmCvar_t cg_parazitSuppression;
+extern vmCvar_t cg_parazitDisguiseStatus;
 bool CG_LocalSuppressionEligible();
 extern vmCvar_t cg_parazitWeaponRecoil;
 extern vmCvar_t cg_parazitRecoilScale;

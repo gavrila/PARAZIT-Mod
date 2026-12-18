@@ -328,3 +328,7 @@ These checks are planned, not recorded as passed.
 ### Artillery warning HUD (post-3.0, feature 155)
 
 - [ ] Verify immediate stock hint when entering a pending friendly artillery zone; with enhanced banner enabled, verify readability at 4:3 and widescreen. Confirm enemy artillery alone does not trigger it. Stay in zone across refreshes and leave it, disable server/client hints, die, respawn, join spectator/Limbo, map restart and demo playback. Without a refresh the hint must vanish after 2500 ms even on an older server. No simulated countdown or enemy position.
+
+### Disguise status (post-3.0, feature 160)
+
+- [ ] Enable Disguise status in Display. As Covert Ops on both teams, acquire a uniform, verify the existing icon with active label, then lose the disguise and verify the 1.8 s loss label. Reacquire, switch class/team, die/respawn, follow/spectate, record/play demo, disable setting and capture objective. Verify no enemy status or disclosure changes and no overlay overlap in both HUD layouts.

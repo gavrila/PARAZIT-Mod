@@ -218,6 +218,7 @@ void CG_Respawn( qboolean revived ) {
 	cg.constructionHud = {};
 	cg.shellShock = {};
 	cg.suppression = {};
+	cg.disguiseLost = {};
 	cg.artilleryHintActive = false;
 	cg.serverRespawning = qfalse;	// Arnout: just in case
 
@@ -401,8 +402,16 @@ static void CG_UpdateCombatHud(const playerState_t *ps, const playerState_t *ops
         cg.constructionHud = {};
         cg.shellShock = {};
         cg.suppression = {};
+        cg.disguiseLost = {};
         cg.artilleryHintActive = false;
         return;
+    }
+    if (!cg_parazitDisguiseStatus.integer || ps->stats[STAT_PLAYER_CLASS] != PC_COVERTOPS ||
+        ops->stats[STAT_PLAYER_CLASS] != PC_COVERTOPS || ps->powerups[PW_OPS_DISGUISED]) {
+        cg.disguiseLost = {};
+    } else if (ops->powerups[PW_OPS_DISGUISED]) {
+        cg.disguiseLost.time = cg.time;
+        cg.disguiseLost.active = true;
     }
     if (!cg_constructionProgress.integer || ps->stats[STAT_PLAYER_CLASS] != PC_ENGINEER ||
         ps->serverCursorHint != HINT_CONSTRUCTIBLE) cg.constructionHud = {};

@@ -1229,6 +1229,7 @@ static void CG_MapRestart( void ) {
 	cg.constructionHud = {};
 	cg.shellShock = {};
 	cg.suppression = {};
+	cg.disguiseLost = {};
 	cg.artilleryHintActive = false;
 
 	if ( cg_showmiss.integer ) {

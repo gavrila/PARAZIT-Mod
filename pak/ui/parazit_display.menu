@@ -63,7 +63,8 @@ menuDef {
 	YESNO(  LEFT_X+2, 324, (SUBWINDOW_WIDTH)-4, 10, "^7Wounded Player Names:",  .2, 8, "cg_woundedNames",        "Draw names above players waiting for revives" )
 	YESNO(  LEFT_X+2, 336, (SUBWINDOW_WIDTH)-4, 10, "^7Descriptive Text:",      .2, 8, "cg_descriptiveText",     "Show Spectator Info" )
 	MULTI(  LEFT_X+2, 348, (SUBWINDOW_WIDTH)-4, 10, "^7Spectator Names:",      .2, 8, "cg_drawSpectatorNames",      cvarFloatList { "^dOff" 0 "^dShow (1)" 1 "^dShow (2)" 2 }, "Show spectator names" )
-	YESNO(  LEFT_X+2, 360, (SUBWINDOW_WIDTH)-4, 10, "^7Kill Notification:",      .2, 8, "cg_drawKillNotifications",     "Show kill notification" )
+	YESNO(  LEFT_X+2, 360, 142, 10, "^7Kill Notification:", .2, 8, "cg_drawKillNotifications", "Show kill notification" )
+	YESNO( LEFT_X+150, 360, 144, 10, "^7Disguise status:", .2, 8, "cg_parazitDisguiseStatus", "Label your own active disguise and briefly show disguise loss. No additional enemy detection." )
 	// RECHTE SPALTE //
 
 	// Utilities
