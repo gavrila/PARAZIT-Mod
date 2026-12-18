@@ -3481,6 +3481,7 @@ void ClientDisconnect( int clientNum ) {
 	if ( !ent->client ) {
 		return;
 	}
+	G_smvClearViews(ent);
 	G_ResetBleeding(ent);
 	G_ResetBodyInjuries(ent);
 	G_ResetExplosionSlowdown(ent);

@@ -156,6 +156,7 @@ extern vmCvar_t g_parazitNemesisXP;
 extern vmCvar_t g_parazitMVP;
 extern vmCvar_t g_parazitFirstBlood;
 extern vmCvar_t g_parazitKillCam;
+extern vmCvar_t g_parazitMultiView;
 extern vmCvar_t g_parazitObjectiveCam;
 extern vmCvar_t g_parazitCPR;
 extern vmCvar_t g_noReload;          // Unlimited ammo, clips auto-refill

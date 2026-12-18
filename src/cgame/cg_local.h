@@ -2387,6 +2387,7 @@ typedef struct {
 
 	int					sv_missileCams;     // g_missileCams from server (bitflags)
 	qboolean				sv_objectiveCam;    // g_parazitObjectiveCam server authorization
+	bool sv_multiView; // optional spectator portals
 	int					sv_customClassMaxHP; // g_classesMaxHP active (any class has non-zero)
 } cgs_t;
 
@@ -2849,6 +2850,7 @@ bool CG_DrawArtilleryCamera();
 void CG_DrawMissileCamera( void );
 int CG_MissileCameraBitForWeapon( weapon_t weapon );
 void CG_DrawKillCam( void );
+bool CG_DrawSpectatorMultiView( void );
 void CG_DrawSupportCamera( void );
 void CG_GetHudBackgroundColor( vec4_t out );
 void CG_GetHudBorderColor( vec4_t out );

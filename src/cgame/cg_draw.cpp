@@ -5,6 +5,7 @@
 #include "parazit_suppression_rules.h"
 #include "parazit_disguise_rules.h"
 #include <bgame/parazit_artillery_warning_rules.h>
+#include <bgame/parazit_multiview_rules.h>
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
 #include <bgame/parazit_arsenal.h>
@@ -3891,6 +3892,10 @@ static void CG_DrawSpectatorMessage( void ) {
 	str2 = BindingFromName( "+attack2" );
 	str = va( CG_TranslateString( "Press %s to follow previous player" ), str2 );
 	CG_DrawStringExt( 8, 178, str, colorWhite, qtrue, qtrue, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0 );
+    if (cgs.sv_multiView && cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
+        !(cg.snap->ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) && !cg.snap->ps.powerups[PW_BLACKOUT])
+        CG_DrawStringExt(8, 190, "MultiView: /mvactivate  /mvadd ID  /mvnone",
+            colorWhite, qtrue, qtrue, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0);
 
 #ifdef MV_SUPPORT
 	str2 = BindingFromName( "mvactivate" );
@@ -6857,6 +6862,56 @@ void CG_DrawSupportCamera( void ) {
 	vec4_t color = { 0.42f, 0.90f, 1.0f, 1.0f };
 	CG_DrawSmallStringColor( static_cast<int>(x), static_cast<int>(y) - 16,
 		CG_TranslateString("Support request"), color );
+}
+
+// Render only the authorized spectator's existing portal-merged snapshot.
+// Do not modify the main-view playerstate, aim, input, audio or spectator state.
+bool CG_DrawSpectatorMultiView( void ) {
+    if (!cgs.sv_multiView || !cg.snap || !cg_draw2D.integer || cg.demoPlayback ||
+        cg.cameraMode || cg.showGameView || cg.scoreBoardShowing ||
+        cg.intermissionStarted || !cg.refdef_current) return false;
+    const auto &ps = cg.snap->ps;
+    if (ps.clientNum != cg.clientNum || ps.persistant[PERS_TEAM] != TEAM_SPECTATOR ||
+        ps.pm_type != PM_SPECTATOR || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        ps.powerups[PW_BLACKOUT]) return false;
+    const unsigned int mask = static_cast<unsigned int>(ps.powerups[PW_MVCLIENTLIST]);
+    if (!mask) return false;
+    int count = 0;
+    for (int id = 0; id < MAX_MVCLIENTS && count < parazit::MultiViewWindowLimit; ++id) {
+        if (!(mask & parazit::MultiViewBit(id)) || id == cg.clientNum) continue;
+        const auto &ci = cgs.clientinfo[id];
+        auto &cent = cg_entities[id];
+        if (!ci.infoValid || !cent.currentValid || cent.currentState.eType != ET_PLAYER ||
+            (ci.team != TEAM_AXIS && ci.team != TEAM_ALLIES)) continue;
+
+        constexpr float width = 144.f, height = 100.f;
+        const float x = Ccg_WideX(SCREEN_WIDTH) - 2.f * (width + 8.f) + (count % 2) * (width + 8.f);
+        const float y = 208.f + (count / 2) * (height + 20.f);
+        float ax = x, ay = y, aw = width, ah = height;
+        CG_AdjustFrom640(&ax, &ay, &aw, &ah);
+        refdef_t refdef{};
+        refdef.x = static_cast<int>(ax);
+        refdef.y = static_cast<int>(ay);
+        refdef.width = static_cast<int>(aw);
+        refdef.height = static_cast<int>(ah);
+        if (refdef.width <= 0 || refdef.height <= 0) continue;
+        refdef.fov_x = 82.f;
+        refdef.fov_y = RAD2DEG(2.f * atan2(ah * tan(DEG2RAD(refdef.fov_x / 2.f)), aw));
+        refdef.time = cg.time;
+        memcpy(refdef.areamask, cg.snap->areamask, sizeof(refdef.areamask));
+        VectorCopy(cent.lerpOrigin, refdef.vieworg);
+        refdef.vieworg[2] += cent.currentState.eFlags & EF_PRONE ? PRONE_VIEWHEIGHT :
+            cent.currentState.eFlags & EF_CROUCHING ? CROUCH_VIEWHEIGHT : DEFAULT_VIEWHEIGHT;
+        AnglesToAxis(cent.lerpAngles, refdef.viewaxis);
+        CG_RenderSnapshotInset(&refdef);
+        vec4_t background = {0.f, 0.f, 0.f, .75f};
+        vec4_t foreground = {1.f, 1.f, 1.f, 1.f};
+        CG_FillRect(x, y - 14.f, width, 14.f, background);
+        CG_DrawSmallStringColor(static_cast<int>(x) + 4, static_cast<int>(y) - 13,
+            va("VIEW %d", id), foreground);
+        ++count;
+    }
+    return count > 0;
 }
 
 void CG_DrawKillCam( void ) {

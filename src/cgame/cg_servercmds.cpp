@@ -362,6 +362,7 @@ Parse newer CVARs from CS_PARAZITINFO2 (overflow from CS_PARAZITINFO)
 */
 void CG_ParseParazitinfo2( void) {
     const char* const info = cgs.rpcsParazitinfo2;
+    cgs.sv_multiView = !strcmp(Info_ValueForKey(info, "Q"), "1");
     // Missing key on older servers is explicitly off.
     cvars::bg_sniperBreath.set(!strcmp(Info_ValueForKey(info, "P"), "1") ? "1" : "0");
 

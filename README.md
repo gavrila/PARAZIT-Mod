@@ -21,6 +21,7 @@ See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified
 - Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
 - Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined MP40, Thompson, Sten and PPSh kills.
 - Enable `cg_compactSelector 1` for a short bank display, `cg_drawFireteamOverlay 2` for health gauges and `cg_obituaryLocation 2` for graphical death notifications.
+- Development option: `g_parazitMultiView 1` enables up to four free-spectator insets for authorized players in client slots 0–31. Use `/mvactivate`, `/mvadd ID`, `/mvdel ID`, `/mvnone`; both teams must be viewable.
 - Development option: `cg_parazitCinematicDeathCam 1` adds optional styling to the existing server-authorized kill camera in Cameras; no replay or extended feed.
 - Development option: `g_parazitSniperBreath 1` enables stationary scoped breath control with the existing Sprint key and stamina meter. Release to recover stamina.
 - Development option: `g_parazitWeaponMelee 1` enables an optional unbound `weaponmelee` control in Misc; only eligible classic primary weapons, with an enemy-only server trace and local swing. Knife statistics are shared.

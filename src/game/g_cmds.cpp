@@ -765,16 +765,14 @@ qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t
 	//
 	// execute the team change
 	//
+    if (team != oldTeam) G_smvAllRemoveSingleClient(ent - g_entities);
 
 	// DHM - Nerve
 	// OSP
 	if(team != TEAM_SPECTATOR) {
 		client->pers.initialSpawn = qfalse;
 		// no MV in-game
-		if(client->pers.mvCount > 0) {
-			G_smvRemoveInvalidClients(ent, TEAM_AXIS);
-			G_smvRemoveInvalidClients(ent, TEAM_ALLIES);
-		}
+        G_smvClearViews(ent);
 	}
 
 	// he starts at 'base'
@@ -793,7 +791,6 @@ qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t
 	if ( team == TEAM_SPECTATOR ) {
 		client->sess.spectatorTime = level.time;
 		if(!client->sess.referee) client->pers.invite = 0;
-		if(team != oldTeam) G_smvAllRemoveSingleClient(ent - g_entities);
 	}
 
 	G_LeaveTank( ent, qfalse );

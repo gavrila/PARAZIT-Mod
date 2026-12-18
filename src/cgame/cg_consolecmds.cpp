@@ -1331,6 +1331,16 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand("mvallies");
 	trap_AddCommand("mvall");
 	trap_AddCommand("mvnone");
+#else
+    // Streamlined spectator insets use native server commands; the old
+    // snapshot-mutating MultiView window UI remains disabled.
+    trap_AddCommand("mvactivate");
+    trap_AddCommand("mvadd");
+    trap_AddCommand("mvdel");
+    trap_AddCommand("mvaxis");
+    trap_AddCommand("mvallies");
+    trap_AddCommand("mvall");
+    trap_AddCommand("mvnone");
 #endif
 	trap_AddCommand("notready");
 	trap_AddCommand("pause");

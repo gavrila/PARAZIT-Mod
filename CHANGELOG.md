@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add opt-in spectator MultiView (`g_parazitMultiView 0`). Reuse native private snapshot portals and the existing 32-slot mask with up to four inset views per authorized free spectator, strict ID and permission checks, immediate lifecycle cleanup and a global portal cap. The legacy snapshot-mutating window UI remains disabled; no private ammo/health packing, new protocol fields or live-player access.
+
 - Add optional cinematic styling for the existing private kill-camera inset (`cg_parazitCinematicDeathCam 0`): bounded inward zoom and lifetime bar. Restrict its lifetime to the local player's actual death transition, clear stale state across respawn/map changes, and suppress spectator, Limbo, demo and unrelated camera views. No new snapshot or recorded replay.
 
 - Add optional Sniper Breath Control (`g_parazitSniperBreath 0`): hold the existing Sprint control while stationary with a ready classic scoped weapon to spend existing stamina for faster stock aim-spread recovery. Server and client share the movement rule; normal sway formulas, minimum sway and recoil remain unchanged.

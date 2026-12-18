@@ -87,6 +87,7 @@ NOTES = {
     "g_parazitDynamicDeaths": "Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.",
     "g_parazitFirstBlood": "Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).",
     "g_parazitMVP": "Announce the highest-scoring human player at live match end (0: off, 1: on).",
+    "g_parazitMultiView": "Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31.",
     "g_parazitKillCam": "Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.",
     "g_airstrikeCooldown": "Per-player delay in seconds between airstrike marker throws (0: disabled, maximum: 300).",
     "g_artilleryCooldown": "Per-player delay in seconds between accepted artillery calls (0: disabled, maximum: 300).",

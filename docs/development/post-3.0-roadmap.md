@@ -24,7 +24,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 158 | Sniper Breath Control | Implemented opt-in stationary scoped stamina/recovery control; runtime pending |
 | 160 | Disguise Indicator | Existing own disguise icon augmented with optional active/lost label; runtime pending |
 | 165 | Cinematic Death Camera | Existing private kill camera hardened with optional cinematic styling; runtime pending |
-| 168 | Spectator MultiView | Existing client/server MultiView; permissions and behavior audit pending |
+| 168 | Spectator MultiView | Opt-in private spectator insets using existing portals; runtime pending |
 | 169 | Best Kill of the Match | Pending audit |
 | 173 | Advanced Damage Indicator | Implemented optional eight-sector HUD with palette/opacity/duration/intensity; runtime pending |
 | 174 | Advanced Hitmarker | Implemented optional body/head/confirmed elimination cues, palettes, duration and independent sound; runtime pending |
@@ -204,3 +204,10 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - Existing server permission `g_parazitKillCam` and private `xdeath` command retain their wire format. Camera requires a connected living enemy attacker, active match and a local living-to-dead snapshot transition of the same life; client cancels on expiry, rewind, respawn, map restart, invalid target, follow/Limbo/spectator/demo/MultiView. HUD and conflicting view states suppress rendering.
 - New optional client-only `cg_parazitCinematicDeathCam 0` in Cameras adds a modest inward zoom and lifetime bar within the existing 2500 ms inset. No new snapshot data, spectator portal, replay, or additional camera category. Panzerfaust camera and permanent camera removals remain untouched. Interactive validation pending.
 - Validation: clean Linux x86_64 game/cgame/UI release build, camera rules (C++17 with warnings-as-errors), 13 Python package/profile tests and generated server cvar checks passed. Other-platform CI and visual validation pending.
+
+### 168 — Spectator MultiView
+
+- Audit: legacy `MV_SUPPORT` was disabled. The dormant command path had an out-of-range client index, unchecked deletion, signed mask shifts, unsafe live-player/limbo transitions and stale permission/portal concerns. The old client window path mutates the authoritative snapshot's playerstate. It is not enabled.
+- New server opt-in `g_parazitMultiView 0` reuses the native single-client PVS merge portals and existing `PW_MVCLIENTLIST` mask. Require a connected free spectator who may follow both teams (a portal merges a whole PVS). No forced team or life changes. Validate slot and target; cap four views per spectator and 32 globally, preserve a conservative entity-capacity reserve. Recheck permissions each portal frame and remove views on target/recipient disconnect, team change, cvar disable, intermission and invalid target. Require explicit selection after map restart rather than restoring potentially reused slots.
+- Client displays at most four compact insets from the already merged snapshot without changing the main-view playerstate or packing private health/ammo/charge data. Renderer obeys server authorization via optional PARAZITINFO2 key Q, spectator state, blackout, scoreboard and HUD settings. Existing weapon/missile/kill cameras are unchanged. Commands: `/mvactivate`, `/mvadd ID`, `/mvdel ID`, `/mvaxis`, `/mvallies`, `/mvall`, `/mvnone`. Existing ABI supports slots 0–31 only; no 64-slot expansion or recorded replay. Interactive permission, rendering and performance validation pending.
+- Validation: Linux x86_64 game/cgame/UI release rebuild, C++11 access/ID/capacity rules with warnings-as-errors, C++17 camera rules, 13 Python package/profile tests and generated cvar checks passed. CI and in-game multi-client tests pending. Next audit: 169 Best Kill of the Match, then 176 Objective Progress HUD and 204 Welcome Menu.

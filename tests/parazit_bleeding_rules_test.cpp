@@ -11,6 +11,7 @@
 #include "../src/cgame/parazit_disguise_rules.h"
 #include "../src/bgame/parazit_melee_rules.h"
 #include "../src/bgame/parazit_sniper_breath_rules.h"
+#include "../src/bgame/parazit_multiview_rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -270,5 +271,19 @@ int main() {
         BreathRemaining(50, 20) == 0 &&
         BreathRemaining(0, 100) == 0 && BreathRemaining(100, -1) == 100,
         "sniper breath stamina cost is time-based, bounded and cannot underflow");
+    check(MultiViewSlotAllowed(31, 64) && !MultiViewSlotAllowed(32, 64) &&
+        !MultiViewSlotAllowed(-1, 64) && !MultiViewSlotAllowed(8, 8) &&
+        MultiViewBit(31) == 0x80000000u && MultiViewBit(32) == 0u &&
+        MultiViewBit(-1) == 0u, "MultiView slots and mask are bounded");
+    check(MultiViewAccess(true, true, true, true, true) &&
+        !MultiViewAccess(false, true, true, true, true) &&
+        !MultiViewAccess(true, false, true, true, true) &&
+        !MultiViewAccess(true, true, false, true, true) &&
+        !MultiViewAccess(true, true, true, false, true) &&
+        !MultiViewAccess(true, true, true, true, false),
+        "MultiView requires free authorized spectator and permission for both teams");
+    check(MultiViewCapacity(3, 31, true) && !MultiViewCapacity(4, 31, true) &&
+        !MultiViewCapacity(3, 32, true) && !MultiViewCapacity(0, 0, false) &&
+        !MultiViewCapacity(-1, 0, true), "MultiView has per-viewer and global portal caps");
 	return 0;
 }

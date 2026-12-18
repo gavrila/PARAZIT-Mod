@@ -2718,6 +2718,7 @@ void G_smvDel_cmd(gentity_t *ent);
 //
 void G_smvAddView(gentity_t *ent, int pID);
 void G_smvAllRemoveSingleClient(int pID);
+void G_smvClearViews(gentity_t *ent);
 unsigned int G_smvGenerateClientList(gentity_t *ent);
 qboolean G_smvLocateEntityInMVList(gentity_t *ent, int pID, qboolean fRemove);
 void G_smvRegenerateClients(gentity_t *ent, int clientList);

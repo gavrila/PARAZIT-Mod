@@ -2092,10 +2092,8 @@ void SpectatorClientEndFrame( gentity_t *ent )
 	// we are at a free-floating spec state for a player,
 	// set speclock status, as appropriate
 	//	 --> Can we use something besides a powerup slot?
-	if(ent->client->pers.mvCount < 1) {
-		ent->client->ps.powerups[PW_BLACKOUT] = (G_blockoutTeam(ent, TEAM_AXIS) * TEAM_AXIS) |
-												(G_blockoutTeam(ent, TEAM_ALLIES) * TEAM_ALLIES);
-	}
+    ent->client->ps.powerups[PW_BLACKOUT] = (G_blockoutTeam(ent, TEAM_AXIS) * TEAM_AXIS) |
+        (G_blockoutTeam(ent, TEAM_ALLIES) * TEAM_ALLIES);
 }
 
 

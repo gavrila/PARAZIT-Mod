@@ -2031,7 +2031,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		trap_S_Respatialize( cg.snap->ps.clientNum, cg.refdef.vieworg, cg.refdef.viewaxis, inwater );
 
 		// Keep the entire artillery mission in view when cameras compete.
-		if (!CG_DrawArtilleryCamera()) {
+		if (!CG_DrawSpectatorMultiView() && !CG_DrawArtilleryCamera()) {
 			CG_DrawMissileCamera();
 			CG_DrawKillCam();
 			CG_DrawSupportCamera();

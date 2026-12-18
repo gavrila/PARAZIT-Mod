@@ -181,6 +181,18 @@ team-balance scenarios.
   scoreboard, HUD-off, and disabled server/client camera. Confirm no new
   server portal, replay or data; Panzerfaust camera remains unchanged.
 
+- [ ] With `g_parazitMultiView 0` (default), no MultiView portals or insets
+  may be created. With it enabled, use a matching client as a free spectator
+  with both teams viewable. Add/remove slots using the documented commands,
+  test four simultaneous insets and slot 31, invalid IDs -1/32/64, malformed
+  input, duplicates, global cap and server entity reserve. Verify no forced
+  team switch or respawn; live players, limbo, following spectators and
+  spectators denied access to either team cannot add views. Lock a team,
+  remove invites, disable the cvar, disconnect targets/viewer, switch teams,
+  restart map, enter intermission and verify portals/list/insets disappear
+  without leaking data or changing the normal spectator view. Check rendering
+  with 4:3/widescreen, HUD-off, scoreboard and crowded maps.
+
 ## Baseline and Last Man Standing
 
 - [ ] Run Objective gameplay with random events off.
