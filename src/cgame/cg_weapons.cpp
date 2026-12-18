@@ -5470,6 +5470,11 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, in
 			
 				// some debris particles
 				CG_AddBulletParticles( origin, dir, 20, 800, 3 + rand()%6, 1.0);	// rand scale
+				if ( cg_parazitImpactEffects.integer ) {
+					// Reuse the stock particle materials for a restrained,
+					// client-only second burst. The default path is unchanged.
+					CG_AddBulletParticles( origin, dir, 28, 650, 2 + rand()%3, 0.35 );
+				}
 
 				// just do a little one
 				if (sfx && (rand()%3 == 0)) {

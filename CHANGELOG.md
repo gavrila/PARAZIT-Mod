@@ -5,6 +5,7 @@
 ### Added
 
 - Add optional client-only muzzle-flash lighting (`cg_parazitMuzzleFlash 0` by default), using each weapon's existing flash color and tag origin without changing stock flash models, sounds, gameplay, protocol, or media.
+- Add optional client-only bullet-impact detail (`cg_parazitImpactEffects 0` by default), adding a bounded second dust/debris burst with existing impact materials while preserving stock impact marks, sounds, gameplay and protocol.
 
 - Add optional native private Evidence Review dashboard (`g_parazitEvidenceDashboard 0`), combining current PRZAC status, authorized aggregate cheating-allegation counts and map-local SMG review samples for a selected authenticated player. Explicit request, separate permissions, transient 30-second snapshot and no automated enforcement.
 

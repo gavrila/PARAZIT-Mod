@@ -36,7 +36,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 | 210 | Anti-Cheat Evidence Dashboard | Implemented optional native private on-demand moderator dashboard; runtime pending |
 | 223 | Dynamic Rain Effects | Existing map-authored atmospheric effects; dynamic extension audit pending |
 | 224 | Improved Muzzle Flash | Implemented optional client-only local muzzle lighting; runtime pending |
-| 225 | Bullet Impact Effects | Existing bullet impact particles; improvement audit pending |
+| 225 | Bullet Impact Effects | Implemented optional client-only impact detail; runtime pending |
 | 226 | Improved Smoke Grenades | Existing smoke effects; improvement audit pending |
 | 227 | Weapon Sound Overhaul | Pending audit |
 | 228 | Indoor and Outdoor Sound Effects | Pending audit |
