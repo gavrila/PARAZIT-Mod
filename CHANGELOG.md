@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add supplied Game Plus e107 theme source under `web/e107_themes/gameplus/`, a credential-free read-only API foundation under `web/api/`, a design preview under `web/preview/`, and deterministic web integration packaging with SHA-256 output. No live deployment or production data is included.
+
 - Add optional client-only muzzle-flash lighting (`cg_parazitMuzzleFlash 0` by default), using each weapon's existing flash color and tag origin without changing stock flash models, sounds, gameplay, protocol, or media.
 - Add optional client-only bullet-impact detail (`cg_parazitImpactEffects 0` by default), adding a bounded second dust/debris burst with existing impact materials while preserving stock impact marks, sounds, gameplay and protocol.
 - Add optional client-only smoke detail (`cg_parazitSmokeDetail 0` by default), modestly increasing grenade smoke density within the existing bounded sprite pool and preserving stock smoke physics and media.
