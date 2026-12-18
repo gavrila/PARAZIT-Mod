@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PARAZIT Web — Game Plus preview</title>
+  <style>
+    @font-face { font-family: Oswald; src: url("../e107_themes/gameplus/fonts/oswaldregular.woff"); }
+    @font-face { font-family: Oswald; src: url("../e107_themes/gameplus/fonts/oswaldlight.woff"); font-weight: 300; }
+    :root { --gold:#d7ad58; --red:#9d2b24; --ink:#101418; --panel:#1a2229e8; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:#e7e4dc; font:16px Oswald, sans-serif; letter-spacing:.03em;
+      background:linear-gradient(#101820bb,#101820ee),url("../e107_themes/gameplus/images/background.jpg") center/cover fixed; }
+    .wrap { max-width:1180px; margin:auto; padding:24px; }
+    header { border-bottom:3px solid var(--gold); background:#111820dd; box-shadow:0 8px 30px #0008; }
+    .banner { width:100%; max-height:150px; object-fit:cover; display:block; }
+    nav { display:flex; gap:8px; padding:12px 0; flex-wrap:wrap; }
+    nav a { color:#eee; text-decoration:none; padding:9px 16px; background:#252e36; border-left:3px solid var(--gold); }
+    nav a.active, nav a:hover { background:var(--red); }
+    .hero { display:grid; grid-template-columns:1.6fr 1fr; gap:20px; margin:24px 0; }
+    .panel { background:var(--panel); border:1px solid #6e6e6770; border-top:3px solid var(--gold); padding:22px; box-shadow:0 10px 24px #0006; }
+    h1,h2,h3 { margin:0 0 12px; color:var(--gold); font-weight:300; }
+    h1 { font-size:42px; text-transform:uppercase; }
+    h2 { font-size:25px; }
+    .muted { color:#aeb6b9; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px; }
+    .stat { background:#0b1014cc; padding:14px; border-left:3px solid var(--red); }
+    .stat strong { display:block; color:#fff; font-size:25px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { text-align:left; padding:10px 8px; border-bottom:1px solid #ffffff20; }
+    th { color:var(--gold); font-weight:300; }
+    .online { color:#7ee08a; }
+    .badge { display:inline-block; padding:3px 8px; background:#234f38; color:#b8f5c2; font-size:12px; }
+    footer { margin-top:24px; padding:18px 0; color:#9da4a5; border-top:1px solid #ffffff22; }
+    @media (max-width:760px) { .hero,.grid { grid-template-columns:1fr; } h1 { font-size:32px; } .stats { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img class="banner" src="../e107_themes/gameplus/images/baner.png" alt="Game Plus banner">
+      <nav>
+        <a class="active" href="#">Dashboard</a><a href="#">Live Stats</a><a href="#">Players</a>
+        <a href="#">Matches</a><a href="#">Community</a><a href="#">Admin</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="panel">
+        <h1>PARAZIT-Mod</h1>
+        <p class="muted">Secure live server overview — Game Plus visual identity.</p>
+        <div class="stats">
+          <div class="stat"><span class="muted">SERVER</span><strong class="online">ONLINE</strong></div>
+          <div class="stat"><span class="muted">PLAYERS</span><strong>18 / 40</strong></div>
+          <div class="stat"><span class="muted">MAP</span><strong>Goldrush</strong></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Round status</h2>
+        <p><span class="badge">ALLIES</span> Escort the tank</p>
+        <p><span class="badge">TIME</span> 12:48 remaining</p>
+        <p class="muted">Data is shown here as a design preview. Production API data will require authenticated deployment.</p>
+      </div>
+    </section>
+    <section class="grid">
+      <div class="panel">
+        <h2>Live players</h2>
+        <table><thead><tr><th>Player</th><th>Team</th><th>XP</th></tr></thead>
+          <tbody><tr><td>PARAZIT_Admin</td><td>Allies</td><td>4,820</td></tr>
+          <tr><td>Gavrila</td><td>Axis</td><td>3,190</td></tr>
+          <tr><td>FieldOps_07</td><td>Allies</td><td>2,740</td></tr></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>Moderator review</h2>
+        <p class="muted">Private evidence and report tools appear only after server-side permission checks.</p>
+        <p>Reports: <strong>— unavailable in preview</strong></p>
+        <p>PRZAC: <strong>— unavailable in preview</strong></p>
+        <p>Audit log: <strong>— unavailable in preview</strong></p>
+      </div>
+    </section>
+    <footer>Design preview only · No live server, database, credentials or player data connected.</footer>
+  </main>
+</body>
+</html>
