@@ -301,3 +301,8 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - Web integration withdrawn by maintainer; theme, API, preview and packaging script removed. Native statistics and game administration remain in scope.
 - The retired nine-weapon arsenal remains excluded by package checks and the asset manifest. Stock Panzerfaust and PANZER CAM compatibility remain preserved. The remaining 2.6.x status is therefore interactive package/runtime validation, not reintroduction of retired weapon identities.
+
+
+## Mandatory 3.1.0 release gate: multilingual documentation and Wiki
+
+Maintainer requirement: ship organized, beginner-friendly documentation and GitHub Wiki in English, German, Romanian, Hungarian, Polish and French (en/de/ro/hu/pl/fr) in 3.1.0 itself, not a later release. Use consistent language navigation, separate player/client, server, PRZAC/administration, installation, release notes and developer guides. Preserve historical records separately. Translate explanations, not command names or CVAR identifiers. Document defaults, supported values, dependencies and examples from verified source; distinguish forced client values from server settings. Keep Wiki synchronized with canonical repository documentation. Verify language coverage, links, strict documentation build and actual Wiki publication before stable release. Do not mark this gate complete until evidence exists. No game web integration is authorized.
