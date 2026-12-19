@@ -14,7 +14,12 @@ Remaining reproducible combat media:
 - `sound/parazit/announcer_ready.wav`: original generated PARAZIT round-ready cue.
 - `scripts/parazit_charges.shader`: charge rendering configuration.
 
-Original project media is licensed under CC BY 4.0 (see `ASSET_LICENSE.txt`).
+The original generated media listed above retains its existing CC BY 4.0
+license (see `ASSET_LICENSE.txt`). No listed item is reclassified as restricted.
+Future Reserved Material must have its exact path, verified rights holder,
+provenance, license and written authorization recorded here before inclusion.
+Do not classify third-party or already open-licensed material as Reserved
+Material, or claim exclusive rights merely because a file was regenerated.
 The original code license remains separate. See `THIRD_PARTY_NOTICES.md` for
 historic NoQuarter and independently licensed media provenance. Known restricted
 asset hashes and retired media paths remain blocked by package verification.

@@ -24,7 +24,7 @@ The loading panel shows the public `URL` from server.cfg when configured. Use `/
 
 ## Validation scope
 
-See the [3.1.0 roadmap and validation record](docs/development/post-3.0-roadmap.md) for verified CI evidence and explicit waivers/non-executed checks. Interactive gameplay tests are waived, not passed. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
+See the [3.1.0 roadmap and validation record](docs/development/post-3.0-roadmap.md) for verified CI evidence and pending checks. Interactive gameplay and visual validation are required before Stable publication; the previous waiver is withdrawn. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
 
 ## Commands
 
@@ -584,7 +584,7 @@ All platforms include full Lua 5.4.7 integration.
 
 Applicable PARAZIT/ETBub-derived source code is released under the **Apache 2.0 License** (see `LICENSE`), subject to notices preserved in the relevant files.
 
-Original PARAZIT-Mod media is licensed under **CC BY 4.0** (see `ASSET_LICENSE.txt`). Stock Panzerfaust uses resources from the lawful ET installation. The replacement media and other withdrawn arsenal assets are no longer shipped.
+Previously CC BY 4.0-licensed original PARAZIT-Mod media remains under **CC BY 4.0**. [Asset rights and reuse policy](ASSET_LICENSE.txt) sets out the official identity notice and written-permission requirements for individually designated, rights-verified future PARAZIT Reserved Material. It does not revoke existing open licenses or prevent GitHub public-repository forks. Stock Panzerfaust uses resources from the lawful ET installation. The replacement media and other withdrawn arsenal assets are no longer shipped.
 
 ---
 

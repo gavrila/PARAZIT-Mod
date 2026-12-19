@@ -61,6 +61,7 @@
 
 ### Modified
 
+- Clarify source and asset licensing, preserve existing grants, include the full Apache 2.0 text, and require written authorization for rights-verified future reserved material and unauthorized official-identity use.
 - Replace the two optional unarmed dynamite appearances with original brown and weathered red-brown bundle media; stock mode 0, armed charges and archived variant values remain unchanged.
 - Replace both existing Bomb weapons' small projectile, held body, pickup and HUD artwork with original riveted, weathered-metal spherical media. The projectile is visually larger without changing its damage, collision, ammunition, sounds or throw timing.
 
@@ -70,7 +71,7 @@
 
 ### Release validation
 
-- Interactive gameplay tests were waived by the maintainer; they were not passed. Compilation, automated regression, strict Sphinx, actual Wiki synchronization and verified package checks remain mandatory before publication.
+- The earlier interactive-test waiver has been withdrawn; real gameplay and visual validation are mandatory and remain pending until supported by evidence. Compilation, automated regression, strict Sphinx, actual Wiki synchronization and verified package checks remain mandatory before publication.
 
 ## 3.0.0 (2026-12-16)
 

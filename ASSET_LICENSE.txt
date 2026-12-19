@@ -1,9 +1,9 @@
 PARAZIT-Mod original game media
 ===============================
 
-Original PARAZIT-Mod models, textures, icons, weapon cards, shaders, animation
-data and procedurally generated sounds authored for this project are licensed
-under the Creative Commons Attribution 4.0 International License (CC BY 4.0):
+The original PARAZIT-Mod media previously granted under CC BY 4.0, including
+the original generated combat media identified in the current asset manifest,
+remains licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 
     https://creativecommons.org/licenses/by/4.0/
 
@@ -22,3 +22,78 @@ in the current package. See `THIRD_PARTY_NOTICES.md`.
 No Enemy Territory base-game files are included by this license. Any base-game
 assets referenced by weapon scripts must be supplied by the user's lawful
 Enemy Territory installation.
+
+PARAZIT identity and reserved new material
+==========================================
+
+Official project: PARAZIT-Mod / PARAZIT-Clan
+Maintainer and permissions contact: {PRZ}Gavrila
+Official website: https://www.parazit.ro
+Written permission requests: https://github.com/gavrila/PARAZIT-Mod/issues
+
+1. Existing grants are preserved. Nothing in this notice cancels, narrows or
+   adds conditions to any valid Apache 2.0, CC BY 4.0, CC0, upstream or other
+   license already applicable to a file, an earlier version, a public commit
+   or a derivative to the extent those licenses grant rights. This notice
+   does not claim ownership of third-party resources, uncopyrightable
+   material or works for which the project cannot establish authority.
+
+2. Official identity. No permission to impersonate PARAZIT-Clan, represent
+   an unofficial release as official, falsely imply endorsement, or use
+   project names, logos and visual identifiers as trademarks for another
+   product or community is granted. To the extent applicable law protects
+   these identifiers, any such branding use requiring authorization must
+   receive prior written permission from the relevant rights holder through
+   the maintainer. Accurate attribution, lawful descriptive/reference use,
+   and rights expressly granted under another applicable license remain
+   permitted. This notice does not assert trademark registration.
+
+3. New independent material. For future material identified individually in
+   the asset manifest as "PARAZIT Reserved Material", all rights not
+   expressly granted are reserved by the verified rights holder. This
+   category may only be used for new independently copyrightable material
+   whose rights the project owns or controls, never for material already
+   offered under an incompatible or irrevocable open license, or where the
+   required rights have not been established. The applicable rights holder,
+   path, provenance, applicable license and authorization must be recorded
+   before distribution. A new filename, version number, conversion or
+   regeneration alone does not establish a new copyright or new rights.
+
+   Permission for Reserved Material obtained in an authentic authorized
+   release: install and use the unchanged material to play the official
+   PARAZIT-Mod and keep a personal backup for that purpose. Except where
+   applicable law or an existing license independently permits an act,
+   copying beyond this grant, extracting for reuse, adaptation, republication,
+   redistribution (including separate asset downloads or third-party server
+   mirrors), incorporation into other mods, and commercial use require prior
+   written authorization from the verified rights holder through the maintainer.
+   Authorization for an official server to distribute Reserved Material must
+   be explicit. Permission to play does not imply permission to relicense.
+
+4. Public repository and distribution. GitHub public-repository viewing and
+   forking rights under GitHub's applicable terms are not overridden by this
+   notice. Existing public code, assets, forks and releases cannot be made
+   private retroactively. Keep source files for new Reserved Material out
+   of public Git history where preventing access is required, and distribute
+   only authorized runtime copies. A PK3, ZIP or binary is not copy protection.
+
+5. Permission decisions must identify the material, recipient, permitted use,
+   scope and any conditions in a written grant by a person authorized to
+   grant those rights. Do not treat a public download, lack of a reply,
+   attribution alone or a third-party mirror as permission for Reserved
+   Material. Report suspected unlicensed reuse through the contact above;
+   record evidence and respect legitimate existing licenses.
+
+Romanian summary / Rezumat in romana
+-----------------------------------
+Codul cu licenta Apache 2.0 si materialele deja licentiate CC BY 4.0 sau
+sub alte licente isi pastreaza drepturile acordate. Pentru materialele noi,
+independente, identificate explicit ca "PARAZIT Reserved Material", ale caror
+drepturi sunt verificate, este permis jocul cu distributia oficiala si o
+copie personala de rezerva. Reutilizarea, modificarea, redistribuirea sau
+folosirea comerciala dincolo de acest drept necesita acord scris, cu
+exceptia drepturilor acordate prin lege ori o licenta existenta.
+Identitatea oficiala si folosirea inselatoare a numelui si logo-ului
+sunt tratate separat. Cererile de acord se transmit administratorului
+{PRZ}Gavrila prin proiectul GitHub sau https://www.parazit.ro.
+Nu se pretinde anularea licentelor ori blocarea tehnica a copiilor.

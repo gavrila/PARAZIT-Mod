@@ -309,7 +309,8 @@ Maintainer requirement: ship organized, beginner-friendly documentation and GitH
 
 ### Release preparation checkpoint
 
-- Maintainer waived interactive gameplay tests, including two-client announcements, visual checks and live compatibility sessions. These are **not passed**. Automated compile, regression, packaging, strict Sphinx and verified actual Wiki gates remain mandatory. No live server restart.
+- The maintainer withdrew the interactive-test waiver: two-client announcements, visual checks and live compatibility sessions require actual recorded results before Stable publication. Keep the PR in draft; do not merge, tag or publish until visual evidence is reviewed and the maintainer approves release. Automated compile, regression, packaging, strict Sphinx and verified actual Wiki gates remain mandatory. No live server restart.
+- Asset rights release gate: preserve all existing Apache 2.0, CC BY 4.0, CC0 and third-party grants; package the complete source-code license, current asset license and third-party notices. The prospective reserved-material policy requires item-specific rights verification, not blanket reclassification. Verify the notices are present in final PK3 and loose release files before publication.
 - Complete server template verification: 403 registered settings, 370 active `parazit.cfg` settings, 32 host settings and nine empty private settings. The maintainer's commented appendix is preserved as a generator input. The client reference covers 522 distinct registrations (487 names) and 80 distinct shipped PRZAC rules. Historical snapshots compare all six published game tags from 2.3.5 through 3.0.0 with 3.1.0, including source defaults and shipped policy.
 - Six localized operator guides and shared English technical inventories are included. Strict Sphinx and the actual GitHub Wiki read-back verification remain release gates. This is not a full translation of every technical reference row.
 
