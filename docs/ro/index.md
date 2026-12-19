@@ -233,3 +233,12 @@ Acestea sunt exemple comentate din șablon, nu neapărat valori implicite. Modif
 | `g_parazitReconnectWindow` | `0` |
 | `g_parazitBackupInterval` | `0` |
 | `g_parazitBackupRetention` | `7` |
+
+## Administrare
+
+- `!help` — Afișează comenzile permise
+- `!adminaudit` — Afișează deciziile recente de autorizare
+- `!przac_status` — Afișează acoperirea scanării PRZAC
+- `!przac_reload` — Reîncarcă fișierele de reguli PRZAC
+
+[PRZAC (EN)](../PRZAC.md)

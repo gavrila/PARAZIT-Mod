@@ -233,3 +233,12 @@ Ezek a mellékelt sablon megjegyzésként szereplő példái, nem feltétlenül 
 | `g_parazitReconnectWindow` | `0` |
 | `g_parazitBackupInterval` | `0` |
 | `g_parazitBackupRetention` | `7` |
+
+## Adminisztráció
+
+- `!help` — Engedélyezett parancsok listája
+- `!adminaudit` — Legutóbbi jogosultsági döntések
+- `!przac_status` — PRZAC vizsgálati lefedettség
+- `!przac_reload` — PRZAC szabályfájlok újratöltése
+
+[PRZAC (EN)](../PRZAC.md)

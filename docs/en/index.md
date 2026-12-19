@@ -233,3 +233,12 @@ These are commented examples from the shipped template, not necessarily register
 | `g_parazitReconnectWindow` | `0` |
 | `g_parazitBackupInterval` | `0` |
 | `g_parazitBackupRetention` | `7` |
+
+## Administration
+
+- `!help` — List permitted commands
+- `!adminaudit` — View recent permission decisions
+- `!przac_status` — Show PRZAC scan coverage
+- `!przac_reload` — Reload PRZAC rule files
+
+[PRZAC (EN)](../PRZAC.md)

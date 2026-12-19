@@ -233,3 +233,12 @@ To zakomentowane przykłady z dostarczonego szablonu, niekoniecznie wartości do
 | `g_parazitReconnectWindow` | `0` |
 | `g_parazitBackupInterval` | `0` |
 | `g_parazitBackupRetention` | `7` |
+
+## Administracja
+
+- `!help` — Lista dozwolonych komend
+- `!adminaudit` — Ostatnie decyzje o uprawnieniach
+- `!przac_status` — Zakres skanowania PRZAC
+- `!przac_reload` — Przeładuj pliki reguł PRZAC
+
+[PRZAC (EN)](../PRZAC.md)

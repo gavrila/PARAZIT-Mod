@@ -233,3 +233,12 @@ Dies sind auskommentierte Beispiele der mitgelieferten Vorlage, nicht zwingend S
 | `g_parazitReconnectWindow` | `0` |
 | `g_parazitBackupInterval` | `0` |
 | `g_parazitBackupRetention` | `7` |
+
+## Administration
+
+- `!help` — Erlaubte Befehle anzeigen
+- `!adminaudit` — Letzte Berechtigungsentscheidungen anzeigen
+- `!przac_status` — PRZAC-Scanabdeckung anzeigen
+- `!przac_reload` — PRZAC-Regeldateien neu laden
+
+[PRZAC (EN)](../PRZAC.md)
