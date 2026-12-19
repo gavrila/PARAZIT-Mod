@@ -26,7 +26,7 @@ asset hashes and retired media paths remain blocked by package verification.
 Run `python build-tools/check_generated_combat_media.py` to verify the retained
 generated assets.
 
-### Restored official watermark
+## Restored official watermark
 
 - `watermark/parazit.tga`: exact 512×512 RGBA TGA supplied by the
   maintainer, SHA-256
