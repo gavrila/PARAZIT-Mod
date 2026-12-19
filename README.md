@@ -4,7 +4,13 @@
 
 PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native gameplay, server administration, and client interface features.
 
-[Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/index.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## Documentation languages
+
+[English](docs/en/index.md) · [Deutsch](docs/de/index.md) · [Română](docs/ro/index.md) · [Magyar](docs/hu/index.md) · [Polski](docs/pl/index.md) · [Français](docs/fr/index.md)
+
+[Help center](docs/index.md) · [Configuration guide](docs/CONFIGURATION_GUIDE.md)
 
 ## Configuration and administration
 
