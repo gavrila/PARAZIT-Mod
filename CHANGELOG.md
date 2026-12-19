@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## Unreleased (post-3.0 development)
+## 3.1.0 (unreleased candidate)
 
 ### Added
 
