@@ -2497,10 +2497,28 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		G_InitSessionData( client, userinfo );
 		client->pers.enterTime = level.time;
 		client->ps.persistant[PERS_SCORE] = 0;
+		client->crashRecoveryConnectTime = 0;
 	} else {
 		G_ReadSessionData( client );
+		// Restore crash recovery state if enabled
+		if ( g_crashRecovery.integer ) {
+            char s[MAX_STRING_CHARS];
+            trap_Cvar_VariableStringBuffer(va("crashSave%i", client - level.clients), s, sizeof(s));
+            if (s[0] && s[0] == 'c' && s[1] == 'r') {
+                int values[5];
+                int count = sscanf(s, "cr %i %i %i %i %i",
+                    &values[0], &values[1], &values[2], &values[3], &values[4]);
+                if (count == 5) {
+                    client->sess.sessionTeam = values[0];
+                    client->ps.persistant[PERS_SCORE] = values[1];
+                    client->ps.ping = values[2];
+                    client->crashRecoveryConnectTime = values[3];
+                    // g_crashRecoveryDuration already set from cvar
+                }
+            }
+		}
 	}
-	
+    
     const unsigned long clientIp = GeoIP_addr_to_num(user.ip.c_str());
     const unsigned int ipFirst = (clientIp >> 24) & 255;
     const unsigned int ipSecond = (clientIp >> 16) & 255;
@@ -2747,6 +2765,32 @@ void ClientBegin( int clientNum )
 	client->ps.persistant[PERS_SPAWN_COUNT] = spawn_count;
 	client->ps.persistant[PERS_RESPAWNS_LEFT] = lives_left;
 
+	// crash recovery: restore state from previous session if available
+	if ( g_crashRecovery.integer ) {
+		char *crashSave = trap_Cvar_VariableString( va("crashSave%i", clientNum) );
+		if ( crashSave && crashSave[0] == 'c' && crashSave[1] == 'r' ) {
+			int values[15];
+			int numParsed = sscanf( crashSave + 3, "%i %i %i %i %i %i %i %i %i %i %i %i %i %i",
+				&values[0], &values[1], &values[2], &values[3], &values[4],
+				&values[5], &values[6], &values[7], &values[8], &values[9],
+				&values[10], &values[11], &values[12], &values[13], &values[14] );
+			if ( numParsed >= 15 ) {
+				// restore player state from saved crash recovery
+				client->ps.origin[0] = (float)values[5];
+				client->ps.origin[1] = (float)values[6];
+				client->ps.origin[2] = (float)values[7];
+				client->ps.viewangles[0] = (float)values[8];
+				client->ps.viewangles[1] = (float)values[9];
+				client->ps.viewangles[2] = (float)values[10];
+				client->ps.persistant[PERS_HEALTH] = values[11];
+				client->ps.persistant[PERS_WEAPON] = values[12];
+				client->ps.persistant[PERS_WEAPON2] = values[13];
+				client->ps.persistant[PERS_SCORE] = values[14];
+				// clear the saved state so it's not restored again
+				trap_Cvar_Set( va("crashSave%i", clientNum), "" );
+			}
+		}
+	}
 
 	client->pers.complaintClient = -1;
 	client->pers.complaintEndTime = -1;
@@ -3457,6 +3501,29 @@ void G_ClearRevengeTargets( int clientNum ) {
 }
 
 void ClientDisconnect( int clientNum ) {
+    if ( g_crashRecovery.integer ) {
+        gclient_t *client = &level.clients[clientNum];
+        // Save comprehensive crash recovery state
+        char crashSave[MAX_STRING_CHARS];
+        Q_snprintf(crashSave, sizeof(crashSave),
+            "cr %i %i %i %i %i %i %i %i %i %i %i %i %i %i %i",
+            client->sess.sessionTeam,
+            client->ps.persistant[PERS_SCORE],
+            client->ps.ping,
+            (int)(cg.time - client->crashRecoveryConnectTime),
+            g_crashRecoveryDuration.integer,
+            (int)client->ps.origin[0],
+            (int)client->ps.origin[1],
+            (int)client->ps.origin[2],
+            (int)client->ps.viewangles[0],
+            (int)client->ps.viewangles[1],
+            (int)client->ps.viewangles[2],
+            client->ps.persistant[PERS_HEALTH],
+            client->ps.persistant[PERS_WEAPON],
+            client->ps.persistant[PERS_WEAPON2],
+            client->ps.persistant[PERS_ATTCKER]);
+        trap_Cvar_Set(va("crashSave%i", clientNum), crashSave);
+    }
     parazit::ReviewResetSlot(clientNum);
 	G_ClearRevengeTargets(clientNum);
 	G_ParazitMapVoteClear(clientNum);

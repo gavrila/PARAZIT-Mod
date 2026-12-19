@@ -124,6 +124,13 @@ vmCvar_t	cg_crosshairY;
 vmCvar_t	cg_crosshairHealth;
 vmCvar_t	cg_teamChatsOnly;
 vmCvar_t	cg_noVoiceChats;		// NERVE - SMF
+vmCvar_t	cg_tacticalPing;		// NERVE - SMF tactical ping system
+vmCvar_t	g_tacticalPing;			// server-side tactical ping enable
+vmCvar_t	g_tacticalPingDuration;	// duration in ms
+vmCvar_t	g_tacticalPingCooldown;	// cooldown in ms
+vmCvar_t	cg_tacticalPingIcons;	// draw 3D icons
+vmCvar_t	cg_tacticalPingCompass;	// compass marks
+vmCvar_t	cg_tacticalPingMap;		// command map marks
 vmCvar_t	cg_noVoiceText;			// NERVE - SMF
 vmCvar_t	cg_drawStatus;
 vmCvar_t	cg_animSpeed;
@@ -532,9 +539,22 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_teamChatsOnly, "cg_teamChatsOnly", "0", CVAR_ARCHIVE },
 	{ &cg_noVoiceChats, "cg_noVoiceChats", "0", CVAR_ARCHIVE },				// NERVE - SMF
 	{ &cg_noVoiceText, "cg_noVoiceText", "0", CVAR_ARCHIVE },				// NERVE - SMF
+	{ &cg_tacticalPing, "cg_tacticalPing", "0", CVAR_ARCHIVE },			// NERVE - SMF tactical ping
+	{ &g_tacticalPing, "g_tacticalPing", "1", CVAR_ARCHIVE },			// server tactical ping enable
+	{ &g_tacticalPingDuration, "g_tacticalPingDuration", "5000", CVAR_ARCHIVE },	// duration ms
+	{ &g_tacticalPingCooldown, "g_tacticalPingCooldown", "3000", CVAR_ARCHIVE },	// cooldown ms
+	{ &cg_tacticalPingIcons, "cg_tacticalPingIcons", "1", CVAR_ARCHIVE },	// draw 3D icons
+	{ &cg_tacticalPingCompass, "cg_tacticalPingCompass", "1", CVAR_ARCHIVE },	// compass marks
+	{ &cg_tacticalPingMap, "cg_tacticalPingMap", "1", CVAR_ARCHIVE },		// command map marks
+	{ &g_crashRecovery, "g_crashRecovery", "1", CVAR_ARCHIVE },		// auto crash recovery enable
+	{ &g_crashRecoveryDuration, "g_crashRecoveryDuration", "3000", CVAR_ARCHIVE },	// recovery timeout ms
+	{ &cg_crashRecoveryIcons, "cg_crashRecoveryIcons", "1", CVAR_ARCHIVE },	// recovery UI icons
 
-	// the following variables are created in other parts of the system,
+	// following variables are created in other parts of the system,
 	// but we also reference them here
+
+	// crash recovery state
+	{ &cg.predictedPlayerState, "cg_crashRecoveryState", "0", CVAR_ARCHIVE },	// crash recovery state buffer
 
 	{ &cg_buildScript, "com_buildScript", "0", 0 },	// force loading of all possible data amd error on failures
 	{ &cg_paused, "cl_paused", "0", CVAR_ROM },
@@ -710,6 +730,8 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitScoreboardRoles, "cg_parazitScoreboardRoles", "0", CVAR_ARCHIVE },
 	{ &cg_parazitScoreboardIntegrity, "cg_parazitScoreboardIntegrity", "0", CVAR_ARCHIVE },
 	{ &cg_parazitScoreboardRank, "cg_parazitScoreboardRank", "0", CVAR_ARCHIVE },
+	{ &cg_parazitScoreboardACIcon, "cg_parazitScoreboardACIcon", "0", CVAR_ARCHIVE },
+	{ &cg_tacticalPing, "cg_tacticalPing", "0", CVAR_ARCHIVE },
 
 	// Artillery Hints
 	{ &cg_artilleryHints, "cg_artilleryHints", "1", CVAR_ARCHIVE },
@@ -3225,6 +3247,15 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 		cgs.media.lagometerShader = cgs.media.whiteShader;
 
 	CG_RegisterCvars();
+	// crash recovery system initialization
+	trap_Cvar_SetValue( "g_crashRecovery", g_crashRecovery.value );
+	trap_Cvar_SetValue( "g_crashRecoveryDuration", g_crashRecoveryDuration.value );
+	trap_Cvar_SetValue( "cg_crashRecoveryIcons", cg_crashRecoveryIcons.value );
+	// initialize crash recovery state buffer
+	memset( &cg.crashRecoveryState, 0, sizeof( cg.crashRecoveryState ) );
+	// register crash recovery event handler
+	trap_RegisterEvent( "ev_crashRecovery", cg.time, qtrue, qfalse );
+
 	process.init();
 	BG_cpuUpdate();
 

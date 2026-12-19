@@ -298,6 +298,37 @@ int WM_DrawObjectives( int x, int y, int width, float fade ) {
 	return y;
 }
 
+/*
+===============
+CG_DrawAcIcon
+
+Draw the AC (Anti-Cheat) icon based on integrity level.
+===============
+===============
+*/
+static void CG_DrawAcIcon( int x, int y, float fade, int integrityLevel ) {
+    if ( cg_parazitScoreboardACIcon.integer ) {
+        vec4_t iconColor = { 1.f, 1.f, 1.f, fade };
+        trap_R_SetColor( iconColor );
+        int shader = 0;
+        switch ( integrityLevel ) {
+            case 1: // Verified (green)
+                shader = cgs.media.acVerifiedShader;
+                break;
+            case 2: // Pending (yellow)
+                shader = cgs.media.acPendingShader;
+                break;
+            case 3: // Failed (red, only when authoritative)
+                shader = cgs.media.acFailedShader;
+                break;
+        }
+        if ( shader ) {
+            CG_DrawPic( x, y, 14, 14, shader );
+        }
+        trap_R_SetColor( NULL );
+    }
+}
+
 static const char* WM_ScoreboardName(const score_t* score, const clientInfo_t& client) {
 	const char* rank = "";
 	if (cg_parazitScoreboardRank.integer && client.team != TEAM_SPECTATOR && score->ping >= 0) {
@@ -309,10 +340,12 @@ static const char* WM_ScoreboardName(const score_t* score, const clientInfo_t& c
 	}
 	const char* referee = cg_parazitScoreboardRoles.integer && client.refStatus > RL_NONE ? "^3R^7 " : "";
 	const char* caster = cg_parazitScoreboardRoles.integer && client.shoutcaster ? "^5SC^7 " : "";
-	const char* integrity = cg_parazitScoreboardIntegrity.integer && cg.time < cg.scoreboardIntegrityUntil &&
-	                        cg.scoreboardIntegrity[score->client] == 'H' ? "^2AC^7 " : "";
-	if (!*rank && !*referee && !*caster && !*integrity) return client.name;
-	return va("%s%s%s%s%s", rank, referee, caster, integrity, client.name);
+	// Integrity icon drawn separately in WM_DrawClientScore, not as text here
+	const char* integrityText = cg_parazitScoreboardIntegrity.integer && cg.time < cg.scoreboardIntegrityUntil &&
+	                            cg.scoreboardIntegrity[score->client] == 'H' ? "^2AC^7 " : "";
+	if (!*rank && !*referee && !*caster && !integrityText) return client.name;
+	// Return name without integrity text - icon drawn by WM_DrawClientScore
+	return va("%s%s%s%s", rank, referee, caster, client.name);
 }
 
 static void WM_DrawClientScore( int x, int y, score_t *score, float *color, float fade ) {
@@ -429,6 +462,19 @@ static void WM_DrawClientScore( int x, int y, score_t *score, float *color, floa
 		CG_DrawStringExt( int(tempx), nameYOff, name, hcolor, qfalse, qtrue, SCORE_CHAR_WIDTH, SCORE_CHAR_HEIGHT, maxchars );
 		const int nameLength = CG_DrawStrlen(name);
 		maxchars -= nameLength;
+
+		// Draw AC Anti-Cheat icon (v3.1.4)
+		// integrity level: 1=verified(green), 2=pending(yellow), 3=failed(red, authoritative only)
+		if (cg_parazitScoreboardACIcon.integer && ci->client < MAX_CLIENTS && cg.scoreboardIntegrity[ci->client] >= '1' && cg.scoreboardIntegrity[ci->client] <= '3') {
+			int integrityLevel = cg.scoreboardIntegrity[ci->client] - '0';
+			// Hide for bots
+			if ( ci->botSkill <= 0 ) {
+				// Don't draw AC icon for bots
+			} else {
+				CG_DrawAcIcon( int(tempx), nameYOff, fade, integrityLevel );
+			}
+		}
+	}
 
 		// Draw medals
 		buf[0] = '\0';
