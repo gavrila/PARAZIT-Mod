@@ -251,7 +251,10 @@ def package():
         platform_packages.append(target)
 
     documentation = output / f"{prefix}-Documentation.zip"
-    pages = [(path.name, path) for path in staged if path.suffix in {".md", ".txt"}]
+    # Keep staged relative paths: several languages ship an index.md and the
+    # server package also carries root-level copies of docs pages.
+    pages = [(path.relative_to(mod).as_posix(), path)
+             for path in staged if path.suffix in {".md", ".txt"}]
     create_zip(documentation, pages)
     platform_packages.append(documentation)
     assets = sorted([pk3, full, config, *platform_packages])
