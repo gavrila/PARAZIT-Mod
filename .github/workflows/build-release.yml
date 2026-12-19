@@ -118,6 +118,22 @@ jobs:
           name: parazit-multiplatform-release
           path: release
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: parazit-sphinx-html
+          path: sphinx-html
+
+      - name: Package verified Sphinx help center
+        run: |
+          set -euo pipefail
+          for lang in en de ro hu pl fr; do
+            test -s "sphinx-html/$lang/index.html"
+          done
+          test -s sphinx-html/CLIENT_CVARS.html
+          test -s sphinx-html/CVAR_HISTORY.html
+          (cd sphinx-html && zip -qr "../release/PARAZIT-Mod-3.1.0-Documentation.zip" .)
+          (cd release && sha256sum PARAZIT-Mod-3.1.0-Documentation.zip >> SHA256SUMS.txt)
+
       - name: Verify release downloads
         run: |
           cd release
@@ -158,3 +174,23 @@ jobs:
             release/PARAZIT-Mod-*.tar.gz
             release/parazit-*.pk3
             release/SHA256SUMS.txt
+
+      - name: Verify published release metadata and downloadable assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view v3.1.0 --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/release.json"
+          python3 - "$RUNNER_TEMP/release.json" <<'PYVERIFY'
+          import json, sys
+          from pathlib import Path
+          release = json.loads(Path(sys.argv[1]).read_text())
+          assert release["tagName"] == "v3.1.0" and not release["isDraft"] and not release["isPrerelease"]
+          required = {p.name for p in Path("release").iterdir() if p.is_file()}
+          actual = {asset["name"] for asset in release["assets"] if asset["size"] > 0}
+          assert required <= actual, f"Missing published assets: {required - actual}"
+          PYVERIFY
+          mkdir "$RUNNER_TEMP/published"
+          gh release download v3.1.0 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published" --pattern 'PARAZIT-Mod-*' --pattern 'parazit-*.pk3' --pattern 'SHA256SUMS.txt'
+          cmp release/SHA256SUMS.txt "$RUNNER_TEMP/published/SHA256SUMS.txt"
+          (cd "$RUNNER_TEMP/published" && sha256sum --check SHA256SUMS.txt)

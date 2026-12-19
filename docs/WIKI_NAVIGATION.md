@@ -11,7 +11,7 @@ links to managed language pages and common technical reference pages.
 - [Polski](pl/index.md)
 - [Français](fr/index.md)
 
-[Configuration guide](CONFIGURATION_GUIDE.md) · [Server CVARs](SERVER_CVARS.md) · [Client CVARs](CLIENT_CVARS.md) · [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases)
+[Configuration guide](CONFIGURATION_GUIDE.md) · [Server CVARs](SERVER_CVARS.md) · [Client CVARs](CLIENT_CVARS.md) · [CVAR history](CVAR_HISTORY.md) · [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases)
 
 The Wiki workflow preserves unmanaged pages and the existing Home content.
 It verifies the generated pages in a fresh checkout after pushing to the actual

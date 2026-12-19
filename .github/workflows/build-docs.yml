@@ -13,6 +13,10 @@ on:
       - 'build-tools/generate_client_reference.py'
       - 'build-tools/generate_cvar_history.py'
       - 'build-tools/config_quick_reference.txt'
+      - 'build-tools/cvar_release_snapshots.json'
+      - 'build-tools/stage_server_files.py'
+      - 'tests/configuration_release_test.py'
+      - 'pkg/przac/przac_forcecvar.cfg'
       - 'build-tools/generate_charge_variants.py'
       - 'build-tools/generate_explosion_audio.py'
       - 'build-tools/check_generated_combat_media.py'
@@ -45,6 +49,10 @@ on:
       - 'build-tools/generate_client_reference.py'
       - 'build-tools/generate_cvar_history.py'
       - 'build-tools/config_quick_reference.txt'
+      - 'build-tools/cvar_release_snapshots.json'
+      - 'build-tools/stage_server_files.py'
+      - 'tests/configuration_release_test.py'
+      - 'pkg/przac/przac_forcecvar.cfg'
       - 'build-tools/generate_charge_variants.py'
       - 'build-tools/generate_explosion_audio.py'
       - 'build-tools/check_generated_combat_media.py'
@@ -87,6 +95,7 @@ jobs:
           python build-tools/generate_server_configs.py --check
           python build-tools/generate_client_reference.py --check
           python build-tools/generate_cvar_history.py --check
+          python tests/configuration_release_test.py
       - name: Check generated combat media
         run: |
           python build-tools/check_generated_combat_media.py

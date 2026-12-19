@@ -31,7 +31,7 @@ Markdown/XML or registered cvars, not generated reference pages.
 
 `-W` turns warnings into failures. The GitHub documentation workflow runs the
 same strict build and uploads the complete HTML site as an artifact. It also
-checks the server configuration templates against their source registrations.
+checks the server and client reference templates against their source registrations, verifies the historical tagged CVAR snapshots and tests release staging. The stable release includes a separate downloadable Sphinx HTML archive with all six operator guides and the English technical reference.
 The legacy DocBook CI job has been retired. Sphinx is the only documentation CI build. Keep the XML command and CVAR sources because Sphinx consumes them.
 
 ## Read the Docs

@@ -1,4 +1,4 @@
-# Configuration guide — 3.1.0 development
+# Configuration guide — 3.1.0
 
 ## Choose the correct file
 
@@ -83,4 +83,4 @@ The shipped profile uses the maintainer-selected values below. Administrators ma
 - [PRZAC administration](PRZAC.md)
 - [Development roadmap and validation status](development/post-3.0-roadmap.md)
 
-This guide describes the current development profile, not an exhaustive historical inventory from 2.3.5. The generated command and CVAR references remain the authoritative registration inventory.
+The [client registration and full PRZAC policy inventory](CLIENT_CVARS.md) lists all 80 shipped rules, and the [historical CVAR reference](CVAR_HISTORY.md) compares public settings at every release milestone from 2.3.5.
