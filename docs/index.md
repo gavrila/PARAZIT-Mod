@@ -72,3 +72,16 @@ development/3.0.0-testing
 development/3.0.0-release-checklist
 development/post-3.0-roadmap
 ```
+
+
+```{toctree}
+:maxdepth: 1
+:caption: Languages — quick start
+
+en/index
+de/index
+ro/index
+hu/index
+pl/index
+fr/index
+```
