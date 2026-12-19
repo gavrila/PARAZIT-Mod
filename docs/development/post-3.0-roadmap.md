@@ -2,7 +2,7 @@
 
 Baseline: published v3.0.0, commit b13c699f826f36b7cf3e81c0ea1998db7d6093c0. PR #20 merged; [release workflow](https://github.com/gavrila/PARAZIT-Mod/actions/runs/49917109858) succeeded. Release API confirms non-draft, non-prerelease and 21 assets including SHA256SUMS.txt. Independent archive checksum recalculation not performed. Historical release documentation remains unchanged. Gameplay/visual tests and test expansion waived for 3.0.0, not passed.
 
-Historical backlog labels are not new release numbers. No new Stable publication without authorization. Keep features optional/default off, preserve protocol, stats, database and configurations. Audit before implementation; compile and validate before pushing code. Record exact files, CVARs, commits and results per item. No live server restart. No restricted media or public IP/GUID/secrets. Preserve stock Panzerfaust and PANZER CAM; retired arsenal and seven permanent removals stay excluded.
+Historical backlog labels are not new release numbers. Maintainer authorized preparation and publication of the next stable release after release gates pass. Keep features optional/default off, preserve protocol, stats, database and configurations. Audit before implementation; compile and validate before pushing code. Record exact files, CVARs, commits and results per item. No live server restart. No restricted media or public IP/GUID/secrets. Preserve stock Panzerfaust and PANZER CAM; retired arsenal and seven permanent removals stay excluded.
 
 ## Work register
 
@@ -12,7 +12,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 |---|---|---|
 | 2.5.3 | Two-client connection announcements | Runtime blocked pending real authorized two-client session |
 | 2.6.0–2.6.9 | Equipment, combat systems, approved arsenal audit, release validation | Stock-compatible audit complete; withdrawn custom arsenal remains suspended; interactive release validation pending |
-| 2.7.0–2.7.9 | Web API, administration, player data, theme, packaging | Game Plus theme and read-only API foundation integrated; stats/admin/player-data implementation and security/release validation remain pending |
+| 2.7.0–2.7.9 | Web integration | Withdrawn by maintainer; excluded from future packages |
 | 136 | Suppression Effect | Implemented optional visual cue on nearby visible enemy wall impacts; runtime pending |
 | 137 | Shell Shock | Implemented with Combat 9; runtime pending |
 | 138 | Destructible Helmets | Existing: first eligible head hit removes helmet and protection; optional ammo-pack replacement; runtime pending |
@@ -67,7 +67,7 @@ Registered dynamic-death CVAR (server): `g_parazitDynamicDeaths=0` enables conte
 Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evidence dashboard to administrators. Cinematic Death Camera is not Bangalore/Landmine Camera. Use original/licensed media only.
 
 ## Checkpoint
-2026-12-17 UTC: roadmap initialization, documentation only; no code changes, no new compilation claimed. Next: inventory existing combat/HUD/CVAR and web implementations against the register, then implement the first non-duplicated feature with build evidence.
+2026-12-17 UTC: roadmap initialization, documentation only; no code changes, no new compilation claimed. Next: inventory existing combat/HUD/CVAR implementations against the register, then implement the first non-duplicated feature with build evidence.
 
 ### HUD increment 1
 
@@ -75,7 +75,7 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - `cg_constructionProgress 0`: optional Engineer stage percentage, derived from the existing server cursor hint (250 progress units = complete). No reuse of MG42 repair-health values. No additional network fields, gameplay stats, assets, or weapon identities.
 - Both settings are exposed in the PARAZIT Display menu. `src/cgame/parazit_hud_values.h` includes compile-time arithmetic checks. See `docs/MANUAL_GAMEPLAY_TESTS.md` for unexecuted runtime scenarios.
 - Current gaps: objective name/stage numbering and repair semantics for 151; injury-specific severity for 147. Existing MultiView, disguise, objective, atmosphere, damage and combat effects must be extended rather than duplicated. Suppression must not restore the retired Bullet Whizz feature.
-- Next increment: audit existing hitsounds and damage-feedback paths, then extend a non-duplicated HUD feature and compile; continue with server-authoritative optional combat systems and web scope in the register.
+- Next increment: audit existing hitsounds and damage-feedback paths, then extend a non-duplicated HUD feature and compile; continue with server-authoritative optional combat systems in the register.
 
 - Build evidence: clean Linux x86_64 release client compilation (`src/lua src/base src/cgame`) succeeded; linked `cgame.mp.x86_64.so`. Visual/runtime and other-platform CI validation pending.
 
@@ -93,7 +93,7 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 - `cg_damageIndicator 0`: optional eight-sector chevron indicating the existing local playerstate incoming-damage vector; the newest notification is shown relative to current view yaw. World/near-vertical damage displays four symmetric dots instead of a misleading direction. Existing damage blend and view kick are unchanged. No new attacker identity, location, network or gameplay data.
 - `cg_damageIndicatorPalette 0` selects red (1 gold, 2 cyan, 3 white); `cg_damageIndicatorOpacity 80` clamps to 0–100 percent, `cg_damageIndicatorDuration 650` clamps to 150–1500 ms, `cg_damageIndicatorIntensity 100` clamps to 50–200 percent. Shape and placement convey direction independently of color; size reflects the capped existing damage count. Smooth fade, no flashing, default disabled. Display menu exposes all five preferences.
 - Shared local combat HUD transition validation clears state on map restart, respawn, team/client change, nonliving, spectator, follow, Limbo or demo/MultiView. Rendering also excludes third person, camera, binoculars, scoreboard and HUD-off. Compile-time checks verify direction reversal, sector wrap and duration bounds. Runtime/visual validation remains pending; no claim of an exact attacker position or direction for world/vertical damage.
-- Next increment: complete 174 with an existing authorized elimination notice, then audit 147/151 remaining requirements, optional injury/bleeding systems, and web backlog.
+- Next increment: complete 174 with an existing authorized elimination notice, then audit 147/151 remaining requirements, optional injury/bleeding systems.
 
 - Build evidence: clean Linux x86_64 release client compilation and final renderer rebuild/link succeeded; `cgame.mp.x86_64.so` generated. Other platforms and runtime pending.
 
@@ -101,7 +101,7 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 - `cg_hitmarkerElimination 0` adds a distinct optional confirmed-elimination cue when `cg_hitmarker` is enabled. It is driven exclusively by the existing private server `xkill` command, which is sent to the enemy killer. Strict victim parsing, opposing team check and matching living local playerstate on both snapshot sides prevent self/team, follow/spectator, respawn or map-restart cues. No new network data, obituary inference or new assets.
 - The elimination cue uses a larger shape with additional corner dots, green in Classic and white in High contrast, prioritizing it over simultaneous body/head notices while maintaining their existing independent timing and shared duration bounds. Existing `cg_hitsounds` behavior is preserved. `cg_hitmarkerEliminationSound 0` optionally uses the existing general feedback sample independently of the visual toggle; existing enabled revenge/headshot sounds take priority. Display and Sound menus expose the new preferences.
-- 174 code requirements now implemented with the existing supported notification path; servers that do not send `xkill` retain body/head feedback only. Runtime/visual validation remains pending. Clean Linux x86_64 client build succeeded. Next: 151 construction and repair semantics and objective name availability, then the remaining combat and web backlog.
+- 174 code requirements now implemented with the existing supported notification path; servers that do not send `xkill` retain body/head feedback only. Runtime/visual validation remains pending. Clean Linux x86_64 client build succeeded. Next: 151 construction and repair semantics and objective name availability, then the remaining combat backlog.
 
 ### HUD increment 5
 
@@ -299,8 +299,5 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 
 ### Historical release/dependency audit (2.6.x–2.7.x)
 
-- The current package and source tree contain no web API, e107 plugin, production database, credentials or live-site deployment target. Implementing a web backend in this repository would invent an integration boundary and violate the documented no-live-deploy/no-production-data constraints.
-- The supplied `gameplus.zip` is preserved under `web/e107_themes/gameplus/` with `web/README.md`; it provides the e107 presentation theme only, not the missing authenticated API or admin plugins.
-- A PHP 7.4-compatible `web/api/v1/index.php` now provides HTTPS-enforced health and authenticated theme metadata routes. It has no insecure-production override, fails closed without APCu for protected-route rate limiting, ignores forwarded-protocol headers unless an explicit trusted-proxy setting is present, and intentionally has no database or administrative access.
-- `build-tools/package_web_integration.py` creates a deterministic, credential-free `PARAZIT-GamePlus-Integration.zip` plus SHA-256 checksum under ignored `release/` output.
+- Web integration withdrawn by maintainer; theme, API, preview and packaging script removed. Native statistics and game administration remain in scope.
 - The retired nine-weapon arsenal remains excluded by package checks and the asset manifest. Stock Panzerfaust and PANZER CAM compatibility remain preserved. The remaining 2.6.x status is therefore interactive package/runtime validation, not reintroduction of retired weapon identities.
