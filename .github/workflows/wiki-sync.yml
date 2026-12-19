@@ -1,6 +1,14 @@
 name: PARAZIT Wiki Auto Sync
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_gate:
+        type: boolean
+        default: false
+    secrets:
+      WIKI_TOKEN:
+        required: true
   push:
     branches: [main]
     paths:
@@ -8,14 +16,15 @@ on:
       - 'CHANGELOG.md'
       - 'README.md'
       - '.github/workflows/wiki-sync.yml'
+      - 'build-tools/sync_wiki.py'
 permissions:
   contents: read
-concurrency:
-  group: parazit-wiki-sync
-  cancel-in-progress: false
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    if: inputs.release_gate || (github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'Release PARAZIT-Mod 3.1.0 Stable (validated)'))
+    concurrency:
+      group: parazit-wiki-sync
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,27 +41,14 @@ jobs:
           export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$WIKI_TOKEN" | base64 -w0)"
           git clone https://github.com/gavrila/PARAZIT-Mod.wiki.git "$RUNNER_TEMP/wiki"
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          wiki = Path(os.environ["RUNNER_TEMP"]) / "wiki"
-          pages = {
-              "Changelog": "CHANGELOG.md",
-              "Installation": "docs/SERVER_SETUP.md",
-              "Server-CVARs": "docs/SERVER_CVARS.md",
-              "Gameplay": "docs/GAME_MODES.md",
-              "Build-Instructions": "docs/BUILD_CURRENT.md",
-              "Testing-and-QA": "docs/MANUAL_GAMEPLAY_TESTS.md",
-              "Development-Status": "docs/development/3.0.0-status.md",
-          }
-          for title, source in pages.items():
-              target = wiki / ("PARAZIT-" + title + ".md")
-              target.write_text("<!-- Managed by PARAZIT Wiki Auto Sync -->\n\n" + Path(source).read_text(encoding="utf-8"), encoding="utf-8")
-          PY
-          cd "$RUNNER_TEMP/wiki"
-          git config user.name "PARAZIT Wiki Sync"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- PARAZIT-*.md
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Synchronize PARAZIT documentation"
-          git push
+          python3 build-tools/sync_wiki.py "$RUNNER_TEMP/wiki" "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/wiki" config user.name "PARAZIT Wiki Sync"
+          git -C "$RUNNER_TEMP/wiki" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$RUNNER_TEMP/wiki" add -- Home.md PARAZIT-*.md
+          if ! git -C "$RUNNER_TEMP/wiki" diff --cached --quiet; then
+            git -C "$RUNNER_TEMP/wiki" commit -m "Synchronize PARAZIT documentation $GITHUB_SHA"
+            git -C "$RUNNER_TEMP/wiki" push
+          fi
+          git clone https://github.com/gavrila/PARAZIT-Mod.wiki.git "$RUNNER_TEMP/wiki-verified"
+          python3 build-tools/sync_wiki.py "$RUNNER_TEMP/wiki-verified" "$GITHUB_SHA" --check
+          git -C "$RUNNER_TEMP/wiki-verified" rev-parse HEAD

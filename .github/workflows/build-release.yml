@@ -1,7 +1,7 @@
 name: Build and Release
 
 on:
-  # One-shot, explicitly authorized 3.0.0 promotion via a validated PR merge.
+  # One-shot, explicitly authorized 3.1.0 promotion via a validated PR merge.
   # Ordinary main pushes never publish a release.
   push:
     branches: [main]
@@ -16,12 +16,58 @@ permissions:
   contents: read
 
 jobs:
+  preflight:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release PARAZIT-Mod 3.1.0 Stable (validated)')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Validate authorized stable release
+        env:
+          REF: ${{ github.ref }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
+          test "$version" = "3.1.0"
+          grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*stable$' project/info.db
+          grep -Eq '^buildRelease[[:space:]]*=[[:space:]]*enable$' project/info.db
+          if [ "$EVENT" = "push" ]; then
+            test "$REF" = "refs/heads/main"
+          elif [ "${{ inputs.publish }}" = "true" ]; then
+            test "$REF" = "refs/tags/v3.1.0"
+          fi
+          git merge-base --is-ancestor HEAD origin/main
+          if git rev-parse --verify --quiet "refs/tags/v3.1.0" >/dev/null; then
+            test "$(git rev-list -n1 v3.1.0)" = "$GITHUB_SHA"
+          fi
+          python3 build-tools/generate_server_configs.py --check
+          python3 build-tools/generate_client_reference.py --check
+          python3 build-tools/generate_cvar_history.py --check
+          python3 build-tools/check_generated_combat_media.py
+          grep -Eq '^## 3\.1\.0 \(Stable' CHANGELOG.md
+          grep -F 'RELEASE REDISTRIBUTION STATUS: CLEARED' THIRD_PARTY_NOTICES.md
+
   build:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release PARAZIT-Mod 3.0.0 Stable (validated)')
+    needs: preflight
     uses: ./.github/workflows/build-multiplatform.yml
 
+  documentation:
+    needs: preflight
+    uses: ./.github/workflows/build-docs.yml
+
+  wiki:
+    needs: [build, documentation]
+    if: github.event_name == 'push' || inputs.publish
+    uses: ./.github/workflows/wiki-sync.yml
+    with:
+      release_gate: true
+    secrets:
+      WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
+
   publish:
-    needs: build
+    needs: [preflight, build, documentation, wiki]
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-latest
     permissions:
@@ -40,7 +86,7 @@ jobs:
           version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
           if [ "$EVENT" = "push" ]; then
             test "$REF" = "refs/heads/main"
-            test "$version" = "3.0.0"
+            test "$version" = "3.1.0"
             # Never move an existing release tag; retries may use the same SHA.
             if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
               test "$(git rev-list -n1 "v$version")" = "$GITHUB_SHA"
@@ -48,6 +94,7 @@ jobs:
           else
             test "$REF" = "refs/tags/v$version"
           fi
+          test "$version" = "3.1.0"
           git merge-base --is-ancestor HEAD origin/main
           echo "version=$version" >> "$GITHUB_OUTPUT"
           python3 - "$version" <<'PY'
@@ -100,7 +147,7 @@ jobs:
         with:
           tag_name: v${{ steps.release.outputs.version }}
           target_commitish: ${{ github.sha }}
-          name: ${{ steps.release.outputs.version == '3.0.0' && 'PARAZIT-Mod 3.0.0 — Stable Release' || (steps.release.outputs.version == '2.6.0' && 'PARAZIT-Mod 2.6.0 — Combat & Interface Update' || format('PARAZIT-Mod {0}', steps.release.outputs.version)) }}
+          name: PARAZIT-Mod 3.1.0 — Stable Release
           body_path: RELEASE_NOTES.md
           draft: false
           prerelease: false

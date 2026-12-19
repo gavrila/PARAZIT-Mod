@@ -258,3 +258,16 @@ To zakomentowane przykłady z dostarczonego szablonu, niekoniecznie wartości do
 ```cfg
 seta cg_parazitDynamiteVariant "0"
 ```
+
+## Instalacja i aktualizacja
+Pobierz oficjalne pakiety serwera i klienta w zgodnej wersji dla swojej platformy. Przed rozpakowaniem zweryfikuj archiwa na podstawie SHA256SUMS.txt. Wykonaj kopię całego bieżącego katalogu moda, w szczególności bazy graczy SQLite, prywatnej konfiguracji serwera i danych PRZAC. Najpierw zainstaluj mod w oddzielnym katalogu testowym, zachowując oryginalne pliki silnika gry. Aktualizuj razem plik PK3 klienta i moduły serwera. Połącz nowe ustawienia publiczne z istniejącą konfiguracją, nie nadpisuj bazy ani haseł.
+
+## Konfiguracja i PRZAC
+`server.cfg` zawiera ustawienia hosta, `parazit.cfg` ustawienia gry, a `server-private.cfg` lokalne dane poufne. Zarejestrowane wartości domyślne mogą różnić się od wartości w pakiecie. Osobiste preferencje należą do konfiguracji klienta; `przac/przac_forcecvar.cfg` definiuje politykę serwera. Wymuszona wartość zastępuje wybór klienta; `sv_cvar NAME IN MIN MAX` wyznacza dopuszczalny zakres. Uprawnieni administratorzy mogą przeładować reguły poleceniem `!przac_reload`. Raporty, zrzuty ekranu, hasła i kopie zapasowe muszą pozostać prywatne.
+
+## Funkcje i weryfikacja 3.1.0
+Opcjonalne efekty walki obejmują krwawienie, urazy rąk i nóg, spowolnienie po eksplozji, efekt ostrzału, szok, walkę wręcz i istniejące standardowe animacje śmierci. Opcjonalne usprawnienia interfejsu obejmują wskaźniki zdrowia, celów, trafień i obrażeń, animowany rejestr zabójstw, kamerę śmierci, MultiView obserwatora, menu powitalne oraz lokalne efekty obrazu i dźwięku. Włączaj poszczególne ustawienia serwera lub klienta świadomie; domyślnie wyłączone funkcje zachowują klasyczną rozgrywkę. Zgłoszenia graczy i panel dowodów wymagają uwierzytelnienia oraz odrębnych uprawnień moderatora; wskaźniki nie dowodzą oszustwa. Wycofana broń i integracja internetowa są wykluczone. Interaktywne testy rozgrywki zostały zwolnione z obowiązku wykonania, nie zaliczone.
+
+## Pełna dokumentacja i pomoc
+
+[Instalacja (EN)](../SERVER_SETUP.md) · [CVAR-y klienta (EN)](../CLIENT_CVARS.md) · [Historia CVAR (EN)](../CVAR_HISTORY.md) · [CVAR-y serwera (EN)](../SERVER_CVARS.md) · [Administracja (EN)](../PRZAC.md) · [Instrukcje kompilacji (EN)](../BUILD_CURRENT.md) · [Informacje o wydaniu](https://github.com/gavrila/PARAZIT-Mod/releases)

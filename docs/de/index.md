@@ -258,3 +258,16 @@ Dies sind auskommentierte Beispiele der mitgelieferten Vorlage, nicht zwingend S
 ```cfg
 seta cg_parazitDynamiteVariant "0"
 ```
+
+## Installation und Aktualisierung
+Laden Sie die zusammengehörigen offiziellen Server- und Client-Pakete für Ihre Plattform herunter und prüfen Sie die Archive anhand von SHA256SUMS.txt. Sichern Sie das bisherige Mod-Verzeichnis vollständig, insbesondere die SQLite-Spielerdatenbank, private Servereinstellungen und PRZAC-Daten. Installieren Sie zunächst in einem separaten Testverzeichnis. Die Originaldateien der Spiel-Engine bleiben erhalten. Aktualisieren Sie Client-PK3 und Servermodule gemeinsam, übernehmen Sie neue öffentliche Einstellungen und überschreiben Sie weder Datenbank noch Passwörter.
+
+## Konfigurationsdateien und PRZAC
+`server.cfg` enthält Host-Einstellungen, `parazit.cfg` Spieleinstellungen und `server-private.cfg` lokale Geheimnisse. Unterscheiden Sie registrierte Standardwerte von ausgelieferten Werten. Persönliche Client-Einstellungen gehören in die Spielerkonfiguration; `przac/przac_forcecvar.cfg` enthält dagegen die Serverregeln. Ein erzwungener Wert überschreibt die Client-Auswahl; `sv_cvar NAME IN MIN MAX` begrenzt den erlaubten Bereich. Berechtigte Administratoren laden die Regeln mit `!przac_reload` neu. Berichte, Screenshots, Zugangsdaten und Sicherungen bleiben privat.
+
+## Funktionen und Prüfungen in 3.1.0
+Optionale Kampfeffekte umfassen Blutungen, Arm- und Beinverletzungen, Verlangsamung nach Explosionen, Unterdrückungsfeuer, Schock, Nahkampf und vorhandene Standard-Todesanimationen. Die Oberfläche bietet optionale Gesundheits-, Ziel-, Treffer- und Schadensanzeigen, animierte Abschussmeldungen, Todeskamera, Zuschauer-MultiView, Willkommensmenü sowie lokale Bild- und Toneffekte. Aktivieren Sie einzelne Server- oder Client-Optionen gezielt; deaktivierte Standardoptionen erhalten das vertraute Spielverhalten. Spielermeldungen und Beweisübersicht erfordern Authentifizierung und eigene Moderatorrechte; Hinweise sind kein Beweis für Betrug. Eingestellte Waffen und Webintegration bleiben ausgeschlossen. Interaktive Spieltests wurden erlassen, nicht bestanden.
+
+## Vollständige Referenz und Unterstützung
+
+[Installation (EN)](../SERVER_SETUP.md) · [Client-CVARs (EN)](../CLIENT_CVARS.md) · [CVAR-Verlauf (EN)](../CVAR_HISTORY.md) · [Server-CVARs (EN)](../SERVER_CVARS.md) · [Administration (EN)](../PRZAC.md) · [Build-Anleitung (EN)](../BUILD_CURRENT.md) · [Versionshinweise](https://github.com/gavrila/PARAZIT-Mod/releases)

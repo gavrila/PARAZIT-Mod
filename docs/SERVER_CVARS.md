@@ -10,7 +10,7 @@ Latched settings take effect after a restart.
 | `cg_letterbox` | `0` | Engine or session state |  |
 | `dedicated` | `0` | Engine or session state | set server mode. |
 | `developer` | `0` | Engine or session state |  |
-| `fraglimit` | `0` | `0` |  |
+| `fraglimit` | `0` | `0` | Kill limit for game modes that use it; 0 disables the limit. |
 | `g_admin` | `empty` | `1` (latched) | Admin command system; set to 1 to enable (!help, !levedit, etc.). |
 | `g_adminChat` | `1` | `1` | enables admin chat visibility for privileged players. |
 | `g_adminLog` | `admin.log` | `admin.log` | set filename used for admin command logging. |
@@ -38,7 +38,7 @@ Latched settings take effect after a restart.
 | `g_axismaxlives` | `0` | `0` (latched) | sets maximum number of lives for Axis players. |
 | `g_axiswins` | `0` | Read-only |  |
 | `g_balancedteams` | `0` | Read-only |  |
-| `g_banIPs` | `empty` | `empty` |  |
+| `g_banIPs` | `empty` | `empty` | Legacy IP filter list. Keep local administrative values private. |
 | `g_bannerLocation` | `0` | `0` | set banner location. |
 | `g_banners` | `0` | `0` | set number of banners to display. |
 | `g_bannerTime` | `5` | `5` | set the duration of display for each banner. |
@@ -74,7 +74,7 @@ Latched settings take effect after a restart.
 | `g_disableComplaints` | `0` | `0` | disables fiendly death complaints for certain weapons. |
 | `g_djHeight` | `1.4` | `1.4` | set double jump height multiplier. |
 | `g_doubleJump` | `0` | `0` | toggle double jump. |
-| `g_doWarmup` | `0` | `0` |  |
+| `g_doWarmup` | `0` | `0` | Enable warmup handling before a match. |
 | `g_dragCorpse` | `0` | `0` | enables corpse dragging. |
 | `g_dropAmmo` | `0` | `0` | enables ammo crate drops on field ops death. |
 | `g_dropHealth` | `0` | `0` | enables heath pack drops on medic death. |
@@ -149,7 +149,7 @@ Latched settings take effect after a restart.
 | `g_medicChargeTime` | `45000` | `45000` (latched) | set amount of time for medic to recharge. |
 | `g_medics` | `0` | `0` | set bitflags for medic behavior. |
 | `g_medicSelfHealDelay` | `0` | `0` | set self-healing delay for medic in milliseconds. |
-| `g_minGameClients` | `8` | `8` |  |
+| `g_minGameClients` | `8` | `8` | Minimum participating clients required by match-start checks. |
 | `g_misc` | `0` | `0` | set various bitflags. |
 | `g_missileCams` | `47` | `47` | Server allow-list bitmask (0-63): 1 Panzer, 2 mortar, 4 rifle grenade, 8 hand grenade, 32 artillery. Bit 16 is ignored. Default: 47. Objective camera remains in the Limbo panel. |
 | `g_missileSpeed` | `0` | `0` | Panzerfaust rocket speed in game units per second; 0 uses 2500, or 300 in guided mode. Positive values are clamped to 100-5000, with a guided maximum of 300. |
@@ -247,7 +247,7 @@ Latched settings take effect after a restart.
 | `g_shoutcastpassword` | `empty` | `server-private.cfg` | set password for clients to use shoutcasting. |
 | `g_shove` | `0` | `0` | set player shoving distance. |
 | `g_shoveNoZ` | `0` | `0` | enable/disable supression of Z-axis shoving. |
-| `g_shutdownExit` | `0` | `0` |  |
+| `g_shutdownExit` | `0` | `0` | Nonzero process exit status on game shutdown; 0 keeps normal shutdown behavior. |
 | `g_sk5_battle` | `1` | `1` | set bitflags for 5th-level battle-sense skill. |
 | `g_sk5_cvops` | `7` | `7` | set bitflags for 5th-level covertops skill. |
 | `g_sk5_eng` | `127` | `127` | set bitflags for 5th-level engineer skill. |
@@ -278,7 +278,7 @@ Latched settings take effect after a restart.
 | `g_userAlliedRespawnTime` | `0` | `0` | the amount of time between Allied team respawns. |
 | `g_userAxisRespawnTime` | `0` | `0` | the amount of time between Axis team respawns. |
 | `g_userConfig` | `parazit.db` | `parazit.db` | SQLite user database filename. Keep the existing database when updating. |
-| `g_userTimeLimit` | `0` | `0` |  |
+| `g_userTimeLimit` | `0` | `0` | Administrator override of map time limit in minutes; 0 uses the map default. |
 | `g_voiceChatsAllowed` | `4` | `4` | set maximum number of voice chats per 30 second period. |
 | `g_vpnBlockerApiKey1` | `empty` | `server-private.cfg` | VPN provider key. Leave empty here; put private keys in server-private.cfg. |
 | `g_vpnBlockerApiKey2` | `empty` | `server-private.cfg` | ipapi.is provider key. Leave empty here; put private keys in server-private.cfg. |
@@ -294,7 +294,7 @@ Latched settings take effect after a restart.
 | `g_watermark` | `parazit` | `parazit` | set server watermark used for client display. |
 | `g_watermarkFadeAfter` | `60` | `60` | set amount of time before watermark begins to fade. |
 | `g_watermarkFadeTime` | `60` | `60` | set amount of time to fade watermark. |
-| `g_weapons` | `0` | `0` | Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Add 8388608 to unlock level-four secondary choices without granting XP. Bits 1 and 2 independently disable Sten and mobile MG42 heat. |
+| `g_weapons` | `0` | `13754367` | Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Add 8388608 to unlock level-four secondary choices without granting XP. Bits 1 and 2 independently disable Sten and mobile MG42 heat. |
 | `g_weaponScriptsDir` | `empty` | `empty` (latched) | Custom weapon script directory. Must be distributed to clients; restart the map after changing. |
 | `g_weaponsenable` | `0` | `0` | enable/disable special weapons. |
 | `g_wolfrof` | `0` | `0` | enable/disable &rtcw:name; rate of fire. |
@@ -319,12 +319,12 @@ Latched settings take effect after a restart.
 | `nextcampaign` | `empty` | Engine or session state |  |
 | `nextmap` | `empty` | Engine or session state |  |
 | `omnibot_enable` | `1` | `0` | Enable native Omni-bot support. Set omnibot_path to the matching bot installation. |
-| `omnibot_flags` | `0` | `0` |  |
+| `omnibot_flags` | `0` | `0` | Omni-Bot behavior flags; interpret using the installed matching Omni-Bot version. |
 | `omnibot_path` | `empty` | `empty` | Directory containing the architecture-matched Omni-bot library. |
 | `omnibot_playing` | `0` | Read-only |  |
 | `P` | `empty` | Engine or session state |  |
-| `pmove_fixed` | `0` | `0` |  |
-| `pmove_msec` | `8` | `8` |  |
+| `pmove_fixed` | `0` | `0` | Use fixed-step player movement; coordinate with matching clients. |
+| `pmove_msec` | `8` | `8` | Fixed movement step duration in milliseconds when fixed movement is active. |
 | `przac_antiTamper` | `1` | `1` | enables PRZAC anti-tamper protection to detect modifications to the client game module. |
 | `przac_autoBan` | `0` | `0` | Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database. |
 | `przac_autoKick` | `1` | `1` | enables automatic kicking of players detected cheating by PRZAC. |
@@ -382,7 +382,7 @@ Latched settings take effect after a restart.
 | `team_maxplayers` | `0` | `0` | sets maximum number of players per team. |
 | `team_maxTripmines` | `3` | `3` | sets the maximum number of tripmines per team. |
 | `team_nocontrols` | `1` | `1` | enable/disable arbitrary control of teams. |
-| `timelimit` | `0` | `0` |  |
+| `timelimit` | `0` | `0` | Map time limit in minutes (0 disables the time limit). |
 | `URL` | `empty` | `server.cfg` | Public server website shown on the loading screen. Leave empty to hide. Use a short public address. |
 | `vote_allow_balancedteams` | `1` | `1` | enable/disable balanced teams. |
 | `vote_allow_comp` | `1` | `1` | enable/disable competition settings. |
@@ -420,31 +420,31 @@ Latched settings take effect after a restart.
 | `g_parazitMapVoteMinAge` | `3` | Exclude maps in the most recent N distinct maps (0-12). |
 | `g_parazitMapVoteMaps` | `empty` | Space-separated administrator-approved objective maps. |
 | `g_parazitMapVoteExclude` | `empty` | Space-separated map exclusions. |
-| `g_parazitMapVoteResultTime` | `4` |  |
-| `g_parazitMapVoteRandom` | `1` |  |
-| `g_parazitMapVotePersistHistory` | `1` |  |
-| `g_parazitRotation` | `0` |  |
-| `g_parazitRotationThreshold` | `12` |  |
-| `g_parazitRotationSmallMaps` | `empty` |  |
-| `g_parazitRotationLargeMaps` | `empty` |  |
+| `g_parazitMapVoteResultTime` | `4` | Winner display time in seconds; nonpositive values use 4, capped at 15. |
+| `g_parazitMapVoteRandom` | `1` | Randomize eligible map vote candidates when enabled. |
+| `g_parazitMapVotePersistHistory` | `1` | Persist and load recent map history using the local server database. |
+| `g_parazitRotation` | `0` | Enable population-aware Objective fallback rotation; a valid map vote takes precedence. |
+| `g_parazitRotationThreshold` | `12` | Human player threshold separating small-map and large-map lists. |
+| `g_parazitRotationSmallMaps` | `empty` | Space-separated map list below the population threshold. |
+| `g_parazitRotationLargeMaps` | `empty` | Space-separated map list at or above the population threshold. |
 | `g_parazitRotationLimits` | `empty` | Per-map inclusive human player ranges, for example oasis:0-16. |
 | `g_parazitRotationFilterVotes` | `0` | Also apply rotation population rules to objective map vote candidates. |
 | `g_parazitRotationHours` | `empty` | Server-local opening and closing hours by map, for example oasis:18-06. |
-| `g_parazitRotationMinAge` | `0` | Minimum rotation age (0-12) and optional weights, for example oasis:5. |
-| `g_parazitRotationWeights` | `empty` |  |
-| `g_parazitRotationPopularity` | `0` |  |
+| `g_parazitRotationMinAge` | `0` | Minimum rotation age (0-12 recent maps). |
+| `g_parazitRotationWeights` | `empty` | Optional space-separated map:weight entries for weighted rotation. |
+| `g_parazitRotationPopularity` | `0` | Include stored map popularity in rotation weighting. |
 | `g_parazitBotTarget` | `0` | Target total playing clients to fill with Omni-Bot (0 disables). |
 | `g_parazitBotReserve` | `2` | Keep this many slots available to human connections (minimum 1). |
-| `g_parazitBotDifficulty` | `0` | Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty. |
-| `g_parazitBotMaps` | `empty` |  |
+| `g_parazitBotDifficulty` | `0` | Omni-Bot difficulty (0 unchanged, 1-6). |
+| `g_parazitBotMaps` | `empty` | Per-map overrides, map:target or map:target:difficulty (0–6). |
 | `g_parazitTeamBalance` | `0` | Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play). |
-| `g_parazitBalanceCountBots` | `0` |  |
-| `g_parazitBalanceThreshold` | `2` |  |
-| `g_parazitBalanceSkill` | `0` |  |
+| `g_parazitBalanceCountBots` | `0` | Include bots in the numerical team population comparison when enabled. |
+| `g_parazitBalanceThreshold` | `2` | Minimum difference in team counts that triggers movement; clamped to 2–MAX_CLIENTS. |
+| `g_parazitBalanceSkill` | `0` | Optional warmup skill-balance difference threshold (0 off; 1–100). |
 | `g_parazitPersistentStats` | `0` | Save authenticated human player totals in SQLite (0 off, 1 on). |
-| `g_parazitRankStep` | `100` | Eligible enemy kills per permanent rank, daily challenge and weekly challenge. |
-| `g_parazitDailyGoal` | `10` |  |
-| `g_parazitWeeklyGoal` | `40` |  |
+| `g_parazitRankStep` | `100` | Eligible enemy kills per permanent rank. |
+| `g_parazitDailyGoal` | `10` | Eligible kills required for the daily challenge; nonpositive values use 10, capped at 1000. |
+| `g_parazitWeeklyGoal` | `40` | Eligible kills required for the weekly challenge; nonpositive values use 40, capped at 10000. |
 | `g_parazitReconnectWindow` | `0` | Preserve team-change cooldown after reconnect for this many seconds (0-300). |
 | `g_parazitBackupInterval` | `0` | Automatic private server backups (0 off; 5-1440 minutes). |
 | `g_parazitBackupRetention` | `7` | Number of completed backups to retain (1-100). |

@@ -10,7 +10,7 @@ All pending rows require duplicate audit. Partial implementations are not comple
 
 | ID | Requirement | Status |
 |---|---|---|
-| 2.5.3 | Two-client connection announcements | Runtime blocked pending real authorized two-client session |
+| 2.5.3 | Two-client connection announcements | Interactive two-client gate explicitly waived by maintainer; not passed |
 | 2.6.0–2.6.9 | Equipment, combat systems, approved arsenal audit, release validation | Stock-compatible audit complete; withdrawn custom arsenal remains suspended; interactive release validation pending |
 | 2.7.0–2.7.9 | Web integration | Withdrawn by maintainer; excluded from future packages |
 | 136 | Suppression Effect | Implemented optional visual cue on nearby visible enemy wall impacts; runtime pending |
@@ -306,3 +306,9 @@ Anti-cheat indicators are evidence, not verdicts or automatic bans. Restrict evi
 ## Mandatory 3.1.0 release gate: multilingual documentation and Wiki
 
 Maintainer requirement: ship organized, beginner-friendly documentation and GitHub Wiki in English, German, Romanian, Hungarian, Polish and French (en/de/ro/hu/pl/fr) in 3.1.0 itself, not a later release. Use consistent language navigation, separate player/client, server, PRZAC/administration, installation, release notes and developer guides. Preserve historical records separately. Translate explanations, not command names or CVAR identifiers. Document defaults, supported values, dependencies and examples from verified source; distinguish forced client values from server settings. Keep Wiki synchronized with canonical repository documentation. Verify language coverage, links, strict documentation build and actual Wiki publication before stable release. Do not mark this gate complete until evidence exists. No game web integration is authorized.
+
+### Release preparation checkpoint
+
+- Maintainer waived interactive gameplay tests, including two-client announcements, visual checks and live compatibility sessions. These are **not passed**. Automated compile, regression, packaging, strict Sphinx and verified actual Wiki gates remain mandatory. No live server restart.
+- Complete server template verification: 403 registered settings, 370 active `parazit.cfg` settings, 32 host settings and nine empty private settings. The maintainer's commented appendix is preserved as a generator input. The client reference covers 522 distinct registrations (487 names) and 80 distinct shipped PRZAC rules. Historical snapshots compare all six published game tags from 2.3.5 through 3.0.0 with 3.1.0, including source defaults and shipped policy.
+- Six localized operator guides and shared English technical inventories are included. Strict Sphinx and the actual GitHub Wiki read-back verification remain release gates. This is not a full translation of every technical reference row.

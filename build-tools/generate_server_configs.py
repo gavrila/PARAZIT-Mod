@@ -28,8 +28,34 @@ STARTER_OVERRIDES = {
     "g_admin": "1", "g_gametype": "2", "g_log": "games.log",
     "g_logOptions": "33", "g_mapScriptDirectory": "mapscripts",
     "g_teamForceBalance": "1", "omnibot_enable": "0",
+    "g_weapons": "13754367",
 }
 NOTES = {
+    'fraglimit': 'Kill limit for game modes that use it; 0 disables the limit.',
+    'g_banIPs': 'Legacy IP filter list. Keep local administrative values private.',
+    'g_doWarmup': 'Enable warmup handling before a match.',
+    'g_minGameClients': 'Minimum participating clients required by match-start checks.',
+    'g_shutdownExit': 'Nonzero process exit status on game shutdown; 0 keeps normal shutdown behavior.',
+    'g_userTimeLimit': 'Administrator override of map time limit in minutes; 0 uses the map default.',
+    'pmove_fixed': 'Use fixed-step player movement; coordinate with matching clients.',
+    'pmove_msec': 'Fixed movement step duration in milliseconds when fixed movement is active.',
+    'timelimit': 'Map time limit in minutes (0 disables the time limit).',
+    'omnibot_flags': 'Omni-Bot behavior flags; interpret using the installed matching Omni-Bot version.',
+    'g_parazitMapVoteResultTime': 'Winner display time in seconds; nonpositive values use 4, capped at 15.',
+    'g_parazitMapVoteRandom': 'Randomize eligible map vote candidates when enabled.',
+    'g_parazitMapVotePersistHistory': 'Persist and load recent map history using the local server database.',
+    'g_parazitRotation': 'Enable population-aware Objective fallback rotation; a valid map vote takes precedence.',
+    'g_parazitRotationThreshold': 'Human player threshold separating small-map and large-map lists.',
+    'g_parazitRotationSmallMaps': 'Space-separated map list below the population threshold.',
+    'g_parazitRotationLargeMaps': 'Space-separated map list at or above the population threshold.',
+    'g_parazitRotationWeights': 'Optional space-separated map:weight entries for weighted rotation.',
+    'g_parazitRotationPopularity': 'Include stored map popularity in rotation weighting.',
+    'g_parazitBotMaps': 'Per-map overrides, map:target or map:target:difficulty (0–6).',
+    'g_parazitBalanceCountBots': 'Include bots in the numerical team population comparison when enabled.',
+    'g_parazitBalanceThreshold': 'Minimum difference in team counts that triggers movement; clamped to 2–MAX_CLIENTS.',
+    'g_parazitBalanceSkill': 'Optional warmup skill-balance difference threshold (0 off; 1–100).',
+    'g_parazitDailyGoal': 'Eligible kills required for the daily challenge; nonpositive values use 10, capped at 1000.',
+    'g_parazitWeeklyGoal': 'Eligible kills required for the weekly challenge; nonpositive values use 40, capped at 10000.',
     "g_admin": "Admin command system; set to 1 to enable (!help, !levedit, etc.).",
     "g_antirush": "0 = off; 1 = legacy name rules; 2 = native Antirush. See ANTIRUSH.md.",
     "g_antirushTime": "Protection seconds for legacy mode 1 only. Mode 2 uses antirush/antirush.cfg.",
@@ -212,13 +238,13 @@ NATIVE_NOTES = {
     'g_parazitRotationLimits': 'Per-map inclusive human player ranges, for example oasis:0-16.',
     'g_parazitRotationFilterVotes': 'Also apply rotation population rules to objective map vote candidates.',
     'g_parazitRotationHours': 'Server-local opening and closing hours by map, for example oasis:18-06.',
-    'g_parazitRotationMinAge': 'Minimum rotation age (0-12) and optional weights, for example oasis:5.',
+    'g_parazitRotationMinAge': 'Minimum rotation age (0-12 recent maps).',
     'g_parazitBotTarget': 'Target total playing clients to fill with Omni-Bot (0 disables).',
     'g_parazitBotReserve': 'Keep this many slots available to human connections (minimum 1).',
-    'g_parazitBotDifficulty': 'Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty.',
+    'g_parazitBotDifficulty': 'Omni-Bot difficulty (0 unchanged, 1-6).',
     'g_parazitTeamBalance': 'Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play).',
     'g_parazitPersistentStats': 'Save authenticated human player totals in SQLite (0 off, 1 on).',
-    'g_parazitRankStep': 'Eligible enemy kills per permanent rank, daily challenge and weekly challenge.',
+    'g_parazitRankStep': 'Eligible enemy kills per permanent rank.',
     'g_parazitReconnectWindow': 'Preserve team-change cooldown after reconnect for this many seconds (0-300).',
     'g_parazitBackupInterval': 'Automatic private server backups (0 off; 5-1440 minutes).',
     'g_parazitBackupRetention': 'Number of completed backups to retain (1-100).',
@@ -302,7 +328,15 @@ def generate():
         'set lua_allowedModules ""',
     ])
     config = "\n".join(lines) + "\n"
-    return config, cvars
+    # Preserve the maintainer's commented quick reference as a maintained input
+    # rather than permitting manual edits to the generated release template.
+    appendix = (ROOT / "build-tools/config_quick_reference.txt").read_text(encoding="utf-8")
+    if any(line.strip() and not line.startswith("//") for line in appendix.splitlines()):
+        raise ValueError("The quick reference must contain comments only")
+    for name, value in re.findall(r'^// set (\w+) "([^"\r\n]*)"$', appendix, re.M):
+        if active_settings(config).get(name.lower()) != value:
+            raise ValueError(f"Stale commented server setting: {name}")
+    return config + "\n" + appendix, cvars
 
 
 def cvar_reference(config, cvars):
@@ -342,6 +376,8 @@ def cvar_reference(config, cvars):
                   "| CVAR | Shipped value | Description |", "| --- | --- | --- |"])
     registered = {cvar.name.lower() for cvar in cvars}
     for line in config.splitlines():
+        if not line.startswith("set "):
+            continue
         name = line.split()[1]
         if name.lower() not in registered:
             note = description(name, sources).replace("|", "\\|")

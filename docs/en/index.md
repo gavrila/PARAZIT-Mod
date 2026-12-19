@@ -258,3 +258,16 @@ These are commented examples from the shipped template, not necessarily register
 ```cfg
 seta cg_parazitDynamiteVariant "0"
 ```
+
+## Installation and upgrades
+Download the official matching server and client artifacts for your platform. Verify each archive against SHA256SUMS.txt before unpacking. Back up the entire current mod directory, especially the SQLite player database, private server settings and PRZAC data. Install in a separate test directory first; keep the engine's original game files. Upgrade client PK3 and server modules together. Merge new public settings into your existing configuration; do not overwrite your working database or passwords.
+
+## Configuration ownership and PRZAC
+Use `server.cfg` for host settings, `parazit.cfg` for game settings, and `server-private.cfg` for local secrets. Distinguish registered defaults from shipped values. Client preferences belong in the player's own config; `przac/przac_forcecvar.cfg` is the server policy, not the player's config. A forced value overrides the client choice; `sv_cvar NAME IN MIN MAX` limits the allowed range. Reload the server's rule files with `!przac_reload` when authorized. Never expose private reports, screenshots, credentials or backups.
+
+## 3.1.0 features and testing
+The optional combat effects include bleeding, arm/leg injuries, explosion slowdown, suppression, shell shock, melee and existing-stock death animations. Optional interface improvements include health and objective progress, damage and hit indicators, kill feed, death camera, spectator MultiView, welcome menu, and local visual/audio effects. Enable individual server switches or client preferences as appropriate; leave defaults off to preserve the familiar gameplay. Player reports and the evidence dashboard require authentication and separate moderator permissions; indicators are not proof of cheating. No retired weapons or web integration are included. Interactive gameplay tests were waived, not passed.
+
+## Full reference and support
+
+[Installation](../SERVER_SETUP.md) · [Client CVARs](../CLIENT_CVARS.md) · [Historical CVARs](../CVAR_HISTORY.md) · [Server CVARs](../SERVER_CVARS.md) · [Administration](../PRZAC.md) · [Build instructions](../BUILD_CURRENT.md) · [Release notes](https://github.com/gavrila/PARAZIT-Mod/releases)

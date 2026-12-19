@@ -14,22 +14,22 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 ## Configuration and administration
 
-Start with the [configuration guide](docs/CONFIGURATION_GUIDE.md) for server settings, enforced client preferences and local commands. See the [server CVAR reference](docs/SERVER_CVARS.md) and [PRZAC guide](docs/PRZAC.md) for details.
+Start with the [configuration guide](docs/CONFIGURATION_GUIDE.md) for server settings, enforced client preferences and local commands. See the [server CVAR reference](docs/SERVER_CVARS.md), [client CVARs and PRZAC policy](docs/CLIENT_CVARS.md), [CVAR history since 2.3.5](docs/CVAR_HISTORY.md) and [PRZAC guide](docs/PRZAC.md) for details.
 
-## PARAZIT-Mod 3.0.0 (Stable)
+## PARAZIT-Mod 3.1.0 (release candidate)
 
-This release builds `parazit-3.0.0.pk3`. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
+This branch builds `parazit-3.1.0.pk3` with Stable metadata. Publication requires all release gates; the published 3.0.0 release remains available. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
 
 The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
 
 ## Validation scope
 
-See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified CI evidence, recorded checks, and explicit waivers/non-executed checks. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
+See the [3.1.0 roadmap and validation record](docs/development/post-3.0-roadmap.md) for verified CI evidence and explicit waivers/non-executed checks. Interactive gameplay tests are waived, not passed. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
 
 ## Commands
 
 - Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
-- Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined MP40, Thompson, Sten and PPSh kills.
+- Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined classic SMG kills (MP40, Thompson and Sten; the reserved former PPSh statistics slot remains for compatibility).
 - Enable `cg_compactSelector 1` for a short bank display, `cg_drawFireteamOverlay 2` for health gauges and `cg_obituaryLocation 2` for graphical death notifications.
 - Development option: `g_parazitEvidenceDashboard 1` enables PARAZIT Options > Evidence Review for authenticated positive-level moderators with `B/evidenceReview`. Select a connected player and refresh for a private 30-second snapshot; report counts additionally require `B/reportReview` and enabled reporting. PRZAC status, allegations and statistical hints remain separate, not a verdict.
 - Development option: `g_parazitSuspiciousStats 1` enables private match-local SMG review statistics. Authenticated positive-level administrators with `B/evidenceReview` can use `/reviewstats SLOT` to see per-weapon shot/human-hit/head-hit counts and minimum-sample review hints. These are descriptive statistics, never automatic sanctions or cheat verdicts.

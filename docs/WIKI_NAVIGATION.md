@@ -1,16 +1,19 @@
-# PARAZIT-Mod Wiki — navigation source
+# PARAZIT-Mod Wiki
 
-Use this page as the Wiki Home navigation. Canonical guides live in the repository; do not duplicate CVAR tables in the Wiki. The following links target the development branch until 3.1.0 is merged; switch to the release tag or main after publication.
+The GitHub Wiki is synchronized from canonical repository documentation, using
+the exact source commit for reference links. The [Wiki Help Center](https://github.com/gavrila/PARAZIT-Mod/wiki/PARAZIT-Help-Center)
+links to managed language pages and common technical reference pages.
 
-- [English](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-post-3.0-development/docs/en/index.md)
-- [Deutsch](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-post-3.0-development/docs/de/index.md)
-- [Română](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-post-3.0-development/docs/ro/index.md)
-- [Magyar](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-post-3.0-development/docs/hu/index.md)
-- [Polski](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-post-3.0-development/docs/pl/index.md)
-- [Français](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-post-3.0-development/docs/fr/index.md)
+- [English](en/index.md)
+- [Deutsch](de/index.md)
+- [Română](ro/index.md)
+- [Magyar](hu/index.md)
+- [Polski](pl/index.md)
+- [Français](fr/index.md)
 
-- [Help center](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-post-3.0-development/docs/index.md)
-- [Configuration reference](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-post-3.0-development/docs/CONFIGURATION_GUIDE.md)
-- [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
+[Configuration guide](CONFIGURATION_GUIDE.md) · [Server CVARs](SERVER_CVARS.md) · [Client CVARs](CLIENT_CVARS.md) · [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases)
 
-Publication to the actual GitHub Wiki and complete technical translations remain required before 3.1.0 stable.
+The Wiki workflow preserves unmanaged pages and the existing Home content.
+It verifies the generated pages in a fresh checkout after pushing to the actual
+Wiki repository. A successful preview or local Markdown render alone does not
+satisfy the release gate.

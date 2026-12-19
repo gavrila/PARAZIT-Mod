@@ -258,3 +258,16 @@ Acestea sunt exemple comentate din șablon, nu neapărat valori implicite. Modif
 ```cfg
 seta cg_parazitDynamiteVariant "0"
 ```
+
+## Instalare și actualizare
+Descarcă pachetele oficiale de server și client corespunzătoare platformei. Verifică fiecare arhivă folosind SHA256SUMS.txt înainte de extragere. Salvează integral directorul vechi al modului, în special baza SQLite a jucătorilor, configurația privată și datele PRZAC. Instalează întâi într-un director separat de test, fără să modifici fișierele originale ale motorului jocului. Actualizează împreună PK3-ul clientului și modulele serverului. Integrează setările noi în configurația existentă; nu suprascrie baza de date sau parolele.
+
+## Configurații și PRZAC
+`server.cfg` conține setările gazdei, `parazit.cfg` setările modului, iar `server-private.cfg` datele secrete locale. Valoarea înregistrată în cod poate fi diferită de cea livrată în pachet. Preferințele personale aparțin configurației clientului; `przac/przac_forcecvar.cfg` este politica serverului. O valoare impusă înlocuiește alegerea clientului; `sv_cvar NAME IN MIN MAX` limitează intervalul acceptat. Administratorii autorizați reîncarcă regulile cu `!przac_reload`. Păstrează rapoartele, capturile, parolele și copiile de siguranță private.
+
+## Funcționalități și testare în 3.1.0
+Efectele de luptă opționale includ sângerarea, rănile la brațe și picioare, încetinirea după explozii, suprimarea, șocul, lupta corp la corp și animațiile originale de moarte existente în joc. Interfața include opțional indicatori de viață, obiective, lovituri și daune, kill feed animat, camera de moarte, MultiView pentru spectatori, meniul de bun venit și efecte locale vizuale și sonore. Activează separat opțiunile de server sau client; setările implicit dezactivate păstrează jocul clasic. Rapoartele jucătorilor și tabloul de dovezi necesită autentificare și permisiuni distincte de moderator; indicatorii nu dovedesc trișarea. Armele retrase și integrarea web nu fac parte din versiune. Testele interactive au fost exceptate, nu trecute.
+
+## Referință completă și asistență
+
+[Instalare (EN)](../SERVER_SETUP.md) · [CVAR-uri client (EN)](../CLIENT_CVARS.md) · [Istoric CVAR (EN)](../CVAR_HISTORY.md) · [CVAR-uri server (EN)](../SERVER_CVARS.md) · [Administrare (EN)](../PRZAC.md) · [Compilare (EN)](../BUILD_CURRENT.md) · [Note de versiune](https://github.com/gavrila/PARAZIT-Mod/releases)

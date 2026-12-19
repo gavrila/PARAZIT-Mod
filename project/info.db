@@ -11,7 +11,8 @@ versionMinor = 1
 versionPoint = 0
 
 buildDate    = enable
-buildRelease = disable
+buildRelease = enable
+releaseChannel = stable
 
 repoURL    = disable
 repoUUID   = enable

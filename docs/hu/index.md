@@ -258,3 +258,16 @@ Ezek a mellékelt sablon megjegyzésként szereplő példái, nem feltétlenül 
 ```cfg
 seta cg_parazitDynamiteVariant "0"
 ```
+
+## Telepítés és frissítés
+Töltse le a platformhoz tartozó, azonos verziójú hivatalos szerver- és klienscsomagokat. Kicsomagolás előtt ellenőrizze az archívumokat a SHA256SUMS.txt alapján. Mentse el a teljes jelenlegi modkönyvtárat, különösen a játékosok SQLite-adatbázisát, a privát szerverbeállításokat és a PRZAC-adatokat. Először külön tesztkönyvtárba telepítsen, a motor eredeti játékfájljait megtartva. A kliens PK3-fájlját és a szervermodulokat együtt frissítse. Az új nyilvános beállításokat illessze a meglévő konfigurációba, ne írja felül az adatbázist vagy a jelszavakat.
+
+## Konfiguráció és PRZAC
+A `server.cfg` a hoszt-, a `parazit.cfg` a játékbeállításokat, a `server-private.cfg` a helyi titkos adatokat tartalmazza. A regisztrált alapérték eltérhet a csomagban szereplő értéktől. A személyes kliensbeállítások a játékos konfigurációjába tartoznak; a `przac/przac_forcecvar.cfg` a szerver szabályzata. A kényszerített érték felülírja a kliens választását; az `sv_cvar NAME IN MIN MAX` a megengedett tartományt határozza meg. A jogosult adminisztrátor a `!przac_reload` paranccsal töltheti újra a szabályokat. A jelentések, képernyőképek, jelszavak és biztonsági mentések maradjanak privátak.
+
+## A 3.1.0 funkciói és ellenőrzése
+Az opcionális harci hatások közé tartozik a vérzés, a kar- és lábsérülés, a robbanás utáni lassulás, a lefogó tűz hatása, a sokk, a közelharc és a meglévő halálanimációk. Opcionális felületi bővítések: élet- és célállapot, találat- és sérülésjelző, animált ölési lista, halálkamera, nézői MultiView, üdvözlőmenü, helyi kép- és hanghatások. Egyenként engedélyezze a megfelelő szerver- vagy kliensbeállításokat; az alaphelyzetben kikapcsolt funkciók megőrzik a klasszikus játékmenetet. A játékosjelentésekhez és a bizonyítékok áttekintéséhez hitelesítés és külön moderátori jogosultság kell; a jelzések önmagukban nem bizonyítják a csalást. A kivont fegyvereket és a webintegrációt nem tartalmazza a kiadás. Az interaktív játékteszteket elengedték, nem teljesítették.
+
+## Teljes referencia és támogatás
+
+[Telepítés (EN)](../SERVER_SETUP.md) · [Kliens-CVAR-ok (EN)](../CLIENT_CVARS.md) · [CVAR-előzmények (EN)](../CVAR_HISTORY.md) · [Szerver-CVAR-ok (EN)](../SERVER_CVARS.md) · [Adminisztráció (EN)](../PRZAC.md) · [Fordítási útmutató (EN)](../BUILD_CURRENT.md) · [Kiadási megjegyzések](https://github.com/gavrila/PARAZIT-Mod/releases)

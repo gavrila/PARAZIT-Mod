@@ -1,8 +1,10 @@
 # PARAZIT-Mod changelog
 
-## 3.1.0 (unreleased candidate)
+## 3.1.0 (Stable)
 
 ### Added
+
+- Ship the six-language operator help center, complete registered server and client CVAR inventories, PRZAC policy reference, and public CVAR history across released milestones from 2.3.5.
 
 - Add optional client-only muzzle-flash lighting (`cg_parazitMuzzleFlash 0` by default), using each weapon's existing flash color and tag origin without changing stock flash models, sounds, gameplay, protocol, or media.
 - Add optional client-only bullet-impact detail (`cg_parazitImpactEffects 0` by default), adding a bounded second dust/debris burst with existing impact materials while preserving stock impact marks, sounds, gameplay and protocol.
@@ -65,6 +67,10 @@
 ### Fixed
 
 - Bound team-info row count and client indices before updating client HUD data.
+
+### Release validation
+
+- Interactive gameplay tests were waived by the maintainer; they were not passed. Compilation, automated regression, strict Sphinx, actual Wiki synchronization and verified package checks remain mandatory before publication.
 
 ## 3.0.0 (2026-12-16)
 
