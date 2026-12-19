@@ -1,6 +1,12 @@
 // cg_draw.c -- draw all of the graphical elements during
 // active (after loading) gameplay
 
+#include "parazit_hud_values.h"
+#include "parazit_objective_rules.h"
+#include "parazit_suppression_rules.h"
+#include "parazit_disguise_rules.h"
+#include <bgame/parazit_artillery_warning_rules.h>
+#include <bgame/parazit_multiview_rules.h>
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
 #include <bgame/parazit_arsenal.h>
@@ -447,6 +453,8 @@ static void CG_DrawGameState() {
 
                 if (cg_announcer.integer > 0)
                     trap_S_StartLocalSound( cgs.media.countFight, CHAN_ANNOUNCER );
+                if (cg_announcer.integer > 0 && cg_parazitAnnouncer.integer)
+                    trap_S_StartLocalSound( cgs.media.sfx_parazitAnnouncerReady, CHAN_ANNOUNCER );
             }
 
             if (cg.time > drawUntil)
@@ -888,6 +896,70 @@ CG_DrawUpperRight
 
 =====================
 */
+// Render only the local team's existing map-script status values, not inferred
+// construction progress or enemy objective visibility. Integrate with the
+// existing stacked right-hand HUD below the round timer.
+static float CG_DrawParazitObjectiveProgress(float y) {
+    if (!cg_parazitObjectiveProgress.integer || !cg_drawStatus.integer ||
+        !cg.snap || cg.cameraMode || cg.showGameView || cg.demoPlayback ||
+        cg.mvTotalClients || cgs.gamestate != GS_PLAYING ||
+        (cg_gameType.integer != GT_WOLF && cg_gameType.integer != GT_WOLF_STOPWATCH &&
+         cg_gameType.integer != GT_WOLF_CAMPAIGN)) return y;
+    const auto& ps = cg.snap->ps;
+    const int team = ps.persistant[PERS_TEAM];
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL ||
+        ps.stats[STAT_HEALTH] <= 0 || (ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+        (team != TEAM_AXIS && team != TEAM_ALLIES)) return y;
+
+    const int count = ParazitObjectiveCount(
+        Info_ValueForKey(CG_ConfigString(CS_MULTI_INFO), "numobjectives"), MAX_OBJECTIVES);
+    if (!count) return y;
+    const char* status = CG_ConfigString(CS_MULTI_OBJECTIVE);
+    ParazitObjectiveState items[MAX_OBJECTIVES];
+    int complete = 0, known = 0;
+    for (int i = 0; i < count; ++i) {
+        char key[4];
+        Com_sprintf(key, sizeof(key), "%c%d", team == TEAM_AXIS ? 'x' : 'a', i + 1);
+        items[i] = ParazitParseObjectiveState(Info_ValueForKey(status, key));
+        if (items[i] == ParazitObjectiveState::Complete) ++complete;
+        if (items[i] != ParazitObjectiveState::Unknown) ++known;
+    }
+    // A map that supplies no status has no truthful progress bar.
+    if (!known) return y;
+
+    const float width = 122.f, x = UPPERRIGHT_X - width;
+    vec4_t background, border;
+    CG_GetHudBackgroundColor(background);
+    CG_GetHudBorderColor(border);
+    CG_FillRect(x, y, width, 28, background);
+    CG_DrawRect_FixedBorder(x, y, width, 28, 1, border);
+    char summary[32];
+    Com_sprintf(summary, sizeof(summary), "%d/%d objectives complete", complete, count);
+    float scale = .17f;
+    const int titleWidth = CG_Text_Width_Ext(summary, scale, 0, &cgs.media.limboFont1);
+    if (titleWidth > width - 8) scale *= (width - 8) / titleWidth;
+    CG_Text_Paint_Ext(x + 4, y + 10, scale, scale, colorWhite, summary,
+        0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+
+    const float tile = (width - 8) / MAX_OBJECTIVES;
+    for (int i = 0; i < count; ++i) {
+        vec4_t color = { .75f, .75f, .75f, 1.f };
+        switch (items[i]) {
+        case ParazitObjectiveState::Complete: color[0] = .45f; color[1] = 1.f; color[2] = .5f; break;
+        case ParazitObjectiveState::Failed: color[0] = 1.f; color[1] = .42f; color[2] = .42f; break;
+        case ParazitObjectiveState::Open: color[0] = 1.f; color[1] = .86f; color[2] = .45f; break;
+        default: break;
+        }
+        char label[4];
+        Com_sprintf(label, sizeof(label), "%d%c", i + 1, ParazitObjectiveSymbol(items[i]));
+        const float labelScale = .15f;
+        const float labelWidth = CG_Text_Width_Ext(label, labelScale, 0, &cgs.media.limboFont1);
+        CG_Text_Paint_Ext(x + 4 + i * tile + (tile - labelWidth) * .5f, y + 23,
+            labelScale, labelScale, color, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+    }
+    return y + 30;
+}
+
 static void CG_DrawUpperRight( void ) {
 	float	y;
 
@@ -910,6 +982,7 @@ static void CG_DrawUpperRight( void ) {
 	if ( cg_drawRoundTimer.integer ) {
 		y = CG_DrawTimer( y );
 	}
+    y = CG_DrawParazitObjectiveProgress(y);
 
 	if (cg_liveStats.integer && cg.snap->ps.clientNum == cg.clientNum &&
 	    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR) {
@@ -1362,7 +1435,8 @@ static void CG_DrawParazitWatermark(void) {
 	// If a specified opacity is set, use it.
 	color[3] = min(color[3], max(0,cg_watermarkOpacity.value));
 
-	if (cgs.media.brandedWatermark) {
+	// The logo is the normal branded watermark; text is only a missing-media fallback.
+	if (cgs.media.brandedWatermark && !cgs.media.watermark) {
 		const char* name = "PARAZIT";
 		const float scale = 0.21f;
 		const float width = CG_Text_Width_Ext(name, scale, 0, &cgs.media.limboFont1);
@@ -2109,15 +2183,46 @@ static void CG_DrawCenterString( void ) {
 CG_DrawArtilleryHint
 ===================
 */
+bool CG_LocalArtilleryHintEligible() {
+    if (!cg_artilleryHints.integer || !cg.snap || cg.demoPlayback ||
+        cg.mvTotalClients > 0 || cg.showGameView || cg.cameraMode) return false;
+    const playerState_t &ps = cg.snap->ps;
+    return ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
+        ps.stats[STAT_HEALTH] > 0 && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+        (ps.persistant[PERS_TEAM] == TEAM_AXIS || ps.persistant[PERS_TEAM] == TEAM_ALLIES);
+}
+
 static void CG_DrawArtilleryHint( void ) {
 	vec4_t hintColor;
 	int iconSize = 32;
 	int x, y, w;
 	const char *text = "friendly artillery area";
 
-	if ( !cg.artilleryHintTime ) {
+	if (!CG_LocalArtilleryHintEligible() ||
+        !parazit::ArtilleryWarningVisible(cg.artilleryHintActive, cg.time, cg.artilleryHintTime)) {
+        cg.artilleryHintActive = false;
 		return;
 	}
+
+    if (cg_parazitArtilleryAlert.integer) {
+        // Only the existing private friendly-zone signal, not enemy positions
+        // or an invented countdown. Place a high contrast banner at the hint.
+        const char *label = CG_TranslateString("WARNING: FRIENDLY ARTILLERY");
+        const int labelWidth = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
+        const float center = Ccg_WideX(SCREEN_WIDTH) / 2.f;
+        const float panelWidth = labelWidth + 18.f + 28.f;
+        const float top = SCREEN_HEIGHT * .80f - 32.f;
+        vec4_t bg = {.09f, .07f, .025f, .86f};
+        vec4_t accent = {1.f, .77f, .23f, 1.f};
+        CG_FillRect(center - panelWidth / 2.f, top, panelWidth, 32, bg);
+        CG_FillRect(center - panelWidth / 2.f, top, 3, 32, accent);
+        trap_R_SetColor(accent);
+        CG_DrawPic(center - panelWidth / 2.f + 5, top + 4, 24, 24, cgs.media.artilleryHintShader);
+        trap_R_SetColor(nullptr);
+        CG_DrawSmallStringColor(static_cast<int>(center - panelWidth / 2.f + 33),
+            static_cast<int>(top + (32 - SMALLCHAR_HEIGHT) / 2), label, accent);
+        return;
+    }
 
 	// yellow with slight transparency
 	hintColor[0] = 1.0f;
@@ -3014,6 +3119,7 @@ void CG_CheckForCursorHints( void ) {
 CG_DrawCrosshairNames
 =====================
 */
+#define OBJIND_UNITS_PER_METER   52.5f
 static void CG_DrawCrosshairNames( void ) {
 	float		*color;
 	char		*name;
@@ -3398,6 +3504,42 @@ static void CG_DrawCrosshairNames( void ) {
 
 	const auto &ammo = cg.tacticalAmmo;
 	const playerState_t &ps = cg.snap->ps;
+	// Additional readout for this Medic's current identified teammate only.
+	if (cg_advancedHealthIndicator.integer && hitClient &&
+	    cg.crosshairClientNum >= 0 && cg.crosshairClientNum < MAX_CLIENTS &&
+	    cg.crosshairClientNum == ps.identifyClient && cg.crosshairClientTime == cg.time &&
+	    ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
+	    ps.stats[STAT_HEALTH] > 0 && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+	    ps.stats[STAT_PLAYER_CLASS] == PC_MEDIC &&
+	    (ps.persistant[PERS_TEAM] == TEAM_AXIS || ps.persistant[PERS_TEAM] == TEAM_ALLIES) &&
+	    cgs.clientinfo[cg.crosshairClientNum].infoValid &&
+	    cgs.clientinfo[cg.crosshairClientNum].team == ps.persistant[PERS_TEAM]) {
+		const int hp = ps.identifyClientHealth;
+		const int meters = static_cast<int>(Distance(ps.origin, cg_entities[cg.crosshairClientNum].lerpOrigin) / OBJIND_UNITS_PER_METER + .5f);
+		const bool showInjury = cg.injuryHud.expires > cg.time &&
+			cg.injuryHud.clientNum == cg.crosshairClientNum;
+		const char *const injuryLevels[] = {"", "Mild", "Moderate", "Severe"};
+		char injuryText[96] = "";
+		if (showInjury && cg.injuryHud.armSeverity > 0) {
+			Q_strcat(injuryText, sizeof(injuryText),
+				va("  Arm: %s", injuryLevels[cg.injuryHud.armSeverity]));
+		}
+		if (showInjury && cg.injuryHud.legSeverity > 0) {
+			Q_strcat(injuryText, sizeof(injuryText),
+				va("  Leg: %s", injuryLevels[cg.injuryHud.legSeverity]));
+		}
+		if (showInjury && cg.injuryHud.bleeding) {
+			Q_strcat(injuryText, sizeof(injuryText), "  Bleeding");
+		}
+		vec4_t tint = {.42f, .90f, 1.f, color[3]};
+		if (hp <= 25) Vector4Set(tint, 1.f, .32f, .32f, color[3]);
+		else if (hp <= 50) Vector4Set(tint, 1.f, .78f, .25f, color[3]);
+		else if (showInjury && (cg.injuryHud.armSeverity >= 2 || cg.injuryHud.legSeverity >= 2))
+			Vector4Set(tint, 1.f, .65f, .25f, color[3]);
+		const char *info = va("HP: %d  %d m%s", hp, meters, injuryText);
+		const int width = CG_DrawStrlen(info) * SMALLCHAR_WIDTH;
+		CG_DrawSmallStringColor(static_cast<int>((Ccg_WideX(SCREEN_WIDTH) - width) / 2), 204, info, tint);
+	}
 	if ( hitClient && ammo.expires > cg.time && ammo.clientNum == cg.crosshairClientNum &&
 		ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL &&
 		!(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) && ps.stats[STAT_PLAYER_CLASS] == PC_FIELDOPS &&
@@ -3819,6 +3961,10 @@ static void CG_DrawSpectatorMessage( void ) {
 	str2 = BindingFromName( "+attack2" );
 	str = va( CG_TranslateString( "Press %s to follow previous player" ), str2 );
 	CG_DrawStringExt( 8, 178, str, colorWhite, qtrue, qtrue, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0 );
+    if (cgs.sv_multiView && cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
+        !(cg.snap->ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) && !cg.snap->ps.powerups[PW_BLACKOUT])
+        CG_DrawStringExt(8, 190, "MultiView: /mvactivate  /mvadd ID  /mvnone",
+            colorWhite, qtrue, qtrue, TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0);
 
 #ifdef MV_SUPPORT
 	str2 = BindingFromName( "mvactivate" );
@@ -4375,7 +4521,7 @@ static qboolean CG_WorldCoordToScreenCoordFloat( vec3_t point, float *x, float *
 CG_DrawObjectiveIndicators / CG_WorldCoordToScreenCoordForObjective constants
 =================
 */
-#define OBJIND_UNITS_PER_METER   52.5f
+
 #define OBJIND_DIST_TEXT_MIN     0.12f
 #define OBJIND_DIST_TEXT_MAX     0.20f
 #define OBJIND_EDGE_MARGIN       18.0f  // px from screen border for edge-pinned indicators
@@ -5805,19 +5951,31 @@ static void CG_DrawPlayerStats( void ) {
 	float				h;
 	vec_t*				clr;
 
-	str = va( "%i", cg.snap->ps.stats[STAT_HEALTH] );
-	// Jaybird - Alternate Hud
-	if (cg_althud.integer == 0) {
-		w = CG_Text_Width_Ext( str, 0.25f, 0, &cgs.media.limboFont1 );
-		h = CG_Text_Height_Ext( str, 0.25f, 0, &cgs.media.limboFont1 );
-		CG_Text_Paint_Ext( SKILLS_X - 28 - w, SCREEN_HEIGHT - 4, 0.25f, 0.25f, colorWhite, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
-		CG_Text_Paint_Ext( SKILLS_X - 28 + 2, SCREEN_HEIGHT - 4, 0.2f, 0.2f, colorWhite, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
+	const int health = cg.snap->ps.stats[STAT_HEALTH];
+	const bool medicBonus = cgs.clientinfo[cg.snap->ps.clientNum].cls == PC_MEDIC && !cgs.sv_customClassMaxHP;
+	const int capacity = parazit_hud::HealthCapacity(cg.snap->ps.stats[STAT_MAX_HEALTH], medicBonus);
+	const bool advanced = cg_advancedHealthIndicator.integer && capacity > 0;
+	vec4_t healthTint = {1.f, 1.f, 1.f, 1.f};
+	if (advanced) {
+		const int percent = parazit_hud::HealthPercent(health, capacity);
+		if (percent <= 25) Vector4Set(healthTint, 1.f, .32f, .32f, 1.f);
+		else if (percent <= 50) Vector4Set(healthTint, 1.f, .78f, .25f, 1.f);
 	}
-	else {
-		w = CG_Text_Width_Ext( str, 0.2f, 0, &cgs.media.limboFont1 );
-		h = CG_Text_Height_Ext( str, 0.2f, 0, &cgs.media.limboFont1 );
-		CG_Text_Paint_Ext( Ccg_WideX(SCREEN_WIDTH) - 40 - w, SCREEN_HEIGHT - 92 + h + 3, 0.2f, 0.2f, colorWhite, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
-		CG_Text_Paint_Ext( Ccg_WideX(SCREEN_WIDTH) - 40 + 2, SCREEN_HEIGHT - 92 + h + 3, 0.16f, 0.16f, colorWhite, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
+	str = advanced ? va("%i/%i", health, capacity) : va("%i", health);
+	// Reuse the stock health readout position in both HUD layouts; no extra panel.
+	float healthScale = cg_althud.integer ? .2f : .25f;
+	w = CG_Text_Width_Ext(str, healthScale, 0, &cgs.media.limboFont1);
+	if (advanced && w > 48.f) {
+		healthScale *= 48.f / w;
+		w = CG_Text_Width_Ext(str, healthScale, 0, &cgs.media.limboFont1);
+	}
+	if (!cg_althud.integer) {
+		CG_Text_Paint_Ext(SKILLS_X - 28 - w, SCREEN_HEIGHT - 4, healthScale, healthScale, healthTint, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(SKILLS_X - 28 + 2, SCREEN_HEIGHT - 4, .2f, .2f, healthTint, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+	} else {
+		h = CG_Text_Height_Ext(str, .2f, 0, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(Ccg_WideX(SCREEN_WIDTH) - 40 - w, SCREEN_HEIGHT - 92 + h + 3, healthScale, healthScale, healthTint, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(Ccg_WideX(SCREEN_WIDTH) - 40 + 2, SCREEN_HEIGHT - 92 + h + 3, .16f, .16f, healthTint, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
 	}
 	if( cgs.gametype == GT_WOLF_LMS ) {
 		return;
@@ -5878,6 +6036,29 @@ static void CG_DrawPlayerStats( void ) {
 	} else if ( ps->powerups[PW_OPS_DISGUISED] ) { // Disguised?
 		CG_DrawPic( Ccg_WideX(SCREEN_WIDTH) - 40, SCREEN_HEIGHT - 140 - value, 36, 36, ps->persistant[PERS_TEAM] == TEAM_AXIS ? cgs.media.alliedUniformShader : cgs.media.axisUniformShader );
 	}
+    // Augment the local uniform icon without introducing enemy detection or
+    // changing the objective icon priority. Read only the local snapshot.
+    const bool ownCovert = ps->clientNum == cg.clientNum && ps->pm_type == PM_NORMAL &&
+        ps->stats[STAT_HEALTH] > 0 && ps->stats[STAT_PLAYER_CLASS] == PC_COVERTOPS &&
+        !(ps->pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+        (ps->persistant[PERS_TEAM] == TEAM_AXIS || ps->persistant[PERS_TEAM] == TEAM_ALLIES) &&
+        !cg.demoPlayback && !cg.cameraMode && !cg.showGameView && cg.mvTotalClients == 0;
+    const auto cue = parazit::DisguiseStatus(cg_parazitDisguiseStatus.integer != 0, ownCovert,
+        ps->powerups[PW_OPS_DISGUISED] != 0,
+        ps->powerups[PW_REDFLAG] || ps->powerups[PW_BLUEFLAG],
+        cg.disguiseLost.active, cg.time, cg.disguiseLost.time);
+    if (cue != parazit::DisguiseCue::None) {
+        const bool active = cue == parazit::DisguiseCue::Active;
+        const char *label = CG_TranslateString(active ? "DISGUISED" : "DISGUISE LOST");
+        const int right = static_cast<int>(Ccg_WideX(SCREEN_WIDTH) - 44);
+        const int top = SCREEN_HEIGHT - 140 - value + 12;
+        const int width = CG_DrawStrlen(label) * TINYCHAR_WIDTH;
+        vec4_t bg = {.06f, .08f, .07f, .78f};
+        vec4_t fg = {active ? .62f : 1.f, active ? .92f : .65f, active ? .66f : .28f, 1.f};
+        CG_FillRect(right - width - 8, top - 3, width + 8, TINYCHAR_HEIGHT + 6, bg);
+        CG_DrawStringExt(right - width - 4, top, label, fg, qfalse, qtrue,
+            TINYCHAR_WIDTH, TINYCHAR_HEIGHT, 0);
+    }
 }
 
 static char statsDebugStrings[6][512];
@@ -5997,7 +6178,8 @@ CG_Draw2D
 */
 static bool CG_SupportPosition( vec3_t position ) {
 	const auto &request = cg.supportRequest;
-	if ( request.expires <= cg.time || !cg.snap || cg.showGameView ||
+	if ( request.sender < 0 || request.sender >= MAX_CLIENTS ||
+		request.expires <= cg.time || !cg.snap || cg.showGameView ||
 		cg.cameraMode || cg.intermissionStarted ) {
 		return false;
 	}
@@ -6040,17 +6222,225 @@ static void CG_DrawSupportMarker() {
 	VectorSubtract( position, cg.refdef.vieworg, direction );
 	const bool left = DotProduct(direction, cg.refdef.viewaxis[1]) > 0;
 	const int distance = static_cast<int>(Distance(cg.snap->ps.origin, position) / OBJIND_UNITS_PER_METER + 0.5f);
-	const char *label = va("%s%s  %d m%s", !onScreen && left ? "< " : "",
-		CG_TranslateString(cg.supportRequest.label), distance, !onScreen && !left ? " >" : "");
+	const auto &sender = cgs.clientinfo[cg.supportRequest.sender];
+	const bool showHealth = cg_advancedHealthIndicator.integer &&
+		cg.supportRequest.playerClass == PC_MEDIC && sender.teamHealthKnown && sender.health >= 0;
+	const bool showInjury = cg_advancedHealthIndicator.integer &&
+		cg.injuryHud.expires > cg.time &&
+		cg.injuryHud.clientNum == cg.supportRequest.sender;
+	const char *const injuryLevels[] = {"", "Mild", "Moderate", "Severe"};
+	char injuryText[96] = "";
+	if (showInjury && cg.injuryHud.armSeverity > 0) {
+		Q_strcat(injuryText, sizeof(injuryText),
+			va("  Arm: %s", injuryLevels[cg.injuryHud.armSeverity]));
+	}
+	if (showInjury && cg.injuryHud.legSeverity > 0) {
+		Q_strcat(injuryText, sizeof(injuryText),
+			va("  Leg: %s", injuryLevels[cg.injuryHud.legSeverity]));
+	}
+	if (showInjury && cg.injuryHud.bleeding) {
+		Q_strcat(injuryText, sizeof(injuryText), "  Bleeding");
+	}
+	// CG_SupportPosition already validates the local class, team and live request.
+	const char *label = showHealth
+		? va("%s%s  %d HP  %d m%s%s", !onScreen && left ? "< " : "",
+			CG_TranslateString(cg.supportRequest.label), sender.health, distance,
+			injuryText, !onScreen && !left ? " >" : "")
+		: va("%s%s  %d m%s%s", !onScreen && left ? "< " : "",
+			CG_TranslateString(cg.supportRequest.label), distance, injuryText,
+			!onScreen && !left ? " >" : "");
 	const int width = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
 	const float center = onScreen ? x : (left ? 16.0f : screenWidth - 16.0f);
 	const int textX = static_cast<int>(Com_Clamp(12.0f, screenWidth - width - 12.0f, center - width * 0.5f));
 	const int textY = onScreen ? static_cast<int>(Com_Clamp(54.0f, 388.0f, y - 16.0f)) : 152;
 	vec4_t background = { 0.04f, 0.08f, 0.10f, 0.86f };
 	vec4_t accent = { 0.42f, 0.90f, 1.0f, 1.0f };
+	if (showHealth && sender.health <= 25) Vector4Set(accent, 1.f, .32f, .32f, 1.f);
+	else if (showHealth && sender.health <= 50) Vector4Set(accent, 1.f, .78f, .25f, 1.f);
 	CG_FillRect( textX - 5, textY - 3, width + 10, SMALLCHAR_HEIGHT + 6, background );
 	CG_FillRect( textX - 5, textY - 3, 2, SMALLCHAR_HEIGHT + 6, accent );
 	CG_DrawSmallStringColor( textX, textY, label, accent );
+}
+
+// Original, asset-free corner marker for the local player's existing hit notice.
+static void CG_DrawHitmarker() {
+    if (!cg_hitmarker.integer || cg.cameraMode || cg.renderingThirdPerson ||
+        cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView || cg.zoomedBinoc || cg_drawCrosshair.integer < 0) return;
+    const auto &ps = cg.snap->ps;
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
+        (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        (ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES)) return;
+    const int duration = parazit_hud::HitmarkerDuration(cg_hitmarkerDuration.integer);
+    const int hitAge = cg.time - cg.hitmarker.time;
+    const int eliminationAge = cg.time - cg.hitmarker.eliminationTime;
+    if (!cg_hitmarkerElimination.integer || eliminationAge < 0 || eliminationAge >= duration)
+        cg.hitmarker.eliminationActive = false;
+    if (hitAge < 0 || hitAge >= duration) cg.hitmarker.kind = 0;
+    const bool elimination = cg.hitmarker.eliminationActive;
+    if (!elimination && !cg.hitmarker.kind) return;
+    const bool head = !elimination && cg.hitmarker.kind == static_cast<int>(parazit_hud::HitmarkerKind::Head);
+    const int age = elimination ? eliminationAge : hitAge;
+    const float alpha = Com_Clamp(0.f, 1.f, 2.f * (duration - age) / duration);
+    vec4_t color = {1.f, 1.f, 1.f, alpha};
+    if (cg_hitmarkerPalette.integer == 1) {
+        if (elimination) Vector4Set(color, 1.f, 1.f, 1.f, alpha);
+        else if (head) Vector4Set(color, 1.f, .48f, .86f, alpha);
+        else Vector4Set(color, .32f, 1.f, 1.f, alpha);
+    } else if (elimination) Vector4Set(color, .40f, 1.f, .48f, alpha);
+    else if (head) Vector4Set(color, 1.f, .73f, .22f, alpha);
+    const float cx = .5f * Ccg_WideX(SCREEN_WIDTH);
+    const float cy = .5f * SCREEN_HEIGHT;
+    const float gap = elimination ? 11.f : head ? 9.f : 7.f;
+    const float arm = elimination ? 8.f : head ? 7.f : 5.f;
+    const float thickness = elimination ? 2.f : 1.5f;
+    // The confirmed-elimination cue has four extra corner dots and a larger
+    // shape. It takes precedence over simultaneous hit notices without color alone.
+    for (int sx : {-1, 1}) for (int sy : {-1, 1}) {
+        const float x = cx + sx * gap;
+        const float y = cy + sy * gap;
+        CG_FillRect(sx < 0 ? x - arm : x, sy < 0 ? y - thickness : y, arm, thickness, color);
+        CG_FillRect(sx < 0 ? x - thickness : x, sy < 0 ? y - arm : y, thickness, arm, color);
+        if (elimination) CG_FillRect(cx + sx * (gap + arm + 1.f) - 1.5f,
+            cy + sy * (gap + arm + 1.f) - 1.5f, 3.f, 3.f, color);
+    }
+}
+
+// Asset-free, eight-sector incoming-damage cue. No attacker identity, position
+// or new network data: display only the existing local damage direction.
+static void CG_DrawDamageIndicator() {
+    if (!cg_damageIndicator.integer || !cg.damageIndicator.damage || cg.cameraMode ||
+        cg.renderingThirdPerson || cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView || cg.zoomedBinoc) return;
+    const auto &ps = cg.snap->ps;
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
+        (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        (ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES)) return;
+    const int duration = parazit_hud::DamageIndicatorDuration(cg_damageIndicatorDuration.integer);
+    const int age = cg.time - cg.damageIndicator.time;
+    if (age < 0 || age >= duration) { cg.damageIndicator = {}; return; }
+    const float opacity = parazit_hud::DamageIndicatorPercent(cg_damageIndicatorOpacity.integer, 0, 100) / 100.f;
+    const float alpha = opacity * Com_Clamp(0.f, 1.f, 2.f * (duration - age) / duration);
+    if (alpha <= 0.f) return;
+    vec4_t color = {1.f, .28f, .22f, alpha};
+    switch (cg_damageIndicatorPalette.integer) {
+        case 1: Vector4Set(color, 1.f, .78f, .22f, alpha); break;
+        case 2: Vector4Set(color, .32f, 1.f, 1.f, alpha); break;
+        case 3: Vector4Set(color, 1.f, 1.f, 1.f, alpha); break;
+        default: break;
+    }
+    const float intensity = parazit_hud::DamageIndicatorPercent(cg_damageIndicatorIntensity.integer, 50, 200) / 100.f;
+    const float strength = .8f + parazit_hud::DamageIndicatorPercent(cg.damageIndicator.damage, 1, 60) / 100.f;
+    const float size = intensity * strength;
+    const int viewYaw = ANGLE2SHORT(cg.refdefViewAngles[YAW]) >> 8;
+    const int sector = parazit_hud::DamageSector(cg.damageIndicator.sourceYaw, viewYaw);
+    constexpr float dx[8] = {0.f, -.7071f, -1.f, -.7071f, 0.f, .7071f, 1.f, .7071f};
+    constexpr float dy[8] = {-1.f, -.7071f, 0.f, .7071f, 1.f, .7071f, 0.f, -.7071f};
+    const float cx = .5f * Ccg_WideX(SCREEN_WIDTH);
+    const float cy = .5f * SCREEN_HEIGHT;
+    // Keep the bottom cue clear of the construction progress hint.
+    constexpr float radius = 112.f;
+    vec4_t outline = {0.f, 0.f, 0.f, alpha * .85f};
+    for (int i = 0; i < 8; ++i) {
+        if (sector >= 0 ? i != sector : (i & 1) != 0) continue;
+        // Unknown/vertical damage appears as four equal dots, not a false direction.
+        const int steps = sector >= 0 ? 2 : 0;
+        const float thickness = (sector >= 0 ? 2.8f : 3.5f) * size;
+        // Draw the dark silhouette first, then the continuous colored shape.
+        for (int pass = 0; pass < 2; ++pass) for (int j = -steps; j <= steps; ++j) {
+            const float tangent = j * 2.5f * size;
+            const float radial = radius - (j < 0 ? -j : j) * 2.25f * size;
+            const float x = cx + dx[i] * radial - dy[i] * tangent;
+            const float y = cy + dy[i] * radial + dx[i] * tangent;
+            const float width = thickness + (pass == 0 ? 1.6f : 0.f);
+            CG_FillRect(x - width * .5f, y - width * .5f, width, width, pass == 0 ? outline : color);
+        }
+    }
+}
+
+static void CG_DrawBleedingIndicator() {
+	if (!cg_bleedingIndicator.integer || !cg.bleedingActive || cg.cameraMode ||
+		cg.renderingThirdPerson || cg.demoPlayback || cg.mvTotalClients > 0 ||
+		cg.showGameView || cg.zoomedBinoc || !cg.snap) {
+		return;
+	}
+
+	const playerState_t &ps = cg.snap->ps;
+	if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL ||
+		ps.stats[STAT_HEALTH] <= 0 || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+		(ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES)) {
+		return;
+	}
+
+	const char *label = CG_TranslateString("BLEEDING");
+	const int x = 18;
+	const int y = SCREEN_HEIGHT - 54;
+	const int width = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
+	vec4_t background = {0.08f, 0.02f, 0.02f, 0.84f};
+	vec4_t accent = {1.f, 0.28f, 0.22f, 1.f};
+	CG_FillRect(x - 5, y - 3, width + 10, SMALLCHAR_HEIGHT + 6, background);
+	CG_FillRect(x - 5, y - 3, 2, SMALLCHAR_HEIGHT + 6, accent);
+	CG_DrawSmallStringColor(x, y, label, accent);
+}
+
+static void CG_DrawShellShock() {
+	const int effects = cg_shellShockEffects.integer;
+	if (!(effects & 1) || cg.shellShock.expires <= cg.time ||
+		cg.shellShock.severity <= 0 || cg.cameraMode || cg.renderingThirdPerson ||
+		cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView || !cg.snap) {
+		return;
+	}
+	const playerState_t &ps = cg.snap->ps;
+	if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL ||
+		ps.stats[STAT_HEALTH] <= 0 || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+		(ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES)) {
+		return;
+	}
+	const int remaining = cg.shellShock.expires - cg.time;
+	const int duration = cg.shellShock.duration > 0 ? cg.shellShock.duration : 1;
+	float fade = static_cast<float>(remaining) / static_cast<float>(duration);
+	if (fade > 1.f) fade = 1.f;
+	if (fade < 0.f) fade = 0.f;
+	const int severity = cg.shellShock.severity > 3 ? 3 : cg.shellShock.severity;
+	int intensity = cg.shellShock.intensity;
+	if (intensity < 0) intensity = 0;
+	if (intensity > 200) intensity = 200;
+	const float strength = fade * severity * (intensity * 0.01f);
+	if (strength <= 0.01f) {
+		return;
+	}
+	// Subtle non-flashing warm tint and edge bands; their opacity recovers
+	// continuously as the server-supplied interval runs out.
+	vec4_t edge = {0.16f, 0.12f, 0.08f, 0.05f * strength};
+	if (edge[3] > 0.35f) edge[3] = 0.35f;
+	const float bandX = SCREEN_WIDTH * 0.07f;
+	const float bandY = SCREEN_HEIGHT * 0.07f;
+	CG_FillRect(0, 0, SCREEN_WIDTH, bandY, edge);
+	CG_FillRect(0, SCREEN_HEIGHT - bandY, SCREEN_WIDTH, bandY, edge);
+	CG_FillRect(0, 0, bandX, SCREEN_HEIGHT, edge);
+	CG_FillRect(SCREEN_WIDTH - bandX, 0, bandX, SCREEN_HEIGHT, edge);
+	vec4_t tint = {0.38f, 0.33f, 0.22f, 0.035f * strength};
+	if (tint[3] > 0.08f) tint[3] = 0.08f;
+	CG_FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, tint);
+}
+
+static void CG_DrawSuppression() {
+    if (!CG_LocalSuppressionEligible()) { cg.suppression = {}; return; }
+    const float level = parazit::SuppressionLevel(cg.time, cg.suppression.time, cg.suppression.strength);
+    if (level <= 0.f) { cg.suppression = {}; return; }
+    // Never stack two full edge effects during active shell shock.
+    if ((cg_shellShockEffects.integer & 1) && cg.shellShock.expires > cg.time &&
+        cg.shellShock.severity > 0 && cg.shellShock.intensity > 0) return;
+    const float width = Ccg_WideX(SCREEN_WIDTH);
+    // Fading peripheral darkening, no flashing, sound, directional cue, or view kick.
+    for (int i = 0; i < 3; ++i) {
+        const float inset = i * 7.f;
+        const float thickness = 7.f;
+        vec4_t color = {0.08f, 0.09f, 0.10f, level * (0.18f - .05f * i)};
+        CG_FillRect(inset, inset, width - 2.f * inset, thickness, color);
+        CG_FillRect(inset, SCREEN_HEIGHT - inset - thickness, width - 2.f * inset, thickness, color);
+        CG_FillRect(inset, inset + thickness, thickness, SCREEN_HEIGHT - 2.f * (inset + thickness), color);
+        CG_FillRect(width - inset - thickness, inset + thickness, thickness,
+            SCREEN_HEIGHT - 2.f * (inset + thickness), color);
+    }
 }
 
 static void CG_Draw2D( void ) {
@@ -6091,6 +6481,8 @@ static void CG_Draw2D( void ) {
 
 	if( !cg.cameraMode ) {
 		CG_DrawFlashBlendBehindHUD();
+		CG_DrawShellShock();
+		CG_DrawSuppression();
 
 		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
 			CG_DrawSpectator();
@@ -6132,6 +6524,9 @@ static void CG_Draw2D( void ) {
 				CG_DrawObjectiveStatus();
 				CG_DrawObjectiveDynamiteCountdown();
 				CG_DrawSupportMarker();
+				CG_DrawBleedingIndicator();
+				CG_DrawHitmarker();
+				CG_DrawDamageIndicator();
 				CG_DrawPlayerStats();
 			}
 
@@ -6538,45 +6933,116 @@ void CG_DrawSupportCamera( void ) {
 		CG_TranslateString("Support request"), color );
 }
 
+// Render only the authorized spectator's existing portal-merged snapshot.
+// Do not modify the main-view playerstate, aim, input, audio or spectator state.
+bool CG_DrawSpectatorMultiView( void ) {
+    if (!cgs.sv_multiView || !cg.snap || !cg_draw2D.integer || cg.demoPlayback ||
+        cg.cameraMode || cg.showGameView || cg.scoreBoardShowing ||
+        cg.intermissionStarted || !cg.refdef_current) return false;
+    const auto &ps = cg.snap->ps;
+    if (ps.clientNum != cg.clientNum || ps.persistant[PERS_TEAM] != TEAM_SPECTATOR ||
+        ps.pm_type != PM_SPECTATOR || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        ps.powerups[PW_BLACKOUT]) return false;
+    const unsigned int mask = static_cast<unsigned int>(ps.powerups[PW_MVCLIENTLIST]);
+    if (!mask) return false;
+    int count = 0;
+    for (int id = 0; id < MAX_MVCLIENTS && count < parazit::MultiViewWindowLimit; ++id) {
+        if (!(mask & parazit::MultiViewBit(id)) || id == cg.clientNum) continue;
+        const auto &ci = cgs.clientinfo[id];
+        auto &cent = cg_entities[id];
+        if (!ci.infoValid || !cent.currentValid || cent.currentState.eType != ET_PLAYER ||
+            (ci.team != TEAM_AXIS && ci.team != TEAM_ALLIES)) continue;
+
+        constexpr float width = 144.f, height = 100.f;
+        const float x = Ccg_WideX(SCREEN_WIDTH) - 2.f * (width + 8.f) + (count % 2) * (width + 8.f);
+        const float y = 208.f + (count / 2) * (height + 20.f);
+        float ax = x, ay = y, aw = width, ah = height;
+        CG_AdjustFrom640(&ax, &ay, &aw, &ah);
+        refdef_t refdef{};
+        refdef.x = static_cast<int>(ax);
+        refdef.y = static_cast<int>(ay);
+        refdef.width = static_cast<int>(aw);
+        refdef.height = static_cast<int>(ah);
+        if (refdef.width <= 0 || refdef.height <= 0) continue;
+        refdef.fov_x = 82.f;
+        refdef.fov_y = RAD2DEG(2.f * atan2(ah * tan(DEG2RAD(refdef.fov_x / 2.f)), aw));
+        refdef.time = cg.time;
+        memcpy(refdef.areamask, cg.snap->areamask, sizeof(refdef.areamask));
+        VectorCopy(cent.lerpOrigin, refdef.vieworg);
+        refdef.vieworg[2] += cent.currentState.eFlags & EF_PRONE ? PRONE_VIEWHEIGHT :
+            cent.currentState.eFlags & EF_CROUCHING ? CROUCH_VIEWHEIGHT : DEFAULT_VIEWHEIGHT;
+        AnglesToAxis(cent.lerpAngles, refdef.viewaxis);
+        CG_RenderSnapshotInset(&refdef);
+        vec4_t background = {0.f, 0.f, 0.f, .75f};
+        vec4_t foreground = {1.f, 1.f, 1.f, 1.f};
+        CG_FillRect(x, y - 14.f, width, 14.f, background);
+        CG_DrawSmallStringColor(static_cast<int>(x) + 4, static_cast<int>(y) - 13,
+            va("VIEW %d", id), foreground);
+        ++count;
+    }
+    return count > 0;
+}
+
 void CG_DrawKillCam( void ) {
-	if ( !cg_parazitKillCam.integer || cg.killCamClientNum < 0 ||
-		cg.killCamClientNum >= MAX_CLIENTS || cg.time >= cg.killCamEndTime ||
-		!cg.snap || cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ||
-		(cg.snap->ps.pm_flags & PMF_FOLLOW) ||
-		cg.snap->ps.stats[STAT_HEALTH] > 0 || cg.showGameView || cg.intermissionStarted ||
-		!cg.refdef_current ) {
-		return;
-	}
+    if (!cg.killCam.active) return;
+    if (!cg.snap || !cg_parazitKillCam.integer ||
+        !PARAZIT_DeathCameraLive(cg.time, cg.killCam.start) ||
+        cg.killCam.clientNum < 0 || cg.killCam.clientNum >= MAX_CLIENTS ||
+        cg.demoPlayback || cg.mvTotalClients || cg.intermissionStarted) {
+        cg.killCam = {};
+        return;
+    }
+    const auto &ps = cg.snap->ps;
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_DEAD ||
+        ps.stats[STAT_HEALTH] > 0 || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        ps.persistant[PERS_TEAM] != cg.killCam.team ||
+        ps.persistant[PERS_SPAWN_COUNT] != cg.killCam.spawn) {
+        cg.killCam = {};
+        return;
+    }
+    if (!cg_draw2D.integer || cg.showGameView || cg.cameraMode ||
+        cg.scoreBoardShowing || !cg.refdef_current) return;
 
-	const int killerNum = cg.killCamClientNum;
-	centity_t *cent = &cg_entities[killerNum];
-	const team_t viewerTeam = (team_t)cg.snap->ps.persistant[PERS_TEAM];
-	const team_t killerTeam = cgs.clientinfo[killerNum].team;
-	if ( !cgs.clientinfo[killerNum].infoValid || !cent->currentValid ||
-		cent->currentState.eType != ET_PLAYER || killerNum == cg.clientNum ||
-		(killerTeam != TEAM_AXIS && killerTeam != TEAM_ALLIES) || killerTeam == viewerTeam ) {
-		cg.killCamClientNum = -1;
-		cg.killCamEndTime = 0;
-		return;
-	}
+    const int killerNum = cg.killCam.clientNum;
+    centity_t *cent = &cg_entities[killerNum];
+    const int killerTeam = cgs.clientinfo[killerNum].team;
+    if (!cgs.clientinfo[killerNum].infoValid || !cent->currentValid ||
+        cent->currentState.eType != ET_PLAYER || (cent->currentState.eFlags & EF_DEAD) ||
+        killerNum == cg.clientNum ||
+        (killerTeam != TEAM_AXIS && killerTeam != TEAM_ALLIES) || killerTeam == cg.killCam.team) {
+        cg.killCam = {};
+        return;
+    }
 
-	refdef_t refdef{};
-	const float x = CG_ConfigureCombatInset(refdef);
-	const float y = combatInsetTop;
-	VectorCopy( cent->lerpOrigin, refdef.vieworg );
-	refdef.vieworg[2] += 40.0f;
-	vec3_t angles;
-	VectorCopy( cent->lerpAngles, angles );
-	angles[PITCH] = PARAZIT_CombatCameraGroundPitch( AngleNormalize180(angles[PITCH]) );
-	angles[ROLL] = 0;
-	AnglesToAxis( angles, refdef.viewaxis );
+    refdef_t refdef{};
+    const float x = CG_ConfigureCombatInset(refdef);
+    const float y = combatInsetTop;
+    VectorCopy(cent->lerpOrigin, refdef.vieworg);
+    refdef.vieworg[2] += 40.f;
+    vec3_t angles;
+    VectorCopy(cent->lerpAngles, angles);
+    angles[PITCH] = PARAZIT_CombatCameraGroundPitch(AngleNormalize180(angles[PITCH]));
+    angles[ROLL] = 0;
+    AnglesToAxis(angles, refdef.viewaxis);
 
-	CG_RenderSnapshotInset( &refdef );
+    // Optional presentation only: narrow the existing inset smoothly, never
+    // expand its field of view, extend the event or request more snapshots.
+    const float progress = PARAZIT_DeathCameraProgress(cg.time, cg.killCam.start);
+    if (cg_parazitCinematicDeathCam.integer) {
+        refdef.fov_x *= PARAZIT_DeathCameraFovScale(progress);
+        refdef.fov_y = RAD2DEG(2.f * atan2(refdef.height * tan(DEG2RAD(refdef.fov_x / 2.f)), refdef.width));
+    }
+    CG_RenderSnapshotInset(&refdef);
 
-	vec4_t shade = { 0, 0, 0, 0.8f };
-	vec4_t foreground = { 1, 1, 1, 0.95f };
-	CG_DrawSmallStringColor( (int)x + 32, (int)y - 14, "KILL CAM", shade );
-	CG_DrawSmallStringColor( (int)x + 33, (int)y - 15, "KILL CAM", foreground );
+    vec4_t shade = {0, 0, 0, .8f};
+    vec4_t foreground = {1, 1, 1, .95f};
+    CG_DrawSmallStringColor(static_cast<int>(x) + 32, static_cast<int>(y) - 14, "KILL CAM", shade);
+    CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) - 15, "KILL CAM", foreground);
+    if (cg_parazitCinematicDeathCam.integer) {
+        vec4_t accent = {.92f, .68f, .28f, .95f};
+        CG_FillRect(x, y + 120.f, 160.f, 3.f, shade);
+        CG_FillRect(x, y + 120.f, 160.f * (1.f - progress), 3.f, accent);
+    }
 }
 
 void CG_DrawActive( stereoFrame_t stereoView ) {

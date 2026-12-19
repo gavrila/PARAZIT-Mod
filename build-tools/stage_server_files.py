@@ -9,6 +9,7 @@ import shutil
 import sys
 
 from generate_server_configs import PRIVATE_CVARS, active_settings, generate, validate_templates
+from generate_client_reference import policy
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,6 +64,7 @@ def stage(destination, strict_private=False):
     if (ROOT / "pkg/parazit.cfg.m4").read_text(encoding="utf-8") != generated:
         raise ValueError("Stale cvar template; run build-tools/generate_server_configs.py")
     validate_templates()
+    policy()
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     prepare_private(destination, strict=strict_private)
@@ -100,6 +102,21 @@ def stage(destination, strict_private=False):
         target = destination / source.name
         shutil.copy2(source, target)
         files.append(target)
+    # Include the operator guides and full current/historical reference in the
+    # loose server package; keep the directory structure for relative links.
+    # No generated HTML or web service belongs in the client PK3.
+    documentation = [ROOT / "docs" / name for name in (
+        "index.md", "CONFIGURATION_GUIDE.md", "SERVER_SETUP.md",
+        "SERVER_CVARS.md", "CLIENT_CVARS.md", "CVAR_HISTORY.md",
+        "PRZAC.md", "GAME_MODES.md", "BUILD_CURRENT.md", "WIKI_NAVIGATION.md",
+    )]
+    documentation += [ROOT / "docs" / lang / "index.md"
+                      for lang in ("en", "de", "ro", "hu", "pl", "fr")]
+    for source in documentation:
+        target = destination / source.relative_to(ROOT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        files.append(target)
     # Match the offline link in SERVER_SETUP.md using the same source-backed
     # generator as Sphinx, without requiring Sphinx or reading runtime data.
     spec = importlib.util.spec_from_file_location("parazit_release_reference", ROOT / "docs/_ext/parazit_reference.py")
@@ -110,6 +127,10 @@ def stage(destination, strict_private=False):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(reference.registered_reference(ROOT), encoding="utf-8", newline="\n")
     files.append(target)
+    nested = destination / "docs/_generated/registered-cvars.md"
+    nested.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(target, nested)
+    files.append(nested)
     return files
 
 
@@ -123,7 +144,7 @@ def main():
     args = parser.parse_args()
     if args.check_private:
         check_private(args.destination)
-        print("Private release template verified: seven empty credentials")
+        print(f"Private release template verified: {len(PRIVATE_CVARS)} empty private settings")
     elif args.private_only:
         created = prepare_private(args.destination)
         print("Created blank private template" if created else "Preserved existing server-private.cfg")

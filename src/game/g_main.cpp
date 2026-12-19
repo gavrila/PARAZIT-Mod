@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <bgame/impl.h>
+#include <game/parazit_review.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
@@ -430,8 +431,14 @@ vmCvar_t        g_parazitNemesis;
 vmCvar_t        g_parazitNemesisKills;
 vmCvar_t        g_parazitNemesisXP;
 vmCvar_t        g_parazitMVP;
+vmCvar_t        g_parazitPlayerReports;
+vmCvar_t        g_parazitSuspiciousStats;
+vmCvar_t        g_parazitEvidenceDashboard;
+vmCvar_t        g_parazitBestKill;
+vmCvar_t        g_parazitBestKillCriteria;
 vmCvar_t        g_parazitFirstBlood;
 vmCvar_t        g_parazitKillCam;
+vmCvar_t        g_parazitMultiView;
 vmCvar_t        g_parazitObjectiveCam;
 vmCvar_t        g_noReload;          // Unlimited ammo, clips auto-refill
 vmCvar_t        g_noCharge;          // No charge usage
@@ -458,6 +465,32 @@ vmCvar_t        g_dropObj;           // Max times per life a player can drop the
 vmCvar_t        g_allowShareClip;
 vmCvar_t        g_parazitAmmoDrop;
 vmCvar_t        g_parazitAmmoDropLifetime;
+vmCvar_t        g_parazitBleeding;
+vmCvar_t        g_parazitBleedMinDamage;
+vmCvar_t        g_parazitBleedDamage;
+vmCvar_t        g_parazitBleedInterval;
+vmCvar_t        g_parazitBleedDuration;
+vmCvar_t        g_parazitBleedMaxDuration;
+vmCvar_t        g_parazitInjuries;
+vmCvar_t        g_parazitArmInjury;
+vmCvar_t        g_parazitLegInjury;
+vmCvar_t        g_parazitInjuryMinDamage;
+vmCvar_t        g_parazitInjuryDuration;
+vmCvar_t        g_parazitInjuryMaxDuration;
+vmCvar_t        g_parazitLegSpeedPenalty;
+vmCvar_t        g_parazitArmSpreadPenalty;
+vmCvar_t        g_parazitExplosionSlowdown;
+vmCvar_t        g_parazitExplosionSlowMinDamage;
+vmCvar_t        g_parazitExplosionSlowDuration;
+vmCvar_t        g_parazitExplosionSlowMaxDuration;
+vmCvar_t        g_parazitExplosionSlowPercent;
+vmCvar_t        g_parazitShellShock;
+vmCvar_t        g_parazitShellShockMinDamage;
+vmCvar_t        g_parazitShellShockDuration;
+vmCvar_t        g_parazitShellShockMaxDuration;
+vmCvar_t        g_parazitShellShockIntensity;
+vmCvar_t        g_parazitDynamicDeaths;
+vmCvar_t        g_parazitWeaponMelee;
 vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weapon (0=disabled, 1=enabled)
 
 // OS/Architecture support
@@ -612,8 +645,14 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitNemesisKills, "g_parazitNemesisKills", "3",     CVAR_ARCHIVE },
     { &g_parazitNemesisXP,  "g_parazitNemesisXP",   "2",        CVAR_ARCHIVE },
     { &g_parazitMVP,        "g_parazitMVP",         "0",        CVAR_ARCHIVE },
+    { &g_parazitPlayerReports, "g_parazitPlayerReports", "0", CVAR_ARCHIVE },
+    { &g_parazitSuspiciousStats, "g_parazitSuspiciousStats", "0", CVAR_ARCHIVE },
+    { &g_parazitEvidenceDashboard, "g_parazitEvidenceDashboard", "0", CVAR_ARCHIVE },
+    { &g_parazitBestKill,   "g_parazitBestKill",    "0",        CVAR_ARCHIVE },
+    { &g_parazitBestKillCriteria, "g_parazitBestKillCriteria", "3", CVAR_ARCHIVE },
     { &g_parazitFirstBlood, "g_parazitFirstBlood",  "0",        CVAR_ARCHIVE },
     { &g_parazitKillCam,    "g_parazitKillCam",     "1",        CVAR_ARCHIVE },
+    { &g_parazitMultiView, "g_parazitMultiView", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
     { &g_parazitObjectiveCam, "g_parazitObjectiveCam", "1",     CVAR_ARCHIVE | CVAR_PARAZITINFO },
     // g_noReload/g_noCharge synced via PARAZITINFO - both gameCvarTable and static.cpp need CVAR_PARAZITINFO
     { &g_noReload,          "g_noReload",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
@@ -668,6 +707,32 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_bluelimbotime, "g_bluelimbotime", "30000", CVAR_SERVERINFO | CVAR_LATCH, 0, qfalse },
 	{ &g_medicChargeTime, "g_medicChargeTime", "45000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_parazitCPR, "g_parazitCPR", "0", CVAR_ARCHIVE, 0, qfalse, qtrue },
+	{ &g_parazitBleeding, "g_parazitBleeding", "0", CVAR_ARCHIVE },
+	{ &g_parazitBleedMinDamage, "g_parazitBleedMinDamage", "20", CVAR_ARCHIVE },
+	{ &g_parazitBleedDamage, "g_parazitBleedDamage", "2", CVAR_ARCHIVE },
+	{ &g_parazitBleedInterval, "g_parazitBleedInterval", "1500", CVAR_ARCHIVE },
+	{ &g_parazitBleedDuration, "g_parazitBleedDuration", "6000", CVAR_ARCHIVE },
+	{ &g_parazitBleedMaxDuration, "g_parazitBleedMaxDuration", "12000", CVAR_ARCHIVE },
+	{ &g_parazitInjuries, "g_parazitInjuries", "0", CVAR_ARCHIVE },
+	{ &g_parazitArmInjury, "g_parazitArmInjury", "0", CVAR_ARCHIVE },
+	{ &g_parazitLegInjury, "g_parazitLegInjury", "0", CVAR_ARCHIVE },
+	{ &g_parazitInjuryMinDamage, "g_parazitInjuryMinDamage", "20", CVAR_ARCHIVE },
+	{ &g_parazitInjuryDuration, "g_parazitInjuryDuration", "10000", CVAR_ARCHIVE },
+	{ &g_parazitInjuryMaxDuration, "g_parazitInjuryMaxDuration", "30000", CVAR_ARCHIVE },
+	{ &g_parazitLegSpeedPenalty, "g_parazitLegSpeedPenalty", "15", CVAR_ARCHIVE },
+	{ &g_parazitArmSpreadPenalty, "g_parazitArmSpreadPenalty", "15", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowdown, "g_parazitExplosionSlowdown", "0", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowMinDamage, "g_parazitExplosionSlowMinDamage", "20", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowDuration, "g_parazitExplosionSlowDuration", "4000", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowMaxDuration, "g_parazitExplosionSlowMaxDuration", "12000", CVAR_ARCHIVE },
+	{ &g_parazitExplosionSlowPercent, "g_parazitExplosionSlowPercent", "20", CVAR_ARCHIVE },
+	{ &g_parazitShellShock, "g_parazitShellShock", "0", CVAR_ARCHIVE },
+	{ &g_parazitShellShockMinDamage, "g_parazitShellShockMinDamage", "20", CVAR_ARCHIVE },
+	{ &g_parazitShellShockDuration, "g_parazitShellShockDuration", "3000", CVAR_ARCHIVE },
+	{ &g_parazitShellShockMaxDuration, "g_parazitShellShockMaxDuration", "9000", CVAR_ARCHIVE },
+	{ &g_parazitShellShockIntensity, "g_parazitShellShockIntensity", "100", CVAR_ARCHIVE },
+	{ &g_parazitDynamicDeaths, "g_parazitDynamicDeaths", "0", CVAR_ARCHIVE },
+	{ &g_parazitWeaponMelee, "g_parazitWeaponMelee", "0", CVAR_ARCHIVE },
 	{ &g_engineerChargeTime, "g_engineerChargeTime", "30000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_LTChargeTime, "g_LTChargeTime", "40000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_soldierChargeTime, "g_soldierChargeTime", "20000", CVAR_LATCH, 0, qfalse, qtrue },
@@ -1113,6 +1178,41 @@ qboolean G_EmplacedGunIsRepairable( gentity_t* ent, gentity_t* other ) {
 	return qtrue;
 }
 
+// This private, optional message identifies the exact objective that produced
+// HINT_CONSTRUCTIBLE. Older clients never advertise the opt-in userinfo key.
+static void G_UpdateConstructionHud(gentity_t *ent, const gentity_t *constructible) {
+    auto &client = *ent->client;
+    auto &last = client.constructionHud;
+    if (!client.pers.constructionHudInfo || client.pers.connected != CON_CONNECTED) {
+        last = {};
+        return;
+    }
+    const auto &ps = client.ps;
+    const auto *toi = client.touchingTOI;
+    if (!constructible || !toi || ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
+        (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+        (client.sess.sessionTeam != TEAM_AXIS && client.sess.sessionTeam != TEAM_ALLIES) ||
+        toi->s.teamNum < 0 || toi->s.teamNum >= MAX_OID_TRIGGERS) {
+        if (last.oidPlusOne) trap_SendServerCommand(ent->s.number, "xbuild -1 0 0");
+        last = {};
+        return;
+    }
+    static_assert(MAX_CONSTRUCT_STAGES <= PARAZIT_CONSTRUCTION_HUD_MAX_STAGES);
+    const int oid = toi->s.teamNum;
+    const int stages = Com_Clamp(1, MAX_CONSTRUCT_STAGES, constructible->count2);
+    // grenadeFired records the started stage. At zero progress, the next
+    // stage is active (or stage one on a fresh single-stage construction).
+    const int current = constructible->grenadeFired + (constructible->s.angles2[0] <= 0.f ? 1 : 0);
+    const int stage = Com_Clamp(1, stages, current);
+    if (last.oidPlusOne == oid + 1 && last.stage == stage && last.stages == stages &&
+        level.time >= last.sentTime && level.time - last.sentTime < PARAZIT_CONSTRUCTION_HUD_REFRESH_MS) return;
+    trap_SendServerCommand(ent->s.number, va("xbuild %d %d %d", oid, stage, stages));
+    last.oidPlusOne = oid + 1;
+    last.stage = stage;
+    last.stages = stages;
+    last.sentTime = level.time;
+}
+
 void G_CheckForCursorHints( gentity_t *ent ) {
 	vec3_t		forward, right, up, offset, end;
 	trace_t		*tr;
@@ -1180,9 +1280,12 @@ void G_CheckForCursorHints( gentity_t *ent ) {
 		if ((constructible = G_IsConstructible( ent->client->sess.sessionTeam, ent->client->touchingTOI ))) {
 			ps->serverCursorHint = HINT_CONSTRUCTIBLE;
 			ps->serverCursorHintVal = (int)constructible->s.angles2[0];
+			G_UpdateConstructionHud(ent, constructible);
 			return;
 		}
 	}
+
+	G_UpdateConstructionHud(ent, nullptr);
 
 	if( ps->stats[ STAT_PLAYER_CLASS ] == PC_COVERTOPS ) {
 		if(ent->client->landmineSpottedTime && level.time - ent->client->landmineSpottedTime < 500) {
@@ -4996,6 +5099,7 @@ void G_RunFrame( int levelTime ) {
 	// update to team status?
 	CheckTeamStatus();
 	PRZRosterFrame();
+	parazit::ReviewSync();
 	parazit::samplePlayerStatistics();
 	parazit::runScheduledBackup();
 

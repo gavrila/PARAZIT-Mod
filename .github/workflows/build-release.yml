@@ -1,7 +1,7 @@
 name: Build and Release
 
 on:
-  # One-shot, explicitly authorized 3.0.0 promotion via a validated PR merge.
+  # One-shot, explicitly authorized 3.1.0 promotion via a validated PR merge.
   # Ordinary main pushes never publish a release.
   push:
     branches: [main]
@@ -16,12 +16,58 @@ permissions:
   contents: read
 
 jobs:
+  preflight:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release PARAZIT-Mod 3.1.0 Stable (validated)')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Validate authorized stable release
+        env:
+          REF: ${{ github.ref }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
+          test "$version" = "3.1.0"
+          grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*stable$' project/info.db
+          grep -Eq '^buildRelease[[:space:]]*=[[:space:]]*enable$' project/info.db
+          if [ "$EVENT" = "push" ]; then
+            test "$REF" = "refs/heads/main"
+          elif [ "${{ inputs.publish }}" = "true" ]; then
+            test "$REF" = "refs/tags/v3.1.0"
+          fi
+          git merge-base --is-ancestor HEAD origin/main
+          if git rev-parse --verify --quiet "refs/tags/v3.1.0" >/dev/null; then
+            test "$(git rev-list -n1 v3.1.0)" = "$GITHUB_SHA"
+          fi
+          python3 build-tools/generate_server_configs.py --check
+          python3 build-tools/generate_client_reference.py --check
+          python3 build-tools/generate_cvar_history.py --check
+          python3 build-tools/check_generated_combat_media.py
+          grep -Eq '^## 3\.1\.0 \(Stable' CHANGELOG.md
+          grep -F 'RELEASE REDISTRIBUTION STATUS: CLEARED' THIRD_PARTY_NOTICES.md
+
   build:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release PARAZIT-Mod 3.0.0 Stable (validated)')
+    needs: preflight
     uses: ./.github/workflows/build-multiplatform.yml
 
+  documentation:
+    needs: preflight
+    uses: ./.github/workflows/build-docs.yml
+
+  wiki:
+    needs: [build, documentation]
+    if: github.event_name == 'push' || inputs.publish
+    uses: ./.github/workflows/wiki-sync.yml
+    with:
+      release_gate: true
+    secrets:
+      WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
+
   publish:
-    needs: build
+    needs: [preflight, build, documentation, wiki]
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-latest
     permissions:
@@ -40,7 +86,7 @@ jobs:
           version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
           if [ "$EVENT" = "push" ]; then
             test "$REF" = "refs/heads/main"
-            test "$version" = "3.0.0"
+            test "$version" = "3.1.0"
             # Never move an existing release tag; retries may use the same SHA.
             if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
               test "$(git rev-list -n1 "v$version")" = "$GITHUB_SHA"
@@ -48,6 +94,7 @@ jobs:
           else
             test "$REF" = "refs/tags/v$version"
           fi
+          test "$version" = "3.1.0"
           git merge-base --is-ancestor HEAD origin/main
           echo "version=$version" >> "$GITHUB_OUTPUT"
           python3 - "$version" <<'PY'
@@ -70,6 +117,22 @@ jobs:
         with:
           name: parazit-multiplatform-release
           path: release
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: parazit-sphinx-html
+          path: sphinx-html
+
+      - name: Package verified Sphinx help center
+        run: |
+          set -euo pipefail
+          for lang in en de ro hu pl fr; do
+            test -s "sphinx-html/$lang/index.html"
+          done
+          test -s sphinx-html/CLIENT_CVARS.html
+          test -s sphinx-html/CVAR_HISTORY.html
+          (cd sphinx-html && zip -qr "../release/PARAZIT-Mod-3.1.0-Documentation.zip" .)
+          (cd release && sha256sum PARAZIT-Mod-3.1.0-Documentation.zip >> SHA256SUMS.txt)
 
       - name: Verify release downloads
         run: |
@@ -100,7 +163,7 @@ jobs:
         with:
           tag_name: v${{ steps.release.outputs.version }}
           target_commitish: ${{ github.sha }}
-          name: ${{ steps.release.outputs.version == '3.0.0' && 'PARAZIT-Mod 3.0.0 — Stable Release' || (steps.release.outputs.version == '2.6.0' && 'PARAZIT-Mod 2.6.0 — Combat & Interface Update' || format('PARAZIT-Mod {0}', steps.release.outputs.version)) }}
+          name: PARAZIT-Mod 3.1.0 — Stable Release
           body_path: RELEASE_NOTES.md
           draft: false
           prerelease: false
@@ -111,3 +174,23 @@ jobs:
             release/PARAZIT-Mod-*.tar.gz
             release/parazit-*.pk3
             release/SHA256SUMS.txt
+
+      - name: Verify published release metadata and downloadable assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view v3.1.0 --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/release.json"
+          python3 - "$RUNNER_TEMP/release.json" <<'PYVERIFY'
+          import json, sys
+          from pathlib import Path
+          release = json.loads(Path(sys.argv[1]).read_text())
+          assert release["tagName"] == "v3.1.0" and not release["isDraft"] and not release["isPrerelease"]
+          required = {p.name for p in Path("release").iterdir() if p.is_file()}
+          actual = {asset["name"] for asset in release["assets"] if asset["size"] > 0}
+          assert required <= actual, f"Missing published assets: {required - actual}"
+          PYVERIFY
+          mkdir "$RUNNER_TEMP/published"
+          gh release download v3.1.0 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published" --pattern 'PARAZIT-Mod-*' --pattern 'parazit-*.pk3' --pattern 'SHA256SUMS.txt'
+          cmp release/SHA256SUMS.txt "$RUNNER_TEMP/published/SHA256SUMS.txt"
+          (cd "$RUNNER_TEMP/published" && sha256sum --check SHA256SUMS.txt)

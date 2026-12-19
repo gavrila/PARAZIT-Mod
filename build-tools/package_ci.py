@@ -57,9 +57,14 @@ def create_tar_gz(target, entries):
             raise ValueError(f"Invalid archive: {target}")
 
 
+WATERMARK_MEDIA = ("pak/watermark/parazit.tga", "pak/scripts/parazit_watermark.shader")
+WATERMARK_SHA256 = "627477c7940f8fbead0f51eef708ae9917f7f2141ceec89c49786d919e0d6a1c"
+
+
 def verify_combat_media(pk3):
     media = [path for paths in ASSETS.values() for path in paths]
     media.append("pak/scripts/parazit_charges.shader")
+    media.extend(WATERMARK_MEDIA)
     retired_media = re.compile(
         r"(?:^|/)(?:bazooka|panzerschreck|ppsh|iconw_ppsh|stg44|mp34|bar[._/]|bulletwhizz|alarm_trap|parazit_alarm_hint|"
         r"bangalore_?cam|landmine_?cam|gun_?game|zombie_?mode)[^/]*"
@@ -115,6 +120,8 @@ def verify_combat_media(pk3):
                 raise ValueError(f"{pk3.name} is missing combat media {name}") from error
             if payload != (ROOT / path).read_bytes():
                 raise ValueError(f"{pk3.name} has unexpected bytes for {name}")
+            if path == WATERMARK_MEDIA[0] and hashlib.sha256(payload).hexdigest() != WATERMARK_SHA256:
+                raise ValueError(f"{pk3.name} does not contain the approved PARAZIT watermark")
             if name.startswith("sound/parazit/arsenal/") and name.endswith(".wav"):
                 with wave.open(io.BytesIO(payload), "rb") as sound:
                     if (sound.getnchannels(), sound.getsampwidth(), sound.getframerate()) != (1, 2, 22050):
@@ -251,7 +258,10 @@ def package():
         platform_packages.append(target)
 
     documentation = output / f"{prefix}-Documentation.zip"
-    pages = [(path.name, path) for path in staged if path.suffix in {".md", ".txt"}]
+    # Keep staged relative paths: several languages ship an index.md and the
+    # server package also carries root-level copies of docs pages.
+    pages = [(path.relative_to(mod).as_posix(), path)
+             for path in staged if path.suffix in {".md", ".txt"}]
     create_zip(documentation, pages)
     platform_packages.append(documentation)
     assets = sorted([pk3, full, config, *platform_packages])

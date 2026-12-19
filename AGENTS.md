@@ -1,5 +1,9 @@
 # Project rules
 
+> **Post-release continuation:** v3.0.0 was published and PR #20 merged. New development belongs on `parazit-post-3.0-development` (PR #21), using `docs/development/post-3.0-roadmap.md` as the active work register. The 3.0.0 plan below is historical; preserve the released baseline and permanent removals.
+
+> **Current maintainer release gate (3.1.0):** The interactive-test waiver is withdrawn. Keep PR #21 in draft and do not merge/tag/publish Stable until real visual/runtime evidence has been reviewed and the maintainer explicitly authorizes release. Preserve all existing code/media licenses. Apply the prospective Reserved Material and official-identity policy in `ASSET_LICENSE.txt` only to individually verified eligible material; never revoke previous grants, claim unverified rights, rewrite history or change repository visibility. Verify bundled notices in release packages.
+
 > **Maintainer scope update (2026-12-16):** Retire M1 Bazooka, Panzerschreck, BAR, StG44, MP34 and PPSh. Remove their dedicated assets, active selection and settings. Restore stock ET Panzerfaust assets, keeping its missile camera and guidance. Preserve other approved 3.0.0 features and the previous permanent removals. Reserve former IDs/statistics for compatibility. Earlier plans and evidence below are historical where inconsistent; do not reintroduce the withdrawn arsenal. Final current-head CI and runtime validation remain pending.
 
 

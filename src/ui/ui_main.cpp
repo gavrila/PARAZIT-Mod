@@ -7,6 +7,7 @@ USER INTERFACE MAIN
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_report_rules.h>
 
 // NERVE - SMF
 #define AXIS_TEAM		0
@@ -942,6 +943,19 @@ int frameCount = 0;
 int startTime;
 
 #define	UI_FPS_FRAMES	4
+// Evidence text is transient and local to the open moderator panel.
+static int evidenceRequestAt = -1;
+static int evidenceSerial = 0;
+static int evidenceLastRequestAt = -1;
+static void UI_ClearEvidence(const char* feedback) {
+    trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+    trap_Cvar_Set("ui_parazitEvidenceStatus", feedback);
+    for (const char* field : {"ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC",
+        "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson",
+        "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");
+    evidenceRequestAt = -1;
+}
+
 void _UI_Refresh( int realtime )
 {
 	static int index;
@@ -970,6 +984,16 @@ void _UI_Refresh( int realtime )
 	}
 
 	UI_UpdateCvars();
+
+    if (evidenceRequestAt >= 0) {
+        menuDef_t* focused = Menu_GetFocused();
+        uiClientState_t state;
+        trap_GetClientState(&state);
+        if (!focused || Q_stricmp(focused->window.name, "parazit_evidence") ||
+            state.connState != CA_ACTIVE) UI_ClearEvidence("");
+        else if (realtime < evidenceRequestAt || realtime - evidenceRequestAt >= 30000)
+            UI_ClearEvidence("Snapshot expired. Refresh selected player.");
+    }
 
 	if( trap_Cvar_VariableValue( "ui_connecting" ) ) {
 		UI_DrawLoadPanel( qtrue, qfalse, qtrue );
@@ -1011,6 +1035,7 @@ _UI_Shutdown
 =================
 */
 void _UI_Shutdown( void ) {
+    UI_ClearEvidence("");
 	trap_LAN_SaveCachedServers();
 }
 
@@ -1303,9 +1328,15 @@ static void UI_ApplyParazitMenuArt() {
 			if (!window.name) continue;
 			const char* shader = nullptr;
 			if (front) {
-				if (!Q_stricmp(window.name, "window")) shader = "ui/przclean/panel_main";
+				if (!Q_stricmp(window.name, "window")) {
+					shader = trap_Cvar_VariableValue("ui_parazitDynamicBackground") != 0.0f
+						? "ui/przclean/panel_main_dynamic" : "ui/przclean/panel_main";
+				}
 				if (!Q_stricmp(window.name, "titlebar")) shader = "ui/przclean/header";
-				if (!Q_stricmp(window.name, "et_logo")) shader = "ui/przclean/logo";
+				if (!Q_stricmp(window.name, "et_logo")) {
+					shader = trap_Cvar_VariableValue("ui_parazitAnimatedLogo") != 0.0f
+						? "ui/przclean/logo_animated" : "ui/przclean/logo";
+				}
 				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/przclean/button";
 			} else if (voice) {
 				if (!Q_stricmp(window.name, "window")) shader = "ui/przclean/chat_panel";
@@ -1392,6 +1423,11 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 	if (!Menus_FindByName("parazit_leaderboard")) {
 		UI_ParseMenu("ui/parazit_leaderboard.menu");
 	}
+    if (!Menus_FindByName("parazit_welcome")) {
+        UI_ParseMenu("ui/parazit_welcome.menu");
+    }
+    if (!Menus_FindByName("parazit_report")) UI_ParseMenu("ui/parazit_report.menu");
+    if (!Menus_FindByName("parazit_evidence")) UI_ParseMenu("ui/parazit_evidence.menu");
 
 	UI_ApplyParazitMenuArt();
 	Com_DPrintf("UI menu load time = %d milli seconds\n", trap_Milliseconds() - start);
@@ -2886,6 +2922,7 @@ static void UI_BuildPlayerList() {
 	team = atoi(Info_ValueForKey(info, "t"));
 	trap_GetConfigString( CS_SERVERINFO, info, sizeof(info) );
 	count = atoi( Info_ValueForKey( info, "sv_maxclients" ) );
+    if (count > MAX_CLIENTS) count = MAX_CLIENTS;
 	uiInfo.playerCount = 0;
 	uiInfo.myTeamCount = 0;
 	playerTeamNumber = 0;
@@ -4421,6 +4458,93 @@ void UI_RunMenuScript(char **args) {
 
 	if (String_Parse(args, &name)) {
 
+        if (!Q_stricmp(name, "parazitEvidenceOpen")) {
+            UI_BuildPlayerList();
+            Menu_SetFeederSelection(NULL, FEEDER_PLAYER_LIST, 0, NULL);
+            UI_ClearEvidence("Select a player and refresh. Trusted moderators only.");
+            return;
+        }
+        if (!Q_stricmp(name, "parazitEvidenceClose")) {
+            UI_ClearEvidence("");
+            return;
+        }
+        if (!Q_stricmp(name, "parazitEvidenceRefresh")) {
+            const int realtime = uiInfo.uiDC.realTime;
+            if (evidenceLastRequestAt >= 0 && realtime >= evidenceLastRequestAt &&
+                realtime - evidenceLastRequestAt < 2100) return;
+            UI_ClearEvidence("Waiting for private server snapshot...");
+            const int index = uiInfo.playerIndex;
+            if (index < 0 || index >= uiInfo.playerCount) {
+                UI_ClearEvidence("Select a player first."); return;
+            }
+            uiClientState_t state;
+            trap_GetClientState(&state);
+            if (state.connState != CA_ACTIVE) { UI_ClearEvidence("Not connected."); return; }
+            const int slot = uiInfo.playerClientNums[index];
+            char selectedName[64];
+            Q_strncpyz(selectedName, uiInfo.playerNames[index], sizeof(selectedName));
+            evidenceSerial = realtime > evidenceSerial && realtime > 0 ? realtime :
+                evidenceSerial >= INT32_MAX ? 1 : evidenceSerial + 1;
+            evidenceRequestAt = realtime < 0 ? 0 : realtime;
+            evidenceLastRequestAt = evidenceRequestAt;
+            trap_Cvar_Set("ui_parazitEvidenceRequest", va("%d", evidenceSerial));
+            trap_Cmd_ExecuteText(EXEC_APPEND, va("evidenceview %d %u %d\n", slot,
+                static_cast<unsigned>(parazit::ReportNameHash(selectedName)), evidenceSerial));
+            return;
+        }
+        if (!Q_stricmp(name, "parazitReportOpen")) {
+            UI_BuildPlayerList();
+            Menu_SetFeederSelection(NULL, FEEDER_PLAYER_LIST, 0, NULL);
+            trap_Cvar_Set("ui_parazitReportFeedback", "Select a player, then confirm the target.");
+            trap_Cvar_Set("ui_parazitReportCategory", "1");
+            trap_Cvar_Set("ui_parazitReportDescription", "");
+            trap_Cmd_ExecuteText(EXEC_APPEND, "reportclear\n");
+            return;
+        }
+        if (!Q_stricmp(name, "parazitReportSelect")) {
+            const int index = uiInfo.playerIndex;
+            if (index < 0 || index >= uiInfo.playerCount) {
+                trap_Cmd_ExecuteText(EXEC_APPEND, "reportclear\n");
+                trap_Cvar_Set("ui_parazitReportFeedback", "Select a player first.");
+                return;
+            }
+            const int slot = uiInfo.playerClientNums[index];
+            char selectedName[64];
+            Q_strncpyz(selectedName, uiInfo.playerNames[index], sizeof(selectedName));
+            trap_Cvar_Set("ui_parazitReportFeedback", "Waiting for server confirmation...");
+            trap_Cmd_ExecuteText(EXEC_APPEND, va("reportprepare %d %u\n",
+                slot, static_cast<unsigned>(parazit::ReportNameHash(selectedName))));
+            return;
+        }
+        if (!Q_stricmp(name, "parazitReportSubmit")) {
+            char category[16], description[parazit::ReportDescriptionMax+1];
+            trap_Cvar_VariableStringBuffer("ui_parazitReportCategory", category, sizeof(category));
+            trap_Cvar_VariableStringBuffer("ui_parazitReportDescription", description, sizeof(description));
+            int64_t value = 0;
+            if (!parazit::ReportNumber(category, parazit::ReportCategories, value) || !value) {
+                trap_Cvar_Set("ui_parazitReportFeedback", "Choose a report reason.");
+                return;
+            }
+            trap_Cvar_Set("ui_parazitReportFeedback", "Sending report; wait for confirmation...");
+            trap_Cmd_ExecuteText(EXEC_APPEND, va("reportsubmit %d \"%s\"\n",
+                static_cast<int>(value), parazit::ReportClean(description, parazit::ReportDescriptionMax).c_str()));
+            return;
+        }
+        if (!Q_stricmp(name, "parazitWelcomeInfo")) {
+            uiClientState_t state;
+            trap_GetClientState(&state);
+            char hostname[96] = "Not connected";
+            if (state.connState == CA_ACTIVE) {
+                char info[MAX_INFO_STRING];
+                trap_GetConfigString(CS_SERVERINFO, info, sizeof(info));
+                const char* server = Info_ValueForKey(info, "sv_hostname");
+                Q_strncpyz(hostname, *server ? server : "Connected server", sizeof(hostname));
+                for (char* p = hostname; *p; ++p)
+                    if ((unsigned char)*p < 32 || (unsigned char)*p == 127) *p = ' ';
+            }
+            trap_Cvar_Set("ui_parazitWelcomeServer", hostname);
+            return;
+        }
 		if (!Q_stricmp(name, "parazitProfileNavigate")) {
 			const char *from;
 			const char *target;
@@ -7960,7 +8084,20 @@ void _UI_SetActiveMenu( uiMenuCommand_t menu ) {
 			Menu_SetFeederSelection( NULL, FEEDER_PLAYER_LIST, 0, NULL );
 			Menus_CloseAll();
 			//trap_Cvar_Set( "authLevel", "0" ); // just used for testing...
-			Menus_ActivateByName( "ingame_main", qtrue );
+            {
+                uiClientState_t state;
+                trap_GetClientState(&state);
+                if (state.connState == CA_ACTIVE && g_gameType.integer >= GT_WOLF &&
+                    trap_Cvar_VariableValue("ui_parazitWelcomeAuto") == 1.f &&
+                    trap_Cvar_VariableValue("ui_parazitWelcomeSeen") == 0.f &&
+                    Menus_FindByName("parazit_welcome")) {
+                    // Show once on opening the in-game menu, never while playing.
+                    trap_Cvar_Set("ui_parazitWelcomeSeen", "1");
+                    Menus_ActivateByName("parazit_welcome", qtrue);
+                } else {
+                    Menus_ActivateByName("ingame_main", qtrue);
+                }
+            }
 			return;
 
 		// NERVE - SMF
@@ -8749,6 +8886,19 @@ UI_RegisterCvars
 void UI_RegisterCvars( void ) {
 	int			i;
 	cvarTable_t	*cv;
+    trap_Cvar_Register(NULL, "ui_parazitWelcomeAuto", "0", CVAR_ARCHIVE);
+    trap_Cvar_Register(NULL, "ui_parazitWelcomeSeen", "0", CVAR_ARCHIVE);
+    trap_Cvar_Register(NULL, "ui_parazitAnimatedLogo", "0", CVAR_ARCHIVE);
+    trap_Cvar_Register(NULL, "ui_parazitDynamicBackground", "0", CVAR_ARCHIVE);
+    trap_Cvar_Register(NULL, "ui_parazitWelcomeServer", "", 0);
+    trap_Cvar_Register(NULL, "ui_parazitReportFeedback", "", 0);
+    trap_Cvar_Register(NULL, "ui_parazitReportCategory", "1", 0);
+    trap_Cvar_Register(NULL, "ui_parazitReportDescription", "", 0);
+    trap_Cvar_Register(NULL, "ui_parazitEvidenceRequest", "0", 0);
+    for (const char* field : {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC",
+        "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson",
+        "ui_parazitEvidenceSten"}) trap_Cvar_Register(NULL, field, "", 0);
+    UI_ClearEvidence("");
 
 	for ( i = 0, cv = cvarTable ; i < cvarTableSize ; i++, cv++ ) {
 		trap_Cvar_Register( cv->vmCvar, cv->cvarName, cv->defaultString, cv->cvarFlags );

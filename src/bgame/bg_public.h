@@ -2042,6 +2042,8 @@ int	BG_AnimScriptCannedAnimation( playerState_t *ps, animModelInfo_t *modelInfo 
 int	BG_AnimScriptEvent( playerState_t *ps, animModelInfo_t *modelInfo, scriptAnimEventTypes_t event, qboolean isContinue, qboolean force );
 int BG_IndexForString( char *token, animStringItem_t *strings, qboolean allowFail );
 int BG_PlayAnimName( playerState_t *ps, animModelInfo_t *animModelInfo, char *animName, animBodyPart_t bodyPart, qboolean setTimer, qboolean isContinue, qboolean force );
+int BG_FindAnimationIndex( const char *string, animModelInfo_t *animModelInfo );
+int BG_PlayAnimSafeName( playerState_t *ps, animModelInfo_t *animModelInfo, const char *animName, animBodyPart_t bodyPart, qboolean setTimer, qboolean isContinue, qboolean force );
 void BG_ClearAnimTimer( playerState_t *ps, animBodyPart_t bodyPart );
 qboolean BG_ValidAnimScript( int clientNum );
 char *BG_GetAnimString( animModelInfo_t* animModelInfo, int anim );
@@ -2156,6 +2158,11 @@ void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float *deltaTime
 int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill );
 
 #define PARAZIT_AMMO_STATUS_CAPABILITY "cg_parazitAmmoInfo"
+// An enabled new client explicitly opts in to private construction metadata.
+#define PARAZIT_CONSTRUCTION_HUD_CAPABILITY "cg_constructionProgress"
+#define PARAZIT_CONSTRUCTION_HUD_MAX_STAGES 3
+#define PARAZIT_CONSTRUCTION_HUD_REFRESH_MS 500
+#define PARAZIT_CONSTRUCTION_HUD_TIMEOUT_MS 1250
 #define PARAZIT_RIFLE_TEST_CAPABILITY "cg_parazitRifleTest"
 #define PARAZIT_AUTOMATICS_CAPABILITY "cg_parazitAutomatics"
 constexpr char PARAZIT_AMMO_STATUS_COMMAND[] = "parazit_ammo_status";

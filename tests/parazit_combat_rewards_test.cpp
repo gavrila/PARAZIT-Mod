@@ -1,4 +1,6 @@
 #include "../src/game/parazit_combat_rewards.h"
+#include "../src/game/parazit_best_kill_rules.h"
+#include "../src/cgame/parazit_objective_rules.h"
 #include "../src/game/parazit_projectile_rules.h"
 #include "../src/bgame/round_awards.h"
 #include <cstdio>
@@ -68,5 +70,31 @@ int main() {
 	check(ParazitClampCombatSetting(-1, 0, 100) == 0 &&
 	      ParazitClampCombatSetting(150, 0, 100) == 100,
 	      "reward settings remain within their documented ranges");
-	return 0;
+    check(ParazitBestKillDistance(1000.f) == 25 &&
+          ParazitBestKillDistance(-1.f) == 0 &&
+          ParazitBestKillDistance(10000000.f) == 2000, "bounded game-distance conversion");
+    check(ParazitBestKillScore(1, 25, true) == 25 &&
+          ParazitBestKillScore(2, 25, true) == 100 &&
+          ParazitBestKillScore(2, 25, false) == 0 &&
+          ParazitBestKillScore(3, 25, true) == 125 &&
+          ParazitBestKillScore(4, 25, true) == 0, "configurable score");
+    check(!ParazitBestKillEligibleTime(10999, 1000, 0) &&
+          ParazitBestKillEligibleTime(11000, 1000, 0) &&
+          !ParazitBestKillEligibleTime(30999, 1000, 1000) &&
+          ParazitBestKillEligibleTime(31000, 1000, 1000) &&
+          !ParazitBestKillEligibleTime(1000, 2000, 0), "spawn and pair cooldown boundaries");
+    check(ParseRoundAwards(";; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;; 0 ;Player ^7[Thompson 25m HS @1:02]; 2 ;; 0 ;; 0 ;; 0 ;; 0 ", awards)
+          && awards[7].team == 2, "highlight uses the existing performance row");
+    check(ParazitObjectiveCount("8", 8) == 8 && ParazitObjectiveCount("0", 8) == 0 &&
+          ParazitObjectiveCount("9", 8) == 0 && ParazitObjectiveCount("1junk", 8) == 0 &&
+          ParazitObjectiveCount("", 8) == 0 && ParazitObjectiveCount(nullptr, 8) == 0,
+          "objective counts are strict and bounded");
+    check(ParazitParseObjectiveState("0") == ParazitObjectiveState::Open &&
+          ParazitParseObjectiveState("1") == ParazitObjectiveState::Complete &&
+          ParazitParseObjectiveState("2") == ParazitObjectiveState::Failed &&
+          ParazitParseObjectiveState("") == ParazitObjectiveState::Unknown &&
+          ParazitParseObjectiveState("1x") == ParazitObjectiveState::Unknown &&
+          ParazitObjectiveSymbol(ParazitObjectiveState::Unknown) == '?',
+          "map script states do not guess missing values");
+    return 0;
 }

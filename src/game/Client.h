@@ -1,6 +1,8 @@
 #ifndef GAME_CLIENT_H
 #define GAME_CLIENT_H
 
+namespace parazit { struct ReviewShot; }
+
 ///////////////////////////////////////////////////////////////////////////////
 
 class Client
@@ -19,7 +21,7 @@ public:
     void recordHit( AbstractHitVolume::zone_t, bool );
     void addStats ( AbstractHitVolume::zone_t, int  );
 
-    void takeBulletDamageFrom( const TraceContext&, Client&, int, bool, const int mod );
+    void takeBulletDamageFrom( const TraceContext&, Client&, int, bool, const int mod, parazit::ReviewShot* review = nullptr );
 
     void init            ( );  // invoked from game init
     bool isReconcileSafe ( );  // is it safe to backwards reconcile?

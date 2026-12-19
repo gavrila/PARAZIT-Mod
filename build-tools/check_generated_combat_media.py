@@ -14,9 +14,21 @@ ASSETS = {
         f"pak/models/parazit/charges/{name}.{extension}"
         for name in ("canvas", "waxed")
         for extension in ("md3", "tga")
+    ) + (
+        "pak/models/parazit/charges/bomb_world.md3",
+        "pak/models/parazit/charges/bomb_held.md3",
+        "pak/models/parazit/charges/bomb_pickup.md3",
+        "pak/models/parazit/charges/bomb_metal.tga",
+        "pak/icons/parazit_bomb.tga",
     ),
     "generate_explosion_audio.py": (
         "pak/sound/parazit/explosion_tail.wav",
+    ),
+    "generate_shellshock_audio.py": (
+        "pak/sound/parazit/shellshock_ring.wav",
+    ),
+    "generate_parazit_announcer.py": (
+        "pak/sound/parazit/announcer_ready.wav",
     ),
 }
 

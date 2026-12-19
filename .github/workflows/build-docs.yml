@@ -2,11 +2,7 @@ name: Build Documentation
 
 on:
   workflow_dispatch:
-    inputs:
-      legacy_docbook:
-        description: Also build the legacy DocBook HTML and PDF outputs
-        type: boolean
-        default: false
+  workflow_call:
   pull_request:
     paths:
       - 'docs/**'
@@ -14,6 +10,13 @@ on:
       - '.readthedocs.yaml'
       - '.github/workflows/build-docs.yml'
       - 'build-tools/generate_server_configs.py'
+      - 'build-tools/generate_client_reference.py'
+      - 'build-tools/generate_cvar_history.py'
+      - 'build-tools/config_quick_reference.txt'
+      - 'build-tools/cvar_release_snapshots.json'
+      - 'build-tools/stage_server_files.py'
+      - 'tests/configuration_release_test.py'
+      - 'pkg/przac/przac_forcecvar.cfg'
       - 'build-tools/generate_charge_variants.py'
       - 'build-tools/generate_explosion_audio.py'
       - 'build-tools/check_generated_combat_media.py'
@@ -43,6 +46,13 @@ on:
       - '.readthedocs.yaml'
       - '.github/workflows/build-docs.yml'
       - 'build-tools/generate_server_configs.py'
+      - 'build-tools/generate_client_reference.py'
+      - 'build-tools/generate_cvar_history.py'
+      - 'build-tools/config_quick_reference.txt'
+      - 'build-tools/cvar_release_snapshots.json'
+      - 'build-tools/stage_server_files.py'
+      - 'tests/configuration_release_test.py'
+      - 'pkg/przac/przac_forcecvar.cfg'
       - 'build-tools/generate_charge_variants.py'
       - 'build-tools/generate_explosion_audio.py'
       - 'build-tools/check_generated_combat_media.py'
@@ -81,7 +91,11 @@ jobs:
       - name: Install documentation dependencies
         run: python -m pip install -r docs/requirements.txt
       - name: Check public configuration templates
-        run: python build-tools/generate_server_configs.py --check
+        run: |
+          python build-tools/generate_server_configs.py --check
+          python build-tools/generate_client_reference.py --check
+          python build-tools/generate_cvar_history.py --check
+          python tests/configuration_release_test.py
       - name: Check generated combat media
         run: |
           python build-tools/check_generated_combat_media.py
@@ -96,59 +110,3 @@ jobs:
           path: docs/_build/html/
           if-no-files-found: error
           retention-days: 30
-
-  legacy-docbook:
-    if: github.event_name == 'workflow_dispatch' && inputs.legacy_docbook
-    runs-on: ubuntu-latest
-    
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v6
-      
-    - name: Install DocBook dependencies
-      run: |
-        # Microsoft package feed can return 403 on GitHub runners; legacy docs build does not need it.
-        sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-        sudo apt-get update -o Acquire::Retries=3
-        sudo apt-get install -y \
-          docbook-xsl \
-          xsltproc \
-          fop \
-          libxml2-utils \
-          python3 \
-          m4
-    
-    - name: Make documentation scripts executable
-      run: chmod +x doc/lib/*.py
-    
-    - name: Build documentation
-      run: make doc
-      
-    - name: Upload HTML documentation
-      uses: actions/upload-artifact@v7
-      with:
-        name: documentation-html
-        path: |
-          build/doc/en/html/
-          build/doc/en/styles/
-          build/doc/en/images/
-          build/doc/en/figures/
-        retention-days: 30
-        
-    - name: Upload PDF documentation
-      uses: actions/upload-artifact@v7
-      with:
-        name: documentation-pdf
-        path: build/doc/en/*.pdf
-        retention-days: 30
-        
-    - name: Upload single-page HTML
-      uses: actions/upload-artifact@v7
-      with:
-        name: documentation-html-single
-        path: |
-          build/doc/en/book.html
-          build/doc/en/styles/
-          build/doc/en/images/
-          build/doc/en/figures/
-        retention-days: 30

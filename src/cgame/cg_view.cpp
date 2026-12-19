@@ -5,6 +5,7 @@
 #include <bgame/parazit_arsenal.h>
 #include <cgame/przac/przac_client.h>
 #include <cgame/parazit_client_auth.h>
+#include "parazit_weapon_recoil_rules.h"
 
 //========================
 extern 	pmove_t		cg_pmove;
@@ -347,16 +348,25 @@ CG_KickAngles
 ================
 */
 void CG_KickAngles(void) {
-	const vec3_t centerSpeed = {2400, 2400, 2400};
+	vec3_t centerSpeed = {2400, 2400, 2400};
 	const float	recoilCenterSpeed = 200;
 	const float recoilIgnoreCutoff = 15;
 	const float recoilMaxSpeed = 50;
-	const vec3_t maxKickAngles = {10,10,10};
+	vec3_t maxKickAngles = {10,10,10};
 	float idealCenterSpeed, kickChange;
 	int i, frametime, t;
 	float	ft;
 	#define STEP 20
 	char buf[32];				// NERVE - SMF
+
+	if (cg_parazitWeaponRecoil.integer) {
+		for (i = 0; i < 3; i++) {
+			centerSpeed[i] = parazit::WeaponRecoilCenterSpeed(
+				centerSpeed[i], cg_parazitRecoilRecovery.integer);
+			maxKickAngles[i] = parazit::WeaponRecoilMaxAngle(
+				cg_parazitRecoilMaxAngle.integer);
+		}
+	}
 
 	// this code is frametime-dependant, so split it up into small chunks
 	//cg.kickAngles[PITCH] = 0;
@@ -633,6 +643,27 @@ static void CG_OffsetFirstPersonView( void ) {
 				angles[ROLL] += ratio * cg.v_dmg_roll;
 			}
 		}
+	}
+
+	// Optional shell shock camera sway; render-only, bounded and fading with
+	// the private server interval. Disabled unless the client opts in.
+	if ((cg_shellShockEffects.integer & 2) && cg.shellShock.expires > cg.time &&
+		cg.shellShock.severity > 0 && !cg.demoPlayback && cg.mvTotalClients == 0 &&
+		cg.snap && cg.snap->ps.clientNum == cg.clientNum &&
+		cg.snap->ps.stats[STAT_HEALTH] > 0 &&
+		!(cg.snap->ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO))) {
+		const int remaining = cg.shellShock.expires - cg.time;
+		const int duration = cg.shellShock.duration > 0 ? cg.shellShock.duration : 1;
+		float fade = static_cast<float>(remaining) / static_cast<float>(duration);
+		if (fade > 1.f) fade = 1.f;
+		if (fade < 0.f) fade = 0.f;
+		const int severity = cg.shellShock.severity > 3 ? 3 : cg.shellShock.severity;
+		int intensity = cg.shellShock.intensity;
+		if (intensity < 0) intensity = 0;
+		if (intensity > 200) intensity = 200;
+		const float strength = fade * severity * (intensity * 0.01f);
+		angles[PITCH] += sin(cg.time * 0.019f) * 0.22f * strength;
+		angles[ROLL] += sin(cg.time * 0.013f + 0.7f) * 0.35f * strength;
 	}
 
 	// add pitch based on fall kick
@@ -2000,7 +2031,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		trap_S_Respatialize( cg.snap->ps.clientNum, cg.refdef.vieworg, cg.refdef.viewaxis, inwater );
 
 		// Keep the entire artillery mission in view when cameras compete.
-		if (!CG_DrawArtilleryCamera()) {
+		if (!CG_DrawSpectatorMultiView() && !CG_DrawArtilleryCamera()) {
 			CG_DrawMissileCamera();
 			CG_DrawKillCam();
 			CG_DrawSupportCamera();

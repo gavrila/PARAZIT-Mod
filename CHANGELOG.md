@@ -1,5 +1,83 @@
 # PARAZIT-Mod changelog
 
+## 3.1.0 (Stable)
+
+### Added
+
+- Ship the six-language operator help center, complete registered server and client CVAR inventories, PRZAC policy reference, and public CVAR history across released milestones from 2.3.5.
+
+- Add optional client-only muzzle-flash lighting (`cg_parazitMuzzleFlash 0` by default), using each weapon's existing flash color and tag origin without changing stock flash models, sounds, gameplay, protocol, or media.
+- Add optional client-only bullet-impact detail (`cg_parazitImpactEffects 0` by default), adding a bounded second dust/debris burst with existing impact materials while preserving stock impact marks, sounds, gameplay and protocol.
+- Add optional client-only smoke detail (`cg_parazitSmokeDetail 0` by default), modestly increasing grenade smoke density within the existing bounded sprite pool and preserving stock smoke physics and media.
+- Add an original generated PARAZIT round-ready announcer cue (`cg_parazitAnnouncer 0` by default), layered only when the existing announcer setting is enabled; stock countdown and fight sounds remain unchanged when disabled.
+- Add optional animated PARAZIT logo presentation (`ui_parazitAnimatedLogo 0` by default) using the existing original logo texture and a restrained shader pulse; the stock static logo remains unchanged by default.
+- Add optional dynamic PARAZIT menu background (`ui_parazitDynamicBackground 0` by default) using a restrained shader luminance pulse on the existing original panel art; the stock static background remains unchanged by default.
+
+- Add optional native private Evidence Review dashboard (`g_parazitEvidenceDashboard 0`), combining current PRZAC status, authorized aggregate cheating-allegation counts and map-local SMG review samples for a selected authenticated player. Explicit request, separate permissions, transient 30-second snapshot and no automated enforcement.
+
+- Add optional private match-local SMG review statistics (`g_parazitSuspiciousStats 0`), collecting only direct positive human enemy hits from authoritative MP40, Thompson and Sten shots, with per-weapon sample minimums and conservative ratios. Authorized reviewers can inspect raw counts using `/reviewstats SLOT`; no automatic verdicts, enforcement, public leaderboard or database changes.
+
+- Add optional authenticated Player Report System (`g_parazitPlayerReports 0`), private SQLite history, target confirmation, bounded descriptions, persistent duplicate/cooldown/daily limits, and authorized reviewer status changes. Reports are evidence for manual review only; no automatic punishments.
+
+- Add an original PARAZIT Welcome guide accessible from PARAZIT Options, displaying the connected server and class/fair-play guidance, with native shortcuts to server info, Player Profile, Cameras, Website and community. Optional one-time display on the next in-game menu opening is off by default; Continue and Do not show again preserve the user's choice.
+
+- Add optional Objective Progress HUD (`cg_parazitObjectiveProgress 0`), displaying the local team's confirmed completed/total and numbered open, complete, failed or unknown map-script objectives below the existing round timer. No new server data, guessed objective classifications or duplicate construction/dynamite indicators.
+
+- Add optional Best Kill of the Match (`g_parazitBestKill 0`), using original direct firearm kill events and configurable distance/headshot scoring, with spawn and repeat-pair exclusions. The existing Roll of Honor performance page shows the captured winner, weapon, distance, headshot and match time. No XP, persistent statistics, new wire fields or replay.
+
+- Add opt-in spectator MultiView (`g_parazitMultiView 0`). Reuse native private snapshot portals and the existing 32-slot mask with up to four inset views per authorized free spectator, strict ID and permission checks, immediate lifecycle cleanup and a global portal cap. The legacy snapshot-mutating window UI remains disabled; no private ammo/health packing, new protocol fields or live-player access.
+
+- Add optional cinematic styling for the existing private kill-camera inset (`cg_parazitCinematicDeathCam 0`): bounded inward zoom and lifetime bar. Restrict its lifetime to the local player's actual death transition, clear stale state across respawn/map changes, and suppress spectator, Limbo, demo and unrelated camera views. No new snapshot or recorded replay.
+
+- Add optional Sniper Breath Control (`g_parazitSniperBreath 0`): hold the existing Sprint control while stationary with a ready classic scoped weapon to spend existing stamina for faster stock aim-spread recovery. Server and client share the movement rule; normal sway formulas, minimum sway and recoil remain unchanged.
+
+- Add optional Weapon Melee (`g_parazitWeaponMelee 0`) with an unbound `weaponmelee` control, server-validated close-range enemy-only contact, per-life cooldown and a local first-person swing. Classic handheld primary weapons only; reuse the knife damage/stat/obituary category and existing media, with no new weapon identity or dedicated third-person animation.
+
+- Add optional own disguise status label (`cg_parazitDisguiseStatus 0`), extending the existing uniform icon with active/lost feedback from local snapshots only. No additional enemy disguise detection.
+
+- Add optional high-contrast friendly artillery warning banner (`cg_parazitArtilleryAlert 0`); use the existing private friendly-zone signal with immediate entry, periodic refresh and timeout/exit cleanup. Stock hint remains the default.
+
+- Add optional visual suppression (`cg_parazitSuppression 0`): bounded, fading screen-edge darkening from nearby visible enemy wall impacts, including manned MG42 impacts with a known hostile shooter. Disabled by default; no Bullet Whizz audio, aim/movement changes, statistics or network fields.
+
+- Add optional animated kill feed (`cg_parazitKillFeedAnim 0` by default), with bounded eased entrance, synchronized icon/text motion, existing fade timing and independent speed in Display. Existing obituary filtering, chat, other popups and kill notifications remain unchanged; guard zero-duration fades.
+
+- Add opt-in context-aware death animations (`g_parazitDynamicDeaths 0` by default): server-side selection among existing stock death animations for prone, headshot, explosive, melee and default deaths, preserving the stock death script, sound and fallback when disabled or when a model lacks a named animation; no new state, protocol or assets.
+- Add opt-in advanced wound effects (`cg_parazitWoundEffects 0` by default): client-only region-aware extra blood streaks and flesh mist on existing bullet/missile flesh impacts, with configurable intensity and throttle, using existing generated media and no server or protocol changes.
+- Add opt-in advanced weapon recoil (`cg_parazitWeaponRecoil 0` by default): client-only scaling and bounded accumulation of existing view kick with configurable recovery speed and maximum kick angle, leaving stock recoil, hit registration and server state untouched when disabled.
+- Add opt-in shell shock (`g_parazitShellShock 0` by default) from qualifying enemy explosion damage: a private self-only, bounded severity/duration state with configurable intensity plus optional client screen, camera-sway and audio effects (`cg_shellShockEffects 7`, each bit independently removable, including an Off setting).
+- Add opt-in explosion mobility penalty (`g_parazitExplosionSlowdown 0` by default): bounded per-life severity and duration from qualifying enemy explosion damage, scaling server movement speed, cleared on expiry, death, respawn and disconnect.
+- Add opt-in arm and leg injuries from direct enemy hit volumes, with bounded severity and duration, configurable spread/speed penalties, Medic-pack treatment, and server-validated Medic injury detail in the existing health HUD.
+- Add opt-in server-authoritative bleeding (`g_parazitBleeding 0` by default), bounded bleed rate/duration controls, Medic-pack treatment, and a private self-only HUD cue controlled by `cg_bleedingIndicator 0`.
+- Add optional `cg_advancedHealthIndicator` for own current/capacity HP and color thresholds, plus Medic teammate HP, distance and current injury severity in existing crosshair/support readouts.
+- Add optional `cg_constructionProgress` for the current construction stage percentage and progress bar on the Engineer cursor hint. Both options default to off and are available in Display.
+
+- Add an optional original hitmarker (`cg_hitmarker 0` by default) for existing enemy hit notices, with distinct body/head shapes, two palettes and bounded duration. Existing hitsound settings remain independent.
+
+- Add optional directional incoming-damage HUD (`cg_damageIndicator 0` by default) with eight source sectors, neutral world-damage feedback, adjustable colors, opacity, duration and intensity. Reuse existing local playerstate damage events.
+
+- Complete optional hitmarker feedback with a distinct confirmed enemy elimination cue (`cg_hitmarkerElimination 0`) and independent general hitsound (`cg_hitmarkerEliminationSound 0`) from the existing private `xkill` command.
+
+- Complete optional Engineer construction HUD with separate emplaced-gun repair progress and the exact objective name/stage on compatible servers; private opt-in `xbuild` metadata with expiry and legacy fallback.
+
+### Modified
+
+- Clarify source and asset licensing, preserve existing grants, include the full Apache 2.0 text, and require written authorization for rights-verified future reserved material and unauthorized official-identity use.
+- Replace the two optional unarmed dynamite appearances with original brown and weathered red-brown bundle media; stock mode 0, armed charges and archived variant values remain unchanged.
+- Replace both existing Bomb weapons' small projectile, held body, pickup and HUD artwork with original riveted, weathered-metal spherical media. The projectile is visually larger without changing its damage, collision, ammunition, sounds or throw timing.
+
+### Fixed
+
+- Fix overlapping text on the Player Profile sub-pages (Ranks, Challenges, Achievements & Medals) and on the PARAZIT Display page: half-width toggle pairs no longer print their values over the neighbouring label, large header rows no longer collide with the captions beneath them, and long value labels are shortened to fit their items. Verified live in ET:Legacy at 800x600.
+- Restore the maintainer-supplied original PARAZIT logo at `watermark/parazit.tga`, register it for the default and legacy watermark names, preserve fade/opacity, and make both the logo and shader mandatory package media.
+- Defer and retry the client authentication reply to `guid_request` until the engine client-command flood interval elapses. Replies sent immediately during the warmup-to-round restart burst could be dropped silently, leaving already-connected players unauthenticated (blocked chat and profile/statistics) until reconnect.
+- Ship PARAZIT-only sprite shader definitions in `scripts/` so the engine loads them; `sprites/medic_revive2` previously fell back to the default shader with a registration warning, and the other command-map/objective sprites lost their blend settings to implicit texture fallback. Add the missing original `objective_blue`, `objective_red` and `undercover` sprite textures referenced by existing registrations.
+- Keep staged relative paths in the documentation release archive; basename-only entries collided across the six language guides and root-level document copies, failing the multi-platform release packaging.
+- Bound team-info row count and client indices before updating client HUD data.
+
+### Release validation
+
+- The earlier interactive-test waiver has been withdrawn; real gameplay and visual validation are mandatory and remain pending until supported by evidence. Compilation, automated regression, strict Sphinx, actual Wiki synchronization and verified package checks remain mandatory before publication.
+
 ## 3.0.0 (2026-12-16)
 
 ### Added

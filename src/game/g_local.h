@@ -12,6 +12,7 @@
 #include <bgame/parazit_arsenal.h>
 #include <game/g_public.h>
 #include <game/parazit_connection_announcement.h>
+#include <game/parazit_review_rules.h>
 
 #include <ui/menudef.h>
 
@@ -759,6 +760,8 @@ typedef struct {
 	int			connectTime;		// DHM - Nerve :: level.time the client first connected to the server
 	parazit::PendingConnectionAnnouncement connectionAnnouncement;
 	bool		tacticalAmmoInfo;
+	bool		constructionHudInfo;
+	bool		advancedHealthInfo;
 	bool		parazitRifleTest;
 	bool		parazitAutomatics;
 	weapon_stat_t arsenalStats[parazitArsenalSlotCount];
@@ -1008,6 +1011,55 @@ struct gclient_s {
 	int			saved_persistant[MAX_PERSISTANT];	// DHM - Nerve :: Save ps->persistant here during Limbo
 
 	gentity_t	*touchingTOI;	// Arnout: the trigger_objective_info a player is touching this frame
+	struct {
+		int oidPlusOne; // zero means no metadata has been sent
+		int stage;
+		int stages;
+		int sentTime;
+	} constructionHud;
+
+	// Optional server-authoritative bleeding; per-life state stays outside
+	// playerState, persistent statistics and the database.
+	int			bleedStartTime;
+	int			bleedEndTime;
+	int			bleedNextTickTime;
+	int			bleedAttackerClient;
+	int			bleedAttackerConnectTime;
+	int			bleedMeansOfDeath;
+	qboolean	suppressDamageStats;
+	int			medicRequestTarget;
+	int			medicRequestConnectTime;
+	int			medicRequestUntil;
+	int			armInjuryStartTime;
+	int			armInjuryEndTime;
+	int			armInjuryLastHitTime;
+	int			armInjurySeverity;
+	int			legInjuryStartTime;
+	int			legInjuryEndTime;
+	int			legInjuryLastHitTime;
+	int			legInjurySeverity;
+	struct {
+		int targetClient;
+		int armSeverity;
+		int legSeverity;
+		int bleeding;
+		int sentTime;
+	} injuryHud;
+	int			nextInjuryHudTime;
+	// Optional server-authoritative explosion mobility penalty; per-life state
+	// stays outside playerState, persistent statistics and the database.
+	int			explosionSlowStartTime;
+	int			explosionSlowEndTime;
+	int			explosionSlowLastHitTime;
+	int			explosionSlowSeverity;
+	// Optional server-authoritative shell shock; per-life state stays outside
+	// playerState, persistent statistics and the database.
+	int			shellShockStartTime;
+	int			shellShockEndTime;
+	int			shellShockLastHitTime;
+	int			shellShockSeverity;
+	int lastWeaponMeleeTime;
+	bool weaponMeleeUsed;
 
 	int			lastConstructibleBlockingWarnTime;
 	int			lastConstructibleBlockingWarnEnt;
@@ -1235,6 +1287,19 @@ typedef struct {
 	int			parazitBountyClient;
 	int			parazitBountyStreak;
 	unsigned short parazitNemesisKills[MAX_CLIENTS][MAX_CLIENTS];
+    struct {
+        int reporterId, targetId, targetSlot, selectedAt, lastCommand;
+    } parazitReportSelection[MAX_CLIENTS];
+    parazit::ReviewSample parazitReviewSamples[MAX_CLIENTS];
+    int parazitReviewLastCommand[MAX_CLIENTS];
+    int parazitReviewGeneration, parazitReviewConfig, parazitReviewHeadshotConfig, parazitReviewSniperMode;
+    // Map-local highlight: snapshot names and context, never a live slot reference.
+    struct {
+        int score, metres, elapsedSeconds, team, headshot;
+        int enabledModification, criteriaModification;
+        char player[MAX_NETNAME], weapon[16];
+        int pairTime[MAX_CLIENTS][MAX_CLIENTS];
+    } parazitBestKill;
 	int			teamEliminateTime;
 	int			lmsWinningTeam;
 
@@ -1532,6 +1597,25 @@ void G_Damage (gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 qboolean G_RadiusDamage (vec3_t origin, gentity_t *inflictor, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod);
 qboolean etpro_RadiusDamage( vec3_t origin, gentity_t *inflictor, gentity_t *attacker, float damage, float radius, gentity_t *ignore, int mod, RadiusScope scope );
 void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath );
+void G_StartBleeding( gentity_t *target, gentity_t *attacker, int mod, int damage, int dflags );
+void G_UpdateBleeding( gentity_t *target );
+void G_ResetBleeding( gentity_t *target );
+qboolean G_IsBleeding( const gentity_t *target );
+void G_RecordBodyInjury( gentity_t *target, gentity_t *attacker, int region, int damage );
+void G_UpdateBodyInjuries( gentity_t *target );
+void G_ResetBodyInjuries( gentity_t *target );
+int G_GetArmInjurySeverity( const gentity_t *target );
+int G_GetLegInjurySeverity( const gentity_t *target );
+qboolean G_HasBodyInjury( const gentity_t *target );
+void G_UpdateInjuryHud( gentity_t *viewer );
+void G_ApplyExplosionSlowdown( gentity_t *target, gentity_t *attacker, int mod, int damage );
+void G_UpdateExplosionSlowdown( gentity_t *target );
+void G_ResetExplosionSlowdown( gentity_t *target );
+int G_GetExplosionSlowdownSeverity( const gentity_t *target );
+void G_ApplyShellShock( gentity_t *target, gentity_t *attacker, int mod, int damage );
+void G_UpdateShellShock( gentity_t *target );
+void G_ResetShellShock( gentity_t *target );
+int G_GetShellShockSeverity( const gentity_t *target );
 void TossClientItems( gentity_t *self );
 // Jaybird
 void G_displayLastKill();
@@ -1545,6 +1629,7 @@ void G_killSpreeSounds(char * sound);
 #define DAMAGE_NO_TEAM_PROTECTION	0x00000010  // armor, shields, invulnerability, and godmode have no effect
 #define DAMAGE_DISTANCEFALLOFF		0x00000040	// distance falloff
 #define DAMAGE_JAY_NO_PROTECTION	0X00000080	// since DAMAGE_NO_PROTECTION didn't really work heh.
+#define DAMAGE_NO_STATS				0x00000100	// internal damage must not alter weapon/hit statistics
 
 //
 // g_missile.c
@@ -1968,6 +2053,33 @@ extern vmCvar_t		g_soldierChargeTime;
 extern vmCvar_t		g_covertopsChargeTime;
 extern vmCvar_t		g_debugConstruct;
 extern vmCvar_t		g_landminetimeout;
+
+extern vmCvar_t		g_parazitBleeding;
+extern vmCvar_t		g_parazitBleedMinDamage;
+extern vmCvar_t		g_parazitBleedDamage;
+extern vmCvar_t		g_parazitBleedInterval;
+extern vmCvar_t		g_parazitBleedDuration;
+extern vmCvar_t		g_parazitBleedMaxDuration;
+extern vmCvar_t		g_parazitInjuries;
+extern vmCvar_t		g_parazitArmInjury;
+extern vmCvar_t		g_parazitLegInjury;
+extern vmCvar_t		g_parazitInjuryMinDamage;
+extern vmCvar_t		g_parazitInjuryDuration;
+extern vmCvar_t		g_parazitInjuryMaxDuration;
+extern vmCvar_t		g_parazitLegSpeedPenalty;
+extern vmCvar_t		g_parazitArmSpreadPenalty;
+extern vmCvar_t		g_parazitExplosionSlowdown;
+extern vmCvar_t		g_parazitExplosionSlowMinDamage;
+extern vmCvar_t		g_parazitExplosionSlowDuration;
+extern vmCvar_t		g_parazitExplosionSlowMaxDuration;
+extern vmCvar_t		g_parazitExplosionSlowPercent;
+extern vmCvar_t		g_parazitShellShock;
+extern vmCvar_t		g_parazitShellShockMinDamage;
+extern vmCvar_t		g_parazitShellShockDuration;
+extern vmCvar_t		g_parazitShellShockMaxDuration;
+extern vmCvar_t		g_parazitShellShockIntensity;
+extern vmCvar_t		g_parazitDynamicDeaths;
+extern vmCvar_t		g_parazitWeaponMelee;
 
 // What level of detail do we want script printing to go to.
 extern vmCvar_t		g_scriptDebugLevel;
@@ -2620,6 +2732,7 @@ void G_smvDel_cmd(gentity_t *ent);
 //
 void G_smvAddView(gentity_t *ent, int pID);
 void G_smvAllRemoveSingleClient(int pID);
+void G_smvClearViews(gentity_t *ent);
 unsigned int G_smvGenerateClientList(gentity_t *ent);
 qboolean G_smvLocateEntityInMVList(gentity_t *ent, int pID, qboolean fRemove);
 void G_smvRegenerateClients(gentity_t *ent, int clientList);

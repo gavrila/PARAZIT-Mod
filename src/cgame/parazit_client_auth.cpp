@@ -276,7 +276,13 @@ void login() {
 ///////////////////////////////////////////////////////////////////////////////
 
 void handleGuidRequest() {
-    login();
+    // Defer to frame(): a guid_request typically arrives during the
+    // warmup-to-round game restart, while userinfo and PRZAC startup
+    // commands still flood the client-command channel. Sending the
+    // authenticate command immediately in that window lets the engine
+    // drop it silently, leaving the session unauthenticated until
+    // reconnect. frame() retries until a quiet interval elapses.
+    g_loginPending = true;
 }
 
 void handleRoleChallenge(const std::string& nonce) {
@@ -311,7 +317,7 @@ void init() {
     if (parazit::g_serverCommandsHandler) {
         parazit::g_serverCommandsHandler->subscribe("guid_request",
             [](const std::vector<std::string>& args) {
-                login();
+                handleGuidRequest();
             }
         );
     }
@@ -327,8 +333,11 @@ void frame() {
         return;
     }
 
-    // Send deferred login on first frame
-    if (g_loginPending) {
+    // Send deferred login once the engine flood interval has elapsed;
+    // a guid_request during startup/restart bursts stays pending and is
+    // retried on later frames instead of being dropped.
+    if (g_loginPending &&
+        trap_Milliseconds() - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
         g_loginPending = false;
         login();
     }

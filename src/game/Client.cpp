@@ -1,6 +1,7 @@
 #include <bgame/impl.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/parazit_globals.h>
+#include <game/parazit_review.h>
 #include <sstream>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -476,7 +477,7 @@ Client::shutdown()
 ///////////////////////////////////////////////////////////////////////////////
 
 void
-Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage, bool distanceFalloff, const int mod )
+Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage, bool distanceFalloff, const int mod, parazit::ReviewShot* review )
 {
     if (level.intermissionQueued || (cvars::gameState.ivalue != GS_PLAYING && !match_warmupDamage.integer))
         return;
@@ -669,6 +670,8 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
     if (take < 1)
         return;
 
+    G_StartBleeding(&gentity, &actor.gentity, mod, take, 0);
+
     if (wasAlive && !onSameTeam && actor.slot != slot && actor.slot >= 0 &&
         actor.slot < level.maxclients && cvars::gameState.ivalue == GS_PLAYING) {
         hitRegion_t region = hr;
@@ -689,7 +692,11 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
             default: break;
         }
         G_LogRegionHit(&actor.gentity, region);
+        G_RecordBodyInjury(&gentity, &actor.gentity, region, take);
     }
+    // Capture only a positive, accepted hit before the death callbacks can change the target.
+    if (review && wasAlive && !onSameTeam)
+        parazit::ReviewObserveHit(review, &actor.gentity, &gentity, mod, isHeadShot);
     gentity.health -= take;
 
     // Ridah, can't gib with bullet weapons (except VENOM)

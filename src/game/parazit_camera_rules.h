@@ -54,3 +54,21 @@ struct PARAZIT_CombatCameraHeading {
 
 	void reset() { entity = -1; }
 };
+
+// A kill-camera event belongs only to one completed local life. Reject clock
+// rewinds and stale events; progress never extends the server-authorized view.
+constexpr int PARAZIT_DeathCameraDuration = 2500;
+inline bool PARAZIT_DeathCameraLive(int now, int start) {
+    const long long age = static_cast<long long>(now) - start;
+    return age >= 0 && age < PARAZIT_DeathCameraDuration;
+}
+inline float PARAZIT_DeathCameraProgress(int now, int start) {
+    if (!PARAZIT_DeathCameraLive(now, start))
+        return now < start ? 0.f : 1.f;
+    return static_cast<float>(static_cast<long long>(now) - start) /
+        PARAZIT_DeathCameraDuration;
+}
+inline float PARAZIT_DeathCameraFovScale(float progress) {
+    const float t = progress < 0.f ? 0.f : progress > 1.f ? 1.f : progress;
+    return 1.f - .12f * t * t * (3.f - 2.f * t);
+}

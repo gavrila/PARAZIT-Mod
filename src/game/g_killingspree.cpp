@@ -1,5 +1,6 @@
 #include <bgame/impl.h>
 #include "parazit_combat_rewards.h"
+#include "parazit_best_kill_rules.h"
 
 static void ParazitFormatCombatName(char *output, size_t outputSize, const char *input) {
 	Q_strncpyz(output, input ? input : "", outputSize);
@@ -183,6 +184,95 @@ void G_ParazitCombatKill(gentity_t *attacker, gentity_t *victim) {
 			      attackerName, victimName, threshold));
 		}
 	}
+}
+
+// Explicit supported direct-weapon MODs, independent of the attacker's
+// currently selected weapon. Delayed damage and indirect projectiles are excluded.
+static const char* G_BestKillWeapon(int mod) {
+    switch (mod) {
+    case MOD_LUGER: case MOD_SILENCER: case MOD_AKIMBO_LUGER:
+    case MOD_AKIMBO_SILENCEDLUGER: return "Luger";
+    case MOD_COLT: case MOD_SILENCED_COLT: case MOD_AKIMBO_COLT:
+    case MOD_AKIMBO_SILENCEDCOLT: return "Colt";
+    case MOD_MP40: return "MP40";
+    case MOD_THOMPSON: return "Thompson";
+    case MOD_STEN: return "Sten";
+    case MOD_KAR98: return "Kar98";
+    case MOD_CARBINE: return "Carbine";
+    case MOD_K43: case MOD_K43_SCOPE: return "K43";
+    case MOD_GARAND: case MOD_GARAND_SCOPE: return "Garand";
+    case MOD_FG42: case MOD_FG42SCOPE: return "FG42";
+    case MOD_MOBILE_MG42: return "MG42";
+    default: return NULL;
+    }
+}
+
+static void G_BestKillCheckSettings() {
+    auto& best = level.parazitBestKill;
+    if (best.enabledModification != g_parazitBestKill.modificationCount ||
+        best.criteriaModification != g_parazitBestKillCriteria.modificationCount) {
+        memset(&best, 0, sizeof(best));
+        best.enabledModification = g_parazitBestKill.modificationCount;
+        best.criteriaModification = g_parazitBestKillCriteria.modificationCount;
+    }
+}
+
+void G_ParazitRecordBestKill(gentity_t* attacker, gentity_t* victim,
+                            gentity_t* inflictor, int mod, qboolean headshot) {
+    if (!g_parazitBestKill.integer || cvars::gameState.ivalue != GS_PLAYING ||
+        level.intermissionQueued || level.match_pause != PAUSE_NONE ||
+        !attacker || !victim || attacker == victim || attacker != inflictor ||
+        !attacker->client || !victim->client || attacker->health <= 0 ||
+        victim->client->suppressDamageStats ||
+        ((attacker->r.svFlags | victim->r.svFlags) & SVF_BOT) ||
+        attacker->client->pers.connected != CON_CONNECTED ||
+        victim->client->pers.connected != CON_CONNECTED ||
+        OnSameTeam(attacker, victim)) return;
+    const int team = attacker->client->sess.sessionTeam;
+    const int victimTeam = victim->client->sess.sessionTeam;
+    if ((team != TEAM_AXIS && team != TEAM_ALLIES) ||
+        (victimTeam != TEAM_AXIS && victimTeam != TEAM_ALLIES)) return;
+    const char* weapon = G_BestKillWeapon(mod);
+    if (!weapon) return;
+    const int a = attacker - g_entities;
+    const int v = victim - g_entities;
+    if (a < 0 || a >= level.maxclients || a >= MAX_CLIENTS ||
+        v < 0 || v >= level.maxclients || v >= MAX_CLIENTS) return;
+
+    G_BestKillCheckSettings();
+    auto& best = level.parazitBestKill;
+    const bool eligible = ParazitBestKillEligibleTime(level.time,
+        victim->client->pers.lastSpawnTime, best.pairTime[a][v]);
+    // Count even rejected quick repeats, in either direction, to discourage
+    // farming by alternating kills. No XP or permanent statistics are awarded.
+    best.pairTime[a][v] = best.pairTime[v][a] = level.time;
+    if (!eligible) return;
+    const int metres = ParazitBestKillDistance(Distance(attacker->r.currentOrigin, victim->r.currentOrigin));
+    const int score = ParazitBestKillScore(g_parazitBestKillCriteria.integer, metres, headshot != qfalse);
+    if (score <= best.score) return; // earliest equal score wins
+    best.score = score;
+    best.metres = metres;
+    best.elapsedSeconds = level.time >= level.startTime ? (level.time - level.startTime) / 1000 : 0;
+    best.team = team;
+    best.headshot = headshot != qfalse;
+    ParazitFormatCombatName(best.player, sizeof(best.player), attacker->client->pers.netname);
+    Q_strncpyz(best.weapon, weapon, sizeof(best.weapon));
+}
+
+bool G_ParazitBestKillRow(char* row, size_t size) {
+    G_BestKillCheckSettings();
+    const auto& best = level.parazitBestKill;
+    if (!g_parazitBestKill.integer || best.score <= 0 || !best.player[0]) return false;
+    // Fixed existing performance row: <=63 display bytes, even with color codes.
+    // Avoid ending a truncated colored name with a dangling color prefix.
+    char name[25];
+    Q_strncpyz(name, best.player, sizeof(name));
+    const size_t length = strlen(name);
+    if (length && name[length - 1] == '^') name[length - 1] = 0;
+    const int elapsed = ParazitClampCombatSetting(best.elapsedSeconds, 0, 59999);
+    Com_sprintf(row, size, ";%s ^7[%s %dm%s @%d:%02d]; %d ", name, best.weapon,
+        best.metres, best.headshot ? " HS" : "", elapsed / 60, elapsed % 60, best.team);
+    return true;
 }
 
 void G_ParazitAnnounceMVP(void) {

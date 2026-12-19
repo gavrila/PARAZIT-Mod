@@ -1409,6 +1409,8 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
     Info_SetValueForKey( cs, "z", cvars::bg_proneDelay.svalue );
 
     // PARAZITINFO2 - Newer CVARs
+    Info_SetValueForKey(cs2, "Q", g_parazitMultiView.integer ? "1" : "0");
+    Info_SetValueForKey(cs2, "P", cvars::bg_sniperBreath.ivalue == 1 ? "1" : "0");
     Info_SetValueForKey( cs2, "A", cvars::bg_doubleJump.svalue );
     Info_SetValueForKey( cs2, "B", cvars::bg_djHeight.svalue );
     Info_SetValueForKey( cs2, "C", cvars::bg_weaponsenable.svalue );

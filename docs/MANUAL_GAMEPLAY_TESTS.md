@@ -75,6 +75,124 @@ team-balance scenarios.
   does not get the caller's camera and that disabling bit 32 or restarting the
   map clears the view.
 
+## Optional bleeding system (post-3.0; not yet executed)
+
+- [ ] With the server default `g_parazitBleeding 0`, compare damage, health,
+  weapon statistics, Medic packs, revive and respawn behavior against baseline.
+- [ ] In an isolated two-client server, enable bleeding and hit an enemy above
+  and below `g_parazitBleedMinDamage`. Check actual post-mitigation threshold,
+  one active effect at a time, tick damage/interval, duration refresh cap,
+  expiry, death, disconnect, team change and `g_parazitBleeding 0` cleanup.
+- [ ] Use a friendly Medic's pack on an actively bleeding teammate, both below
+  and at maximum health. Verify treatment, normal healing/reward accounting,
+  and that enemy or map health pickups do not treat bleeding.
+- [ ] Verify `cg_bleedingIndicator 0/1`, server-only private state delivery,
+  and cleanup on death, revive, respawn, map restart, disconnect, spectator,
+  camera, MultiView and demo transitions. Confirm it reveals no other player's
+  condition.
+- [ ] Verify health-over-time preserves valid attacker kill attribution but
+  does not add repeated hit, weapon-damage, XP or kill-assist damage statistics.
+- [ ] With all `g_parazitInjuries`, `g_parazitArmInjury`, and
+  `g_parazitLegInjury` defaults at `0`, verify baseline movement, weapon spread,
+  hit regions, statistics and Medic readouts are unchanged.
+- [ ] In an isolated server, enable the injury master and each limb toggle
+  independently. Hit arm/hand and leg/foot hit volumes above/below
+  `g_parazitInjuryMinDamage`; verify severity escalation/caps, expiry and
+  recovery, leg speed penalty, arm bullet spread, and no effect from torso,
+  head, friendly or environmental damage.
+- [ ] Enable `cg_advancedHealthIndicator` for a Medic and verify only a
+  currently identified visible teammate or a teammate with an active Medic
+  voice request shows arm/leg severity and bleeding status. Verify severity is
+  appended to the existing request marker until its expiry. Test aiming through
+  walls, an enemy, spectator/camera, userinfo opt-out, target disconnect/team
+  change and stale-command expiry.
+- [ ] Use a friendly Medic health pack on an injured teammate at full and
+  reduced health. Verify injuries stop, normal healing/awards are preserved,
+  and map, enemy or unrelated packs cannot treat the state.
+- [ ] With `g_parazitExplosionSlowdown` at its default `0`, verify baseline
+  movement and explosion behavior are unchanged. Enable it on an isolated
+  server and apply qualifying direct/radius enemy explosions above and below
+  `g_parazitExplosionSlowMinDamage`: verify severity escalation caps at three,
+  repeated hits within 500 ms do not escalate, duration refresh respects
+  `g_parazitExplosionSlowMaxDuration`, movement slows by the configured percent
+  per level, and state clears on expiry, death, respawn, disconnect and disable.
+  Verify friendly, self, environmental/map and below-threshold explosions do
+  not trigger the penalty, and existing damage, knockback, stats and kill
+  attribution are unchanged.
+- [ ] With `g_parazitShellShock` at its default `0`, verify baseline damage,
+  camera, HUD and sound are unchanged. Enable it on an isolated server and
+  apply enemy explosions above and below `g_parazitShellShockMinDamage`:
+  verify severity caps at three, repeated hits within 500 ms do not escalate,
+  duration refreshes respect `g_parazitShellShockMaxDuration`, intensity
+  respects `g_parazitShellShockIntensity`, and the private state clears on
+  expiry, death, respawn, disconnect, map restart and server disable.
+  Verify friendly, self, environmental/map, spectator and demo sources never
+  trigger it, and test `cg_shellShockEffects` values `0`, `1`, `3` and `7`
+  (screen, camera sway, audio) independently, including accessibility removal
+  of camera sway while HUD/audio remain enabled.
+- [ ] With `cg_parazitWeaponRecoil 0` (default), verify stock view kick and
+  recovery are unchanged. Enable it and test `cg_parazitRecoilScale`,
+  `cg_parazitRecoilRecovery` and `cg_parazitRecoilMaxAngle` at low/default/high
+  values across pistols, rifles, scoped weapons and automatic weapons: verify
+  kick scales and accumulates without exceeding the configured maximum angle,
+  recovery follows the configured spring speed, and disabling the cvar
+  restores stock behavior without changing aim/hit registration, server state
+  or persisted statistics.
+- [ ] With `cg_parazitWoundEffects 0` (default), verify stock flesh impacts are
+  unchanged. Enable it and test bullet, head, limb/torso-height and explosion/
+  knife flesh hits on teammates/enemies: verify existing bleed/decals/sound are
+  preserved, extra streaks/mist respect `cg_parazitWoundIntensity`, rapid hits
+  respect `cg_parazitWoundMinInterval`, and effects remain client-only with
+  `cg_showblood 0` still suppressing all blood. Verify map change, spectating,
+  demo and MultiView do not leak or persist extra effects.
+- [ ] With `g_parazitDynamicDeaths 0` (default), verify all stock death
+  animations, sounds, timing and corpses are unchanged. Enable it on an
+  isolated server and test prone, headshot, non-gib explosion, knife/melee and
+  ordinary bullet deaths: verify the expected stock animation plays for each
+  context, gib/limbo/respawn behavior is preserved, death sound remains the
+  stock sound, and custom models lacking an animation fall back to stock
+  selection without errors. Verify disabling the cvar restores baseline.
+
+- [ ] With `g_parazitWeaponMelee 0` (default), the command causes no
+  damage, timer, animation or stat changes. Enable it and bind Weapon Melee
+  in Misc; test valid close-range enemy, miss, friendly, wall, repeated
+  command, empty magazine, reload, firing, weapon switch, prone, ladder,
+  mounted, zoomed, paused, dead, spectator, respawn and disguise loss.
+  Verify one knife attempt per accepted swing, ordinary knife kill/damage
+  classification, no new ammo consumption, stock spawn protection and a
+  short local weapon pose. Test stale pose cleanup across map and life
+  transitions. Existing knife and Panzerfaust camera must be unchanged.
+
+- [ ] With `g_parazitSniperBreath 0` (default), verify existing scope sway,
+  sprint and stamina unchanged. Enable on a matching server and client and
+  hold Sprint while stationary with each classic scope: stamina drains, stock
+  spread recovers faster, and minimum sway remains. Check release, exhaustion,
+  movement, ladder, swimming, zoomed binoculars, reload, fire, switching weapons,
+  death, spectator, respawn, reconnect, prone delay, adrenaline and server cvar
+  toggle. Compare scope view and server hit alignment with live two-client
+  tests; older servers lacking the optional info key must default to off.
+
+- [ ] With `g_parazitKillCam 1`, test an enemy-caused death with the attacker
+  present in the existing client snapshot; verify the stock inset lasts no
+  more than 2500 ms. Enable `cg_parazitCinematicDeathCam 1` and check smooth
+  inward zoom and countdown bar, then disable it and verify stock styling.
+  Test suicide, friendly kill, world death, simultaneous death, respawn,
+  revival, team switch, follow, spectator, Limbo, map restart, demo,
+  scoreboard, HUD-off, and disabled server/client camera. Confirm no new
+  server portal, replay or data; Panzerfaust camera remains unchanged.
+
+- [ ] With `g_parazitMultiView 0` (default), no MultiView portals or insets
+  may be created. With it enabled, use a matching client as a free spectator
+  with both teams viewable. Add/remove slots using the documented commands,
+  test four simultaneous insets and slot 31, invalid IDs -1/32/64, malformed
+  input, duplicates, global cap and server entity reserve. Verify no forced
+  team switch or respawn; live players, limbo, following spectators and
+  spectators denied access to either team cannot add views. Lock a team,
+  remove invites, disable the cvar, disconnect targets/viewer, switch teams,
+  restart map, enter intermission and verify portals/list/insets disappear
+  without leaking data or changing the normal spectator view. Check rendering
+  with 4:3/widescreen, HUD-off, scoreboard and crowded maps.
+
 ## Baseline and Last Man Standing
 
 - [ ] Run Objective gameplay with random events off.
@@ -148,7 +266,7 @@ team-balance scenarios.
 
 ## Unarmed dynamite appearances
 
-- [ ] Set cg_parazitDynamiteVariant to 0, 1, then 2 while viewing unarmed charges. Confirm stock, canvas and waxed-paper appearances. Invalid values should use the stock appearance.
+- [ ] Set cg_parazitDynamiteVariant to 0, 1, then 2 while viewing unarmed charges. Confirm stock, brown bundle and red-brown bundle appearances. Invalid values should use the stock appearance.
 - [ ] Arm and disarm the charge on an objective. Confirm armed appearance, fuse cues, defuse HUD, collision and objective behavior remain correct with each client setting.
 
 ## Explosion detail
@@ -193,3 +311,82 @@ team-balance scenarios.
 - [ ] Cycle scoreboard overflow pages with team and spectator rows.
 
 These are pending runtime checks, not recorded passes.
+
+
+## Post-3.0: optional health and construction HUD
+
+These checks are planned, not recorded as passed.
+
+- [ ] With both new CVARs at 0, verify the existing HUD and cursor hint are unchanged.
+- [ ] Enable `cg_advancedHealthIndicator 1`; check HP/capacity and low-health colors on both HUD layouts, with stock Medic bonus and custom class max HP. Check 4:3 and widescreen.
+- [ ] As a live Medic, identify a friendly player and check HP/distance; send a team Medic request and compare the marker. Verify no enemy readout, and no new readout on class/team change, in Limbo or while following another player. Change map and reconnect; verify no stale teammate health.
+- [ ] Enable `cg_constructionProgress 1` as a live Engineer; inspect a buildable objective at zero, intermediate, and nearly complete stage progress. Check stage resets, no progress on an unrelated repair hint, and no extra bar when following or in third person.
+- [ ] Toggle both settings through Display; verify saved configuration is respected after restart.
+
+
+## Post-3.0: optional hitmarker
+
+- [ ] Verify `cg_hitmarker 0` leaves the existing hit sounds and display unchanged. Enable it and compare normal/head enemy hit notices, friendly hits, misses, counter wrap and rapid hits; no victim identity or damage amount should be displayed.
+- [ ] Test both palettes and low/high duration via Display, with hitsounds on/off. Verify the marker fades, and does not appear when spectating, following, in Limbo, in MultiView, or in a camera. Check respawn, map restart, resolution and scoped weapons.
+
+
+## Post-3.0: optional directional damage indicator (pending runtime)
+
+- [ ] Verify `cg_damageIndicator 0` leaves the old damage blend and HUD unchanged. Enable it and compare front, sides, rear and diagonal incoming direction; rotate during fade and check that the cue remains relative to the latest reported world direction.
+- [ ] Compare damage with no reliable horizontal direction (falling/world and near vertical) against a directional event; check for four symmetric dots rather than a false direction. Rapid events should replace the previous cue; no attacker identity or new data should be displayed.
+- [ ] Check all four palettes, opacity 0/100, min/max duration and intensity. Verify smooth fade and fit with normal/alternate HUD, wide aspect, hitmarker, construction hint and scoped weapons. Verify no cue on respawn, map restart, death, Limbo, follow, MultiView, demo playback, third-person/camera, binoculars, scoreboard or HUD-off.
+
+- [ ] With hitmarker enabled, toggle `cg_hitmarkerElimination` and compare authorized enemy eliminations to nonlethal hits, teammate/self kills and assists. Check simultaneous hit and elimination, both palettes, duration, and clearing on death/respawn, spectator/follow and map restart. On an older server without `xkill`, only normal/head notices should appear.
+- [ ] Toggle `cg_hitmarkerEliminationSound` independently of visual cues and `cg_hitsounds`; compare confirmed enemy eliminations with existing revenge/headshot sounds enabled or disabled, verify no new sound for teammates, self or assists.
+
+
+## Post-3.0: construction and repair extension (pending runtime)
+
+- [ ] Enable construction progress and inspect a named single-/multi-stage construction, including no progress, stage reset, decay and completion; compare objective name and stage with the actual server target. Try two nearby objectives, switching team/class, dying/respawning and leaving/reentering the trigger.
+- [ ] Repair a damaged MG42/AA gun in a stock-compatible map and compare 0–255 repair units with the distinct repair bar/label. Verify no repair bar when the gun is fixed. With the new client and an older server, construction percent should still work without metadata; older clients should receive no new command from a new server. Verify opt-out at runtime, stale metadata timeout, and malformed command rejection.
+
+### Post-3.0 Bomb visual replacement
+
+- [ ] On both teams, equip and throw the existing Bomb; confirm the larger spherical metal shell, legible matching HUD icon and preserved hand/throw animation.
+- [ ] Inspect the settled projectile from different angles and on slopes; ensure it neither floats nor clips excessively through the floor. Confirm pickup art displays and the original gameplay behavior is unchanged.
+- [ ] Confirm unarmed dynamite variants 1 and 2, original mode 0, and armed dynamite appearance.
+
+### Animated kill feed (post-3.0, feature 175)
+
+- [ ] In Display enable Animated kill feed; with both left-side and Icons obituary modes, verify icon and colored text ease in together, remain at the original position, then fade/slide out. Verify kills, suicides and teamkill colors, rapid bursts, long player names and both popup icon sizes.
+- [ ] Verify popup fade 0, short hold, popup count 0, demo seek and changing settings during active notices. Disable animation to restore stock rows; chat, objective/pickup popups and personal notification stay independent.
+
+### Visual suppression (post-3.0, feature 136)
+
+- [ ] With `cg_parazitSuppression 0`, verify unchanged impact effects. Enable Suppression in Display; nearby unobstructed hostile wall impacts should produce subtle fading peripheral darkening; distant impacts, hits behind opaque geometry, teammate and self impacts, flesh hits, non-player shooters and normal projectile explosions must not trigger it.
+- [ ] Verify manned MG42, rapid repeated impacts, 4:3 and widescreen, overlap with shell shock, respawn, team switch, demo/follow/third-person, Limbo, HUD off and disable during active effect. No audio, aim change, additional damage or statistics.
+
+### Existing destructible helmets (post-3.0 audit, feature 138)
+
+- [ ] Verify first eligible headshot removes helmet and spawns the existing lost-hat effect; later headshots do not spawn another hat or apply the initial helmet protection. Check scoped-rifle behavior, both teams, dead bodies and respawn. Verify ammo-pack replacement only with `g_weapons` bit 16384, including restoration of visual and protection state.
+
+### Artillery warning HUD (post-3.0, feature 155)
+
+- [ ] Verify immediate stock hint when entering a pending friendly artillery zone; with enhanced banner enabled, verify readability at 4:3 and widescreen. Confirm enemy artillery alone does not trigger it. Stay in zone across refreshes and leave it, disable server/client hints, die, respawn, join spectator/Limbo, map restart and demo playback. Without a refresh the hint must vanish after 2500 ms even on an older server. No simulated countdown or enemy position.
+
+### Disguise status (post-3.0, feature 160)
+
+- [ ] Enable Disguise status in Display. As Covert Ops on both teams, acquire a uniform, verify the existing icon with active label, then lose the disguise and verify the 1.8 s loss label. Reacquire, switch class/team, die/respawn, follow/spectate, record/play demo, disable setting and capture objective. Verify no enemy status or disclosure changes and no overlay overlap in both HUD layouts.
+
+
+### Best Kill of the Match (post-3.0, feature 169)
+
+- [ ] Default off: existing awards unchanged. Enable on a controlled live two-human round; after distinct qualifying direct firearm deaths, check performance row winner, weapon, approximate distance, confirmed headshot and elapsed match time. Test all three criteria, score ties, unknown masks, and setting changes mid-round.
+- [ ] Verify warmup, pause, bots, teamkills, suicides, delayed damage, unsupported weapons, short victim life, alternating same-pair kills and repeats inside the 30-second cooldown cannot win. Confirm no XP, lifetime stats, new camera feed or replay. Test long/color-coded names, disconnect/reconnect, name/team changes, late join during intermission and next map reset.
+
+
+### Objective progress HUD (post-3.0, feature 176)
+
+- [ ] Default off: existing HUD unchanged. Enable in Display on both teams; compare numbered states to Limbo on Objective, Stopwatch, Campaign and custom maps with stock objective script statuses. Verify complete, failed, explicitly open, omitted and malformed statuses, 1–8 count, and map restart.
+- [ ] Verify missing metadata hides the panel, partial metadata marks unknown, other team's state is not shown, HUD-off, spectator/follow, death, Limbo, intermission, camera and demos suppress it. Check right-side stack at 4:3 and widescreen with round timer, Live Stats, reinforcement counter and legacy construction/dynamite hints.
+
+
+### Welcome Menu (post-3.0, feature 204)
+
+- [ ] Open PARAZIT Options > Welcome on an active server, verify hostname, class guidance, all navigation shortcuts, website/community confirmation, Esc and Continue. Check 4:3 and widescreen, custom menu list fallback, long/color-coded hostname, language rendering and no overlapping text.
+- [ ] Default auto-off: no new popup. Select Show next time, open the in-game menu and confirm one presentation, no repeat across menu openings, reconnect or map changes. Do not show again should persist while manual access remains available. Verify no forced popup in active play, loading, intermission or front-end.

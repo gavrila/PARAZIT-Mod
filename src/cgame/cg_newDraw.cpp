@@ -1,3 +1,4 @@
+#include "parazit_hud_values.h"
 #include <bgame/impl.h> 
 
 int CG_DrawField (int x, int y, int width, int value, int charWidth, int charHeight, qboolean dodrawpic, qboolean leftAlign );		// NERVE - SMF
@@ -606,6 +607,49 @@ void CG_DrawCursorhint(rectDef_t *rect) {
 	}
 
 	trap_R_SetColor( NULL );
+
+	// Use only the current server hint and live local Engineer, not a faded or
+	// predicted hint. MG/AA-gun repair and construction have different units.
+	const auto &ps = cg.snap->ps;
+	const bool building = ps.serverCursorHint == HINT_CONSTRUCTIBLE;
+	const bool repairing = ps.serverCursorHint == HINT_BUILD;
+	if (cg_constructionProgress.integer && (building || repairing) &&
+	    cg.cursorHintIcon == ps.serverCursorHint && !cg.renderingThirdPerson &&
+	    !cg.cameraMode && !cg.showGameView && !cg.demoPlayback && cg.mvTotalClients == 0 &&
+	    ps.clientNum == cg.clientNum && ps.pm_type == PM_NORMAL && ps.stats[STAT_HEALTH] > 0 &&
+	    ps.stats[STAT_PLAYER_CLASS] == PC_ENGINEER && !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+	    (ps.persistant[PERS_TEAM] == TEAM_AXIS || ps.persistant[PERS_TEAM] == TEAM_ALLIES)) {
+		const int percent = building ? parazit_hud::ConstructionPercent(ps.serverCursorHintVal)
+		                            : parazit_hud::RepairPercent(ps.serverCursorHintVal);
+		const float center = rect->x + rect->w * .5f;
+		const float y = rect->y + rect->h + 4.f;
+		vec4_t background = {.06f, .07f, .06f, .8f};
+		vec4_t tint = {.95f, .76f, .36f, 1.f};
+		if (repairing) Vector4Set(tint, .40f, .90f, .95f, 1.f);
+		CG_FillRect(center - 50.f, y, 100.f, 8.f, background);
+		if (percent > 0) CG_FillRect(center - 50.f, y, static_cast<float>(percent), 8.f, tint);
+		char label[120];
+		if (building) {
+			const auto &info = cg.constructionHud;
+			char name[48] = {};
+			if (cg.time >= info.received && cg.time < info.expires && info.stage > 0 &&
+			    info.oid >= 0 && info.oid < MAX_OID_TRIGGERS) {
+				const char *objective = cgs.oidInfo[info.oid].name;
+				if (!objective[0]) objective = CG_ConfigString(CS_OID_TRIGGERS + info.oid);
+				Q_strncpyz(name, objective, sizeof(name));
+				Q_CleanStr(name);
+				if (name[0]) Com_sprintf(label, sizeof(label), "%s %s (%d/%d) %d%%", "Build", name, info.stage, info.stages, percent);
+				else Com_sprintf(label, sizeof(label), "Build (%d/%d) %d%%", info.stage, info.stages, percent);
+			} else Com_sprintf(label, sizeof(label), "Build %d%%", percent);
+		} else {
+			Com_sprintf(label, sizeof(label), "Repair emplaced gun %d%%", percent);
+		}
+		float scale = .2f;
+		float width = CG_Text_Width_Ext(label, scale, 0, &cgs.media.limboFont1);
+		if (width > 220.f) { scale *= 220.f / width; width = CG_Text_Width_Ext(label, scale, 0, &cgs.media.limboFont1); }
+		CG_Text_Paint_Ext(center - width * .5f, y + 20.f, scale, scale, tint, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+		return;
+	}
 
 	// draw status bar under the cursor hint
 	if(cg.cursorHintValue) {

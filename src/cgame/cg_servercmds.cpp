@@ -1,3 +1,4 @@
+#include <bgame/parazit_report_rules.h>
 #include <bgame/parazit_compat.h>
 // cg_servercmds.c -- reliably sequenced text commands sent by the server
 // these are processed at snapshot transition time, so there will definately
@@ -107,15 +108,32 @@ static void CG_ParseTeamInfo( void ) {
 	int		numSortedTeamPlayers;
 
 	numSortedTeamPlayers = atoi( CG_Argv( 1 ) );
+	// Ignore malformed or incomplete rows before indexing clientinfo.
+	if (numSortedTeamPlayers < 0 || numSortedTeamPlayers > MAX_CLIENTS ||
+	    trap_Argc() < 2 + NUMARGS * numSortedTeamPlayers) return;
+	bool present[MAX_CLIENTS] = {};
+	bool reportedTeam[TEAM_NUM_TEAMS] = {};
 
 	for ( i = 0 ; i < numSortedTeamPlayers ; i++ ) {
 		client = atoi( CG_Argv( i * NUMARGS + 2 ) );
+		if (client < 0 || client >= MAX_CLIENTS) continue;
+		const int team = cgs.clientinfo[client].team;
+		if (team == TEAM_ALLIES || team == TEAM_AXIS) {
+			present[client] = true;
+			reportedTeam[team] = true;
+		}
 
 		cgs.clientinfo[	client ].location[0] =			atoi( CG_Argv( i * NUMARGS + 3 ) ) * 64;
 		cgs.clientinfo[	client ].location[1] =			atoi( CG_Argv( i * NUMARGS + 4 ) ) * 64;
 		cgs.clientinfo[	client ].location[2] =			atoi( CG_Argv( i * NUMARGS + 5 ) ) * 64;
 		cgs.clientinfo[	client ].health =				atoi( CG_Argv( i * NUMARGS + 6 ) );
 		cgs.clientinfo[	client ].powerups =				atoi( CG_Argv( i * NUMARGS + 7 ) );
+		cgs.clientinfo[client].teamHealthKnown = present[client];
+	}
+	for (i = 0; i < MAX_CLIENTS; ++i) {
+		const int team = cgs.clientinfo[i].team;
+		if ((team == TEAM_AXIS || team == TEAM_ALLIES) && reportedTeam[team] && !present[i])
+			cgs.clientinfo[i].teamHealthKnown = false;
 	}
 }
 
@@ -345,6 +363,9 @@ Parse newer CVARs from CS_PARAZITINFO2 (overflow from CS_PARAZITINFO)
 */
 void CG_ParseParazitinfo2( void) {
     const char* const info = cgs.rpcsParazitinfo2;
+    cgs.sv_multiView = !strcmp(Info_ValueForKey(info, "Q"), "1");
+    // Missing key on older servers is explicitly off.
+    cvars::bg_sniperBreath.set(!strcmp(Info_ValueForKey(info, "P"), "1") ? "1" : "0");
 
     cvars::bg_doubleJump.set      ( Info_ValueForKey( info, "A" ));
     cvars::bg_djHeight.set        ( Info_ValueForKey( info, "B" ));
@@ -1201,11 +1222,24 @@ require a reload of all the media
 ===============
 */
 static void CG_MapRestart( void ) {
+    trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+    trap_Cvar_Set("ui_parazitEvidenceStatus", "Map changed. Refresh selected player.");
+    for (const char* field : {"ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");
 	// The server resets its PRZAC counters even when client time stays monotonic.
 	przac::Client::onMapRestart();
 	cg.artilleryCameraEnd = 0;
+	cg.killCam = {};
 	cg.supportRequest = {};
+	for (auto &ci : cgs.clientinfo) ci.teamHealthKnown = false;
 	cg.tacticalAmmo = {};
+	cg.hitmarker = {};
+	cg.damageIndicator = {};
+	cg.constructionHud = {};
+	cg.shellShock = {};
+	cg.suppression = {};
+	cg.meleeSwing = {};
+	cg.disguiseLost = {};
+	cg.artilleryHintActive = false;
 
 	if ( cg_showmiss.integer ) {
 		CG_Printf( "CG_MapRestart\n" );
@@ -2663,14 +2697,16 @@ static void CG_ServerCommand( void ) {
 	}
 
 	if ( !strcmp( cmd, "artilleryHint" ) ) {
-		if ( cg_artilleryHints.integer ) {
+		if ( CG_LocalArtilleryHintEligible() ) {
 			cg.artilleryHintTime = cg.time;
-		}
+			cg.artilleryHintActive = true;
+		} else cg.artilleryHintActive = false;
 		return;
 	}
 
 	if ( !strcmp( cmd, "artilleryHintOff" ) ) {
 		cg.artilleryHintTime = 0;
+		cg.artilleryHintActive = false;
 		return;
 	}
 
@@ -2780,34 +2816,175 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	// The server sends only the local player's bleeding state; no other
+	// player's health, injury or location is disclosed.
+	if (!Q_stricmp(cmd, "xbleed")) {
+		if (trap_Argc() != 2) return;
+		const char *active = CG_Argv(1);
+		if (!Q_stricmp(active, "1")) cg.bleedingActive = qtrue;
+		else if (!Q_stricmp(active, "0")) cg.bleedingActive = qfalse;
+		return;
+	}
+
+	// xinjury is sent privately to a client who opted into the Medic health HUD,
+	// and only describes the currently identified friendly teammate.
+	if (!Q_stricmp(cmd, "xinjury")) {
+		cg.injuryHud = {};
+		if (trap_Argc() != 5) return;
+		long values[4];
+		for (int i = 0; i < 4; ++i) {
+			const char *arg = CG_Argv(i + 1);
+			char *end = nullptr;
+			values[i] = strtol(arg, &end, 10);
+			if (end == arg || *end != '\0') return;
+		}
+		if (values[0] < -1 || values[0] >= MAX_CLIENTS ||
+			values[1] < 0 || values[1] > 3 || values[2] < 0 ||
+			values[2] > 3 || (values[3] != 0 && values[3] != 1) ||
+			(values[0] == -1 && (values[1] || values[2] || values[3]))) {
+			return;
+		}
+		if (values[0] >= 0) {
+			cg.injuryHud.clientNum = static_cast<int>(values[0]);
+			cg.injuryHud.armSeverity = static_cast<int>(values[1]);
+			cg.injuryHud.legSeverity = static_cast<int>(values[2]);
+			cg.injuryHud.bleeding = static_cast<int>(values[3]);
+			cg.injuryHud.expires = cg.time + 1250;
+		}
+		return;
+	}
+
+    // A server-accepted swing only affects the local first-person weapon pose.
+    if (!Q_stricmp(cmd, "xmelee")) {
+        cg.meleeSwing = {};
+        if (trap_Argc() != 2 || !cg.snap || !cg.nextSnap ||
+            !CG_LocalCombatHudTransition(&cg.nextSnap->ps, &cg.snap->ps) ||
+            cg.renderingThirdPerson || cg.cameraMode || cg.showGameView) return;
+        const char *arg = CG_Argv(1);
+        char *end = nullptr;
+        const long weapon = strtol(arg, &end, 10);
+        if (end == arg || *end != '\0' || weapon <= WP_NONE ||
+            weapon >= WP_NUM_WEAPONS || weapon != cg.nextSnap->ps.weapon) return;
+        cg.meleeSwing.time = cg.time;
+        cg.meleeSwing.weapon = static_cast<int>(weapon);
+        cg.meleeSwing.active = true;
+        return;
+    }
+
+	// xshellshock is a private self-only shell-shock state update; the local
+	// client controls which optional effects are enabled with its own cvar.
+	if (!Q_stricmp(cmd, "xshellshock")) {
+		const bool wasActive = cg.shellShock.expires > cg.time;
+		const int previousSeverity = cg.shellShock.severity;
+		cg.shellShock = {};
+		if (trap_Argc() != 4) return;
+		long values[3];
+		for (int i = 0; i < 3; ++i) {
+			const char *arg = CG_Argv(i + 1);
+			char *end = nullptr;
+			values[i] = strtol(arg, &end, 10);
+			if (end == arg || *end != '\0') return;
+		}
+		if (values[0] < 0 || values[0] > 3 || values[1] < 0 || values[1] > 30000 ||
+			values[2] < 0 || values[2] > 200 ||
+			(values[0] == 0 && (values[1] != 0 || values[2] != 0))) {
+			return;
+		}
+		if (values[0] == 0 || values[1] == 0) {
+			return;
+		}
+		cg.shellShock.severity = static_cast<int>(values[0]);
+		cg.shellShock.expires = cg.time + static_cast<int>(values[1]);
+		cg.shellShock.intensity = static_cast<int>(values[2]);
+		cg.shellShock.startTime = cg.time;
+		cg.shellShock.duration = static_cast<int>(values[1]);
+		if ((cg_shellShockEffects.integer & 4) && cgs.media.sfx_parazitShellShockRing &&
+			(!wasActive || cg.shellShock.severity > previousSeverity)) {
+			trap_S_StartLocalSound(cgs.media.sfx_parazitShellShockRing, CHAN_LOCAL_SOUND);
+		}
+		return;
+	}
+
 	if( !Q_stricmp( cmd, "ksmsg" )) {
 		CG_KillSpreeMessages( CG_TranslateString(CG_Argv(1)), atoi(CG_Argv(2)), CG_TranslateString(CG_Argv(3)));
 		return;
 	}
 
-	// xkill: Custom kill notification (includes revenge status)
-	// Older servers send only the victim and revenge fields.
+	// xbuild carries only the authorized local Engineer's current objective ID
+	// and stage, never locations, enemy progress or map-script text.
+	if (!Q_stricmp(cmd, "xbuild")) {
+		cg.constructionHud = {};
+		if (!cg_constructionProgress.integer || trap_Argc() != 4) return;
+		long values[3];
+		for (int i = 0; i < 3; ++i) {
+			const char *arg = CG_Argv(i + 1);
+			char *end = nullptr;
+			values[i] = strtol(arg, &end, 10);
+			if (end == arg || *end != '\0') return;
+		}
+		if (values[0] < 0 || values[0] >= MAX_OID_TRIGGERS || values[1] < 1 ||
+		    values[2] < values[1] || values[2] > PARAZIT_CONSTRUCTION_HUD_MAX_STAGES ||
+		    !cg.snap || !cg.nextSnap || !CG_LocalCombatHudTransition(&cg.nextSnap->ps, &cg.snap->ps) ||
+		    cg.nextSnap->ps.stats[STAT_PLAYER_CLASS] != PC_ENGINEER ||
+		    cg.nextSnap->ps.serverCursorHint != HINT_CONSTRUCTIBLE) return;
+		cg.constructionHud = {static_cast<int>(values[0]), static_cast<int>(values[1]),
+		    static_cast<int>(values[2]), cg.time + PARAZIT_CONSTRUCTION_HUD_TIMEOUT_MS, cg.time};
+		return;
+	}
+
+	// xkill: the server sends this private confirmation only to the enemy killer.
+	// Older servers send only the victim and revenge fields. Do not infer a
+	// confirmed elimination from an obituary, prediction or hit counter.
 	if( !Q_stricmp( cmd, "xkill" )) {
-		int victimNum = atoi(CG_Argv(1));
+		if (trap_Argc() < 3) return;
+		const char *victimText = CG_Argv(1);
+		char *end = nullptr;
+		const long parsed = strtol(victimText, &end, 10);
+		if (end == victimText || *end != '\0' || parsed < 0 || parsed >= MAX_CLIENTS) return;
+		const int victimNum = static_cast<int>(parsed);
 		qboolean isRevenge = (qboolean)(atoi(CG_Argv(2)) != 0);
-		
-		if( victimNum >= 0 && victimNum < MAX_CLIENTS && cgs.clientinfo[victimNum].infoValid ) {
+		if (cgs.clientinfo[victimNum].infoValid) {
 			const bool headshot = atoi(CG_Argv(3)) == 1;
 			const int streak = atoi(CG_Argv(4));
 			const int multikill = atoi(CG_Argv(5));
 			CG_SetKillNotification(cgs.clientinfo[victimNum].name, isRevenge, headshot, streak, multikill);
+			// Commands are executed before nextSnap becomes current. Require the
+			// same living local client on both sides of that transition.
+			if (cg.snap && cg.nextSnap && victimNum != cg.clientNum &&
+			    CG_LocalCombatHudTransition(&cg.nextSnap->ps, &cg.snap->ps)) {
+				const int victimTeam = cgs.clientinfo[victimNum].team;
+				const int localTeam = cg.nextSnap->ps.persistant[PERS_TEAM];
+				if ((victimTeam == TEAM_AXIS || victimTeam == TEAM_ALLIES) && victimTeam != localTeam) {
+					if (cg_hitmarker.integer && cg_hitmarkerElimination.integer) {
+						cg.hitmarker.eliminationTime = cg.time;
+						cg.hitmarker.eliminationActive = true;
+					}
+					// Reuse the already registered general hitsound. Existing headshot
+					// and revenge sounds retain priority when those options are enabled.
+					if (cg_hitmarkerEliminationSound.integer && cgs.media.hitsound_general &&
+					    !cg.cameraMode && !cg.renderingThirdPerson && !cg.showGameView &&
+					    !(headshot && cg_parazitHeadshotSound.integer && cgs.media.headshot) &&
+					    !(isRevenge && cg_killspreesounds.integer && cgs.media.sndSkillUp)) {
+						trap_S_StartLocalSound(cgs.media.hitsound_general, CHAN_LOCAL_SOUND);
+					}
+				}
+			}
 		}
 		return;
 	}
 
 	// Trailing xdeath fields are optional for compatibility with older servers.
 	if( !Q_stricmp( cmd, "xdeath" )) {
-		int killerNum = atoi(CG_Argv(1));
+        cg.killCam = {};
+        if (trap_Argc() < 4) return;
+        const char *killerArg = CG_Argv(1);
+        char *end = nullptr;
+        const long killerID = strtol(killerArg, &end, 10);
+        if (end == killerArg || *end != '\0' || killerID < 0 || killerID >= MAX_CLIENTS) return;
+        const int killerNum = static_cast<int>(killerID);
 		qboolean wasRevenged = (qboolean)(atoi(CG_Argv(2)) != 0);
 		int attackerHP = atoi(CG_Argv(3));
-		qboolean allowKillCam = (qboolean)(atoi(CG_Argv(4)) != 0);
-		cg.killCamClientNum = -1;
-		cg.killCamEndTime = 0;
+        const bool allowKillCam = trap_Argc() >= 5 && !strcmp(CG_Argv(4), "1");
 		
 		if( killerNum >= 0 && killerNum < MAX_CLIENTS && cgs.clientinfo[killerNum].infoValid ) {
 			CG_SetDeathNotification( cgs.clientinfo[killerNum].name, wasRevenged, attackerHP );
@@ -2818,13 +2995,46 @@ static void CG_ServerCommand( void ) {
 					Q_strcat(cg.deathNotifyText, sizeof(cg.deathNotifyText), va(" / ^7~%dm", distance));
 				}
 			}
-			if (allowKillCam && cg_parazitKillCam.integer && cg.snap &&
-			    cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR &&
-			    !(cg.snap->ps.pm_flags & PMF_FOLLOW) && killerNum != cg.clientNum) {
-				cg.killCamClientNum = killerNum;
-				cg.killCamEndTime = cg.time + 2500;
-			}
+            // The death command arrives before the next snapshot transition.
+            // Only grant a camera for a living-to-dead transition of this life.
+            if (allowKillCam && cg_parazitKillCam.integer && cg.snap && cg.nextSnap &&
+                !cg.demoPlayback && !cg.mapRestart && !cg.mvTotalClients && killerNum != cg.clientNum) {
+                const auto &old = cg.snap->ps;
+                const auto &dead = cg.nextSnap->ps;
+                const int team = dead.persistant[PERS_TEAM];
+                const int killerTeam = cgs.clientinfo[killerNum].team;
+                if (old.clientNum == cg.clientNum && dead.clientNum == cg.clientNum &&
+                    old.stats[STAT_HEALTH] > 0 && dead.stats[STAT_HEALTH] <= 0 &&
+                    dead.pm_type == PM_DEAD && !((old.pm_flags | dead.pm_flags) & (PMF_LIMBO | PMF_FOLLOW)) &&
+                    (team == TEAM_AXIS || team == TEAM_ALLIES) && old.persistant[PERS_TEAM] == team &&
+                    old.persistant[PERS_SPAWN_COUNT] == dead.persistant[PERS_SPAWN_COUNT] &&
+                    (killerTeam == TEAM_AXIS || killerTeam == TEAM_ALLIES) && killerTeam != team) {
+                    cg.killCam = {killerNum, cg.time, team, dead.persistant[PERS_SPAWN_COUNT], true};
+                }
+            }
 		}
+		return;
+	}
+
+    if (!Q_stricmp(cmd, "xevidence")) {
+        if (trap_Argc() != 9 || cg.demoPlayback) return;
+        char active[24];
+        trap_Cvar_VariableStringBuffer("ui_parazitEvidenceRequest", active, sizeof(active));
+        int64_t requested = 0, received = 0;
+        if (!parazit::ReportNumber(active, INT32_MAX, requested) || !requested ||
+            !parazit::ReportNumber(CG_Argv(1), INT32_MAX, received) || requested != received) return;
+        const char* fields[] = {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget",
+            "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports",
+            "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"};
+        for (int i=0; i<7; ++i)
+            trap_Cvar_Set(fields[i], parazit::ReportClean(CG_Argv(i+2), 112).c_str());
+        // Consume once; late or duplicate replies are ignored.
+        trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+        return;
+    }
+
+	if (!Q_stricmp(cmd, "xreportui")) {
+		if (trap_Argc() == 2) trap_Cvar_Set("ui_parazitReportFeedback", parazit::ReportClean(CG_Argv(1), 180).c_str());
 		return;
 	}
 
@@ -2875,8 +3085,10 @@ static void CG_ServerCommand( void ) {
 			const char* wmInfo = cgs.rpcsWatermark;
 			const char* wmFN = Info_ValueForKey( wmInfo, "wmFN" );
 			cgs.media.brandedWatermark = !Q_stricmp(wmFN, "parazit") || !Q_stricmp(wmFN, PARAZIT_LEGACY_WATERMARK);
-			cgs.media.watermark = (wmFN[0] && !cgs.media.brandedWatermark)
-				? trap_R_RegisterShader(va("watermark/%s", wmFN)) : 0;
+			// Preserve the legacy name as an alias without distributing its old asset path.
+			cgs.media.watermark = cgs.media.brandedWatermark
+				? trap_R_RegisterShaderNoMip("watermark/parazit")
+				: (wmFN[0] ? trap_R_RegisterShader(va("watermark/%s", wmFN)) : 0);
 			cgs.media.watermarkFadeAfter = atoi( Info_ValueForKey( wmInfo, "wmFA" ) );
 			cgs.media.watermarkFadeTime = atoi( Info_ValueForKey( wmInfo, "wmFT" ) );
 		} else if ( !Q_stricmp( type, "w" ) ) {

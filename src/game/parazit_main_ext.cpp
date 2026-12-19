@@ -2,12 +2,16 @@
 #include <bgame/impl.h>
 #include <game/g_local.h>
 #include <game/parazit_main_ext.h>
+#include <game/parazit_review.h>
 #include <game/przac/przac_server.h>
 #include <bgame/parazit_auth_shared.h>
 #include <bgame/przac_common.h>
 #include <game/parazit_globals.h>
 #include <game/Client.h>
 #include <game/UserManager.h>
+#include <game/Privilege.h>
+#include <ctime>
+#include <climits>
 #include <sqlite3/sqlite3.h>
 #include <sstream>
 
@@ -116,7 +120,391 @@ static void ApplyAutoRoles(int clientNum) {
 // Called from ClientCommand BEFORE the ent->client check
 // This is critical for authentication - the authenticate command arrives
 // before the client is fully connected (ent->client may be NULL)
+// Reports are private account-bound evidence, not an automatic enforcement signal.
+static bool CanReviewReports(int slot) {
+    return authenticatedPlayerId(slot) > 0 && getClientLevel(slot) > 0 &&
+           hasClientPrivilege(slot, priv::base::reportReview);
+}
+
+static void ReportReply(int slot, const std::string& message) {
+    const std::string clean = ReportClean(message.c_str(), 180);
+    trap_SendServerCommand(slot, va("print \"%s\n\"", clean.c_str()));
+    trap_SendServerCommand(slot, va("xreportui \"%s\"", clean.c_str()));
+}
+
+static bool ReportArg(int arg, int64_t limit, int64_t& value) {
+    char buffer[32];
+    trap_Argv(arg, buffer, sizeof(buffer));
+    return strlen(buffer) < sizeof(buffer)-1 && ReportNumber(buffer, limit, value);
+}
+
+// Map-local, server-only review telemetry. It neither consumes nor modifies
+// legacy XP/accuracy/PRZAC verdicts and never runs a punishment path.
+static bool ReviewNormalMode() {
+    return g_parazitSuspiciousStats.integer != 0 &&
+        !(g_headshot.integer & (HEADSHOT_ONLY | HEADSHOT_INSTAGIB)) &&
+        !cvars::bg_sniperWar.ivalue;
+}
+
+static void ReviewCheckConfig() {
+    if (level.parazitReviewConfig == g_parazitSuspiciousStats.modificationCount &&
+        level.parazitReviewHeadshotConfig == g_headshot.modificationCount &&
+        level.parazitReviewSniperMode == cvars::bg_sniperWar.ivalue) return;
+    level.parazitReviewConfig = g_parazitSuspiciousStats.modificationCount;
+    level.parazitReviewHeadshotConfig = g_headshot.modificationCount;
+    level.parazitReviewSniperMode = cvars::bg_sniperWar.ivalue;
+    level.parazitReviewGeneration = level.parazitReviewGeneration == INT_MAX ? 1 :
+        level.parazitReviewGeneration + 1;
+    for (auto& sample : level.parazitReviewSamples) sample = {};
+}
+
+void ReviewResetSlot(int slot) {
+    if (slot < 0 || slot >= MAX_CLIENTS) return;
+    level.parazitReviewSamples[slot] = {};
+    level.parazitReviewLastCommand[slot] = 0;
+}
+
+static bool ReviewTeam(int team) { return team == TEAM_AXIS || team == TEAM_ALLIES; }
+
+void ReviewSync() {
+    ReviewCheckConfig();
+    if (!ReviewNormalMode()) return;
+    for (int slot = 0; slot < level.maxclients && slot < MAX_CLIENTS; ++slot) {
+        auto& sample = level.parazitReviewSamples[slot];
+        if (sample.userId && (authenticatedPlayerId(slot) != sample.userId ||
+            level.clients[slot].sess.sessionTeam != sample.team)) sample = {};
+    }
+}
+
+static int ReviewWeapon(int weapon) {
+    switch (weapon) {
+        case WP_MP40: return 0;
+        case WP_THOMPSON: return 1;
+        case WP_STEN: return 2;
+        default: return -1;
+    }
+}
+
+static bool ReviewMatchActive() {
+    return ReviewNormalMode() && cvars::gameState.ivalue == GS_PLAYING &&
+        level.match_pause == PAUSE_NONE && !level.intermissionQueued &&
+        !level.intermissiontime;
+}
+
+static int ReviewPlayer(const gentity_t* player, bool requireAlive) {
+    if (!player || !player->inuse || !player->client || player->s.number < 0 ||
+        player->s.number >= MAX_CLIENTS || player->s.number >= level.maxclients ||
+        !ReviewTeam(player->client->sess.sessionTeam)) return 0;
+    if (requireAlive && (player->health <= 0 ||
+        (player->client->ps.pm_flags & PMF_LIMBO))) return 0;
+    return authenticatedPlayerId(player->s.number);
+}
+
+ReviewShot ReviewBeginShot(const gentity_t* shooter) {
+    ReviewShot shot = {};
+    if (!g_parazitSuspiciousStats.integer) return shot;
+    ReviewCheckConfig();
+    if (!ReviewMatchActive() || !shooter) return shot;
+    const int weapon = ReviewWeapon(shooter->s.weapon);
+    if (weapon < 0) return shot;
+    const int user = ReviewPlayer(shooter, true);
+    if (!user) return shot;
+    shot.userId = user;
+    shot.team = shooter->client->sess.sessionTeam;
+    shot.weaponIndex = weapon;
+    shot.generation = level.parazitReviewGeneration;
+    return shot;
+}
+
+void ReviewObserveHit(ReviewShot* shot, const gentity_t* shooter,
+                      const gentity_t* target, int mod, bool head) {
+    if (!shot || shot->userId <= 0 || shot->targetId || !ReviewMatchActive() ||
+        !shooter || shooter == target || shot->weaponIndex < 0 ||
+        shot->weaponIndex >= ReviewWeaponCount || ReviewPlayer(shooter, true) != shot->userId ||
+        shooter->client->sess.sessionTeam != shot->team) return;
+    const int expectedMods[ReviewWeaponCount] = { MOD_MP40, MOD_THOMPSON, MOD_STEN };
+    if (mod != expectedMods[shot->weaponIndex]) return;
+    const int targetId = ReviewPlayer(target, true);
+    if (!targetId || targetId == shot->userId || target->client->sess.sessionTeam == shot->team) return;
+    shot->targetId = targetId;
+    shot->head = head;
+}
+
+void ReviewEndShot(const gentity_t* shooter, const ReviewShot& shot) {
+    if (!shot.userId) return;
+    ReviewCheckConfig();
+    if (!ReviewMatchActive() || shot.generation != level.parazitReviewGeneration ||
+        shot.weaponIndex < 0 || shot.weaponIndex >= ReviewWeaponCount ||
+        ReviewPlayer(shooter, false) != shot.userId ||
+        shooter->client->sess.sessionTeam != shot.team) return;
+    auto& sample = level.parazitReviewSamples[shooter->s.number];
+    if (sample.userId != shot.userId || sample.team != shot.team) {
+        sample = {};
+        sample.userId = shot.userId;
+        sample.team = shot.team;
+    }
+    ReviewRecord(sample.weapon[shot.weaponIndex], shot.targetId, shot.head);
+}
+
+static bool CanReviewEvidence(int slot) {
+    return authenticatedPlayerId(slot) > 0 && getClientLevel(slot) > 0 &&
+        hasClientPrivilege(slot, priv::base::evidenceReview);
+}
+
+static void ReviewPrint(int slot, const std::string& message) {
+    trap_SendServerCommand(slot, va("print \"%s\n\"", ReportClean(message.c_str(), 360).c_str()));
+}
+
+static bool HandleReviewStats(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "reviewstats")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int& last = level.parazitReviewLastCommand[slot];
+    if (last && level.time >= last && level.time - last < 2000) return true;
+    last = level.time;
+    if (!CanReviewEvidence(slot)) { ReviewPrint(slot, "Evidence review permission required."); return true; }
+    ReviewCheckConfig();
+    if (!ReviewNormalMode()) {
+        ReviewPrint(slot, "Review statistics disabled or unavailable in special headshot modes.");
+        return true;
+    }
+    int64_t target = -1;
+    if (trap_Argc() != 2 || !ReportArg(1, MAX_CLIENTS-1, target) || target >= level.maxclients) {
+        ReviewPrint(slot, "Usage: /reviewstats <connected player slot>");
+        return true;
+    }
+    const int user = authenticatedPlayerId(static_cast<int>(target));
+    const auto& sample = level.parazitReviewSamples[target];
+    if (!user || sample.userId != user || !ReviewTeam(sample.team) ||
+        level.clients[target].sess.sessionTeam != sample.team) {
+        ReviewPrint(slot, "No current review sample for this connected player.");
+        return true;
+    }
+    const auto name = ReportClean(level.clients[target].pers.netname, 48);
+    ReviewPrint(slot, va("Map-local SMG review for slot %d %s. Statistical hints only, not a cheat verdict.",
+        static_cast<int>(target), name.c_str()));
+    const char* names[ReviewWeaponCount] = {"MP40", "Thompson", "Sten"};
+    for (int weapon = 0; weapon < ReviewWeaponCount; ++weapon) {
+        const auto& c = sample.weapon[weapon];
+        if (!ReviewCountersValid(c)) continue;
+        const unsigned hints = ReviewHints(c);
+        const char* qualifier = !ReviewEnough(c) ? "insufficient sample" :
+            hints == (ReviewHighHits | ReviewHighHeads) ? "high hit and head ratios" :
+            hints == ReviewHighHits ? "high human-hit ratio" :
+            hints == ReviewHighHeads ? "high head ratio" : "no statistical hint";
+        ReviewPrint(slot, va("%s: shots %u, human hits %u (%u%%), heads %u (%u%% of hits), opponents %u%s - %s",
+            names[weapon], c.shots, c.hits, ReviewPercent(c.hits,c.shots), c.heads,
+            ReviewPercent(c.heads,c.hits), ReviewOpponentCount(c),
+            ReviewOpponentCount(c) >= ReviewMinOpponents ? "+" : "", qualifier));
+    }
+    ReviewPrint(slot, "All eligible shots are counted; only direct confirmed enemy human hits qualify. Map, skill, rules and latency affect ratios. Never punish from these hints alone.");
+    return true;
+}
+
+// Fixed, bounded snapshot fields; never return raw anti-cheat details or IDs.
+static void EvidenceReply(int slot, int64_t request, const std::string& status,
+                          const std::string& target = "", const std::string& prz = "",
+                          const std::string& reports = "", const std::string& mp40 = "",
+                          const std::string& thompson = "", const std::string& sten = "") {
+    std::string command = "xevidence " + std::to_string(request);
+    for (const auto* field : {&status, &target, &prz, &reports, &mp40, &thompson, &sten}) {
+        // Use a single-space placeholder because older engines may discard an empty quoted arg.
+        const auto clean = ReportClean(field->c_str(), 112);
+        command += " \"" + (clean.empty() ? std::string(" ") : clean) + "\"";
+    }
+    trap_SendServerCommand(slot, command.c_str());
+}
+
+static std::string EvidenceRatio(const char* weapon, const ReviewCounters& c) {
+    if (!ReviewCountersValid(c)) return std::string(weapon) + ": unavailable";
+    const auto hints = ReviewHints(c);
+    const char* label = !ReviewEnough(c) ? "insufficient" : hints ? "review hint" : "no hint";
+    return va("%s: shots %u, hits %u (%u%%), heads %u (%u%%), opponents %u%s - %s",
+        weapon, c.shots, c.hits, ReviewPercent(c.hits,c.shots), c.heads,
+        ReviewPercent(c.heads,c.hits), ReviewOpponentCount(c),
+        ReviewOpponentCount(c) >= ReviewMinOpponents ? "+" : "", label);
+}
+
+static bool HandleEvidenceDashboard(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "evidenceview")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int64_t target = -1, hash = 0, request = 0;
+    if (trap_Argc() != 4 || !ReportArg(3, INT_MAX, request) || !request) return true;
+    int& last = level.parazitReviewLastCommand[slot];
+    if (last && level.time >= last && level.time - last < 2000) return true;
+    last = level.time;
+    if (!g_parazitEvidenceDashboard.integer || !CanReviewEvidence(slot)) {
+        EvidenceReply(slot, request, "Dashboard disabled or evidence review permission required.");
+        return true;
+    }
+    if (!ReportArg(1, MAX_CLIENTS-1, target) || target >= level.maxclients ||
+        !ReportArg(2, UINT32_MAX, hash)) {
+        EvidenceReply(slot, request, "Select a connected player."); return true;
+    }
+    const int user = authenticatedPlayerId(static_cast<int>(target));
+    char name[64];
+    Q_strncpyz(name, Info_ValueForKey(level.csPlayersData[target], "n"), sizeof(name));
+    if (!user || !*name || ReportNameHash(name) != static_cast<uint32_t>(hash)) {
+        EvidenceReply(slot, request, "Player unavailable or list changed. Select again.");
+        return true;
+    }
+    const auto displayName = ReportClean(name, 48);
+    const std::string who = va("Slot %d - %s", static_cast<int>(target), displayName.empty() ? "Player" : displayName.c_str());
+    const std::string przStatus = ReportClean(przac::Server::getStatusString(static_cast<int>(target)), 24);
+    const auto* pd = przac::Server::getPlayerData(static_cast<int>(target));
+    std::string prz = "PRZAC: " + przStatus;
+    if (pd && przStatus != "DISABLED" && przStatus != "UNKNOWN") {
+        prz += va(" | recorded events %d | memory %s", (std::max)(0,pd->violations),
+            przac::Server::getMemoryStatusString(static_cast<int>(target)));
+    }
+    std::string reports = "Cheating allegations (90d): unavailable";
+    if (!CanReviewReports(slot)) reports = "Cheating allegations: separate report review permission required";
+    else if (g_parazitPlayerReports.integer && g_database && g_database->isOpened()) {
+        ReportReviewCounts counts = {};
+        if (g_database->countTargetCheatingReports(user, static_cast<int64_t>(time(nullptr)), counts)) {
+            reports = va("Allegations (90d): open %lld, reviewing %lld, resolved %lld, dismissed %lld",
+                static_cast<long long>(counts.status[0]), static_cast<long long>(counts.status[1]),
+                static_cast<long long>(counts.status[2]), static_cast<long long>(counts.status[3]));
+        }
+    }
+    ReviewCheckConfig();
+    const auto& sample = level.parazitReviewSamples[target];
+    std::string mp40 = "SMG review: disabled or no current authenticated sample", thompson, sten;
+    if (ReviewNormalMode() && sample.userId == user &&
+        level.clients[target].sess.sessionTeam == sample.team && ReviewTeam(sample.team)) {
+        mp40 = EvidenceRatio("MP40", sample.weapon[0]);
+        thompson = EvidenceRatio("Thompson", sample.weapon[1]);
+        sten = EvidenceRatio("Sten", sample.weapon[2]);
+    }
+    EvidenceReply(slot, request, "Private snapshot. Indicators and allegations are not proof.", who,
+        prz, reports, mp40, thompson, sten);
+    return true;
+}
+
+static bool HandlePlayerReport(int slot, const char* cmd) {
+    const bool clear = !Q_stricmp(cmd, "reportclear");
+    const bool prepare = !Q_stricmp(cmd, "reportprepare");
+    const bool submit = !Q_stricmp(cmd, "reportsubmit");
+    const bool mine = !Q_stricmp(cmd, "myreports");
+    const bool list = !Q_stricmp(cmd, "reports");
+    const bool status = !Q_stricmp(cmd, "reportstatus");
+    if (!clear && !prepare && !submit && !mine && !list && !status) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    auto& selection = level.parazitReportSelection[slot];
+    // Always invalidate previous selection on a new selection attempt, even if rate-limited.
+    if (clear || prepare) { selection.reporterId = 0; selection.targetId = 0; }
+    if (clear) return true;
+    if (selection.lastCommand && level.time >= selection.lastCommand &&
+        level.time - selection.lastCommand < 750) return true;
+    selection.lastCommand = level.time;
+    const int user = authenticatedPlayerId(slot);
+    if (!g_parazitPlayerReports.integer) { ReportReply(slot, "Player reporting is disabled."); return true; }
+    if (!user || !g_database || !g_database->isOpened()) {
+        ReportReply(slot, "Player reporting requires an authenticated account and available database.");
+        return true;
+    }
+    const int argc = trap_Argc();
+    const int64_t now = static_cast<int64_t>(time(nullptr));
+    if (prepare) {
+        int64_t target = -1, hash = 0;
+        if ((argc != 2 && argc != 3) || !ReportArg(1, MAX_CLIENTS-1, target) ||
+            target >= level.maxclients || target == slot ||
+            (argc == 3 && !ReportArg(2, UINT32_MAX, hash))) {
+            ReportReply(slot, "Choose a connected player other than yourself."); return true;
+        }
+        const int account = authenticatedPlayerId(static_cast<int>(target));
+        char name[64];
+        Q_strncpyz(name, Info_ValueForKey(level.csPlayersData[target], "n"), sizeof(name));
+        if (!account || account == user || !*name ||
+            (argc == 3 && ReportNameHash(name) != static_cast<uint32_t>(hash))) {
+            ReportReply(slot, "Player unavailable or list changed. Select again."); return true;
+        }
+        selection.reporterId = user; selection.targetId = account;
+        selection.targetSlot = static_cast<int>(target); selection.selectedAt = level.time;
+        const auto clean = ReportClean(name, 48);
+        ReportReply(slot, va("Selected player %d: %s. Choose reason and submit within 60 seconds.",
+                            selection.targetSlot, clean.empty() ? "Player" : clean.c_str()));
+        return true;
+    }
+    if (submit) {
+        int64_t category = 0;
+        if ((argc != 2 && argc != 3) || !ReportArg(1, ReportCategories, category) ||
+            !ReportCategory(static_cast<int>(category))) {
+            ReportReply(slot, "Usage: reportsubmit <category 1-5> [description]"); return true;
+        }
+        if (selection.reporterId != user || !selection.targetId ||
+            selection.targetSlot == slot || level.time < selection.selectedAt ||
+            level.time - selection.selectedAt > 60000 ||
+            authenticatedPlayerId(selection.targetSlot) != selection.targetId) {
+            selection.reporterId = selection.targetId = 0;
+            ReportReply(slot, "Selection expired or player changed. Select again."); return true;
+        }
+        PlayerReport row;
+        row.reporter = user; row.target = selection.targetId; row.category = static_cast<int>(category);
+        row.created = now;
+        row.matchSeconds = level.timeCurrent >= level.startTime ? (level.timeCurrent-level.startTime)/1000 : 0;
+        row.reporterName = ReportClean(level.clients[slot].pers.netname, 64);
+        row.targetName = ReportClean(level.clients[selection.targetSlot].pers.netname, 64);
+        row.map = ReportClean(level.rawmapname, 64);
+        if (row.reporterName.empty()) row.reporterName = "Player";
+        if (row.targetName.empty()) row.targetName = "Player";
+        if (row.map.empty()) row.map = "Unknown";
+        char description[ReportDescriptionMax+1] = {};
+        if (argc == 3) trap_Argv(2, description, sizeof(description));
+        row.description = ReportClean(description, ReportDescriptionMax);
+        const auto result = g_database->submitReport(row);
+        selection.reporterId = selection.targetId = 0;
+        if (result == ReportInsert::Saved) {
+            ReportReply(slot, va("Report #%lld saved for private review.", static_cast<long long>(row.id)));
+            for (int i=0; i<level.maxclients; ++i)
+                if (i != slot && CanReviewReports(i))
+                    trap_SendServerCommand(i, va("print \"New player report #%lld. Use /reports.\n\"", static_cast<long long>(row.id)));
+        } else if (result == ReportInsert::Limited) {
+            ReportReply(slot, "Report not saved: cooldown, duplicate or daily limit. Select again later.");
+        } else ReportReply(slot, "Report could not be saved. Select again later.");
+        return true;
+    }
+    if ((list || status) && !CanReviewReports(slot)) {
+        ReportReply(slot, "Report review permission required."); return true;
+    }
+    if (status) {
+        int64_t id = 0, value = 0;
+        if (argc != 3 || !ReportArg(1, INT64_MAX, id) || !id || !ReportArg(2, 3, value)) {
+            ReportReply(slot, "Usage: reportstatus <id> <0=open 1=reviewing 2=resolved 3=dismissed>");
+        } else if (g_database->updateReport(id, user, static_cast<int>(value), now)) {
+            ReportReply(slot, "Report status updated. No automatic penalty applied.");
+        } else ReportReply(slot, "Report not found or update unavailable.");
+        return true;
+    }
+    int64_t before = 0;
+    if (argc > 2 || (argc == 2 && (!ReportArg(1, INT64_MAX, before) || !before))) {
+        ReportReply(slot, "Usage: reports or myreports [before report ID]"); return true;
+    }
+    std::vector<PlayerReport> rows;
+    if (!g_database->readReports(mine ? user : 0, before, now, rows)) {
+        ReportReply(slot, "Report history unavailable."); return true;
+    }
+    if (rows.empty()) { ReportReply(slot, "No reports found."); return true; }
+    for (const auto& row : rows) {
+        const auto reporter = ReportClean(row.reporterName.c_str(),64);
+        const auto target = ReportClean(row.targetName.c_str(),64);
+        const auto map = ReportClean(row.map.c_str(),64);
+        const auto description = ReportClean(row.description.c_str(),ReportDescriptionMax);
+        trap_SendServerCommand(slot, va("print \"#%lld %s | %s | %s%s%s | %s @ %ds | UTC %lld | %s\n\"",
+            static_cast<long long>(row.id), ReportStatus(row.status), ReportCategory(row.category),
+            mine ? "" : reporter.c_str(), mine ? "" : " -> ", target.c_str(),
+            map.c_str(), row.matchSeconds, static_cast<long long>(row.created), description.c_str()));
+    }
+    ReportReply(slot, rows.size() == 10 ? va("For older reports use /%s %lld (console).", cmd,
+        static_cast<long long>(rows.back().id)) : "History shown in console.");
+    return true;
+}
+
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+	if (HandleReviewStats(clientNum, cmd) || HandleEvidenceDashboard(clientNum, cmd)) return qtrue;
+	if (HandlePlayerReport(clientNum, cmd)) return qtrue;
 	const bool profileRequest = !Q_stricmp(cmd, "parazit_profile_request");
 	const bool profileSave = !Q_stricmp(cmd, "parazit_profile_save");
 	if (profileRequest || profileSave) {

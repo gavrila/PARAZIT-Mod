@@ -7,6 +7,8 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_melee_rules.h>
+#include "parazit_weapon_recoil_rules.h"
 
 vec3_t	ejectBrassCasingOrigin;
 
@@ -2860,6 +2862,18 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 			// RF, changed this so the muzzle flash stays onscreen for long enough to be seen
 			if ( cg.time - cent->muzzleFlashTime < MUZZLE_FLASH_TIME ) {
 			//if (firing) {	// Ridah
+				// Optional client-only enhancement using the existing weapon
+				// flash color and tag origin. Disabled by default.
+				if ( cg_parazitMuzzleFlash.integer && !cg.demoPlayback &&
+						( weapon->flashDlightColor[0] || weapon->flashDlightColor[1] ||
+						  weapon->flashDlightColor[2] ) ) {
+					const float age = (float)( cg.time - cent->muzzleFlashTime ) /
+						(float)MUZZLE_FLASH_TIME;
+					const float fade = 1.0f - Com_Clamp( 0.0f, 1.0f, age );
+					trap_R_AddLightToScene( flash.origin, 96.0f + 32.0f * fade,
+						0.55f * fade, weapon->flashDlightColor[0],
+						weapon->flashDlightColor[1], weapon->flashDlightColor[2], 0, 0 );
+				}
 				trap_R_AddRefEntityToScene( &flash );
 			}
 		}
@@ -2913,6 +2927,16 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 	vec3_t		angles;
 	vec3_t		gunoff;
 	weaponInfo_t	*weapon;
+
+    if (cg.meleeSwing.active &&
+        (cg.demoPlayback || cg.renderingThirdPerson || cg.cameraMode ||
+         cg.mvTotalClients > 0 || cg.showGameView || ps->clientNum != cg.clientNum || ps->pm_type != PM_NORMAL ||
+         (ps->pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+         BG_PlayerMounted(ps->eFlags) || ps->weapon != cg.meleeSwing.weapon ||
+         cg.time < cg.meleeSwing.time ||
+         static_cast<long long>(cg.time) - cg.meleeSwing.time >= parazit::MeleeSwingDuration)) {
+        cg.meleeSwing = {};
+    }
 
 	if ( ps->persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
 		return;
@@ -3050,6 +3074,12 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 
 		// set up gun position
 		CG_CalculateWeaponPosition( hand.origin, angles );
+        if (cg.meleeSwing.active) {
+            const float swing = parazit::MeleeSwingAmount(cg.time, cg.meleeSwing.time);
+            angles[PITCH] += 18.f * swing;
+            angles[YAW] -= 12.f * swing;
+            VectorMA(hand.origin, 4.f * swing, cg.refdef_current->viewaxis[0], hand.origin);
+        }
 
 		gunoff[0] = cg_gun_x.value;
 		gunoff[1] = cg_gun_y.value;
@@ -4857,8 +4887,19 @@ void CG_WeaponFireRecoil( int weapon ) {
 	// scale it up a bit (easier to modify this while tweaking)
 	VectorScale( recoil, 30, recoil );
 
-	// set the recoil
-	VectorCopy( recoil, cg.kickAVel );
+	// Set the recoil. The optional advanced mode scales and accumulates
+	// impulses with a bounded angular velocity while stock behavior remains
+	// unchanged when disabled.
+	if (cg_parazitWeaponRecoil.integer) {
+		const int scale = parazit::WeaponRecoilScalePercent(cg_parazitRecoilScale.integer);
+		const float maxVelocity = parazit::WeaponRecoilMaxAngle(cg_parazitRecoilMaxAngle.integer) * 6.0f;
+		for (int i = 0; i < 3; ++i) {
+			const float impulse = parazit::WeaponRecoilScaledImpulse(recoil[i], scale);
+			cg.kickAVel[i] = parazit::WeaponRecoilAddVelocity(cg.kickAVel[i], impulse, maxVelocity);
+		}
+	} else {
+		VectorCopy( recoil, cg.kickAVel );
+	}
 	// set the recoil
 	cg.recoilPitch -= pitchRecoilAdd;
 }
@@ -5429,6 +5470,11 @@ void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, in
 			
 				// some debris particles
 				CG_AddBulletParticles( origin, dir, 20, 800, 3 + rand()%6, 1.0);	// rand scale
+				if ( cg_parazitImpactEffects.integer ) {
+					// Reuse the stock particle materials for a restrained,
+					// client-only second burst. The default path is unchanged.
+					CG_AddBulletParticles( origin, dir, 28, 650, 2 + rand()%3, 0.35 );
+				}
 
 				// just do a little one
 				if (sfx && (rand()%3 == 0)) {
@@ -5911,6 +5957,7 @@ CG_MissileHitPlayer
 void CG_MissileHitPlayer( centity_t *cent, int weapon, vec3_t origin, vec3_t dir, int entityNum ) {
 	
 	CG_Bleed( origin, entityNum );
+	CG_ParazitWoundEffects( origin, entityNum, qfalse );
 
 	// some weapons will make an explosion with the blood, while
 	// others will just make the blood
@@ -6362,6 +6409,9 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 		tmpv[2] += 5;
 		VectorSubtract(tmpv, origin, tmpv2);
 		headshot = (VectorLength(tmpv2) < 10);
+		if ( fleshEntityNum >= 0 && fleshEntityNum < MAX_CLIENTS ) {
+			CG_ParazitWoundEffects( end, fleshEntityNum, headshot ? qtrue : qfalse );
+		}
 
 		if (headshot && cg_blood.integer) {
 			for (i=0;i<5;i++) {

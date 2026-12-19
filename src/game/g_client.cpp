@@ -1,5 +1,6 @@
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
+#include <game/parazit_review.h>
 #include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
@@ -1917,6 +1918,12 @@ void ClientUserinfoChanged( int clientNum ) {
     }
 
     client->pers.tacticalAmmoInfo = !strcmp(Info_ValueForKey(userinfo, PARAZIT_AMMO_STATUS_CAPABILITY), "1");
+    const bool constructionHudInfo = !(ent->r.svFlags & SVF_BOT) &&
+        !strcmp(Info_ValueForKey(userinfo, PARAZIT_CONSTRUCTION_HUD_CAPABILITY), "1");
+    if (client->pers.constructionHudInfo != constructionHudInfo) client->constructionHud = {};
+    client->pers.constructionHudInfo = constructionHudInfo;
+    client->pers.advancedHealthInfo = !(ent->r.svFlags & SVF_BOT) &&
+        !strcmp(Info_ValueForKey(userinfo, "cg_advancedHealthIndicator"), "1");
     client->pers.parazitRifleTest = !(ent->r.svFlags & SVF_BOT) &&
         !strcmp(Info_ValueForKey(userinfo, PARAZIT_RIFLE_TEST_CAPABILITY), "1");
     client->pers.parazitAutomatics = client->pers.parazitRifleTest &&
@@ -2216,6 +2223,7 @@ restarts.
 */
 bool
 ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot ) {
+    parazit::ReviewResetSlot(clientNum);
     antirush::clientReset(clientNum);
     outmsg.clear();
     vpnblocker::clientDisconnect(clientNum);
@@ -2733,6 +2741,8 @@ void ClientBegin( int clientNum )
 	}
 	flags = client->ps.eFlags;
 	memset( &client->ps, 0, sizeof( client->ps ) );
+	client->weaponMeleeUsed = false;
+	client->lastWeaponMeleeTime = 0;
 	client->ps.eFlags = flags;
 	client->ps.persistant[PERS_SPAWN_COUNT] = spawn_count;
 	client->ps.persistant[PERS_RESPAWNS_LEFT] = lives_left;
@@ -3013,6 +3023,18 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 
 	const int index = ent - g_entities;
 	gclient_t* const client = ent->client;
+	G_ResetBleeding(ent);
+	G_ResetBodyInjuries(ent);
+	G_ResetExplosionSlowdown(ent);
+	G_ResetShellShock(ent);
+	client->medicRequestTarget = -1;
+	client->medicRequestConnectTime = 0;
+	client->medicRequestUntil = 0;
+	if (client->injuryHud.targetClient >= 0)
+		trap_SendServerCommand(index, "xinjury -1 0 0 0");
+	client->injuryHud = {};
+	client->injuryHud.targetClient = -1;
+	client->nextInjuryHudTime = 0;
     antirush::clientReset(index);
 
 	G_UpdateSpawnCounts();
@@ -3435,6 +3457,7 @@ void G_ClearRevengeTargets( int clientNum ) {
 }
 
 void ClientDisconnect( int clientNum ) {
+    parazit::ReviewResetSlot(clientNum);
 	G_ClearRevengeTargets(clientNum);
 	G_ParazitMapVoteClear(clientNum);
     antirush::clientReset(clientNum);
@@ -3461,6 +3484,14 @@ void ClientDisconnect( int clientNum ) {
 	if ( !ent->client ) {
 		return;
 	}
+	G_smvClearViews(ent);
+	G_ResetBleeding(ent);
+	G_ResetBodyInjuries(ent);
+	G_ResetExplosionSlowdown(ent);
+	G_ResetShellShock(ent);
+	ent->client->medicRequestTarget = -1;
+	ent->client->medicRequestConnectTime = 0;
+	ent->client->medicRequestUntil = 0;
 	parazit::rememberPlayerDisconnect(clientNum);
 
 	//////////////////////////////////////////////////////////////////////////

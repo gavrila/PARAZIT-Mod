@@ -473,6 +473,34 @@ animation_t *BG_AnimationForString( char *string, animModelInfo_t *animModelInfo
 
 /*
 =================
+BG_FindAnimationIndex
+
+  Non-fatal lookup for optional gameplay animation overrides.
+=================
+*/
+int BG_FindAnimationIndex( const char *string, animModelInfo_t *animModelInfo )
+{
+	int i, hash;
+	animation_t *anim;
+
+	if ( !animModelInfo || !string || !string[0] ) {
+		return -1;
+	}
+
+	hash = BG_StringHashValue( string );
+
+	for ( i = 0; i < animModelInfo->numAnimations; i++ ) {
+		anim = animModelInfo->animations[i];
+		if ( anim && ( hash == anim->nameHash ) && !Q_stricmp( string, anim->name ) ) {
+			return i;
+		}
+	}
+
+	return -1;
+}
+
+/*
+=================
 BG_IndexForString
 
   errors out if no match found
@@ -1385,6 +1413,24 @@ int BG_PlayAnimName( playerState_t *ps, animModelInfo_t *animModelInfo, char *an
 {
 	//return BG_PlayAnim( ps, BG_AnimationIndexForString( animName, BG_GetCharacterForPlayerstate( ps )->animModelInfo ), bodyPart, 0, setTimer, isContinue, force );
 	return BG_PlayAnim( ps, animModelInfo, BG_AnimationIndexForString( animName, animModelInfo ), bodyPart, 0, setTimer, isContinue, force );
+}
+
+/*
+===============
+BG_PlayAnimSafeName
+
+  Plays a named animation if this model defines it; returns -1 otherwise.
+===============
+*/
+int BG_PlayAnimSafeName( playerState_t *ps, animModelInfo_t *animModelInfo, const char *animName, animBodyPart_t bodyPart, qboolean setTimer, qboolean isContinue, qboolean force )
+{
+	const int animIndex = BG_FindAnimationIndex( animName, animModelInfo );
+
+	if ( animIndex < 0 || !ps ) {
+		return -1;
+	}
+
+	return BG_PlayAnim( ps, animModelInfo, animIndex, bodyPart, 0, setTimer, isContinue, force );
 }
 
 /*

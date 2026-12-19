@@ -31,8 +31,8 @@ Markdown/XML or registered cvars, not generated reference pages.
 
 `-W` turns warnings into failures. The GitHub documentation workflow runs the
 same strict build and uploads the complete HTML site as an artifact. It also
-checks the server configuration templates against their source registrations.
-The optional manual legacy job retains the existing DocBook HTML/PDF workflow.
+checks the server and client reference templates against their source registrations, verifies the historical tagged CVAR snapshots and tests release staging. The stable release includes a separate downloadable Sphinx HTML archive with all six operator guides and the English technical reference.
+The legacy DocBook CI job has been retired. Sphinx is the only documentation CI build. Keep the XML command and CVAR sources because Sphinx consumes them.
 
 ## Read the Docs
 
@@ -48,3 +48,7 @@ source registrations are read.
 Configuration follows the official
 [Read the Docs v2 reference](https://docs.readthedocs.com/platform/stable/config-file/v2.html)
 and [Sphinx Markdown support](https://www.sphinx-doc.org/en/master/usage/markdown.html).
+
+## Translation maintenance
+
+The six language entry points are `en/index.md`, `de/index.md`, `ro/index.md`, `hu/index.md`, `pl/index.md` and `fr/index.md`. Update all six when changing public configuration guidance. Keep CVAR identifiers, command syntax and numeric values identical. Distinguish template examples, registered defaults and enforced client values. Do not claim full translation coverage while detailed English references remain untranslated.

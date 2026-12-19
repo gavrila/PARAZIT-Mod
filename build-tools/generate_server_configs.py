@@ -28,8 +28,34 @@ STARTER_OVERRIDES = {
     "g_admin": "1", "g_gametype": "2", "g_log": "games.log",
     "g_logOptions": "33", "g_mapScriptDirectory": "mapscripts",
     "g_teamForceBalance": "1", "omnibot_enable": "0",
+    "g_weapons": "13754367",
 }
 NOTES = {
+    'fraglimit': 'Kill limit for game modes that use it; 0 disables the limit.',
+    'g_banIPs': 'Legacy IP filter list. Keep local administrative values private.',
+    'g_doWarmup': 'Enable warmup handling before a match.',
+    'g_minGameClients': 'Minimum participating clients required by match-start checks.',
+    'g_shutdownExit': 'Nonzero process exit status on game shutdown; 0 keeps normal shutdown behavior.',
+    'g_userTimeLimit': 'Administrator override of map time limit in minutes; 0 uses the map default.',
+    'pmove_fixed': 'Use fixed-step player movement; coordinate with matching clients.',
+    'pmove_msec': 'Fixed movement step duration in milliseconds when fixed movement is active.',
+    'timelimit': 'Map time limit in minutes (0 disables the time limit).',
+    'omnibot_flags': 'Omni-Bot behavior flags; interpret using the installed matching Omni-Bot version.',
+    'g_parazitMapVoteResultTime': 'Winner display time in seconds; nonpositive values use 4, capped at 15.',
+    'g_parazitMapVoteRandom': 'Randomize eligible map vote candidates when enabled.',
+    'g_parazitMapVotePersistHistory': 'Persist and load recent map history using the local server database.',
+    'g_parazitRotation': 'Enable population-aware Objective fallback rotation; a valid map vote takes precedence.',
+    'g_parazitRotationThreshold': 'Human player threshold separating small-map and large-map lists.',
+    'g_parazitRotationSmallMaps': 'Space-separated map list below the population threshold.',
+    'g_parazitRotationLargeMaps': 'Space-separated map list at or above the population threshold.',
+    'g_parazitRotationWeights': 'Optional space-separated map:weight entries for weighted rotation.',
+    'g_parazitRotationPopularity': 'Include stored map popularity in rotation weighting.',
+    'g_parazitBotMaps': 'Per-map overrides, map:target or map:target:difficulty (0–6).',
+    'g_parazitBalanceCountBots': 'Include bots in the numerical team population comparison when enabled.',
+    'g_parazitBalanceThreshold': 'Minimum difference in team counts that triggers movement; clamped to 2–MAX_CLIENTS.',
+    'g_parazitBalanceSkill': 'Optional warmup skill-balance difference threshold (0 off; 1–100).',
+    'g_parazitDailyGoal': 'Eligible kills required for the daily challenge; nonpositive values use 10, capped at 1000.',
+    'g_parazitWeeklyGoal': 'Eligible kills required for the weekly challenge; nonpositive values use 40, capped at 10000.',
     "g_admin": "Admin command system; set to 1 to enable (!help, !levedit, etc.).",
     "g_antirush": "0 = off; 1 = legacy name rules; 2 = native Antirush. See ANTIRUSH.md.",
     "g_antirushTime": "Protection seconds for legacy mode 1 only. Mode 2 uses antirush/antirush.cfg.",
@@ -58,8 +84,41 @@ NOTES = {
     "g_parazitBounty": "Optional live human kill-streak bounty announcements and rewards (0: off, 1: on).",
     "g_parazitBountyMinStreak": "Minimum human kill streak for becoming a bounty target (1-100).",
     "g_parazitBountyXP": "Battle Sense points for claiming a bounty (0-100).",
+    "g_parazitBleeding": "Enable optional server-authoritative bleeding after qualifying enemy damage (0: off, 1: on). Off by default.",
+    "g_parazitBleedMinDamage": "Minimum post-mitigation hit damage that can start or refresh bleeding (clamped to 1-100).",
+    "g_parazitBleedDamage": "Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer.",
+    "g_parazitBleedInterval": "Bleeding tick interval in milliseconds (clamped to 1000-5000).",
+    "g_parazitBleedDuration": "Duration after a qualifying hit in milliseconds (clamped to 1000-15000).",
+    "g_parazitBleedMaxDuration": "Per-bleed maximum duration despite repeated hits (clamped to 1000-30000 and never below g_parazitBleedDuration).",
+    "g_parazitInjuries": "Master enable for optional arm/leg hit injuries (0: off, 1: on). Off by default.",
+    "g_parazitArmInjury": "Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries.",
+    "g_parazitLegInjury": "Enable bounded leg-mobility penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries.",
+    "g_parazitInjuryMinDamage": "Minimum post-mitigation direct arm/leg hit damage that can cause an injury (clamped to 1-100).",
+    "g_parazitInjuryDuration": "Body-injury duration in milliseconds (clamped to 1000-30000).",
+    "g_parazitInjuryMaxDuration": "Per-injury maximum duration despite repeated hits (clamped to 1000-60000 and never below g_parazitInjuryDuration).",
+    "g_parazitLegSpeedPenalty": "Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%).",
+    "g_parazitArmSpreadPenalty": "Percent increase to bullet spread per arm-injury severity level (clamped to 0-50; total spread capped at 250%).",
+    "g_parazitExplosionSlowdown": "Enable optional temporary movement slowdown after qualifying enemy explosion damage (0: off, 1: on). Off by default.",
+    "g_parazitExplosionSlowMinDamage": "Minimum post-mitigation explosion damage that can trigger or refresh the mobility penalty (clamped to 1-100).",
+    "g_parazitExplosionSlowDuration": "Mobility-penalty duration in milliseconds after a qualifying explosion (clamped to 1000-15000).",
+    "g_parazitExplosionSlowMaxDuration": "Per-penalty maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitExplosionSlowDuration).",
+    "g_parazitExplosionSlowPercent": "Percent reduction to base player speed per explosion-penalty severity level (clamped to 0-20; total reduction capped at 60%).",
+    "g_parazitShellShock": "Enable optional server-authoritative shell shock after qualifying enemy explosion damage (0: off, 1: on). Off by default; clients choose optional screen, camera and audio effects with cg_shellShockEffects.",
+    "g_parazitShellShockMinDamage": "Minimum post-mitigation explosion damage that can trigger or refresh shell shock (clamped to 1-100).",
+    "g_parazitShellShockDuration": "Shell-shock duration in milliseconds after a qualifying explosion (clamped to 1000-15000).",
+    "g_parazitShellShockMaxDuration": "Per-shell-shock maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitShellShockDuration).",
+    "g_parazitShellShockIntensity": "Client effect intensity percent supplied to opted-in clients (clamped to 0-200).",
+    "g_parazitSniperBreath": "Enable optional stationary scoped breath control using Sprint and the existing stamina reservoir (0: off, 1: on). Faster stock spread recovery; no extra input binding.",
+    "g_parazitWeaponMelee": "Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics.",
+    "g_parazitDynamicDeaths": "Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.",
     "g_parazitFirstBlood": "Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).",
+    "g_parazitEvidenceDashboard": "Enable on-demand private moderator evidence dashboard (0: off, 1: on). Requires B/evidenceReview; report counts additionally require B/reportReview.",
+    "g_parazitSuspiciousStats": "Enable private, non-punitive classic SMG review statistics (0: off, 1: on). Grant B/evidenceReview to trusted moderators; no automatic actions.",
+    "g_parazitPlayerReports": "Enable authenticated player reports with private review, persistent rate limits and 90-day history (0: off, 1: on). Grant B/reportReview only to trusted moderators.",
+    "g_parazitBestKill": "Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay.",
+    "g_parazitBestKillCriteria": "Best Kill score: 1 distance in approximate metres, 2 confirmed headshot (100 points), 3 both. Other values select no winner. Changing settings resets the highlight.",
     "g_parazitMVP": "Announce the highest-scoring human player at live match end (0: off, 1: on).",
+    "g_parazitMultiView": "Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31.",
     "g_parazitKillCam": "Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.",
     "g_airstrikeCooldown": "Per-player delay in seconds between airstrike marker throws (0: disabled, maximum: 300).",
     "g_artilleryCooldown": "Per-player delay in seconds between accepted artillery calls (0: disabled, maximum: 300).",
@@ -179,13 +238,13 @@ NATIVE_NOTES = {
     'g_parazitRotationLimits': 'Per-map inclusive human player ranges, for example oasis:0-16.',
     'g_parazitRotationFilterVotes': 'Also apply rotation population rules to objective map vote candidates.',
     'g_parazitRotationHours': 'Server-local opening and closing hours by map, for example oasis:18-06.',
-    'g_parazitRotationMinAge': 'Minimum rotation age (0-12) and optional weights, for example oasis:5.',
+    'g_parazitRotationMinAge': 'Minimum rotation age (0-12 recent maps).',
     'g_parazitBotTarget': 'Target total playing clients to fill with Omni-Bot (0 disables).',
     'g_parazitBotReserve': 'Keep this many slots available to human connections (minimum 1).',
-    'g_parazitBotDifficulty': 'Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty.',
+    'g_parazitBotDifficulty': 'Omni-Bot difficulty (0 unchanged, 1-6).',
     'g_parazitTeamBalance': 'Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play).',
     'g_parazitPersistentStats': 'Save authenticated human player totals in SQLite (0 off, 1 on).',
-    'g_parazitRankStep': 'Eligible enemy kills per permanent rank, daily challenge and weekly challenge.',
+    'g_parazitRankStep': 'Eligible enemy kills per permanent rank.',
     'g_parazitReconnectWindow': 'Preserve team-change cooldown after reconnect for this many seconds (0-300).',
     'g_parazitBackupInterval': 'Automatic private server backups (0 off; 5-1440 minutes).',
     'g_parazitBackupRetention': 'Number of completed backups to retain (1-100).',
@@ -269,7 +328,15 @@ def generate():
         'set lua_allowedModules ""',
     ])
     config = "\n".join(lines) + "\n"
-    return config, cvars
+    # Preserve the maintainer's commented quick reference as a maintained input
+    # rather than permitting manual edits to the generated release template.
+    appendix = (ROOT / "build-tools/config_quick_reference.txt").read_text(encoding="utf-8")
+    if any(line.strip() and not line.startswith("//") for line in appendix.splitlines()):
+        raise ValueError("The quick reference must contain comments only")
+    for name, value in re.findall(r'^// set (\w+) "([^"\r\n]*)"$', appendix, re.M):
+        if active_settings(config).get(name.lower()) != value:
+            raise ValueError(f"Stale commented server setting: {name}")
+    return config + "\n" + appendix, cvars
 
 
 def cvar_reference(config, cvars):
@@ -309,6 +376,8 @@ def cvar_reference(config, cvars):
                   "| CVAR | Shipped value | Description |", "| --- | --- | --- |"])
     registered = {cvar.name.lower() for cvar in cvars}
     for line in config.splitlines():
+        if not line.startswith("set "):
+            continue
         name = line.split()[1]
         if name.lower() not in registered:
             note = description(name, sources).replace("|", "\\|")

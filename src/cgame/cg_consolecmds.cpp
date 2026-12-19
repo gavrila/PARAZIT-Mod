@@ -1294,6 +1294,14 @@ void CG_InitConsoleCommands( void ) {
 	// forwarded to the server after they are not recognized locally
 	//
 	trap_AddCommand ("kill");
+	trap_AddCommand("reviewstats");
+	trap_AddCommand("evidenceview");
+	trap_AddCommand("reportprepare");
+	trap_AddCommand("reportclear");
+	trap_AddCommand("reportsubmit");
+	trap_AddCommand("myreports");
+	trap_AddCommand("reports");
+	trap_AddCommand("reportstatus");
 	trap_AddCommand ("throwback");
 	trap_AddCommand ("dropmagazine");
 	trap_AddCommand ("say");
@@ -1331,6 +1339,16 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand("mvallies");
 	trap_AddCommand("mvall");
 	trap_AddCommand("mvnone");
+#else
+    // Streamlined spectator insets use native server commands; the old
+    // snapshot-mutating MultiView window UI remains disabled.
+    trap_AddCommand("mvactivate");
+    trap_AddCommand("mvadd");
+    trap_AddCommand("mvdel");
+    trap_AddCommand("mvaxis");
+    trap_AddCommand("mvallies");
+    trap_AddCommand("mvall");
+    trap_AddCommand("mvnone");
 #endif
 	trap_AddCommand("notready");
 	trap_AddCommand("pause");

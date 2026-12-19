@@ -1,0 +1,44 @@
+#include "ui/menudef.h"
+#define GROUP_NAME "grpParazitEvidence"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
+#include "ui/menumacros.h"
+
+menuDef {
+    name "parazit_evidence"
+    visible 0
+    fullscreen 0
+    rect 60 39 520 402
+    onOpen { uiScript parazitEvidenceOpen }
+    onEsc { uiScript parazitEvidenceClose ; close parazit_evidence ; open parazit_options }
+    itemDef { rect 0 0 520 402 style WINDOW_STYLE_FILLED backcolor .04 .035 .025 .97 border WINDOW_BORDER_FULL bordercolor .62 .47 .24 1 visible 1 decoration }
+    LABELWHITE( 16, 10, 488, 26, "^1PA^3RA^4ZIT ^7EVIDENCE REVIEW", .29, ITEM_ALIGN_LEFT, 0, 19 )
+    LABELWHITE( 16, 40, 488, 15, "Private moderator view. Select one connected player.", .20, ITEM_ALIGN_LEFT, 0, 11 )
+    itemDef {
+        name "evidencePlayerList"
+        rect 16 60 488 96
+        type ITEM_TYPE_LISTBOX
+        style WINDOW_STYLE_FILLED
+        backcolor .1 .1 .1 .9
+        forecolor 1 1 1 1
+        outlinecolor .62 .47 .24 1
+        textfont UI_FONT_COURBD_21
+        textscale .22
+        feeder FEEDER_PLAYER_LIST
+        elementtype LISTBOX_TEXT
+        elementwidth 464
+        elementheight 15
+        columns 1 4 458 40
+        visible 1
+    }
+    BUTTON( 16, 163, 488, 23, "REFRESH SELECTED", .23, 16, uiScript parazitEvidenceRefresh )
+    itemDef { rect 16 191 488 21 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceStatus" textfont UI_FONT_ARIBLK_16 textscale .20 textaligny 14 fitText 1 forecolor 1 .85 .5 1 visible 1 decoration }
+    itemDef { rect 16 215 488 18 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceTarget" textfont UI_FONT_ARIBLK_16 textscale .24 textaligny 13 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
+    itemDef { rect 16 238 488 18 type ITEM_TYPE_TEXT cvar "ui_parazitEvidencePRZAC" textfont UI_FONT_ARIBLK_16 textscale .20 textaligny 13 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
+    itemDef { rect 16 259 488 18 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceReports" textfont UI_FONT_ARIBLK_16 textscale .20 textaligny 13 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
+    LABELWHITE( 16, 282, 488, 14, "DIRECT SMG HUMAN-HIT STATISTICS (CURRENT MAP)", .18, ITEM_ALIGN_LEFT, 0, 10 )
+    itemDef { rect 16 299 488 16 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceMP40" textfont UI_FONT_COURBD_21 textscale .18 textaligny 12 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
+    itemDef { rect 16 316 488 16 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceThompson" textfont UI_FONT_COURBD_21 textscale .18 textaligny 12 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
+    itemDef { rect 16 333 488 16 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceSten" textfont UI_FONT_COURBD_21 textscale .18 textaligny 12 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
+    LABELWHITE( 16, 353, 488, 14, "Snapshot expires after 30 seconds. No automatic enforcement.", .18, ITEM_ALIGN_LEFT, 0, 10 )
+    BUTTON( 16, 373, 488, 22, "BACK", .22, 16, uiScript parazitEvidenceClose ; close parazit_evidence ; open parazit_options )
+}

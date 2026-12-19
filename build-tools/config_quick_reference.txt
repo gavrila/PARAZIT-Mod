@@ -1,0 +1,394 @@
+// =====================================================================
+// PARAZIT 2.3.5 - 3.1.0: SERVER AND CLIENT QUICK REFERENCE
+// English reference; examples are comments, not executed automatically.
+// Server: edit the active set above or use /rcon set NAME VALUE.
+// Client: enter /seta NAME VALUE in the local game console, not RCON.
+// Boolean options: 0 off, 1 on. Numeric and mask options differ.
+// Keep passwords and API keys in server-private.cfg. Never publish them.
+// =====================================================================
+// SERVER CVARS (shipped values; existing active settings remain above)
+// g_airstrikeCooldown: Per-player delay in seconds between airstrike marker throws (0: disabled, maximum: 300).
+// set g_airstrikeCooldown "0"
+// g_allowDropWeapon: allow players to drop their primary weapon.
+// set g_allowDropWeapon "0"
+// g_allowShareClip: Allow players to share a full spare magazine with a nearby teammate who can use it (0: off, 1: on).
+// set g_allowShareClip "1"
+// g_antirush: 0 = off; 1 = legacy name rules; 2 = native Antirush. See ANTIRUSH.md.
+// set g_antirush "0"
+// g_antirushTime: Protection seconds for legacy mode 1 only. Mode 2 uses antirush/antirush.cfg.
+// set g_antirushTime "30"
+// g_artilleryCooldown: Per-player delay in seconds between accepted artillery calls (0: disabled, maximum: 300).
+// set g_artilleryCooldown "0"
+// g_canisterKick: Enable kicking eligible grenades, loose dynamite, smoke/gas canisters, and bombs (0: off, 1: on).
+// set g_canisterKick "0"
+// g_canisterKickDistance: Projectile kick speed, clamped to 50-1000.
+// set g_canisterKickDistance "250"
+// g_canisterKickOwner: Transfer eligible projectile ownership to the kicker (0: off, 1: on). Hand grenades always retain their original owner.
+// set g_canisterKickOwner "0"
+// g_customVotes: Comma-separated preset names for /callvote custom NAME. Use lowercase letters, digits, underscores or hyphens (1-32 characters). Only allow trusted server files under votes/NAME.cfg. Empty disables custom presets.
+// set g_customVotes ""
+// g_dragCorpse: enables corpse dragging.
+// set g_dragCorpse "0"
+// g_dynamiteTime: sets the timer for dynamite in seconds.
+// set g_dynamiteTime "30"
+// g_mapRecords: 0 = off; 1 = SQLite map records. Commands: !records and !stats.
+// set g_mapRecords "1"
+// g_missileCams: Server allow-list bitmask (0-63): 1 Panzer, 2 mortar, 4 rifle grenade, 8 hand grenade, 32 artillery. Bit 16 is ignored. Default: 47. Objective camera remains in the Limbo panel.
+// set g_missileCams "47"
+// g_packLifetime: Seconds before dropped health and ammo packs begin to sink (1 to 300, default: 30).
+// set g_packLifetime "30"
+// g_parazitAmmoDrop: Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on).
+// set g_parazitAmmoDrop "0"
+// g_parazitAmmoDropLifetime: Lifetime of a dropped player magazine in seconds (3-30).
+// set g_parazitAmmoDropLifetime "15"
+// g_parazitArmInjury: Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries.
+// set g_parazitArmInjury "0"
+// g_parazitArmSpreadPenalty: Percent increase to bullet spread per arm-injury severity level (clamped to 0-50; total spread capped at 250%).
+// set g_parazitArmSpreadPenalty "15"
+// g_parazitBestKill: Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay.
+// set g_parazitBestKill "0"
+// g_parazitBestKillCriteria: Best Kill score: 1 distance in approximate metres, 2 confirmed headshot (100 points), 3 both. Other values select no winner. Changing settings resets the highlight.
+// set g_parazitBestKillCriteria "3"
+// g_parazitBleedDamage: Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer.
+// set g_parazitBleedDamage "2"
+// g_parazitBleedDuration: Duration after a qualifying hit in milliseconds (clamped to 1000-15000).
+// set g_parazitBleedDuration "6000"
+// g_parazitBleeding: Enable optional server-authoritative bleeding after qualifying enemy damage (0: off, 1: on). Off by default.
+// set g_parazitBleeding "0"
+// g_parazitBleedInterval: Bleeding tick interval in milliseconds (clamped to 1000-5000).
+// set g_parazitBleedInterval "1500"
+// g_parazitBleedMaxDuration: Per-bleed maximum duration despite repeated hits (clamped to 1000-30000 and never below g_parazitBleedDuration).
+// set g_parazitBleedMaxDuration "12000"
+// g_parazitBleedMinDamage: Minimum post-mitigation hit damage that can start or refresh bleeding (clamped to 1-100).
+// set g_parazitBleedMinDamage "20"
+// g_parazitBounty: Optional live human kill-streak bounty announcements and rewards (0: off, 1: on).
+// set g_parazitBounty "0"
+// g_parazitBountyMinStreak: Minimum human kill streak for becoming a bounty target (1-100).
+// set g_parazitBountyMinStreak "5"
+// g_parazitBountyXP: Battle Sense points for claiming a bounty (0-100).
+// set g_parazitBountyXP "5"
+// g_parazitCPR: Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on).
+// set g_parazitCPR "0"
+// g_parazitDynamicDeaths: Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.
+// set g_parazitDynamicDeaths "0"
+// g_parazitEvidenceDashboard: Enable on-demand private moderator evidence dashboard (0: off, 1: on). Requires B/evidenceReview; report counts additionally require B/reportReview.
+// set g_parazitEvidenceDashboard "0"
+// g_parazitExplosionSlowdown: Enable optional temporary movement slowdown after qualifying enemy explosion damage (0: off, 1: on). Off by default.
+// set g_parazitExplosionSlowdown "0"
+// g_parazitExplosionSlowDuration: Mobility-penalty duration in milliseconds after a qualifying explosion (clamped to 1000-15000).
+// set g_parazitExplosionSlowDuration "4000"
+// g_parazitExplosionSlowMaxDuration: Per-penalty maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitExplosionSlowDuration).
+// set g_parazitExplosionSlowMaxDuration "12000"
+// g_parazitExplosionSlowMinDamage: Minimum post-mitigation explosion damage that can trigger or refresh the mobility penalty (clamped to 1-100).
+// set g_parazitExplosionSlowMinDamage "20"
+// g_parazitExplosionSlowPercent: Percent reduction to base player speed per explosion-penalty severity level (clamped to 0-20; total reduction capped at 60%).
+// set g_parazitExplosionSlowPercent "20"
+// g_parazitFirstBlood: Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).
+// set g_parazitFirstBlood "0"
+// g_parazitGrenadeKickCooldown: Minimum milliseconds between kicks of the same hand grenade (0-5000).
+// set g_parazitGrenadeKickCooldown "500"
+// g_parazitGrenadeThrowback: Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick.
+// set g_parazitGrenadeThrowback "0"
+// g_parazitInjuries: Master enable for optional arm/leg hit injuries (0: off, 1: on). Off by default.
+// set g_parazitInjuries "0"
+// g_parazitInjuryDuration: Body-injury duration in milliseconds (clamped to 1000-30000).
+// set g_parazitInjuryDuration "10000"
+// g_parazitInjuryMaxDuration: Per-injury maximum duration despite repeated hits (clamped to 1000-60000 and never below g_parazitInjuryDuration).
+// set g_parazitInjuryMaxDuration "30000"
+// g_parazitInjuryMinDamage: Minimum post-mitigation direct arm/leg hit damage that can cause an injury (clamped to 1-100).
+// set g_parazitInjuryMinDamage "20"
+// g_parazitKillCam: Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
+// set g_parazitKillCam "1"
+// g_parazitLegInjury: Enable bounded leg-mobility penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries.
+// set g_parazitLegInjury "0"
+// g_parazitLegSpeedPenalty: Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%).
+// set g_parazitLegSpeedPenalty "15"
+// g_parazitMultiView: Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31.
+// set g_parazitMultiView "0"
+// g_parazitMVP: Announce the highest-scoring human player at live match end (0: off, 1: on).
+// set g_parazitMVP "0"
+// g_parazitNemesis: Optional repeated-opponent kill announcements and rewards (0: off, 1: on).
+// set g_parazitNemesis "0"
+// g_parazitNemesisKills: Human kills of the same opponent that trigger nemesis status (2-100 per map).
+// set g_parazitNemesisKills "3"
+// g_parazitNemesisXP: Battle Sense points for reaching the nemesis threshold (0-100).
+// set g_parazitNemesisXP "2"
+// g_parazitObjectiveCam: Enable the native Limbo objective camera (0: off, 1: on). Clients also control this view with cg_parazitObjectiveCam.
+// set g_parazitObjectiveCam "1"
+// g_parazitPlayerReports: Enable authenticated player reports with private review, persistent rate limits and 90-day history (0: off, 1: on). Grant B/reportReview only to trusted moderators.
+// set g_parazitPlayerReports "0"
+// g_parazitRandomEventDuration: Duration of each random event in seconds, clamped to 5-300.
+// set g_parazitRandomEventDuration "30"
+// g_parazitRandomEventInterval: Seconds between random events, clamped to 60-3600.
+// set g_parazitRandomEventInterval "180"
+// g_parazitRandomEvents: Enable timed random events; 0 disables and 1 enables.
+// set g_parazitRandomEvents "0"
+// g_parazitRandomEventTypes: Bitmask 1-1023: 1 low gravity, 2 speed, 4 combined, 8 knife party, 16 sniper war, 32 panzer madness, 64 unlimited ammo, 128 headshot only, 256 random weapon, 512 double XP; default 1023 enables all.
+// set g_parazitRandomEventTypes "1023"
+// g_parazitRevengeXP: Battle Sense points for a revenge kill (0-100).
+// set g_parazitRevengeXP "1"
+// g_parazitShellShock: Enable optional server-authoritative shell shock after qualifying enemy explosion damage (0: off, 1: on). Off by default; clients choose optional screen, camera and audio effects with cg_shellShockEffects.
+// set g_parazitShellShock "0"
+// g_parazitShellShockDuration: Shell-shock duration in milliseconds after a qualifying explosion (clamped to 1000-15000).
+// set g_parazitShellShockDuration "3000"
+// g_parazitShellShockIntensity: Client effect intensity percent supplied to opted-in clients (clamped to 0-200).
+// set g_parazitShellShockIntensity "100"
+// g_parazitShellShockMaxDuration: Per-shell-shock maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitShellShockDuration).
+// set g_parazitShellShockMaxDuration "9000"
+// g_parazitShellShockMinDamage: Minimum post-mitigation explosion damage that can trigger or refresh shell shock (clamped to 1-100).
+// set g_parazitShellShockMinDamage "20"
+// g_parazitSniperBreath: Enable optional stationary scoped breath control using Sprint and the existing stamina reservoir (0: off, 1: on). Faster stock spread recovery; no extra input binding.
+// set g_parazitSniperBreath "0"
+// g_parazitSuspiciousStats: Enable private, non-punitive classic SMG review statistics (0: off, 1: on). Grant B/evidenceReview to trusted moderators; no automatic actions.
+// set g_parazitSuspiciousStats "0"
+// g_parazitWeaponMelee: Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics.
+// set g_parazitWeaponMelee "0"
+// g_revenge: enables the revenge feature which announces when a player kills someone who recently killed them.
+// set g_revenge "0"
+// g_weapons: Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Add 8388608 to unlock level-four secondary choices without granting XP. Bits 1 and 2 independently disable Sten and mobile MG42 heat.
+// set g_weapons "13754367"
+// team_maxTripmines: sets the maximum number of tripmines per team.
+// set team_maxTripmines "3"
+// przac_antiTamper: enables PRZAC anti-tamper protection to detect modifications to the client game module.
+// set przac_antiTamper "1"
+// przac_autoBan: Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database.
+// set przac_autoBan "0"
+// przac_autoKick: enables automatic kicking of players detected cheating by PRZAC.
+// set przac_autoKick "1"
+// przac_cheatCvarFile: sets the configuration file containing CVAR names to scan for on clients during CVAR scan cycles.
+// set przac_cheatCvarFile "przac/przac_cvarscan.cfg"
+// przac_cheatDbFile: sets the configuration file containing the cheat signature database for PRZAC module scanning.
+// set przac_cheatDbFile "przac/przac_cheats.cfg"
+// przac_cheatFile: sets the configuration file containing cheat signature definitions for PRZAC detection.
+// set przac_cheatFile "przac/przac_cheats.cfg"
+// przac_checkCvars: enables PRZAC CVAR checking to detect known cheat CVARs on clients.
+// set przac_checkCvars "1"
+// przac_checkSpeedhack: enables PRZAC speedhack detection.
+// set przac_checkSpeedhack "0"
+// przac_checkWallhack: enables PRZAC wallhack detection.
+// set przac_checkWallhack "1"
+// przac_cvarFile: Optional legacy PRZAC cvar-list file. See PRZAC.md for current rule files.
+// set przac_cvarFile "przac/przac_cvars.cfg"
+// przac_cvarScan: enables PRZAC CVAR scanning to detect cheat CVARs injected by external programs.
+// set przac_cvarScan "0"
+// przac_cvarScanDelay: sets the delay in milliseconds between individual CVAR scan requests sent to the client.
+// set przac_cvarScanDelay "750"
+// przac_cvarScanInterval: sets the interval in milliseconds between complete CVAR scan cycles.
+// set przac_cvarScanInterval "300000"
+// przac_cvarScanMaxWarnings: sets the maximum number of CVAR scan warnings before a player is kicked or banned.
+// set przac_cvarScanMaxWarnings "1"
+// przac_cvarScanWait: sets the initial wait time in milliseconds before PRZAC begins CVAR scanning after a client connects.
+// set przac_cvarScanWait "10000"
+// przac_enable: enables the PRZAC anticheat system.
+// set przac_enable "1"
+// przac_forceCvarFile: Forced client cvars; reload with !przac_reload after editing.
+// set przac_forceCvarFile "przac/przac_forcecvar.cfg"
+// przac_heartbeatTimeout: sets the timeout in milliseconds for PRZAC client heartbeats.
+// set przac_heartbeatTimeout "60000"
+// przac_logFile: sets the filename for the PRZAC anticheat log.
+// set przac_logFile "przac/przac.log"
+// przac_md5File: Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload.
+// set przac_md5File "przac/przac_md5.cfg"
+// przac_memoryScan: Opt-in Windows process-memory fingerprint scan (0 = disabled, 1 = enabled; default 0).
+// set przac_memoryScan "0"
+// przac_moduleScan: Loaded-module hashes and SHA-1/MD5 reports. !przac_status shows module scan coverage; see PRZAC.md.
+// set przac_moduleScan "1"
+// przac_screenshotPath: sets the directory where PRZAC anticheat screenshots are saved.
+// set przac_screenshotPath "przac/screenshots/"
+// przac_screenshotQuality: sets the JPEG quality for anticheat screenshots.
+// set przac_screenshotQuality "85"
+// g_vpnBlockerBanMessageBlacklist: Connection rejection message for manually blacklisted addresses; empty uses the built-in fallback.
+// set g_vpnBlockerBanMessageBlacklist ""
+// g_vpnBlockerBanMessageVPN: Connection rejection message for detected VPN/proxy addresses.
+// set g_vpnBlockerBanMessageVPN "VPN/proxy connections are not allowed on this server."
+// g_vpnBlockerDBPath: Separate SQLite VPN database for IP allow/block lists and authenticated GUID exceptions; compatible with the old JAR schema.
+// set g_vpnBlockerDBPath "vpnblocker.sqlite"
+// g_vpnBlockerEnabled: 0 = off; 1 = asynchronous VPN/blacklist checks. See VPN_BLOCKER.md.
+// set g_vpnBlockerEnabled "0"
+// g_vpnBlockerMaxLevel: Authenticated admin levels ABOVE this value bypass VPN checks.
+// set g_vpnBlockerMaxLevel "0"
+// g_parazitMapVote: Enable experimental objective map voting.
+// set g_parazitMapVote "0"
+// g_parazitMapVoteTime: Voting duration in seconds (10-60).
+// set g_parazitMapVoteTime "25"
+// g_parazitMapVoteMaxMaps: Maximum candidates (2-9).
+// set g_parazitMapVoteMaxMaps "6"
+// g_parazitMapVoteMinAge: Exclude maps in the most recent N distinct maps (0-12).
+// set g_parazitMapVoteMinAge "3"
+// g_parazitMapVoteMaps: Space-separated administrator-approved objective maps.
+// set g_parazitMapVoteMaps ""
+// g_parazitMapVoteExclude: Space-separated map exclusions.
+// set g_parazitMapVoteExclude ""
+// g_parazitMapVoteResultTime: Map vote result display time in seconds.
+// set g_parazitMapVoteResultTime "4"
+// g_parazitMapVoteRandom: Randomize map vote candidates.
+// set g_parazitMapVoteRandom "1"
+// g_parazitMapVotePersistHistory: Persist map vote history.
+// set g_parazitMapVotePersistHistory "1"
+// g_parazitRotation: Enable population-aware map rotation.
+// set g_parazitRotation "0"
+// g_parazitRotationThreshold: Human population threshold for small/large map lists.
+// set g_parazitRotationThreshold "12"
+// g_parazitRotationSmallMaps: Small population map list.
+// set g_parazitRotationSmallMaps ""
+// g_parazitRotationLargeMaps: Large population map list.
+// set g_parazitRotationLargeMaps ""
+// g_parazitRotationLimits: Per-map inclusive human player ranges, for example oasis:0-16.
+// set g_parazitRotationLimits ""
+// g_parazitRotationFilterVotes: Also apply rotation population rules to objective map vote candidates.
+// set g_parazitRotationFilterVotes "0"
+// g_parazitRotationHours: Server-local opening and closing hours by map, for example oasis:18-06.
+// set g_parazitRotationHours ""
+// g_parazitRotationMinAge: Minimum rotation age (0-12) and optional weights, for example oasis:5.
+// set g_parazitRotationMinAge "0"
+// g_parazitRotationWeights: Optional map selection weights.
+// set g_parazitRotationWeights ""
+// g_parazitRotationPopularity: Optional popularity-aware rotation.
+// set g_parazitRotationPopularity "0"
+// g_parazitBotTarget: Target total playing clients to fill with Omni-Bot (0 disables).
+// set g_parazitBotTarget "0"
+// g_parazitBotReserve: Keep this many slots available to human connections (minimum 1).
+// set g_parazitBotReserve "2"
+// g_parazitBotDifficulty: Omni-Bot difficulty (0 unchanged, 1-6) and optional map:target:difficulty.
+// set g_parazitBotDifficulty "0"
+// g_parazitBotMaps: Per-map bot settings.
+// set g_parazitBotMaps ""
+// g_parazitTeamBalance: Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play).
+// set g_parazitTeamBalance "0"
+// g_parazitBalanceCountBots: Include bots in team balance.
+// set g_parazitBalanceCountBots "0"
+// g_parazitBalanceThreshold: Team population difference threshold.
+// set g_parazitBalanceThreshold "2"
+// g_parazitBalanceSkill: Optional skill-aware balancing.
+// set g_parazitBalanceSkill "0"
+// g_parazitPersistentStats: Save authenticated human player totals in SQLite (0 off, 1 on).
+// set g_parazitPersistentStats "0"
+// g_parazitRankStep: Eligible enemy kills per permanent rank, daily challenge and weekly challenge.
+// set g_parazitRankStep "100"
+// g_parazitDailyGoal: Daily eligible kill goal.
+// set g_parazitDailyGoal "10"
+// g_parazitWeeklyGoal: Weekly eligible kill goal.
+// set g_parazitWeeklyGoal "40"
+// g_parazitReconnectWindow: Preserve team-change cooldown after reconnect for this many seconds (0-300).
+// set g_parazitReconnectWindow "0"
+// g_parazitBackupInterval: Automatic private server backups (0 off; 5-1440 minutes).
+// set g_parazitBackupInterval "0"
+// g_parazitBackupRetention: Number of completed backups to retain (1-100).
+// set g_parazitBackupRetention "7"
+// g_weapons additional flags: 4194304 global heat override; 8388608 level-four secondary choices. Combine with existing mask, do not overwrite unrelated bits.
+// CLIENT CVARS (local console; archived preferences)
+// Live kills, deaths and score.
+// seta cg_liveStats "0"
+// Compact weapon bank overlay.
+// seta cg_compactSelector "0"
+// Own HP/capacity and Medic teammate health/distance/injury detail.
+// seta cg_advancedHealthIndicator "0"
+// Engineer construction/repair progress.
+// seta cg_constructionProgress "0"
+// Own-team objective progress HUD.
+// seta cg_parazitObjectiveProgress "0"
+// Private bleeding HUD; requires server bleeding.
+// seta cg_bleedingIndicator "0"
+// Hitmarker body/head feedback.
+// seta cg_hitmarker "0"
+// Hitmarker duration in ms.
+// seta cg_hitmarkerDuration "300"
+// Hitmarker palette (0 or 1).
+// seta cg_hitmarkerPalette "0"
+// Confirmed elimination marker.
+// seta cg_hitmarkerElimination "0"
+// Independent elimination sound.
+// seta cg_hitmarkerEliminationSound "0"
+// Eight-sector damage indicator.
+// seta cg_damageIndicator "0"
+// Damage indicator color palette.
+// seta cg_damageIndicatorPalette "0"
+// Damage indicator opacity percent.
+// seta cg_damageIndicatorOpacity "80"
+// Damage indicator duration in ms.
+// seta cg_damageIndicatorDuration "650"
+// Damage indicator intensity percent.
+// seta cg_damageIndicatorIntensity "100"
+// Mask: 1 screen, 2 camera, 4 audio; 0 off.
+// seta cg_shellShockEffects "7"
+// Visual suppression from nearby hostile impacts.
+// seta cg_parazitSuppression "0"
+// Own disguise active/lost label.
+// seta cg_parazitDisguiseStatus "0"
+// Enhanced local view recoil.
+// seta cg_parazitWeaponRecoil "0"
+// Recoil scale 0-200 percent.
+// seta cg_parazitRecoilScale "100"
+// Recovery 25-200 percent.
+// seta cg_parazitRecoilRecovery "100"
+// Maximum recoil 4-25 degrees.
+// seta cg_parazitRecoilMaxAngle "12"
+// Enhanced wound visuals; requires cg_showblood.
+// seta cg_parazitWoundEffects "0"
+// Wound intensity 25-200 percent.
+// seta cg_parazitWoundIntensity "100"
+// Wound throttle 40-500 ms.
+// seta cg_parazitWoundMinInterval "80"
+// Extra muzzle lighting.
+// seta cg_parazitMuzzleFlash "0"
+// Extra bullet impact detail.
+// seta cg_parazitImpactEffects "0"
+// Extra smoke density.
+// seta cg_parazitSmokeDetail "0"
+// Original round-ready announcer; requires announcer enabled.
+// seta cg_parazitAnnouncer "0"
+// Animated kill feed.
+// seta cg_parazitKillFeedAnim "0"
+// Kill feed animation duration in ms.
+// seta cg_parazitKillFeedAnimTime "200"
+// Projectile camera mask; server authorization required.
+// seta cg_parazitMissileCamTypes "47"
+// Private death camera; server authorization required.
+// seta cg_parazitKillCam "1"
+// Cinematic death camera styling.
+// seta cg_parazitCinematicDeathCam "0"
+// Support request inset.
+// seta cg_parazitSupportCam "0"
+// Limbo objective camera; server authorization required.
+// seta cg_parazitObjectiveCam "1"
+// 0 stock, 1 brown bundle, 2 red-brown bundle; unarmed only.
+// seta cg_parazitDynamiteVariant "0"
+// Extra explosion detail.
+// seta cg_parazitExplosionDetail "0"
+// Kill details display.
+// seta cg_parazitKillDetails "0"
+// Headshot sound preference.
+// seta cg_parazitHeadshotSound "0"
+// Scoreboard role display.
+// seta cg_parazitScoreboardRoles "0"
+// Scoreboard integrity display.
+// seta cg_parazitScoreboardIntegrity "0"
+// Scoreboard rank display.
+// seta cg_parazitScoreboardRank "0"
+// Friendly artillery warning banner.
+// seta cg_parazitArtilleryAlert "0"
+// Optional automatic welcome guide.
+// seta ui_parazitWelcomeAuto "0"
+// Welcome guide seen state; reset to 0 to clear.
+// seta ui_parazitWelcomeSeen "0"
+// Animated menu logo.
+// seta ui_parazitAnimatedLogo "0"
+// Animated menu background.
+// seta ui_parazitDynamicBackground "0"
+// Additional client choices: /seta cg_obituaryLocation 2 (graphical obituaries)
+// /seta cg_drawFireteamOverlay 2 (fireteam health bars)
+// PLAYER COMMANDS (local console; server permissions/settings apply)
+// /weaponmelee - primary weapon melee; requires g_parazitWeaponMelee 1.
+// /cpr - Medic revive with full charge; requires g_parazitCPR 1.
+// /hitregions - session hit-region statistics.
+// /smgranks - session SMG rankings.
+// /scorePage - cycle scoreboard overflow pages.
+// /reinfTimer 30 - repeating 30-second HUD timer; no argument resyncs; 0 stops.
+// /callvote custom NAME - approved vote preset; requires g_customVotes.
+// /reviewstats SLOT - private moderator SMG evidence; B/evidenceReview required.
+// ADMIN COMMANDS (authorized in-game admin; not arbitrary RCON aliases)
+// !help - list permitted admin commands.
+// !adminaudit - recent permission decisions.
+// !przac_status - PRZAC module scan coverage.
+// !przac_reload - reload PRZAC rule files.
+// Full server reference: docs/SERVER_CVARS.md; roadmap: docs/development/post-3.0-roadmap.md.

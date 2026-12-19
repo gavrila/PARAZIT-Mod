@@ -4,23 +4,47 @@
 
 PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native gameplay, server administration, and client interface features.
 
-[Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/README.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/index.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## PARAZIT-Mod 3.0.0 (Stable)
+## Documentation languages
 
-This release builds `parazit-3.0.0.pk3`. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
+[English](docs/en/index.md) · [Deutsch](docs/de/index.md) · [Română](docs/ro/index.md) · [Magyar](docs/hu/index.md) · [Polski](docs/pl/index.md) · [Français](docs/fr/index.md)
+
+[Help center](docs/index.md) · [Configuration guide](docs/CONFIGURATION_GUIDE.md)
+
+## Configuration and administration
+
+Start with the [configuration guide](docs/CONFIGURATION_GUIDE.md) for server settings, enforced client preferences and local commands. See the [server CVAR reference](docs/SERVER_CVARS.md), [client CVARs and PRZAC policy](docs/CLIENT_CVARS.md), [CVAR history since 2.3.5](docs/CVAR_HISTORY.md) and [PRZAC guide](docs/PRZAC.md) for details.
+
+## PARAZIT-Mod 3.1.0 (release candidate)
+
+This branch builds `parazit-3.1.0.pk3` with Stable metadata. Publication requires all release gates; the published 3.0.0 release remains available. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
 
 The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
 
 ## Validation scope
 
-See the [3.0.0 status and QA log](docs/development/3.0.0-status.md) for verified CI evidence, recorded checks, and explicit waivers/non-executed checks. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
+See the [3.1.0 roadmap and validation record](docs/development/post-3.0-roadmap.md) for verified CI evidence and pending checks. Interactive gameplay and visual validation are required before Stable publication; the previous waiver is withdrawn. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
 
 ## Commands
 
 - Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
-- Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined MP40, Thompson, Sten and PPSh kills.
+- Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined classic SMG kills (MP40, Thompson and Sten; the reserved former PPSh statistics slot remains for compatibility).
 - Enable `cg_compactSelector 1` for a short bank display, `cg_drawFireteamOverlay 2` for health gauges and `cg_obituaryLocation 2` for graphical death notifications.
+- Development option: `g_parazitEvidenceDashboard 1` enables PARAZIT Options > Evidence Review for authenticated positive-level moderators with `B/evidenceReview`. Select a connected player and refresh for a private 30-second snapshot; report counts additionally require `B/reportReview` and enabled reporting. PRZAC status, allegations and statistical hints remain separate, not a verdict.
+- Development option: `g_parazitSuspiciousStats 1` enables private match-local SMG review statistics. Authenticated positive-level administrators with `B/evidenceReview` can use `/reviewstats SLOT` to see per-weapon shot/human-hit/head-hit counts and minimum-sample review hints. These are descriptive statistics, never automatic sanctions or cheat verdicts.
+- Development option: `g_parazitPlayerReports 1` enables PARAZIT Options > Report Player. Players confirm the connected target before submitting; `/myreports [beforeID]` lists only their own reports. Authenticated administrators with `B/reportReview` (and positive admin level) use `/reports [beforeID]` and `/reportstatus ID 0|1|2|3` (open/reviewing/resolved/dismissed). No automatic sanctions. See [report operation and privacy](docs/development/post-3.0-roadmap.md#player-report-system-205).
+- PARAZIT Options > Welcome opens the introductory guide. Show next time opts in to showing it once on the next in-game menu opening; Do not show again keeps it disabled. It never forces a popup into active play.
+- Development option: `cg_parazitObjectiveProgress 1` (Display) shows the local team's numbered map-script objectives: + complete, - open, X failed and ? not reported. Uses existing objective-mode, Stopwatch and Campaign metadata.
+- Development option: `g_parazitBestKill 1` adds a round-end human-versus-human firearm highlight to Roll of Honor > Performance; criteria 1 = distance, 2 = confirmed headshot, 3 = both (`g_parazitBestKillCriteria 3`). No replay.
+- Development option: `g_parazitMultiView 1` enables up to four free-spectator insets for authorized players in client slots 0–31. Use `/mvactivate`, `/mvadd ID`, `/mvdel ID`, `/mvnone`; both teams must be viewable.
+- Development option: `cg_parazitCinematicDeathCam 1` adds optional styling to the existing server-authorized kill camera in Cameras; no replay or extended feed.
+- Development option: `g_parazitSniperBreath 1` enables stationary scoped breath control with the existing Sprint key and stamina meter. Release to recover stamina.
+- Development option: `g_parazitWeaponMelee 1` enables an optional unbound `weaponmelee` control in Misc; only eligible classic primary weapons, with an enemy-only server trace and local swing. Knife statistics are shared.
+- Development option: `cg_parazitDisguiseStatus 1` adds own disguise active/lost labels beside the existing uniform icon in Display.
+- Development option: `cg_parazitArtilleryAlert 1` replaces the existing friendly artillery hint with a high-contrast banner (Display), respecting `cg_artilleryHints`.
+- Development option: `cg_parazitSuppression 1` enables subtle fading screen edges on nearby visible enemy wall impacts (Display), without audio or gameplay penalties.
+- Development option: `cg_parazitKillFeedAnim 1` animates the existing obituary popup feed (Display); `cg_parazitKillFeedAnimTime` controls the 80–600 ms entrance duration, default 200 ms.
 - Optional Lua modules can call `et.GetHitRegions(slot)` for a snapshot with head, body, arms and legs counters. Disconnected slots return nil.
 - Administrators can list trusted preset names in `g_customVotes`. For example, `set g_customVotes "practice"` permits `/callvote custom practice` if the server provides `votes/practice.cfg`. Keep the list empty to disable presets. Review all commands in the file and ensure supplemental packages cannot override it.
 
@@ -560,7 +584,7 @@ All platforms include full Lua 5.4.7 integration.
 
 Applicable PARAZIT/ETBub-derived source code is released under the **Apache 2.0 License** (see `LICENSE`), subject to notices preserved in the relevant files.
 
-Original PARAZIT-Mod media is licensed under **CC BY 4.0** (see `ASSET_LICENSE.txt`). Stock Panzerfaust uses resources from the lawful ET installation. The replacement media and other withdrawn arsenal assets are no longer shipped.
+Previously CC BY 4.0-licensed original PARAZIT-Mod media remains under **CC BY 4.0**. [Asset rights and reuse policy](ASSET_LICENSE.txt) sets out the official identity notice and written-permission requirements for individually designated, rights-verified future PARAZIT Reserved Material. It does not revoke existing open licenses or prevent GitHub public-repository forks. Stock Panzerfaust uses resources from the lawful ET installation. The replacement media and other withdrawn arsenal assets are no longer shipped.
 
 ---
 

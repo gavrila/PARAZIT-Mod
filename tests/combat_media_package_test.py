@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build-tools"))
 from check_generated_combat_media import ASSETS
-from package_ci import verify_combat_media
+from package_ci import WATERMARK_MEDIA, WATERMARK_SHA256, verify_combat_media
 
 
 class CombatMediaPackageTest(unittest.TestCase):
@@ -21,6 +21,7 @@ class CombatMediaPackageTest(unittest.TestCase):
     def setUpClass(cls):
         paths = [asset for group in ASSETS.values() for asset in group]
         paths.append("pak/scripts/parazit_charges.shader")
+        paths.extend(WATERMARK_MEDIA)
         cls.payloads = {path.removeprefix("pak/"): (ROOT / path).read_bytes() for path in paths}
 
     def verify_payloads(self, payloads):
@@ -54,6 +55,53 @@ class CombatMediaPackageTest(unittest.TestCase):
                         texture = shader.split(b"\0", 1)[0].decode("ascii")
                         self.assertIn(f"{texture}.tga", self.payloads, texture)
                     offset += surface[11]
+
+    def test_original_charge_models_fit_legacy_md3_limits(self):
+        for name in ("canvas", "waxed", "bomb_world", "bomb_held", "bomb_pickup"):
+            with self.subTest(model=name):
+                data = self.payloads[f"models/parazit/charges/{name}.md3"]
+                header = struct.unpack_from("<4si64s9i", data)
+                self.assertEqual(header[:2], (b"IDP3", 15))
+                self.assertEqual(header[4:7], (1, 0, 1))
+                self.assertEqual(header[-1], len(data))
+                offset = header[10]
+                surface = struct.unpack_from("<4s64s10i", data, offset)
+                verts, triangles = surface[5:7]
+                self.assertTrue(0 < verts <= 512)
+                self.assertTrue(0 < triangles)
+                self.assertEqual(offset + surface[-1], len(data))
+                for i in range(triangles):
+                    indices = struct.unpack_from("<3i", data, offset + surface[7] + i*12)
+                    self.assertTrue(all(0 <= j < verts for j in indices))
+                    self.assertEqual(len(set(indices)), 3)
+                for i in range(verts):
+                    uv = struct.unpack_from("<2f", data, offset + surface[9] + i*8)
+                    self.assertTrue(all(0 <= v <= 1 for v in uv))
+        def bounds(name):
+            data = self.payloads[f"models/parazit/charges/{name}.md3"]
+            header = struct.unpack_from("<4si64s9i", data)
+            return struct.unpack_from("<6f", data, header[8])
+        world = bounds("bomb_world")
+        held = bounds("bomb_held")
+        pickup = bounds("bomb_pickup")
+        self.assertGreater(world[3]-world[0], 16)
+        self.assertLess(held[3]-held[0], world[3]-world[0])
+        self.assertLess(abs(pickup[2]), .1)
+
+    def test_existing_bombs_use_matching_original_media(self):
+        for name in ("bomb", "bombax"):
+            weapon = (ROOT / f"pak/weapons/{name}.weap").read_text()
+            with self.subTest(weapon=name):
+                self.assertIn('missileModel\t\t"models/parazit/charges/bomb_world.md3"', weapon)
+                self.assertIn('pickupModel\t\t"models/parazit/charges/bomb_pickup.md3"', weapon)
+                self.assertEqual(weapon.count('"models/parazit/charges/bomb_held.md3"'), 2)
+                self.assertEqual(weapon.count('"icons/parazit_bomb"'), 2)
+                self.assertRegex(weapon, r'handsModel\s+"models/multiplayer/bomb2?/')
+                self.assertIn('tag_barrel', weapon)
+        shader = self.payloads["scripts/parazit_charges.shader"].decode()
+        self.assertIn("map models/parazit/charges/bomb_metal.tga", shader)
+        header = struct.unpack_from("<BBBHHBHHHHBB", self.payloads["icons/parazit_bomb.tga"])
+        self.assertEqual(header[8:11], (64, 64, 32))
 
     def test_rejects_retired_combat_resources(self):
         for path in (
@@ -114,6 +162,33 @@ class CombatMediaPackageTest(unittest.TestCase):
 
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
+
+    def test_original_watermark_uses_transparent_shader_and_default_registration(self):
+        import hashlib
+        logo = self.payloads["watermark/parazit.tga"]
+        self.assertEqual(hashlib.sha256(logo).hexdigest(), WATERMARK_SHA256)
+        self.assertEqual(struct.unpack_from("<HHB", logo, 12), (512, 512, 32))
+        self.assertEqual(logo[2], 2)
+        self.assertEqual(logo[17] & 15, 8)
+        shade = self.payloads["scripts/parazit_watermark.shader"].decode()
+        self.assertIn("clampmap watermark/parazit.tga", shade)
+        self.assertIn("blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", shade)
+        self.assertIn("alphaGen vertex", shade)
+        source = (ROOT / "src/cgame/cg_servercmds.cpp").read_text()
+        self.assertIn('trap_R_RegisterShaderNoMip("watermark/parazit")', source)
+        draw = (ROOT / "src/cgame/cg_draw.cpp").read_text()
+        self.assertIn("cgs.media.brandedWatermark && !cgs.media.watermark", draw)
+        self.verify_payloads(self.payloads)
+
+    def test_release_rejects_missing_or_corrupted_watermark(self):
+        for path in ("watermark/parazit.tga", "scripts/parazit_watermark.shader"):
+            with self.subTest(path=path):
+                without = dict(self.payloads)
+                del without[path]
+                with self.assertRaisesRegex(ValueError, "missing combat media"):
+                    self.verify_payloads(without)
+                with self.assertRaisesRegex(ValueError, "unexpected bytes"):
+                    self.verify_payloads({**self.payloads, path: b"incorrect"})
 
     def test_rejects_missing_shader(self):
         payloads = {p: d for p, d in self.payloads.items() if not p.endswith(".shader")}

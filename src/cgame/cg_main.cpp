@@ -286,6 +286,34 @@ vmCvar_t	cg_instanttapout;
 vmCvar_t	cg_debugSkills;
 vmCvar_t cg_liveStats;
 vmCvar_t cg_compactSelector;
+vmCvar_t cg_advancedHealthIndicator;
+vmCvar_t cg_constructionProgress;
+vmCvar_t cg_parazitObjectiveProgress;
+vmCvar_t cg_bleedingIndicator;
+vmCvar_t cg_hitmarker;
+vmCvar_t cg_hitmarkerDuration;
+vmCvar_t cg_hitmarkerPalette;
+vmCvar_t cg_hitmarkerElimination;
+vmCvar_t cg_hitmarkerEliminationSound;
+vmCvar_t cg_damageIndicator;
+vmCvar_t cg_damageIndicatorPalette;
+vmCvar_t cg_damageIndicatorOpacity;
+vmCvar_t cg_damageIndicatorDuration;
+vmCvar_t cg_damageIndicatorIntensity;
+vmCvar_t cg_shellShockEffects;
+vmCvar_t cg_parazitSuppression;
+vmCvar_t cg_parazitDisguiseStatus;
+vmCvar_t cg_parazitWeaponRecoil;
+vmCvar_t cg_parazitRecoilScale;
+vmCvar_t cg_parazitRecoilRecovery;
+vmCvar_t cg_parazitRecoilMaxAngle;
+vmCvar_t cg_parazitWoundEffects;
+vmCvar_t cg_parazitWoundIntensity;
+vmCvar_t cg_parazitWoundMinInterval;
+vmCvar_t cg_parazitMuzzleFlash;
+vmCvar_t cg_parazitImpactEffects;
+vmCvar_t cg_parazitSmokeDetail;
+vmCvar_t cg_parazitAnnouncer;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
 
@@ -312,6 +340,8 @@ vmCvar_t	cg_pmblock;
 vmCvar_t	cg_drawDisconnectIcon;
 vmCvar_t	cg_popupTime;
 vmCvar_t	cg_popupFadeTime;
+vmCvar_t	cg_parazitKillFeedAnim;
+vmCvar_t	cg_parazitKillFeedAnimTime;
 vmCvar_t	cg_popupWaitTime;
 vmCvar_t	cg_numPopups;
 vmCvar_t	cg_drawClock;
@@ -349,6 +379,7 @@ vmCvar_t	cg_drawSpawnShieldTimer;
 vmCvar_t	cg_drawCam;
 vmCvar_t	cg_parazitMissileCamTypes;
 vmCvar_t	cg_parazitKillCam;
+vmCvar_t	cg_parazitCinematicDeathCam;
 vmCvar_t	cg_parazitSupportCam;
 vmCvar_t	cg_parazitObjectiveCam;
 vmCvar_t	cg_parazitDynamiteVariant;
@@ -364,6 +395,7 @@ vmCvar_t cg_parazitScoreboardRank;
 
 // Artillery Hints
 vmCvar_t	cg_artilleryHints;
+vmCvar_t cg_parazitArtilleryAlert;
 
 typedef struct {
 	vmCvar_t	*vmCvar;
@@ -581,6 +613,34 @@ cvarTable_t		cvarTable[] = {
 	{ NULL,					"cg_etVersion",		"",		CVAR_USERINFO | CVAR_ROM },
 	{ &cg_liveStats, "cg_liveStats", "0", CVAR_ARCHIVE },
 	{ &cg_compactSelector, "cg_compactSelector", "0", CVAR_ARCHIVE },
+	{ &cg_advancedHealthIndicator, "cg_advancedHealthIndicator", "0", CVAR_ARCHIVE | CVAR_USERINFO },
+	{ &cg_constructionProgress, PARAZIT_CONSTRUCTION_HUD_CAPABILITY, "0", CVAR_ARCHIVE | CVAR_USERINFO },
+    { &cg_parazitObjectiveProgress, "cg_parazitObjectiveProgress", "0", CVAR_ARCHIVE },
+	{ &cg_bleedingIndicator, "cg_bleedingIndicator", "0", CVAR_ARCHIVE },
+	{ &cg_hitmarker, "cg_hitmarker", "0", CVAR_ARCHIVE },
+	{ &cg_hitmarkerDuration, "cg_hitmarkerDuration", "300", CVAR_ARCHIVE },
+	{ &cg_hitmarkerPalette, "cg_hitmarkerPalette", "0", CVAR_ARCHIVE },
+	{ &cg_hitmarkerElimination, "cg_hitmarkerElimination", "0", CVAR_ARCHIVE },
+	{ &cg_hitmarkerEliminationSound, "cg_hitmarkerEliminationSound", "0", CVAR_ARCHIVE },
+	{ &cg_damageIndicator, "cg_damageIndicator", "0", CVAR_ARCHIVE },
+	{ &cg_damageIndicatorPalette, "cg_damageIndicatorPalette", "0", CVAR_ARCHIVE },
+	{ &cg_damageIndicatorOpacity, "cg_damageIndicatorOpacity", "80", CVAR_ARCHIVE },
+	{ &cg_damageIndicatorDuration, "cg_damageIndicatorDuration", "650", CVAR_ARCHIVE },
+	{ &cg_damageIndicatorIntensity, "cg_damageIndicatorIntensity", "100", CVAR_ARCHIVE },
+	{ &cg_shellShockEffects, "cg_shellShockEffects", "7", CVAR_ARCHIVE },
+	{ &cg_parazitSuppression, "cg_parazitSuppression", "0", CVAR_ARCHIVE },
+	{ &cg_parazitDisguiseStatus, "cg_parazitDisguiseStatus", "0", CVAR_ARCHIVE },
+	{ &cg_parazitWeaponRecoil, "cg_parazitWeaponRecoil", "0", CVAR_ARCHIVE },
+	{ &cg_parazitRecoilScale, "cg_parazitRecoilScale", "100", CVAR_ARCHIVE },
+	{ &cg_parazitRecoilRecovery, "cg_parazitRecoilRecovery", "100", CVAR_ARCHIVE },
+	{ &cg_parazitRecoilMaxAngle, "cg_parazitRecoilMaxAngle", "12", CVAR_ARCHIVE },
+	{ &cg_parazitWoundEffects, "cg_parazitWoundEffects", "0", CVAR_ARCHIVE },
+	{ &cg_parazitWoundIntensity, "cg_parazitWoundIntensity", "100", CVAR_ARCHIVE },
+	{ &cg_parazitWoundMinInterval, "cg_parazitWoundMinInterval", "80", CVAR_ARCHIVE },
+	{ &cg_parazitMuzzleFlash, "cg_parazitMuzzleFlash", "0", CVAR_ARCHIVE },
+	{ &cg_parazitImpactEffects, "cg_parazitImpactEffects", "0", CVAR_ARCHIVE },
+	{ &cg_parazitSmokeDetail, "cg_parazitSmokeDetail", "0", CVAR_ARCHIVE },
+	{ &cg_parazitAnnouncer, "cg_parazitAnnouncer", "0", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },
 
@@ -597,6 +657,8 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_drawDisconnectIcon,"cg_drawDisconnectIcon","0",	CVAR_ARCHIVE },
 	{ &cg_popupTime,		"cg_popupTime",			"0",	CVAR_ARCHIVE },
 	{ &cg_popupFadeTime,	"cg_popupFadeTime",		"2500",	CVAR_ARCHIVE },
+	{ &cg_parazitKillFeedAnim, "cg_parazitKillFeedAnim", "0", CVAR_ARCHIVE },
+	{ &cg_parazitKillFeedAnimTime, "cg_parazitKillFeedAnimTime", "200", CVAR_ARCHIVE },
 	{ &cg_popupWaitTime,	"cg_popupWaitTime",		"5000",	CVAR_ARCHIVE },
 	{ &cg_numPopups,		"cg_numPopups",			"10",	CVAR_ARCHIVE },
 	{ &cg_drawClock,		"cg_drawClock",			"0",	CVAR_ARCHIVE },
@@ -635,6 +697,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_drawCam, "cg_drawCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitMissileCamTypes, "cg_parazitMissileCamTypes", "47", CVAR_ARCHIVE },
 	{ &cg_parazitKillCam, "cg_parazitKillCam", "1", CVAR_ARCHIVE },
+	{ &cg_parazitCinematicDeathCam, "cg_parazitCinematicDeathCam", "0", CVAR_ARCHIVE },
 	{ &cg_parazitSupportCam, "cg_parazitSupportCam", "0", CVAR_ARCHIVE },
 	{ &cg_parazitObjectiveCam, "cg_parazitObjectiveCam", "1", CVAR_ARCHIVE },
 	{ &cg_parazitDynamiteVariant, "cg_parazitDynamiteVariant", "0", CVAR_ARCHIVE },
@@ -650,6 +713,7 @@ cvarTable_t		cvarTable[] = {
 
 	// Artillery Hints
 	{ &cg_artilleryHints, "cg_artilleryHints", "1", CVAR_ARCHIVE },
+	{ &cg_parazitArtilleryAlert, "cg_parazitArtilleryAlert", "0", CVAR_ARCHIVE },
 
 	//bani - demo recording cvars
 	{ &cl_demorecording, "cl_demorecording", "0", CVAR_ROM },
@@ -772,6 +836,10 @@ void CG_UpdateCvars( void ) {
             trap_Cvar_Update( cv->vmCvar );
             if(cv->modificationCount != cv->vmCvar->modificationCount) {
                 cv->modificationCount = cv->vmCvar->modificationCount;
+
+                if (cv->vmCvar == &cg_parazitSuppression || cv->vmCvar == &cg_draw2D) cg.suppression = {};
+                if (cv->vmCvar == &cg_artilleryHints) cg.artilleryHintActive = false;
+                if (cv->vmCvar == &cg_parazitDisguiseStatus) cg.disguiseLost = {};
 
                 // Check if we need to update any client flags to be sent to the server
                 if (cv->vmCvar == &cg_autoAction || cv->vmCvar == &cg_autoReload ||
@@ -1375,6 +1443,8 @@ static void CG_RegisterSounds( void ) {
 	cgs.media.sfx_airstrikeDist =	trap_S_RegisterSound( "sound/weapons/airstrike/airstrike_expl_far.wav", qfalse );
 
 	cgs.media.sfx_parazitExplosionTail = trap_S_RegisterSound( "sound/parazit/explosion_tail.wav", qfalse );
+	cgs.media.sfx_parazitShellShockRing = trap_S_RegisterSound( "sound/parazit/shellshock_ring.wav", qfalse );
+	cgs.media.sfx_parazitAnnouncerReady = trap_S_RegisterSound( "sound/parazit/announcer_ready.wav", qfalse );
 	cgs.media.sfx_dynamiteexp =		trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl.wav", qfalse );
 	cgs.media.sfx_dynamiteexpDist = trap_S_RegisterSound( "sound/weapons/dynamite/dynamite_expl_far.wav", qfalse );
 
@@ -1778,6 +1848,7 @@ static void CG_RegisterGraphics( void ) {
 	// Jaybird - Watermark (loaded when "xcs m" server command arrives)
 	// Watermark data is sent via RPCS to avoid gamestate overflow
 	cgs.media.watermark			= 0;
+	cgs.media.brandedWatermark = false;
 	cgs.media.watermarkFadeAfter	= 0;
 	cgs.media.watermarkFadeTime		= 0;
 
@@ -3022,6 +3093,9 @@ Will perform callbacks to make the loading info screen update.
 #define DEBUG_INITPROFILE_EXEC(f) if( developer.integer ) { CG_Printf("^5%s passed in %i msec\n", f, elapsed = trap_Milliseconds()-dbgTime );  dbgTime += elapsed; }
 #endif // _DEBUG
 void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qboolean demoPlayback ) {
+    trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+    for (const char* field : {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");
+
 	CG_ResetParazitProfileCommand();
     BG_InitWeaponScriptState();
     CG_ClearForcedCvars();
@@ -3356,6 +3430,9 @@ Called before every level change or subsystem restart
 =================
 */
 void CG_Shutdown( void ) {
+    trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
+    for (const char* field : {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");
+
 	// some mods may need to do cleanup work here,
 	// like closing files or archiving session data
 

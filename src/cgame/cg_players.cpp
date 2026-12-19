@@ -175,6 +175,7 @@ void CG_NewClientInfo( int clientNum ) {
 	// team
 	v = Info_ValueForKey( configstring, "t" );
 	newInfo.team = (team_t)atoi( v );
+	newInfo.teamHealthKnown = ci->infoValid && ci->team == newInfo.team && ci->teamHealthKnown;
 
 	// class
 	v = Info_ValueForKey( configstring, "c" );

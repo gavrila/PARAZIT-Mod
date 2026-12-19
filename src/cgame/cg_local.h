@@ -548,6 +548,7 @@ typedef struct clientInfo_s {
 	int				score;			// updated by score servercmds
 	int				location[3];	// location in 2d for team mode
 	int				health;			// you only get this info about your teammates
+	bool				teamHealthKnown; // received from a validated team-info row
 	int				curWeapon;
 	int				powerups;		// so can display quad/flag status
 	int				breathPuffTime;
@@ -922,6 +923,7 @@ typedef struct {
 
 	// artillery hint
 	int			artilleryHintTime;
+	bool artilleryHintActive;
 
 	// Jaybird - bprinting
 	int			bPrintTime;
@@ -945,8 +947,7 @@ typedef struct {
 	int			deathNotifyTime;         // Time when death notification was shown
 	char		deathNotifyText[256];    // Death notification text
 	qboolean	deathNotifyIsRevenged;   // Did enemy get revenge on me?
-	int			killCamClientNum;        // Private kill-cam target from the death command
-	int			killCamEndTime;          // Short camera lifetime; never used by spectators
+	struct { int clientNum; int start; int team; int spawn; bool active; } killCam;
 	struct {
 		const char *label;
 		int sender;
@@ -961,6 +962,47 @@ typedef struct {
 		int status;
 		int expires;
 	} tacticalAmmo;
+	struct {
+		int oid;
+		int stage;
+		int stages;
+		int expires;
+		int received;
+	} constructionHud;
+	struct {
+		int time;
+		int kind; // existing server hit notice: 0 none, 1 body, 2 head
+		int eliminationTime;
+		bool eliminationActive; // private server xkill notice
+	} hitmarker;
+	struct {
+		int time;
+		int damage; // existing local playerstate damage count; zero means inactive
+		int sourceYaw; // quantized world yaw; -1 means no horizontal direction
+	} damageIndicator;
+	qboolean	bleedingActive;          // private server xbleed state for the local player
+	struct {
+		int clientNum;
+		int armSeverity;
+		int legSeverity;
+		int bleeding;
+		int expires;
+	} injuryHud;
+	// Private server xshellshock state for the local player only. Effects are
+	// client preferences; the server remains authoritative for intensity/life.
+	struct {
+		int severity;
+		int expires;
+		int intensity;
+		int startTime;
+		int duration;
+	} shellShock;
+	struct {
+		int time;
+		float strength;
+	} suppression; // visual-only local impact cue
+	struct { int time; int weapon; bool active; } meleeSwing;
+	struct { int time; bool active; } disguiseLost; // local snapshot transition
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
 
@@ -1704,6 +1746,8 @@ typedef struct {
 
 	sfxHandle_t	sfx_dynamiteexp;
 	sfxHandle_t	sfx_parazitExplosionTail;
+	sfxHandle_t	sfx_parazitShellShockRing;
+	sfxHandle_t	sfx_parazitAnnouncerReady;
 	sfxHandle_t sfx_dynamiteexpDist;
 	sfxHandle_t	sfx_spearhit;
 	sfxHandle_t	sfx_knifehit[5];
@@ -2344,6 +2388,7 @@ typedef struct {
 
 	int					sv_missileCams;     // g_missileCams from server (bitflags)
 	qboolean				sv_objectiveCam;    // g_parazitObjectiveCam server authorization
+	bool sv_multiView; // optional spectator portals
 	int					sv_customClassMaxHP; // g_classesMaxHP active (any class has non-zero)
 } cgs_t;
 
@@ -2541,6 +2586,35 @@ extern vmCvar_t			cg_drawRoundTimer;
 extern vmCvar_t			cg_debugSkills;
 extern vmCvar_t cg_liveStats;
 extern vmCvar_t cg_compactSelector;
+extern vmCvar_t cg_advancedHealthIndicator;
+extern vmCvar_t cg_constructionProgress;
+extern vmCvar_t cg_parazitObjectiveProgress;
+extern vmCvar_t cg_bleedingIndicator;
+extern vmCvar_t cg_hitmarker;
+extern vmCvar_t cg_hitmarkerDuration;
+extern vmCvar_t cg_hitmarkerPalette;
+extern vmCvar_t cg_hitmarkerElimination;
+extern vmCvar_t cg_hitmarkerEliminationSound;
+extern vmCvar_t cg_damageIndicator;
+extern vmCvar_t cg_damageIndicatorPalette;
+extern vmCvar_t cg_damageIndicatorOpacity;
+extern vmCvar_t cg_damageIndicatorDuration;
+extern vmCvar_t cg_damageIndicatorIntensity;
+extern vmCvar_t cg_shellShockEffects;
+extern vmCvar_t cg_parazitSuppression;
+extern vmCvar_t cg_parazitDisguiseStatus;
+bool CG_LocalSuppressionEligible();
+extern vmCvar_t cg_parazitWeaponRecoil;
+extern vmCvar_t cg_parazitRecoilScale;
+extern vmCvar_t cg_parazitRecoilRecovery;
+extern vmCvar_t cg_parazitRecoilMaxAngle;
+extern vmCvar_t cg_parazitWoundEffects;
+extern vmCvar_t cg_parazitWoundIntensity;
+extern vmCvar_t cg_parazitWoundMinInterval;
+extern vmCvar_t cg_parazitMuzzleFlash;
+extern vmCvar_t cg_parazitImpactEffects;
+extern vmCvar_t cg_parazitSmokeDetail;
+extern vmCvar_t cg_parazitAnnouncer;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 
@@ -2568,6 +2642,8 @@ extern	vmCvar_t		cg_althud;
 extern	vmCvar_t		cg_drawDisconnectIcon;
 extern	vmCvar_t		cg_popupTime;
 extern	vmCvar_t		cg_popupFadeTime;
+extern vmCvar_t cg_parazitKillFeedAnim;
+extern vmCvar_t cg_parazitKillFeedAnimTime;
 extern	vmCvar_t		cg_popupWaitTime;
 extern	vmCvar_t		cg_numPopups;
 extern	vmCvar_t		cg_drawClock;
@@ -2605,6 +2681,7 @@ extern	vmCvar_t		cg_drawSpawnShieldTimer;
 extern	vmCvar_t		cg_drawCam;
 extern	vmCvar_t		cg_parazitMissileCamTypes;
 extern	vmCvar_t		cg_parazitKillCam;
+extern	vmCvar_t		cg_parazitCinematicDeathCam;
 extern	vmCvar_t		cg_parazitSupportCam;
 extern	vmCvar_t		cg_parazitObjectiveCam;
 extern	vmCvar_t		cg_parazitDynamiteVariant;
@@ -2620,6 +2697,8 @@ extern vmCvar_t cg_parazitScoreboardRank;
 
 // Artillery Hints
 extern	vmCvar_t		cg_artilleryHints;
+extern vmCvar_t cg_parazitArtilleryAlert;
+bool CG_LocalArtilleryHintEligible();
 
 //
 // cg_main.c
@@ -2777,6 +2856,7 @@ bool CG_DrawArtilleryCamera();
 void CG_DrawMissileCamera( void );
 int CG_MissileCameraBitForWeapon( weapon_t weapon );
 void CG_DrawKillCam( void );
+bool CG_DrawSpectatorMultiView( void );
 void CG_DrawSupportCamera( void );
 void CG_GetHudBackgroundColor( vec4_t out );
 void CG_GetHudBorderColor( vec4_t out );
@@ -3057,6 +3137,7 @@ void CG_GibPlayer( centity_t *cent, vec3_t playerOrigin, vec3_t gdir );
 void CG_LoseHat		( centity_t *cent, vec3_t dir );	//----(SA)	added
 
 void CG_Bleed( vec3_t origin, int entityNum );
+void CG_ParazitWoundEffects( vec3_t origin, int entityNum, qboolean headshot );
 
 localEntity_t *CG_MakeExplosion( vec3_t origin, vec3_t dir,
 								qhandle_t hModel, qhandle_t shader, int msec,
@@ -3225,6 +3306,7 @@ void CG_scores_cmd(void);
 // cg_playerstate.c
 //
 void CG_Respawn( qboolean revived );
+bool CG_LocalCombatHudTransition(const playerState_t *ps, const playerState_t *ops);
 void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops );
 
 //

@@ -4262,6 +4262,7 @@ static bind_t g_bindings[] = {
 	{ "+reload",		'r',		-1,	K_END,			-1,	-1,	-1 },
 	{ "shareclip",      -1,         -1, -1,             -1, -1, -1 },
 	{ "cpr",            -1,         -1, -1,             -1, -1, -1 },
+	{ "weaponmelee",    -1,         -1, -1,             -1, -1, -1 },
 	{ "scorePage",      -1,         -1, -1,             -1, -1, -1 },
 	{ "+scores",		K_TAB,		-1,	K_TAB,			-1,	-1,	-1 },
 	{ "+stats",			K_ALT,		-1,	K_F9,			-1,	-1,	-1 },

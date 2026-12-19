@@ -76,6 +76,7 @@ namespace objects {
 
     Cvar bg_proneDelay         ( "g_proneDelay",          "0",   CVAR_PARAZITINFO );
 
+    Cvar bg_sniperBreath      ( "g_parazitSniperBreath", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO );
     Cvar bg_doubleJump         ( "g_doubleJump",          "0",   CVAR_PARAZITINFO );
     Cvar bg_djHeight           ( "g_djHeight",            "1.4", CVAR_PARAZITINFO );
     Cvar bg_weaponsenable      ( "g_weaponsenable",       "0",   CVAR_PARAZITINFO );
@@ -175,6 +176,8 @@ namespace priv {
     namespace base {
         const Privilege 
             adminChat       ( Privilege::TYPE_BEHAVIORAL, "adminChat" ),
+            reportReview    ( Privilege::TYPE_BEHAVIORAL, "reportReview" ),
+            evidenceReview  ( Privilege::TYPE_BEHAVIORAL, "evidenceReview" ),
             balanceImmunity ( Privilege::TYPE_BEHAVIORAL, "balanceImmunity" ),
             banPermanent    ( Privilege::TYPE_BEHAVIORAL, "banPermanent" ), 
             censorImmunity  ( Privilege::TYPE_BEHAVIORAL, "censorImmunity" ),

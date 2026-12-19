@@ -3,7 +3,7 @@
 #define WINDOW_X        16
 #define WINDOW_Y        16
 #define WINDOW_WIDTH    608
-#define WINDOW_HEIGHT   402
+#define WINDOW_HEIGHT   444
 #define GROUP_NAME      "grpxDisplay"
 
 #include "ui/menumacros.h"
@@ -29,17 +29,22 @@ menuDef {
 	// LINKE SPALTE //
 
 	// Draw Options
-	SUBWINDOW( LEFT_X, 32, (SUBWINDOW_WIDTH), 138, "^oDRAW" )
-	YESNO(  LEFT_X+2, 48,  (SUBWINDOW_WIDTH)-4, 10, "^7Muzzle Flash:",     .2, 8, "cg_muzzleFlash",     "^0Toggle Muzzle Flash" )
+	SUBWINDOW( LEFT_X, 32, (SUBWINDOW_WIDTH), 140, "^oDRAW" )
+	YESNO(  LEFT_X+2, 48,  142, 10, "^7Muzzle Flash:",     .2, 8, "cg_muzzleFlash",     "^0Toggle Muzzle Flash" )
+	YESNO(  LEFT_X+150, 48, 142, 10, "^7Flash Lighting:",     .2, 8, "cg_parazitMuzzleFlash",     "Optional short local light using the weapon's existing muzzle color." )
 	MULTI(  LEFT_X+2, 60,  (SUBWINDOW_WIDTH)-4, 10, "^7Bullet Tracers:",   .2, 8, "cg_tracers",         cvarFloatList { "^1No" 0 "^dYes" 1 "^dYes, but not my own" 2 }, "^0Toggle Bullet Tracers" )
 	YESNO(  LEFT_X+2, 72,  (SUBWINDOW_WIDTH)-4, 10, "^7Explosions:",       .2, 8, "cg_wolfParticles",   "^0Toggle Explosions" )
-	YESNO(  LEFT_X+2, 84,  (SUBWINDOW_WIDTH)-4, 10, "^7Smoke:",            .2, 8, "cg_smokeparticles",  "^0Toggle Smoke Particles" )
-	YESNO(  LEFT_X+2, 96,  (SUBWINDOW_WIDTH)-4, 10, "^7Impact Particles:", .2, 8, "cg_impactparticles", "^0Toggle Impact Particles" )
-	YESNO(  LEFT_X+2, 108, (SUBWINDOW_WIDTH)-4, 10, "^7Trails:",           .2, 8, "cg_trailparticles",  "^0Toggle Grenade, Panzer, and Mortar Trails" )
+	YESNO(  LEFT_X+2, 84,  142, 10, "^7Smoke:",            .2, 8, "cg_smokeparticles",  "^0Toggle Smoke Particles" )
+	YESNO(  LEFT_X+150, 84, 142, 10, "^7Smoke Detail:",      .2, 8, "cg_parazitSmokeDetail", "Optional denser grenade smoke using the existing bounded sprite pool." )
+	YESNO(  LEFT_X+150, 108, 142, 10, "^7PARAZIT Cue:",      .2, 8, "cg_parazitAnnouncer", "Optional original PARAZIT round-ready audio cue." )
+	YESNO(  LEFT_X+2, 96,  142, 10, "^7Impact FX:", .2, 8, "cg_impactparticles", "^0Toggle Impact Particles" )
+	YESNO(  LEFT_X+150, 96, 142, 10, "^7Impact Detail:", .2, 8, "cg_parazitImpactEffects", "Optional extra dust/debris burst using existing impact materials." )
+	YESNO(  LEFT_X+2, 108, 142, 10, "^7Trails:",           .2, 8, "cg_trailparticles",  "^0Toggle Grenade, Panzer, and Mortar Trails" )
 	YESNO(  LEFT_X+2, 120, (SUBWINDOW_WIDTH)-4, 10, "^7Player Shadows:",   .2, 8, "cg_shadows",         "^0Toggle player shadows" )
-	MULTI(  LEFT_X+2, 132, (SUBWINDOW_WIDTH)-4, 10, "^7Draw Gun Color:",   .2, 8, "cg_drawgun",         cvarFloatList { "^1Remove gun" 0 "^dEnable Gun" 1 "^0black" 2 "^1red" 3 "^2green" 4 "^3yellow" 5 "^4blue" 6 "^5cyan" 7 "^6magenta" 8 "^7white" 9 "^8orange" 10 "^9gray" 11 "^:light gray" 12 "^<dark green" 13 "^=olive" 14 "^>dark blue" 15 "^?dark red" 16 "^@brown" 17 "^alight orange" 18 "^bteal" 19 "^cpurple" 20 "^dsky blue" 21 "^eviolet" 22 "^fsteel blue" 23 "^glight green" 24 "^hforest green" 25 "^ired-pink" 26 "^jdark red" 27 "^ltan" 29 "^molive" 30 "^nlight yellow" 31 }, "Gun Alpha Color" )
-	SLIDER( LEFT_X+2, 144, (SUBWINDOW_WIDTH)-4, 10, "^7Drawgun Alpha:",     .2, 8, "cg_drawgunalpha" 1 0 255, "Change visibility of the gun" )
-	YESNO(  LEFT_X+2, 156,  (SUBWINDOW_WIDTH)-4, 10, "^7Missile Cam:",     .2, 8, "cg_drawcam",     "^0Toggle missile camera; configure feeds in PARAZIT Options > Cameras." )
+	MULTI(  LEFT_X+2, 132, (SUBWINDOW_WIDTH)-4, 10, "^7Draw Gun Color:",   .18, 8, "cg_drawgun",         cvarFloatList { "^1Remove gun" 0 "^dEnable Gun" 1 "^0black" 2 "^1red" 3 "^2green" 4 "^3yellow" 5 "^4blue" 6 "^5cyan" 7 "^6magenta" 8 "^7white" 9 "^8orange" 10 "^9gray" 11 "^:light gray" 12 "^<dark green" 13 "^=olive" 14 "^>dark blue" 15 "^?dark red" 16 "^@brown" 17 "^alight orange" 18 "^bteal" 19 "^cpurple" 20 "^dsky blue" 21 "^eviolet" 22 "^fsteel blue" 23 "^glight green" 24 "^hforest green" 25 "^ired-pink" 26 "^jdark red" 27 "^ltan" 29 "^molive" 30 "^nlight yellow" 31 }, "Gun Alpha Color" )
+	SLIDER( LEFT_X+2, 148, (SUBWINDOW_WIDTH)-4, 10, "^7Drawgun Alpha:",     .18, 8, "cg_drawgunalpha" 1 0 255, "Change visibility of the gun" )
+	YESNO(  LEFT_X+2, 162,  142, 10, "^7Missile Cam:",     .2, 8, "cg_drawcam",     "^0Toggle missile camera; configure feeds in PARAZIT Options > Cameras." )
+	YESNO( LEFT_X+150, 162, 144, 10, "^7Suppression:", .2, 8, "cg_parazitSuppression", "Subtle screen edges on nearby visible enemy wall impacts, without sound or gameplay penalties." )
 
 	
 
@@ -62,11 +67,12 @@ menuDef {
 	YESNO(  LEFT_X+2, 324, (SUBWINDOW_WIDTH)-4, 10, "^7Wounded Player Names:",  .2, 8, "cg_woundedNames",        "Draw names above players waiting for revives" )
 	YESNO(  LEFT_X+2, 336, (SUBWINDOW_WIDTH)-4, 10, "^7Descriptive Text:",      .2, 8, "cg_descriptiveText",     "Show Spectator Info" )
 	MULTI(  LEFT_X+2, 348, (SUBWINDOW_WIDTH)-4, 10, "^7Spectator Names:",      .2, 8, "cg_drawSpectatorNames",      cvarFloatList { "^dOff" 0 "^dShow (1)" 1 "^dShow (2)" 2 }, "Show spectator names" )
-	YESNO(  LEFT_X+2, 360, (SUBWINDOW_WIDTH)-4, 10, "^7Kill Notification:",      .2, 8, "cg_drawKillNotifications",     "Show kill notification" )
+	YESNO(  LEFT_X+2, 360, 142, 10, "^7Kill Notification:", .2, 8, "cg_drawKillNotifications", "Show kill notification" )
+	YESNO( LEFT_X+150, 360, 144, 10, "^7Disguise status:", .2, 8, "cg_parazitDisguiseStatus", "Label your own active disguise and briefly show disguise loss. No additional enemy detection." )
 	// RECHTE SPALTE //
 
 	// Utilities
-	SUBWINDOW( RIGHT_X, 32, (SUBWINDOW_WIDTH), 148, "^oUTILITIES" )
+	SUBWINDOW( RIGHT_X, 32, (SUBWINDOW_WIDTH), 150, "^oUTILITIES" )
 	MULTI(  RIGHT_X+2, 48,  (SUBWINDOW_WIDTH)-4, 10, "^7Frames Per Second:",        .2, 8, "cg_drawfps",     cvarFloatList { "^dOff" 0 "^dOn" 1 }, "Show Frames Per Second" )
 	MULTI(  RIGHT_X+2, 60,  (SUBWINDOW_WIDTH)-4, 10, "^7Show Lag-O-Meter:",         .2, 8, "cg_lagometer",   cvarFloatList { "^dOff" 0 "^dOn" 1 }, "Show the Lag-O-Meter" )
 	MULTI(  RIGHT_X+2, 72,  (SUBWINDOW_WIDTH)-4, 10, "^7Draw Ping:",                .2, 8, "cg_drawPing",    cvarFloatList { "^dOff" 0 "^dOn" 1 }, "Draw Ping" )
@@ -76,8 +82,9 @@ menuDef {
 	SLIDER( RIGHT_X+2, 120, (SUBWINDOW_WIDTH)-4, 10, "^7Speedometer Delay:", .2, 8, "cg_speedRefresh" 25 0 1000, "Speed display refresh interval in milliseconds" )
 	MULTI(  RIGHT_X+2, 132, (SUBWINDOW_WIDTH)-4, 10, "^7Country Flags:",            .2, 8, "cg_countryflags", cvarFloatList { "^dOff" 0 "^dOn" 1 }, "Draw Country Flags" )
 	MULTI(  RIGHT_X+2, 144, (SUBWINDOW_WIDTH)-4, 10, "^7Objective Hints:",          .2, 8, "cg_drawObjectiveIndicators", cvarFloatList { "^dOff" 0 "^dOn" 1 "^dOn+Distance" 2 }, "Draw objective hints" )
-	MULTI(  RIGHT_X+2, 156, (SUBWINDOW_WIDTH)-4, 10, "^7OBJ hints distance:",  .2, 8, "cg_objectiveIndicatorMaxDist",           cvarFloatList { "^dMax distance" 0 "^d100" 100 "^d200" 200 "^d300" 300 "^d400" 400 "^d500" 500 "^d600" 600 "^d700" 700 "^d800" 800 "^d900" 900 "^d1000" 1000 "^d1100" 1100 "^d1200" 1200 "^d1300" 1300 "^d1400" 1400 "^d1500" 1500 "^d1600" 1600 "^d1700" 1700 "^d1800" 1800 "^d1900" 1900 "^d2000" 2000 }, "hide objective hints, when reaching the value" )
-	YESNO(  RIGHT_X+2, 168, (SUBWINDOW_WIDTH)-4, 10, "^7Friendly Arty Hints:",      .2, 8, "cg_artilleryHints",     "Show friendly artillery hints" )
+	MULTI(  RIGHT_X+2, 158, (SUBWINDOW_WIDTH)-4, 10, "^7Obj. hint dist.:",  .2, 8, "cg_objectiveIndicatorMaxDist",           cvarFloatList { "^dMax distance" 0 "^d100" 100 "^d200" 200 "^d300" 300 "^d400" 400 "^d500" 500 "^d600" 600 "^d700" 700 "^d800" 800 "^d900" 900 "^d1000" 1000 "^d1100" 1100 "^d1200" 1200 "^d1300" 1300 "^d1400" 1400 "^d1500" 1500 "^d1600" 1600 "^d1700" 1700 "^d1800" 1800 "^d1900" 1900 "^d2000" 2000 }, "hide objective hints, when reaching the value" )
+	YESNO(  RIGHT_X+2, 172, 142, 10, "^7Friendly Arty:", .2, 8, "cg_artilleryHints", "Show friendly artillery hints" )
+	YESNO( RIGHT_X+150, 172, 144, 10, "^7Arty alert banner:", .2, 8, "cg_parazitArtilleryAlert", "Replace the stock friendly artillery hint with a high contrast warning banner." )
 
 	// Popups
 	SUBWINDOW( RIGHT_X, 184, (SUBWINDOW_WIDTH), 76, "^oPOPUPS" )
@@ -97,10 +104,31 @@ menuDef {
 
 	SUBWINDOW( RIGHT_X, 342, (SUBWINDOW_WIDTH), 43, "^oCOMBAT EFFECTS" )
 	MULTI( RIGHT_X+2, 357, (SUBWINDOW_WIDTH)-4, 10, "^7Explosion Detail:", .2, 8, "cg_parazitExplosionDetail", cvarFloatList { "^dStock" 0 "^dSmoke" 1 "^dSmoke, debris and sound" 2 "^dFull with lighting" 3 }, "Add nearby effects; use Stock for the original effects" )
-	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dCanvas" 1 "^dWaxed Paper" 2 }, "Choose how unarmed dynamite looks" )
+	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dBrown Bundle" 1 "^dRed-Brown Bundle" 2 }, "Choose how unarmed dynamite looks" )
 
 	YESNO( RIGHT_X+2, 386, 142, 10, "^7Live stats:", .2, 8, "cg_liveStats", "Show score, kills and deaths." )
 	YESNO( RIGHT_X+150, 386, 144, 10, "^7Quick slots:", .2, 8, "cg_compactSelector", "Show selected weapon bank." )
+
+	YESNO( RIGHT_X+2, 398, 142, 10, "^7Advanced health:", .2, 8, "cg_advancedHealthIndicator", "Show maximum health and low-health colors; Medics see teammate HP, distance and current injury severity." )
+	YESNO( RIGHT_X+150, 398, 144, 10, "^7Build progress:", .2, 8, "cg_constructionProgress", "Show construction/repair progress, with objective name and stage on compatible servers." )
+
+	YESNO( RIGHT_X+2, 410, 142, 10, "^7Hitmarker:", .2, 8, "cg_hitmarker", "Visual feedback from your existing enemy hit notices. Hitsounds are controlled separately in Sound." )
+	MULTI( RIGHT_X+150, 410, 144, 10, "^7Hit colors:", .2, 8, "cg_hitmarkerPalette", cvarFloatList { "^dClassic" 0 "^dHigh-vis" 1 }, "Distinct colors/shapes for normal, head and confirmed elimination notices." )
+	SLIDER( RIGHT_X+2, 422, 142, 10, "^7Hit duration:", .2, 8, "cg_hitmarkerDuration" 300 100 750, "Marker duration in milliseconds." )
+	YESNO( RIGHT_X+150, 422, 144, 10, "^7Elimination cue:", .2, 8, "cg_hitmarkerElimination", "Show a distinct confirmed enemy elimination when Hitmarker is enabled." )
+
+	YESNO( LEFT_X+2, 398, 142, 10, "^7Damage direction:", .2, 8, "cg_damageIndicator", "Show the direction of your own incoming damage." )
+	MULTI( LEFT_X+150, 398, 144, 10, "^7Damage color:", .2, 8, "cg_damageIndicatorPalette", cvarFloatList { "^dRed" 0 "^dGold" 1 "^dCyan" 2 "^dWhite" 3 }, "Select a visible color; direction also uses shape and position." )
+	SLIDER( LEFT_X+2, 410, 142, 10, "^7Opacity:", .2, 8, "cg_damageIndicatorOpacity" 80 0 100, "Damage indicator opacity in percent." )
+	SLIDER( LEFT_X+150, 410, 144, 10, "^7Intensity:", .2, 8, "cg_damageIndicatorIntensity" 100 50 200, "Size of the damage indicator in percent." )
+	SLIDER( LEFT_X+2, 422, (SUBWINDOW_WIDTH)-4, 10, "^7Damage duration:", .2, 8, "cg_damageIndicatorDuration" 650 150 1500, "Damage indicator duration in milliseconds." )
+	YESNO( LEFT_X+2, 434, 142, 10, "^7Bleeding cue:", .2, 8, "cg_bleedingIndicator", "Show your own active bleeding state when the server enables the optional system." )
+	MULTI( LEFT_X+150, 434, 144, 10, "^7Shell shock:", .2, 8, "cg_shellShockEffects", cvarFloatList { "^dOff" 0 "^dScreen" 1 "^dScreen+Cam" 3 "^dAll" 7 }, "Client effects for server-enabled shell shock: 1 screen, 2 camera, 4 audio." )
+
+	YESNO( RIGHT_X+2, 434, 142, 10, "^7Kill feed anim.:", .2, 8, "cg_parazitKillFeedAnim", "Animate existing left-side/icon death popups only." )
+	SLIDER( RIGHT_X+150, 434, 144, 10, "^7Animation time:", .2, 8, "cg_parazitKillFeedAnimTime" 200 80 600, "Kill-feed entrance animation duration in milliseconds." )
+
+	YESNO( LEFT_X+2, 446, (SUBWINDOW_WIDTH)-4, 10, "^7Objective progress:", .2, 8, "cg_parazitObjectiveProgress", "Own team map objectives: + complete, - open, X failed, ? not reported. Uses map script status." )
 
 	// Back Button
 	BUTTON( 6, 378, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )

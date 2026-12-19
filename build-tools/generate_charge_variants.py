@@ -1,4 +1,4 @@
-"""Build the original, static MD3 and TGA assets for unarmed charge variants."""
+"""Original stylized WWII-era game props, not replicas of working demolition devices."""
 import math
 from pathlib import Path
 import struct
@@ -6,7 +6,6 @@ import struct
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pak/models/parazit/charges"
 NAME = "models/parazit/charges"
-RING_STEPS = 12
 
 
 class Mesh:
@@ -14,9 +13,10 @@ class Mesh:
         self.vertices = []
         self.triangles = []
 
-    def face(self, points, normal, material):
+    def face(self, points, normal, material, uv=None):
         start = len(self.vertices)
-        uv = ((0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9))
+        if uv is None:
+            uv = ((0.04, 0.04), (0.96, 0.04), (0.96, 0.96), (0.04, 0.96))
         theta = math.atan2(normal[1], normal[0])
         phi = math.acos(normal[2])
         packed = ((round(theta * 255 / math.tau) & 255) << 8) | (round(phi * 255 / math.tau) & 255)
@@ -40,17 +40,77 @@ class Mesh:
         for points, normal in faces:
             self.face(points, normal, material)
 
-    def roll(self, y, z, radius):
-        for i in range(RING_STEPS):
-            a = math.tau * i / RING_STEPS
-            b = math.tau * (i + 1) / RING_STEPS
-            ay, az = y + radius * math.cos(a), z + radius * math.sin(a)
-            by, bz = y + radius * math.cos(b), z + radius * math.sin(b)
-            self.face(((8,ay,az),(-8,ay,az),(-8,by,bz),(8,by,bz)),
-                      (0, math.cos((a+b)/2), math.sin((a+b)/2)), 0)
-            for x, sign in ((-8, -1), (8, 1)):
-                points = ((x,y,z),(x,ay,az),(x,by,bz))
-                self.face(points if sign == 1 else tuple(reversed(points)), (sign,0,0), 2)
+    def faceted(self, points, material, uv=None):
+        a, b, c = points[:3]
+        u = tuple(b[i] - a[i] for i in range(3))
+        v = tuple(c[i] - a[i] for i in range(3))
+        n = (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0])
+        length = math.sqrt(sum(x*x for x in n))
+        if not length:
+            raise ValueError("degenerate face")
+        self.face(points, tuple(max(-1., min(1., x/length)) for x in n), material, uv)
+
+    def tube(self, x0, x1, cy, cz, radius, bevel=False):
+        # Fictional paper prop exterior in model units.
+        profile = [(x0, radius), (x1, radius)]
+        if bevel:
+            profile = [(x0, radius * .82), (x0 + .6, radius),
+                       (x1 - .6, radius), (x1, radius * .82)]
+        sides = 8
+        contours = [[(x, cy + r * math.cos(math.tau*i/sides),
+                      cz + r * math.sin(math.tau*i/sides))
+                     for i in range(sides)] for x, r in profile]
+        for k, (left, right) in enumerate(zip(contours, contours[1:])):
+            for i in range(sides):
+                j=(i+1)%sides
+                self.faceted((left[i],left[j],right[j],right[i]), 0,
+                             ((.04,.04+i*.92/sides),(.04,.04+(i+1)*.92/sides),
+                              (.96,.04+(i+1)*.92/sides),(.96,.04+i*.92/sides)))
+        for contour, sign in ((contours[0],-1),(contours[-1],1)):
+            for i in range(sides):
+                pts=((contour[0][0],cy,cz),contour[i],contour[(i+1)%sides])
+                if sign < 0: pts=tuple(reversed(pts))
+                self.faceted(pts,2,tuple((.5+(p[1]-cy)/(radius*2.15),
+                                          .5+(p[2]-cz)/(radius*2.15)) for p in pts))
+
+    def band(self, x0, x1, contour):
+        # Decorative closed band around a game mesh; no functional details.
+        for i in range(len(contour)):
+            y,z=contour[i]
+            b,c=contour[(i+1)%len(contour)]
+            self.faceted(((x0,y,z),(x0,b,c),(x1,b,c),(x1,y,z)), 1)
+
+    def plated_sphere(self, radius, center_z=0):
+        # A fictional, riveted industrial shell, unrelated to a real device.
+        # Low-poly curved silhouette, with a recessed central seam and separate
+        # broad panels. Geometry stays safely within the legacy renderer budget.
+        profile = ((-.96,.28),(-.77,.64),(-.44,.90),(-.10,.99),
+                   (.10,.99),(.44,.90),(.77,.64),(.96,.28))
+        sides = 12
+        rings = [[(radius*r*math.cos(math.tau*i/sides),
+                   radius*r*math.sin(math.tau*i/sides), center_z+radius*z)
+                  for i in range(sides)] for z,r in profile]
+        for k,(lower,upper) in enumerate(zip(rings,rings[1:])):
+            for i in range(sides):
+                j=(i+1)%sides
+                material = 2 if k == 3 else (1 if k in (0,6) else 0)
+                if k==4 and i==1: material=3
+                self.faceted((lower[i],lower[j],upper[j],upper[i]),material)
+                # Raised exterior decorative straps. Offset them radially
+                # from adjacent panels to avoid coplanar faces.
+                if i in (0,4,8) and k != 3:
+                    def side(a,b,t):
+                        x,y,z=(a[d]*(1-t)+b[d]*t for d in range(3))
+                        return (x*1.045,y*1.045,z)
+                    self.faceted((side(lower[i],lower[j],.30),
+                                  side(lower[i],lower[j],.66),
+                                  side(upper[i],upper[j],.66),
+                                  side(upper[i],upper[j],.30)),1)
+        for contour,sign in ((rings[0],-1),(rings[-1],1)):
+            for i in range(sides):
+                pts=((0,0,contour[0][2]),contour[i],contour[(i+1)%sides])
+                if sign<0: pts=tuple(reversed(pts))
+                self.faceted(pts,1,((.5,.5),(.1,.1),(.9,.1)))
 
     def write(self, name, directory=OUT, shader_directory=NAME, tags=(), skin=None):
         if len(self.vertices) > 512:
@@ -83,36 +143,139 @@ class Mesh:
         )
 
 
-def texture(name, palette, weave):
-    width, height = 128, 32
+# Original bitmap lettering. No imported photos, logos, typefaces or packaging art.
+GLYPHS = {"P": ("11110","10001","10001","11110","10000","10000","10000"),
+          "R": ("11110","10001","10001","11110","10100","10010","10001"),
+          "Z": ("11111","00001","00010","00100","01000","10000","11111"),
+          "A": ("01110","10001","10001","11111","10001","10001","10001"),
+          "D": ("11110","10001","10001","10001","10001","10001","11110"),
+          "E": ("11111","10000","10000","11110","10000","10000","11111"),
+          "M": ("10001","11011","10101","10101","10001","10001","10001"),
+          "O": ("01110","10001","10001","10001","10001","10001","01110"),
+          " ": ("00000",)*7}
+
+
+def texture(name, palette, weave=False, metal=False):
+    tile = 128
+    width, height = tile*4, tile
     pixels = bytearray()
     for y in range(height):
         for x in range(width):
-            red, green, blue = palette[x // 32]
-            grain = ((x * 37 + y * 71 + x * y * 13) % 17) - 8
-            wear = (4 if x % 4 == 0 else -2) + (4 if y % 3 == 0 else -2) if weave else 0
-            pixels.extend(max(0, min(255, v + grain + wear)) for v in (blue, green, red))
+            m, u = divmod(x,tile)
+            red,green,blue = palette[m]
+            grain = ((x*37 + y*71 + x*y*13) % 19) - 9
+            mottling = (((u//5)*31+(y//7)*47+(u//5)*(y//7)*17)%17)-8
+            thread = (3 if u%4==0 else -2)+(4 if y%3==0 else -2) if weave and m in (0,1) else 0
+            # Distressed seam edges, folded paper creases and darkened corners.
+            edge = min(u,y,tile-1-u,tile-1-y)
+            shade = grain + mottling + thread - max(0, 10-edge)*2
+            if m==1 and (u in (9,10,117,118) or y in (9,10,117,118)):
+                shade += 22 if (u+y)%9<6 else -10
+            if not weave and m==0:
+                shade += 8 if u in (6,7,118,119) else (-8 if y%33==0 else 0)
+            if metal:
+                # Broad oxidation, hammered steel, dark panel edges and bright
+                # worn corners, plus cosmetic rivets painted into the atlas.
+                # Smooth deterministic mottling rather than checkerboard
+                # blocks; combine coarse oxidation with fine steel grain.
+                def hash_noise(a,b):
+                    return ((a*101+b*173+a*b*19)%37)-18
+                gx,gy=u/18,y/19
+                ix,iy=math.floor(gx),math.floor(gy)
+                fx,fy=gx-ix,gy-iy
+                broad=(hash_noise(ix,iy)*(1-fx)+hash_noise(ix+1,iy)*fx)*(1-fy)
+                broad+=(hash_noise(ix,iy+1)*(1-fx)+hash_noise(ix+1,iy+1)*fx)*fy
+                shade=grain*.55+broad-max(0,7-edge)*2
+                shade+=5*math.sin(y*.19+u*.04)
+                if m in (0,1,3):
+                    if edge < 3: shade -= 38
+                    elif edge < 6: shade += 24
+                    for rx,ry in ((12,12),(115,12),(12,115),(115,115)):
+                        d=(u-rx)**2+(y-ry)**2
+                        if d<=49:
+                            shade += -35 if d>=36 else (65 if u+y<rx+ry else 15)
+                    if (u+3*y)%53==0 and (u//7+y//11)%3==0: shade+=28
+                if m==2 and edge<5: shade += 12
+            pixels.extend(max(0,min(255,round(v+shade))) for v in (blue,green,red))
+    # Top emblem: understated original stencil on distressed cloth/paper.
+    def put(tile_index,x,y,rgb):
+        if 0<=x<tile and 0<=y<tile:
+            off=(y*width+tile_index*tile+x)*3
+            pixels[off:off+3]=bytes(rgb[::-1])
+    def stencil(tile_index, text, y, scale, rgb):
+        start=(tile-(len(text)*6-1)*scale)//2
+        for i,ch in enumerate(text):
+            for row,pattern in enumerate(GLYPHS[ch]):
+                for col,on in enumerate(pattern):
+                    if on=='1':
+                        for dy in range(scale):
+                            for dx in range(scale):
+                                px=start+(i*6+col)*scale+dx;py=y+row*scale+dy
+                                if (px*7+py*13)%43: put(tile_index,px,py,rgb)
+    stencil(3,"PRZ",35,4,(208,187,145))
+    if not metal:
+        stencil(3,"DEMO",76,2,(197,174,130))
     header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, width, height, 24, 32)
     (OUT / f"{name}.tga").write_bytes(header + pixels)
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    crate = Mesh()
-    crate.box((-8,-5,0), (8,5,8), 0)
-    for x in (-5.5, 4):
-        crate.box((x,-5.2,-0.1), (x+1.5,5.2,8.2), 1)
-    crate.box((-2,-1.8,8), (2,1.8,9), 2)
-    crate.write("canvas")
-    texture("canvas", [(93,91,62), (51,42,30), (116,111,86), (71,63,38)], True)
-    rolls = Mesh()
-    for y, z in ((-3,3), (3,3), (0,7.8)):
-        rolls.roll(y, z, 3.2)
-    for x in (-5, 4):
-        rolls.box((x,-6.1,2.1), (x+1,6.1,10.8), 1)
-    rolls.box((-1.5,-1.3,10.4), (1.5,1.3,11.8), 2)
-    rolls.write("waxed")
-    texture("waxed", [(131,85,54), (54,48,40), (160,128,88), (81,66,42)], False)
+    # Stable filenames retain compatibility with existing archived cvar values.
+    brown=Mesh()
+    for cy,cz in ((-2.0,2.1),(2.0,2.1),(-2.0,5.9),(2.0,5.9)):
+        brown.tube(-8.1+(.25 if cy>0 else 0),8.1,cy,cz,2.15)
+    outline=((-3.25,0), (3.25,0),(4.33,1.3),(4.33,6.65),
+             (3.15,8.15),(-3.15,8.15),(-4.33,6.65),(-4.33,1.3))
+    for x in (-5.1,3.8):
+        brown.band(x,x+1.6,outline)
+    brown.write("canvas")
+    texture("canvas",[(135,95,58),(70,55,36),(105,76,45),(104,77,49)],True)
+    red=Mesh()
+    for cy,cz in ((-2.15,2.2),(2.15,2.2),(0,5.95)):
+        red.tube(-8.4+(.4 if cz>3 else 0),8.4,cy,cz,2.2,True)
+    outline=((-3.2,0),(3.2,0),(4.45,1.6),(4.15,4),
+             (1.5,8.15),(-1.5,8.15),(-4.15,4),(-4.45,1.6))
+    for x in (-5.4,3.8):
+        red.band(x,x+1.65,outline)
+    red.write("waxed")
+    texture("waxed",[(125,58,43),(58,48,37),(110,70,44),(122,67,48)])
+
+    # Same original metallic skin and silhouette on both team variants.
+    # A larger projectile and a compact held form preserve existing animations.
+    for name,radius,z in (("bomb_world",8.8,0),("bomb_held",6.2,0),
+                          ("bomb_pickup",8.8,8.45)):
+        mesh=Mesh()
+        mesh.plated_sphere(radius,z)
+        mesh.write(name,skin="bomb_metal")
+    texture("bomb_metal",[(72,77,75),(113,115,111),(49,53,51),(92,95,88)],
+            metal=True)
+    bomb_icon()
+
+
+def bomb_icon():
+    # Original inventory silhouette with transparency, generated without photos.
+    size=64
+    pixels=bytearray()
+    for y in range(size):
+        for x in range(size):
+            nx=(x-31.5)/26
+            ny=(y-31.5)/26
+            r2=nx*nx+ny*ny
+            if r2>1:
+                pixels.extend((0,0,0,0))
+                continue
+            z=math.sqrt(max(0,1-r2))
+            light=max(0, -.38*nx-.43*ny+.81*z)
+            shade=int(76+100*light)
+            if abs(ny)<.09 or abs(nx)<.035 or abs(abs(nx)-.5)<.027:
+                shade=int(shade*.62)
+            if r2>.91: shade=210
+            pixels.extend((shade-8,shade,shade,255))
+    icons=ROOT/"pak/icons"
+    icons.mkdir(parents=True,exist_ok=True)
+    header=struct.pack("<BBBHHBHHHHBB",0,0,2,0,0,0,0,0,size,size,32,0x28)
+    (icons/"parazit_bomb.tga").write_bytes(header+pixels)
 
 
 if __name__ == "__main__":

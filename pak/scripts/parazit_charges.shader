@@ -15,3 +15,12 @@ models/parazit/charges/waxed
         rgbGen lightingDiffuse
     }
 }
+
+models/parazit/charges/bomb_metal
+{
+    cull none
+    {
+        map models/parazit/charges/bomb_metal.tga
+        rgbGen lightingDiffuse
+    }
+}

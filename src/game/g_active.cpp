@@ -2,6 +2,9 @@
 #include <game/g_antirush.h>
 #include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
+#include "parazit_body_injury_rules.h"
+#include "parazit_explosion_slowdown_rules.h"
+#include <bgame/parazit_artillery_warning_rules.h>
 
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -891,6 +894,9 @@ static void G_MedicRegen( gentity_t* ent )
     // No regeneration for poisoned players
     if (G_IsPoisoned( ent ))
         return;
+	// Healing regeneration must not silently cancel the optional bleed effect.
+	if (G_IsBleeding(ent))
+		return;
 
     // Completely disabled
     if (g_medics.integer & MEDIC_NOREGEN)
@@ -980,6 +986,8 @@ void ClientTimerActions( gentity_t *ent, int msec ) {
 	while( client->timeResidual >= 1000 ) {
 		client->timeResidual -= 1000;
 
+		G_UpdateBleeding(ent);
+
 		// Medic regeneration
         if( client->sess.playerType == PC_MEDIC ) {
             G_MedicRegen( ent );
@@ -1028,6 +1036,8 @@ void ClientTimerRegenCarryOver( gentity_t *ent, int msec ) {
 			continue;
 
 		if (G_IsPoisoned(ent))
+			continue;
+		if (G_IsBleeding(ent))
 			continue;
 
 		// When g_classesMaxHP sets a custom value, cap at exactly STAT_MAX_HEALTH (no overheal)
@@ -1556,12 +1566,27 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 
 	client->ps.aiState = AISTATE_COMBAT;
 	client->ps.gravity = g_gravity.integer;
+	G_UpdateBodyInjuries(ent);
 
 	// set speed
 	client->ps.speed = g_speed.integer;
 
 	if( client->speedScale )				// Goalitem speed scale
 		client->ps.speed = int( client->ps.speed * (client->speedScale * 0.01f) );
+	const int legInjurySeverity = G_GetLegInjurySeverity(ent);
+	if (legInjurySeverity > 0) {
+		const int speedPercent = parazit::LegInjurySpeedPercent(
+			legInjurySeverity, g_parazitLegSpeedPenalty.integer);
+		client->ps.speed = int(client->ps.speed * (speedPercent * 0.01f));
+	}
+	G_UpdateExplosionSlowdown(ent);
+	G_UpdateShellShock(ent);
+	const int explosionSlowSeverity = G_GetExplosionSlowdownSeverity(ent);
+	if (explosionSlowSeverity > 0) {
+		const int speedPercent = parazit::ExplosionSlowdownSpeedPercent(
+			explosionSlowSeverity, g_parazitExplosionSlowPercent.integer);
+		client->ps.speed = int(client->ps.speed * (speedPercent * 0.01f));
+	}
 
 	// set up for pmove
 	oldEventSequence = client->ps.eventSequence;
@@ -1761,6 +1786,7 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 	}
 
 	G_UpdateTacticalAmmoStatus( ent );
+	G_UpdateInjuryHud( ent );
 
 	// Omni-bot: used for class changes, bot will /kill 2 seconds before spawn
 	Bot_Util_CheckForSuicide(ent);
@@ -2066,10 +2092,8 @@ void SpectatorClientEndFrame( gentity_t *ent )
 	// we are at a free-floating spec state for a player,
 	// set speclock status, as appropriate
 	//	 --> Can we use something besides a powerup slot?
-	if(ent->client->pers.mvCount < 1) {
-		ent->client->ps.powerups[PW_BLACKOUT] = (G_blockoutTeam(ent, TEAM_AXIS) * TEAM_AXIS) |
-												(G_blockoutTeam(ent, TEAM_ALLIES) * TEAM_ALLIES);
-	}
+    ent->client->ps.powerups[PW_BLACKOUT] = (G_blockoutTeam(ent, TEAM_AXIS) * TEAM_AXIS) |
+        (G_blockoutTeam(ent, TEAM_ALLIES) * TEAM_ALLIES);
 }
 
 
@@ -2198,6 +2222,13 @@ A fast client will have multiple ClientThink for each ClientEndFrame,
 while a slow client may have multiple ClientEndFrame between ClientThink.
 ==============
 */
+static void G_ClearArtilleryHint(gentity_t *ent) {
+    if (ent->client->pers.lastArtilleryHintTime) {
+        trap_SendServerCommand(ent - g_entities, "artilleryHintOff");
+        ent->client->pers.lastArtilleryHintTime = 0;
+    }
+}
+
 void ClientEndFrame( gentity_t *ent ) {
 	int			i;
 //unlagged - smooth clients #1
@@ -2209,6 +2240,7 @@ void ClientEndFrame( gentity_t *ent ) {
 	ent->client->ps.powerups[PW_BLACKOUT] = 0;
 
 	if (( ent->client->sess.sessionTeam == TEAM_SPECTATOR ) || (ent->client->ps.pm_flags & PMF_LIMBO)) { // JPW NERVE
+		G_ClearArtilleryHint(ent);
 		SpectatorClientEndFrame( ent );
 		return;
 	}
@@ -2386,7 +2418,8 @@ void ClientEndFrame( gentity_t *ent ) {
 
 	// Artillery zone hints - check if player is in friendly artillery zone
 	// Radius 650 = 250 (bomb scatter) + 400 (splash radius), matching original ET values
-	if ( g_artilleryHints.integer ) {
+	if ( g_artilleryHints.integer && ent->health > 0 && ent->client->ps.pm_type == PM_NORMAL &&
+		(ent->client->sess.sessionTeam == TEAM_AXIS || ent->client->sess.sessionTeam == TEAM_ALLIES) ) {
 		qboolean inZone = qfalse;
 		gentity_t *check;
 		int i;
@@ -2412,14 +2445,14 @@ void ClientEndFrame( gentity_t *ent ) {
 			}
 		}
 
-		if ( inZone && level.time - ent->client->pers.lastArtilleryHintTime > 1000 ) {
+		if ( inZone && parazit::ArtilleryWarningRefreshDue(level.time, ent->client->pers.lastArtilleryHintTime) ) {
 			trap_SendServerCommand( ent - g_entities, "artilleryHint" );
-			ent->client->pers.lastArtilleryHintTime = level.time;
+			ent->client->pers.lastArtilleryHintTime = level.time ? level.time : 1;
+		} else if (!inZone) {
+			G_ClearArtilleryHint(ent);
 		}
-		if ( !inZone && ent->client->pers.lastArtilleryHintTime ) {
-			trap_SendServerCommand( ent - g_entities, "artilleryHintOff" );
-			ent->client->pers.lastArtilleryHintTime = 0;
-		}
+	} else {
+		G_ClearArtilleryHint(ent);
 	}
 }
 

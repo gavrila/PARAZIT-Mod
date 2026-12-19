@@ -1,3 +1,4 @@
+#include "parazit_hud_values.h"
 
 
 // cg_playerstate.c -- this file acts on changes in a new playerState_t
@@ -212,6 +213,15 @@ A respawn happened this snapshot
 ================
 */
 void CG_Respawn( qboolean revived ) {
+	cg.killCam = {};
+	cg.hitmarker = {};
+	cg.damageIndicator = {};
+	cg.constructionHud = {};
+	cg.shellShock = {};
+	cg.suppression = {};
+	cg.meleeSwing = {};
+	cg.disguiseLost = {};
+	cg.artilleryHintActive = false;
 	cg.serverRespawning = qfalse;	// Arnout: just in case
 
 	// no error decay on player movement
@@ -374,6 +384,59 @@ void CG_CheckChangedPredictableEvents( playerState_t *ps ) {
 CG_CheckLocalSounds
 ==================
 */
+// Both optional HUD cues consume only the live local player's existing
+// authoritative playerstate fields, before follow/respawn transitions reset them.
+bool CG_LocalCombatHudTransition(const playerState_t *ps, const playerState_t *ops) {
+    return !cg.mapRestart && !cg.demoPlayback && cg.mvTotalClients == 0 &&
+        ps->clientNum == cg.clientNum && ops->clientNum == cg.clientNum &&
+        ps->persistant[PERS_TEAM] == ops->persistant[PERS_TEAM] &&
+        (ps->persistant[PERS_TEAM] == TEAM_AXIS || ps->persistant[PERS_TEAM] == TEAM_ALLIES) &&
+        ps->persistant[PERS_SPAWN_COUNT] == ops->persistant[PERS_SPAWN_COUNT] &&
+        ps->pm_type == PM_NORMAL && ops->pm_type == PM_NORMAL &&
+        ps->stats[STAT_HEALTH] > 0 && ops->stats[STAT_HEALTH] > 0 &&
+        !((ps->pm_flags | ops->pm_flags) & (PMF_FOLLOW | PMF_LIMBO));
+}
+
+static void CG_UpdateCombatHud(const playerState_t *ps, const playerState_t *ops) {
+    if (!CG_LocalCombatHudTransition(ps, ops)) {
+        cg.hitmarker = {};
+        cg.damageIndicator = {};
+        cg.constructionHud = {};
+        cg.shellShock = {};
+        cg.suppression = {};
+        cg.meleeSwing = {};
+        cg.disguiseLost = {};
+        cg.artilleryHintActive = false;
+        return;
+    }
+    if (!cg_parazitDisguiseStatus.integer || ps->stats[STAT_PLAYER_CLASS] != PC_COVERTOPS ||
+        ops->stats[STAT_PLAYER_CLASS] != PC_COVERTOPS || ps->powerups[PW_OPS_DISGUISED]) {
+        cg.disguiseLost = {};
+    } else if (ops->powerups[PW_OPS_DISGUISED]) {
+        cg.disguiseLost.time = cg.time;
+        cg.disguiseLost.active = true;
+    }
+    if (!cg_constructionProgress.integer || ps->stats[STAT_PLAYER_CLASS] != PC_ENGINEER ||
+        ps->serverCursorHint != HINT_CONSTRUCTIBLE) cg.constructionHud = {};
+    if (!cg_hitmarker.integer) {
+        cg.hitmarker = {};
+    } else {
+        if (!cg_hitmarkerElimination.integer) cg.hitmarker.eliminationActive = false;
+        const auto kind = parazit_hud::HitmarkerFromCounters(ops->holdable[HOLDABLE_HIT], ps->holdable[HOLDABLE_HIT]);
+        if (kind != parazit_hud::HitmarkerKind::None) {
+            cg.hitmarker.time = cg.time;
+            cg.hitmarker.kind = static_cast<int>(kind);
+        }
+    }
+    if (!cg_damageIndicator.integer) {
+        cg.damageIndicator = {};
+    } else if (ps->damageEvent != ops->damageEvent && ps->damageCount > 0) {
+        cg.damageIndicator.time = cg.time;
+        cg.damageIndicator.damage = parazit_hud::DamageIndicatorPercent(ps->damageCount, 1, 127);
+        cg.damageIndicator.sourceYaw = parazit_hud::DamageSourceYaw(ps->damageYaw, ps->damagePitch);
+    }
+}
+
 void
 CG_CheckLocalSounds( playerState_t *ps, playerState_t *ops )
 {
@@ -494,6 +557,7 @@ CG_TransitionPlayerState
 */
 void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops )
 {
+	CG_UpdateCombatHud(ps, ops);
 	// OSP - MV client handling
 	if(cg.mvTotalClients > 0) {
 		if (ps->clientNum != ops->clientNum) {

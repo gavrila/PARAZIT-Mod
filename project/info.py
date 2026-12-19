@@ -110,6 +110,7 @@ class Project:
             'versionPoint' : '0',
             'buildDate'    : 'disable',
             'buildRelease' : 'false',
+            'releaseChannel': 'auto',
             'repoURL'      : 'disable',
             'repoUUID'     : 'disable',
             'repoRev'      : 'disable',
@@ -196,10 +197,12 @@ class Project:
         if (len(this.nightly) > 0):
             this.buildStability = 'nightly'
         elif ( toBoolean(this.buildRelease) ):
-            if ( this.versionMinor % 2 ):
-                this.buildStability = 'experimental'
-            else:
-                this.buildStability = 'stable'
+            # PARAZIT release channels are an explicit maintainer choice.
+            # Older metadata without a channel keeps the historical convention.
+            if this.releaseChannel not in ('auto', 'stable', 'experimental'):
+                raise InfoException('Invalid releaseChannel: ' + this.releaseChannel)
+            this.buildStability = (this.releaseChannel if this.releaseChannel != 'auto'
+                                   else ('experimental' if this.versionMinor % 2 else 'stable'))
         else:
             this.buildStability = 'development'
 

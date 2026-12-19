@@ -818,6 +818,12 @@ void G_BuildRoundAwards() {
         char* combat = page == 0 ? level.rpcsCombatAwards : level.rpcsPerformanceAwards;
         combat[0] = 0;
         for (int award = 0; award < PARAZIT_ROUND_AWARDS; ++award) {
+            if (page == 1 && award == 7) {
+                char row[80];
+                Q_strcat(combat, sizeof(level.rpcsCombatAwards),
+                    G_ParazitBestKillRow(row, sizeof(row)) ? row : ";; 0 ");
+                continue;
+            }
             const gclient_t* winner = NULL;
             int score = 0;
             for (int slot = 0; slot < level.maxclients; ++slot) {
