@@ -242,3 +242,11 @@ Ezek a mellékelt sablon megjegyzésként szereplő példái, nem feltétlenül 
 - `!przac_reload` — PRZAC szabályfájlok újratöltése
 
 [PRZAC (EN)](../PRZAC.md)
+
+## Játékparancsok
+
+- `/weaponmelee` — Közelharci támadás fegyverrel (szerverengedély szükséges)
+- `/cpr` — Szanitéc újraélesztés (szerverengedély szükséges)
+- `/hitregions` — Találati zónák munkamenet-statisztikái
+- `/smgranks` — SMG munkamenet-rangsor
+- `/scorePage` — Eredménytábla lapozása

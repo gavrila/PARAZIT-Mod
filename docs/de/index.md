@@ -242,3 +242,11 @@ Dies sind auskommentierte Beispiele der mitgelieferten Vorlage, nicht zwingend S
 - `!przac_reload` — PRZAC-Regeldateien neu laden
 
 [PRZAC (EN)](../PRZAC.md)
+
+## Spielbefehle
+
+- `/weaponmelee` — Nahkampfangriff mit der Waffe (Serverfreigabe erforderlich)
+- `/cpr` — Wiederbelebung durch Sanitäter (Serverfreigabe erforderlich)
+- `/hitregions` — Trefferzonenstatistik der Sitzung
+- `/smgranks` — MP-Rangliste der Sitzung
+- `/scorePage` — Punktetafelseiten wechseln

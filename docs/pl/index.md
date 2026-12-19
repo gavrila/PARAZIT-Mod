@@ -242,3 +242,11 @@ To zakomentowane przykłady z dostarczonego szablonu, niekoniecznie wartości do
 - `!przac_reload` — Przeładuj pliki reguł PRZAC
 
 [PRZAC (EN)](../PRZAC.md)
+
+## Komendy gry
+
+- `/weaponmelee` — Atak wręcz bronią (wymaga włączenia na serwerze)
+- `/cpr` — Resuscytacja medyka (wymaga włączenia na serwerze)
+- `/hitregions` — Statystyki trafionych części ciała w sesji
+- `/smgranks` — Ranking SMG w sesji
+- `/scorePage` — Przełącz strony tabeli wyników

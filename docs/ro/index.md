@@ -242,3 +242,11 @@ Acestea sunt exemple comentate din șablon, nu neapărat valori implicite. Modif
 - `!przac_reload` — Reîncarcă fișierele de reguli PRZAC
 
 [PRZAC (EN)](../PRZAC.md)
+
+## Comenzi de joc
+
+- `/weaponmelee` — Lovitură corp la corp cu arma (necesită activare pe server)
+- `/cpr` — Resuscitare Medic (necesită activare pe server)
+- `/hitregions` — Statistici ale zonelor lovite în sesiune
+- `/smgranks` — Clasament SMG al sesiunii
+- `/scorePage` — Schimbă pagina clasamentului

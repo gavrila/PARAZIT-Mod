@@ -242,3 +242,11 @@ Ces exemples commentés proviennent du modèle fourni et ne sont pas nécessaire
 - `!przac_reload` — Recharger les fichiers de règles PRZAC
 
 [PRZAC (EN)](../PRZAC.md)
+
+## Commandes de jeu
+
+- `/weaponmelee` — Attaque de mêlée avec une arme (activation serveur requise)
+- `/cpr` — Réanimation par le médecin (activation serveur requise)
+- `/hitregions` — Statistiques des zones touchées pendant la session
+- `/smgranks` — Classement SMG de la session
+- `/scorePage` — Changer de page du tableau des scores

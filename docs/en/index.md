@@ -242,3 +242,11 @@ These are commented examples from the shipped template, not necessarily register
 - `!przac_reload` — Reload PRZAC rule files
 
 [PRZAC (EN)](../PRZAC.md)
+
+## Gameplay commands
+
+- `/weaponmelee` — Weapon melee (server must enable it)
+- `/cpr` — Medic CPR (server must enable it)
+- `/hitregions` — Session hit-region statistics
+- `/smgranks` — Session SMG rankings
+- `/scorePage` — Cycle scoreboard pages
