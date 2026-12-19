@@ -1,5 +1,15 @@
 # PARAZIT-Mod changelog
 
+## 3.1.1 (Beta 4)
+
+### Added
+
+- Add server-controlled persistent spectator MultiView: set `g_parazitMultiView "1"` and `g_parazitMultiViewAuto "1"` in `parazit.cfg` to automatically maintain up to four simultaneous private camera insets for authorized human free spectators. Prefer both teams, refill disconnected or ineligible player slots approximately once per second, and select fresh targets after map changes. Existing 32-slot wire mask, 32 global portal limit, entity reserve and both-team spectator permissions remain unchanged. Set auto to 0 for manual control; manual removal refills while auto is enabled. No client scripts, forcecvars or B4 package required.
+
+### Modified
+
+- Set version metadata to 3.1.1 experimental for the Beta 4 prerelease. This is not a Stable release; Windows interactive gameplay and visual checks are pending unless independently documented.
+
 ## 3.1.0 (Stable)
 
 ### Added

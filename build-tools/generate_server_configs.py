@@ -118,6 +118,7 @@ NOTES = {
     "g_parazitBestKill": "Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay.",
     "g_parazitBestKillCriteria": "Best Kill score: 1 distance in approximate metres, 2 confirmed headshot (100 points), 3 both. Other values select no winner. Changing settings resets the highlight.",
     "g_parazitMVP": "Announce the highest-scoring human player at live match end (0: off, 1: on).",
+    "g_parazitMultiViewAuto": "Automatically maintain up to four private cameras for each authorized human free spectator (0: manual, 1: persistent automatic). Requires g_parazitMultiView 1. Refills vacant views once per second; global maximum 32; manual removal refills while enabled.",
     "g_parazitMultiView": "Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31.",
     "g_parazitKillCam": "Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.",
     "g_airstrikeCooldown": "Per-player delay in seconds between airstrike marker throws (0: disabled, maximum: 300).",

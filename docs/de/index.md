@@ -148,6 +148,7 @@ Dies sind auskommentierte Beispiele der mitgelieferten Vorlage, nicht zwingend S
 | `g_parazitLegInjury` | `0` |
 | `g_parazitLegSpeedPenalty` | `15` |
 | `g_parazitMultiView` | `0` |
+| `g_parazitMultiViewAuto` | `0` |
 | `g_parazitMVP` | `0` |
 | `g_parazitNemesis` | `0` |
 | `g_parazitNemesisKills` | `3` |
@@ -271,3 +272,13 @@ Optionale Kampfeffekte umfassen Blutungen, Arm- und Beinverletzungen, Verlangsam
 ## Vollständige Referenz und Unterstützung
 
 [Installation (EN)](../SERVER_SETUP.md) · [Client-CVARs (EN)](../CLIENT_CVARS.md) · [CVAR-Verlauf (EN)](../CVAR_HISTORY.md) · [Server-CVARs (EN)](../SERVER_CVARS.md) · [Administration (EN)](../PRZAC.md) · [Build-Anleitung (EN)](../BUILD_CURRENT.md) · [Versionshinweise](https://github.com/gavrila/PARAZIT-Mod/releases)
+
+
+## 3.1.1 Beta 4 — MultiView
+
+```text
+set g_parazitMultiView "1"
+set g_parazitMultiViewAuto "1"
+```
+
+Setze beide Einstellungen in der Serverkonfiguration auf 1, um bis zu vier private Kameras je berechtigtem freien Zuschauer automatisch aufzufüllen. Auto 0 stellt die manuelle Steuerung wieder her. Globales Limit: 32 Ansichten; kein Client-Forcecvar oder B4 erforderlich.

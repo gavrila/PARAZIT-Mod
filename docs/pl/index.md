@@ -148,6 +148,7 @@ To zakomentowane przykłady z dostarczonego szablonu, niekoniecznie wartości do
 | `g_parazitLegInjury` | `0` |
 | `g_parazitLegSpeedPenalty` | `15` |
 | `g_parazitMultiView` | `0` |
+| `g_parazitMultiViewAuto` | `0` |
 | `g_parazitMVP` | `0` |
 | `g_parazitNemesis` | `0` |
 | `g_parazitNemesisKills` | `3` |
@@ -271,3 +272,13 @@ Opcjonalne efekty walki obejmują krwawienie, urazy rąk i nóg, spowolnienie po
 ## Pełna dokumentacja i pomoc
 
 [Instalacja (EN)](../SERVER_SETUP.md) · [CVAR-y klienta (EN)](../CLIENT_CVARS.md) · [Historia CVAR (EN)](../CVAR_HISTORY.md) · [CVAR-y serwera (EN)](../SERVER_CVARS.md) · [Administracja (EN)](../PRZAC.md) · [Instrukcje kompilacji (EN)](../BUILD_CURRENT.md) · [Informacje o wydaniu](https://github.com/gavrila/PARAZIT-Mod/releases)
+
+
+## 3.1.1 Beta 4 — MultiView
+
+```text
+set g_parazitMultiView "1"
+set g_parazitMultiViewAuto "1"
+```
+
+Ustaw obie opcje na 1 w konfiguracji serwera, aby automatycznie uzupełniać maksymalnie cztery prywatne kamery dla każdego uprawnionego wolnego obserwatora. Auto 0 przywraca sterowanie ręczne. Limit globalny: 32 widoki; bez forcecvar klienta i B4.

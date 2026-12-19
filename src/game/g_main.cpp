@@ -439,6 +439,7 @@ vmCvar_t        g_parazitBestKillCriteria;
 vmCvar_t        g_parazitFirstBlood;
 vmCvar_t        g_parazitKillCam;
 vmCvar_t        g_parazitMultiView;
+vmCvar_t        g_parazitMultiViewAuto;
 vmCvar_t        g_parazitObjectiveCam;
 vmCvar_t        g_noReload;          // Unlimited ammo, clips auto-refill
 vmCvar_t        g_noCharge;          // No charge usage
@@ -653,6 +654,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitFirstBlood, "g_parazitFirstBlood",  "0",        CVAR_ARCHIVE },
     { &g_parazitKillCam,    "g_parazitKillCam",     "1",        CVAR_ARCHIVE },
     { &g_parazitMultiView, "g_parazitMultiView", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_parazitMultiViewAuto, "g_parazitMultiViewAuto", "0", CVAR_ARCHIVE },
     { &g_parazitObjectiveCam, "g_parazitObjectiveCam", "1",     CVAR_ARCHIVE | CVAR_PARAZITINFO },
     // g_noReload/g_noCharge synced via PARAZITINFO - both gameCvarTable and static.cpp need CVAR_PARAZITINFO
     { &g_noReload,          "g_noReload",           "0",        CVAR_ARCHIVE | CVAR_PARAZITINFO },
@@ -5098,6 +5100,7 @@ void G_RunFrame( int levelTime ) {
 
 	// update to team status?
 	CheckTeamStatus();
+	G_smvAutoFillViews();
 	PRZRosterFrame();
 	parazit::ReviewSync();
 	parazit::samplePlayerStatistics();

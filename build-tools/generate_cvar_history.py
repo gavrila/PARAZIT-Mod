@@ -10,7 +10,7 @@ import generate_server_configs as server
 import generate_client_reference as client
 
 ROOT = Path(__file__).resolve().parents[1]
-TAGS = ("v2.3.5", "v2.4.5", "v2.5.2", "v2.5.3", "v2.6.0", "v3.0.0")
+TAGS = ("v2.3.5", "v2.4.5", "v2.5.2", "v2.5.3", "v2.6.0", "v3.0.0", "v3.1.0")
 SNAPSHOT = ROOT / "build-tools/cvar_release_snapshots.json"
 TARGET = ROOT / "docs/CVAR_HISTORY.md"
 
@@ -78,10 +78,12 @@ def render():
         raise ValueError("Historical snapshot versions are incomplete")
     current = collect(ROOT)
     data = {tag: {(kind, name): values for kind, name, values in saved[tag]["rows"]} for tag in TAGS}
-    data["3.1.0"] = {(kind, name): values for kind, name, values in current}
-    versions = (*TAGS, "3.1.0")
+    from stage_server_files import version
+    current_version = version()
+    data[current_version] = {(kind, name): values for kind, name, values in current}
+    versions = (*TAGS, current_version)
     keys = sorted(set().union(*(set(entry) for entry in data.values())))
-    lines = ["# CVAR history since 2.3.5", "", "Source-derived public settings at every published release milestone and the current 3.1.0 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.", "", "## Source revisions", ""]
+    lines = ["# CVAR history since 2.3.5", "", f"Source-derived public settings at every captured release milestone and the current {current_version} source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.", "", "## Source revisions", ""]
     for tag in TAGS:
         sha = saved[tag]["commit"]
         lines.append(f"- [{tag}](https://github.com/gavrila/PARAZIT-Mod/tree/{sha}): `{sha}`")
@@ -96,7 +98,7 @@ def render():
                 vals.append(" / ".join(client.code(x) for x in a) if a is not None else "—")
             lines.append(f"| {client.code(key[1])} | " + " | ".join(vals) + " |")
         lines.append("")
-    print(f"Verified {len(keys)} historical setting/policy records through 3.1.0.")
+    print(f"Verified {len(keys)} historical setting/policy records through {current_version}.")
     return "\n".join(lines).rstrip()+"\n"
 
 

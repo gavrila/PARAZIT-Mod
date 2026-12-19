@@ -148,6 +148,7 @@ Ezek a mellékelt sablon megjegyzésként szereplő példái, nem feltétlenül 
 | `g_parazitLegInjury` | `0` |
 | `g_parazitLegSpeedPenalty` | `15` |
 | `g_parazitMultiView` | `0` |
+| `g_parazitMultiViewAuto` | `0` |
 | `g_parazitMVP` | `0` |
 | `g_parazitNemesis` | `0` |
 | `g_parazitNemesisKills` | `3` |
@@ -271,3 +272,13 @@ Az opcionális harci hatások közé tartozik a vérzés, a kar- és lábsérül
 ## Teljes referencia és támogatás
 
 [Telepítés (EN)](../SERVER_SETUP.md) · [Kliens-CVAR-ok (EN)](../CLIENT_CVARS.md) · [CVAR-előzmények (EN)](../CVAR_HISTORY.md) · [Szerver-CVAR-ok (EN)](../SERVER_CVARS.md) · [Adminisztráció (EN)](../PRZAC.md) · [Fordítási útmutató (EN)](../BUILD_CURRENT.md) · [Kiadási megjegyzések](https://github.com/gavrila/PARAZIT-Mod/releases)
+
+
+## 3.1.1 Beta 4 — MultiView
+
+```text
+set g_parazitMultiView "1"
+set g_parazitMultiViewAuto "1"
+```
+
+Állítsd mindkét szerverbeállítást 1-re: az engedélyezett szabad nézők legfeljebb négy privát kamerát kapnak, az üres helyek automatikusan feltöltődnek. Auto 0: kézi vezérlés. Globális korlát: 32 nézet; kliens forcecvar és B4 nem szükséges.
