@@ -67,6 +67,7 @@
 
 ### Fixed
 
+- Fix overlapping text on the Player Profile sub-pages (Ranks, Challenges, Achievements & Medals) and on the PARAZIT Display page: half-width toggle pairs no longer print their values over the neighbouring label, large header rows no longer collide with the captions beneath them, and long value labels are shortened to fit their items. Verified live in ET:Legacy at 800x600.
 - Restore the maintainer-supplied original PARAZIT logo at `watermark/parazit.tga`, register it for the default and legacy watermark names, preserve fade/opacity, and make both the logo and shader mandatory package media.
 - Defer and retry the client authentication reply to `guid_request` until the engine client-command flood interval elapses. Replies sent immediately during the warmup-to-round restart burst could be dropped silently, leaving already-connected players unauthenticated (blocked chat and profile/statistics) until reconnect.
 - Ship PARAZIT-only sprite shader definitions in `scripts/` so the engine loads them; `sprites/medic_revive2` previously fell back to the default shader with a registration warning, and the other command-map/objective sprites lost their blend settings to implicit texture fallback. Add the missing original `objective_blue`, `objective_red` and `undercover` sprite textures referenced by existing registrations.
