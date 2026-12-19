@@ -250,3 +250,11 @@ Ces exemples commentés proviennent du modèle fourni et ne sont pas nécessaire
 - `/hitregions` — Statistiques des zones touchées pendant la session
 - `/smgranks` — Classement SMG de la session
 - `/scorePage` — Changer de page du tableau des scores
+
+## Apparence de la dynamite
+
+0 : originale ; 1 : faisceau brun ; 2 : faisceau brun-rouge. Seule l’apparence de la dynamite non armée change.
+
+```cfg
+seta cg_parazitDynamiteVariant "0"
+```

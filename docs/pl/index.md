@@ -250,3 +250,11 @@ To zakomentowane przykłady z dostarczonego szablonu, niekoniecznie wartości do
 - `/hitregions` — Statystyki trafionych części ciała w sesji
 - `/smgranks` — Ranking SMG w sesji
 - `/scorePage` — Przełącz strony tabeli wyników
+
+## Wygląd dynamitu
+
+0: oryginalny; 1: brązowy pakiet; 2: czerwonobrązowy pakiet. Zmienia się tylko wygląd nieuzbrojonego dynamitu.
+
+```cfg
+seta cg_parazitDynamiteVariant "0"
+```

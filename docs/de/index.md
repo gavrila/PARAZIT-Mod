@@ -250,3 +250,11 @@ Dies sind auskommentierte Beispiele der mitgelieferten Vorlage, nicht zwingend S
 - `/hitregions` — Trefferzonenstatistik der Sitzung
 - `/smgranks` — MP-Rangliste der Sitzung
 - `/scorePage` — Punktetafelseiten wechseln
+
+## Dynamit-Aussehen
+
+0: Original; 1: braunes Bündel; 2: rotbraunes Bündel. Nur das Aussehen im ungezündeten Zustand ändert sich.
+
+```cfg
+seta cg_parazitDynamiteVariant "0"
+```

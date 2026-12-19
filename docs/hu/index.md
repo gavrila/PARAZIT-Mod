@@ -250,3 +250,11 @@ Ezek a mellékelt sablon megjegyzésként szereplő példái, nem feltétlenül 
 - `/hitregions` — Találati zónák munkamenet-statisztikái
 - `/smgranks` — SMG munkamenet-rangsor
 - `/scorePage` — Eredménytábla lapozása
+
+## Dinamit megjelenése
+
+0: eredeti; 1: barna köteg; 2: vörösbarna köteg. Csak az élesítetlen dinamit megjelenése változik.
+
+```cfg
+seta cg_parazitDynamiteVariant "0"
+```

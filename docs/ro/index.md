@@ -250,3 +250,11 @@ Acestea sunt exemple comentate din șablon, nu neapărat valori implicite. Modif
 - `/hitregions` — Statistici ale zonelor lovite în sesiune
 - `/smgranks` — Clasament SMG al sesiunii
 - `/scorePage` — Schimbă pagina clasamentului
+
+## Aspectul dinamitei
+
+0: original; 1: pachet maro; 2: pachet roșu-maroniu. Se schimbă numai aspectul dinamitei nearmate.
+
+```cfg
+seta cg_parazitDynamiteVariant "0"
+```

@@ -250,3 +250,11 @@ These are commented examples from the shipped template, not necessarily register
 - `/hitregions` — Session hit-region statistics
 - `/smgranks` — Session SMG rankings
 - `/scorePage` — Cycle scoreboard pages
+
+## Dynamite appearance
+
+0: stock; 1: brown bundle; 2: red-brown bundle. Only the unarmed appearance changes.
+
+```cfg
+seta cg_parazitDynamiteVariant "0"
+```
