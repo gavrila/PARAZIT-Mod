@@ -132,7 +132,10 @@ jobs:
           test -s sphinx-html/CLIENT_CVARS.html
           test -s sphinx-html/CVAR_HISTORY.html
           (cd sphinx-html && zip -qr "../release/PARAZIT-Mod-3.1.0-Documentation.zip" .)
-          (cd release && sha256sum PARAZIT-Mod-3.1.0-Documentation.zip >> SHA256SUMS.txt)
+          # The multiplatform package already hashed its own Documentation.zip;
+          # replace that stale entry instead of appending a duplicate line.
+          grep -v 'PARAZIT-Mod-3\.1\.0-Documentation\.zip' release/SHA256SUMS.txt > release/SHA256SUMS.next
+          (cd release && sha256sum PARAZIT-Mod-3.1.0-Documentation.zip >> SHA256SUMS.next && mv SHA256SUMS.next SHA256SUMS.txt)
 
       - name: Verify release downloads
         run: |
