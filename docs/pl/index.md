@@ -15,3 +15,20 @@ forcecvar cg_hitmarker 1
 ```
 
 [Configuration reference (EN)](../CONFIGURATION_GUIDE.md) · [Server CVARs (EN)](../SERVER_CVARS.md) · [PRZAC (EN)](../PRZAC.md)
+
+## Komendy gracza i serwera
+
+Zapisuj własne ustawienia w konsoli gry. Reguły serwera mogą je nadpisać.
+
+| Command | Description |
+| --- | --- |
+| `/reinfTimer 15` | Uruchom powtarzane odliczanie |
+| `/reinfTimer 0` | Zatrzymaj odliczanie |
+| `/seta cg_hitmarker 1` | Włącz wskaźnik trafienia |
+
+Administratorzy edytują parazit.cfg; wymuszane ustawienia klienta należą do przac_forcecvar.cfg. Przed zmianami wykonaj kopię zapasową.
+
+```cfg
+sv_cvar cg_fov IN 90 120
+forcecvar cg_drawFireteamOverlay 2
+```

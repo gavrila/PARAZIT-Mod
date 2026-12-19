@@ -15,3 +15,20 @@ forcecvar cg_hitmarker 1
 ```
 
 [Configuration reference (EN)](../CONFIGURATION_GUIDE.md) · [Server CVARs (EN)](../SERVER_CVARS.md) · [PRZAC (EN)](../PRZAC.md)
+
+## Játékos- és szerverparancsok
+
+A személyes beállításokat a játékkonzolban mentheted. A szerver szabályai felülírhatják őket.
+
+| Command | Description |
+| --- | --- |
+| `/reinfTimer 15` | Ismétlődő visszaszámlálás indítása |
+| `/reinfTimer 0` | Visszaszámlálás leállítása |
+| `/seta cg_hitmarker 1` | Találatjelző bekapcsolása |
+
+Az adminisztrátorok a parazit.cfg fájlt szerkesztik; a kötelező kliensértékek a przac_forcecvar.cfg fájlba kerülnek. Módosítás előtt készíts biztonsági mentést.
+
+```cfg
+sv_cvar cg_fov IN 90 120
+forcecvar cg_drawFireteamOverlay 2
+```

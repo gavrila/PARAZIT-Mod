@@ -15,3 +15,20 @@ forcecvar cg_hitmarker 1
 ```
 
 [Configuration reference (EN)](../CONFIGURATION_GUIDE.md) · [Server CVARs (EN)](../SERVER_CVARS.md) · [PRZAC (EN)](../PRZAC.md)
+
+## Player and server commands
+
+Save personal preferences in the game console. Server rules may override them.
+
+| Command | Description |
+| --- | --- |
+| `/reinfTimer 15` | Start a repeating countdown |
+| `/reinfTimer 0` | Stop the countdown |
+| `/seta cg_hitmarker 1` | Enable hitmarker |
+
+Server administrators edit parazit.cfg; enforced client values belong in przac_forcecvar.cfg. Back up files before changing them.
+
+```cfg
+sv_cvar cg_fov IN 90 120
+forcecvar cg_drawFireteamOverlay 2
+```
