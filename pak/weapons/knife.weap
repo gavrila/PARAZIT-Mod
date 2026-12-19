@@ -6,8 +6,8 @@ weaponDef
 		pickupModel			"models/multiplayer/knife/knife.md3"
 		//pickupSound		"sound/misc/w_pkup.wav"
 		
-		weaponConfig		"models/multiplayer/knife/weapon.cfg"
-		handsModel			"models/multiplayer/knife/v_knife_hand.md3"
+		weaponConfig		"models/multiplayer/knife_parazit/weapon.cfg"
+		handsModel			"models/multiplayer/knife_parazit/v_knife_hand.md3"
 		
 		//flashDlightColor	0 0 0
 		flashSound			"sound/weapons/knife/knife_slash1.wav"	// supports up to 4 flash sounds
