@@ -1,0 +1,86 @@
+# Configuration guide — 3.1.0 development
+
+## Choose the correct file
+
+- `parazit.cfg`: server settings (`set`). The shipped template is `pkg/parazit.cfg.m4`.
+- `przac/przac_forcecvar.cfg`: enforced client values (`forcecvar NAME VALUE`) and range restrictions (`sv_cvar NAME IN MIN MAX`). These are administrator policy, not client defaults.
+- Client `autoexec.cfg`: personal preferences (`seta`), subject to server enforcement.
+
+Back up existing configurations before upgrading. Keep passwords and API keys private. Reload PRZAC rules with `!przac_reload` as an authorized administrator. Server-side feature switches must also be enabled for dependent client features. Runtime enforcement of the new rules, especially UI variables, remains unverified.
+
+## Server weapon flags
+
+`set g_weapons "13754367"` combines 1171455, 4194304 (global heat override), and 8388608 (level-four secondary choices). Preserve unrelated flags when customizing.
+
+## Enforced client profile
+
+The shipped profile uses the maintainer-selected values below. Administrators may remove individual force rules to restore player choice. Visual effects can affect accessibility and performance.
+
+| CVAR | Forced value | Description |
+| --- | --- | --- |
+| `cg_liveStats` | 1 | Live kills, deaths and score. |
+| `cg_compactSelector` | 1 | Compact weapon bank overlay. |
+| `cg_advancedHealthIndicator` | 1 | Own HP/capacity and Medic teammate health/distance/injury detail. |
+| `cg_constructionProgress` | 1 | Engineer construction/repair progress. |
+| `cg_parazitObjectiveProgress` | 1 | Own-team objective progress HUD. |
+| `cg_bleedingIndicator` | 1 | Private bleeding HUD; requires server bleeding. |
+| `cg_hitmarker` | 1 | Hitmarker body/head feedback. |
+| `cg_hitmarkerDuration` | 300 | Hitmarker duration in ms. |
+| `cg_hitmarkerPalette` | 1 | Hitmarker palette (0 or 1). |
+| `cg_hitmarkerElimination` | 1 | Confirmed elimination marker. |
+| `cg_hitmarkerEliminationSound` | 1 | Independent elimination sound. |
+| `cg_damageIndicator` | 1 | Eight-sector damage indicator. |
+| `cg_damageIndicatorPalette` | 0 | Damage indicator color palette. |
+| `cg_damageIndicatorOpacity` | 80 | Damage indicator opacity percent. |
+| `cg_damageIndicatorDuration` | 650 | Damage indicator duration in ms. |
+| `cg_damageIndicatorIntensity` | 100 | Damage indicator intensity percent. |
+| `cg_shellShockEffects` | 7 | Mask: 1 screen, 2 camera, 4 audio; 0 off. |
+| `cg_parazitSuppression` | 1 | Visual suppression from nearby hostile impacts. |
+| `cg_parazitDisguiseStatus` | 1 | Own disguise active/lost label. |
+| `cg_parazitWeaponRecoil` | 1 | Enhanced local view recoil. |
+| `cg_parazitRecoilScale` | 100 | Recoil scale 0-200 percent. |
+| `cg_parazitRecoilRecovery` | 100 | Recovery 25-200 percent. |
+| `cg_parazitRecoilMaxAngle` | 12 | Maximum recoil 4-25 degrees. |
+| `cg_parazitWoundEffects` | 1 | Enhanced wound visuals; requires cg_showblood. |
+| `cg_parazitWoundIntensity` | 100 | Wound intensity 25-200 percent. |
+| `cg_parazitWoundMinInterval` | 80 | Wound throttle 40-500 ms. |
+| `cg_parazitMuzzleFlash` | 1 | Extra muzzle lighting. |
+| `cg_parazitImpactEffects` | 1 | Extra bullet impact detail. |
+| `cg_parazitSmokeDetail` | 1 | Extra smoke density. |
+| `cg_parazitAnnouncer` | 1 | Original round-ready announcer; requires announcer enabled. |
+| `cg_parazitKillFeedAnim` | 1 | Animated kill feed. |
+| `cg_parazitKillFeedAnimTime` | 200 | Kill feed animation duration in ms. |
+| `cg_parazitMissileCamTypes` | 47 | Projectile camera mask; server authorization required. |
+| `cg_parazitKillCam` | 1 | Private death camera; server authorization required. |
+| `cg_parazitCinematicDeathCam` | 1 | Cinematic death camera styling. |
+| `cg_parazitSupportCam` | 1 | Support request inset. |
+| `cg_parazitObjectiveCam` | 1 | Limbo objective camera; server authorization required. |
+| `cg_parazitDynamiteVariant` | 0 | 0 stock, 1 brown bundle, 2 red-brown bundle; unarmed only. |
+| `cg_parazitExplosionDetail` | 1 | Extra explosion detail. |
+| `cg_parazitKillDetails` | 1 | Kill details display. |
+| `cg_parazitHeadshotSound` | 1 | Headshot sound preference. |
+| `cg_parazitScoreboardRoles` | 1 | Scoreboard role display. |
+| `cg_parazitScoreboardIntegrity` | 1 | Scoreboard integrity display. |
+| `cg_parazitScoreboardRank` | 1 | Scoreboard rank display. |
+| `cg_parazitArtilleryAlert` | 1 | Friendly artillery warning banner. |
+| `ui_parazitWelcomeAuto` | 1 | Optional automatic welcome guide. |
+| `ui_parazitAnimatedLogo` | 1 | Animated menu logo. |
+| `ui_parazitDynamicBackground` | 1 | Animated menu background. |
+| `cg_drawFireteamOverlay` | 2 | Fireteam health bars |
+| `cg_obituaryLocation` | 2 | Graphical death notifications |
+| `cg_atmosphericEffects` | 1 | Atmospheric effects |
+| `cg_wolfparticles` | 1 | Particle effects |
+| `r_fastsky` | 0 | Sky rendering |
+
+## Commands are not CVARs
+
+`/reinfTimer 15` starts a local countdown. `/weaponmelee` and `/cpr` are player commands and require server support; bind locally if desired. Do not put these commands or `g_weapons` in the force file. Do not force the welcome seen-state.
+
+## Further reading
+
+- [Server CVAR reference](SERVER_CVARS.md)
+- [Server installation](SERVER_SETUP.md)
+- [PRZAC administration](PRZAC.md)
+- [Development roadmap and validation status](development/post-3.0-roadmap.md)
+
+This guide describes the current development profile, not an exhaustive historical inventory from 2.3.5. The generated command and CVAR references remain the authoritative registration inventory.

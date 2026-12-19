@@ -13,6 +13,7 @@ in the same checkout as this site.
 :caption: Server administration
 
 SERVER_SETUP
+CONFIGURATION_GUIDE
 SERVER_CVARS
 GAME_MODES
 WWII_ARSENAL
