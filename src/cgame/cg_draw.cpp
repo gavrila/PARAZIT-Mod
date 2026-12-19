@@ -1435,7 +1435,8 @@ static void CG_DrawParazitWatermark(void) {
 	// If a specified opacity is set, use it.
 	color[3] = min(color[3], max(0,cg_watermarkOpacity.value));
 
-	if (cgs.media.brandedWatermark) {
+	// The logo is the normal branded watermark; text is only a missing-media fallback.
+	if (cgs.media.brandedWatermark && !cgs.media.watermark) {
 		const char* name = "PARAZIT";
 		const float scale = 0.21f;
 		const float width = CG_Text_Width_Ext(name, scale, 0, &cgs.media.limboFont1);

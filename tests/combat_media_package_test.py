@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build-tools"))
 from check_generated_combat_media import ASSETS
-from package_ci import verify_combat_media
+from package_ci import WATERMARK_MEDIA, WATERMARK_SHA256, verify_combat_media
 
 
 class CombatMediaPackageTest(unittest.TestCase):
@@ -21,6 +21,7 @@ class CombatMediaPackageTest(unittest.TestCase):
     def setUpClass(cls):
         paths = [asset for group in ASSETS.values() for asset in group]
         paths.append("pak/scripts/parazit_charges.shader")
+        paths.extend(WATERMARK_MEDIA)
         cls.payloads = {path.removeprefix("pak/"): (ROOT / path).read_bytes() for path in paths}
 
     def verify_payloads(self, payloads):
@@ -161,6 +162,33 @@ class CombatMediaPackageTest(unittest.TestCase):
 
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)
+
+    def test_original_watermark_uses_transparent_shader_and_default_registration(self):
+        import hashlib
+        logo = self.payloads["watermark/parazit.tga"]
+        self.assertEqual(hashlib.sha256(logo).hexdigest(), WATERMARK_SHA256)
+        self.assertEqual(struct.unpack_from("<HHB", logo, 12), (512, 512, 32))
+        self.assertEqual(logo[2], 2)
+        self.assertEqual(logo[17] & 15, 8)
+        shade = self.payloads["scripts/parazit_watermark.shader"].decode()
+        self.assertIn("clampmap watermark/parazit.tga", shade)
+        self.assertIn("blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", shade)
+        self.assertIn("alphaGen vertex", shade)
+        source = (ROOT / "src/cgame/cg_servercmds.cpp").read_text()
+        self.assertIn('trap_R_RegisterShaderNoMip("watermark/parazit")', source)
+        draw = (ROOT / "src/cgame/cg_draw.cpp").read_text()
+        self.assertIn("cgs.media.brandedWatermark && !cgs.media.watermark", draw)
+        self.verify_payloads(self.payloads)
+
+    def test_release_rejects_missing_or_corrupted_watermark(self):
+        for path in ("watermark/parazit.tga", "scripts/parazit_watermark.shader"):
+            with self.subTest(path=path):
+                without = dict(self.payloads)
+                del without[path]
+                with self.assertRaisesRegex(ValueError, "missing combat media"):
+                    self.verify_payloads(without)
+                with self.assertRaisesRegex(ValueError, "unexpected bytes"):
+                    self.verify_payloads({**self.payloads, path: b"incorrect"})
 
     def test_rejects_missing_shader(self):
         payloads = {p: d for p, d in self.payloads.items() if not p.endswith(".shader")}

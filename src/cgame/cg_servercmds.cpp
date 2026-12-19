@@ -3085,8 +3085,10 @@ static void CG_ServerCommand( void ) {
 			const char* wmInfo = cgs.rpcsWatermark;
 			const char* wmFN = Info_ValueForKey( wmInfo, "wmFN" );
 			cgs.media.brandedWatermark = !Q_stricmp(wmFN, "parazit") || !Q_stricmp(wmFN, PARAZIT_LEGACY_WATERMARK);
-			cgs.media.watermark = (wmFN[0] && !cgs.media.brandedWatermark)
-				? trap_R_RegisterShader(va("watermark/%s", wmFN)) : 0;
+			// Preserve the legacy name as an alias without distributing its old asset path.
+			cgs.media.watermark = cgs.media.brandedWatermark
+				? trap_R_RegisterShaderNoMip("watermark/parazit")
+				: (wmFN[0] ? trap_R_RegisterShader(va("watermark/%s", wmFN)) : 0);
 			cgs.media.watermarkFadeAfter = atoi( Info_ValueForKey( wmInfo, "wmFA" ) );
 			cgs.media.watermarkFadeTime = atoi( Info_ValueForKey( wmInfo, "wmFT" ) );
 		} else if ( !Q_stricmp( type, "w" ) ) {

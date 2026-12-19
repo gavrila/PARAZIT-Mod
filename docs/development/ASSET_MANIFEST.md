@@ -25,3 +25,15 @@ historic NoQuarter and independently licensed media provenance. Known restricted
 asset hashes and retired media paths remain blocked by package verification.
 Run `python build-tools/check_generated_combat_media.py` to verify the retained
 generated assets.
+
+### Restored official watermark
+
+- `watermark/parazit.tga`: exact 512×512 RGBA TGA supplied by the
+  maintainer, SHA-256
+  `627477c7940f8fbead0f51eef708ae9917f7f2141ceec89c49786d919e0d6a1c`.
+  The bytes match the former watermark in the maintainer's B4 media package.
+  Approved for the official PARAZIT distribution; existing rights and
+  prior grants are preserved, not reclassified as new Reserved Material.
+- `scripts/parazit_watermark.shader`: HUD alpha blending and vertex-driven
+  fade. The legacy watermark name maps to the official PARAZIT path without
+  shipping a differently branded asset path.

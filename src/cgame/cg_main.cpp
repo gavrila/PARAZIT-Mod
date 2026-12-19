@@ -1848,6 +1848,7 @@ static void CG_RegisterGraphics( void ) {
 	// Jaybird - Watermark (loaded when "xcs m" server command arrives)
 	// Watermark data is sent via RPCS to avoid gamestate overflow
 	cgs.media.watermark			= 0;
+	cgs.media.brandedWatermark = false;
 	cgs.media.watermarkFadeAfter	= 0;
 	cgs.media.watermarkFadeTime		= 0;
 
