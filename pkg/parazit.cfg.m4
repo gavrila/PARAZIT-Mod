@@ -244,7 +244,7 @@ set g_warnMuteLevel "50"
 set g_watermark "parazit"
 set g_watermarkFadeAfter "60"
 set g_watermarkFadeTime "60"
-set g_weapons "0"
+set g_weapons "13754367"
 set g_weaponScriptsDir ""
 set g_weaponsenable "0"
 set g_wolfrof "0"
@@ -517,7 +517,7 @@ set lua_allowedModules ""
 // g_revenge: enables the revenge feature which announces when a player kills someone who recently killed them.
 // set g_revenge "0"
 // g_weapons: Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Add 8388608 to unlock level-four secondary choices without granting XP. Bits 1 and 2 independently disable Sten and mobile MG42 heat.
-// set g_weapons "0"
+// set g_weapons "13754367"
 // team_maxTripmines: sets the maximum number of tripmines per team.
 // set team_maxTripmines "3"
 // przac_antiTamper: enables PRZAC anti-tamper protection to detect modifications to the client game module.
