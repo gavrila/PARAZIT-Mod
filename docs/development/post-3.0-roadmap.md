@@ -414,3 +414,5 @@ Active branch: `parazit-3.0.0-development`. The current recovery and feature che
 - 3.1.10: optional original HD tracer texture candidate added, preserving authorization/selection and existing geometry; bounded moving tracer lifetime and muzzle endpoint fixes. No new audio or Bullet Whizz. Next: team-only tactical ping, external crash supervisor, integration.
 
 - 3.2.0: team-only Tactical Ping candidate through the voice chat route, server-traced fixed surface, rate-limited and client team-validated. Runtime privacy tests pending. Next: external crash supervisor and integration/release checks.
+
+- 3.2.1: optional systemd external supervisor example, bounded failures, unchanged identity-based persistence, offline syntax/rollback fixture, runtime checklist. Next: integration and release gates.

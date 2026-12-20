@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## 3.2.1 (Development)
+
+### Added
+
+- Optional external Linux systemd supervisor example with bounded failure restarts, clean-stop semantics, and existing identity-based database persistence. Includes an offline unit/SQLite fixture and operator checklist; no client-slot or live match restoration.
+
 ## 3.2.0 (Development)
 
 ### Added

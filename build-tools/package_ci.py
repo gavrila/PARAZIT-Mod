@@ -228,6 +228,10 @@ def package():
     create_zip(pk3, entries)
     verify_combat_media(pk3)
     configs = [(filepath.relative_to(root).as_posix(), filepath) for filepath in staged]
+    configs.extend([
+        ("linux/parazit-server@.service", ROOT / "pkg/linux/parazit-server@.service"),
+        ("linux/CRASH_RECOVERY.md", ROOT / "docs/development/CRASH_RECOVERY.md"),
+    ])
     create_zip(config, configs)
 
     binaries = [(f"{platform}/{source.name}", source)

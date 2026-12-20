@@ -80,3 +80,8 @@ Linux server/client/UI, native tests, generated CVARs and generated combat media
 ## v3.2.0 Tactical Ping (development)
 
 Full and quick Linux runs passed at 779298f (50611247302, 50611247285). Added server `g_parazitTacticalPing 0`, client `cg_parazitTacticalPing 1`, `/vsay_team TacticalPing` or `/tacticalping` through normal voice mute, no-spam and squelch. Server computes fixed world surface from live player's view, 2048 unit range; no client-supplied coordinates, player hits, entity tracking or public/buddy routing. Only live connected same-team non-bot recipients not ignoring sender receive command. Sender 4-second/team 1.5-second limit, one latest five-second marker and chat notice. Client validates team, sender, live state, coordinates and expiry; no spectator/follow/demo marker. No voice asset or stock quick-menu overwrite. Native policy checks and runtime privacy checklist included; runtime pending.
+
+
+## v3.2.1 External crash recovery (development)
+
+Linux full module build passed at 67606b2 (50611644343) for Tactical Ping. Added an opt-in Linux systemd service example for a foreground dedicated engine, 15-second failure restart, five starts per 300 seconds, clean stop and control-group cleanup. No automatic installation or launch. Existing server home, SQLite and configuration stay intact; no reconnect by slot or restoration of uncommitted gameplay state. Packaged as loose Linux operator files, not PK3. CI syntax and generic SQLite interruption/rollback fixture, and actual ET staging checklist. Real service restart, production DB and original ghost crash signatures remain unverified in-game.

@@ -126,6 +126,8 @@ def main():
         # Manifest, not directory traversal: stale/private local output never enters the ZIP.
         for source in sorted(files):
             archive.write(source, "parazit/" + source.relative_to(folder).as_posix())
+        archive.write(ROOT / "pkg/linux/parazit-server@.service", "linux/parazit-server@.service")
+        archive.write(ROOT / "docs/development/CRASH_RECOVERY.md", "linux/CRASH_RECOVERY.md")
         archive.writestr("parazit/server-private.cfg", blank_private)
         for source in musl_files:
             archive.write(source, "linux-musl-x64/" + source.name)

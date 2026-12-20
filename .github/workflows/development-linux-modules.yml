@@ -41,6 +41,8 @@ jobs:
         run: |
           chmod +x project/info.py
           make VARIANT=release all MODULES="src/lua src/sqlite3 src/jsoncpp src/base src/game src/cgame src/ui" -j2
+      - name: Offline crash recovery contract
+        run: python3 tests/crash_supervisor_test.py
       - name: Native gameplay rules
         run: |
           g++ -std=c++17 -Isrc tests/parazit_bleeding_rules_test.cpp -o "$RUNNER_TEMP/rules"
