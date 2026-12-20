@@ -7127,6 +7127,7 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 
 	// optionally draw the info screen instead
 	if ( !cg.snap ) {
+		cg.suppression = {};
 		CG_DrawInformation( qfalse );
 		return;
 	}
@@ -7166,6 +7167,10 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
 	cg.refdef_current->glfog.registered = qfalse;	// make sure it doesn't use fog from another scene
 
 	CG_ActivateLimboMenu();
+
+	// Clear suppression even on frames that skip CG_Draw2D (limbo/cameras).
+	// Returning to first person must not resurrect a previous cue.
+	if (!CG_LocalSuppressionEligible()) cg.suppression = {};
 
 //	if( cgs.ccCurrentCamObjective == -1 ) {
 //		if( cg.showGameView ) {

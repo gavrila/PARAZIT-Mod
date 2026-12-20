@@ -429,3 +429,5 @@ These checks are planned, not recorded as passed.
 
 - [ ] With PRZAC enabled and the authorized admin integrity setting active, verify an amber shield, not AC letters or a green verification check, for a human reporting a heartbeat. Verify normal and compact scoreboards, long colored names, ranks, roles and medals do not shift the statistics columns.
 - [ ] Without permission, with PRZAC disabled, with the client setting disabled, on bots or when status expires, no shield is displayed. Verify map restart, disconnect, slot reuse and privilege changes; a heartbeat is not proof of a clean scan.
+
+- [ ] Suppression regression: while a cue is active, briefly open and close Limbo or change camera mode within its 800 ms lifetime. Confirm the old cue does not reappear after returning to local first-person play.

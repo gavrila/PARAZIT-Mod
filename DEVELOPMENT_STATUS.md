@@ -48,3 +48,7 @@ Linux server/client/UI and native tests passed for f31abc5 (50596498826). Manual
 ## v3.1.4 PRZAC scoreboard icon (development)
 
 Linux full and quick workflows passed at 266a47d (50608643699, 50608643676). Replaced green AC text with an original amber pixel shield on both scoreboard layouts. Only the server-authorized, unexpired heartbeat status is displayed, never a claim of clean or verified integrity. No extra assets or shader dependencies. The icon reserves name-column width without shifting class/stat columns. Visual tests and build pending.
+
+## v3.1.5 visual suppression audit (development)
+
+Existing cosmetic suppression was retained (default off). Audited regular and mounted bullet event shooter fields against server producers, team/visibility/distance gates, capped strength and age, shell-shock interaction, and existing native rules checks in parazit_bleeding_rules_test. No gameplay damage or aim penalty added. Clear suppression in the active draw path even when normal HUD drawing is skipped, including limbo and missing snapshots, so stale cues cannot reappear when returning to eligible view. Runtime tests still pending.
