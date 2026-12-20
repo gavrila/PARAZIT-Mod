@@ -92,6 +92,7 @@ NOTES = {
     "g_parazitBleedMaxDuration": "Per-bleed maximum duration despite repeated hits (clamped to 1000-30000 and never below g_parazitBleedDuration).",
     "g_parazitInjuries": "Master enable for optional arm/leg hit injuries (0: off, 1: on). Off by default.",
     "g_parazitArmInjury": "Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries.",
+    "g_parazitSandbags": "Allow living Engineers to deploy limited temporary destructible sandbags on open ground (0: off, 1: on).",
     "g_parazitLastStand": "Optional once-per-spawn survival at 1 HP after an eligible lethal firearm body hit (0: off, 1: on). No invulnerability.",
     "g_parazitLastStandDuration": "Last Stand movement penalty in milliseconds (1000-10000); healing above 1 HP ends it early.",
     "g_parazitLegInjury": "Enable bounded leg-mobility penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries.",

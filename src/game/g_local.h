@@ -1024,6 +1024,7 @@ struct gclient_s {
 	bool lastStandUsed;
 	int lastStandStartTime;
 	int lastStandDuration;
+	int nextSandbagAttemptTime;
 	int			bleedStartTime;
 	int			bleedEndTime;
 	int			bleedNextTickTime;
@@ -1560,6 +1561,7 @@ void	G_SetMovedir ( vec3_t angles, vec3_t movedir);
 void	G_InitGentity( gentity_t *e );
 gentity_t	*G_Spawn (void);
 bool		G_CanSpawnOptionalEntity (void);
+void G_PlaceSandbags(gentity_t *ent);
 gentity_t *G_TempEntity( const vec3_t origin, int event );
 gentity_t* G_PopupMessage( popupMessageType_t type );
 void	G_Sound( gentity_t *ent, int soundIndex );
@@ -2062,6 +2064,7 @@ extern vmCvar_t		g_covertopsChargeTime;
 extern vmCvar_t		g_debugConstruct;
 extern vmCvar_t		g_landminetimeout;
 
+extern vmCvar_t     g_parazitSandbags;
 extern vmCvar_t     g_parazitLastStand;
 extern vmCvar_t     g_parazitLastStandDuration;
 extern vmCvar_t		g_parazitBleeding;

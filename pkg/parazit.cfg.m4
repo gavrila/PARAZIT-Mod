@@ -186,6 +186,7 @@ set g_parazitRandomEventInterval "180"
 set g_parazitRandomEvents "0"
 set g_parazitRandomEventTypes "1023"
 set g_parazitRevengeXP "1"
+set g_parazitSandbags "0"
 set g_parazitShellShock "0"
 set g_parazitShellShockDuration "3000"
 set g_parazitShellShockIntensity "100"
@@ -507,6 +508,8 @@ set lua_allowedModules ""
 // set g_parazitRandomEventTypes "1023"
 // g_parazitRevengeXP: Battle Sense points for a revenge kill (0-100).
 // set g_parazitRevengeXP "1"
+// g_parazitSandbags: Allow living Engineers to deploy limited temporary destructible sandbags on open ground (0: off, 1: on).
+// set g_parazitSandbags "0"
 // g_parazitShellShock: Enable optional server-authoritative shell shock after qualifying enemy explosion damage (0: off, 1: on). Off by default; clients choose optional screen, camera and audio effects with cg_shellShockEffects.
 // set g_parazitShellShock "0"
 // g_parazitShellShockDuration: Shell-shock duration in milliseconds after a qualifying explosion (clamped to 1000-15000).

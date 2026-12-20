@@ -221,6 +221,7 @@ Latched settings take effect after a restart.
 | `g_parazitRandomEvents` | `0` | `0` | Enable timed random events; 0 disables and 1 enables. |
 | `g_parazitRandomEventTypes` | `1023` | `1023` | Bitmask 1-1023: 1 low gravity, 2 speed, 4 combined, 8 knife party, 16 sniper war, 32 panzer madness, 64 unlimited ammo, 128 headshot only, 256 random weapon, 512 double XP; default 1023 enables all. |
 | `g_parazitRevengeXP` | `1` | `1` | Battle Sense points for a revenge kill (0-100). |
+| `g_parazitSandbags` | `0` | `0` | Allow living Engineers to deploy limited temporary destructible sandbags on open ground (0: off, 1: on). |
 | `g_parazitShellShock` | `0` | `0` | Enable optional server-authoritative shell shock after qualifying enemy explosion damage (0: off, 1: on). Off by default; clients choose optional screen, camera and audio effects with cg_shellShockEffects. |
 | `g_parazitShellShockDuration` | `3000` | `3000` | Shell-shock duration in milliseconds after a qualifying explosion (clamped to 1000-15000). |
 | `g_parazitShellShockIntensity` | `100` | `100` | Client effect intensity percent supplied to opted-in clients (clamped to 0-200). |

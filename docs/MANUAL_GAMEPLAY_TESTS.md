@@ -447,3 +447,9 @@ These checks are planned, not recorded as passed.
 
 - [ ] With cg_parazitHelmetPhysics 0, verify stock headshot helmet loss and protection, including a missing/delayed character model or tag (no error, no hat at map origin). With 1, check existing helmet models tumble in three axes, bounce and settle on slopes, stairs and moving platforms with no angular jump, disappear after about 12 seconds, and fall again if support is removed.
 - [ ] Verify first-person, spectator, respawn, corpse gib, helmet restore, map restart, low/high FPS, nodrop pits, fire effects and multiple headshots. Other debris behavior, damage, hit detection, armor and collision must be unchanged.
+
+## Engineer sandbags (v3.1.9)
+
+- [ ] Default disabled. Enable on isolated server, use /sandbags as living Engineer on open flat terrain. Confirm original cloth model is visible to both clients and matches collision in movement, bullets and jumping. Verify no invisible blockers on clients, no additional XP, 180 HP destruction, 30s expiry, one per connection, two/team and four/global.
+- [ ] Reject placement from non-Engineer, spectators, dead/limbo, mounted, air, prone, pause/LMS, through walls, slopes, gaps, water, pits, narrow passages, occupied positions, near spawn points, objective triggers, doors, movers or items. Check custom maps and bots specifically; do not enable publicly until these tests pass.
+- [ ] Test attack by both teams, rapid requests, entity/model budget exhaustion, disabling, owner team change, disconnect/slot reuse, round and map change. Verify no leftover collisions or modified map entities.

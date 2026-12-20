@@ -68,3 +68,7 @@ Existing server helmet loss/restoration/protection rules retained. Added optiona
 ## Configuration/checkpoint synchronization
 
 Both Linux workflows passed at 3a282ef (50610103096, 50610103114), including cumulative Last Stand, inspection and helmet physics sources and native rules. Updated generated server template, both registered CVAR references, quick reference, changelog and active roadmap. Development CI now checks both generated reference scripts. Actual visual/gameplay and multiplatform validation remain pending.
+
+## v3.1.9 Engineer sandbags (development)
+
+Both generated config checks and Linux full build passed at 8cea463 (50610346542); quick run 50610346591 also passed. Implemented optional `g_parazitSandbags 0`, `/sandbags` for living engineers on flat world ground, one per owner connection, two per team, four globally, 30-second lifetime and 180 health. Square packed-solid-compatible footprint, extra clearance, support corners, protected entities/spawn exclusion, LOS, entity/model reserve and one-second request limiter. Cleanup on disable, timeout, owner disconnect/team change and intermission. Original generated cloth MD3/TGA/shader added with existing original-media attribution, no imported assets. No XP, persistence, class-charge consumption or bot navigation changes. This is a conservative prototype; collision, actual visibility, damage and custom-map objective safety require live test. Native capacity/ground rules and generated asset verification included.

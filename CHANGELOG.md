@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## 3.1.9 (Development)
+
+### Added
+
+- Optional temporary destructible Engineer sandbags, original generated cloth barricade art, protected placement, per-player/team/global caps and automatic cleanup. Default off.
+
 ## 3.1.8 (Development)
 
 ### Added

@@ -21,6 +21,11 @@ ASSETS = {
         "pak/models/parazit/charges/bomb_metal.tga",
         "pak/icons/parazit_bomb.tga",
     ),
+    "generate_sandbags.py": (
+        "pak/models/parazit/sandbags/sandbags.md3",
+        "pak/models/parazit/sandbags/sandbags.tga",
+        "pak/scripts/parazit_sandbags.shader",
+    ),
     "generate_explosion_audio.py": (
         "pak/sound/parazit/explosion_tail.wav",
     ),

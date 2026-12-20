@@ -4228,6 +4228,8 @@ void ClientCommand( int clientNum ) {
             Q_strcat(ranks, sizeof(ranks), va("%d. %s^7  %d\n", j+1, name, kills[j]));
         }
         trap_SendServerCommand(clientNum, va("print \"%s\"", ranks));
+    } else if (!Q_stricmp(cmd, "sandbags")) {
+        G_PlaceSandbags(ent);
     } else if (!Q_stricmp(cmd, "weaponmelee")) {
         Cmd_WeaponMelee(ent);
     } else if (!Q_stricmp(cmd, "cpr")) {

@@ -114,3 +114,7 @@ The [client registration and full PRZAC policy inventory](CLIENT_CVARS.md) lists
 - Client: `/seta cg_parazitHelmetPhysics 1` — enhanced cosmetic lost-helmet physics, default 0. No forced policy entry.
 
 These features are development candidates; visual gameplay validation has not yet been completed.
+
+### Engineer sandbags (3.1.9)
+
+`set g_parazitSandbags "1"` on a private test server enables `/sandbags` for living engineers on clear world ground. Defaults to 0; one per connection, two per team, four globally; 30 seconds, 180 HP. No class-charge cost or bot navigation changes. Verify map safety and client collision/visibility before using on a live server.
