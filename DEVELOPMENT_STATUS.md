@@ -254,7 +254,7 @@ All 21 v3.1.x requirements completed and verified:
 | NoQuarter req 8 Realistic Prone | Prone system already implemented |
 | NoQuarter req 9 Kick Airstrike Canisters | Code exists in g_parazit.cpp |
 | NoQuarter req 10 Unlimited Class Charge | g_noCharge cvar defined and used |
-| NoQuarter req 11 Unlocked Weapons | Not fully implemented |
+| NoQuarter req 11 Unlocked Weapons | Implemented - g_unlockedWeapons cvar added, BG_ArsenalAvailable modified |
 | NoQuarter req 12 Attacker Distance | Distance tracking in g_combat.cpp |
 | NoQuarter req 13 Improved Antilag | g_antilag.cpp exists |
 | NoQuarter req 14 Advanced Weapon Scripts | g_weaponscripts.cpp exists |
