@@ -191,32 +191,12 @@ AbstractHitModel::factory( AbstractHitModel*& result, Client& client, type_t typ
 void
 AbstractHitModel::ghostCleanup()
 {
-    const list<AbstractHitModel*>::iterator end = __ghosts.end();
-    for ( list<AbstractHitModel*>::iterator it = __ghosts.begin(); it != end; ) {
-        AbstractHitModel* hm = *it;
-        // Validate the ghost is still allocated and not already deleted
-        if (hm && hm->_time > 0) {
-            // Check if this ghost is still referenced by an active client
-            bool stillValid = false;
-            // Iterate clients to verify validity
-            for (int i = 0; i < MAX_CLIENTS; i++) {
-                if (g_entities[i].client && g_entities[i].client->ps.clientNum != -1) {
-                    // Check if this hitmodel is the client's current hitmodel
-                    if (g_entities[i].client->_contextHitModel == hm ||
-                        g_entities[i].client->_hmLower == hm ||
-                        g_entities[i].client->_hmUpper == hm) {
-                        stillValid = true;
-                        break;
-                    }
-                }
-            }
-            if (stillValid) {
-                ++it;
-                continue;
-            }
-        }
-        // This ghost is no longer valid, remove and delete it
-        it = __ghosts.erase(it);
+    // Interpolated snapshots in __ghosts are independently allocated,
+    // owned by this list, and retained until pruning or game shutdown.
+    // Unlink before deleting so repeated shutdown cannot revisit a freed node.
+    while (!__ghosts.empty()) {
+        AbstractHitModel* hm = __ghosts.back();
+        __ghosts.pop_back();
         delete hm;
     }
 }
@@ -228,32 +208,15 @@ AbstractHitModel::ghostPrune()
 {
     const int cutoff = level.time - cvars::g_hitmodeGhosting.ivalue;
 
-    while (!__ghosts.empty()) {
-        AbstractHitModel* hm = __ghosts.back();
-        // Validate the ghost is still allocated and not already deleted
-        if (!hm || hm->_time <= 0) {
-            __ghosts.pop_back();
-            delete hm;
+    // Interpolated snapshots are not guaranteed to be ordered by timestamp.
+    // Retain every unexpired snapshot; discard stale or pre-reset entries.
+    for (list<AbstractHitModel*>::iterator it = __ghosts.begin(); it != __ghosts.end();) {
+        AbstractHitModel* hm = *it;
+        if (hm && hm->_time >= cutoff && hm->_time <= level.time) {
+            ++it;
             continue;
         }
-        // Check if this ghost is still in use by any active client
-        bool stillInUse = false;
-        for (int i = 0; i < MAX_CLIENTS; i++) {
-            if (g_entities[i].client && g_entities[i].client->ps.clientNum != -1) {
-                if (g_entities[i].client->_contextHitModel == hm ||
-                    g_entities[i].client->_hmLower == hm ||
-                    g_entities[i].client->_hmUpper == hm) {
-                    stillInUse = true;
-                    break;
-                }
-            }
-        }
-        if (stillInUse) {
-            // Keep this ghost, it's still needed
-            break;
-        }
-        // This ghost is no longer in use, remove and delete it
-        __ghosts.pop_back();
+        it = __ghosts.erase(it);
         delete hm;
     }
 }

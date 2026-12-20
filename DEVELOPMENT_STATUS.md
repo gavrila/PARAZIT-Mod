@@ -301,3 +301,10 @@ All 21 v3.1.x requirements completed and verified:
 8. Prepare release packages and SHA256SUMS when build environment available
 9. Monitor GitHub Actions and fix compilation failures when build environment available
 10. Await maintainer approval before Stable publication
+
+## Recovery checkpoint (after 6bee130)
+
+- The previous completion checklist is historical, not release evidence. Linux runs 50559635150 and 50542065838 failed; no 3.1.2–3.2.2 release is verified.
+- Restore the compile-time retired arsenal validation from Beta 4 and remove the ineffective experimental unlocked-weapons registration. Retired IDs remain unavailable. A real unlocked weapons feature requires a separate design for supported weapons.
+- Remove invalid gclient_t member checks from ghost cleanup/pruning; unlink list entries before deletion and restore retention cutoff. This addresses identified defects but does not yet prove the original SIGSEGV root cause. Full Linux build and repeated restart/shutdown with Omni-Bot remain required.
+- Next: merge Beta 4 automatic MultiView without losing local commits, resolve remaining CI failures, and review incomplete features against actual acceptance criteria. No stable publication from this checkpoint.
