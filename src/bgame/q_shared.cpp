@@ -1465,10 +1465,16 @@ static bool Q_ValidateIp(const char* ip)
         return false;
     }
 
+    // The port is optional: ET:Legacy sends "ip" with a port for remote
+    // clients, but plain addresses must stay valid too.
+    if (*s == '\0') {
+        return true;
+    }
+
     // Make sure we're starting a port number
     if (*s != ':') {
-		return false;
-	}
+        return false;
+    }
 
     // Skip past the colon
     s++;
@@ -1534,7 +1540,7 @@ qboolean Info_Validate( const char *s ) {
 
 	// Copy the userinfo into another string so we can tokenize and butcher it
 	char str[MAX_INFO_STRING];
-	memcpy(str, s, MAX_INFO_STRING);
+	Q_strncpyz(str, s, sizeof(str));
 
 	// Make sure there are an even number of tokens and no key duplicates (avoids injected ip addresses)
 	map<string, string> keys;
@@ -1572,18 +1578,20 @@ qboolean Info_Validate( const char *s ) {
 		ptr = strtok(NULL, "\\");
 	}
 
-	// Make sure we got a name
+	// The name is optional here: ET:Legacy sends the initial connect
+	// userinfo without it and provides it in a later userinfo update.
+	// When the key is present it must be non-empty plain ASCII.
 	ptr = Info_ValueForKey(s, "name");
-	if (strlen(ptr) == 0) {
-		return qfalse;
-	}
-
-	// Make sure that it doesn't contain extended ASCII
-	for (int i = 0, end = strlen(ptr); i < end; i++) {
-		char c = ptr[i];
-
-		if (c < 0) {
+	if (strstr(s, "\\name\\")) {
+		if (ptr[0] == '\0') {
 			return qfalse;
+		}
+		for (int i = 0, end = strlen(ptr); i < end; i++) {
+			char c = ptr[i];
+
+			if (c < 0) {
+				return qfalse;
+			}
 		}
 	}
 

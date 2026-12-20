@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- Accept the ET:Legacy connect userinfo: the initial packet carries no name key yet and the address may include a client port, which previously dropped every ET:Legacy client with "invalid user information". Name and address are still strictly validated when present, malformed, duplicate or spoofed fields stay rejected, and the rejected string is logged on the server for diagnosis. Native info validation coverage added.
+
 - Preserve original ET colour escapes in lifetime leaderboard rows and PRZAC status output instead of stripping or printing them literally. A shared display-name helper keeps complete escapes, drops a dangling caret and still replaces control and command metacharacters; native coverage added.
 
 - Extend the authentication/map-change test with a file-backed SQLite restart: totals, progression, cosmetics, map votes and coloured leaderboard names must survive close and reopen.
