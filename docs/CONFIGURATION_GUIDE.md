@@ -8,6 +8,17 @@
 
 Back up existing configurations before upgrading. Keep passwords and API keys private. Reload PRZAC rules with `!przac_reload` as an authorized administrator. Server-side feature switches must also be enabled for dependent client features. Runtime enforcement of the new rules, especially UI variables, remains unverified.
 
+### ForceCvar without PRZAC scanning (v3.1.2 development)
+
+`przac_enable 0` disables PRZAC scanning, not the configured client policy. Set
+`przac_forceCvarFile "przac/przac_forcecvar.cfg"` to apply the policy with
+either PRZAC setting. To remove the enforced policy deliberately, set
+`przac_forceCvarFile ""` and run `!przac_reload`. A missing/unreadable file
+retains the previous rules; it is not equivalent to disabling them.
+Run `!przac_status` without a player argument to see the loaded file,
+rule count and last load result. These are server policy diagnostics,
+not proof that a particular client has applied every rule.
+
 ## Server weapon flags
 
 `set g_weapons "13754367"` combines 1171455, 4194304 (global heat override), and 8388608 (level-four secondary choices). Preserve unrelated flags when customizing.

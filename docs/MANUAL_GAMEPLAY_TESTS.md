@@ -412,3 +412,9 @@ These checks are planned, not recorded as passed.
 - [ ] Open Display at 640x480 and widescreen. Verify Crosshair Names has its own row, no overlap, and toggles the existing cg_drawCrosshairNames setting.
 - [ ] Open Combat HUD, check every moved option is visible and editable, and verify BACK and ESC return to Display. Return from Display to PARAZIT Options.
 - [ ] Open Player Profile from the frontend and in game. If the destination is missing from an older media pack, the current menu remains visible and the console reports the missing target; otherwise verify normal entry and return.
+
+## ForceCvar independent of PRZAC (pending runtime)
+
+- [ ] Set przac_enable 0 and a nonempty przac_forceCvarFile, restart the map, connect a human client and verify an exact rule and a bounded range. Check !przac_status reports file/count/load result. Confirm anti-cheat scans are disabled.
+- [ ] Toggle przac_enable 1 then 0 with a connected client and confirm the same rules remain enforced. Verify new connections and vid_restart receive the policy under the deferred command budget.
+- [ ] Reload a changed file with !przac_reload. Test missing file (previous rules retained and status reports failure) and explicit empty filename (clear rules without resetting already-applied values).

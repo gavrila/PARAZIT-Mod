@@ -36,3 +36,7 @@ Explicit /mvactivate and /mvall request a normal server-side spectator team tran
 ## v3.1.2 display checkpoint
 
 Quick Linux qagame build and native tests passed for 59a9dc9 (run 50594366691). Display overflow controls moved to Combat HUD, crosshair names control restored on a dedicated row, and profile entry uses checked navigation to preserve the originating menu if the destination is missing. UI reload no longer reads an uninitialized menu name. Development Linux full module build (server/client/UI) added; actual game screenshots and interactions remain pending.
+
+## v3.1.2 ForceCvar checkpoint
+
+Both Linux workflows passed at 22e8bac (50594678605 and 50594678684). Fix the previous coupling of forced policy delivery to przac_enable: policy rules now stream independently of anti-cheat scans, while the existing scan/violation gates remain unchanged. Added !przac_status diagnostics and native dispatch/enforcement tests. In-game verification still pending.

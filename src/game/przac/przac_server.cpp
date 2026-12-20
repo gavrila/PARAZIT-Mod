@@ -267,7 +267,9 @@ struct ForcedCvar {
 
 static std::vector<ForcedCvar> forcedCvars;
 static int pendingForcedCvar[MAX_CLIENTS];
-static bool forcedCvarsEnabled;
+static bool przacWasEnabled;
+static std::string loadedForcedCvarFile;
+static bool forceCvarLoadSucceeded;
 
 void Server::queueForcedCvars(int clientNum) {
     if (clientNum >= 0 && clientNum < MAX_CLIENTS) pendingForcedCvar[clientNum] = 0;
@@ -277,19 +279,19 @@ int Server::sendPendingForcedCvar(int clientNum) {
     if (clientNum < 0 || clientNum >= MAX_CLIENTS) return 0;
     int& cursor = pendingForcedCvar[clientNum];
     if (cursor < 0 || (g_entities[clientNum].r.svFlags & SVF_BOT)) return 0;
-    const int count = cvar::objects::g_przacEnable.ivalue ? (int)forcedCvars.size() : 0;
-    if (cursor == 0) {
+    // A configured client policy also applies when przac_enable is 0.
+    // Only anti-cheat scanning and verdicts are controlled by that switch.
+    const int index = ParazitNextForcedCvar(cursor, (int)forcedCvars.size());
+    if (index == ParazitForceCvarNoCommand) return 0;
+    if (index == ParazitForceCvarClear) {
         trap_SendServerCommand(clientNum, "fc_clear");
-        cursor = count ? 1 : -1;
         return 1;
     }
-    if (cursor > count) { cursor = -1; return 0; }
-    const ForcedCvar& rule = forcedCvars[cursor - 1];
+    const ForcedCvar& rule = forcedCvars[index];
     if (rule.isRange)
         trap_SendServerCommand(clientNum, va("fcr \"%s\" %.9g %.9g", rule.name, rule.minValue, rule.maxValue));
     else
         trap_SendServerCommand(clientNum, va("fc \"%s\" \"%s\"", rule.name, rule.value));
-    if (++cursor > count) cursor = -1;
     return 1;
 }
 
@@ -443,7 +445,7 @@ void Server::init() {
     memset( currentConfiguredCvar, 0, sizeof( currentConfiguredCvar ) );
     memset( currentForcedCvarOffset, 0, sizeof( currentForcedCvarOffset ) );
     for (int i = 0; i < MAX_CLIENTS; ++i) pendingForcedCvar[i] = -1;
-    forcedCvarsEnabled = cvar::objects::g_przacEnable.ivalue != 0;
+    przacWasEnabled = cvar::objects::g_przacEnable.ivalue != 0;
     
     // Initialize rate limiting arrays (security: prevent disk fill attacks)
     memset( lastScreenshotTime, 0, sizeof( lastScreenshotTime ) );
@@ -519,12 +521,13 @@ void Server::frame() {
         memoryScanEnabled = memoryEnabled;
         for (int i = 0; i < MAX_CLIENTS; ++i) memoryScanState[i] = MemoryScanState::NotReported;
     }
-    if (enabled != forcedCvarsEnabled) {
-        forcedCvarsEnabled = enabled;
+    if (enabled != przacWasEnabled) {
+        przacWasEnabled = enabled;
         for (int i = 0; i < level.maxclients; ++i) {
             if (level.clients[i].pers.connected != CON_CONNECTED) continue;
             if (enabled) clientBegin(i);
-            else queueForcedCvars(i);
+            // Do not clear the policy when scanning is turned off. Any
+            // pending stream continues under the existing reliable budget.
         }
     }
     if ( !initialized || !cvar::objects::g_przacEnable.ivalue ) {
@@ -1375,6 +1378,10 @@ void Server::printStatusAll(int recipient) {
     
     output.write( "PRZAC Status (v%s) - Enabled: %s\n",
                 PRZAC_VERSION_STRING, cvar::objects::g_przacEnable.ivalue ? "YES" : "NO" );
+    output.write("ForceCvar: %d active rules; loaded file: %s; last load: %s (independent of anti-cheat)\n",
+        (int)forcedCvars.size(),
+        loadedForcedCvarFile.empty() ? "(none)" : md5rules::safeText(loadedForcedCvarFile).c_str(),
+        forceCvarLoadSucceeded ? "OK" : "FAILED (previous rules retained)");
     output.write( "MD5 denylist: %d hashes; module scanning: %s (zero reports does not confirm client support)\n",
         getMd5RuleCount(), cvar::objects::g_przacModuleScan.ivalue ? "YES" : "NO" );
     output.write( "%-4s %-32s %-12s %-10s %-10s %-8s %s\n", "Slot", "Name", "Status", "Violations", "MD5 reports", "Cached", "Memory scan (reported)" );
@@ -1791,6 +1798,7 @@ int Server::getMd5RuleCount() {
 
 void Server::loadForceCvarConfig(const char* filename) {
     std::vector<ForcedCvar> parsed;
+    forceCvarLoadSucceeded = false;
     fileHandle_t file = 0;
     int length = 0;
     if (filename && *filename) {
@@ -1850,9 +1858,12 @@ void Server::loadForceCvarConfig(const char* filename) {
         line = strtok(NULL, "\n");
     }
     forcedCvars.swap(parsed);
+    loadedForcedCvarFile = filename ? filename : "";
+    forceCvarLoadSucceeded = true;
     for (int i = 0; i < level.maxclients; ++i)
         if (level.clients[i].pers.connected == CON_CONNECTED) queueForcedCvars(i);
-    Com_Printf("PRZAC: Loaded %d forced CVARs.\n", (int)forcedCvars.size());
+    Com_Printf("PRZAC: Loaded %d forced CVARs from %s (policy independent of anti-cheat).\n",
+        (int)forcedCvars.size(), loadedForcedCvarFile.empty() ? "(disabled)" : loadedForcedCvarFile.c_str());
 }
 
 ///////////////////////////////////////////////////////////////////////////////

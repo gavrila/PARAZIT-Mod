@@ -29,7 +29,7 @@
 <title>Description</title>
 <para>
     <command>przac_forceCvarFile</command>
-    sets the configuration file containing CVARs that are forced on connected clients.
+    sets the configuration file containing CVARs that are forced on connected clients, including when PRZAC scanning is disabled. Set an empty filename and reload to clear the enforced policy. Missing files retain the previous rules.
 </para>
 </refsection>
 

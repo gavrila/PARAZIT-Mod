@@ -20,6 +20,25 @@ inline bool ParazitCvarNumber(const std::string& text, double& value) {
     return ParazitParseFiniteDecimal(text.c_str(), value);
 }
 
+// The deferred server policy stream is independent of anti-cheat scanning.
+// Cursor 0 sends a clear; positive cursors send one rule; -1 is idle.
+constexpr int ParazitForceCvarNoCommand = -2;
+constexpr int ParazitForceCvarClear = -1;
+inline int ParazitNextForcedCvar(int& cursor, int count) {
+    if (cursor < 0) return ParazitForceCvarNoCommand;
+    if (cursor == 0) {
+        cursor = count > 0 ? 1 : -1;
+        return ParazitForceCvarClear;
+    }
+    if (cursor > count) {
+        cursor = -1;
+        return ParazitForceCvarNoCommand;
+    }
+    const int index = cursor - 1;
+    if (++cursor > count) cursor = -1;
+    return index;
+}
+
 class ParazitForcedCvars {
     struct Rule { std::string value, minimum, maximum; bool range; };
     std::map<std::string, Rule> rules;
