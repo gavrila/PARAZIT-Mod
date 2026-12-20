@@ -1,5 +1,6 @@
 #include "../src/game/parazit_bleeding_rules.h"
 #include "../src/game/parazit_last_stand_rules.h"
+#include "../src/cgame/parazit_weapon_inspect_rules.h"
 #include "../src/game/parazit_body_injury_rules.h"
 #include "../src/game/parazit_explosion_slowdown_rules.h"
 #include "../src/game/parazit_shell_shock_rules.h"
@@ -27,6 +28,19 @@ static void check(bool condition, const char* message) {
 
 int main() {
 	using namespace parazit;
+
+	check(WeaponInspectAmount(0, 0) == 0.f &&
+		WeaponInspectAmount(450, 0) == 1.f &&
+		WeaponInspectAmount(900, 0) == 1.f &&
+		WeaponInspectAmount(1200, 0) == .5f &&
+		WeaponInspectAmount(1500, 0) == 0.f &&
+		WeaponInspectAmount(99, 100) == 0.f,
+		"inspection pose smoothly returns to idle and handles rewound time");
+	check(WeaponInspectContinue(true, 3, 3, 100, 100) &&
+		!WeaponInspectContinue(false, 3, 3, 100, 100) &&
+		!WeaponInspectContinue(true, 4, 3, 100, 100) &&
+		!WeaponInspectContinue(true, 3, 3, 1600, 100),
+		"inspection cancels for lost eligibility, weapon switch and timeout");
 
 	check(LastStandCanTrigger(true, false, 25, 30, -175) &&
 		LastStandCanTrigger(true, false, 25, 25, -175),

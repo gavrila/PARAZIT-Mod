@@ -220,6 +220,7 @@ void CG_Respawn( qboolean revived ) {
 	cg.shellShock = {};
 	cg.suppression = {};
 	cg.meleeSwing = {};
+	cg.weaponInspect = {};
 	cg.disguiseLost = {};
 	cg.artilleryHintActive = false;
 	cg.serverRespawning = qfalse;	// Arnout: just in case
@@ -405,6 +406,7 @@ static void CG_UpdateCombatHud(const playerState_t *ps, const playerState_t *ops
         cg.shellShock = {};
         cg.suppression = {};
         cg.meleeSwing = {};
+        cg.weaponInspect = {};
         cg.disguiseLost = {};
         cg.artilleryHintActive = false;
         return;

@@ -437,3 +437,8 @@ These checks are planned, not recorded as passed.
 - [ ] With `g_parazitLastStand 0`, compare stock lethal hits and all stats. Enable it and test two opposing players (also a bot): eligible lethal portable firearm body hit leaves 1 HP once per spawn, local center message, normal weapon controls and half movement speed for up to configured duration. No new death, kill XP or revive event.
 - [ ] Second hit can kill immediately; headshots, gibbing, mounted guns, melee, friendly fire, explosions, suicide, warmup and sniper/headshot-only modes cannot activate it. Test nonlethal hit, already 1 HP and damage exactly equal to health.
 - [ ] Medic pack/regen above 1 HP, duration expiry and disabling release the slowdown without refunding the use. Test death, respawn, revive, team change, map restart, pause, disconnect and slot reuse. Verify stats use actual accepted damage; combine with bleeding and leg injury. No new protocol or menu requirement.
+
+## Weapon inspection (v3.1.7)
+
+- [ ] Use /inspect and bind a key to inspect with standard pistols, SMGs, rifles and extended carrier models. Check first-person pose is smooth and returns to idle in 1.5 seconds, camera aim remains stationary, no model clipping at 4:3/widescreen and various cg_fov/gun offsets. Test repeated key toggles off.
+- [ ] Fire, reload, switch, sprint, zoom, hide gun, die, respawn or open camera/limbo during the pose; normal animation resumes immediately without ghost pose. Not available for demo, follow, spectator, third person, deployable mounted weapons or tools. Compare weapon ammo, shots, hit traces and timing against no inspection.

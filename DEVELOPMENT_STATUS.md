@@ -56,3 +56,7 @@ Existing cosmetic suppression was retained (default off). Audited regular and mo
 ## v3.1.6 Last Stand (development)
 
 Both Linux workflows passed at b171de8 (50609131269, 50609131229). Optional server-authoritative Last Stand, default off. One eligible lethal direct portable firearm body hit per spawn (including revive) is reduced to leave 1 HP; no headshots, gibbing, team damage, melee, special modes or environmental damage. A bounded 50% movement penalty ends on healing above 1 HP, timeout, death or disable. No immunity, forced death, second kill, new playerState fields or protocol changes. Existing damage accounting receives the actual reduced damage. Cvars: g_parazitLastStand 0 and g_parazitLastStandDuration 4000 (1000–10000 ms). This is a critical-survival implementation, not a new prone/downed animation or pistol-only system. Native policy checks and runtime checklist added; CI and runtime pending.
+
+## v3.1.7 Weapon Inspection (development)
+
+Client-only /inspect command (bind any key to inspect). Smooth 1.5-second position/rotation of existing first-person firearm models, no new artwork/animations, no change to camera aim, shot direction, weaponstate, ammo, prediction or network messages. Cancels on attack, reload, sprint, switch, zoom, death, follow, camera, third person, hidden gun, demo, loading, respawn or repeated command. This is a procedural cosmetic pose, not a bespoke hand animation. Native policy checks and runtime checklist added. Build and visual runtime pending.

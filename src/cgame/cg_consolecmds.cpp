@@ -1150,6 +1150,7 @@ static consoleCommand_t	commands[] =
 	{ "weapnext", CG_NextWeapon_f },
 	{ "weapprev", CG_PrevWeapon_f },
 	{ "weapalt", CG_AltWeapon_f },
+	{ "inspect", CG_WeaponInspect_f },
 	{ "weapon", CG_Weapon_f },
 	{ "weaponbank", CG_WeaponBank_f },
 	{ "tell_target", CG_TellTarget_f },

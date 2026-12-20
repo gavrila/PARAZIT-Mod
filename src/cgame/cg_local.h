@@ -1002,6 +1002,7 @@ typedef struct {
 		float strength;
 	} suppression; // visual-only local impact cue
 	struct { int time; int weapon; bool active; } meleeSwing;
+	struct { int time; int weapon; bool active; } weaponInspect;
 	struct { int time; bool active; } disguiseLost; // local snapshot transition
 	int			assistNotifyTime;        // Time when assist notification was shown
 	char		assistNotifyText[256];   // Assist notification text
@@ -3016,6 +3017,8 @@ void CG_RailTrail( clientInfo_t *ci, vec3_t start, vec3_t end, int type);	//----
 void CG_RailTrail2( clientInfo_t *ci, vec3_t start, vec3_t end );
 void CG_GrappleTrail( centity_t *ent, const weaponInfo_t *wi );
 void CG_AddViewWeapon (playerState_t *ps);
+void CG_WeaponInspect_f(void);
+void CG_UpdateWeaponInspect(void);
 void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent );
 
 void CG_OutOfAmmoChange( qboolean allowforceswitch );

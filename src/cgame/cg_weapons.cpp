@@ -9,6 +9,7 @@
 #include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_melee_rules.h>
 #include "parazit_weapon_recoil_rules.h"
+#include "parazit_weapon_inspect_rules.h"
 
 vec3_t	ejectBrassCasingOrigin;
 
@@ -2985,7 +2986,53 @@ void CG_AddSpectatorViewWeapon(const centity_t& target, const refdef_t& view) {
     }
 }
 
+// Cosmetic first-person firearm inspection. Never touches usercmd,
+// playerState, view angles, existing weapon animation timers or ammunition.
+static bool CG_WeaponInspectEligible() {
+    if (!cg.snap || cg.demoPlayback || cg_thirdPerson.integer || cg.renderingThirdPerson ||
+        cg.cameraMode || cg.mvTotalClients > 0 || cg.showGameView || cgs.dbShowing ||
+        cg.showScores || cg.editingSpeakers || cg.testGun || !cg_drawGun.integer ||
+        cg_gun_frame.integer || cg.zoomed || cg.zoomedBinoc || cg.zoomedScope ||
+        cg.binocZoomTime || cg.meleeSwing.active) return false;
+    const playerState_t &ps = cg.predictedPlayerState;
+    if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL ||
+        ps.stats[STAT_HEALTH] <= 0 ||
+        (ps.persistant[PERS_TEAM] != TEAM_AXIS && ps.persistant[PERS_TEAM] != TEAM_ALLIES) ||
+        (ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) ||
+        (ps.eFlags & (EF_FIRING | EF_ZOOMING)) || BG_PlayerMounted(ps.eFlags) ||
+        ps.persistant[PERS_HWEAPON_USE] ||
+        ps.weapon <= WP_NONE || ps.weapon >= WP_NUM_WEAPONS ||
+        ps.weapon == WP_MOBILE_MG42_SET || !IS_AUTORELOAD_WEAPON(ps.weapon) ||
+        (cg.weaponSelect && cg.weaponSelect != ps.weapon) ||
+        (ps.weaponstate != WEAPON_READY && ps.weaponstate != WEAPON_RELAXING)) return false;
+    usercmd_t cmd = {};
+    if (!trap_GetUserCmd(trap_GetCurrentCmdNumber(), &cmd)) return false;
+    return !(cmd.buttons & (BUTTON_ATTACK | BUTTON_SPRINT)) &&
+           !(cmd.wbuttons & (WBUTTON_ATTACK2 | WBUTTON_RELOAD));
+}
+
+void CG_WeaponInspect_f(void) {
+    if (cg.weaponInspect.active) {
+        cg.weaponInspect = {};
+        return;
+    }
+    if (!CG_WeaponInspectEligible()) {
+        CG_Printf("Weapon inspection is available with an idle firearm in first person.\n");
+        return;
+    }
+    cg.weaponInspect.time = cg.time;
+    cg.weaponInspect.weapon = cg.predictedPlayerState.weapon;
+    cg.weaponInspect.active = true;
+}
+
+void CG_UpdateWeaponInspect(void) {
+    if (cg.weaponInspect.active &&
+        !parazit::WeaponInspectContinue(CG_WeaponInspectEligible(), cg.predictedPlayerState.weapon,
+            cg.weaponInspect.weapon, cg.time, cg.weaponInspect.time)) cg.weaponInspect = {};
+}
+
 void CG_AddViewWeapon( playerState_t *ps ) {
+    CG_UpdateWeaponInspect();
 	refEntity_t	hand;
 	float		fovOffset;
 	vec3_t		angles;
@@ -3138,6 +3185,15 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 
 		// set up gun position
 		CG_CalculateWeaponPosition( hand.origin, angles );
+        if (cg.weaponInspect.active) {
+            const float amount = parazit::WeaponInspectAmount(cg.time, cg.weaponInspect.time);
+            angles[PITCH] += 10.f * amount;
+            angles[YAW] += 18.f * amount;
+            angles[ROLL] -= 28.f * amount;
+            VectorMA(hand.origin, 2.f * amount, cg.refdef_current->viewaxis[0], hand.origin);
+            VectorMA(hand.origin, 2.f * amount, cg.refdef_current->viewaxis[1], hand.origin);
+            VectorMA(hand.origin, 1.5f * amount, cg.refdef_current->viewaxis[2], hand.origin);
+        }
         if (cg.meleeSwing.active) {
             const float swing = parazit::MeleeSwingAmount(cg.time, cg.meleeSwing.time);
             angles[PITCH] += 18.f * swing;
