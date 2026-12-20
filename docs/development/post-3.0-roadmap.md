@@ -404,3 +404,7 @@ Maintainer requirement: ship organized, beginner-friendly documentation and GitH
 - Auto off restores manual commands. Auto on refills removed slots. The existing per-frame portal cleanup remains authoritative. No client forcecvar, B4, protocol or asset change.
 - Beta-only prerelease; Stable 3.1.0 remains unchanged. Windows interactive visual verification remains pending; do not mark as passed.
 - Local validation: Linux x86_64 game, cgame and UI compile and load with vmMain/dllEntry exports; C++ rule regression, 20 Python tests, generated CVAR/history references and combat-media verification pass. Full multiplatform CI, Sphinx build and release download verification are separate gates.
+
+## 3.1.2–3.2.2 development continuation
+
+Active branch: `parazit-3.0.0-development`. The current recovery and feature checkpoints are recorded in [DEVELOPMENT_STATUS.md](../../DEVELOPMENT_STATUS.md). Prior PR #21 is historical. New development commits do not themselves authorize a stable release; require real runtime evidence and current maintainer approval. Current source includes 3.1.2–3.1.8 development candidates; Linux full module build plus native rules passed at 9b02b7d (run 50609902539). Helmet physics full and quick Linux runs 50610103096 and 50610103114 both passed at 3a282ef. No runtime tests claimed. Next: engineer sandbags, tracers, team-only tactical pings, external crash recovery, full integration and release gates.

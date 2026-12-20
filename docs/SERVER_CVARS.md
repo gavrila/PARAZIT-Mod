@@ -204,6 +204,8 @@ Latched settings take effect after a restart.
 | `g_parazitInjuryMaxDuration` | `30000` | `30000` | Per-injury maximum duration despite repeated hits (clamped to 1000-60000 and never below g_parazitInjuryDuration). |
 | `g_parazitInjuryMinDamage` | `20` | `20` | Minimum post-mitigation direct arm/leg hit damage that can cause an injury (clamped to 1-100). |
 | `g_parazitKillCam` | `1` | `1` | Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent. |
+| `g_parazitLastStand` | `0` | `0` | Optional once-per-spawn survival at 1 HP after an eligible lethal firearm body hit (0: off, 1: on). No invulnerability. |
+| `g_parazitLastStandDuration` | `4000` | `4000` | Last Stand movement penalty in milliseconds (1000-10000); healing above 1 HP ends it early. |
 | `g_parazitLegInjury` | `0` | `0` | Enable bounded leg-mobility penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
 | `g_parazitLegSpeedPenalty` | `15` | `15` | Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%). |
 | `g_parazitMultiView` | `0` | `0` | Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31. |

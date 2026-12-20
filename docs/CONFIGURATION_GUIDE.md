@@ -106,3 +106,11 @@ The shipped profile uses the maintainer-selected values below. Administrators ma
 - [Development roadmap and validation status](development/post-3.0-roadmap.md)
 
 The [client registration and full PRZAC policy inventory](CLIENT_CVARS.md) lists all 80 shipped rules, and the [historical CVAR reference](CVAR_HISTORY.md) compares public settings at every release milestone from 2.3.5.
+
+## Optional development features (3.1.6–3.1.8)
+
+- `set g_parazitLastStand "1"` — one eligible lethal firearm body hit leaves 1 HP per spawn, with a temporary 50% movement penalty and no immunity. Default 0. `g_parazitLastStandDuration "4000"` is bounded to 1000–10000 ms.
+- Client: `/bind i inspect` (example key) or `/inspect` starts or cancels the 1.5-second cosmetic firearm pose. Firing/reload cancels it.
+- Client: `/seta cg_parazitHelmetPhysics 1` — enhanced cosmetic lost-helmet physics, default 0. No forced policy entry.
+
+These features are development candidates; visual gameplay validation has not yet been completed.

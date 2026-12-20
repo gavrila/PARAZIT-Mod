@@ -64,3 +64,7 @@ Client-only /inspect command (bind any key to inspect). Smooth 1.5-second positi
 ## v3.1.8 Helmet Physics (development)
 
 Existing server helmet loss/restoration/protection rules retained. Added optional cg_parazitHelmetPhysics 0 (1 enables enhanced cosmetic trajectory, three-axis tumble and damped settling for 12 seconds). Existing hat model/skin only. Hardened the old event against missing client/character/hat and missing head tag (pose-based fallback rather than zero world origin). Enhanced fragments advance at collision contact and preserve angular pose when damping, and restart falling from the current origin if their support disappears. No collidable gameplay entities, damage, loot or protocol. Native damping check and manual cases added. Build and visual runtime pending.
+
+## Configuration/checkpoint synchronization
+
+Both Linux workflows passed at 3a282ef (50610103096, 50610103114), including cumulative Last Stand, inspection and helmet physics sources and native rules. Updated generated server template, both registered CVAR references, quick reference, changelog and active roadmap. Development CI now checks both generated reference scripts. Actual visual/gameplay and multiplatform validation remain pending.

@@ -209,6 +209,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitDynamiteVariant` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | 0 stock, 1 brown bundle, 2 red-brown bundle; unarmed only. |
 | `cg_parazitExplosionDetail` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra explosion detail. |
 | `cg_parazitHeadshotSound` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Headshot sound preference. |
+| `cg_parazitHelmetPhysics` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Optional cosmetic helmet tumble and damped bounce (0: stock, 1: enhanced). |
 | `cg_parazitImpactEffects` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra bullet impact detail. |
 | `cg_parazitKillCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Private death camera; server authorization required. |
 | `cg_parazitKillDetails` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Kill details display. |

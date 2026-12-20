@@ -169,6 +169,8 @@ set g_parazitInjuryDuration "10000"
 set g_parazitInjuryMaxDuration "30000"
 set g_parazitInjuryMinDamage "20"
 set g_parazitKillCam "1"
+set g_parazitLastStand "0"
+set g_parazitLastStandDuration "4000"
 set g_parazitLegInjury "0"
 set g_parazitLegSpeedPenalty "15"
 set g_parazitMultiView "0"
@@ -471,6 +473,10 @@ set lua_allowedModules ""
 // set g_parazitInjuryMinDamage "20"
 // g_parazitKillCam: Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent.
 // set g_parazitKillCam "1"
+// g_parazitLastStand: Optional once-per-spawn survival at 1 HP after an eligible lethal firearm body hit (0: off, 1: on). No invulnerability.
+// set g_parazitLastStand "0"
+// g_parazitLastStandDuration: Last Stand movement penalty in milliseconds (1000-10000); healing above 1 HP ends it early.
+// set g_parazitLastStandDuration "4000"
 // g_parazitLegInjury: Enable bounded leg-mobility penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries.
 // set g_parazitLegInjury "0"
 // g_parazitLegSpeedPenalty: Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%).
@@ -687,6 +693,8 @@ set lua_allowedModules ""
 // seta cg_shellShockEffects "7"
 // Visual suppression from nearby hostile impacts.
 // seta cg_parazitSuppression "0"
+// Optional cosmetic helmet tumble and damped bounce (0: stock, 1: enhanced).
+// seta cg_parazitHelmetPhysics "0"
 // Own disguise active/lost label.
 // seta cg_parazitDisguiseStatus "0"
 // Enhanced local view recoil.

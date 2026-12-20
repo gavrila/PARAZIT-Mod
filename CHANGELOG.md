@@ -1,5 +1,51 @@
 # PARAZIT-Mod changelog
 
+## 3.1.8 (Development)
+
+### Added
+
+- Optional damped helmet tumble and impact settling with existing models; `cg_parazitHelmetPhysics 0` by default.
+
+### Fixed
+
+- Guard missing helmet client/character/tag data and use a pose-based placement fallback.
+
+## 3.1.7 (Development)
+
+### Added
+
+- Local `inspect` command for a procedural first-person firearm pose that cancels on combat, weapon or view changes. No change to firing, ammunition or protocol.
+
+## 3.1.6 (Development)
+
+### Added
+
+- Optional Last Stand, default off: a qualifying lethal firearm body hit leaves 1 HP once per spawn, with temporary half movement speed and no invulnerability.
+
+## 3.1.5 (Development)
+
+### Fixed
+
+- Clear cosmetic suppression when normal HUD rendering is bypassed.
+
+## 3.1.4 (Development)
+
+### Modified
+
+- Replace AC scoreboard letters with an amber shield representing only authorized, current PRZAC heartbeat status, not verified integrity.
+
+## 3.1.3 (Development)
+
+### Modified
+
+- Balance manual/automatic MultiView feeds between teams and show colored player names, class and team icons and approximate remote first-person held weapons.
+
+## 3.1.2 (Development)
+
+### Fixed
+
+- Guard hit-model ghost cleanup/pruning, restore correct manual MultiView team transition, split display controls across accessible menus, guard Player Profile navigation and decouple forced CVAR delivery from PRZAC scan enablement. Runtime validation remains required.
+
 ## 3.1.1 (Beta 4)
 
 ### Added
