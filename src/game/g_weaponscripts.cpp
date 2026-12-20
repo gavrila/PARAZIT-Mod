@@ -80,10 +80,6 @@ static const char* const weaponFilenames[] = {
     "bombax",                  // WP_BOMB
     "",                        // WP_PPSH retired slot
     "bomb",                    // WP_BOMB_ALLIES
-    "",                        // WP_PARAZIT_RIFLE retired slot
-    "",                        // WP_PARAZIT_AUTOMATIC retired slot
-    "",                        // WP_PARAZIT_SCOPED retired slot
-    "",                        // WP_PARAZIT_LAUNCHER retired slot
 };
 static_assert(sizeof(weaponFilenames) / sizeof(weaponFilenames[0]) == WP_NUM_WEAPONS,
               "Every native weapon ID needs a weapon script table entry");

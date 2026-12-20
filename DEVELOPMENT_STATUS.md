@@ -26,6 +26,7 @@ Development branch: parazit-3.0.0-development. Release baseline: v3.1.1 Beta 4 (
 | 3.2.0 | Team-only tactical pings integrated with existing voice chat. |
 | 3.2.1 | External crash supervisor, safe restart and validated persistence. |
 | 3.2.2 | Integration, optimization, full build and release verification. |
+| 3.2.3 | Experimental: NoQuarter weapon asset integration, 7 mandatory permanent removals verification, Jaymod/Xmod/N!tmod requirements audit |
 
 Source history is preserved in the first parent; the second parent is the released Beta 4. Do not mark any roadmap version complete solely on code review or partial CI.
 
