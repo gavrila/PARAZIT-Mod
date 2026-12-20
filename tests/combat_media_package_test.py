@@ -138,8 +138,19 @@ class CombatMediaPackageTest(unittest.TestCase):
         required = {"parazit_playerprofile", "parazit_ranks", "parazit_challenges",
                     "parazit_achievements", "parazit_profilecustomize", "parazit_leaderboard"}
         self.assertTrue(required <= registered, required - registered)
+        # The frontend button is injected into the engine's stock main menu,
+        # not a second PARAZIT menu definition. Check the manifest and the
+        # actual guarded reparenting path rather than inventing a local menu.
+        loader = (ROOT / "src/ui/ui_main.cpp").read_text(encoding="utf-8")
+        self.assertEqual(names.count("ui/main.menu"), 1)
+        self.assertIn('Menus_FindByName("main")', loader)
+        self.assertIn('Menus_FindByName("parazit_frontend_items")', loader)
+        self.assertIn("button->parent = main;", loader)
+        self.assertIn("main->items[main->itemCount++] = button;", loader)
+        self.assertIn("if (Menus_FindByName(target))", loader)
+        self.assertIn("parazitProfileNavigate main parazit_playerprofile", profile)
         for source, target in re.findall(r'uiScript\s+parazitProfileNavigate\s+(\w+)\s+(\w+)', profile):
-            self.assertIn(source, registered)
+            self.assertIn(source, registered | {"main"})
             self.assertIn(target, registered)
 
     def test_display_speed_modes_and_refresh_range(self):
