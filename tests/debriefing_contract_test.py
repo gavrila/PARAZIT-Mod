@@ -11,6 +11,7 @@ class DebriefingContractTest(unittest.TestCase):
         cls.debriefing = (ROOT / "src/cgame/cg_debriefing.cpp").read_text(encoding="utf-8")
         cls.servercmds = (ROOT / "src/cgame/cg_servercmds.cpp").read_text(encoding="utf-8")
         cls.stats = (ROOT / "src/game/g_stats.cpp").read_text(encoding="utf-8")
+        cls.scoreboard = (ROOT / "src/cgame/cg_scoreboard.cpp").read_text(encoding="utf-8")
 
     def test_startup_resets_score_request_throttle(self):
         startup = self.debriefing.split("void CG_Debriefing_Startup", 1)[1].split(
@@ -46,6 +47,17 @@ class DebriefingContractTest(unittest.TestCase):
         self.assertIn("cgs.rpcsPerformanceAwards[0] = 0;", restart)
         self.assertIn("cgs.rpcsEndgameStats[0] = 0;", restart)
         self.assertIn("cgs.dbAwardsParsed = qfalse;", restart)
+
+    def test_intermission_scoreboard_uses_snapshot_and_ignores_stale_live_gates(self):
+        draw = self.scoreboard.split("qboolean CG_DrawScoreboard( void ) {", 1)[1]
+        self.assertIn("if ( !cg.snap )", draw)
+        self.assertIn("const bool intermission = cg.snap->ps.pm_type == PM_INTERMISSION;", draw)
+        self.assertIn("cg_paused.integer && !intermission", draw)
+        self.assertIn("!intermission && (cgs.gamestate == GS_WARMUP || cg.demoPlayback) && !cg.showScores", draw)
+        self.assertIn("cg.cameraMode && !intermission", draw)
+        self.assertIn("cg.showScores || intermission", draw)
+        self.assertNotIn("cg.predictedPlayerState.pm_type == PM_INTERMISSION", draw)
+        self.assertIn("trap_Key_GetCatcher() & KEYCATCH_UI", draw)
 
     def test_endgame_awards_reset_connected_sorted_clients(self):
         self.assertIn("level.clients[level.sortedClients[i]].hasaward = qfalse;", self.stats)

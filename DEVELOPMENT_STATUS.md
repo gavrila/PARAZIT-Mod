@@ -1,5 +1,11 @@
 # PARAZIT development recovery checkpoint
 
+## 3.2.3 — P0 Intermission/Debriefing
+
+- Baseline `9bb64e3`: all three GitHub Actions workflows succeeded (integration matrix `50631496980`, Linux modules `50631496915`, quick `50631496920`).
+- Identified another client-side visibility issue: the debriefing draws chat and READY even if the scoreboard exits due to lingering live camera/pause/warmup state or stale predicted player state. The scoreboard now uses the same authoritative intermission snapshot as the debriefing entry point, while preserving the explicit UI-menu gate and normal live-play behavior.
+- Added source-level regression checks. New CI and actual ET:Legacy Windows end-of-map gameplay, scoreboard/awards tabs, READY and next-map transition checks are required before publication. No runtime validation is claimed.
+
 Development branch: parazit-3.0.0-development. Release baseline: v3.1.1 Beta 4 (4ecf6132dad67bc536d9239d8c6182bd8dae2d92).
 
 ## Verified findings

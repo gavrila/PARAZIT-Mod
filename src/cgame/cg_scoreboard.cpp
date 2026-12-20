@@ -1097,6 +1097,13 @@ qboolean CG_DrawScoreboard( void ) {
 	vec4_t	bgColor = { 0.0f, 0.0f, 0.0f, 0.7f };  // Dark background
 	vec4_t	borderColor = { 0.3f, 0.3f, 0.3f, 0.8f };  // Gray border
 
+	if ( !cg.snap ) {
+		return qfalse;
+	}
+
+	// The debriefing is entered from the authoritative snapshot, not prediction.
+	const bool intermission = cg.snap->ps.pm_type == PM_INTERMISSION;
+
 	// Calculate x positions to center both teams with gap between them
 	// Total width needed = 2 * INFO_TOTAL_WIDTH + gap
 	// Center point = 320, each team starts at center - gap/2 - team_width (for left) or center + gap/2 (for right)
@@ -1109,8 +1116,8 @@ qboolean CG_DrawScoreboard( void ) {
 	x += cgs.wideXoffset;
 	x_right += cgs.wideXoffset;
 
-	// don't draw anything if the menu or console is up
-	if ( cg_paused.integer ) {
+	// Normal pause suppression must not hide the debriefing scoreboard.
+	if ( cg_paused.integer && !intermission ) {
 		return qfalse;
 	}
 
@@ -1141,16 +1148,16 @@ qboolean CG_DrawScoreboard( void ) {
 
 	// don't draw scoreboard during death while warmup up
 	// OSP - also for pesky scoreboards in demos
-	if ((cgs.gamestate == GS_WARMUP || (cg.demoPlayback && cg.snap->ps.pm_type != PM_INTERMISSION)) && !cg.showScores) {
+	if ( !intermission && (cgs.gamestate == GS_WARMUP || cg.demoPlayback) && !cg.showScores ) {
 		return qfalse;
 	}
 
-	// don't draw if in cameramode
-	if( cg.cameraMode ) {
+	// Camera mode can outlive the end-of-match transition.
+	if( cg.cameraMode && !intermission ) {
 		return qtrue;
 	}
 
-	if( cg.showScores || cg.predictedPlayerState.pm_type == PM_INTERMISSION ) {
+	if( cg.showScores || intermission ) {
 		if (cg_parazitScoreboardIntegrity.integer && !cg.demoPlayback && cg.mvTotalClients < 1 &&
 		    cg.scoresRequestTime + 2000 < cg.time) {
 			cg.scoresRequestTime = cg.time;

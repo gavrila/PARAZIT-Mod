@@ -1,5 +1,12 @@
 # PARAZIT-Mod changelog
 
+## 3.2.3 (Development candidate)
+
+### Fixed
+
+- Use the authoritative snapshot for intermission scoreboard visibility and full opacity, even when live camera mode, warmup/demo or pause flags remain set. Keep the existing UI-menu and live-play visibility behavior. Add a source-level regression guard. Windows in-game debriefing verification remains required.
+- Reset debriefing score request throttles and round awards, constrain selected-client indices and maintain the invalid-client sort comparator contract.
+
 ## 3.2.2 (Development candidate)
 
 ### Modified
