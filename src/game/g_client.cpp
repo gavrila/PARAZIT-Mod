@@ -2273,7 +2273,10 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	trap_GetUserinfo( clientNum, userinfo, sizeof( userinfo ) );
 
 	if (!Info_Validate(userinfo)) {
-		outmsg = "Your client is providing invalidate user information.";
+		// Keep the rejected string in the server log: without it an
+		// incompatible client engine version cannot be diagnosed.
+		G_Printf( "ClientConnect: rejected invalid userinfo (len %d): %s\n", (int)strlen( userinfo ), userinfo );
+		outmsg = "Your client is providing invalid user information.";
 		return true;
 	}
 
