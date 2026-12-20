@@ -1,3 +1,17 @@
+# PARAZIT-Mod 3.2.3 Beta 2 candidate
+
+Active branch: parazit-3.2.3-development. Published baseline: [3.2.3 Beta 1](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.3-beta1) at c3ab883.
+
+- The maintainer confirmed the end-of-map screen works. No intermission changes in this candidate.
+- Preserve recorded death tracks when entering limbo. Verify prone and standing deaths, revive, gib and immediate limbo on a live client.
+- Separate live spectators under neutral headers. Check crowded pages with /scorePage and kill sorting.
+- Keep player colors in leaderboard and PRZAC status. Player Profile already reads the name cvar through the color-aware text renderer.
+- Regenerate the staggered Engineer barricade with unchanged bounds and gameplay rules.
+- Earlier user reports cover inspection, helmet physics, Last Stand, HD tracers, suppression and crash recovery. These are not new runtime tests.
+- Native rules include Tactical Ping team filtering. Two-client visibility, visual checks and production crash reproduction remain unverified. Keep Stable unchanged.
+
+## Historical recovery notes
+
 # PARAZIT development recovery checkpoint
 
 Development branch: parazit-3.0.0-development. Release baseline: v3.1.1 Beta 4 (4ecf6132dad67bc536d9239d8c6182bd8dae2d92).

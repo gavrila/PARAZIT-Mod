@@ -8,41 +8,68 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pak/models/parazit/sandbags"
 SHADER = "models/parazit/sandbags"
 
-def bag(mesh, cy, cz, material):
-    sides = 6
-    profile = ((-31, .85), (0, 1.), (31, .85))
-    rings = [[(x, cy + 11.547*r*math.cos(math.tau*i/sides+math.pi/6),
-               cz + 8*r*math.sin(math.tau*i/sides+math.pi/6))
-              for i in range(sides)] for x,r in profile]
-    for k, (left,right) in enumerate(zip(rings,rings[1:])):
+def bag(mesh, cy, cz, half_width, material):
+    # Shared rings leave room for seven sacks within the 512-vertex limit.
+    sides = 8
+    profile = ((-31, .62), (-27, .93), (0, 1.), (27, .93), (31, .62))
+    start = len(mesh.vertices)
+    for k, (x, scale) in enumerate(profile):
+        for i in range(sides + 1):
+            angle = math.tau * (i % sides) / sides
+            c, s = math.cos(angle), math.sin(angle)
+            # A compressed cross-section has broad faces and rounded corners.
+            y = cy + half_width * scale * math.copysign(abs(c)**.55, c)
+            z = cz + 8 * scale * math.copysign(abs(s)**.55, s)
+            nx = (-.9, -.18, 0, .18, .9)[k]
+            ny, nz = c**3 / half_width, s**3 / 8
+            length = math.hypot(ny, nz)
+            theta = math.atan2(ny / length, nx)
+            phi = math.acos(nz / (length * math.sqrt(1 + nx*nx)))
+            normal = ((round(theta * 255 / math.tau) & 255) << 8) | round(phi * 255 / math.tau)
+            uv = ((material + .04 + .92 * (x+31)/62) / 4, .04 + .92*i/sides)
+            mesh.vertices.append(((x, y, z), uv, normal))
+            if k and i:
+                d = len(mesh.vertices) - 1
+                a = d - sides - 2
+                mesh.triangles.extend(((a, a+1, d), (a, d, d-1)))
+
+    for end, sign in ((start, -1), (start+4*(sides+1), 1)):
+        cap = len(mesh.vertices)
         for i in range(sides):
-            j=(i+1)%sides
-            mesh.faceted((left[i],left[j],right[j],right[i]),material,
-                ((.04,.04+i*.92/sides),(.04,.04+(i+1)*.92/sides),
-                 (.96,.04+(i+1)*.92/sides),(.96,.04+i*.92/sides)))
-    for contour,sign in ((rings[0],-1),(rings[-1],1)):
-        for i in range(sides):
-            points=((contour[0][0],cy,cz),contour[i],contour[(i+1)%sides])
-            if sign < 0: points=tuple(reversed(points))
-            mesh.faceted(points,2,tuple((.5+(p[1]-cy)/23,.5+(p[2]-cz)/18) for p in points))
+            point = mesh.vertices[end+i][0]
+            uv = ((2.5 + .68*(point[1]-cy)/half_width)/4, .5 + .68*(point[2]-cz)/8)
+            mesh.vertices.append((point, uv, 0x8040 if sign < 0 else 0x0040))
+        for i in range(1, sides-1):
+            tri = (cap, cap+i, cap+i+1)
+            mesh.triangles.append(tri if sign > 0 else tri[::-1])
+
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
-    mesh=Mesh()
-    for cy,cz,m in ((-20,8,0),(0,8,1),(20,8,0),(-20,24,1),(0,24,0),(20,24,1)):
-        bag(mesh,cy,cz,m)
+    mesh = Mesh()
+    for i, cy in enumerate((-20, 0, 20)):
+        bag(mesh, cy, 8, 10, i % 2)
+    # Half-width edge bags offset all upper joints without enlarging collision.
+    for cy, half_width, material in ((-25,5,1), (-10,10,3), (10,10,0), (25,5,1)):
+        bag(mesh, cy, 24, half_width, material)
+    bounds = list(zip(*(v[0] for v in mesh.vertices)))
+    assert [(min(axis), max(axis)) for axis in bounds] == [(-31,31), (-30,30), (0,32)]
     mesh.write("sandbags", directory=OUT, shader_directory=SHADER)
-    palette=((124,109,77),(137,120,87),(95,81,56),(158,139,102))
-    tile=32
-    pixels=bytearray()
+    palette = ((124,109,77),(137,120,87),(95,81,56),(114,104,75))
+    tile = 128
+    pixels = bytearray()
     for y in range(tile):
         for x in range(tile*4):
-            material,u=divmod(x,tile)
-            r,g,b=palette[material]
-            shade=((x*43+y*67+x*y*11)%17)-8
-            shade+=(6 if x%3==0 else -2)+(5 if y%2==0 else -2)
-            shade-=max(0,3-min(u,tile-1-u,y,tile-1-y))*3
-            if u in (3,28) and y%4<2: shade+=15
+            material, u = divmod(x, tile)
+            r,g,b = palette[material]
+            shade = ((x*43+y*67+x*y*11)%21)-10
+            shade += (6 if x%3==0 else -2)+(5 if y%2==0 else -2)
+            edge = min(u, tile-1-u)
+            shade -= max(0, 22-edge)
+            if edge in (10, 15) or y in (61, 66):
+                shade -= 24
+            if (edge in (12,13) and y%8 < 5) or (y in (63,64) and u%8 < 5):
+                shade += 38
             pixels.extend(max(0,min(255,v+shade)) for v in (b,g,r))
     header=struct.pack("<BBBHHBHHHHBB",0,0,2,0,0,0,0,0,tile*4,tile,24,0x20)
     (OUT/"sandbags.tga").write_bytes(header+pixels)

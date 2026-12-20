@@ -8,6 +8,10 @@
 - Separate spectators under a neutral heading during play and account for the heading when paging through large rosters.
 - Keep player name colors in lifetime leaderboard rows and PRZAC status reports. Reset the color before totals and status fields.
 
+### Modified
+
+- Stagger the Engineer sandbag courses and add woven seams and rounded ends within the original model bounds.
+
 ## 3.2.3 (Experimental)
 
 ### Fixed
