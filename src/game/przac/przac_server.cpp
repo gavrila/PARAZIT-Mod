@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <iterator>
 #include <bgame/impl.h>
+#include <bgame/parazit_text_rules.h>
 #include <bgame/przac_common.h>
 #include <bgame/przac_memory_rules.h>
 #include <bgame/forced_cvars.h>
@@ -1347,7 +1348,9 @@ void Server::printStatus( int clientNum, int recipient ) {
     
     przacPlayerData_t* pd = &playerData[clientNum];
     
-    output.write( "PRZAC Status for client %d (%s):\n", clientNum, md5rules::safeText(ent->client->pers.netname).c_str() );
+    // Keep original ET colour escapes for the console; controls and command
+    // metacharacters are replaced by DisplayName.
+    output.write( "PRZAC Status for client %d (%s):\n", clientNum, parazit::DisplayName(ent->client->pers.netname, 255).c_str() );
     output.write( "  Status: %s\n", getStatusString( clientNum ) );
     output.write( "  Violations: %d\n", pd->violations );
     output.write( "  MD5 module reports: %u, cached modules: %d%s\n", validMd5Reports[clientNum],
@@ -1396,7 +1399,7 @@ void Server::printStatusAll(int recipient) {
         przacPlayerData_t* pd = &playerData[i];
         output.write( "%-4d %-32s %-12s %-10d %-10u %-8d %s\n",
                     i, 
-                    md5rules::safeText(ent->client->pers.netname).c_str(),
+                    parazit::DisplayName(ent->client->pers.netname, 30).c_str(),
                     getStatusString( i ), 
                     pd->violations, validMd5Reports[i], (int)moduleDigests[i].size(), getMemoryStatusString(i) );
     }

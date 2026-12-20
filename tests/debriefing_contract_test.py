@@ -97,6 +97,15 @@ class DebriefingContractTest(unittest.TestCase):
         self.assertIn("level.clients[level.sortedClients[i]].hasaward = qfalse;", self.stats)
         self.assertNotIn("level.clients[ i ].hasaward = qfalse;", self.stats)
 
+    def test_ready_button_reaches_server_and_intermission_exits(self):
+        cmds = (ROOT / "src/game/g_cmds.cpp").read_text(encoding="utf-8")
+        main = (ROOT / "src/game/g_main.cpp").read_text(encoding="utf-8")
+        self.assertIn('Q_stricmp( cmd, "imready" )', cmds)
+        self.assertIn("G_MakeReady( ent );", cmds)
+        exit_rule = main.split("void CheckIntermissionExit", 1)[1].split("ScoreIsTied", 1)[0]
+        self.assertIn("g_intermissionReadyPercent.value", exit_rule)
+        self.assertIn("ExitLevel();", exit_rule)
+
 
 if __name__ == "__main__":
     unittest.main()

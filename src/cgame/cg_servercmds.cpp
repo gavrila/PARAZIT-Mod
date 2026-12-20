@@ -1,5 +1,6 @@
 #include <bgame/parazit_report_rules.h>
 #include <bgame/parazit_tactical_ping_rules.h>
+#include <bgame/parazit_text_rules.h>
 #include <bgame/parazit_compat.h>
 // cg_servercmds.c -- reliably sequenced text commands sent by the server
 // these are processed at snapshot transition time, so there will definately
@@ -2590,13 +2591,10 @@ static void CG_ParazitLeaderboardCommand() {
     const int place = atoi(CG_Argv(1));
     const long long kills = strtoll(CG_Argv(2), nullptr, 10);
     if (place < 1 || place > 10 || kills < 0) return;
-    char name[64];
-    Q_strncpyz(name, CG_Argv(3), sizeof(name));
-    for (char* ch = name; *ch; ++ch) {
-        if (static_cast<unsigned char>(*ch) < 32 || *ch == '^' || *ch == '"' ||
-            *ch == '\\' || *ch == ';') *ch = ' ';
-    }
-    trap_Cvar_Set(va("ui_parazitLeaderboard%d", place), va("%d.  %s  -  %lld kills", place, name, kills));
+    // Preserve complete ET colour escapes so the UI can render the original
+    // player name; a dangling caret is never forwarded.
+    const std::string safeName = parazit::DisplayName(CG_Argv(3));
+    trap_Cvar_Set(va("ui_parazitLeaderboard%d", place), va("%d.  %s  -  %lld kills", place, safeName.c_str(), kills));
 }
 
 static void CG_ServerCommand( void ) {

@@ -3,6 +3,11 @@
 #include <game/parazit_main_ext.h>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 // Exercise the production command handler, session, UserManager and SQLite.
 // Only the engine boundary is mocked; no map assets or running ET server needed.
@@ -206,6 +211,74 @@ int main()
     check(connectedUsers[0] == &User::BAD, "failed auth leaves runtime identity unchanged");
     parazit::g_sessions[0] = nullptr;
     parazit::g_database = nullptr;
-    std::puts("PASS: early/late authentication, repeated auth, session restore, rights, mute, invalid/duplicate GUID, bots, bans and DB failure");
+
+    // Isolated restart: a file-backed database must retain statistics,
+    // progression and cosmetics across close and reopen, as on a map change or
+    // a clean server restart. In-memory coverage above cannot prove this.
+    {
+        namespace fs = std::filesystem;
+        const fs::path path = fs::temp_directory_path() / "parazit_restart_test.sqlite";
+        std::error_code ignored;
+        fs::remove(path, ignored);
+        int playerId = 0;
+        int victimId = 0;
+        {
+            parazit::Database persistent;
+            check(persistent.open(path.string()), "open file-backed SQLite database");
+            check(persistent.addUser(std::string(40, 'r'), std::string(40, 's'), "^1Restart^7Player"),
+                  "seed persistent player");
+            check(persistent.addUser(std::string(40, 't'), std::string(40, 'u'), "Victim"),
+                  "seed persistent victim");
+            parazit::UserData player{}, victim{};
+            check(persistent.getUserData(std::string(40, 'r'), player), "read persistent player");
+            check(persistent.getUserData(std::string(40, 't'), victim), "read persistent victim");
+            playerId = player.id;
+            victimId = victim.id;
+            parazit::PlayerTotals totals{};
+            totals.values[parazit::PlayerTotals::Kills] = 7;
+            totals.values[parazit::PlayerTotals::Deaths] = 2;
+            totals.values[parazit::PlayerTotals::Headshots] = 3;
+            totals.values[parazit::PlayerTotals::Hits] = 11;
+            totals.values[parazit::PlayerTotals::Shots] = 22;
+            totals.values[parazit::PlayerTotals::Xp] = 330;
+            totals.values[parazit::PlayerTotals::PlayMs] = 123456;
+            totals.values[parazit::PlayerTotals::Wins] = 4;
+            totals.values[parazit::PlayerTotals::Losses] = 1;
+            totals.values[parazit::PlayerTotals::Objectives] = 5;
+            std::map<int, parazit::PlayerTotals> pending{{playerId, totals}};
+            check(persistent.savePlayerTotals(pending), "persist player totals");
+            check(persistent.recordProgressKill(playerId, victimId, 4 * 86400 + 10),
+                  "persist eligible progression kill");
+            check(persistent.setPlayerProfile(playerId, 2, "^2Saved^7Title"),
+                  "persist profile cosmetics");
+            persistent.addMapVotes("oasis", 3);
+        }
+        {
+            // New instance: no in-process state survives the reopen.
+            parazit::Database reopened;
+            check(reopened.open(path.string()), "reopen file-backed SQLite database");
+            parazit::PlayerTotals totals{};
+            check(reopened.readPlayerTotals(playerId, totals), "read totals after restart");
+            check(totals.values[parazit::PlayerTotals::Kills] == 7 &&
+                  totals.values[parazit::PlayerTotals::Xp] == 330 &&
+                  totals.values[parazit::PlayerTotals::Objectives] == 5,
+                  "totals survive restart");
+            parazit::PlayerProgress progress;
+            check(reopened.readPlayerProgress(playerId, 4 * 86400 + 20, progress),
+                  "read progression after restart");
+            check(progress.kills == 1 && progress.daily == 1 && progress.weekly == 1,
+                  "progression survives restart");
+            check(progress.avatar == 2 && progress.title == "^2Saved^7Title",
+                  "profile cosmetics survive restart");
+            check(reopened.mapPopularity("OASIS") == 3, "map votes survive restart");
+            std::vector<std::pair<std::string, int64_t>> leaders;
+            check(reopened.readPlayerLeaders(leaders) && leaders.size() == 1 &&
+                  leaders[0].first == "^1Restart^7Player" && leaders[0].second == 7,
+                  "leaderboard keeps the original coloured name");
+        }
+        fs::remove(path, ignored);
+    }
+
+    std::puts("PASS: early/late authentication, repeated auth, session restore, rights, mute, invalid/duplicate GUID, bots, bans, DB failure and restart persistence");
     return 0;
 }

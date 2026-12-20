@@ -1,6 +1,7 @@
 """Offline service contract and generic SQLite crash fixture; no service start."""
 from pathlib import Path
 import configparser
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -28,7 +29,11 @@ with tempfile.TemporaryDirectory() as temp:
         for line in source.splitlines()
     ) + "\n"
     verified.write_text(source)
-    subprocess.run(["systemd-analyze", "verify", str(verified)], check=True)
+    # Unit syntax needs systemd; the SQLite fixture below is portable.
+    if shutil.which("systemd-analyze"):
+        subprocess.run(["systemd-analyze", "verify", str(verified)], check=True)
+    else:
+        print("systemd-analyze unavailable; unit syntax verification skipped.")
     db = temp / "fixture.sqlite"
     with sqlite3.connect(db) as connection:
         connection.execute("CREATE TABLE profiles(id TEXT PRIMARY KEY, score INTEGER)")

@@ -10,6 +10,10 @@
 
 ### Fixed
 
+- Preserve original ET colour escapes in lifetime leaderboard rows and PRZAC status output instead of stripping or printing them literally. A shared display-name helper keeps complete escapes, drops a dangling caret and still replaces control and command metacharacters; native coverage added.
+
+- Extend the authentication/map-change test with a file-backed SQLite restart: totals, progression, cosmetics, map votes and coloured leaderboard names must survive close and reopen.
+
 - Bound the shared scoreboard page selector to the longest list, retain the last page of shorter lists, show the current page above chat, and reset paging on intermission. Add native row-budget and page-boundary coverage.
 
 - Preserve the actual script-selected death animation when copying a dead player into the corpse queue, guard missing or invalid recorded animations, and freeze reversed animations at the correct terminal frame. Live visual verification remains required.

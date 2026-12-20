@@ -16,6 +16,7 @@
 #endif
 #include <bgame/impl.h>
 #include <bgame/parazit_sha1.h>
+#include <bgame/parazit_text_rules.h>
 #include "parazit_globals.h"
 
 // Reference to global CVAR
@@ -311,11 +312,9 @@ void sendPlayerProfile(int slot) {
     trap_SendServerCommand(slot, "parazitleaderboard clear");
     const size_t count = (std::min)(leaders.size(), size_t(10));
     for (size_t i = 0; i < count; ++i) {
-        std::string name = leaders[i].first.substr(0, 40);
-        for (auto& ch : name) {
-            const unsigned char value = static_cast<unsigned char>(ch);
-            if (value < 32 || value == 127 || ch == '^' || ch == '"' || ch == '\\' || ch == ';') ch = ' ';
-        }
+        // Keep the original ET colour escapes for the UI, but never a dangling
+        // caret or command metacharacters inside the quoted argument.
+        const std::string name = DisplayName(leaders[i].first);
         const std::string row = "parazitleaderboard " + std::to_string(i + 1) + " " +
             std::to_string(leaders[i].second) + " \"" + name + "\"";
         trap_SendServerCommand(slot, row.c_str());
