@@ -88,6 +88,37 @@ class CombatMediaPackageTest(unittest.TestCase):
         self.assertLess(held[3]-held[0], world[3]-world[0])
         self.assertLess(abs(pickup[2]), .1)
 
+    def test_sandbag_mesh_is_smooth_and_matches_collision_bounds(self):
+        data = self.payloads["models/parazit/sandbags/sandbags.md3"]
+        texture = self.payloads["models/parazit/sandbags/sandbags.tga"]
+        header = struct.unpack_from("<4si64s9i", data)
+        self.assertEqual(header[:2], (b"IDP3", 15))
+        self.assertEqual(header[4:7], (1, 0, 1))
+        self.assertEqual(header[-1], len(data))
+        offset = header[10]
+        surface = struct.unpack_from("<4s64s10i", data, offset)
+        verts, triangles = surface[5:7]
+        self.assertEqual((verts, triangles), (484, 896))
+        self.assertLessEqual(verts, 512)
+        self.assertEqual(offset + surface[-1], len(data))
+        points = []
+        for i in range(verts):
+            x, y, z, normal = struct.unpack_from("<3hH", data, offset + surface[10] + i*8)
+            self.assertTrue(-31*64 <= x <= 31*64 and -31*64 <= y <= 31*64 and 0 <= z <= 32*64)
+            points.append((x, y, z))
+            uv = struct.unpack_from("<2f", data, offset + surface[9] + i*8)
+            self.assertTrue(all(0 <= v <= 1 for v in uv))
+        for i in range(triangles):
+            face = struct.unpack_from("<3i", data, offset + surface[7] + i*12)
+            self.assertEqual(len(set(face)), 3)
+            self.assertTrue(all(0 <= j < verts for j in face))
+            a, b, c = (points[j] for j in face)
+            u = [b[j] - a[j] for j in range(3)]
+            v = [c[j] - a[j] for j in range(3)]
+            self.assertTrue(any((u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0])))
+        self.assertEqual(struct.unpack_from("<HHB", texture, 12), (256, 64, 24))
+        self.assertEqual(len(texture), 18 + 256*64*3)
+
     def test_existing_bombs_use_matching_original_media(self):
         for name in ("bomb", "bombax"):
             weapon = (ROOT / f"pak/weapons/{name}.weap").read_text()

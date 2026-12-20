@@ -2,6 +2,9 @@
 
 ## 3.2.3 — P0 Intermission/Debriefing
 
+- The previous intermission hardening at `ffb24e7` also passed the full integration candidate workflow (50641819796). The spectator/camera label change `2cd9527` passed Linux full and quick builds (50642672161 / 50642672199); its integration matrix is pending at this checkpoint.
+- Sandbag appearance: four wider, cross-stacked original cloth props with smoothly averaged vertex normals, seams, new 256×64 texture; same 62×62×32 server footprint and unchanged gameplay. Local generation reproducibility, 484-vertex / 896-triangle MD3, UV, nondegeneracy and bounds checks passed. In-engine appearance remains unverified.
+
 - Linux module and quick builds passed at `ffb24e7` (50641819903 / 50641819818). Maintainer reports the scoreboard was already appearing before the change; the original failure is not reproduced and the fix is not proven in live gameplay. Multiplatform CI and complete end-of-map tests remain required.
 - Next P0 display fixes: separate spectators from Axis and Allies in a neutral paginated section; clip team rows above that panel and chat; use original ET player color codes for camera labels and legacy hover text. Source guards added; actual visual testing remains required.
 

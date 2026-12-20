@@ -2,6 +2,10 @@
 
 ## 3.2.3 (Development candidate)
 
+### Modified
+
+- Replace the six faceted sandbag shapes with four original wider cloth pillows in cross-stacked layers, smooth vertex normals, visible seams and a higher-resolution woven canvas atlas. Retain the existing collision bounds, health, capacity and lifetime. Verify MD3 geometry and texture reproducibility; visual ET:Legacy testing remains required.
+
 ### Fixed
 
 - Separate spectators from the two team lists into a neutral paginated panel, keep rows above intermission chat, and support mouse-wheel paging in the debriefing scoreboard. Draw spectator-camera names using the scoreboard's color-code-aware glyph renderer and preserve original colors in the legacy MultiView hover label. Visual validation remains pending.
