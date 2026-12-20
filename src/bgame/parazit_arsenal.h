@@ -44,8 +44,11 @@ constexpr const ArsenalDefinition *BG_ArsenalDefinition(int id) {
 	return nullptr;
 }
 
+vmCvar_t	g_unlockedWeapons;	// NERVE - SMF - unlocked weapons cvar
+
 constexpr bool BG_ArsenalAvailable(ArsenalWeapon id, team_t team, int playerClass) {
 	const auto *definition = BG_ArsenalDefinition(static_cast<int>(id));
+	if (g_unlockedWeapons.integer && g_unlockedWeapons.integer != 0) return qtrue;
 	return definition && definition->team == team && definition->playerClass == playerClass;
 }
 
