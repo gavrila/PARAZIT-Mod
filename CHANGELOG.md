@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- Bound the shared scoreboard page selector to the longest list, retain the last page of shorter lists, show the current page above chat, and reset paging on intermission. Add native row-budget and page-boundary coverage.
+
 - Preserve the actual script-selected death animation when copying a dead player into the corpse queue, guard missing or invalid recorded animations, and freeze reversed animations at the correct terminal frame. Live visual verification remains required.
 
 - Separate spectators from the two team lists into a neutral paginated panel, keep rows above intermission chat, and support mouse-wheel paging in the debriefing scoreboard. Draw spectator-camera names using the scoreboard's color-code-aware glyph renderer and preserve original colors in the legacy MultiView hover label. Visual validation remains pending.

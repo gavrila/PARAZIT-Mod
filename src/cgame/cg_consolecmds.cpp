@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include "parazit_scoreboard_rules.h"
 #include <bgame/parazit_compat.h>
 
 void CG_CampaignInfo_f( void ) {
@@ -1099,7 +1100,7 @@ typedef struct {
 	void	(*function)(void);
 } consoleCommand_t;
 
-static void CG_ScorePage_f() { ++cg.scorePage; }
+static void CG_ScorePage_f() { cg.scorePage = parazit::ScoreboardNextPage(cg.scorePage, cg.scorePageCount); }
 
 static void CG_ReinforcementTimer_f() {
 	if (trap_Argc() == 1 && cg.reinforcementPeriodMs) {

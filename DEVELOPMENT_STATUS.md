@@ -2,6 +2,8 @@
 
 ## 3.2.3 — P0 Intermission/Debriefing
 
+- Scoreboard paging: a single bounded page cursor now covers Axis, Allies and spectators. Shorter lists remain on their last page, the footer reports the current page, mouse-wheel navigation is bounded, /scorePage cycles, and intermission resets to page one. Native exhaustive row-budget/page tests (counts 0–64), debriefing source guards and profile menu checks passed locally. Linux x86_64 server/client/UI compiled and linked successfully, including the subsequent corpse-animation changes at f1ab7d2. Visual layout in the actual game remains unverified.
+
 - Sandbag commit `a4f89ba` passed Linux client/server (50643116931) and quick (50643117086); its full integration run was in progress at the next checkpoint.
 
 - Death pose: the previous corpse queue remapped non-stock death animations to BOTH_DEAD1, even though the client freezes the selected animation itself. Retain the valid recorded death animation (legs/torso) and handle reversed terminal frames. Source regression added; runtime validation after death and limbo/respawn required.

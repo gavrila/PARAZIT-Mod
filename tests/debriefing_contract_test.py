@@ -22,6 +22,8 @@ class DebriefingContractTest(unittest.TestCase):
         self.assertIn("cgs.dbLastRequestTime = 0;", startup)
         self.assertIn("cgs.dbLastScoreRequest = 0;", startup)
         self.assertIn("cgs.dbAwardsParsed = qfalse;", startup)
+        self.assertIn("cg.scorePage = 0;", startup)
+        self.assertIn("cg.scorePageCount = 1;", startup)
 
     def test_selected_client_bounds_use_valid_client_range(self):
         self.assertIn(
@@ -67,7 +69,11 @@ class DebriefingContractTest(unittest.TestCase):
         )[0]
         self.assertNotIn("TEAM_SPECTATOR", team)
         self.assertIn("const int total = cg.teamPlayers[team];", team)
-        self.assertIn("rowBottom - y", team)
+        self.assertIn("rows.capacity", team)
+        self.assertIn("teamBottom - (y + 2 * SMALLCHAR_HEIGHT + 2)", self.scoreboard)
+        self.assertIn("ScoreboardClampPage(cg.scorePage, pages)", team)
+        self.assertIn("ScoreboardClampPage(cg.scorePage, pages)", self.scoreboard)
+        self.assertIn("cg.scorePage + 1 < cg.scorePageCount", self.debriefing)
         spectator = self.scoreboard.split("static void WM_SpectatorScoreboard(", 1)[1].split(
             "static int CG_SortByKills", 1
         )[0]

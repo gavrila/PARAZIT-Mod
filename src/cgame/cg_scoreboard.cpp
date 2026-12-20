@@ -1,6 +1,7 @@
 // cg_scoreboard -- draw the scoreboard on top of the game screen
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include "parazit_scoreboard_rules.h"
 
 #define	SCOREBOARD_WIDTH	(31*BIGCHAR_WIDTH)
 
@@ -852,13 +853,14 @@ static int WM_DrawInfoLine( int x, int y, float fade ) {
 }
 
 // CHRUKER: b035 - Added absolute maximum rows
-static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows, int absmaxrows, int rowBottom ) {
+static int WM_TeamScoreboard( int x, int y, team_t team, float fade, parazit::ScoreboardRows rows ) {
 	vec4_t hcolor;
 	float tempx, tempy;
 	int width;
 	int i;
 	int count = 0;
-	qboolean use_mini_chars = qfalse; // CHRUKER: b035 - Needed to check if using mini chars
+	const bool use_mini_chars = rows.compact;
+	const int maxrows = rows.capacity;
 	vec4_t tclr = { 0.6f, 0.6f, 0.6f, 1.0f };
 	float avgPing = 0;
 	float pingStdDev = 0;
@@ -976,17 +978,9 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 	y += SMALLCHAR_HEIGHT + 2;
 
 	const int total = cg.teamPlayers[team];
-	// Reserve space for the separate spectator panel and intermission chat.
-	const int available = rowBottom - y;
-	if (maxrows > available / SMALLCHAR_HEIGHT) maxrows = available / SMALLCHAR_HEIGHT;
-	if (total > maxrows) {
-		maxrows = absmaxrows;
-		if (maxrows > available / MINICHAR_HEIGHT) maxrows = available / MINICHAR_HEIGHT;
-		use_mini_chars = qtrue;
-	}
 	if (maxrows <= 0) return y;
-	const int pages = total ? (total + maxrows - 1) / maxrows : 1;
-	const int first = (cg.scorePage % pages) * maxrows;
+	const unsigned pages = parazit::ScoreboardPages(total, maxrows);
+	const int first = parazit::ScoreboardClampPage(cg.scorePage, pages) * maxrows;
 	int ordinal = 0;
 	// save off y val
 	tempy = y;
@@ -1060,8 +1054,8 @@ static void WM_SpectatorScoreboard(int x, int xRight, int y, int width, int coun
                                    int rows, float fade) {
 	if (count <= 0 || rows <= 0) return;
 	const int capacity = rows * 2;
-	const int pages = (count + capacity - 1) / capacity;
-	const int page = cg.scorePage % pages;
+	const unsigned pages = parazit::ScoreboardPages(count, capacity);
+	const unsigned page = parazit::ScoreboardClampPage(cg.scorePage, pages);
 	const int first = page * capacity;
 	vec4_t panel = { .10f, .11f, .12f, .90f * fade };
 	vec4_t header = { .24f, .26f, .28f, .95f * fade };
@@ -1069,7 +1063,7 @@ static void WM_SpectatorScoreboard(int x, int xRight, int y, int width, int coun
 	CG_FillRect(x - 5, y, width + 5, 16 + rows * MINICHAR_HEIGHT, panel);
 	CG_FillRect(x - 5, y, width + 5, 16, header);
 	CG_Text_Paint_Ext(x, y + 11, .20f, .20f, textColor,
-	                  va("%s (%d)  %d/%d", CG_TranslateString("SPECTATORS"), count, page + 1, pages),
+	                  va("%s (%d)  %u/%u", CG_TranslateString("SPECTATORS"), count, page + 1, pages),
 	                  0, 0, 0, &cgs.media.limboFont1);
 	int ordinal = 0, shown = 0;
 	for (int i = 0; i < cg.numScores && shown < capacity; ++i) {
@@ -1204,30 +1198,46 @@ qboolean CG_DrawScoreboard( void ) {
 		qsort( cg.scores, cg.numScores, sizeof(score_t), CG_SortByKills );
 	}
 
-	int spectatorCount = 0;
+	int spectatorCount = 0, axisCount = 0, alliesCount = 0;
 	for (int i = 0; i < cg.numScores; ++i) {
-		if (cgs.clientinfo[cg.scores[i].client].team == TEAM_SPECTATOR) ++spectatorCount;
+		switch (cgs.clientinfo[cg.scores[i].client].team) {
+		case TEAM_SPECTATOR: ++spectatorCount; break;
+		case TEAM_AXIS: ++axisCount; break;
+		case TEAM_ALLIES: ++alliesCount; break;
+		default: break;
+		}
 	}
 	int spectatorRows = (spectatorCount + 1) / 2;
 	const int maxSpectatorRows = intermission ? 2 : 3;
 	if (spectatorRows > maxSpectatorRows) spectatorRows = maxSpectatorRows;
-	// Chat starts at y=360 in the debriefing. Never draw player rows under it.
+	// Chat starts at y=360 in the debriefing. Keep rows and paging footer above it.
 	const int bottom = intermission ? 356 : 466;
-	const int spectatorY = bottom - (spectatorRows ? 16 + spectatorRows * MINICHAR_HEIGHT : 0);
+	const int footerHeight = 12;
+	const int spectatorY = bottom - footerHeight - (spectatorRows ? 16 + spectatorRows * MINICHAR_HEIGHT : 0);
 	const int teamBottom = spectatorY - 4;
 
-	if ( cgs.gametype == GT_WOLF_STOPWATCH && intermission ) {
-		y = WM_DrawInfoLine( x, 155, fade );
-		WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 8, 10, teamBottom );
-		WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 8, 10, teamBottom );
-	} else if (intermission) {
-		WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 9, 12, teamBottom );
-		WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 9, 12, teamBottom );
-	} else {
-		WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 25, 33, teamBottom );
-		WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 25, 33, teamBottom );
-	}
+	const bool stopwatch = cgs.gametype == GT_WOLF_STOPWATCH && intermission;
+	if (stopwatch) y = WM_DrawInfoLine(x, 155, fade);
+	const int normalLimit = stopwatch ? 8 : intermission ? 9 : 25;
+	const int compactLimit = stopwatch ? 10 : intermission ? 12 : 33;
+	const int available = teamBottom - (y + 2 * SMALLCHAR_HEIGHT + 2);
+	const auto axisRows = parazit::ScoreboardTeamRows(axisCount, available, normalLimit, compactLimit, SMALLCHAR_HEIGHT, MINICHAR_HEIGHT);
+	const auto alliesRows = parazit::ScoreboardTeamRows(alliesCount, available, normalLimit, compactLimit, SMALLCHAR_HEIGHT, MINICHAR_HEIGHT);
+	const unsigned axisPages = parazit::ScoreboardPages(axisCount, axisRows.capacity);
+	const unsigned alliesPages = parazit::ScoreboardPages(alliesCount, alliesRows.capacity);
+	const unsigned spectatorPages = parazit::ScoreboardPages(spectatorCount, spectatorRows * 2);
+	cg.scorePageCount = max(max(axisPages, alliesPages), spectatorPages);
+	cg.scorePage = parazit::ScoreboardClampPage(cg.scorePage, cg.scorePageCount);
+
+	WM_TeamScoreboard(x, y, TEAM_AXIS, fade, axisRows);
+	WM_TeamScoreboard(x_right, y, TEAM_ALLIES, fade, alliesRows);
 	WM_SpectatorScoreboard(x, x_right, spectatorY, width, spectatorCount, spectatorRows, fade);
+	if (cg.scorePageCount > 1) {
+		vec4_t pageColor = {1.f, 1.f, 1.f, fade};
+		const char *page = va("%s %u/%u", CG_TranslateString("Page"), cg.scorePage + 1, cg.scorePageCount);
+		CG_DrawStringExt(x + (width - CG_DrawStrlen(page) * 6) / 2, bottom - 10,
+		                 page, pageColor, qfalse, qtrue, 6, 9, 0);
+	}
 
 	return qtrue;
 }

@@ -896,6 +896,7 @@ typedef struct {
 	qboolean	scoreBoardShowing;
 	int			scoreFadeTime;
 	unsigned int scorePage;
+	unsigned int scorePageCount;
 	qboolean	scoresSortByKills;
 	int			lastScoresDownTime;
 	int			scoreToggleTime;

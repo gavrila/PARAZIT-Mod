@@ -1242,6 +1242,8 @@ void CG_Debriefing_Startup( void ) {
 
 	cgs.dbLastRequestTime = 0;
 	cgs.dbLastScoreRequest = 0;
+	cg.scorePage = 0;
+	cg.scorePageCount = 1;
 	cgs.dbSelectedClient = cg.clientNum;
 
 	cgs.dbAwardsParsed = qfalse;
@@ -1917,8 +1919,8 @@ void CG_Debriefing_KeyEvent( int key, qboolean down ) {
 			// Page through the team and spectator lists without editing chat.
 			if (key == K_MWHEELDOWN || key == K_MWHEELUP) {
 				if (down) {
-					if (key == K_MWHEELDOWN) ++cg.scorePage;
-					else if (cg.scorePage > 0) --cg.scorePage;
+					if (key == K_MWHEELDOWN && cg.scorePage + 1 < cg.scorePageCount) ++cg.scorePage;
+					else if (key == K_MWHEELUP && cg.scorePage > 0) --cg.scorePage;
 				}
 				return;
 			}

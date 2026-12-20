@@ -1327,6 +1327,7 @@ static void CG_MapRestart( void ) {
 	cg.intermissionStarted = qfalse;
 	cg.lightstylesInited = qfalse;
 	cg.scorePage = 0;
+	cg.scorePageCount = 1;
 	cg.speedTime = 0;
 	cg.lastSpeed = cg.peakSpeed = 0;
 	cg.reinforcementPeriodMs = 0;
