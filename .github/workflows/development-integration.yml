@@ -1,0 +1,79 @@
+name: Development integration candidate
+on:
+  push:
+    branches: [parazit-3.0.0-development]
+    paths:
+      - 'src/**'
+      - 'pak/**'
+      - 'tests/**'
+      - 'pkg/**'
+      - 'project/**'
+      - 'docs/**'
+      - 'build-tools/**'
+      - 'CHANGELOG.md'
+      - 'CMakeLists.txt'
+      - '.github/workflows/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: development-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/parazit-3.0.0-development'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate experimental candidate and regression fixtures
+        run: |
+          set -euo pipefail
+          grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*experimental$' project/info.db
+          python3 build-tools/generate_server_configs.py --check
+          python3 build-tools/generate_client_reference.py --check
+          python3 build-tools/generate_cvar_history.py --check
+          python3 build-tools/check_generated_combat_media.py
+          python3 tests/crash_supervisor_test.py
+          python3 tests/configuration_release_test.py
+          python3 tests/combat_media_package_test.py
+          python3 tests/player_profile_menu_test.py
+  build:
+    needs: preflight
+    uses: ./.github/workflows/build-multiplatform.yml
+  documentation:
+    needs: preflight
+    uses: ./.github/workflows/build-docs.yml
+  verify:
+    needs: [build, documentation]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: parazit-multiplatform-release
+          path: release
+      - uses: actions/download-artifact@v8
+        with:
+          name: parazit-sphinx-html
+          path: sphinx-html
+      - name: Verify experimental archives and localized help
+        run: |
+          set -euo pipefail
+          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          python3 - "$version" <<'PY'
+          from pathlib import Path
+          import sys, zipfile
+          version = sys.argv[1]
+          root = Path("release")
+          for path in (root / f"PARAZIT-Mod-{version}-Full.zip", root / f"PARAZIT-Mod-{version}-Server-Configs.zip"):
+              with zipfile.ZipFile(path) as archive:
+                  assert archive.testzip() is None
+                  for name in ("linux/parazit-server@.service", "linux/CRASH_RECOVERY.md"):
+                      assert name in archive.namelist(), name
+          with zipfile.ZipFile(root / f"parazit-{version}.pk3") as archive:
+              assert archive.testzip() is None
+              assert not any(name.startswith(("linux/", "przac/", "antirush/")) for name in archive.namelist())
+          PY
+          for lang in en de ro hu pl fr; do test -s "sphinx-html/$lang/index.html"; done
+          test -s sphinx-html/CVAR_HISTORY.html

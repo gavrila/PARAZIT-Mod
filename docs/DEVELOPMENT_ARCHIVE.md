@@ -13,6 +13,7 @@ development/KNOWN_ISSUES
 development/RESUME
 development/ASSET_MANIFEST
 development/RELEASE_CHECKLIST
+development/CRASH_RECOVERY
 development/ADVANCED_COMBAT_PLAN
 development/ADVANCED_COMBAT_PROGRESS
 development/ADVANCED_COMBAT_RESUME

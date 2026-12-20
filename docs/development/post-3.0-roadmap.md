@@ -407,7 +407,7 @@ Maintainer requirement: ship organized, beginner-friendly documentation and GitH
 
 ## 3.1.2–3.2.2 development continuation
 
-Active branch: `parazit-3.0.0-development`. The current recovery and feature checkpoints are recorded in [DEVELOPMENT_STATUS.md](../../DEVELOPMENT_STATUS.md). Prior PR #21 is historical. New development commits do not themselves authorize a stable release; require real runtime evidence and current maintainer approval. Current source includes 3.1.2–3.1.8 development candidates; Linux full module build plus native rules passed at 9b02b7d (run 50609902539). Helmet physics full and quick Linux runs 50610103096 and 50610103114 both passed at 3a282ef. No runtime tests claimed. Next: engineer sandbags, tracers, team-only tactical pings, external crash recovery, full integration and release gates.
+Active branch: `parazit-3.0.0-development`. The current recovery and feature checkpoints are recorded in [DEVELOPMENT_STATUS.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.0.0-development/DEVELOPMENT_STATUS.md). Prior PR #21 is historical. New development commits do not themselves authorize a stable release; require real runtime evidence and current maintainer approval. Current source includes 3.1.2–3.1.8 development candidates; Linux full module build plus native rules passed at 9b02b7d (run 50609902539). Helmet physics full and quick Linux runs 50610103096 and 50610103114 both passed at 3a282ef. No runtime tests claimed. Next: engineer sandbags, tracers, team-only tactical pings, external crash recovery, full integration and release gates.
 
 - 3.1.9: optional engineer sandbags candidate added, original generated media and runtime checklist; no verified live tests. Next: bullet tracers, team-only tactical ping, external crash supervisor and integration.
 
@@ -416,3 +416,5 @@ Active branch: `parazit-3.0.0-development`. The current recovery and feature che
 - 3.2.0: team-only Tactical Ping candidate through the voice chat route, server-traced fixed surface, rate-limited and client team-validated. Runtime privacy tests pending. Next: external crash supervisor and integration/release checks.
 
 - 3.2.1: optional systemd external supervisor example, bounded failures, unchanged identity-based persistence, offline syntax/rollback fixture, runtime checklist. Next: integration and release gates.
+
+- 3.2.2: development candidate version metadata, generated current CVAR history, integration-only multiplatform build and documentation jobs, exact-commit checksum/package verification. Runtime and stable approval gates remain open.

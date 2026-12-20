@@ -1,6 +1,8 @@
 # Project rules
 
-> **Post-release continuation:** v3.0.0 was published and PR #20 merged. New development belongs on `parazit-post-3.0-development` (PR #21), using `docs/development/post-3.0-roadmap.md` as the active work register. The 3.0.0 plan below is historical; preserve the released baseline and permanent removals.
+> **Current development continuation:** Work exclusively on `parazit-3.0.0-development` for the 3.1.2–3.2.2 recovery roadmap. `DEVELOPMENT_STATUS.md` is the current checkpoint; PR #21 and the old development branch are historical. The 3.2.2 candidate is experimental. Keep the existing Stable publication gate until verified runtime evidence and explicit maintainer authorization; do not force-push or restart a production server.
+
+> **Post-release continuation (historical):** v3.0.0 was published and PR #20 merged. New development belongs on `parazit-post-3.0-development` (PR #21), using `docs/development/post-3.0-roadmap.md` as the active work register. The 3.0.0 plan below is historical; preserve the released baseline and permanent removals.
 
 > **Current maintainer release gate (3.1.0):** The interactive-test waiver is withdrawn. Keep PR #21 in draft and do not merge/tag/publish Stable until real visual/runtime evidence has been reviewed and the maintainer explicitly authorizes release. Preserve all existing code/media licenses. Apply the prospective Reserved Material and official-identity policy in `ASSET_LICENSE.txt` only to individually verified eligible material; never revoke previous grants, claim unverified rights, rewrite history or change repository visibility. Verify bundled notices in release packages.
 

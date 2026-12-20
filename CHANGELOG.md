@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## 3.2.2 (Development candidate)
+
+### Modified
+
+- Synchronize experimental build and package version metadata, current source-derived CVAR history, integration checks and recovery documentation. Run the existing full platform matrix and documentation workflow without creating tags or publishing a Stable release.
+
 ## 3.2.1 (Development)
 
 ### Added

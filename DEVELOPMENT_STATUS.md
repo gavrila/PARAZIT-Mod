@@ -43,11 +43,11 @@ Both Linux workflows passed at 22e8bac (50594678605 and 50594678684). Fix the pr
 
 ## v3.1.3 spectator camera checkpoint (development)
 
-Linux server/client/UI and native tests passed for f31abc5 (50596498826). Manual all and automatic MultiView prefer two Axis/two Allies and replace surplus feeds when the other team becomes eligible. Camera titles use original colored names, team flags and class icons. Remote weapon models use snapshot weapon IDs and existing first-person media without replacing local predicted state. The first-person pose is approximate (idle/fire snapshot flags, no authoritative reload/aim animation). Replaying bounded model submissions instead of rerunning packet processing avoids duplicate audiovisual effects; particles and other non-model effects are not copied to the new insets. Build and visual runtime verification pending. No new release tag.
+Linux server/client/UI and native tests passed for f31abc5 (50596498826). Manual all and automatic MultiView prefer two Axis/two Allies and replace surplus feeds when the other team becomes eligible. Camera titles use original colored names, team flags and class icons. Remote weapon models use snapshot weapon IDs and existing first-person media without replacing local predicted state. The first-person pose is approximate (idle/fire snapshot flags, no authoritative reload/aim animation). Replaying bounded model submissions instead of rerunning packet processing avoids duplicate audiovisual effects; particles and other non-model effects are not copied to the new insets. Visual runtime verification pending. No new release tag.
 
 ## v3.1.4 PRZAC scoreboard icon (development)
 
-Linux full and quick workflows passed at 266a47d (50608643699, 50608643676). Replaced green AC text with an original amber pixel shield on both scoreboard layouts. Only the server-authorized, unexpired heartbeat status is displayed, never a claim of clean or verified integrity. No extra assets or shader dependencies. The icon reserves name-column width without shifting class/stat columns. Visual tests and build pending.
+Linux full and quick workflows passed at 266a47d (50608643699, 50608643676). Replaced green AC text with an original amber pixel shield on both scoreboard layouts. Only the server-authorized, unexpired heartbeat status is displayed, never a claim of clean or verified integrity. No extra assets or shader dependencies. The icon reserves name-column width without shifting class/stat columns. Visual tests pending.
 
 ## v3.1.5 visual suppression audit (development)
 
@@ -85,3 +85,8 @@ Full and quick Linux runs passed at 779298f (50611247302, 50611247285). Added se
 ## v3.2.1 External crash recovery (development)
 
 Linux full module build passed at 67606b2 (50611644343) for Tactical Ping. Added an opt-in Linux systemd service example for a foreground dedicated engine, 15-second failure restart, five starts per 300 seconds, clean stop and control-group cleanup. No automatic installation or launch. Existing server home, SQLite and configuration stay intact; no reconnect by slot or restoration of uncommitted gameplay state. Packaged as loose Linux operator files, not PK3. CI syntax and generic SQLite interruption/rollback fixture, and actual ET staging checklist. Real service restart, production DB and original ghost crash signatures remain unverified in-game.
+
+
+## v3.2.2 integration candidate (development)
+
+Tactical Ping full and quick Linux runs 50611644343 / 50611644321 both passed at 67606b2. The 3.2.1 offline supervisor unit syntax and generic SQLite rollback fixture also passed in a disposable test directory with no ET instance. Experimental source metadata advanced to 3.2.2; current history regenerated from 1453 source-derived public setting/policy records; integration-only multiplatform and documentation workflow added. It uploads Actions artifacts and checks package checksums, never tags, publishes or modifies production. CI results for this exact commit must be verified before treating the candidate artifacts as ready; visual/gameplay and actual crash regression are still pending. Latest published baseline remains independently verifiable in GitHub Releases. No Stable promotion without maintainer review of runtime evidence.
