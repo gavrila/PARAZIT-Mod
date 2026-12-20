@@ -118,3 +118,7 @@ These features are development candidates; visual gameplay validation has not ye
 ### Engineer sandbags (3.1.9)
 
 `set g_parazitSandbags "1"` on a private test server enables `/sandbags` for living engineers on clear world ground. Defaults to 0; one per connection, two per team, four globally; 30 seconds, 180 HP. No class-charge cost or bot navigation changes. Verify map safety and client collision/visibility before using on a live server.
+
+### HD tracers (3.1.10)
+
+Client: `/seta cg_parazitTracerHD 1` for the optional original gradient on existing bullet tracer effects. Default 0, no enforced policy and no new tracer events or audio.

@@ -147,6 +147,7 @@ vmCvar_t	cg_gun_x;
 vmCvar_t	cg_gun_y;
 vmCvar_t	cg_gun_z;
 vmCvar_t	cg_tracerChance;
+vmCvar_t cg_parazitTracerHD;
 vmCvar_t	cg_tracerWidth;
 vmCvar_t	cg_tracerLength;
 vmCvar_t	cg_tracerSpeed;
@@ -497,6 +498,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_showmiss, "cg_showmiss", "0", 0 },
 	{ &cg_footsteps, "cg_footsteps", "1", CVAR_CHEAT },
 	{ &cg_tracerChance, "cg_tracerchance", "0.4", CVAR_CHEAT },
+	{ &cg_parazitTracerHD, "cg_parazitTracerHD", "0", CVAR_ARCHIVE },
 	{ &cg_tracerWidth, "cg_tracerwidth", "0.8", CVAR_CHEAT },
 	{ &cg_tracerSpeed, "cg_tracerSpeed", "4500", CVAR_CHEAT },
 	{ &cg_tracerLength, "cg_tracerlength", "160", CVAR_CHEAT },
@@ -1702,6 +1704,7 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.oilSlick				= trap_R_RegisterShader( "oilSlick" );
 	cgs.media.waterBubbleShader		= trap_R_RegisterShader( "waterBubble" );
 	cgs.media.tracerShader			= trap_R_RegisterShader( "gfx/misc/tracer" );
+	cgs.media.tracerHDShader         = trap_R_RegisterShader("gfx/parazit/tracer_hd");
 	cgs.media.usableHintShader		= trap_R_RegisterShader( "gfx/2d/usableHint" );
 	cgs.media.notUsableHintShader	= trap_R_RegisterShader( "gfx/2d/notUsableHint" );
 	cgs.media.doorHintShader		= trap_R_RegisterShader( "gfx/2d/doorHint" );

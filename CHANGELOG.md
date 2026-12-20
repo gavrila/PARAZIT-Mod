@@ -1,5 +1,15 @@
 # PARAZIT-Mod changelog
 
+## 3.1.10 (Development)
+
+### Added
+
+- Optional original HD tracer gradient without changing tracer selection or geometry, no new audio. Default off.
+
+### Fixed
+
+- Validate tracer geometry and movement lifetime, and recalculate trajectory after muzzle-tag adjustment to avoid overshooting the existing impact.
+
 ## 3.1.9 (Development)
 
 ### Added

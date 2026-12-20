@@ -229,6 +229,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitSniperBreath` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitSupportCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Support request inset. |
 | `cg_parazitSuppression` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Visual suppression from nearby hostile impacts. |
+| `cg_parazitTracerHD` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Optional original high-definition tracer gradient; stock tracer visibility rules and dimensions remain unchanged. |
 | `cg_parazitWeaponRecoil` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Enhanced local view recoil. |
 | `cg_parazitWoundEffects` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Enhanced wound visuals; requires cg_showblood. |
 | `cg_parazitWoundIntensity` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `100` | Wound intensity 25-200 percent. |

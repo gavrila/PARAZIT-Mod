@@ -10,6 +10,7 @@
 #include <bgame/parazit_melee_rules.h>
 #include "parazit_weapon_recoil_rules.h"
 #include "parazit_weapon_inspect_rules.h"
+#include "parazit_tracer_rules.h"
 
 vec3_t	ejectBrassCasingOrigin;
 
@@ -6131,6 +6132,11 @@ void CG_SpawnTracer( int sourceEnt, vec3_t pstart, vec3_t pend ) {
 	orientation_t orient;
 	vec3_t start, end;
 
+	const float length = cg_tracerLength.value;
+	const float speed = cg_tracerSpeed.value;
+	if (sourceEnt < 0 || sourceEnt >= ENTITYNUM_NONE || !parazit::TracerLengthValid(length) ||
+	    !parazit::TracerWidthValid(cg_tracerWidth.value)) return;
+
 	VectorCopy( pstart, start );
 	VectorCopy( pend, end );
 
@@ -6142,7 +6148,7 @@ void CG_SpawnTracer( int sourceEnt, vec3_t pstart, vec3_t pend ) {
 	VectorSubtract( end, start, dir );
 	dist = VectorNormalize( dir );
 
-	if (dist < 2.0*cg_tracerLength.value)
+	if (dist < 2.0*length)
 		return;	// segment isnt long enough, dont bother
 
 	if (sourceEnt < cgs.maxclients) {
@@ -6158,19 +6164,24 @@ void CG_SpawnTracer( int sourceEnt, vec3_t pstart, vec3_t pend ) {
 			}
 	}
 
-	// subtract the length of the tracer from the end point, so we dont go through the end point
-	VectorMA( end, -cg_tracerLength.value, dir, end );
-	dist = VectorDistance( start, end );
+	// Recompute after the muzzle-tag shift and keep the original impact
+	// endpoint. The segment may not extend beyond it.
+	VectorSubtract(end, start, dir);
+	dist = VectorNormalize(dir);
+	if (dist < 2.f * length) return;
+	const int travel = parazit::TracerTravelMs(dist - length, speed);
+	if (!travel) return;
 
 	le = CG_AllocLocalEntity();
 	le->leType = LE_MOVING_TRACER;
+	le->radius = length;
 	le->startTime = cg.time - (cg.frametime ? (rand()%cg.frametime)/2 : 0);
-	le->endTime = int( le->startTime + 1000.0f * dist / cg_tracerSpeed.value );
+	le->endTime = le->startTime + travel;
 
 	le->pos.trType = TR_LINEAR;
 	le->pos.trTime = le->startTime;
 	VectorCopy( start, le->pos.trBase );
-	VectorScale( dir, cg_tracerSpeed.value, le->pos.trDelta );
+	VectorScale( dir, speed, le->pos.trDelta );
 }
 
 /*
@@ -6178,11 +6189,12 @@ void CG_SpawnTracer( int sourceEnt, vec3_t pstart, vec3_t pend ) {
 CG_DrawTracer
 ===============
 */
-void CG_DrawTracer( vec3_t start, vec3_t finish ) {
+void CG_DrawTracer( vec3_t start, vec3_t finish, bool bullet ) {
 	vec3_t		forward, right;
 	polyVert_t	verts[4];
 	vec3_t		line;
 
+	if (!cg.refdef_current || !parazit::TracerWidthValid(cg_tracerWidth.value)) return;
 	VectorSubtract( finish, start, forward );
 
 	line[0] = DotProduct( forward, cg.refdef_current->viewaxis[1] );
@@ -6190,7 +6202,7 @@ void CG_DrawTracer( vec3_t start, vec3_t finish ) {
 
 	VectorScale( cg.refdef_current->viewaxis[1], line[1], right );
 	VectorMA( right, -line[0], cg.refdef_current->viewaxis[2], right );
-	VectorNormalize( right );
+	if (VectorNormalize(right) <= 0.f) return;
 
 	VectorMA( finish, cg_tracerWidth.value, right, verts[0].xyz );
 	verts[0].st[0] = 1;
@@ -6224,7 +6236,9 @@ void CG_DrawTracer( vec3_t start, vec3_t finish ) {
 	verts[3].modulate[2] = 255;
 	verts[3].modulate[3] = 255;
 
-	trap_R_AddPolyToScene( cgs.media.tracerShader, 4, verts );
+	const qhandle_t shader = bullet && cg_parazitTracerHD.integer && cgs.media.tracerHDShader
+		? cgs.media.tracerHDShader : cgs.media.tracerShader;
+	trap_R_AddPolyToScene(shader, 4, verts);
 }
 
 /*
@@ -6242,10 +6256,9 @@ void CG_Tracer( vec3_t source, vec3_t dest, int sparks ) {
 	len = VectorNormalize( forward );
 
 	// start at least a little ways from the muzzle
-	if ( len < 100 && !sparks) {
-		return;
-	}
-	begin = 50 + random() * (len - 60);
+	if (!(len > 0.f) || (len < 100 && !sparks) ||
+	    !parazit::TracerLengthValid(cg_tracerLength.value)) return;
+	begin = sparks ? 0.f : 50.f + random() * (len - 60.f);
 	end = begin + cg_tracerLength.value;
 	if ( end > len ) {
 		end = len;
@@ -6253,7 +6266,7 @@ void CG_Tracer( vec3_t source, vec3_t dest, int sparks ) {
 	VectorMA( source, begin, forward, start );
 	VectorMA( source, end, forward, finish );
 
-	CG_DrawTracer( start, finish );
+	CG_DrawTracer( start, finish, !sparks );
 }
 
 
@@ -6263,6 +6276,7 @@ CG_CalcMuzzlePoint
 ======================
 */
 qboolean CG_CalcMuzzlePoint( int entityNum, vec3_t muzzle ) {
+	if (!cg.snap || entityNum < 0 || entityNum >= ENTITYNUM_NONE) return qfalse;
 	vec3_t		forward, right, up;
 	centity_t	*cent;
 //	int			anim;
@@ -6469,7 +6483,7 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 
 	// if the shooter is currently valid, calc a source point and possibly
 	// do trail effects
-	if ( sourceEntityNum >= 0 && cg_tracerChance.value > 0 ) {
+	if ( sourceEntityNum >= 0 && sourceEntityNum < ENTITYNUM_NONE && cg_tracerChance.value > 0 ) {
 		if ( CG_CalcMuzzlePoint( sourceEntityNum, start ) ) {
 			sourceContentType = CG_PointContents( start, 0 );
 			destContentType = CG_PointContents( end, 0 );

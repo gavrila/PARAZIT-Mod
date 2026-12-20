@@ -675,7 +675,7 @@ void CG_AddMovingTracer( localEntity_t *le ) {
 
 	BG_EvaluateTrajectory( &le->pos, cg.time, start, qfalse, -1 );
 	VectorNormalize2( le->pos.trDelta, dir );
-	VectorMA( start, cg_tracerLength.value, dir, end );
+	VectorMA( start, le->radius, dir, end );
 
 	CG_DrawTracer( start, end );
 }

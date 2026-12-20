@@ -21,6 +21,10 @@ ASSETS = {
         "pak/models/parazit/charges/bomb_metal.tga",
         "pak/icons/parazit_bomb.tga",
     ),
+    "generate_tracer_hd.py": (
+        "pak/gfx/parazit/tracer_hd.tga",
+        "pak/scripts/parazit_tracers.shader",
+    ),
     "generate_sandbags.py": (
         "pak/models/parazit/sandbags/sandbags.md3",
         "pak/models/parazit/sandbags/sandbags.tga",

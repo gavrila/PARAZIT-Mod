@@ -698,6 +698,8 @@ set lua_allowedModules ""
 // seta cg_parazitSuppression "0"
 // Optional cosmetic helmet tumble and damped bounce (0: stock, 1: enhanced).
 // seta cg_parazitHelmetPhysics "0"
+// Optional original high-definition tracer gradient; stock tracer visibility rules and dimensions remain unchanged.
+// seta cg_parazitTracerHD "0"
 // Own disguise active/lost label.
 // seta cg_parazitDisguiseStatus "0"
 // Enhanced local view recoil.

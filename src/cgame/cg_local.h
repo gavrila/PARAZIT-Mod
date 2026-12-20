@@ -1474,6 +1474,7 @@ typedef struct {
 //	qhandle_t	selectShader;
 	qhandle_t	viewBloodShader;
 	qhandle_t	tracerShader;
+	qhandle_t   tracerHDShader;
 	qhandle_t	crosshairShader[NUM_CROSSHAIRS];
 	qhandle_t	lagometerShader;
 	qhandle_t	backTileShader;
@@ -2452,6 +2453,7 @@ extern	vmCvar_t		cg_drawGunAlpha;
 extern	vmCvar_t		cg_cursorHints;
 extern	vmCvar_t		cg_letterbox;	//----(SA)	added
 extern	vmCvar_t		cg_tracerChance;
+extern vmCvar_t cg_parazitTracerHD;
 extern	vmCvar_t		cg_tracerWidth;
 extern	vmCvar_t		cg_tracerLength;
 extern	vmCvar_t		cg_tracerSpeed;
@@ -2994,7 +2996,7 @@ void CG_FireWeapon( centity_t *cent);	//----(SA)	modified.
 void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, int surfaceFlags );	//	(SA) modified to send missilehitwall surface parameters
 
 void CG_MissileHitWallSmall( int weapon, int clientNum, vec3_t origin, vec3_t dir );
-void CG_DrawTracer( vec3_t start, vec3_t finish );
+void CG_DrawTracer( vec3_t start, vec3_t finish, bool bullet = true );
 
 // Rafael
 void CG_MG42EFX (centity_t *cent);

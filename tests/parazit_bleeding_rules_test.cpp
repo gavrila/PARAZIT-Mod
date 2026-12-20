@@ -3,6 +3,7 @@
 #include "../src/cgame/parazit_weapon_inspect_rules.h"
 #include "../src/cgame/parazit_helmet_physics_rules.h"
 #include "../src/game/parazit_sandbag_rules.h"
+#include "../src/cgame/parazit_tracer_rules.h"
 #include "../src/game/parazit_body_injury_rules.h"
 #include "../src/game/parazit_explosion_slowdown_rules.h"
 #include "../src/game/parazit_shell_shock_rules.h"
@@ -30,6 +31,11 @@ static void check(bool condition, const char* message) {
 
 int main() {
 	using namespace parazit;
+	check(TracerLengthValid(160.f) && !TracerLengthValid(0.f) && !TracerLengthValid(9000.f) &&
+		TracerWidthValid(.8f) && !TracerWidthValid(-1.f) &&
+		TracerTravelMs(450.f,4500.f) == 100 && !TracerTravelMs(450.f,0.f) &&
+		!TracerTravelMs(450.f,.1f) && !TracerTravelMs(-1.f,4500.f),
+		"tracer bounds prevent invalid dimensions, speed and excessive lifetime");
 	check(SandbagCapacity(true,0,1,3) && !SandbagCapacity(false,0,0,0) &&
 		!SandbagCapacity(true,1,0,0) && !SandbagCapacity(true,0,2,2) &&
 		!SandbagCapacity(true,0,0,4), "sandbags have per-player, team, global and engine capacity limits");

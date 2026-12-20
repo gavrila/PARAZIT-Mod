@@ -453,3 +453,7 @@ These checks are planned, not recorded as passed.
 - [ ] Default disabled. Enable on isolated server, use /sandbags as living Engineer on open flat terrain. Confirm original cloth model is visible to both clients and matches collision in movement, bullets and jumping. Verify no invisible blockers on clients, no additional XP, 180 HP destruction, 30s expiry, one per connection, two/team and four/global.
 - [ ] Reject placement from non-Engineer, spectators, dead/limbo, mounted, air, prone, pause/LMS, through walls, slopes, gaps, water, pits, narrow passages, occupied positions, near spawn points, objective triggers, doors, movers or items. Check custom maps and bots specifically; do not enable publicly until these tests pass.
 - [ ] Test attack by both teams, rapid requests, entity/model budget exhaustion, disabling, owner team change, disconnect/slot reuse, round and map change. Verify no leftover collisions or modified map entities.
+
+## HD tracers (v3.1.10)
+
+- [ ] Compare default stock style and cg_parazitTracerHD 1 with matching cg_tracerChance, width, length and speed. Verify same occurrence, path endpoints and visibility, no change to weapons/accuracy, no audio or additional information; electric sparks unchanged. Check close, long, mounted, water and flesh impacts, low/high FPS, widescreen and spectators; no tracer beyond impact after muzzle-tag shift or CVAR change.
