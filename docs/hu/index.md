@@ -4,6 +4,8 @@
 
 A Releases oldalról azonos verziójú kliens- és szerverfájlokat tölts le. A játékosok a PARAZIT Options menüt használják. Az adminisztrátorok a parazit.cfg fájlban állítják be a szervert, a przac_forcecvar.cfg fájlban pedig a kötelező kliensértékeket.
 
+> **3.2.3 fejlesztői előnézet (nem kiadott):** a nézők sorai elkülönülnek a csapatoktól, az eredeti névszínek megmaradnak a ranglistán és a PRZAC állapotban, a holttestek megtartják a kiválasztott halálanimációt, a homokzsákok grafikája pedig finomodott. Az opcionális funkciók alapból ki vannak kapcsolva.
+
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
 ```cfg

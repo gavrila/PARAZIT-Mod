@@ -4,6 +4,8 @@
 
 Pobierz pliki klienta i serwera z tej samej wersji w Releases. Gracze korzystają z PARAZIT Options. Administratorzy edytują parazit.cfg dla serwera oraz przac_forcecvar.cfg dla wymuszanych ustawień klienta.
 
+> **Podgląd wersji 3.2.3 (niewydany):** wiersze obserwatorów są oddzielone od drużyn, oryginalne kolory nazw są zachowane w rankingu i statusie PRZAC, ciała zachowują wybraną animację śmierci, a grafika worków z piaskiem została dopracowana. Funkcje opcjonalne pozostają domyślnie wyłączone.
+
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
 ```cfg

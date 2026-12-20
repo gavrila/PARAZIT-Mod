@@ -4,6 +4,8 @@
 
 Téléchargez les fichiers client et serveur de la même version dans Releases. Les joueurs utilisent PARAZIT Options. Les administrateurs modifient parazit.cfg pour le serveur et przac_forcecvar.cfg pour les valeurs client imposées.
 
+> **Aperçu 3.2.3 (non publié) :** les lignes des spectateurs sont séparées des équipes, les couleurs d'origine des noms sont conservées dans le classement et le statut PRZAC, les cadavres gardent l'animation de mort choisie et les graphismes des sacs de sable sont affinés. Les fonctions optionnelles restent désactivées par défaut.
+
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
 ```cfg

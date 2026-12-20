@@ -4,6 +4,8 @@
 
 Descarcă fișierele client și server din aceeași versiune, din Releases. Jucătorii folosesc PARAZIT Options. Administratorii modifică parazit.cfg pentru server și przac_forcecvar.cfg pentru valorile impuse clienților.
 
+> **Previzualizare 3.2.3 (nepublicată):** rândurile spectatorilor sunt separate de echipe, culorile originale ale numelor sunt păstrate în clasament și în starea PRZAC, cadavrele păstrează animația de moarte selectată, iar grafica sacilor de nisip este rafinată. Funcțiile opționale rămân dezactivate implicit.
+
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
 ```cfg

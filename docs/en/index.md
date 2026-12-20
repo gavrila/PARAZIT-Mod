@@ -4,6 +4,8 @@
 
 Download matching client and server files from Releases. Players use PARAZIT Options. Administrators edit parazit.cfg for server settings and przac_forcecvar.cfg for enforced client values.
 
+> **3.2.3 development preview (not released):** spectator rows are separated from the teams, original name colors are kept in the leaderboard and PRZAC status, corpse poses keep the selected death animation, and the sandbag artwork is refined. Optional features remain off by default.
+
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
 ```cfg
