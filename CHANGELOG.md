@@ -5,6 +5,7 @@
 ### Fixed
 
 - Preserve the recorded death animation when creating a corpse. Fall back to the stock pose if the animation is unavailable.
+- Separate spectators under a neutral heading during play and account for the heading when paging through large rosters.
 
 ## 3.2.3 (Experimental)
 

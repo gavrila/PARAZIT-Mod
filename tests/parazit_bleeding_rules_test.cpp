@@ -1,3 +1,4 @@
+#include "../src/cgame/parazit_score_rows.h"
 #include "../src/game/parazit_bleeding_rules.h"
 #include "../src/game/parazit_last_stand_rules.h"
 #include "../src/cgame/parazit_weapon_inspect_rules.h"
@@ -31,6 +32,26 @@ static void check(bool condition, const char* message) {
 }
 
 int main() {
+	for (int players = 0; players <= 64; ++players) {
+		for (int spectators = 0; spectators <= 64 - players; ++spectators) {
+			for (int rows = 20; rows <= 33; ++rows) {
+				int seen = 0;
+				unsigned page = 0;
+				do {
+					const auto r = parazit::LiveScoreRows(players, spectators, rows, page++);
+					check(r.first == seen && r.players + r.observers + (r.observers != 0) <= rows,
+					      "score pages stay bounded and contiguous");
+					check(r.players == (players > seen ? (players-seen < rows ? players-seen : rows) : 0),
+					      "players precede spectators");
+					seen += r.players + r.observers;
+				} while (seen < players + spectators && page < 8);
+				check(seen == players + spectators &&
+				      parazit::LiveScoreRows(players, spectators, rows, page).first == 0,
+				      "all scores shown once before wrap");
+			}
+		}
+	}
+
 	using namespace parazit;
 	check(TacticalPingRecipient(true,true,true,true,false) &&
 		!TacticalPingRecipient(true,true,true,false,false) &&

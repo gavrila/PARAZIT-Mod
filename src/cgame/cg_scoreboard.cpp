@@ -2,6 +2,8 @@
 
 #include <bgame/impl.h> 
 
+#include "parazit_score_rows.h"
+
 #define	SCOREBOARD_WIDTH	(31*BIGCHAR_WIDTH)
 
 // Ping thresholds for color coding
@@ -867,11 +869,13 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 	width = INFO_TOTAL_WIDTH;
 
 	cg.teamPlayers[team] = 0;
+	const bool live = cg.snap->ps.pm_type != PM_INTERMISSION;
+	int spectatorIndex = 0;
 	int spectators = 0;
 	for (i = 0; i < cg.numScores; ++i) {
 		const int side = cgs.clientinfo[cg.scores[i].client].team;
 		if (side == team) ++cg.teamPlayers[team];
-		if (side == TEAM_SPECTATOR && (i % 2) == (team == TEAM_ALLIES ? 1 : 0)) ++spectators;
+		if (side == TEAM_SPECTATOR && ((live ? spectatorIndex++ : i) % 2) == (team == TEAM_ALLIES ? 1 : 0)) ++spectators;
 	}
 
 	// Calculate average ping
@@ -978,13 +982,22 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 	// CHRUKER: b076 - The math says char height + 2 * border width (1 pixel)
 	y += SMALLCHAR_HEIGHT + 2;
 
+	// Match the client-row draw cutoff so pagination never counts clipped rows.
+	if (live) {
+		const int space = 470 - y;
+		if (space < SMALLCHAR_HEIGHT) return y;
+		if (maxrows > space / SMALLCHAR_HEIGHT) maxrows = space / SMALLCHAR_HEIGHT;
+		if (absmaxrows > space / MINICHAR_HEIGHT) absmaxrows = space / MINICHAR_HEIGHT;
+		if (absmaxrows < 2) return y;
+	}
 	const int total = cg.teamPlayers[team] + spectators;
-	if (total > maxrows) {
+	if (total + (live && spectators) > maxrows) {
 		maxrows = absmaxrows;
 		use_mini_chars = qtrue;
 	}
 	const int pages = total ? (total + maxrows - 1) / maxrows : 1;
-	const int first = (cg.scorePage % pages) * maxrows;
+	const auto layout = parazit::LiveScoreRows(cg.teamPlayers[team], spectators, maxrows, cg.scorePage);
+	const int first = live ? layout.first : (cg.scorePage % pages) * maxrows;
 	int ordinal = 0;
 	// save off y val
 	tempy = y;
@@ -1047,10 +1060,20 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 		count++;
 	}
 
-	// Spectators share the same bounded page as the team.
+	if (live) {
+		if (!layout.observers) return y;
+		const int rowHeight = use_mini_chars ? MINICHAR_HEIGHT : SMALLCHAR_HEIGHT;
+		vec4_t neutral = {0.09f, 0.11f, 0.13f, fade};
+		CG_FillRect(x-5, y, width+5, (layout.observers+1)*rowHeight, neutral);
+		CG_DrawStringExt(x, y+1, CG_TranslateString("Spectators"), hcolor, qfalse, qtrue,
+		                 SCORE_CHAR_WIDTH, rowHeight-2, 0);
+		y += rowHeight;
+		++count;
+	}
+	spectatorIndex = 0;
 	for (i = 0; i < cg.numScores && count < maxrows; ++i) {
 		if (cgs.clientinfo[cg.scores[i].client].team != TEAM_SPECTATOR ||
-		    (i % 2) != (team == TEAM_ALLIES ? 1 : 0)) continue;
+		    ((live ? spectatorIndex++ : i) % 2) != (team == TEAM_ALLIES ? 1 : 0)) continue;
 		if (ordinal++ < first) continue;
 		++count;
 		// CHRUKER: b034 - Missing support for minichars; b035 - Using the flag instead
