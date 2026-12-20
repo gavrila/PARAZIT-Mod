@@ -1,4 +1,5 @@
 #include "../src/game/parazit_bleeding_rules.h"
+#include "../src/game/parazit_last_stand_rules.h"
 #include "../src/game/parazit_body_injury_rules.h"
 #include "../src/game/parazit_explosion_slowdown_rules.h"
 #include "../src/game/parazit_shell_shock_rules.h"
@@ -26,6 +27,25 @@ static void check(bool condition, const char* message) {
 
 int main() {
 	using namespace parazit;
+
+	check(LastStandCanTrigger(true, false, 25, 30, -175) &&
+		LastStandCanTrigger(true, false, 25, 25, -175),
+		"Last Stand permits one ordinary lethal hit");
+	check(!LastStandCanTrigger(false, false, 25, 30, -175) &&
+		!LastStandCanTrigger(true, true, 25, 30, -175) &&
+		!LastStandCanTrigger(true, false, 1, 10, -175) &&
+		!LastStandCanTrigger(true, false, 25, 24, -175) &&
+		!LastStandCanTrigger(true, false, 5, 180, -175) &&
+		!LastStandCanTrigger(true, false, 100, 191, -175),
+		"Last Stand excludes disabled, repeated, already-critical, nonlethal and gibbing hits");
+	check(LastStandDuration(0) == 1000 && LastStandDuration(50000) == 10000 &&
+		LastStandActive(true, 1, 100, 100, 4000) &&
+		LastStandActive(true, 1, 4099, 100, 4000) &&
+		!LastStandActive(true, 1, 4100, 100, 4000) &&
+		!LastStandActive(true, 1, 99, 100, 4000) &&
+		!LastStandActive(true, 2, 100, 100, 4000) &&
+		!LastStandActive(false, 1, 100, 100, 4000),
+		"Last Stand movement penalty bounds, healing, disable and clock rewind");
 
 	check(BleedMinimumDamage(-1) == 1 && BleedMinimumDamage(101) == 100,
 		"bleeding eligibility threshold is bounded");

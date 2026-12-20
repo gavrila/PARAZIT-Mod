@@ -4,6 +4,7 @@
 #include <game/parazit_globals.h>
 #include "parazit_body_injury_rules.h"
 #include "parazit_explosion_slowdown_rules.h"
+#include "parazit_last_stand_rules.h"
 #include <bgame/parazit_artillery_warning_rules.h>
 
 #include <omnibot/et/g_etbot_interface.h>
@@ -1586,6 +1587,16 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 		const int speedPercent = parazit::ExplosionSlowdownSpeedPercent(
 			explosionSlowSeverity, g_parazitExplosionSlowPercent.integer);
 		client->ps.speed = int(client->ps.speed * (speedPercent * 0.01f));
+	}
+
+	// Keep normal input, weapons and prediction. A server-authoritative
+	// movement penalty lasts only while critically wounded and within the
+	// bounded interval. Healing ends it, but never refunds the use.
+	if (parazit::LastStandActive(g_parazitLastStand.integer && cvars::gameState.ivalue == GS_PLAYING,
+	        ent->health, level.timeCurrent, client->lastStandStartTime, client->lastStandDuration)) {
+		client->ps.speed = client->ps.speed * parazit::LastStandSpeedPercent() / 100;
+	} else {
+		client->lastStandDuration = 0;
 	}
 
 	// set up for pmove

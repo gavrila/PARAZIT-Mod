@@ -52,3 +52,7 @@ Linux full and quick workflows passed at 266a47d (50608643699, 50608643676). Rep
 ## v3.1.5 visual suppression audit (development)
 
 Existing cosmetic suppression was retained (default off). Audited regular and mounted bullet event shooter fields against server producers, team/visibility/distance gates, capped strength and age, shell-shock interaction, and existing native rules checks in parazit_bleeding_rules_test. No gameplay damage or aim penalty added. Clear suppression in the active draw path even when normal HUD drawing is skipped, including limbo and missing snapshots, so stale cues cannot reappear when returning to eligible view. Runtime tests still pending.
+
+## v3.1.6 Last Stand (development)
+
+Both Linux workflows passed at b171de8 (50609131269, 50609131229). Optional server-authoritative Last Stand, default off. One eligible lethal direct portable firearm body hit per spawn (including revive) is reduced to leave 1 HP; no headshots, gibbing, team damage, melee, special modes or environmental damage. A bounded 50% movement penalty ends on healing above 1 HP, timeout, death or disable. No immunity, forced death, second kill, new playerState fields or protocol changes. Existing damage accounting receives the actual reduced damage. Cvars: g_parazitLastStand 0 and g_parazitLastStandDuration 4000 (1000–10000 ms). This is a critical-survival implementation, not a new prone/downed animation or pistol-only system. Native policy checks and runtime checklist added; CI and runtime pending.

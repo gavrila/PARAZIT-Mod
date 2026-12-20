@@ -531,6 +531,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	if( self->client->ps.pm_type == PM_DEAD || cvars::gameState.ivalue == GS_INTERMISSION ) {
 		return;
 	}
+	self->client->lastStandDuration = 0;
 	G_ResetBleeding(self);
 	G_ResetBodyInjuries(self);
 	G_ResetExplosionSlowdown(self);

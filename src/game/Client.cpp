@@ -2,6 +2,7 @@
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_review.h>
+#include "parazit_last_stand_rules.h"
 #include <sstream>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -476,6 +477,27 @@ Client::shutdown()
 
 ///////////////////////////////////////////////////////////////////////////////
 
+// Limit Last Stand to ordinary portable, direct-fire guns. Mounted weapons,
+// explosives, knives and scripted/environmental damage keep their stock rules.
+static bool LastStandFirearm(int mod) {
+    switch (mod) {
+        case MOD_LUGER: case MOD_COLT:
+        case MOD_AKIMBO_COLT: case MOD_AKIMBO_LUGER:
+        case MOD_AKIMBO_SILENCEDCOLT: case MOD_AKIMBO_SILENCEDLUGER:
+        case MOD_SILENCER: case MOD_SILENCED_COLT:
+        case MOD_MP40: case MOD_THOMPSON: case MOD_STEN:
+        case MOD_KAR98: case MOD_K43: case MOD_K43_SCOPE:
+        case MOD_CARBINE: case MOD_GARAND: case MOD_GARAND_SCOPE:
+        case MOD_FG42: case MOD_FG42SCOPE:
+        case MOD_PARAZIT_RIFLE: case MOD_PARAZIT_STG44:
+        case MOD_PARAZIT_MP34: case MOD_PARAZIT_BAR: case MOD_PARAZIT_DP27:
+        case MOD_PARAZIT_MP38: case MOD_PARAZIT_MP41:
+        case MOD_PARAZIT_BERETTA: case MOD_PARAZIT_ENFIELD:
+            return true;
+        default: return false;
+    }
+}
+
 void
 Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage, bool distanceFalloff, const int mod, parazit::ReviewShot* review )
 {
@@ -645,6 +667,28 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
                         }
                 }
         }
+
+    // Decide after normal damage calculation but before damage accounting.
+    // The existing pain/kill/XP paths see actual accepted damage; no synthetic
+    // death, heal, revive or stat event is generated.
+    const bool lastStandEligible = g_parazitLastStand.integer &&
+        wasAlive && !onSameTeam && actor.slot != slot &&
+        gclient.pers.connected == CON_CONNECTED && actor.gclient.pers.connected == CON_CONNECTED &&
+        (gclient.sess.sessionTeam == TEAM_AXIS || gclient.sess.sessionTeam == TEAM_ALLIES) &&
+        (actor.gclient.sess.sessionTeam == TEAM_AXIS || actor.gclient.sess.sessionTeam == TEAM_ALLIES) &&
+        cvars::gameState.ivalue == GS_PLAYING && level.match_pause == PAUSE_NONE &&
+        gclient.ps.pm_type == PM_NORMAL && !(gclient.ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) &&
+        !(gentity.r.svFlags & SVF_POW) && !(g_headshot.integer & HEADSHOT_ONLY) &&
+        !cvars::bg_sniperWar.ivalue && trx.hitvol->zone != AbstractHitVolume::ZONE_HEAD &&
+        LastStandFirearm(mod);
+    if (parazit::LastStandCanTrigger(lastStandEligible, gclient.lastStandUsed,
+                                    gentity.health, take, GIB_HEALTH)) {
+        gclient.lastStandUsed = true;
+        gclient.lastStandStartTime = level.timeCurrent;
+        gclient.lastStandDuration = parazit::LastStandDuration(g_parazitLastStandDuration.integer);
+        take = gentity.health - 1;
+        trap_SendServerCommand(slot, "cp \"^3LAST STAND ^7- Get to cover!\\n\"");
+    }
 
     // add to the damage inflicted on a player this frame
     // the total will be turned into screen blends and view angle kicks

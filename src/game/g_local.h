@@ -1020,6 +1020,10 @@ struct gclient_s {
 
 	// Optional server-authoritative bleeding; per-life state stays outside
 	// playerState, persistent statistics and the database.
+	// Last Stand: per-spawn server state, not part of playerState or DB.
+	bool lastStandUsed;
+	int lastStandStartTime;
+	int lastStandDuration;
 	int			bleedStartTime;
 	int			bleedEndTime;
 	int			bleedNextTickTime;
@@ -2058,6 +2062,8 @@ extern vmCvar_t		g_covertopsChargeTime;
 extern vmCvar_t		g_debugConstruct;
 extern vmCvar_t		g_landminetimeout;
 
+extern vmCvar_t     g_parazitLastStand;
+extern vmCvar_t     g_parazitLastStandDuration;
 extern vmCvar_t		g_parazitBleeding;
 extern vmCvar_t		g_parazitBleedMinDamage;
 extern vmCvar_t		g_parazitBleedDamage;
