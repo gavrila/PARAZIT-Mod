@@ -21,6 +21,23 @@ class ReleaseConfigurationTest(unittest.TestCase):
         self.assertEqual(client.render(), (ROOT / "docs/CLIENT_CVARS.md").read_text(encoding="utf-8"))
         self.assertEqual(history.render(), (ROOT / "docs/CVAR_HISTORY.md").read_text(encoding="utf-8"))
 
+    def test_forced_cvar_delivery_is_independent_of_anti_cheat(self):
+        server = (ROOT / "src/game/przac/przac_server.cpp").read_text(encoding="utf-8")
+        delivery = server.split("int Server::sendPendingForcedCvar", 1)[1].split(
+            "// Structure for cheat CVAR detection", 1
+        )[0]
+        # Policy delivery must not be gated by przac_enable; only scanning and
+        # verdicts belong to the anti-cheat switch.
+        self.assertNotIn("g_przacEnable", delivery)
+        self.assertIn('"fcr \\"%s\\" %.9g %.9g"', delivery)
+        self.assertIn('"fc \\"%s\\" \\"%s\\""', delivery)
+        connect = (ROOT / "src/game/g_parazit.cpp").read_text(encoding="utf-8")
+        self.assertTrue("przac::Server::queueForcedCvars(clientNum);" in connect,
+                        "forced-cvar delivery is not queued from G_SendParazitCS")
+        client = (ROOT / "src/cgame/forced_cvars.cpp").read_text(encoding="utf-8")
+        self.assertNotIn("przacEnable", client)
+        self.assertIn("forcedCvars.enforce(", client)
+
     def test_release_staging(self):
         with tempfile.TemporaryDirectory() as temp:
             dest = Path(temp)
