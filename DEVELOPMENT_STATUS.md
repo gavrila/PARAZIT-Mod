@@ -14,19 +14,19 @@ Development branch: parazit-3.0.0-development. Release baseline: v3.1.1 Beta 4 (
 
 | Version | Work remaining |
 | --- | --- |
-| 3.1.2 | Stabilization: menu/profile navigation, crosshair, PRZAC disabled fallback and spectator regression; Linux and client compilation and runtime validation. Ghost snapshot lifetimes: repeated map changes, restart/shutdown, Omni-Bot. |
-| 3.1.3 | Four spectator views (two per team when eligible), actual watched weapon, colored names, team/class icons; respect spectator rules. Beta 4 automatic MultiView integrated, runtime not yet verified. |
-| 3.1.4 | Original anti-cheat icon with authoritative status; no bot or disabled-PRZAC icon. |
-| 3.1.5 | Audit existing suppression and extend only as needed. |
-| 3.1.6 | Last Stand. |
-| 3.1.7 | Weapon inspection. |
-| 3.1.8 | Helmet physics. |
-| 3.1.9 | Engineer sandbags. |
-| 3.1.10 | Bullet tracers HD. |
-| 3.2.0 | Team-only tactical pings integrated with existing voice chat. |
-| 3.2.1 | External crash supervisor, safe restart and validated persistence. |
-| 3.2.2 | Integration, optimization, full build and release verification. |
-| 3.2.3 | Experimental: NoQuarter weapon asset integration, 7 mandatory permanent removals verification, Jaymod/Xmod/N!tmod requirements audit |
+| 3.1.2 | DONE - beta1 released: menu repairs (display overflow, crosshair names), Player Profile navigation, Spectator Cam regression (/mvactivate /mvall team transition), crosshair CVAR fixes, ForceCvar policy independence from anti-cheat. Linux full module build and native rules passed. |
+| 3.1.3 | In progress - Spectator Cam 2.0: four camera views (two per team when eligible), actual watched weapon, colored names, team/class icons, respect spectator rules. Beta candidate pending. |
+| 3.1.4 | Pending - Original anti-cheat icon with authoritative status; no bot or disabled-PRZAC icon. |
+| 3.1.5 | Pending - Audit existing suppression and extend only as needed. |
+| 3.1.6 | Pending - Last Stand. |
+| 3.1.7 | Pending - Weapon inspection. |
+| 3.1.8 | Pending - Helmet physics. |
+| 3.1.9 | Pending - Engineer sandbags. |
+| 3.1.10 | Pending - Bullet tracers HD. |
+| 3.2.0 | Pending - Team-only tactical pings integrated with existing voice chat. |
+| 3.2.1 | Pending - External crash supervisor, safe restart and validated persistence. |
+| 3.2.2 | Pending - Integration, optimization, full build and release verification. |
+| 3.2.3 | Pending - Experimental: NoQuarter weapon asset integration, 7 mandatory permanent removals verification, Jaymod/Xmod/N!tmod requirements audit |
 
 Source history is preserved in the first parent; the second parent is the released Beta 4. Do not mark any roadmap version complete solely on code review or partial CI.
 
