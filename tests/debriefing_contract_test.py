@@ -1,0 +1,56 @@
+"""Regression guards for intermission/debriefing score and award retention."""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class DebriefingContractTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.debriefing = (ROOT / "src/cgame/cg_debriefing.cpp").read_text(encoding="utf-8")
+        cls.servercmds = (ROOT / "src/cgame/cg_servercmds.cpp").read_text(encoding="utf-8")
+        cls.stats = (ROOT / "src/game/g_stats.cpp").read_text(encoding="utf-8")
+
+    def test_startup_resets_score_request_throttle(self):
+        startup = self.debriefing.split("void CG_Debriefing_Startup", 1)[1].split(
+            "void CG_Debriefing_Shutdown", 1
+        )[0]
+        self.assertIn("cgs.dbLastRequestTime = 0;", startup)
+        self.assertIn("cgs.dbLastScoreRequest = 0;", startup)
+        self.assertIn("cgs.dbAwardsParsed = qfalse;", startup)
+
+    def test_selected_client_bounds_use_valid_client_range(self):
+        self.assertIn(
+            "cgs.dbSelectedClient < 0 || cgs.dbSelectedClient >= MAX_CLIENTS",
+            self.debriefing,
+        )
+        self.assertNotIn(
+            "cgs.dbSelectedClient < 0 || cgs.dbSelectedClient > MAX_CLIENTS",
+            self.debriefing,
+        )
+
+    def test_invalid_client_comparator_is_strict_weak_order(self):
+        comparator = self.debriefing.split("int QDECL CG_SortPlayersByXP", 1)[1].split(
+            "const char* CG_Debriefing_FullRankNameForClientInfo", 1
+        )[0]
+        self.assertIn("!cgs.clientinfo[ca].infoValid && !cgs.clientinfo[cb].infoValid", comparator)
+        self.assertIn("return 0;", comparator)
+
+    def test_map_restart_clears_previous_endgame_awards(self):
+        restart = self.servercmds.split("static void CG_MapRestart( void ) {", 1)[1].split(
+            "\n}\n// NERVE - SMF", 1
+        )[0]
+        self.assertIn("cgs.rpcsRoundAwards[0] = 0;", restart)
+        self.assertIn("cgs.rpcsCombatAwards[0] = 0;", restart)
+        self.assertIn("cgs.rpcsPerformanceAwards[0] = 0;", restart)
+        self.assertIn("cgs.rpcsEndgameStats[0] = 0;", restart)
+        self.assertIn("cgs.dbAwardsParsed = qfalse;", restart)
+
+    def test_endgame_awards_reset_connected_sorted_clients(self):
+        self.assertIn("level.clients[level.sortedClients[i]].hasaward = qfalse;", self.stats)
+        self.assertNotIn("level.clients[ i ].hasaward = qfalse;", self.stats)
+
+
+if __name__ == "__main__":
+    unittest.main()
