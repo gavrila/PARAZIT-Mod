@@ -1929,7 +1929,9 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 
 		// build the render lists
 		if ( !cg.hyperspace ) {
-			CG_AddPacketEntities();			// adter calcViewValues, so predicted player state is correct
+			CG_BeginMultiViewSceneCapture();
+			CG_AddPacketEntities();			// after calcViewValues, so predicted player state is correct
+			CG_EndMultiViewSceneCapture();
 			CG_AddMarks();
 
 			DEBUGTIME

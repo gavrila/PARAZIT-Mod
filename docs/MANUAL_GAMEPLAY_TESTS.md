@@ -418,3 +418,9 @@ These checks are planned, not recorded as passed.
 - [ ] Set przac_enable 0 and a nonempty przac_forceCvarFile, restart the map, connect a human client and verify an exact rule and a bounded range. Check !przac_status reports file/count/load result. Confirm anti-cheat scans are disabled.
 - [ ] Toggle przac_enable 1 then 0 with a connected client and confirm the same rules remain enforced. Verify new connections and vid_restart receive the policy under the deferred command budget.
 - [ ] Reload a changed file with !przac_reload. Test missing file (previous rules retained and status reports failure) and explicit empty filename (clear rules without resetting already-applied values).
+
+## Spectator Camera 2.0 (pending runtime)
+
+- [ ] With two eligible Axis and two Allies, verify four distinct feeds, original colored names including long names, correct team flag and class icon. Test manual /mvall and auto mode when one team joins late, and when players disconnect or change team.
+- [ ] Verify first-person held stock weapon and parts change when target switches weapons. Test engineer tools, rifles, SMGs, sniper zoom, prone and mounted weapons. Remote pose is approximate; no claim of exact reload, scope or firing animation.
+- [ ] Confirm other snapshot players/models appear in camera feeds without duplicating audio or advancing local weapon animation; main HUD and controls remain unchanged. Locked teams, limbo, follow and scoreboard must never show unauthorized feeds.

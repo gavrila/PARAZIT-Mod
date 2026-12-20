@@ -324,6 +324,7 @@ void	trap_R_ClearScene( void ) {
 }
 
 void	trap_R_AddRefEntityToScene( const refEntity_t *re ) {
+	CG_RecordMultiViewRefEntity(re);
 	const int originalRenderfx = re->renderfx;
 	Engine::ptr( CG_R_ADDREFENTITYTOSCENE, re );
 	przac::AntiTamper::observeRenderSubmission(originalRenderfx, re->renderfx);

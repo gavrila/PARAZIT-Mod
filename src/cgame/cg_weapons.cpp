@@ -2921,6 +2921,70 @@ CG_AddViewWeapon
 Add the weapon, and flash for the player's view
 ==============
 */
+// Read-only first-person approximation for a remote snapshot. No predicted
+// player state, local weapon animation, sound, input or brass effects.
+void CG_AddSpectatorViewWeapon(const centity_t& target, const refdef_t& view) {
+    const auto& es = target.currentState;
+    if (es.weapon <= WP_NONE || es.weapon >= WP_NUM_WEAPONS ||
+        es.clientNum < 0 || es.clientNum >= MAX_CLIENTS ||
+        (es.eFlags & (EF_DEAD | EF_PLAYDEAD | EF_ZOOMING | EF_PRONE_MOVING |
+                      EF_MOUNTEDTANK | EF_MG42_ACTIVE | EF_AAGUN_ACTIVE)))
+        return;
+    const auto& ci = cgs.clientinfo[es.clientNum];
+    if (!ci.infoValid || (ci.team != TEAM_AXIS && ci.team != TEAM_ALLIES)) return;
+    CG_RegisterWeapon(es.weapon, qfalse);
+    const auto* media = CG_WeaponMediaForPlayer(es.weapon, es.clientNum);
+    if (!media || !media->handsModel || !media->weaponModel[W_FP_MODEL].model) return;
+
+    int team = ci.team;
+    if (es.weapon != WP_SATCHEL && (es.powerups & (1 << PW_OPS_DISGUISED)))
+        team = team == TEAM_AXIS ? TEAM_ALLIES : TEAM_AXIS;
+    auto skinFor = [team](const auto& model) {
+        return model.skin[team] ? model.skin[team] : model.skin[0];
+    };
+    int animIndex = (es.eFlags & EF_FIRING) ? WEAP_ATTACK1 : WEAP_IDLE1;
+    if (media->weapAnimations[animIndex].numFrames <= 0) animIndex = WEAP_IDLE1;
+    const auto& animation = media->weapAnimations[animIndex];
+
+    refEntity_t hands{};
+    hands.hModel = media->handsModel;
+    hands.renderfx = RF_DEPTHHACK | RF_FIRST_PERSON | RF_MINLIGHT;
+    VectorCopy(view.vieworg, hands.origin);
+    AxisCopy(view.viewaxis, hands.axis);
+    if (media->scaleFirstPerson)
+        VectorScale(hands.axis[0], media->scaleFirstPerson, hands.axis[0]);
+    hands.frame = hands.oldframe = animation.numFrames > 0 ? animation.firstFrame : 0;
+    auto submit = [&](refEntity_t& part, const char* tagName) {
+        orientation_t tag{};
+        if (!tagName || !*tagName || trap_R_LerpTag(&tag, &hands, tagName, 0) < 0) return;
+        VectorCopy(hands.origin, part.origin);
+        for (int i = 0; i < 3; ++i)
+            VectorMA(part.origin, tag.origin[i], hands.axis[i], part.origin);
+        MatrixMultiply(tag.axis, hands.axis, part.axis);
+        part.renderfx = hands.renderfx;
+        trap_R_AddRefEntityToScene(&part);
+    };
+    refEntity_t gun{};
+    gun.hModel = media->weaponModel[W_FP_MODEL].model;
+    gun.customSkin = skinFor(media->weaponModel[W_FP_MODEL]);
+    submit(gun, "tag_weapon");
+    for (int i = W_PART_1; i < W_MAX_PARTS; ++i) {
+        const auto& model = media->partModels[W_FP_MODEL][i];
+        if (!model.model || (animation.moveSpeed & (1 << (i + 8)))) continue;
+        refEntity_t part{};
+        part.hModel = model.model;
+        part.customSkin = skinFor(model);
+        if (animation.moveSpeed & (1 << i)) {
+            int frame = 0;
+            for (int a = 0; a < animIndex; ++a)
+                if (media->weapAnimations[a].moveSpeed & (1 << i))
+                    frame += media->weapAnimations[a].numFrames;
+            part.frame = part.oldframe = frame;
+        }
+        submit(part, model.tagName);
+    }
+}
+
 void CG_AddViewWeapon( playerState_t *ps ) {
 	refEntity_t	hand;
 	float		fovOffset;

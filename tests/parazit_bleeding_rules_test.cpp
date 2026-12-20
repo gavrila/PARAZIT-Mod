@@ -303,6 +303,13 @@ int main() {
     check(MultiViewAutoNextSlot(MultiViewBit(0) | MultiViewBit(2) | MultiViewBit(3),
           axis & ~MultiViewBit(1), allies) == 31,
           "automatic MultiView fills a vacancy with a remaining authorized player");
+    const unsigned int fourAxis = 0x0fu, twoAllies = 0x30u;
+    check(MultiViewAutoDropSlot(fourAxis, fourAxis, twoAllies) == 3 &&
+          MultiViewAutoDropSlot(0x17u, fourAxis, twoAllies) == 2 &&
+          MultiViewAutoDropSlot(0x33u, fourAxis, twoAllies) == -1 &&
+          MultiViewAutoDropSlot(fourAxis, fourAxis, 0) == -1 &&
+          MultiViewAutoDropSlot(0x07u, fourAxis, twoAllies) == -1,
+          "automatic MultiView rebalances only a full surplus when another team is available");
     check(MultiViewAutoNextSlot(axis | allies, axis, allies) == -1 &&
           MultiViewAutoNextSlot(0, 0, 0) == -1 &&
           MultiViewAutoNextSlot(0, 0, allies) == 2,

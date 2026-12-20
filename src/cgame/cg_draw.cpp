@@ -10,6 +10,7 @@
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
 #include <bgame/parazit_arsenal.h>
+#include <vector>
 
 #define STATUSBARHEIGHT 452
 char* BindingFromName(const char *cvar);
@@ -6933,6 +6934,59 @@ void CG_DrawSupportCamera( void ) {
 		CG_TranslateString("Support request"), color );
 }
 
+// Capture the model submissions of the ordinary packet scene once. Replaying
+// them avoids the processedFrame filter and repeated animation/audio/effects
+// updates when four independent cameras render in the same client frame.
+namespace {
+struct MultiViewSceneModel { refEntity_t entity; int owner; };
+std::vector<MultiViewSceneModel> mvScene;
+bool mvCapturing = false;
+int mvCaptureOwner = -1;
+int mvCaptureFrame = -1;
+constexpr size_t mvModelLimit = 1024;
+}
+
+void CG_BeginMultiViewSceneCapture() {
+    mvScene.clear();
+    mvCaptureOwner = -1;
+    mvCaptureFrame = cg.clientFrame;
+    mvCapturing = cgs.sv_multiView && cg.snap &&
+        cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
+        cg.snap->ps.powerups[PW_MVCLIENTLIST] != 0;
+}
+void CG_EndMultiViewSceneCapture() { mvCapturing = false; }
+int CG_SetMultiViewCaptureOwner(int clientNum) {
+    const int previous = mvCaptureOwner;
+    mvCaptureOwner = clientNum;
+    return previous;
+}
+void CG_RecordMultiViewRefEntity(const refEntity_t* entity) {
+    if (mvCapturing && entity && entity->reType == RT_MODEL && entity->hModel &&
+        !(entity->renderfx & RF_FIRST_PERSON) && mvScene.size() < mvModelLimit)
+        mvScene.push_back({*entity, mvCaptureOwner});
+}
+void CG_ReplayMultiViewScene(int excludedClient) {
+    if (mvCaptureFrame != cg.clientFrame) return;
+    for (const auto& model : mvScene) {
+        if (model.owner != excludedClient)
+            trap_R_AddRefEntityToScene(&model.entity);
+    }
+}
+
+static void CG_RenderMultiViewInset(refdef_t& view, const centity_t& target) {
+    refdef_t* saved = cg.refdef_current;
+    trap_R_SaveViewParms();
+    cg.refdef_current = &view;
+    trap_R_ClearScene();
+    CG_SetupFrustum();
+    CG_ReplayMultiViewScene(target.currentState.clientNum);
+    CG_AddSpectatorViewWeapon(target, view);
+    trap_R_RenderScene(&view);
+    cg.refdef_current = saved;
+    trap_R_RestoreViewParms();
+    CG_SetupFrustum();
+}
+
 // Render only the authorized spectator's existing portal-merged snapshot.
 // Do not modify the main-view playerstate, aim, input, audio or spectator state.
 bool CG_DrawSpectatorMultiView( void ) {
@@ -6951,12 +7005,15 @@ bool CG_DrawSpectatorMultiView( void ) {
     const unsigned int mask = static_cast<unsigned int>(ps.powerups[PW_MVCLIENTLIST]);
     if (!mask) return false;
     int count = 0;
+    // Axis feeds precede Allies feeds; use the full space if one team is empty.
+    for (const int team : {TEAM_AXIS, TEAM_ALLIES}) {
     for (int id = 0; id < MAX_MVCLIENTS && count < parazit::MultiViewWindowLimit; ++id) {
         if (!(mask & parazit::MultiViewBit(id)) || id == cg.clientNum) continue;
         const auto &ci = cgs.clientinfo[id];
         auto &cent = cg_entities[id];
         if (!ci.infoValid || !cent.currentValid || cent.currentState.eType != ET_PLAYER ||
-            (ci.team != TEAM_AXIS && ci.team != TEAM_ALLIES)) continue;
+            ci.team != team || cent.currentState.clientNum != id ||
+            (cent.currentState.eFlags & EF_NODRAW)) continue;
 
         constexpr float width = 144.f, height = 100.f;
         const float x = Ccg_WideX(SCREEN_WIDTH) - 2.f * (width + 8.f) + (count % 2) * (width + 8.f);
@@ -6977,13 +7034,27 @@ bool CG_DrawSpectatorMultiView( void ) {
         refdef.vieworg[2] += cent.currentState.eFlags & EF_PRONE ? PRONE_VIEWHEIGHT :
             cent.currentState.eFlags & EF_CROUCHING ? CROUCH_VIEWHEIGHT : DEFAULT_VIEWHEIGHT;
         AnglesToAxis(cent.lerpAngles, refdef.viewaxis);
-        CG_RenderSnapshotInset(&refdef);
-        vec4_t background = {0.f, 0.f, 0.f, .75f};
+        CG_RenderMultiViewInset(refdef, cent);
+        vec4_t background = {0.f, 0.f, 0.f, .85f};
         vec4_t foreground = {1.f, 1.f, 1.f, 1.f};
-        CG_FillRect(x, y - 14.f, width, 14.f, background);
-        CG_DrawSmallStringColor(static_cast<int>(x) + 4, static_cast<int>(y) - 13,
-            va("VIEW %d", id), foreground);
+        vec4_t teamTint = {ci.team == TEAM_AXIS ? .85f : .22f, .32f,
+                           ci.team == TEAM_AXIS ? .22f : .85f, 1.f};
+        CG_FillRect(x, y - 16.f, width, 16.f, background);
+        CG_FillRect(x, y - 16.f, 2.f, 16.f, teamTint);
+        CG_DrawPic(x + 4.f, y - 14.f, 14.f, 12.f,
+            ci.team == TEAM_AXIS ? cgs.media.axisFlag : cgs.media.alliedFlag);
+        if (ci.cls >= PC_SOLDIER && ci.cls < NUM_PLAYER_CLASSES)
+            CG_DrawPic(x + 20.f, y - 14.f, 12.f, 12.f, cgs.media.limboClassButtons[ci.cls]);
+        // Keep the original ET color codes; clip by measured visible glyphs.
+        constexpr float scale = .19f;
+        int limit = 1;
+        while (limit < MAX_NAME_LENGTH &&
+               CG_Text_Width_Ext(ci.name, scale, limit + 1, &cgs.media.limboFont1) <= width - 38.f)
+            ++limit;
+        CG_Text_Paint_Ext(x + 35.f, y - 4.f, scale, scale, foreground,
+            ci.name, 0, limit, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
         ++count;
+    }
     }
     return count > 0;
 }

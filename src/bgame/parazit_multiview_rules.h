@@ -44,5 +44,18 @@ inline int MultiViewAutoNextSlot(unsigned int current, unsigned int axis,
         if (available & MultiViewBit(id)) return id;
     return -1;
 }
+// If a team joined after all four feeds were allocated to the other team,
+// replace one surplus feed. Preserve all stable cameras in balanced lineups.
+inline int MultiViewAutoDropSlot(unsigned int current, unsigned int axis,
+                                 unsigned int allies) {
+    if (MultiViewCountMask(current) != MultiViewWindowLimit) return -1;
+    const unsigned int a = current & axis, b = current & allies;
+    unsigned int surplus = 0;
+    if (MultiViewCountMask(a) > 2 && (allies & ~current)) surplus = a;
+    else if (MultiViewCountMask(b) > 2 && (axis & ~current)) surplus = b;
+    for (int id = MultiViewSlotLimit - 1; id >= 0; --id)
+        if (surplus & MultiViewBit(id)) return id;
+    return -1;
+}
 } // namespace parazit
 #endif

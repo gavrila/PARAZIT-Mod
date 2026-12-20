@@ -2649,7 +2649,10 @@ void CG_AddCEntity( centity_t *cent ) {
 	CG_EntityEffects( cent );
 
 	// call the appropriate function which will add this entity to the view accordingly
+	const int previousOwner = CG_SetMultiViewCaptureOwner(
+		cent->currentState.eType == ET_PLAYER ? cent->currentState.clientNum : -1);
 	CG_ProcessEntity( cent );
+	CG_SetMultiViewCaptureOwner(previousOwner);
 }
 
 qboolean CG_AddLinkedEntity( centity_t *cent, qboolean ignoreframe, int atTime ) {

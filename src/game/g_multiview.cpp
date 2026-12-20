@@ -50,6 +50,17 @@ void G_smvClearViews(gentity_t *ent) {
     G_smvUpdateClientCSList(ent);
 }
 
+static void G_MultiViewTargetMasks(unsigned int& axis, unsigned int& allies) {
+    axis = allies = 0;
+    for (int id = 0; id < level.maxclients && id < parazit::MultiViewSlotLimit; ++id) {
+        if (!G_MultiViewTargetAllowed(nullptr, id)) continue;
+        if (g_entities[id].client->sess.sessionTeam == TEAM_AXIS)
+            axis |= parazit::MultiViewBit(id);
+        else
+            allies |= parazit::MultiViewBit(id);
+    }
+}
+
 qboolean G_smvCommands(gentity_t *ent, char *cmd) {
     const bool all = !Q_stricmp(cmd, "mvall");
     const bool axis = !Q_stricmp(cmd, "mvaxis");
@@ -103,8 +114,20 @@ qboolean G_smvCommands(gentity_t *ent, char *cmd) {
     else if (axis) G_smvAddTeam_cmd(ent, TEAM_AXIS);
     else if (allies) G_smvAddTeam_cmd(ent, TEAM_ALLIES);
     else {
-        G_smvAddTeam_cmd(ent, TEAM_ALLIES);
-        G_smvAddTeam_cmd(ent, TEAM_AXIS);
+        unsigned int axisMask, alliesMask;
+        G_MultiViewTargetMasks(axisMask, alliesMask);
+        // Manual all/activate uses the same balanced selection as auto mode.
+        for (int pass = 0; pass < parazit::MultiViewWindowLimit; ++pass) {
+            unsigned int current = G_smvGenerateClientList(ent);
+            const int drop = parazit::MultiViewAutoDropSlot(current, axisMask, alliesMask);
+            if (drop >= 0) G_smvLocateEntityInMVList(ent, drop, qtrue);
+            if (ent->client->pers.mvCount >= parazit::MultiViewWindowLimit) break;
+            const int id = parazit::MultiViewAutoNextSlot(G_smvGenerateClientList(ent), axisMask, alliesMask);
+            if (id < 0) break;
+            const int before = ent->client->pers.mvCount;
+            G_smvAddView(ent, id);
+            if (ent->client->pers.mvCount == before) break;
+        }
     }
     return qtrue;
 }
@@ -148,7 +171,7 @@ void G_smvAddTeam_cmd(gentity_t *ent, int team) {
 // Persistent server policy: reuse the existing private portals, never force a
 // player into spectator/follow mode. Give available viewers one view per pass
 // so a crowded server shares the existing global budget rather than starving
-// later spectators. Refill only missing views; do not rotate valid cameras.
+// later spectators. Refill missing views; replace only surplus feeds when the other team becomes available.
 void G_smvAutoFillViews(void) {
     if (!g_parazitMultiView.integer || g_parazitMultiViewAuto.integer != 1 ||
         level.intermissiontime || level.intermissionQueued || level.maxclients <= 0) {
@@ -158,19 +181,19 @@ void G_smvAutoFillViews(void) {
     if (level.time < level.mvAutoNextFillTime) return;
     level.mvAutoNextFillTime = level.time + 1000;
 
-    unsigned int axis = 0, allies = 0;
-    for (int id = 0; id < level.maxclients && id < parazit::MultiViewSlotLimit; ++id) {
-        if (!G_MultiViewTargetAllowed(nullptr, id)) continue;
-        if (g_entities[id].client->sess.sessionTeam == TEAM_AXIS)
-            axis |= parazit::MultiViewBit(id);
-        else
-            allies |= parazit::MultiViewBit(id);
-    }
+    unsigned int axis, allies;
+    G_MultiViewTargetMasks(axis, allies);
     // Prune permissions and stale targets before allocating new portals.
     for (int i = 0; i < level.maxclients; ++i) {
         auto *viewer = &g_entities[i];
-        if (viewer->client && viewer->client->pers.mvCount)
+        if (viewer->client && viewer->client->pers.mvCount) {
             G_smvRemoveInvalidClients(viewer, TEAM_FREE);
+            if (G_MultiViewViewerAllowed(viewer) &&
+                level.num_entities < ENTITYNUM_MAX_NORMAL - 64) {
+                const int drop = parazit::MultiViewAutoDropSlot(G_smvGenerateClientList(viewer), axis, allies);
+                if (drop >= 0) G_smvLocateEntityInMVList(viewer, drop, qtrue);
+            }
+        }
     }
     if (!(axis | allies)) return;
 
