@@ -98,7 +98,7 @@ class CombatMediaPackageTest(unittest.TestCase):
         offset = header[10]
         surface = struct.unpack_from("<4s64s10i", data, offset)
         verts, triangles = surface[5:7]
-        self.assertEqual((verts, triangles), (484, 896))
+        self.assertEqual((verts, triangles), (480, 864))
         self.assertLessEqual(verts, 512)
         self.assertEqual(offset + surface[-1], len(data))
         points = []
@@ -108,6 +108,15 @@ class CombatMediaPackageTest(unittest.TestCase):
             points.append((x, y, z))
             uv = struct.unpack_from("<2f", data, offset + surface[9] + i*8)
             self.assertTrue(all(0 <= v <= 1 for v in uv))
+        # Six separate sacks, three crossed layers, not a hollow cube.
+        for layer in range(3):
+            for bag in range(2):
+                start = (layer*2+bag)*80
+                local = points[start:start+80]
+                self.assertEqual(len(local), 80)
+                lo, hi = min(p[2] for p in local)/64, max(p[2] for p in local)/64
+                self.assertLess(lo, layer*10.5 + 2.0)
+                self.assertGreater(hi, (layer+1)*10.5 - 2.0)
         for i in range(triangles):
             face = struct.unpack_from("<3i", data, offset + surface[7] + i*12)
             self.assertEqual(len(set(face)), 3)
@@ -116,8 +125,8 @@ class CombatMediaPackageTest(unittest.TestCase):
             u = [b[j] - a[j] for j in range(3)]
             v = [c[j] - a[j] for j in range(3)]
             self.assertTrue(any((u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0])))
-        self.assertEqual(struct.unpack_from("<HHB", texture, 12), (256, 64, 24))
-        self.assertEqual(len(texture), 18 + 256*64*3)
+        self.assertEqual(struct.unpack_from("<HHB", texture, 12), (1024, 256, 24))
+        self.assertEqual(len(texture), 18 + 1024*256*3)
 
     def test_corpse_retains_selected_death_animation(self):
         client = (ROOT / "src/game/g_client.cpp").read_text(encoding="utf-8")

@@ -2,6 +2,9 @@
 
 ## 3.2.3 — P0 Intermission/Debriefing
 
+- Maintainer art follow-up: six flattened woven burlap sandbags, three crossed layers, 480 vertices / 864 triangles, 1024×256 original cloth atlas. Existing 62×62×32 collision bounds preserved. Blender render of the actual MD3 and regenerated media/package tests passed; visual gameplay testing still pending.
+- Bomb art follow-up: maintainer selected plaggy’s CC0 - Bomb PBR model (https://plaggy.sellfy.store/p/cc0-bomb-3d/). The authorized source archive is required before importing and converting to MD3. Use the existing original colored PRZ logo directly in the model texture, not a floating icon. Do not substitute a different model. The current bomb is unchanged pending the archive and license/provenance check.
+
 - Scoreboard paging: a single bounded page cursor now covers Axis, Allies and spectators. Shorter lists remain on their last page, the footer reports the current page, mouse-wheel navigation is bounded, /scorePage cycles, and intermission resets to page one. Native exhaustive row-budget/page tests (counts 0–64), debriefing source guards and profile menu checks passed locally. Linux x86_64 server/client/UI compiled and linked successfully, including the subsequent corpse-animation changes at f1ab7d2. Visual layout in the actual game remains unverified.
 
 - Sandbag commit `a4f89ba` passed Linux client/server (50643116931) and quick (50643117086); its full integration run was in progress at the next checkpoint.

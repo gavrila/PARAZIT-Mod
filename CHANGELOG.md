@@ -4,6 +4,8 @@
 
 ### Modified
 
+- Refine the Engineer barricade into six compressed, unevenly filled sandbags in three cross-stacked layers, with a higher-resolution woven burlap atlas, stitching, creases and ground grime. Keep the existing collision footprint, placement rules and gameplay. Offline MD3 render and package validation passed; in-game verification remains pending.
+
 - Replace the six faceted sandbag shapes with four original wider cloth pillows in cross-stacked layers, smooth vertex normals, visible seams and a higher-resolution woven canvas atlas. Retain the existing collision bounds, health, capacity and lifetime. Verify MD3 geometry and texture reproducibility; visual ET:Legacy testing remains required.
 
 ### Fixed
