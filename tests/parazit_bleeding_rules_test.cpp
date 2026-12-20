@@ -1,3 +1,4 @@
+#include "../src/bgame/parazit_display_name.h"
 #include "../src/cgame/parazit_score_rows.h"
 #include "../src/game/parazit_bleeding_rules.h"
 #include "../src/game/parazit_last_stand_rules.h"
@@ -32,6 +33,10 @@ static void check(bool condition, const char* message) {
 }
 
 int main() {
+	check(parazit::DisplayName("^1Red^2AB", 40, 6) == "^1Red^2AB ", "color codes do not count as name columns");
+	check(parazit::DisplayName("AB^2C", 3) == "AB_", "no dangling color escape");
+	check(parazit::DisplayName("^;a\"b\\c\n", 40) == "__a_b_c_", "name cannot inject a command");
+
 	for (int players = 0; players <= 64; ++players) {
 		for (int spectators = 0; spectators <= 64 - players; ++spectators) {
 			for (int rows = 20; rows <= 33; ++rows) {

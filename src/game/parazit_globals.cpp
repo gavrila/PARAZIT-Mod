@@ -1,3 +1,4 @@
+#include <bgame/parazit_display_name.h>
 #include <algorithm>
 #include <filesystem>
 #include <chrono>
@@ -311,11 +312,7 @@ void sendPlayerProfile(int slot) {
     trap_SendServerCommand(slot, "parazitleaderboard clear");
     const size_t count = (std::min)(leaders.size(), size_t(10));
     for (size_t i = 0; i < count; ++i) {
-        std::string name = leaders[i].first.substr(0, 40);
-        for (auto& ch : name) {
-            const unsigned char value = static_cast<unsigned char>(ch);
-            if (value < 32 || value == 127 || ch == '^' || ch == '"' || ch == '\\' || ch == ';') ch = ' ';
-        }
+        const auto name = parazit::DisplayName(leaders[i].first.c_str(), 40);
         const std::string row = "parazitleaderboard " + std::to_string(i + 1) + " " +
             std::to_string(leaders[i].second) + " \"" + name + "\"";
         trap_SendServerCommand(slot, row.c_str());

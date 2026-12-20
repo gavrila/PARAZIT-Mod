@@ -1,3 +1,4 @@
+#include <bgame/parazit_display_name.h>
 #include <bgame/parazit_report_rules.h>
 #include <bgame/parazit_tactical_ping_rules.h>
 #include <bgame/parazit_compat.h>
@@ -2589,13 +2590,9 @@ static void CG_ParazitLeaderboardCommand() {
     const int place = atoi(CG_Argv(1));
     const long long kills = strtoll(CG_Argv(2), nullptr, 10);
     if (place < 1 || place > 10 || kills < 0) return;
-    char name[64];
-    Q_strncpyz(name, CG_Argv(3), sizeof(name));
-    for (char* ch = name; *ch; ++ch) {
-        if (static_cast<unsigned char>(*ch) < 32 || *ch == '^' || *ch == '"' ||
-            *ch == '\\' || *ch == ';') *ch = ' ';
-    }
-    trap_Cvar_Set(va("ui_parazitLeaderboard%d", place), va("%d.  %s  -  %lld kills", place, name, kills));
+    const auto name = parazit::DisplayName(CG_Argv(3), 40);
+    trap_Cvar_Set(va("ui_parazitLeaderboard%d", place),
+                  va("%d.  %s^7  -  %lld kills", place, name.c_str(), kills));
 }
 
 static void CG_ServerCommand( void ) {

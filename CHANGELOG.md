@@ -6,6 +6,7 @@
 
 - Preserve the recorded death animation when creating a corpse. Fall back to the stock pose if the animation is unavailable.
 - Separate spectators under a neutral heading during play and account for the heading when paging through large rosters.
+- Keep player name colors in lifetime leaderboard rows and PRZAC status reports. Reset the color before totals and status fields.
 
 ## 3.2.3 (Experimental)
 

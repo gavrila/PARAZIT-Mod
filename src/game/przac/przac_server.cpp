@@ -1,3 +1,4 @@
+#include <bgame/parazit_display_name.h>
 #include <bgame/parazit_compat.h>
 #include <filesystem>
 #include <iterator>
@@ -1347,7 +1348,7 @@ void Server::printStatus( int clientNum, int recipient ) {
     
     przacPlayerData_t* pd = &playerData[clientNum];
     
-    output.write( "PRZAC Status for client %d (%s):\n", clientNum, md5rules::safeText(ent->client->pers.netname).c_str() );
+    output.write( "PRZAC Status for client %d (%s^7):\n", clientNum, parazit::DisplayName(ent->client->pers.netname, 63).c_str() );
     output.write( "  Status: %s\n", getStatusString( clientNum ) );
     output.write( "  Violations: %d\n", pd->violations );
     output.write( "  MD5 module reports: %u, cached modules: %d%s\n", validMd5Reports[clientNum],
@@ -1394,9 +1395,9 @@ void Server::printStatusAll(int recipient) {
         }
         
         przacPlayerData_t* pd = &playerData[i];
-        output.write( "%-4d %-32s %-12s %-10d %-10u %-8d %s\n",
+        output.write( "%-4d %s^7 %-12s %-10d %-10u %-8d %s\n",
                     i, 
-                    md5rules::safeText(ent->client->pers.netname).c_str(),
+                    parazit::DisplayName(ent->client->pers.netname, 63, 32).c_str(),
                     getStatusString( i ), 
                     pd->violations, validMd5Reports[i], (int)moduleDigests[i].size(), getMemoryStatusString(i) );
     }
