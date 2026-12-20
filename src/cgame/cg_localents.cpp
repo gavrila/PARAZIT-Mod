@@ -1,7 +1,8 @@
 // cg_localents.c -- every frame, generate renderer commands for locally
 // processed entities, like smoke puffs, gibs, shells, etc.
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include "parazit_helmet_physics_rules.h" 
 
 // Ridah, increased this
 //#define	MAX_LOCAL_ENTITIES	512
@@ -451,6 +452,10 @@ void CG_AddFragment( localEntity_t *le ) {
 			VectorClear(le->pos.trDelta);
 			VectorClear(le->angles.trDelta);
 			le->pos.trType = TR_GRAVITY;	// nothing below me, start falling again
+			if (le->leFlags & LEF_HELMET_PHYSICS) {
+				VectorCopy(le->refEntity.origin, le->pos.trBase);
+				le->pos.trTime = cg.time;
+			}
 		}
 
 		else
@@ -541,6 +546,25 @@ void CG_AddFragment( localEntity_t *le ) {
 
 	// reflect the velocity on the trace plane
 	CG_ReflectVelocity( le, &trace );
+
+	if (le->leFlags & LEF_HELMET_PHYSICS) {
+		// Keep angular position continuous across damping; do not jump to
+		// an unrelated orientation when the spin slows down on impact.
+		vec3_t pose;
+		int impactTime = int(cg.time - cg.frametime + cg.frametime * trace.fraction);
+		if (impactTime < le->angles.trTime) impactTime = le->angles.trTime;
+		BG_EvaluateTrajectory(&le->angles, impactTime, pose, qtrue, -1);
+		VectorCopy(pose, le->angles.trBase);
+		le->angles.trTime = cg.time;
+		const bool resting = le->pos.trType == TR_STATIONARY || le->pos.trType == TR_GRAVITY_PAUSED;
+		for (int axis = 0; axis < 3; ++axis)
+			le->angles.trDelta[axis] = parazit::HelmetBounceSpin(le->angles.trDelta[axis], resting);
+		if (resting) le->angles.trType = TR_STATIONARY;
+		AnglesToAxis(pose, re->axis);
+		VectorCopy(trace.endpos, re->origin);
+		if (!trace.allsolid) VectorMA(re->origin, .25f, trace.plane.normal, re->origin);
+		VectorCopy(re->origin, le->pos.trBase);
+	}
 
 	if( le->leFlags & LEF_TUMBLE_SLOW ) {
 		VectorScale( le->angles.trDelta, 0.8, le->angles.trDelta );

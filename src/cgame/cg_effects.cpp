@@ -3,6 +3,7 @@
 
 #include <bgame/impl.h>
 #include "parazit_wound_effects_rules.h"
+#include "parazit_helmet_physics_rules.h"
 
 /*
 ==================
@@ -509,24 +510,30 @@ void CG_LoseHat( centity_t *cent, vec3_t dir )
 {
 	clientInfo_t	*ci;
 	int				clientNum;
-//	int				i, count, tagIndex, gibIndex;
-	int				tagIndex;
-	vec3_t			origin = { 0.0f, 0.0f, 0.0f };
+	vec3_t			origin;
+	vec3_t          hatAxis[3];
 	vec3_t			velocity;
 	bg_character_t	*character;
 
+	if (!cent || !dir) return;
 	clientNum = cent->currentState.clientNum;
-	if( clientNum < 0 || clientNum >= MAX_CLIENTS ) {
-		CG_Error( "Bad clientNum on player entity");
+	if (clientNum < 0 || clientNum >= MAX_CLIENTS) return;
+	ci = &cgs.clientinfo[clientNum];
+	if (!ci->infoValid) return;
+	character = CG_CharacterForClientinfo(ci, cent);
+	if (!character || !character->accModels[ACC_HAT]) return;
+
+	// An event can arrive before the first head model has been submitted.
+	// Use a bounded pose-based fallback instead of spawning at map origin.
+	const bool hasTag = cent->pe.headRefEnt.hModel &&
+		CG_GetOriginForTag(cent, &cent->pe.headRefEnt, "tag_mouth", 0, origin, hatAxis) >= 0;
+	if (!hasTag) {
+		VectorCopy(cent->lerpOrigin, origin);
+		const int flags = cent->currentState.eFlags;
+		origin[2] += (flags & (EF_PRONE | EF_DEAD)) ? 10.f :
+			((flags & EF_CROUCHING) ? 24.f : 40.f);
+		AxisCopy(axisDefault, hatAxis);
 	}
-	ci = &cgs.clientinfo[ clientNum ];
-	character = CG_CharacterForClientinfo( ci,  cent );
-
-	// don't launch anything if they don't have one
-	if( !character->accModels[ACC_HAT] )
-		return;
-
-	tagIndex = CG_GetOriginForTag( cent, &cent->pe.headRefEnt, "tag_mouth", 0, origin, NULL );
 
 	velocity[0] = dir[0]*(0.75+random())*GIB_VELOCITY;
 	velocity[1] = dir[1]*(0.75+random())*GIB_VELOCITY;
@@ -571,6 +578,17 @@ void CG_LoseHat( centity_t *cent, vec3_t dir )
 		le->angles.trTime		= cg.time;
 
 		le->bounceFactor		= 0.2;
+		if (cg_parazitHelmetPhysics.integer) {
+			le->leFlags |= LEF_HELMET_PHYSICS;
+			le->endTime = le->startTime + parazit::HelmetPhysicsLifetime;
+			re->fadeStartTime = le->endTime - 1000;
+			re->fadeEndTime = le->endTime;
+			AxisCopy(hatAxis, re->axis);
+			AxisToAngles(hatAxis, le->angles.trBase);
+			VectorSet(le->angles.trDelta, 140.f + crandom() * 70.f,
+				220.f + crandom() * 100.f, 320.f + crandom() * 100.f);
+			le->bounceFactor = parazit::HelmetPhysicsBounce;
+		}
 
 		// Ridah, if the player is on fire, then make the hat on fire
 		if( cent && CG_EntOnFire(cent) ) {

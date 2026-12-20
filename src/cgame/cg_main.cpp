@@ -302,6 +302,7 @@ vmCvar_t cg_damageIndicatorDuration;
 vmCvar_t cg_damageIndicatorIntensity;
 vmCvar_t cg_shellShockEffects;
 vmCvar_t cg_parazitSuppression;
+vmCvar_t cg_parazitHelmetPhysics;
 vmCvar_t cg_parazitDisguiseStatus;
 vmCvar_t cg_parazitWeaponRecoil;
 vmCvar_t cg_parazitRecoilScale;
@@ -629,6 +630,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_damageIndicatorIntensity, "cg_damageIndicatorIntensity", "100", CVAR_ARCHIVE },
 	{ &cg_shellShockEffects, "cg_shellShockEffects", "7", CVAR_ARCHIVE },
 	{ &cg_parazitSuppression, "cg_parazitSuppression", "0", CVAR_ARCHIVE },
+	{ &cg_parazitHelmetPhysics, "cg_parazitHelmetPhysics", "0", CVAR_ARCHIVE },
 	{ &cg_parazitDisguiseStatus, "cg_parazitDisguiseStatus", "0", CVAR_ARCHIVE },
 	{ &cg_parazitWeaponRecoil, "cg_parazitWeaponRecoil", "0", CVAR_ARCHIVE },
 	{ &cg_parazitRecoilScale, "cg_parazitRecoilScale", "100", CVAR_ARCHIVE },

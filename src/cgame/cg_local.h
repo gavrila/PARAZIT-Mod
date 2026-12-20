@@ -450,6 +450,7 @@ typedef enum {
 	,LEF_NOFADEALPHA	 = 0x0004			// Ridah, sparks
 	,LEF_SMOKING		 = 0x0008			// (SA) smoking
 	,LEF_TUMBLE_SLOW	 = 0x0010			// slow down tumble on hitting ground
+	,LEF_HELMET_PHYSICS = 0x0020            // damped cosmetic helmet fragment
 } leFlag_t;
 
 typedef enum {
@@ -2603,6 +2604,7 @@ extern vmCvar_t cg_damageIndicatorDuration;
 extern vmCvar_t cg_damageIndicatorIntensity;
 extern vmCvar_t cg_shellShockEffects;
 extern vmCvar_t cg_parazitSuppression;
+extern vmCvar_t cg_parazitHelmetPhysics;
 extern vmCvar_t cg_parazitDisguiseStatus;
 bool CG_LocalSuppressionEligible();
 extern vmCvar_t cg_parazitWeaponRecoil;

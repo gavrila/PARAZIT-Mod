@@ -1,6 +1,7 @@
 #include "../src/game/parazit_bleeding_rules.h"
 #include "../src/game/parazit_last_stand_rules.h"
 #include "../src/cgame/parazit_weapon_inspect_rules.h"
+#include "../src/cgame/parazit_helmet_physics_rules.h"
 #include "../src/game/parazit_body_injury_rules.h"
 #include "../src/game/parazit_explosion_slowdown_rules.h"
 #include "../src/game/parazit_shell_shock_rules.h"
@@ -28,6 +29,10 @@ static void check(bool condition, const char* message) {
 
 int main() {
 	using namespace parazit;
+	check(HelmetBounceSpin(100.f, false) > 54.f && HelmetBounceSpin(100.f, false) < 56.f &&
+		HelmetBounceSpin(-100.f, false) < -54.f && HelmetBounceSpin(-100.f, false) > -56.f &&
+		HelmetBounceSpin(5.f, false) == 0.f && HelmetBounceSpin(100.f, true) == 0.f,
+		"helmet bounce damps angular velocity and stops spin on resting contact");
 
 	check(WeaponInspectAmount(0, 0) == 0.f &&
 		WeaponInspectAmount(450, 0) == 1.f &&

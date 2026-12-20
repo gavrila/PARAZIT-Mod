@@ -442,3 +442,8 @@ These checks are planned, not recorded as passed.
 
 - [ ] Use /inspect and bind a key to inspect with standard pistols, SMGs, rifles and extended carrier models. Check first-person pose is smooth and returns to idle in 1.5 seconds, camera aim remains stationary, no model clipping at 4:3/widescreen and various cg_fov/gun offsets. Test repeated key toggles off.
 - [ ] Fire, reload, switch, sprint, zoom, hide gun, die, respawn or open camera/limbo during the pose; normal animation resumes immediately without ghost pose. Not available for demo, follow, spectator, third person, deployable mounted weapons or tools. Compare weapon ammo, shots, hit traces and timing against no inspection.
+
+## Helmet Physics (v3.1.8)
+
+- [ ] With cg_parazitHelmetPhysics 0, verify stock headshot helmet loss and protection, including a missing/delayed character model or tag (no error, no hat at map origin). With 1, check existing helmet models tumble in three axes, bounce and settle on slopes, stairs and moving platforms with no angular jump, disappear after about 12 seconds, and fall again if support is removed.
+- [ ] Verify first-person, spectator, respawn, corpse gib, helmet restore, map restart, low/high FPS, nodrop pits, fire effects and multiple headshots. Other debris behavior, damage, hit detection, armor and collision must be unchanged.
