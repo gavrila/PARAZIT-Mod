@@ -62,9 +62,8 @@ menuDef {
 	// Crosshair & Names
 	SUBWINDOW( LEFT_X, 294, (SUBWINDOW_WIDTH), 80, "^oCROSSHAIR & NAMES" )
 	MULTI( LEFT_X+2, 310, (SUBWINDOW_WIDTH)-4, 10, "^7Fireteam HUD:", .2, 8, "cg_drawFireteamOverlay", cvarFloatList { "^dOff" 0 "^dStandard" 1 "^dHealth bars" 2 }, "Show fireteam details with optional health bars." )
-	// CHECKBOXACTIONBITFLAG entries for cg_drawCrosshairNames - bitflag toggling not yet implemented
-	// Using MULTI instead for now
-	MULTI( LEFT_X+140, 308, (SUBWINDOW_WIDTH)-4, 10, "^7Crosshair Names:", .2, 8, "cg_drawCrosshairNames", cvarFloatList { "^dOff" 0 "^dOn" 1 }, "Show player names in crosshair" )
+	//CHECKBOXACTIONBITFLAG( LEFT_X+140, 308, 60, 10, "Enable", .2, 10, 8, "cg_drawCrosshairNames", 1, togglecvarbit cg_drawCrosshairNames 1, "Enable Name Drawing" )
+	//CHECKBOXACTIONBITFLAG( LEFT_X+210, 320, 60, 10, "Ranks", .2, 10, 8, "cg_drawCrosshairNames", 2, togglecvarbit cg_drawCrosshairNames 2, "Draw Player Ranks" )
 	YESNO(  LEFT_X+2, 324, (SUBWINDOW_WIDTH)-4, 10, "^7Wounded Player Names:",  .2, 8, "cg_woundedNames",        "Draw names above players waiting for revives" )
 	YESNO(  LEFT_X+2, 336, (SUBWINDOW_WIDTH)-4, 10, "^7Descriptive Text:",      .2, 8, "cg_descriptiveText",     "Show Spectator Info" )
 	MULTI(  LEFT_X+2, 348, (SUBWINDOW_WIDTH)-4, 10, "^7Spectator Names:",      .2, 8, "cg_drawSpectatorNames",      cvarFloatList { "^dOff" 0 "^dShow (1)" 1 "^dShow (2)" 2 }, "Show spectator names" )

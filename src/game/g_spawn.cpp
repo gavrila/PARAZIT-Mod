@@ -323,6 +323,9 @@ void SP_props_box_64 (gentity_t *self);
 // Ridah
 /*void SP_ai_soldier( gentity_t *ent );
 void SP_ai_american( gentity_t *ent );
+void SP_ai_zombie( gentity_t *ent );
+void SP_ai_warzombie( gentity_t *ent );
+void SP_ai_femzombie( gentity_t *ent );
 void SP_ai_undead( gentity_t *ent );
 void SP_ai_marker( gentity_t *ent );
 void SP_ai_effect( gentity_t *ent );

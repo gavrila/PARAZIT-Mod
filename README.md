@@ -16,9 +16,9 @@ PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native g
 
 Start with the [configuration guide](docs/CONFIGURATION_GUIDE.md) for server settings, enforced client preferences and local commands. See the [server CVAR reference](docs/SERVER_CVARS.md), [client CVARs and PRZAC policy](docs/CLIENT_CVARS.md), [CVAR history since 2.3.5](docs/CVAR_HISTORY.md) and [PRZAC guide](docs/PRZAC.md) for details.
 
-## PARAZIT-Mod 3.1.0 (release candidate)
+## PARAZIT-Mod 3.1.1 (Beta 4)
 
-This branch builds `parazit-3.1.0.pk3` with Stable metadata. Publication requires all release gates; the published 3.0.0 release remains available. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
+This branch builds `parazit-3.1.1.pk3` with experimental metadata for Beta 4. The published 3.1.0 Stable and earlier releases remain available. Automatic spectator MultiView is opt-in: set `g_parazitMultiView "1"` and `g_parazitMultiViewAuto "1"` in `parazit.cfg`. No client forcecvar is required. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
 
 The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
 

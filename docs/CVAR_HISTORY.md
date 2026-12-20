@@ -1,6 +1,6 @@
 # CVAR history since 2.3.5
 
-Source-derived public settings at every published release milestone and the current 3.1.0 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
+Source-derived public settings at every captured release milestone and the current 3.1.1 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
 
 ## Source revisions
 
@@ -10,6 +10,7 @@ Source-derived public settings at every published release milestone and the curr
 - [v2.5.3](https://github.com/gavrila/PARAZIT-Mod/tree/0c146a19530d664a49357969ccdc7c15656f2368): `0c146a19530d664a49357969ccdc7c15656f2368`
 - [v2.6.0](https://github.com/gavrila/PARAZIT-Mod/tree/906eed1e6d0f5ed8b446e110b4f200746b627998): `906eed1e6d0f5ed8b446e110b4f200746b627998`
 - [v3.0.0](https://github.com/gavrila/PARAZIT-Mod/tree/b13c699f826f36b7cf3e81c0ea1998db7d6093c0): `b13c699f826f36b7cf3e81c0ea1998db7d6093c0`
+- [v3.1.0](https://github.com/gavrila/PARAZIT-Mod/tree/3fe7f234377dfc6f2422aa3f410374a66480fa99): `3fe7f234377dfc6f2422aa3f410374a66480fa99`
 
 ## Current full references
 
@@ -17,1465 +18,1467 @@ Source-derived public settings at every published release milestone and the curr
 
 ## Client policy
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | 3.1.0 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `cg_advancedhealthindicator` | — | — | — | — | — | — | `1` |
-| `cg_atmosphericeffects` | — | — | — | — | — | — | `1` |
-| `cg_bleedingindicator` | — | — | — | — | — | — | `1` |
-| `cg_compactselector` | — | — | — | — | — | — | `1` |
-| `cg_constructionprogress` | — | — | — | — | — | — | `1` |
-| `cg_damageindicator` | — | — | — | — | — | — | `1` |
-| `cg_damageindicatorduration` | — | — | — | — | — | — | `650` |
-| `cg_damageindicatorintensity` | — | — | — | — | — | — | `100` |
-| `cg_damageindicatoropacity` | — | — | — | — | — | — | `80` |
-| `cg_damageindicatorpalette` | — | — | — | — | — | — | `0` |
-| `cg_drawfireteamoverlay` | — | — | — | — | — | — | `2` |
-| `cg_fov` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` |
-| `cg_hitmarker` | — | — | — | — | — | — | `1` |
-| `cg_hitmarkerduration` | — | — | — | — | — | — | `300` |
-| `cg_hitmarkerelimination` | — | — | — | — | — | — | `1` |
-| `cg_hitmarkereliminationsound` | — | — | — | — | — | — | `1` |
-| `cg_hitmarkerpalette` | — | — | — | — | — | — | `1` |
-| `cg_livestats` | — | — | — | — | — | — | `1` |
-| `cg_obituarylocation` | — | — | — | — | — | — | `2` |
-| `cg_parazitannouncer` | — | — | — | — | — | — | `1` |
-| `cg_parazitartilleryalert` | — | — | — | — | — | — | `1` |
-| `cg_parazitcinematicdeathcam` | — | — | — | — | — | — | `1` |
-| `cg_parazitdisguisestatus` | — | — | — | — | — | — | `1` |
-| `cg_parazitdynamitevariant` | — | — | — | — | — | — | `0` |
-| `cg_parazitexplosiondetail` | — | — | — | — | — | — | `1` |
-| `cg_parazitheadshotsound` | — | — | — | — | — | — | `1` |
-| `cg_parazitimpacteffects` | — | — | — | — | — | — | `1` |
-| `cg_parazitkillcam` | — | — | — | — | — | — | `1` |
-| `cg_parazitkilldetails` | — | — | — | — | — | — | `1` |
-| `cg_parazitkillfeedanim` | — | — | — | — | — | — | `1` |
-| `cg_parazitkillfeedanimtime` | — | — | — | — | — | — | `200` |
-| `cg_parazitmissilecamtypes` | — | — | — | — | — | — | `47` |
-| `cg_parazitmuzzleflash` | — | — | — | — | — | — | `1` |
-| `cg_parazitobjectivecam` | — | — | — | — | — | — | `1` |
-| `cg_parazitobjectiveprogress` | — | — | — | — | — | — | `1` |
-| `cg_parazitrecoilmaxangle` | — | — | — | — | — | — | `12` |
-| `cg_parazitrecoilrecovery` | — | — | — | — | — | — | `100` |
-| `cg_parazitrecoilscale` | — | — | — | — | — | — | `100` |
-| `cg_parazitscoreboardintegrity` | — | — | — | — | — | — | `1` |
-| `cg_parazitscoreboardrank` | — | — | — | — | — | — | `1` |
-| `cg_parazitscoreboardroles` | — | — | — | — | — | — | `1` |
-| `cg_parazitsmokedetail` | — | — | — | — | — | — | `1` |
-| `cg_parazitsupportcam` | — | — | — | — | — | — | `1` |
-| `cg_parazitsuppression` | — | — | — | — | — | — | `1` |
-| `cg_parazitweaponrecoil` | — | — | — | — | — | — | `1` |
-| `cg_parazitwoundeffects` | — | — | — | — | — | — | `1` |
-| `cg_parazitwoundintensity` | — | — | — | — | — | — | `100` |
-| `cg_parazitwoundmininterval` | — | — | — | — | — | — | `80` |
-| `cg_pmcolor` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_shellshockeffects` | — | — | — | — | — | — | `7` |
-| `cg_wolfparticles` | — | — | — | — | — | — | `1` |
-| `cl_bobup` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` |
-| `cl_freelook` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cl_maxpackets` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` |
-| `cl_pitchspeed` | `140` | `140` | `140` | `140` | `140` | `140` | `140` |
-| `cl_timenudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cl_yawspeed` | `140` | `140` | `140` | `140` | `140` | `140` | `140` |
-| `com_maxfps` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` |
-| `r_ambientscale` | `0.5` | `0.5` | `0.5` | `0.5` | `0.5` | `0.5` | `0.5` |
-| `r_colormiplevels` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `r_drawentities` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `r_drawworld` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `r_fastsky` | — | — | — | — | — | — | `0` |
-| `r_flares` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` |
-| `r_lightmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `r_lodcurveerror` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` |
-| `r_picmip` | — | — | — | — | — | — | `0 .. 2` |
-| `r_primitives` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `r_showmodelbounds` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `r_shownormals` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `r_showtris` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `r_subdivisions` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` |
-| `r_wolffog` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `r_zfar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `r_znear` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `rate` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` |
-| `snaps` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `ui_parazitanimatedlogo` | — | — | — | — | — | — | `1` |
-| `ui_parazitdynamicbackground` | — | — | — | — | — | — | `1` |
-| `ui_parazitwelcomeauto` | — | — | — | — | — | — | `1` |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.1.1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `cg_advancedhealthindicator` | — | — | — | — | — | — | `1` | `1` |
+| `cg_atmosphericeffects` | — | — | — | — | — | — | `1` | `1` |
+| `cg_bleedingindicator` | — | — | — | — | — | — | `1` | `1` |
+| `cg_compactselector` | — | — | — | — | — | — | `1` | `1` |
+| `cg_constructionprogress` | — | — | — | — | — | — | `1` | `1` |
+| `cg_damageindicator` | — | — | — | — | — | — | `1` | `1` |
+| `cg_damageindicatorduration` | — | — | — | — | — | — | `650` | `650` |
+| `cg_damageindicatorintensity` | — | — | — | — | — | — | `100` | `100` |
+| `cg_damageindicatoropacity` | — | — | — | — | — | — | `80` | `80` |
+| `cg_damageindicatorpalette` | — | — | — | — | — | — | `0` | `0` |
+| `cg_drawfireteamoverlay` | — | — | — | — | — | — | `2` | `2` |
+| `cg_fov` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` | `90 .. 120` |
+| `cg_hitmarker` | — | — | — | — | — | — | `1` | `1` |
+| `cg_hitmarkerduration` | — | — | — | — | — | — | `300` | `300` |
+| `cg_hitmarkerelimination` | — | — | — | — | — | — | `1` | `1` |
+| `cg_hitmarkereliminationsound` | — | — | — | — | — | — | `1` | `1` |
+| `cg_hitmarkerpalette` | — | — | — | — | — | — | `1` | `1` |
+| `cg_livestats` | — | — | — | — | — | — | `1` | `1` |
+| `cg_obituarylocation` | — | — | — | — | — | — | `2` | `2` |
+| `cg_parazitannouncer` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitartilleryalert` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitcinematicdeathcam` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitdisguisestatus` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitdynamitevariant` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitexplosiondetail` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitheadshotsound` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitimpacteffects` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitkillcam` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitkilldetails` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitkillfeedanim` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitkillfeedanimtime` | — | — | — | — | — | — | `200` | `200` |
+| `cg_parazitmissilecamtypes` | — | — | — | — | — | — | `47` | `47` |
+| `cg_parazitmuzzleflash` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitobjectivecam` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitobjectiveprogress` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitrecoilmaxangle` | — | — | — | — | — | — | `12` | `12` |
+| `cg_parazitrecoilrecovery` | — | — | — | — | — | — | `100` | `100` |
+| `cg_parazitrecoilscale` | — | — | — | — | — | — | `100` | `100` |
+| `cg_parazitscoreboardintegrity` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitscoreboardrank` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitscoreboardroles` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitsmokedetail` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitsupportcam` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitsuppression` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitweaponrecoil` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitwoundeffects` | — | — | — | — | — | — | `1` | `1` |
+| `cg_parazitwoundintensity` | — | — | — | — | — | — | `100` | `100` |
+| `cg_parazitwoundmininterval` | — | — | — | — | — | — | `80` | `80` |
+| `cg_pmcolor` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_shellshockeffects` | — | — | — | — | — | — | `7` | `7` |
+| `cg_wolfparticles` | — | — | — | — | — | — | `1` | `1` |
+| `cl_bobup` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` | `0 .. 0.01` |
+| `cl_freelook` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cl_maxpackets` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` | `30 .. 125` |
+| `cl_pitchspeed` | `140` | `140` | `140` | `140` | `140` | `140` | `140` | `140` |
+| `cl_timenudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cl_yawspeed` | `140` | `140` | `140` | `140` | `140` | `140` | `140` | `140` |
+| `com_maxfps` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` | `30 .. 500` |
+| `r_ambientscale` | `0.5` | `0.5` | `0.5` | `0.5` | `0.5` | `0.5` | `0.5` | `0.5` |
+| `r_colormiplevels` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `r_drawentities` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `r_drawworld` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `r_fastsky` | — | — | — | — | — | — | `0` | `0` |
+| `r_flares` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` | `0 .. 1` |
+| `r_lightmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `r_lodcurveerror` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` | `60 .. 500` |
+| `r_picmip` | — | — | — | — | — | — | `0 .. 2` | `0 .. 2` |
+| `r_primitives` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `r_showmodelbounds` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `r_shownormals` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `r_showtris` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `r_subdivisions` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` | `1 .. 20` |
+| `r_wolffog` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `r_zfar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `r_znear` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `rate` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` | `25000 .. 90000` |
+| `snaps` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `ui_parazitanimatedlogo` | — | — | — | — | — | — | `1` | `1` |
+| `ui_parazitdynamicbackground` | — | — | — | — | — | — | `1` | `1` |
+| `ui_parazitwelcomeauto` | — | — | — | — | — | — | `1` | `1` |
 
 ## Client registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | 3.1.0 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `auth_rconpassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `auth_refereepassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `authlevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `bot_enable` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `bot_minplayers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cf_wstats` | `1.2` | `1.2` | `1.2` | `1.2` | `1.2` | `1.2` | `1.2` |
-| `cf_wtopshots` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `cg_advancedhealthindicator` | — | — | — | — | — | — | `0` |
-| `cg_althud` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_ammofiredelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_ammonextdelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_ammounlimited` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_animspeed` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_animstate` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_announcer` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_artilleryhints` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_atmosphericeffects` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_autoaction` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_autoactivate` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_autorate` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_autoreload` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_autoswitch` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `cg_bleedingindicator` | — | — | — | — | — | — | `0` |
-| `cg_blinktime` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `cg_blooddamageblend` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `cg_bloodflash` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `cg_bloodtime` | `120` | `120` | `120` | `120` | `120` | `120` | `120` |
-| `cg_bobpitch` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` |
-| `cg_bobroll` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` |
-| `cg_bobup` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` |
-| `cg_bobyaw` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` |
-| `cg_botmenutype` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_brasstime` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` |
-| `cg_bulletmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_cameraorbit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_cameraorbitdelay` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
-| `cg_centertime` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
-| `cg_clipboardname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cg_compactselector` | — | — | — | — | — | `0` | `0` |
-| `cg_complaintpopup` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_console` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_consoleshadowed` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_constructionprogress` | — | — | — | — | — | — | `0` |
-| `cg_coronafardist` | `1536` | `1536` | `1536` | `1536` | `1536` | `1536` | `1536` |
-| `cg_coronas` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_countryflags` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_covertops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_crosshairalpha` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `cg_crosshairalphaalt` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `cg_crosshaircolor` | `White` | `White` | `White` | `White` | `White` | `White` | `White` |
-| `cg_crosshaircoloralt` | `White` | `White` | `White` | `White` | `White` | `White` | `White` |
-| `cg_crosshairhealth` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_crosshairpulse` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_crosshairsize` | `48` | `48` | `48` | `48` | `48` | `48` | `48` |
-| `cg_crosshairx` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_crosshairy` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_cursorhints` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_cycleallweaps` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_damageindicator` | — | — | — | — | — | — | `0` |
-| `cg_damageindicatorduration` | — | — | — | — | — | — | `650` |
-| `cg_damageindicatorintensity` | — | — | — | — | — | — | `100` |
-| `cg_damageindicatoropacity` | — | — | — | — | — | — | `80` |
-| `cg_damageindicatorpalette` | — | — | — | — | — | — | `0` |
-| `cg_debuganim` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_debugdelag` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_debugevents` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_debugposition` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_debugskills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_deferplayers` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_delag` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_descriptivetext` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_djheight` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` |
-| `cg_doublejump` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_draw2d` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawbuddies` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawcam` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawclock` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_drawcompass` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawcrosshair` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` |
-| `cg_drawcrosshairnames` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawcrosshairpickups` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawdisconnecticon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_drawfireteamoverlay` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawfps` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_drawgun` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawgunalpha` | `128` | `128` | `128` | `128` | `128` | `128` | `128` |
-| `cg_drawkillnotifications` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawnotifytext` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawobjectiveindicators` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `cg_drawping` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_drawreinforcementtime` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawroundtimer` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawsmallpopupicons` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawsnapshot` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_drawspawnshieldtimer` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawspeed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_drawspreadscale` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawstatus` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_drawteamoverlay` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `cg_drawweaponiconflash` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_dynamitetime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_enablebreath` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_errordecay` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `cg_etversion` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cg_fastsolids` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_fixedphysics` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_fixedphysicsfps` | `125` | `125` | `125` | `125` | `125` | `125` | `125` |
-| `cg_footsteps` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_fov` | `90` | `90` | `90` | `90` | `90` | `90` | `90` |
-| `cg_gibs` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_glow` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_gun_frame` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_gunx` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_guny` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_gunz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_hitmarker` | — | — | — | — | — | — | `0` |
-| `cg_hitmarkerduration` | — | — | — | — | — | — | `300` |
-| `cg_hitmarkerelimination` | — | — | — | — | — | — | `0` |
-| `cg_hitmarkereliminationsound` | — | — | — | — | — | — | `0` |
-| `cg_hitmarkerpalette` | — | — | — | — | — | — | `0` |
-| `cg_hitmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_hitsounds` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_hudalpha` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `cg_hudbackgroundcolor` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` |
-| `cg_hudbordercolor` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` |
-| `cg_ignore` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_instanttapout` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_jaymiscflags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_jxacantitamper` | `0` | — | — | — | — | — | — |
-| `cg_jxacenabled` | `0` | — | — | — | — | — | — |
-| `cg_jxacmodulescan` | `0` | — | — | — | — | — | — |
-| `cg_jxacspeedhack` | `0` | — | — | — | — | — | — |
-| `cg_killspreesounds` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_lagometer` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_letterbox` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_livestats` | — | — | — | — | — | `0` | `0` |
-| `cg_locationjustify` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_locationmaxchars` | `25` | `25` | `25` | `25` | `25` | `25` | `25` |
-| `cg_locationmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_mapzoom` | `5.159` | `5.159` | `5.159` | `5.159` | `5.159` | `5.159` | `5.159` |
-| `cg_marktime` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` |
-| `cg_maxcovertops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxengineers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxfieldops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxflamers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxgrenlaunchers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxm97s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxmedics` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxmg42s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxmortars` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxpanzers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `cg_maxppshs` | `-1` | `-1` | `-1` | `-1` | `-1` | — | — |
-| `cg_message` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_messageplayer` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cg_messageplayername` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cg_messagetype` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_misc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_muzzleflash` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_noammoautoswitch` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_nocharge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_noplayeranims` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_nopredict` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_noreload` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_norender` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_notaunt` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_novoicechats` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_novoicetext` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_numpopups` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
-| `cg_obituaryfilter` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_obituarylocation` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_objectiveindicatormaxdist` | `500` | `500` | `500` | `500` | `500` | `500` | `500` |
-| `cg_optimizeprediction` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_panzerwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_parazit_buildtarget` | — | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` |
-| `cg_parazit_repolcdate` | — | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` |
-| `cg_parazit_repolcrev` | — | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` |
-| `cg_parazit_repouuid` | — | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` |
-| `cg_parazitammoinfo` | — | — | — | `1` | `1` | `1` | `1` |
-| `cg_parazitannouncer` | — | — | — | — | — | — | `0` |
-| `cg_parazitartilleryalert` | — | — | — | — | — | — | `0` |
-| `cg_parazitbulletwhizz` | — | — | `1` | `1` | `1` | — | — |
-| `cg_parazitcinematicdeathcam` | — | — | — | — | — | — | `0` |
-| `cg_parazitdisguisestatus` | — | — | — | — | — | — | `0` |
-| `cg_parazitdynamitevariant` | — | — | — | — | `0` | `0` | `0` |
-| `cg_parazitexplosiondetail` | — | — | — | — | `0` | `0` | `0` |
-| `cg_parazitheadshotsound` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_parazitimpacteffects` | — | — | — | — | — | — | `0` |
-| `cg_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` |
-| `cg_parazitkilldetails` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_parazitkillfeedanim` | — | — | — | — | — | — | `0` |
-| `cg_parazitkillfeedanimtime` | — | — | — | — | — | — | `200` |
-| `cg_parazitmissilecamtypes` | — | — | `47` | `47` | `47` | `47` | `47` |
-| `cg_parazitmuzzleflash` | — | — | — | — | — | — | `0` |
-| `cg_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` |
-| `cg_parazitobjectiveprogress` | — | — | — | — | — | — | `0` |
-| `cg_parazitrecoilmaxangle` | — | — | — | — | — | — | `12` |
-| `cg_parazitrecoilrecovery` | — | — | — | — | — | — | `100` |
-| `cg_parazitrecoilscale` | — | — | — | — | — | — | `100` |
-| `cg_parazitrifletest` | — | — | — | — | `1` | — | — |
-| `cg_parazitscoreboardintegrity` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_parazitscoreboardrank` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_parazitscoreboardroles` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_parazitsmokedetail` | — | — | — | — | — | — | `0` |
-| `cg_parazitsniperbreath` | — | — | — | — | — | — | `0` |
-| `cg_parazitsupportcam` | — | — | — | `0` | `0` | `0` | `0` |
-| `cg_parazitsuppression` | — | — | — | — | — | — | `0` |
-| `cg_parazitweaponrecoil` | — | — | — | — | — | — | `0` |
-| `cg_parazitwoundeffects` | — | — | — | — | — | — | `0` |
-| `cg_parazitwoundintensity` | — | — | — | — | — | — | `100` |
-| `cg_parazitwoundmininterval` | — | — | — | — | — | — | `80` |
-| `cg_pmblock` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_pmsounds` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_poisonsyringes` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_popupfadetime` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` |
-| `cg_popuplimbomenu` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_popuptime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_popupwaittime` | `5000` | `5000` | `5000` | `5000` | `5000` | `5000` | `5000` |
-| `cg_predictitems` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_printobjectiveinfo` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_pronedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_przacantitamper` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_przacenabled` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_przacmemoryscan` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `cg_przacmodulescan` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_przacspeedhack` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_quickmessagealt` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_railtrailtime` | `400` | `400` | `400` | `400` | `400` | `400` | `400` |
-| `cg_recording_statusline` | `9` | `9` | `9` | `9` | `9` | `9` | `9` |
-| `cg_runpitch` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` |
-| `cg_runroll` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` |
-| `cg_savedrate` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_selectedplayer` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_selectedplayername` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cg_shadows` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_shellshockeffects` | — | — | — | — | — | — | `7` |
-| `cg_showblood` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_showmiss` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_sk5_battle` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_sk5_cvops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_sk5_eng` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_sk5_fdops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_sk5_lightweap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_sk5_medic` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_sk5_soldier` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_skills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_skybox` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_sniperwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_spawninvulnoclip` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_spechelp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_speedrefresh` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `cg_stats` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_stereoseparation` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` |
-| `cg_swingspeed` | `0.1` | `0.1` | `0.1` | `0.1` | `0.1` | `0.1` | `0.1` |
-| `cg_teamchatheight` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
-| `cg_teamchatsonly` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_teamchattime` | `8000` | `8000` | `8000` | `8000` | `8000` | `8000` | `8000` |
-| `cg_thirdperson` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_thirdpersonangle` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_thirdpersonrange` | `80` | `80` | `80` | `80` | `80` | `80` | `80` |
-| `cg_timescalefadeend` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_timescalefadespeed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_tracerchance` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` |
-| `cg_tracerlength` | `160` | `160` | `160` | `160` | `160` | `160` | `160` |
-| `cg_tracerspeed` | `4500` | `4500` | `4500` | `4500` | `4500` | `4500` | `4500` |
-| `cg_tracerwidth` | `0.8` | `0.8` | `0.8` | `0.8` | `0.8` | `0.8` | `0.8` |
-| `cg_uinfo` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_usescreenshotjpeg` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_useweapsforzoom` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_voicespritetime` | `6000` | `6000` | `6000` | `6000` | `6000` | `6000` | `6000` |
-| `cg_watermarkopacity` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `cg_weaponcycledelay` | `150` | `150` | `150` | `150` | `150` | `150` | `150` |
-| `cg_weapons` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_weaponsenable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_wolfparticles` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `cg_wolfrof` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_xmod_buildtarget` | `<XMOD_buildTarget>` | — | — | — | — | — | — |
-| `cg_xmod_repolcdate` | `<XMOD_repoLCDate>` | — | — | — | — | — | — |
-| `cg_xmod_repolcrev` | `<XMOD_repoLCRev>` | — | — | — | — | — | — |
-| `cg_xmod_repouuid` | `<XMOD_repoUUID>` | — | — | — | — | — | — |
-| `cg_xmod_title` | `<XMOD_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` |
-| `cg_zoomdefaultbinoc` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` |
-| `cg_zoomdefaultfg` | `55` | `55` | `55` | `55` | `55` | `55` | `55` |
-| `cg_zoomdefaultsniper` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `cg_zoomdefaultsnooper` | `40` | `40` | `40` | `40` | `40` | `40` | `40` |
-| `cg_zoomfov` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` |
-| `cg_zoomstepbinoc` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `cg_zoomstepfg` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
-| `cg_zoomstepsniper` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `cg_zoomstepsnooper` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
-| `cl_bypassmouseinput` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cl_cpu` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cl_defaultprofile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cl_demofilename` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cl_demooffset` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cl_demorecording` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cl_mac` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cl_maxpackets` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
-| `cl_paused` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cl_profile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cl_timenudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cl_wavefilename` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `cl_waveoffset` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cl_waverecording` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `com_buildscript` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `com_cameramode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `debug_protocol` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `demo_avifpsf1` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `demo_avifpsf2` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
-| `demo_avifpsf3` | `15` | `15` | `15` | `15` | `15` | `15` | `15` |
-| `demo_avifpsf4` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `demo_avifpsf5` | `24` | `24` | `24` | `24` | `24` | `24` | `24` |
-| `demo_drawtimescale` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `demo_infowindow` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `developer` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_altstopwatchmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_antilag` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_arenasfile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_botsfile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_complaintlimit` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
-| `g_currentcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_currentcampaignmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dowarmup` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_gametype` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` |
-| `g_heavyweaponrestriction` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_inactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_ipcomplaintlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_lms_followteamonly` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_lms_matchlimit` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `g_lms_roundlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_maxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_movespeed` | `76` | `76` | `76` | `76` | `76` | `76` | `76` |
-| `g_oldcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_spawards` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_spectatorinactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spscores1` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_spscores2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_spscores3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_spscores4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_spscores5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_spskill` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `g_spvideos` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_teamforcebalance` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_warmup` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `gamestate` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `headmodel` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `m_pitch` | `0.022` | `0.022` | `0.022` | `0.022` | `0.022` | `0.022` | `0.022` |
-| `match_latejoin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `match_minplayers` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` |
-| `match_mutespecs` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `match_readypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `match_timeoutcount` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `match_timeoutlength` | `180` | `180` | `180` | `180` | `180` | `180` | `180` |
-| `match_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `mv_sensitivity` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
-| `rate` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sensitivity` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
-| `server1` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server10` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server11` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server12` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server13` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server14` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server15` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server16` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server6` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server7` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server8` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server9` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_autoconfig` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `server_motd0` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` |
-| `server_motd1` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `snaps` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_fps` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `sv_maxrate` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` |
-| `team_maxpanzers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxplayers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `team_nocontrols` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `timescale` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `ui_autoredirect` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_bigfont` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` |
-| `ui_blackout` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsergametype` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsermaster` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowantilag` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowemptyorfull` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowfriendlyfire` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowmaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowparazitonly` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowpasswordprotected` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowpunkbuster` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowteambalanced` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowweaponsrestricted` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_browsershowxmodonly` | `0` | — | — | — | — | — | — |
-| `ui_browsersortkey` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
-| `ui_campaignindex` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_cdkeychecked` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_class` | `Soldier` | `Soldier` | `Soldier` | `Soldier` | `Soldier` | `Soldier` | `Soldier` |
-| `ui_cmd` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_ctf_capturelimit` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
-| `ui_ctf_friendly` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_ctf_timelimit` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
-| `ui_currentcampaign` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_currentcampaigncompleted` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_currentmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_currentnetcampaign` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_currentnetmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_dedicated` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_ffa_fraglimit` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `ui_ffa_timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_gametype` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `ui_glcustom` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
-| `ui_handedness` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_isspectator` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `ui_joingametype` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `ui_limbomode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_limboobjective` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_limbooptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_limboprevoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_mapindex` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_master` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_menufiles` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` |
-| `ui_netgametype` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
-| `ui_netsource` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `ui_notebookcurrentpage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `ui_objective` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_parazit_buildtarget` | — | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` |
-| `ui_parazit_repolcdate` | — | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` |
-| `ui_parazit_repolcrev` | — | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` |
-| `ui_parazit_repouuid` | — | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` |
-| `ui_parazit_title` | — | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` |
-| `ui_parazitanimatedlogo` | — | — | — | — | — | — | `0` |
-| `ui_parazitdynamicbackground` | — | — | — | — | — | — | `0` |
-| `ui_parazitevidencemp40` | — | — | — | — | — | — | `empty` |
-| `ui_parazitevidenceprzac` | — | — | — | — | — | — | `empty` |
-| `ui_parazitevidencereports` | — | — | — | — | — | — | `empty` |
-| `ui_parazitevidencerequest` | — | — | — | — | — | — | `0` |
-| `ui_parazitevidencestatus` | — | — | — | — | — | — | `empty` |
-| `ui_parazitevidencesten` | — | — | — | — | — | — | `empty` |
-| `ui_parazitevidencetarget` | — | — | — | — | — | — | `empty` |
-| `ui_parazitevidencethompson` | — | — | — | — | — | — | `empty` |
-| `ui_parazitreportcategory` | — | — | — | — | — | — | `1` |
-| `ui_parazitreportdescription` | — | — | — | — | — | — | `empty` |
-| `ui_parazitreportfeedback` | — | — | — | — | — | — | `empty` |
-| `ui_parazitwelcomeauto` | — | — | — | — | — | — | `0` |
-| `ui_parazitwelcomeseen` | — | — | — | — | — | — | `0` |
-| `ui_parazitwelcomeserver` | — | — | — | — | — | — | `empty` |
-| `ui_prevclass` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `ui_prevteam` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `ui_prevweapon` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `ui_profile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_profile_mousepitch` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_q3model` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `ui_r_gamma` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_r_mode` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_rate` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_sensitivity` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_serverstatustimeout` | `7000` | `7000` | `7000` | `7000` | `7000` | `7000` | `7000` |
-| `ui_showtooltips` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `ui_smallfont` | `0.25` | `0.25` | `0.25` | `0.25` | `0.25` | `0.25` | `0.25` |
-| `ui_spselection` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `ui_team` | `Axis` | `Axis` | `Axis` | `Axis` | `Axis` | `Axis` | `Axis` |
-| `ui_team_fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_team_friendly` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `ui_team_timelimit` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `ui_teamarenafirstrun` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_useralliedrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_useraxisrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_usertimelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `ui_weapon` | `MP 40` | `MP 40` | `MP 40` | `MP 40` | `MP 40` | `MP 40` | `MP 40` |
-| `ui_xmod_buildtarget` | `<XMOD_buildTarget>` | — | — | — | — | — | — |
-| `ui_xmod_repolcdate` | `<XMOD_repoLCDate>` | — | — | — | — | — | — |
-| `ui_xmod_repolcrev` | `<XMOD_repoLCRev>` | — | — | — | — | — | — |
-| `ui_xmod_repouuid` | `<XMOD_repoUUID>` | — | — | — | — | — | — |
-| `ui_xmod_title` | `<XMOD_title>` | — | — | — | — | — | — |
-| `vote_allow_antilag` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_comp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_gametype` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_kick` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_map` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_mutespecs` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_muting` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_nextmap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_pub` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_referee` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_allow_shuffleteamsxp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_swapteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_allow_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_limit` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
-| `vote_percent` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.1.1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `auth_rconpassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `auth_refereepassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `authlevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `bot_enable` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `bot_minplayers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cf_wstats` | `1.2` | `1.2` | `1.2` | `1.2` | `1.2` | `1.2` | `1.2` | `1.2` |
+| `cf_wtopshots` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `cg_advancedhealthindicator` | — | — | — | — | — | — | `0` | `0` |
+| `cg_althud` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_ammofiredelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_ammonextdelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_ammounlimited` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_animspeed` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_animstate` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_announcer` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_artilleryhints` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_atmosphericeffects` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_autoaction` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_autoactivate` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_autorate` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_autoreload` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_autoswitch` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `cg_bleedingindicator` | — | — | — | — | — | — | `0` | `0` |
+| `cg_blinktime` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `cg_blooddamageblend` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `cg_bloodflash` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `cg_bloodtime` | `120` | `120` | `120` | `120` | `120` | `120` | `120` | `120` |
+| `cg_bobpitch` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` |
+| `cg_bobroll` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` |
+| `cg_bobup` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` |
+| `cg_bobyaw` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` |
+| `cg_botmenutype` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_brasstime` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` |
+| `cg_bulletmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_cameraorbit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_cameraorbitdelay` | `50` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
+| `cg_centertime` | `5` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
+| `cg_clipboardname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cg_compactselector` | — | — | — | — | — | `0` | `0` | `0` |
+| `cg_complaintpopup` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_console` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_consoleshadowed` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_constructionprogress` | — | — | — | — | — | — | `0` | `0` |
+| `cg_coronafardist` | `1536` | `1536` | `1536` | `1536` | `1536` | `1536` | `1536` | `1536` |
+| `cg_coronas` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_countryflags` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_covertops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_crosshairalpha` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `cg_crosshairalphaalt` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `cg_crosshaircolor` | `White` | `White` | `White` | `White` | `White` | `White` | `White` | `White` |
+| `cg_crosshaircoloralt` | `White` | `White` | `White` | `White` | `White` | `White` | `White` | `White` |
+| `cg_crosshairhealth` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_crosshairpulse` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_crosshairsize` | `48` | `48` | `48` | `48` | `48` | `48` | `48` | `48` |
+| `cg_crosshairx` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_crosshairy` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_cursorhints` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_cycleallweaps` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_damageindicator` | — | — | — | — | — | — | `0` | `0` |
+| `cg_damageindicatorduration` | — | — | — | — | — | — | `650` | `650` |
+| `cg_damageindicatorintensity` | — | — | — | — | — | — | `100` | `100` |
+| `cg_damageindicatoropacity` | — | — | — | — | — | — | `80` | `80` |
+| `cg_damageindicatorpalette` | — | — | — | — | — | — | `0` | `0` |
+| `cg_debuganim` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_debugdelag` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_debugevents` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_debugposition` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_debugskills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_deferplayers` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_delag` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_descriptivetext` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_djheight` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` |
+| `cg_doublejump` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_draw2d` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawbuddies` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawcam` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawclock` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_drawcompass` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawcrosshair` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` | `1` / `4` |
+| `cg_drawcrosshairnames` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawcrosshairpickups` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawdisconnecticon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_drawfireteamoverlay` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawfps` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_drawgun` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawgunalpha` | `128` | `128` | `128` | `128` | `128` | `128` | `128` | `128` |
+| `cg_drawkillnotifications` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawnotifytext` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawobjectiveindicators` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `cg_drawping` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_drawreinforcementtime` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawroundtimer` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawsmallpopupicons` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawsnapshot` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_drawspawnshieldtimer` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawspeed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_drawspreadscale` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawstatus` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_drawteamoverlay` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `cg_drawweaponiconflash` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_dynamitetime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_enablebreath` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_errordecay` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `cg_etversion` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cg_fastsolids` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_fixedphysics` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_fixedphysicsfps` | `125` | `125` | `125` | `125` | `125` | `125` | `125` | `125` |
+| `cg_footsteps` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_fov` | `90` | `90` | `90` | `90` | `90` | `90` | `90` | `90` |
+| `cg_gibs` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_glow` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_gun_frame` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_gunx` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_guny` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_gunz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_hitmarker` | — | — | — | — | — | — | `0` | `0` |
+| `cg_hitmarkerduration` | — | — | — | — | — | — | `300` | `300` |
+| `cg_hitmarkerelimination` | — | — | — | — | — | — | `0` | `0` |
+| `cg_hitmarkereliminationsound` | — | — | — | — | — | — | `0` | `0` |
+| `cg_hitmarkerpalette` | — | — | — | — | — | — | `0` | `0` |
+| `cg_hitmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_hitsounds` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_hudalpha` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `cg_hudbackgroundcolor` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` |
+| `cg_hudbordercolor` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` |
+| `cg_ignore` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_instanttapout` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_jaymiscflags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_jxacantitamper` | `0` | — | — | — | — | — | — | — |
+| `cg_jxacenabled` | `0` | — | — | — | — | — | — | — |
+| `cg_jxacmodulescan` | `0` | — | — | — | — | — | — | — |
+| `cg_jxacspeedhack` | `0` | — | — | — | — | — | — | — |
+| `cg_killspreesounds` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_lagometer` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_letterbox` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_livestats` | — | — | — | — | — | `0` | `0` | `0` |
+| `cg_locationjustify` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_locationmaxchars` | `25` | `25` | `25` | `25` | `25` | `25` | `25` | `25` |
+| `cg_locationmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_mapzoom` | `5.159` | `5.159` | `5.159` | `5.159` | `5.159` | `5.159` | `5.159` | `5.159` |
+| `cg_marktime` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` |
+| `cg_maxcovertops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxengineers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxfieldops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxflamers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxgrenlaunchers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxm97s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxmedics` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxmg42s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxmortars` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxpanzers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `cg_maxppshs` | `-1` | `-1` | `-1` | `-1` | `-1` | — | — | — |
+| `cg_message` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_messageplayer` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cg_messageplayername` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cg_messagetype` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_misc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_muzzleflash` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_noammoautoswitch` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_nocharge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_noplayeranims` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_nopredict` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_noreload` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_norender` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_notaunt` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_novoicechats` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_novoicetext` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_numpopups` | `10` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
+| `cg_obituaryfilter` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_obituarylocation` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_objectiveindicatormaxdist` | `500` | `500` | `500` | `500` | `500` | `500` | `500` | `500` |
+| `cg_optimizeprediction` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_panzerwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_parazit_buildtarget` | — | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` |
+| `cg_parazit_repolcdate` | — | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` |
+| `cg_parazit_repolcrev` | — | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` |
+| `cg_parazit_repouuid` | — | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` |
+| `cg_parazitammoinfo` | — | — | — | `1` | `1` | `1` | `1` | `1` |
+| `cg_parazitannouncer` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitartilleryalert` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitbulletwhizz` | — | — | `1` | `1` | `1` | — | — | — |
+| `cg_parazitcinematicdeathcam` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitdisguisestatus` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitdynamitevariant` | — | — | — | — | `0` | `0` | `0` | `0` |
+| `cg_parazitexplosiondetail` | — | — | — | — | `0` | `0` | `0` | `0` |
+| `cg_parazitheadshotsound` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_parazitimpacteffects` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_parazitkilldetails` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_parazitkillfeedanim` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitkillfeedanimtime` | — | — | — | — | — | — | `200` | `200` |
+| `cg_parazitmissilecamtypes` | — | — | `47` | `47` | `47` | `47` | `47` | `47` |
+| `cg_parazitmuzzleflash` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_parazitobjectiveprogress` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitrecoilmaxangle` | — | — | — | — | — | — | `12` | `12` |
+| `cg_parazitrecoilrecovery` | — | — | — | — | — | — | `100` | `100` |
+| `cg_parazitrecoilscale` | — | — | — | — | — | — | `100` | `100` |
+| `cg_parazitrifletest` | — | — | — | — | `1` | — | — | — |
+| `cg_parazitscoreboardintegrity` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_parazitscoreboardrank` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_parazitscoreboardroles` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_parazitsmokedetail` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitsniperbreath` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitsupportcam` | — | — | — | `0` | `0` | `0` | `0` | `0` |
+| `cg_parazitsuppression` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitweaponrecoil` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitwoundeffects` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitwoundintensity` | — | — | — | — | — | — | `100` | `100` |
+| `cg_parazitwoundmininterval` | — | — | — | — | — | — | `80` | `80` |
+| `cg_pmblock` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_pmsounds` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_poisonsyringes` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_popupfadetime` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` | `2500` |
+| `cg_popuplimbomenu` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_popuptime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_popupwaittime` | `5000` | `5000` | `5000` | `5000` | `5000` | `5000` | `5000` | `5000` |
+| `cg_predictitems` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_printobjectiveinfo` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_pronedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_przacantitamper` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_przacenabled` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_przacmemoryscan` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_przacmodulescan` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_przacspeedhack` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_quickmessagealt` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_railtrailtime` | `400` | `400` | `400` | `400` | `400` | `400` | `400` | `400` |
+| `cg_recording_statusline` | `9` | `9` | `9` | `9` | `9` | `9` | `9` | `9` |
+| `cg_runpitch` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` | `0.002` |
+| `cg_runroll` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` | `0.005` |
+| `cg_savedrate` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_selectedplayer` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_selectedplayername` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cg_shadows` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_shellshockeffects` | — | — | — | — | — | — | `7` | `7` |
+| `cg_showblood` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_showmiss` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_sk5_battle` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_sk5_cvops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_sk5_eng` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_sk5_fdops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_sk5_lightweap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_sk5_medic` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_sk5_soldier` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_skills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_skybox` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_sniperwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_spawninvulnoclip` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_spechelp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_speedrefresh` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `cg_stats` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_stereoseparation` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` |
+| `cg_swingspeed` | `0.1` | `0.1` | `0.1` | `0.1` | `0.1` | `0.1` | `0.1` | `0.1` |
+| `cg_teamchatheight` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
+| `cg_teamchatsonly` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_teamchattime` | `8000` | `8000` | `8000` | `8000` | `8000` | `8000` | `8000` | `8000` |
+| `cg_thirdperson` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_thirdpersonangle` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_thirdpersonrange` | `80` | `80` | `80` | `80` | `80` | `80` | `80` | `80` |
+| `cg_timescalefadeend` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_timescalefadespeed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_tracerchance` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` |
+| `cg_tracerlength` | `160` | `160` | `160` | `160` | `160` | `160` | `160` | `160` |
+| `cg_tracerspeed` | `4500` | `4500` | `4500` | `4500` | `4500` | `4500` | `4500` | `4500` |
+| `cg_tracerwidth` | `0.8` | `0.8` | `0.8` | `0.8` | `0.8` | `0.8` | `0.8` | `0.8` |
+| `cg_uinfo` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_usescreenshotjpeg` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_useweapsforzoom` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_voicespritetime` | `6000` | `6000` | `6000` | `6000` | `6000` | `6000` | `6000` | `6000` |
+| `cg_watermarkopacity` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `cg_weaponcycledelay` | `150` | `150` | `150` | `150` | `150` | `150` | `150` | `150` |
+| `cg_weapons` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_weaponsenable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_wolfparticles` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_wolfrof` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_xmod_buildtarget` | `<XMOD_buildTarget>` | — | — | — | — | — | — | — |
+| `cg_xmod_repolcdate` | `<XMOD_repoLCDate>` | — | — | — | — | — | — | — |
+| `cg_xmod_repolcrev` | `<XMOD_repoLCRev>` | — | — | — | — | — | — | — |
+| `cg_xmod_repouuid` | `<XMOD_repoUUID>` | — | — | — | — | — | — | — |
+| `cg_xmod_title` | `<XMOD_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` |
+| `cg_zoomdefaultbinoc` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` |
+| `cg_zoomdefaultfg` | `55` | `55` | `55` | `55` | `55` | `55` | `55` | `55` |
+| `cg_zoomdefaultsniper` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `cg_zoomdefaultsnooper` | `40` | `40` | `40` | `40` | `40` | `40` | `40` | `40` |
+| `cg_zoomfov` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` | `22.5` |
+| `cg_zoomstepbinoc` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `cg_zoomstepfg` | `10` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
+| `cg_zoomstepsniper` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `cg_zoomstepsnooper` | `5` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
+| `cl_bypassmouseinput` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cl_cpu` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cl_defaultprofile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cl_demofilename` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cl_demooffset` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cl_demorecording` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cl_mac` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cl_maxpackets` | `30` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
+| `cl_paused` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cl_profile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cl_timenudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cl_wavefilename` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `cl_waveoffset` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cl_waverecording` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `com_buildscript` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `com_cameramode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `debug_protocol` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `demo_avifpsf1` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `demo_avifpsf2` | `10` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
+| `demo_avifpsf3` | `15` | `15` | `15` | `15` | `15` | `15` | `15` | `15` |
+| `demo_avifpsf4` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `demo_avifpsf5` | `24` | `24` | `24` | `24` | `24` | `24` | `24` | `24` |
+| `demo_drawtimescale` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `demo_infowindow` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `developer` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_altstopwatchmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_antilag` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_arenasfile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_botsfile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_complaintlimit` | `6` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
+| `g_currentcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_currentcampaignmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dowarmup` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_gametype` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` | `0` / `4` |
+| `g_heavyweaponrestriction` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_inactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_ipcomplaintlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_lms_followteamonly` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_lms_matchlimit` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_lms_roundlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_maxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_movespeed` | `76` | `76` | `76` | `76` | `76` | `76` | `76` | `76` |
+| `g_oldcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_spawards` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_spectatorinactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spscores1` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_spscores2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_spscores3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_spscores4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_spscores5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_spskill` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_spvideos` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_teamforcebalance` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_warmup` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `gamestate` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `headmodel` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `m_pitch` | `0.022` | `0.022` | `0.022` | `0.022` | `0.022` | `0.022` | `0.022` | `0.022` |
+| `match_latejoin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `match_minplayers` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` | `<MATCH_MINPLAYERS>` |
+| `match_mutespecs` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `match_readypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `match_timeoutcount` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `match_timeoutlength` | `180` | `180` | `180` | `180` | `180` | `180` | `180` | `180` |
+| `match_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `mv_sensitivity` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
+| `rate` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sensitivity` | `5` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
+| `server1` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server10` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server11` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server12` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server13` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server14` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server15` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server16` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server6` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server7` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server8` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server9` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_autoconfig` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `server_motd0` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` |
+| `server_motd1` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `snaps` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_fps` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `sv_maxrate` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` | `0` / `90000` |
+| `team_maxpanzers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxplayers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `team_nocontrols` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `timescale` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `ui_autoredirect` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_bigfont` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` | `0.4` |
+| `ui_blackout` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsergametype` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsermaster` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowantilag` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowemptyorfull` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowfriendlyfire` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowmaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowparazitonly` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowpasswordprotected` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowpunkbuster` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowteambalanced` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowweaponsrestricted` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_browsershowxmodonly` | `0` | — | — | — | — | — | — | — |
+| `ui_browsersortkey` | `4` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `ui_campaignindex` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_cdkeychecked` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_class` | `Soldier` | `Soldier` | `Soldier` | `Soldier` | `Soldier` | `Soldier` | `Soldier` | `Soldier` |
+| `ui_cmd` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_ctf_capturelimit` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
+| `ui_ctf_friendly` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_ctf_timelimit` | `30` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
+| `ui_currentcampaign` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_currentcampaigncompleted` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_currentmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_currentnetcampaign` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_currentnetmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_dedicated` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_ffa_fraglimit` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `ui_ffa_timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_gametype` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `ui_glcustom` | `4` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `ui_handedness` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_isspectator` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `ui_joingametype` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `ui_limbomode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_limboobjective` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_limbooptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_limboprevoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_mapindex` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_master` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_menufiles` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` | `ui/menus.txt` |
+| `ui_netgametype` | `4` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `ui_netsource` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `ui_notebookcurrentpage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `ui_objective` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_parazit_buildtarget` | — | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` | `<PARAZIT_buildTarget>` |
+| `ui_parazit_repolcdate` | — | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` |
+| `ui_parazit_repolcrev` | — | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` |
+| `ui_parazit_repouuid` | — | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` |
+| `ui_parazit_title` | — | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` | `<PARAZIT_title>` |
+| `ui_parazitanimatedlogo` | — | — | — | — | — | — | `0` | `0` |
+| `ui_parazitdynamicbackground` | — | — | — | — | — | — | `0` | `0` |
+| `ui_parazitevidencemp40` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitevidenceprzac` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitevidencereports` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitevidencerequest` | — | — | — | — | — | — | `0` | `0` |
+| `ui_parazitevidencestatus` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitevidencesten` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitevidencetarget` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitevidencethompson` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitreportcategory` | — | — | — | — | — | — | `1` | `1` |
+| `ui_parazitreportdescription` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitreportfeedback` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_parazitwelcomeauto` | — | — | — | — | — | — | `0` | `0` |
+| `ui_parazitwelcomeseen` | — | — | — | — | — | — | `0` | `0` |
+| `ui_parazitwelcomeserver` | — | — | — | — | — | — | `empty` | `empty` |
+| `ui_prevclass` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `ui_prevteam` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `ui_prevweapon` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `ui_profile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_profile_mousepitch` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_q3model` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `ui_r_gamma` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_r_mode` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_rate` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_sensitivity` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_serverstatustimeout` | `7000` | `7000` | `7000` | `7000` | `7000` | `7000` | `7000` | `7000` |
+| `ui_showtooltips` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `ui_smallfont` | `0.25` | `0.25` | `0.25` | `0.25` | `0.25` | `0.25` | `0.25` | `0.25` |
+| `ui_spselection` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `ui_team` | `Axis` | `Axis` | `Axis` | `Axis` | `Axis` | `Axis` | `Axis` | `Axis` |
+| `ui_team_fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_team_friendly` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `ui_team_timelimit` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `ui_teamarenafirstrun` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_useralliedrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_useraxisrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_usertimelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `ui_weapon` | `MP 40` | `MP 40` | `MP 40` | `MP 40` | `MP 40` | `MP 40` | `MP 40` | `MP 40` |
+| `ui_xmod_buildtarget` | `<XMOD_buildTarget>` | — | — | — | — | — | — | — |
+| `ui_xmod_repolcdate` | `<XMOD_repoLCDate>` | — | — | — | — | — | — | — |
+| `ui_xmod_repolcrev` | `<XMOD_repoLCRev>` | — | — | — | — | — | — | — |
+| `ui_xmod_repouuid` | `<XMOD_repoUUID>` | — | — | — | — | — | — | — |
+| `ui_xmod_title` | `<XMOD_title>` | — | — | — | — | — | — | — |
+| `vote_allow_antilag` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_comp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_gametype` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_kick` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_map` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_mutespecs` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_muting` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_nextmap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_pub` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_referee` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_allow_shuffleteamsxp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_swapteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_allow_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_limit` | `5` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
+| `vote_percent` | `50` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
 
 ## Server registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | 3.1.0 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `bot_enable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `cg_letterbox` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `dedicated` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `developer` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_admin` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_adminchat` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_adminlog` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` |
-| `g_airstrikecooldown` | — | — | — | — | — | `0` | `0` |
-| `g_alliedmapxp` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_alliedmaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_alliedwins` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_allowdropweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_allowshareclip` | — | — | — | `1` | `1` | `1` | `1` |
-| `g_altstopwatchmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_ammofiredelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_ammonextdelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_ammorechargetime` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
-| `g_ammounlimited` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_antilag` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_antirush` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_antirushtime` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
-| `g_antiwarp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_artillerycooldown` | — | — | — | — | — | `0` | `0` |
-| `g_artilleryhints` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_autofireteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_axismapxp` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_axismaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_axiswins` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_balancedteams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_banips` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_bannerlocation` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_banners` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_bannertime` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
-| `g_bluelimbotime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
-| `g_bulletmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_bulletmodedebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_bulletmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_bulletmodetrail` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_campaignfile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_canisterkick` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_canisterkickdistance` | `250` | `250` | `250` | `250` | `250` | `250` | `250` |
-| `g_canisterkickowner` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_censor` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_censorpenalty` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_classchange` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_classesmaxhp` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` |
-| `g_complaintlimit` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
-| `g_countryflags` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_covertops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_covertopschargetime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
-| `g_currentcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_currentcampaignmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_currentround` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_customvotes` | — | — | — | — | — | `empty` | `empty` |
-| `g_damageweapons` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_damagexp` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_debugalloc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_debugconstruct` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_debugdamage` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_debugmove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_debugskills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_defaultskills` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_disablecomplaints` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_djheight` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` |
-| `g_doublejump` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dowarmup` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dragcorpse` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dropammo` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_drophealth` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dropobj` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dualsmg` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dynamitetime` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
-| `g_enforcemaxlives` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_engineerchargetime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
-| `g_engineers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_fastres` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_fear` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_filterban` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_filtercams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_fixedphysics` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_fixedphysicsfps` | `125` | `125` | `125` | `125` | `125` | `125` | `125` |
-| `g_forcerespawn` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_gametype` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
-| `g_glow` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_goomba` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_gravity` | `800` | `800` | `800` | `800` | `800` | `800` | `800` |
-| `g_headshot` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_healthrechargetime` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` |
-| `g_heavyweaponrestriction` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_hitmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_hitmodeantilag` | `800` | `800` | `800` | `800` | `800` | `800` | `800` |
-| `g_hitmodeantilaglerp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_hitmodedebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_hitmodefat` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_hitmodeghosting` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_hitmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_hitmodezone` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_inactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_inactivityoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_instantjointeam` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_instantspawn` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_intermissionreadypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_intermissiontime` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `g_ipcomplaintlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_kickmessage` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` |
-| `g_kicktime` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` |
-| `g_killassistances` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_killingspree` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_killspreelevels` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_knifeonly` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_knockback` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` |
-| `g_landminetimeout` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_levels_battlesense` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_covertops` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_engineer` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_fieldops` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_lightweapons` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_medic` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_soldier` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_lms_currentmatch` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_lms_followteamonly` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_lms_lockteams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_lms_matchlimit` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `g_lms_roundlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_lms_teamforcebalance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_log` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_logoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_logsync` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_losespreelevels` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_ltchargetime` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` |
-| `g_mapconfigs` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_maprecords` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_mapscriptdirectory` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_maxgameclients` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_maxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_maxlivesrespawnpenalty` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_medicchargetime` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` |
-| `g_medics` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_medicselfhealdelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_mingameclients` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
-| `g_misc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_missilecams` | `0` | `0` | `47` | `47` | `47` | `47` | `47` |
-| `g_missilespeed` | — | — | — | `0` | `0` | `0` | `0` |
-| `g_moverscale` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `g_movespeed` | `76` | `76` | `76` | `76` | `76` | `76` | `76` |
-| `g_multirevivetime` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` |
-| `g_mutetime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_needpass` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_nexttimelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_noattackinvul` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_nocharge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_noreload` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_noteamswitching` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_oldcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_oss` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` |
-| `g_packdistance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_packlifetime` | — | — | — | — | — | `30` | `30` |
-| `g_panzerwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazit_buildtarget` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `g_parazit_repolcdate` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `g_parazit_repolcrev` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `g_parazit_repouuid` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `g_parazit_title` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — |
-| `g_parazitalarmradius` | — | — | — | — | `96` | — | — |
-| `g_parazitalarmtrap` | — | — | — | — | `0` | — | — |
-| `g_parazitammodrop` | — | — | — | — | `0` | `0` | `0` |
-| `g_parazitammodroplifetime` | — | — | — | — | `15` | `15` | `15` |
-| `g_parazitarminjury` | — | — | — | — | — | — | `0` |
-| `g_parazitarmspreadpenalty` | — | — | — | — | — | — | `15` |
-| `g_parazitbestkill` | — | — | — | — | — | — | `0` |
-| `g_parazitbestkillcriteria` | — | — | — | — | — | — | `3` |
-| `g_parazitbleeddamage` | — | — | — | — | — | — | `2` |
-| `g_parazitbleedduration` | — | — | — | — | — | — | `6000` |
-| `g_parazitbleeding` | — | — | — | — | — | — | `0` |
-| `g_parazitbleedinterval` | — | — | — | — | — | — | `1500` |
-| `g_parazitbleedmaxduration` | — | — | — | — | — | — | `12000` |
-| `g_parazitbleedmindamage` | — | — | — | — | — | — | `20` |
-| `g_parazitbounty` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitbountyminstreak` | — | — | `5` | `5` | `5` | `5` | `5` |
-| `g_parazitbountyxp` | — | — | `5` | `5` | `5` | `5` | `5` |
-| `g_parazitcpr` | — | — | — | — | — | `0` | `0` |
-| `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` |
-| `g_parazitevidencedashboard` | — | — | — | — | — | — | `0` |
-| `g_parazitexplosionslowdown` | — | — | — | — | — | — | `0` |
-| `g_parazitexplosionslowduration` | — | — | — | — | — | — | `4000` |
-| `g_parazitexplosionslowmaxduration` | — | — | — | — | — | — | `12000` |
-| `g_parazitexplosionslowmindamage` | — | — | — | — | — | — | `20` |
-| `g_parazitexplosionslowpercent` | — | — | — | — | — | — | `20` |
-| `g_parazitfirstblood` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitgrenadekickcooldown` | — | — | `500` | `500` | `500` | `500` | `500` |
-| `g_parazitgrenadethrowback` | — | — | — | — | `0` | `0` | `0` |
-| `g_parazitinjuries` | — | — | — | — | — | — | `0` |
-| `g_parazitinjuryduration` | — | — | — | — | — | — | `10000` |
-| `g_parazitinjurymaxduration` | — | — | — | — | — | — | `30000` |
-| `g_parazitinjurymindamage` | — | — | — | — | — | — | `20` |
-| `g_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` |
-| `g_parazitlaunchers` | — | — | — | — | `0` | — | — |
-| `g_parazitleginjury` | — | — | — | — | — | — | `0` |
-| `g_parazitlegspeedpenalty` | — | — | — | — | — | — | `15` |
-| `g_parazitmultiview` | — | — | — | — | — | — | `0` |
-| `g_parazitmvp` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitnemesis` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitnemesiskills` | — | — | `3` | `3` | `3` | `3` | `3` |
-| `g_parazitnemesisxp` | — | — | `2` | `2` | `2` | `2` | `2` |
-| `g_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` |
-| `g_parazitplayerreports` | — | — | — | — | — | — | `0` |
-| `g_parazitrandomeventduration` | — | — | `30` | `30` | `30` | `30` | `30` |
-| `g_parazitrandomeventinterval` | — | — | `180` | `180` | `180` | `180` | `180` |
-| `g_parazitrandomevents` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitrandomeventtypes` | — | — | `1023` | `1023` | `1023` | `1023` | `1023` |
-| `g_parazitrevengexp` | — | — | `1` | `1` | `1` | `1` | `1` |
-| `g_parazitshellshock` | — | — | — | — | — | — | `0` |
-| `g_parazitshellshockduration` | — | — | — | — | — | — | `3000` |
-| `g_parazitshellshockintensity` | — | — | — | — | — | — | `100` |
-| `g_parazitshellshockmaxduration` | — | — | — | — | — | — | `9000` |
-| `g_parazitshellshockmindamage` | — | — | — | — | — | — | `20` |
-| `g_parazitsniperbreath` | — | — | — | — | — | — | `0` |
-| `g_parazitsuspiciousstats` | — | — | — | — | — | — | `0` |
-| `g_parazitweaponmelee` | — | — | — | — | — | — | `0` |
-| `g_pickanyweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_playdead` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_poisonsyringes` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_privatemessages` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_pronedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_protestmessage` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` |
-| `g_redlimbotime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
-| `g_reflectfriendlyfire` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_restarted` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_revenge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_revivespreeoptions` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_rockets` | — | — | — | `0` | `0` | `0` | `0` |
-| `g_savecampaignstats` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_scriptdebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_scriptdebuglevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_scriptname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_shove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_shovenoz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_shutdownexit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_sk5_battle` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_sk5_cvops` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
-| `g_sk5_eng` | `127` | `127` | `127` | `127` | `127` | `127` | `127` |
-| `g_sk5_fdops` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_sk5_lightweap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_sk5_medic` | `243` | `243` | `243` | `243` | `243` | `243` | `243` |
-| `g_sk5_soldier` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
-| `g_skills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_slashkill` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_smoothclients` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_snap` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
-| `g_sniperwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_soldierchargetime` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` |
-| `g_soldiers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spawninvul` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_spawninvulnoclip` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spectator` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spectatorinactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spectatornames` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_speed` | `320` | `320` | `320` | `320` | `320` | `320` | `320` |
-| `g_swapteams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_teamchangedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_teamdamageminhits` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
-| `g_teamdamagerestriction` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_teamforcebalance` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_test` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_trueping` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_useralliedrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_useraxisrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_userconfig` | `xmod.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` |
-| `g_usertimelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_voicechatsallowed` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
-| `g_vpnblockerbanmessageblacklist` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_vpnblockerbanmessagevpn` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` |
-| `g_vpnblockerdbpath` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` |
-| `g_vpnblockerenabled` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_vpnblockermaxlevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_warmup` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `g_warnbanlevel` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_warndecay` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_warnmutelevel` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
-| `g_watermark` | `xmod` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` |
-| `g_watermarkfadeafter` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `g_watermarkfadetime` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `g_weapons` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_weaponscriptsdir` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_weaponsenable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_wolfrof` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_xmod_buildtarget` | `<build-dependent>` | — | — | — | — | — | — |
-| `g_xmod_repolcdate` | `<build-dependent>` | — | — | — | — | — | — |
-| `g_xmod_repolcrev` | `<build-dependent>` | — | — | — | — | — | — |
-| `g_xmod_repouuid` | `<build-dependent>` | — | — | — | — | — | — |
-| `g_xmod_title` | `<build-dependent>` | — | — | — | — | — | — |
-| `g_xpcap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_xpmax` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_xpsave` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_xpsavetimeout` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` |
-| `gamedate` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `gamename` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `gamestate` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `jxac_antitamper` | `1` | — | — | — | — | — | — |
-| `jxac_autoban` | `0` | — | — | — | — | — | — |
-| `jxac_autokick` | `1` | — | — | — | — | — | — |
-| `jxac_cheatcvarfile` | `jxac/jxac_cvarscan.cfg` | — | — | — | — | — | — |
-| `jxac_cheatdbfile` | `jxac/jxac_cheats.cfg` | — | — | — | — | — | — |
-| `jxac_cheatfile` | `jxac/jxac_cheats.cfg` | — | — | — | — | — | — |
-| `jxac_checkcvars` | `1` | — | — | — | — | — | — |
-| `jxac_checkspeedhack` | `0` | — | — | — | — | — | — |
-| `jxac_checkwallhack` | `1` | — | — | — | — | — | — |
-| `jxac_cvarfile` | `jxac/jxac_cvars.cfg` | — | — | — | — | — | — |
-| `jxac_cvarscan` | `0` | — | — | — | — | — | — |
-| `jxac_cvarscandelay` | `750` | — | — | — | — | — | — |
-| `jxac_cvarscaninterval` | `300000` | — | — | — | — | — | — |
-| `jxac_cvarscanmaxwarnings` | `1` | — | — | — | — | — | — |
-| `jxac_cvarscanwait` | `10000` | — | — | — | — | — | — |
-| `jxac_enable` | `1` | — | — | — | — | — | — |
-| `jxac_forcecvarfile` | `jxac/jxac_forcecvar.cfg` | — | — | — | — | — | — |
-| `jxac_heartbeattimeout` | `60000` | — | — | — | — | — | — |
-| `jxac_logfile` | `jxac/jxac.log` | — | — | — | — | — | — |
-| `jxac_md5file` | `jxac/jxac_md5.cfg` | — | — | — | — | — | — |
-| `jxac_modulescan` | `1` | — | — | — | — | — | — |
-| `jxac_screenshotpath` | `jxac/screenshots/` | — | — | — | — | — | — |
-| `jxac_screenshotquality` | `85` | — | — | — | — | — | — |
-| `mapname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `match_latejoin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `match_minplayers` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
-| `match_mutespecs` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `match_readypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `match_timeoutcount` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `match_timeoutlength` | `180` | `180` | `180` | `180` | `180` | `180` | `180` |
-| `match_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `mod_binary` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `mod_url` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `mod_version` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
-| `nextcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `nextmap` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `omnibot_enable` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `omnibot_flags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `omnibot_path` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `omnibot_playing` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `p` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
-| `przac_antitamper` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_autoban` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `przac_autokick` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_cheatcvarfile` | — | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` |
-| `przac_cheatdbfile` | — | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` |
-| `przac_cheatfile` | — | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` |
-| `przac_checkcvars` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_checkspeedhack` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `przac_checkwallhack` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_cvarfile` | — | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` |
-| `przac_cvarscan` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `przac_cvarscandelay` | — | `750` | `750` | `750` | `750` | `750` | `750` |
-| `przac_cvarscaninterval` | — | `300000` | `300000` | `300000` | `300000` | `300000` | `300000` |
-| `przac_cvarscanmaxwarnings` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_cvarscanwait` | — | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` |
-| `przac_enable` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_forcecvarfile` | — | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` |
-| `przac_heartbeattimeout` | — | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
-| `przac_logfile` | — | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` |
-| `przac_md5file` | — | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` |
-| `przac_memoryscan` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `przac_modulescan` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_screenshotpath` | — | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` |
-| `przac_screenshotquality` | — | `85` | `85` | `85` | `85` | `85` | `85` |
-| `server_autoconfig` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `server_motd0` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` |
-| `server_motd1` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_cheats` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_cpu` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_fps` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `sv_mapname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_maxclients` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `sv_maxrate` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` |
-| `sv_tempbanmessage` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_uptime` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_uptimestamp` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxartillery` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
-| `team_maxcovertops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxengineers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxfieldops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxflamers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxgrenlaunchers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxlandmines` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
-| `team_maxm97s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxmedics` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxmg42s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxmortars` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxpanzers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxplayers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `team_maxppshs` | `-1` | `-1` | `-1` | `-1` | `-1` | — | — |
-| `team_maxtripmines` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `team_nocontrols` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `url` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `vote_allow_balancedteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_comp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_gametype` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_generic` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_kick` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_map` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_matchreset` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_matchrestart` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_mutespecs` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_muting` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_nextmap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_pub` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_referee` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_allow_shuffleteamsxp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_startmatch` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_swapteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_allow_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_limit` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
-| `vote_minpercent` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_percent` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
-| `vote_votebased` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `voteflags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `z_serverflags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.1.1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `bot_enable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_letterbox` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `dedicated` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `developer` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_admin` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_adminchat` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_adminlog` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` |
+| `g_airstrikecooldown` | — | — | — | — | — | `0` | `0` | `0` |
+| `g_alliedmapxp` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_alliedmaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_alliedwins` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_allowdropweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_allowshareclip` | — | — | — | `1` | `1` | `1` | `1` | `1` |
+| `g_altstopwatchmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_ammofiredelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_ammonextdelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_ammorechargetime` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
+| `g_ammounlimited` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_antilag` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_antirush` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_antirushtime` | `30` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
+| `g_antiwarp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_artillerycooldown` | — | — | — | — | — | `0` | `0` | `0` |
+| `g_artilleryhints` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_autofireteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_axismapxp` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_axismaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_axiswins` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_balancedteams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_banips` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_bannerlocation` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_banners` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_bannertime` | `5` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
+| `g_bluelimbotime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
+| `g_bulletmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_bulletmodedebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_bulletmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_bulletmodetrail` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_campaignfile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_canisterkick` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_canisterkickdistance` | `250` | `250` | `250` | `250` | `250` | `250` | `250` | `250` |
+| `g_canisterkickowner` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_censor` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_censorpenalty` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_classchange` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_classesmaxhp` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` |
+| `g_complaintlimit` | `6` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
+| `g_countryflags` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_covertops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_covertopschargetime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
+| `g_currentcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_currentcampaignmap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_currentround` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_customvotes` | — | — | — | — | — | `empty` | `empty` | `empty` |
+| `g_damageweapons` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_damagexp` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_debugalloc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_debugconstruct` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_debugdamage` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_debugmove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_debugskills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_defaultskills` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_disablecomplaints` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_djheight` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` |
+| `g_doublejump` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dowarmup` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dragcorpse` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dropammo` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_drophealth` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dropobj` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dualsmg` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dynamitetime` | `30` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
+| `g_enforcemaxlives` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_engineerchargetime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
+| `g_engineers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_fastres` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_fear` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_filterban` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_filtercams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_fixedphysics` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_fixedphysicsfps` | `125` | `125` | `125` | `125` | `125` | `125` | `125` | `125` |
+| `g_forcerespawn` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_gametype` | `4` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `g_glow` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_goomba` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_gravity` | `800` | `800` | `800` | `800` | `800` | `800` | `800` | `800` |
+| `g_headshot` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_healthrechargetime` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` |
+| `g_heavyweaponrestriction` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_hitmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_hitmodeantilag` | `800` | `800` | `800` | `800` | `800` | `800` | `800` | `800` |
+| `g_hitmodeantilaglerp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_hitmodedebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_hitmodefat` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_hitmodeghosting` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_hitmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_hitmodezone` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_inactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_inactivityoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_instantjointeam` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_instantspawn` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_intermissionreadypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_intermissiontime` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `g_ipcomplaintlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_kickmessage` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` |
+| `g_kicktime` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` |
+| `g_killassistances` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_killingspree` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_killspreelevels` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_knifeonly` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_knockback` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` |
+| `g_landminetimeout` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_levels_battlesense` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_covertops` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_engineer` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_fieldops` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_lightweapons` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_medic` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_soldier` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_lms_currentmatch` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_lms_followteamonly` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_lms_lockteams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_lms_matchlimit` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_lms_roundlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_lms_teamforcebalance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_log` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_logoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_logsync` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_losespreelevels` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_ltchargetime` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` |
+| `g_mapconfigs` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_maprecords` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_mapscriptdirectory` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_maxgameclients` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_maxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_maxlivesrespawnpenalty` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_medicchargetime` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` |
+| `g_medics` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_medicselfhealdelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_mingameclients` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
+| `g_misc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_missilecams` | `0` | `0` | `47` | `47` | `47` | `47` | `47` | `47` |
+| `g_missilespeed` | — | — | — | `0` | `0` | `0` | `0` | `0` |
+| `g_moverscale` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `g_movespeed` | `76` | `76` | `76` | `76` | `76` | `76` | `76` | `76` |
+| `g_multirevivetime` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` |
+| `g_mutetime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_needpass` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_nexttimelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_noattackinvul` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_nocharge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_noreload` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_noteamswitching` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_oldcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_oss` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` |
+| `g_packdistance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_packlifetime` | — | — | — | — | — | `30` | `30` | `30` |
+| `g_panzerwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazit_buildtarget` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `g_parazit_repolcdate` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `g_parazit_repolcrev` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `g_parazit_repouuid` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `g_parazit_title` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — | — |
+| `g_parazitalarmradius` | — | — | — | — | `96` | — | — | — |
+| `g_parazitalarmtrap` | — | — | — | — | `0` | — | — | — |
+| `g_parazitammodrop` | — | — | — | — | `0` | `0` | `0` | `0` |
+| `g_parazitammodroplifetime` | — | — | — | — | `15` | `15` | `15` | `15` |
+| `g_parazitarminjury` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitarmspreadpenalty` | — | — | — | — | — | — | `15` | `15` |
+| `g_parazitbestkill` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitbestkillcriteria` | — | — | — | — | — | — | `3` | `3` |
+| `g_parazitbleeddamage` | — | — | — | — | — | — | `2` | `2` |
+| `g_parazitbleedduration` | — | — | — | — | — | — | `6000` | `6000` |
+| `g_parazitbleeding` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitbleedinterval` | — | — | — | — | — | — | `1500` | `1500` |
+| `g_parazitbleedmaxduration` | — | — | — | — | — | — | `12000` | `12000` |
+| `g_parazitbleedmindamage` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitbounty` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitbountyminstreak` | — | — | `5` | `5` | `5` | `5` | `5` | `5` |
+| `g_parazitbountyxp` | — | — | `5` | `5` | `5` | `5` | `5` | `5` |
+| `g_parazitcpr` | — | — | — | — | — | `0` | `0` | `0` |
+| `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitevidencedashboard` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitexplosionslowdown` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitexplosionslowduration` | — | — | — | — | — | — | `4000` | `4000` |
+| `g_parazitexplosionslowmaxduration` | — | — | — | — | — | — | `12000` | `12000` |
+| `g_parazitexplosionslowmindamage` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitexplosionslowpercent` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitfirstblood` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitgrenadekickcooldown` | — | — | `500` | `500` | `500` | `500` | `500` | `500` |
+| `g_parazitgrenadethrowback` | — | — | — | — | `0` | `0` | `0` | `0` |
+| `g_parazitinjuries` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitinjuryduration` | — | — | — | — | — | — | `10000` | `10000` |
+| `g_parazitinjurymaxduration` | — | — | — | — | — | — | `30000` | `30000` |
+| `g_parazitinjurymindamage` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitlaunchers` | — | — | — | — | `0` | — | — | — |
+| `g_parazitleginjury` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitlegspeedpenalty` | — | — | — | — | — | — | `15` | `15` |
+| `g_parazitmultiview` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitmultiviewauto` | — | — | — | — | — | — | — | `0` |
+| `g_parazitmvp` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitnemesis` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitnemesiskills` | — | — | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_parazitnemesisxp` | — | — | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitplayerreports` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitrandomeventduration` | — | — | `30` | `30` | `30` | `30` | `30` | `30` |
+| `g_parazitrandomeventinterval` | — | — | `180` | `180` | `180` | `180` | `180` | `180` |
+| `g_parazitrandomevents` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitrandomeventtypes` | — | — | `1023` | `1023` | `1023` | `1023` | `1023` | `1023` |
+| `g_parazitrevengexp` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitshellshock` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitshellshockduration` | — | — | — | — | — | — | `3000` | `3000` |
+| `g_parazitshellshockintensity` | — | — | — | — | — | — | `100` | `100` |
+| `g_parazitshellshockmaxduration` | — | — | — | — | — | — | `9000` | `9000` |
+| `g_parazitshellshockmindamage` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitsniperbreath` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitsuspiciousstats` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitweaponmelee` | — | — | — | — | — | — | `0` | `0` |
+| `g_pickanyweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_playdead` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_poisonsyringes` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_privatemessages` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_pronedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_protestmessage` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` |
+| `g_redlimbotime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
+| `g_reflectfriendlyfire` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_restarted` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_revenge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_revivespreeoptions` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_rockets` | — | — | — | `0` | `0` | `0` | `0` | `0` |
+| `g_savecampaignstats` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_scriptdebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_scriptdebuglevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_scriptname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shovenoz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shutdownexit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_sk5_battle` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_sk5_cvops` | `7` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
+| `g_sk5_eng` | `127` | `127` | `127` | `127` | `127` | `127` | `127` | `127` |
+| `g_sk5_fdops` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_sk5_lightweap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_sk5_medic` | `243` | `243` | `243` | `243` | `243` | `243` | `243` | `243` |
+| `g_sk5_soldier` | `7` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
+| `g_skills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_slashkill` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_smoothclients` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_snap` | `7` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
+| `g_sniperwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_soldierchargetime` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` |
+| `g_soldiers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spawninvul` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_spawninvulnoclip` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spectator` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spectatorinactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spectatornames` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_speed` | `320` | `320` | `320` | `320` | `320` | `320` | `320` | `320` |
+| `g_swapteams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_teamchangedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_teamdamageminhits` | `6` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
+| `g_teamdamagerestriction` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_teamforcebalance` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_test` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_trueping` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_useralliedrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_useraxisrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_userconfig` | `xmod.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` |
+| `g_usertimelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_voicechatsallowed` | `4` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `g_vpnblockerbanmessageblacklist` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_vpnblockerbanmessagevpn` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` |
+| `g_vpnblockerdbpath` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` |
+| `g_vpnblockerenabled` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_vpnblockermaxlevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_warmup` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `g_warnbanlevel` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_warndecay` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_warnmutelevel` | `50` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
+| `g_watermark` | `xmod` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` |
+| `g_watermarkfadeafter` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `g_watermarkfadetime` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `g_weapons` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_weaponscriptsdir` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_weaponsenable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_wolfrof` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_xmod_buildtarget` | `<build-dependent>` | — | — | — | — | — | — | — |
+| `g_xmod_repolcdate` | `<build-dependent>` | — | — | — | — | — | — | — |
+| `g_xmod_repolcrev` | `<build-dependent>` | — | — | — | — | — | — | — |
+| `g_xmod_repouuid` | `<build-dependent>` | — | — | — | — | — | — | — |
+| `g_xmod_title` | `<build-dependent>` | — | — | — | — | — | — | — |
+| `g_xpcap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_xpmax` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_xpsave` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_xpsavetimeout` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` |
+| `gamedate` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `gamename` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `gamestate` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `jxac_antitamper` | `1` | — | — | — | — | — | — | — |
+| `jxac_autoban` | `0` | — | — | — | — | — | — | — |
+| `jxac_autokick` | `1` | — | — | — | — | — | — | — |
+| `jxac_cheatcvarfile` | `jxac/jxac_cvarscan.cfg` | — | — | — | — | — | — | — |
+| `jxac_cheatdbfile` | `jxac/jxac_cheats.cfg` | — | — | — | — | — | — | — |
+| `jxac_cheatfile` | `jxac/jxac_cheats.cfg` | — | — | — | — | — | — | — |
+| `jxac_checkcvars` | `1` | — | — | — | — | — | — | — |
+| `jxac_checkspeedhack` | `0` | — | — | — | — | — | — | — |
+| `jxac_checkwallhack` | `1` | — | — | — | — | — | — | — |
+| `jxac_cvarfile` | `jxac/jxac_cvars.cfg` | — | — | — | — | — | — | — |
+| `jxac_cvarscan` | `0` | — | — | — | — | — | — | — |
+| `jxac_cvarscandelay` | `750` | — | — | — | — | — | — | — |
+| `jxac_cvarscaninterval` | `300000` | — | — | — | — | — | — | — |
+| `jxac_cvarscanmaxwarnings` | `1` | — | — | — | — | — | — | — |
+| `jxac_cvarscanwait` | `10000` | — | — | — | — | — | — | — |
+| `jxac_enable` | `1` | — | — | — | — | — | — | — |
+| `jxac_forcecvarfile` | `jxac/jxac_forcecvar.cfg` | — | — | — | — | — | — | — |
+| `jxac_heartbeattimeout` | `60000` | — | — | — | — | — | — | — |
+| `jxac_logfile` | `jxac/jxac.log` | — | — | — | — | — | — | — |
+| `jxac_md5file` | `jxac/jxac_md5.cfg` | — | — | — | — | — | — | — |
+| `jxac_modulescan` | `1` | — | — | — | — | — | — | — |
+| `jxac_screenshotpath` | `jxac/screenshots/` | — | — | — | — | — | — | — |
+| `jxac_screenshotquality` | `85` | — | — | — | — | — | — | — |
+| `mapname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `match_latejoin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `match_minplayers` | `4` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `match_mutespecs` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `match_readypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `match_timeoutcount` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `match_timeoutlength` | `180` | `180` | `180` | `180` | `180` | `180` | `180` | `180` |
+| `match_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `mod_binary` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `mod_url` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `mod_version` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `nextcampaign` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `nextmap` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `omnibot_enable` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `omnibot_flags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `omnibot_path` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `omnibot_playing` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `p` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
+| `przac_antitamper` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_autoban` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `przac_autokick` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_cheatcvarfile` | — | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` |
+| `przac_cheatdbfile` | — | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` |
+| `przac_cheatfile` | — | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` |
+| `przac_checkcvars` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_checkspeedhack` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `przac_checkwallhack` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_cvarfile` | — | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` |
+| `przac_cvarscan` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `przac_cvarscandelay` | — | `750` | `750` | `750` | `750` | `750` | `750` | `750` |
+| `przac_cvarscaninterval` | — | `300000` | `300000` | `300000` | `300000` | `300000` | `300000` | `300000` |
+| `przac_cvarscanmaxwarnings` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_cvarscanwait` | — | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` |
+| `przac_enable` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_forcecvarfile` | — | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` |
+| `przac_heartbeattimeout` | — | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
+| `przac_logfile` | — | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` |
+| `przac_md5file` | — | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` |
+| `przac_memoryscan` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `przac_modulescan` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_screenshotpath` | — | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` |
+| `przac_screenshotquality` | — | `85` | `85` | `85` | `85` | `85` | `85` | `85` |
+| `server_autoconfig` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `server_motd0` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` | ` ^NEnemy Territory ^7MOTD ` |
+| `server_motd1` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_cheats` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_cpu` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_fps` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `sv_mapname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_maxclients` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `sv_maxrate` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` |
+| `sv_tempbanmessage` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_uptime` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_uptimestamp` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxartillery` | `6` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
+| `team_maxcovertops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxengineers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxfieldops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxflamers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxgrenlaunchers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxlandmines` | `10` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
+| `team_maxm97s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxmedics` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxmg42s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxmortars` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxpanzers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxplayers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `team_maxppshs` | `-1` | `-1` | `-1` | `-1` | `-1` | — | — | — |
+| `team_maxtripmines` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `team_nocontrols` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `url` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `vote_allow_balancedteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_comp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_gametype` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_generic` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_kick` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_map` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_matchreset` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_matchrestart` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_mutespecs` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_muting` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_nextmap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_pub` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_referee` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_allow_shuffleteamsxp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_startmatch` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_swapteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_allow_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_limit` | `5` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
+| `vote_minpercent` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_percent` | `50` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
+| `vote_votebased` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `voteflags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `z_serverflags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 
 ## parazit.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | 3.1.0 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_admin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_adminchat` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_adminlog` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` |
-| `g_airstrikecooldown` | — | — | — | — | — | `0` | `0` |
-| `g_alliedmaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_allowdropweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_allowshareclip` | — | — | — | `1` | `1` | `1` | `1` |
-| `g_altstopwatchmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_ammofiredelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_ammonextdelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_ammorechargetime` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
-| `g_ammounlimited` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_antirush` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_antirushtime` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
-| `g_antiwarp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_artillerycooldown` | — | — | — | — | — | `0` | `0` |
-| `g_artilleryhints` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_autofireteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_axismaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_banips` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_bannerlocation` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_banners` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_bannertime` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
-| `g_bluelimbotime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
-| `g_bulletmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_bulletmodedebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_bulletmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_bulletmodetrail` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_campaignfile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_canisterkick` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_canisterkickdistance` | `250` | `250` | `250` | `250` | `250` | `250` | `250` |
-| `g_canisterkickowner` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_censor` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_censorpenalty` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_classchange` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_classesmaxhp` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` |
-| `g_complaintlimit` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
-| `g_countryflags` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_covertops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_covertopschargetime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
-| `g_customvotes` | — | — | — | — | — | `empty` | `empty` |
-| `g_damageweapons` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_damagexp` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_debugalloc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_debugmove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_debugskills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_defaultskills` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_disablecomplaints` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_djheight` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` |
-| `g_doublejump` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dowarmup` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dragcorpse` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dropammo` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_drophealth` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dropobj` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dualsmg` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_dynamitetime` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
-| `g_enforcemaxlives` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_engineerchargetime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
-| `g_engineers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_fastres` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_fear` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_filterban` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_filtercams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_fixedphysics` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_fixedphysicsfps` | `125` | `125` | `125` | `125` | `125` | `125` | `125` |
-| `g_forcerespawn` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_gametype` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `g_glow` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_goomba` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_gravity` | `800` | `800` | `800` | `800` | `800` | `800` | `800` |
-| `g_headshot` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_healthrechargetime` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` |
-| `g_heavyweaponrestriction` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_hitmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_hitmodeantilag` | `800` | `800` | `800` | `800` | `800` | `800` | `800` |
-| `g_hitmodeantilaglerp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_hitmodedebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_hitmodefat` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_hitmodeghosting` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_hitmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_hitmodezone` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_inactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_inactivityoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_instantjointeam` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_instantspawn` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_intermissionreadypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_intermissiontime` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `g_ipcomplaintlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_kickmessage` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` |
-| `g_kicktime` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` |
-| `g_killassistances` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_killingspree` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_killspreelevels` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_knifeonly` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_knockback` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` |
-| `g_landminetimeout` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_levels_battlesense` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_covertops` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_engineer` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_fieldops` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_lightweapons` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_medic` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_levels_soldier` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_lms_followteamonly` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_lms_lockteams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_lms_matchlimit` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `g_lms_roundlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_lms_teamforcebalance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_log` | `games.log` | `games.log` | `games.log` | `games.log` | `games.log` | `games.log` | `games.log` |
-| `g_logoptions` | `33` | `33` | `33` | `33` | `33` | `33` | `33` |
-| `g_logsync` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_losespreelevels` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_ltchargetime` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` |
-| `g_mapconfigs` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_maprecords` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_mapscriptdirectory` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` |
-| `g_maxgameclients` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_maxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_maxlivesrespawnpenalty` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_medicchargetime` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` |
-| `g_medics` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_medicselfhealdelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_mingameclients` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
-| `g_misc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_missilecams` | `0` | `0` | `47` | `47` | `47` | `47` | `47` |
-| `g_missilespeed` | — | — | — | `0` | `0` | `0` | `0` |
-| `g_moverscale` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
-| `g_multirevivetime` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` |
-| `g_mutetime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_noattackinvul` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_nocharge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_noreload` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_noteamswitching` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_oss` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` |
-| `g_packdistance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_packlifetime` | — | — | — | — | — | `30` | `30` |
-| `g_panzerwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — |
-| `g_parazitalarmradius` | — | — | — | — | `96` | — | — |
-| `g_parazitalarmtrap` | — | — | — | — | `0` | — | — |
-| `g_parazitammodrop` | — | — | — | — | `0` | `0` | `0` |
-| `g_parazitammodroplifetime` | — | — | — | — | `15` | `15` | `15` |
-| `g_parazitarminjury` | — | — | — | — | — | — | `0` |
-| `g_parazitarmspreadpenalty` | — | — | — | — | — | — | `15` |
-| `g_parazitbackupinterval` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitbackupretention` | — | `7` | `7` | `7` | `7` | `7` | `7` |
-| `g_parazitbalancecountbots` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitbalanceskill` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitbalancethreshold` | — | `2` | `2` | `2` | `2` | `2` | `2` |
-| `g_parazitbestkill` | — | — | — | — | — | — | `0` |
-| `g_parazitbestkillcriteria` | — | — | — | — | — | — | `3` |
-| `g_parazitbleeddamage` | — | — | — | — | — | — | `2` |
-| `g_parazitbleedduration` | — | — | — | — | — | — | `6000` |
-| `g_parazitbleeding` | — | — | — | — | — | — | `0` |
-| `g_parazitbleedinterval` | — | — | — | — | — | — | `1500` |
-| `g_parazitbleedmaxduration` | — | — | — | — | — | — | `12000` |
-| `g_parazitbleedmindamage` | — | — | — | — | — | — | `20` |
-| `g_parazitbotdifficulty` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitbotmaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_parazitbotreserve` | — | `2` | `2` | `2` | `2` | `2` | `2` |
-| `g_parazitbottarget` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitbounty` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitbountyminstreak` | — | — | `5` | `5` | `5` | `5` | `5` |
-| `g_parazitbountyxp` | — | — | `5` | `5` | `5` | `5` | `5` |
-| `g_parazitcpr` | — | — | — | — | — | `0` | `0` |
-| `g_parazitdailygoal` | — | — | `10` | `10` | `10` | `10` | `10` |
-| `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` |
-| `g_parazitevidencedashboard` | — | — | — | — | — | — | `0` |
-| `g_parazitexplosionslowdown` | — | — | — | — | — | — | `0` |
-| `g_parazitexplosionslowduration` | — | — | — | — | — | — | `4000` |
-| `g_parazitexplosionslowmaxduration` | — | — | — | — | — | — | `12000` |
-| `g_parazitexplosionslowmindamage` | — | — | — | — | — | — | `20` |
-| `g_parazitexplosionslowpercent` | — | — | — | — | — | — | `20` |
-| `g_parazitfirstblood` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitgrenadekickcooldown` | — | — | `500` | `500` | `500` | `500` | `500` |
-| `g_parazitgrenadethrowback` | — | — | — | — | `0` | `0` | `0` |
-| `g_parazitinjuries` | — | — | — | — | — | — | `0` |
-| `g_parazitinjuryduration` | — | — | — | — | — | — | `10000` |
-| `g_parazitinjurymaxduration` | — | — | — | — | — | — | `30000` |
-| `g_parazitinjurymindamage` | — | — | — | — | — | — | `20` |
-| `g_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` |
-| `g_parazitlaunchers` | — | — | — | — | `0` | — | — |
-| `g_parazitleginjury` | — | — | — | — | — | — | `0` |
-| `g_parazitlegspeedpenalty` | — | — | — | — | — | — | `15` |
-| `g_parazitmapvote` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitmapvoteexclude` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_parazitmapvotemaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_parazitmapvotemaxmaps` | — | `6` | `6` | `6` | `6` | `6` | `6` |
-| `g_parazitmapvoteminage` | — | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_parazitmapvotepersisthistory` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_parazitmapvoterandom` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_parazitmapvoteresulttime` | — | `4` | `4` | `4` | `4` | `4` | `4` |
-| `g_parazitmapvotetime` | — | `25` | `25` | `25` | `25` | `25` | `25` |
-| `g_parazitmultiview` | — | — | — | — | — | — | `0` |
-| `g_parazitmvp` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitnemesis` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitnemesiskills` | — | — | `3` | `3` | `3` | `3` | `3` |
-| `g_parazitnemesisxp` | — | — | `2` | `2` | `2` | `2` | `2` |
-| `g_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` |
-| `g_parazitpersistentstats` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitplayerreports` | — | — | — | — | — | — | `0` |
-| `g_parazitrandomeventduration` | — | — | `30` | `30` | `30` | `30` | `30` |
-| `g_parazitrandomeventinterval` | — | — | `180` | `180` | `180` | `180` | `180` |
-| `g_parazitrandomevents` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitrandomeventtypes` | — | — | `1023` | `1023` | `1023` | `1023` | `1023` |
-| `g_parazitrankstep` | — | — | `100` | `100` | `100` | `100` | `100` |
-| `g_parazitreconnectwindow` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitrevengexp` | — | — | `1` | `1` | `1` | `1` | `1` |
-| `g_parazitrotation` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitrotationfiltervotes` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitrotationhours` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_parazitrotationlargemaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_parazitrotationlimits` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_parazitrotationminage` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitrotationpopularity` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitrotationsmallmaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_parazitrotationthreshold` | — | `12` | `12` | `12` | `12` | `12` | `12` |
-| `g_parazitrotationweights` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_parazitshellshock` | — | — | — | — | — | — | `0` |
-| `g_parazitshellshockduration` | — | — | — | — | — | — | `3000` |
-| `g_parazitshellshockintensity` | — | — | — | — | — | — | `100` |
-| `g_parazitshellshockmaxduration` | — | — | — | — | — | — | `9000` |
-| `g_parazitshellshockmindamage` | — | — | — | — | — | — | `20` |
-| `g_parazitsniperbreath` | — | — | — | — | — | — | `0` |
-| `g_parazitsuspiciousstats` | — | — | — | — | — | — | `0` |
-| `g_parazitteambalance` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_parazitweaponmelee` | — | — | — | — | — | — | `0` |
-| `g_parazitweeklygoal` | — | — | `40` | `40` | `40` | `40` | `40` |
-| `g_pickanyweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_playdead` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_poisonsyringes` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_privatemessages` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_pronedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_protestmessage` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` |
-| `g_redlimbotime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
-| `g_reflectfriendlyfire` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_revenge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_revivespreeoptions` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_rockets` | — | — | — | `0` | `0` | `0` | `0` |
-| `g_savecampaignstats` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_shove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_shovenoz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_shutdownexit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_sk5_battle` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_sk5_cvops` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
-| `g_sk5_eng` | `127` | `127` | `127` | `127` | `127` | `127` | `127` |
-| `g_sk5_fdops` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_sk5_lightweap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_sk5_medic` | `243` | `243` | `243` | `243` | `243` | `243` | `243` |
-| `g_sk5_soldier` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
-| `g_skills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_slashkill` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_smoothclients` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_snap` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
-| `g_sniperwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_soldierchargetime` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` |
-| `g_soldiers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spawninvul` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `g_spawninvulnoclip` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spectator` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spectatorinactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_spectatornames` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_speed` | `320` | `320` | `320` | `320` | `320` | `320` | `320` |
-| `g_teamchangedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_teamdamageminhits` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
-| `g_teamdamagerestriction` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_teamforcebalance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_trueping` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_useralliedrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_useraxisrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_userconfig` | `xmod.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` |
-| `g_usertimelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_voicechatsallowed` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
-| `g_vpnblockerbanmessageblacklist` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_vpnblockerbanmessagevpn` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` |
-| `g_vpnblockerdbpath` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` |
-| `g_vpnblockerenabled` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_vpnblockermaxlevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_warmup` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `g_warnbanlevel` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `g_warndecay` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_warnmutelevel` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
-| `g_watermark` | `xmod` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` |
-| `g_watermarkfadeafter` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `g_watermarkfadetime` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `g_weapons` | `0` | `0` | `0` | `0` | `0` | `0` | `13754367` |
-| `g_weaponscriptsdir` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_weaponsenable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_wolfrof` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_xpcap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_xpmax` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_xpsave` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_xpsavetimeout` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` |
-| `jxac_antitamper` | `1` | — | — | — | — | — | — |
-| `jxac_autoban` | `0` | — | — | — | — | — | — |
-| `jxac_autokick` | `1` | — | — | — | — | — | — |
-| `jxac_cheatcvarfile` | `jxac/jxac_cvarscan.cfg` | — | — | — | — | — | — |
-| `jxac_cheatdbfile` | `jxac/jxac_cheats.cfg` | — | — | — | — | — | — |
-| `jxac_cheatfile` | `jxac/jxac_cheats.cfg` | — | — | — | — | — | — |
-| `jxac_checkcvars` | `1` | — | — | — | — | — | — |
-| `jxac_checkspeedhack` | `0` | — | — | — | — | — | — |
-| `jxac_checkwallhack` | `1` | — | — | — | — | — | — |
-| `jxac_cvarfile` | `jxac/jxac_cvars.cfg` | — | — | — | — | — | — |
-| `jxac_cvarscan` | `0` | — | — | — | — | — | — |
-| `jxac_cvarscandelay` | `750` | — | — | — | — | — | — |
-| `jxac_cvarscaninterval` | `300000` | — | — | — | — | — | — |
-| `jxac_cvarscanmaxwarnings` | `1` | — | — | — | — | — | — |
-| `jxac_cvarscanwait` | `10000` | — | — | — | — | — | — |
-| `jxac_enable` | `1` | — | — | — | — | — | — |
-| `jxac_forcecvarfile` | `jxac/jxac_forcecvar.cfg` | — | — | — | — | — | — |
-| `jxac_heartbeattimeout` | `60000` | — | — | — | — | — | — |
-| `jxac_logfile` | `jxac/jxac.log` | — | — | — | — | — | — |
-| `jxac_md5file` | `jxac/jxac_md5.cfg` | — | — | — | — | — | — |
-| `jxac_modulescan` | `1` | — | — | — | — | — | — |
-| `jxac_screenshotpath` | `jxac/screenshots/` | — | — | — | — | — | — |
-| `jxac_screenshotquality` | `85` | — | — | — | — | — | — |
-| `lua_allowedmodules` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `lua_modules` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `match_latejoin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `match_minplayers` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
-| `match_mutespecs` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `match_readypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
-| `match_timeoutcount` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `match_timeoutlength` | `180` | `180` | `180` | `180` | `180` | `180` | `180` |
-| `match_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `omnibot_enable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `omnibot_flags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `omnibot_path` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
-| `przac_antitamper` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_autoban` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `przac_autokick` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_cheatcvarfile` | — | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` |
-| `przac_cheatdbfile` | — | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` |
-| `przac_cheatfile` | — | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` |
-| `przac_checkcvars` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_checkspeedhack` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `przac_checkwallhack` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_cvarfile` | — | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` |
-| `przac_cvarscan` | — | `0` | `0` | `0` | `0` | `0` | `0` |
-| `przac_cvarscandelay` | — | `750` | `750` | `750` | `750` | `750` | `750` |
-| `przac_cvarscaninterval` | — | `300000` | `300000` | `300000` | `300000` | `300000` | `300000` |
-| `przac_cvarscanmaxwarnings` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_cvarscanwait` | — | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` |
-| `przac_enable` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_forcecvarfile` | — | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` |
-| `przac_heartbeattimeout` | — | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
-| `przac_logfile` | — | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` |
-| `przac_md5file` | — | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` |
-| `przac_memoryscan` | — | — | `0` | `0` | `0` | `0` | `0` |
-| `przac_modulescan` | — | `1` | `1` | `1` | `1` | `1` | `1` |
-| `przac_screenshotpath` | — | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` |
-| `przac_screenshotquality` | — | `85` | `85` | `85` | `85` | `85` | `85` |
-| `team_maxartillery` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
-| `team_maxcovertops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxengineers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxfieldops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxflamers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxgrenlaunchers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxlandmines` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
-| `team_maxm97s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxmedics` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxmg42s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxmortars` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxpanzers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
-| `team_maxplayers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `team_maxppshs` | `-1` | `-1` | `-1` | `-1` | `-1` | — | — |
-| `team_maxtripmines` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `team_nocontrols` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_allow_balancedteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_comp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_gametype` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_generic` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_kick` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_map` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_matchreset` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_matchrestart` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_mutespecs` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_muting` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_nextmap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_pub` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_referee` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_allow_shuffleteamsxp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_startmatch` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_swapteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_allow_timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_allow_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `vote_limit` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
-| `vote_minpercent` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `vote_percent` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
-| `vote_votebased` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.1.1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_admin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_adminchat` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_adminlog` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` | `admin.log` |
+| `g_airstrikecooldown` | — | — | — | — | — | `0` | `0` | `0` |
+| `g_alliedmaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_allowdropweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_allowshareclip` | — | — | — | `1` | `1` | `1` | `1` | `1` |
+| `g_altstopwatchmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_ammofiredelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_ammonextdelaynudge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_ammorechargetime` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
+| `g_ammounlimited` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_antirush` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_antirushtime` | `30` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
+| `g_antiwarp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_artillerycooldown` | — | — | — | — | — | `0` | `0` | `0` |
+| `g_artilleryhints` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_autofireteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_axismaxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_banips` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_bannerlocation` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_banners` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_bannertime` | `5` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
+| `g_bluelimbotime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
+| `g_bulletmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_bulletmodedebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_bulletmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_bulletmodetrail` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_campaignfile` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_canisterkick` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_canisterkickdistance` | `250` | `250` | `250` | `250` | `250` | `250` | `250` | `250` |
+| `g_canisterkickowner` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_censor` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_censorpenalty` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_classchange` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_classesmaxhp` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` | `0 0 0 0 0` |
+| `g_complaintlimit` | `6` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
+| `g_countryflags` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_covertops` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_covertopschargetime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
+| `g_customvotes` | — | — | — | — | — | `empty` | `empty` | `empty` |
+| `g_damageweapons` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_damagexp` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_debugalloc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_debugmove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_debugskills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_defaultskills` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_disablecomplaints` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_djheight` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` |
+| `g_doublejump` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dowarmup` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dragcorpse` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dropammo` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_drophealth` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dropobj` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dualsmg` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_dynamitetime` | `30` | `30` | `30` | `30` | `30` | `30` | `30` | `30` |
+| `g_enforcemaxlives` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_engineerchargetime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
+| `g_engineers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_fastres` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_fear` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_filterban` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_filtercams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_fixedphysics` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_fixedphysicsfps` | `125` | `125` | `125` | `125` | `125` | `125` | `125` | `125` |
+| `g_forcerespawn` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_gametype` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_glow` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_goomba` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_gravity` | `800` | `800` | `800` | `800` | `800` | `800` | `800` | `800` |
+| `g_headshot` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_healthrechargetime` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` |
+| `g_heavyweaponrestriction` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_hitmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_hitmodeantilag` | `800` | `800` | `800` | `800` | `800` | `800` | `800` | `800` |
+| `g_hitmodeantilaglerp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_hitmodedebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_hitmodefat` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_hitmodeghosting` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_hitmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_hitmodezone` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_inactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_inactivityoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_instantjointeam` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_instantspawn` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_intermissionreadypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_intermissiontime` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `g_ipcomplaintlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_kickmessage` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` | `You have been kicked for ^G$TIME^*.` |
+| `g_kicktime` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` | `2m` |
+| `g_killassistances` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_killingspree` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_killspreelevels` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_knifeonly` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_knockback` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` | `1000` |
+| `g_landminetimeout` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_levels_battlesense` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_covertops` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_engineer` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_fieldops` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_lightweapons` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_medic` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_levels_soldier` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_lms_followteamonly` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_lms_lockteams` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_lms_matchlimit` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_lms_roundlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_lms_teamforcebalance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_log` | `games.log` | `games.log` | `games.log` | `games.log` | `games.log` | `games.log` | `games.log` | `games.log` |
+| `g_logoptions` | `33` | `33` | `33` | `33` | `33` | `33` | `33` | `33` |
+| `g_logsync` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_losespreelevels` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_ltchargetime` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` | `40000` |
+| `g_mapconfigs` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_maprecords` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_mapscriptdirectory` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` | `mapscripts` |
+| `g_maxgameclients` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_maxlives` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_maxlivesrespawnpenalty` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_medicchargetime` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` | `45000` |
+| `g_medics` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_medicselfhealdelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_mingameclients` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
+| `g_misc` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_missilecams` | `0` | `0` | `47` | `47` | `47` | `47` | `47` | `47` |
+| `g_missilespeed` | — | — | — | `0` | `0` | `0` | `0` | `0` |
+| `g_moverscale` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `g_multirevivetime` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` | `2000` |
+| `g_mutetime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_noattackinvul` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_nocharge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_noreload` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_noteamswitching` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_oss` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` | `2047` |
+| `g_packdistance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_packlifetime` | — | — | — | — | — | `30` | `30` | `30` |
+| `g_panzerwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — | — |
+| `g_parazitalarmradius` | — | — | — | — | `96` | — | — | — |
+| `g_parazitalarmtrap` | — | — | — | — | `0` | — | — | — |
+| `g_parazitammodrop` | — | — | — | — | `0` | `0` | `0` | `0` |
+| `g_parazitammodroplifetime` | — | — | — | — | `15` | `15` | `15` | `15` |
+| `g_parazitarminjury` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitarmspreadpenalty` | — | — | — | — | — | — | `15` | `15` |
+| `g_parazitbackupinterval` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitbackupretention` | — | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
+| `g_parazitbalancecountbots` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitbalanceskill` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitbalancethreshold` | — | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_parazitbestkill` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitbestkillcriteria` | — | — | — | — | — | — | `3` | `3` |
+| `g_parazitbleeddamage` | — | — | — | — | — | — | `2` | `2` |
+| `g_parazitbleedduration` | — | — | — | — | — | — | `6000` | `6000` |
+| `g_parazitbleeding` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitbleedinterval` | — | — | — | — | — | — | `1500` | `1500` |
+| `g_parazitbleedmaxduration` | — | — | — | — | — | — | `12000` | `12000` |
+| `g_parazitbleedmindamage` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitbotdifficulty` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitbotmaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_parazitbotreserve` | — | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_parazitbottarget` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitbounty` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitbountyminstreak` | — | — | `5` | `5` | `5` | `5` | `5` | `5` |
+| `g_parazitbountyxp` | — | — | `5` | `5` | `5` | `5` | `5` | `5` |
+| `g_parazitcpr` | — | — | — | — | — | `0` | `0` | `0` |
+| `g_parazitdailygoal` | — | — | `10` | `10` | `10` | `10` | `10` | `10` |
+| `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitevidencedashboard` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitexplosionslowdown` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitexplosionslowduration` | — | — | — | — | — | — | `4000` | `4000` |
+| `g_parazitexplosionslowmaxduration` | — | — | — | — | — | — | `12000` | `12000` |
+| `g_parazitexplosionslowmindamage` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitexplosionslowpercent` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitfirstblood` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitgrenadekickcooldown` | — | — | `500` | `500` | `500` | `500` | `500` | `500` |
+| `g_parazitgrenadethrowback` | — | — | — | — | `0` | `0` | `0` | `0` |
+| `g_parazitinjuries` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitinjuryduration` | — | — | — | — | — | — | `10000` | `10000` |
+| `g_parazitinjurymaxduration` | — | — | — | — | — | — | `30000` | `30000` |
+| `g_parazitinjurymindamage` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitlaunchers` | — | — | — | — | `0` | — | — | — |
+| `g_parazitleginjury` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitlegspeedpenalty` | — | — | — | — | — | — | `15` | `15` |
+| `g_parazitmapvote` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitmapvoteexclude` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_parazitmapvotemaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_parazitmapvotemaxmaps` | — | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
+| `g_parazitmapvoteminage` | — | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_parazitmapvotepersisthistory` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitmapvoterandom` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitmapvoteresulttime` | — | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `g_parazitmapvotetime` | — | `25` | `25` | `25` | `25` | `25` | `25` | `25` |
+| `g_parazitmultiview` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitmultiviewauto` | — | — | — | — | — | — | — | `0` |
+| `g_parazitmvp` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitnemesis` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitnemesiskills` | — | — | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_parazitnemesisxp` | — | — | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitpersistentstats` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitplayerreports` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitrandomeventduration` | — | — | `30` | `30` | `30` | `30` | `30` | `30` |
+| `g_parazitrandomeventinterval` | — | — | `180` | `180` | `180` | `180` | `180` | `180` |
+| `g_parazitrandomevents` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitrandomeventtypes` | — | — | `1023` | `1023` | `1023` | `1023` | `1023` | `1023` |
+| `g_parazitrankstep` | — | — | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_parazitreconnectwindow` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitrevengexp` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitrotation` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitrotationfiltervotes` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitrotationhours` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_parazitrotationlargemaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_parazitrotationlimits` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_parazitrotationminage` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitrotationpopularity` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitrotationsmallmaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_parazitrotationthreshold` | — | `12` | `12` | `12` | `12` | `12` | `12` | `12` |
+| `g_parazitrotationweights` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_parazitshellshock` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitshellshockduration` | — | — | — | — | — | — | `3000` | `3000` |
+| `g_parazitshellshockintensity` | — | — | — | — | — | — | `100` | `100` |
+| `g_parazitshellshockmaxduration` | — | — | — | — | — | — | `9000` | `9000` |
+| `g_parazitshellshockmindamage` | — | — | — | — | — | — | `20` | `20` |
+| `g_parazitsniperbreath` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitsuspiciousstats` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitteambalance` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitweaponmelee` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitweeklygoal` | — | — | `40` | `40` | `40` | `40` | `40` | `40` |
+| `g_pickanyweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_playdead` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_poisonsyringes` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_privatemessages` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_pronedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_protestmessage` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` | `Visit ^/www.myserver.com^* to file a protest` |
+| `g_redlimbotime` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` | `30000` |
+| `g_reflectfriendlyfire` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_revenge` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_revivespreeoptions` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_rockets` | — | — | — | `0` | `0` | `0` | `0` | `0` |
+| `g_savecampaignstats` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shovenoz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shutdownexit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_sk5_battle` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_sk5_cvops` | `7` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
+| `g_sk5_eng` | `127` | `127` | `127` | `127` | `127` | `127` | `127` | `127` |
+| `g_sk5_fdops` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_sk5_lightweap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_sk5_medic` | `243` | `243` | `243` | `243` | `243` | `243` | `243` | `243` |
+| `g_sk5_soldier` | `7` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
+| `g_skills` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_slashkill` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_smoothclients` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_snap` | `7` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
+| `g_sniperwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_soldierchargetime` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` | `20000` |
+| `g_soldiers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spawninvul` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `g_spawninvulnoclip` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spectator` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spectatorinactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_spectatornames` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_speed` | `320` | `320` | `320` | `320` | `320` | `320` | `320` | `320` |
+| `g_teamchangedelay` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_teamdamageminhits` | `6` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
+| `g_teamdamagerestriction` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_teamforcebalance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_trueping` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_useralliedrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_useraxisrespawntime` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_userconfig` | `xmod.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` | `parazit.db` |
+| `g_usertimelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_voicechatsallowed` | `4` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `g_vpnblockerbanmessageblacklist` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_vpnblockerbanmessagevpn` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` | `VPN/proxy connections are not allowed on this server.` |
+| `g_vpnblockerdbpath` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` | `vpnblocker.sqlite` |
+| `g_vpnblockerenabled` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_vpnblockermaxlevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_warmup` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `g_warnbanlevel` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `g_warndecay` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_warnmutelevel` | `50` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
+| `g_watermark` | `xmod` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` | `parazit` |
+| `g_watermarkfadeafter` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `g_watermarkfadetime` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `g_weapons` | `0` | `0` | `0` | `0` | `0` | `0` | `13754367` | `13754367` |
+| `g_weaponscriptsdir` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `g_weaponsenable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_wolfrof` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_xpcap` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_xpmax` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_xpsave` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_xpsavetimeout` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` | `1h` |
+| `jxac_antitamper` | `1` | — | — | — | — | — | — | — |
+| `jxac_autoban` | `0` | — | — | — | — | — | — | — |
+| `jxac_autokick` | `1` | — | — | — | — | — | — | — |
+| `jxac_cheatcvarfile` | `jxac/jxac_cvarscan.cfg` | — | — | — | — | — | — | — |
+| `jxac_cheatdbfile` | `jxac/jxac_cheats.cfg` | — | — | — | — | — | — | — |
+| `jxac_cheatfile` | `jxac/jxac_cheats.cfg` | — | — | — | — | — | — | — |
+| `jxac_checkcvars` | `1` | — | — | — | — | — | — | — |
+| `jxac_checkspeedhack` | `0` | — | — | — | — | — | — | — |
+| `jxac_checkwallhack` | `1` | — | — | — | — | — | — | — |
+| `jxac_cvarfile` | `jxac/jxac_cvars.cfg` | — | — | — | — | — | — | — |
+| `jxac_cvarscan` | `0` | — | — | — | — | — | — | — |
+| `jxac_cvarscandelay` | `750` | — | — | — | — | — | — | — |
+| `jxac_cvarscaninterval` | `300000` | — | — | — | — | — | — | — |
+| `jxac_cvarscanmaxwarnings` | `1` | — | — | — | — | — | — | — |
+| `jxac_cvarscanwait` | `10000` | — | — | — | — | — | — | — |
+| `jxac_enable` | `1` | — | — | — | — | — | — | — |
+| `jxac_forcecvarfile` | `jxac/jxac_forcecvar.cfg` | — | — | — | — | — | — | — |
+| `jxac_heartbeattimeout` | `60000` | — | — | — | — | — | — | — |
+| `jxac_logfile` | `jxac/jxac.log` | — | — | — | — | — | — | — |
+| `jxac_md5file` | `jxac/jxac_md5.cfg` | — | — | — | — | — | — | — |
+| `jxac_modulescan` | `1` | — | — | — | — | — | — | — |
+| `jxac_screenshotpath` | `jxac/screenshots/` | — | — | — | — | — | — | — |
+| `jxac_screenshotquality` | `85` | — | — | — | — | — | — | — |
+| `lua_allowedmodules` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `lua_modules` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `match_latejoin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `match_minplayers` | `4` | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
+| `match_mutespecs` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `match_readypercent` | `100` | `100` | `100` | `100` | `100` | `100` | `100` | `100` |
+| `match_timeoutcount` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `match_timeoutlength` | `180` | `180` | `180` | `180` | `180` | `180` | `180` | `180` |
+| `match_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `omnibot_enable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `omnibot_flags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `omnibot_path` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
+| `przac_antitamper` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_autoban` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `przac_autokick` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_cheatcvarfile` | — | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` | `przac/przac_cvarscan.cfg` |
+| `przac_cheatdbfile` | — | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` |
+| `przac_cheatfile` | — | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` | `przac/przac_cheats.cfg` |
+| `przac_checkcvars` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_checkspeedhack` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `przac_checkwallhack` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_cvarfile` | — | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` | `przac/przac_cvars.cfg` |
+| `przac_cvarscan` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `przac_cvarscandelay` | — | `750` | `750` | `750` | `750` | `750` | `750` | `750` |
+| `przac_cvarscaninterval` | — | `300000` | `300000` | `300000` | `300000` | `300000` | `300000` | `300000` |
+| `przac_cvarscanmaxwarnings` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_cvarscanwait` | — | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` | `10000` |
+| `przac_enable` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_forcecvarfile` | — | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` |
+| `przac_heartbeattimeout` | — | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
+| `przac_logfile` | — | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` |
+| `przac_md5file` | — | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` |
+| `przac_memoryscan` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `przac_modulescan` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `przac_screenshotpath` | — | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` | `przac/screenshots/` |
+| `przac_screenshotquality` | — | `85` | `85` | `85` | `85` | `85` | `85` | `85` |
+| `team_maxartillery` | `6` | `6` | `6` | `6` | `6` | `6` | `6` | `6` |
+| `team_maxcovertops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxengineers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxfieldops` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxflamers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxgrenlaunchers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxlandmines` | `10` | `10` | `10` | `10` | `10` | `10` | `10` | `10` |
+| `team_maxm97s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxmedics` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxmg42s` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxmortars` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxpanzers` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` | `-1` |
+| `team_maxplayers` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `team_maxppshs` | `-1` | `-1` | `-1` | `-1` | `-1` | — | — | — |
+| `team_maxtripmines` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `team_nocontrols` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_allow_balancedteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_comp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_friendlyfire` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_gametype` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_generic` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_kick` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_map` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_matchreset` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_matchrestart` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_mutespecs` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_muting` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_nextmap` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_pub` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_referee` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_allow_shuffleteamsxp` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_startmatch` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_swapteams` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_allow_timelimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_allow_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `vote_limit` | `5` | `5` | `5` | `5` | `5` | `5` | `5` | `5` |
+| `vote_minpercent` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `vote_percent` | `50` | `50` | `50` | `50` | `50` | `50` | `50` | `50` |
+| `vote_votebased` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 
 ## server.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | 3.1.0 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `com_watchdog` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
-| `com_watchdog_cmd` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` |
-| `d1` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` |
-| `d2` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` |
-| `d3` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` |
-| `logfile` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `server_motd0` | `^3Welcome to PARAZIT-Mod 2.3.5` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` |
-| `server_motd1` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` |
-| `server_motd2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `server_motd5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_allowdownload` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `sv_dl_maxrate` | `42000` | `42000` | `42000` | `42000` | `42000` | `42000` | `42000` |
-| `sv_floodprotect` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `sv_fps` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `sv_hostname` | `PARAZIT-Clan \| PARAZIT-Mod 2.3.5` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` |
-| `sv_lanforcerate` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `sv_maxclients` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
-| `sv_maxping` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `sv_maxrate` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` |
-| `sv_minping` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `sv_privateclients` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `sv_pure` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `sv_reconnectlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
-| `sv_timeout` | `240` | `240` | `240` | `240` | `240` | `240` | `240` |
-| `sv_wwwbaseurl` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_wwwdldisconnected` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `sv_wwwdownload` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `sv_wwwfallbackurl` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `sv_zombietime` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
-| `url` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.1.1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `com_watchdog` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
+| `com_watchdog_cmd` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` |
+| `d1` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` | `set nextmap vstr d2; map oasis` |
+| `d2` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` | `set nextmap vstr d3; map goldrush` |
+| `d3` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` | `set nextmap vstr d1; map fueldump` |
+| `logfile` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `server_motd0` | `^3Welcome to PARAZIT-Mod 2.3.5` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` | `^3Welcome to __title` |
+| `server_motd1` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` | `^7Have fun and respect other players.` |
+| `server_motd2` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd3` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd4` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `server_motd5` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_allowdownload` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `sv_dl_maxrate` | `42000` | `42000` | `42000` | `42000` | `42000` | `42000` | `42000` | `42000` |
+| `sv_floodprotect` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `sv_fps` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `sv_hostname` | `PARAZIT-Clan \| PARAZIT-Mod 2.3.5` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` | `PARAZIT-Clan \| __title` |
+| `sv_lanforcerate` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `sv_maxclients` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `sv_maxping` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `sv_maxrate` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` | `90000` |
+| `sv_minping` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `sv_privateclients` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `sv_pure` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `sv_reconnectlimit` | `3` | `3` | `3` | `3` | `3` | `3` | `3` | `3` |
+| `sv_timeout` | `240` | `240` | `240` | `240` | `240` | `240` | `240` | `240` |
+| `sv_wwwbaseurl` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_wwwdldisconnected` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `sv_wwwdownload` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `sv_wwwfallbackurl` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `sv_zombietime` | `2` | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `url` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |

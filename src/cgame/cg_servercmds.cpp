@@ -1782,36 +1782,12 @@ void CG_VoiceChatLocal( int mode, qboolean voiceOnly, int clientNum, int teamNum
 			if( mode == SAY_TEAM ) {
 				Com_sprintf(vchat.message, sizeof(vchat.message), "(%s)%c%c(%s): %c%c%s", 
 					ci->name, Q_COLOR_ESCAPE, COLOR_YELLOW, loc, Q_COLOR_ESCAPE, color, CG_TranslateString( chat ) );
-				
-				// NERVE - SMF - add tactical ping for team voice commands
-				if ( g_tacticalPing.integer && cg_tacticalPing.integer && 
-					 cg_tacticalPingIcons.integer && !(teamNum == TEAM_SPECTATOR) ) {
-					vchat.tacticalPingTime = cg.time + g_tacticalPingDuration.integer;
-					vchat.tacticalPingClient = clientNum;
-					vchat.tacticalPingTeam = teamNum;
-				}
 			} else if( mode == SAY_BUDDY ) {
 				Com_sprintf(vchat.message, sizeof(vchat.message), "<%s>%c%c<%s>: %c%c%s",
 					ci->name, Q_COLOR_ESCAPE, COLOR_YELLOW, loc, Q_COLOR_ESCAPE, color, CG_TranslateString( chat ) );
-				
-				// NERVE - SMF - add tactical ping for buddy voice commands
-				if ( g_tacticalPing.integer && cg_tacticalPing.integer && 
-					 cg_tacticalPingIcons.integer ) {
-					vchat.tacticalPingTime = cg.time + g_tacticalPingDuration.integer;
-					vchat.tacticalPingClient = clientNum;
-					vchat.tacticalPingTeam = ci->sess.sessionTeam;
-				}
 			} else {
 				Com_sprintf(vchat.message, sizeof(vchat.message), "%s%c%c: %c%c%s", 
 					ci->name, Q_COLOR_ESCAPE, COLOR_YELLOW, Q_COLOR_ESCAPE, color, CG_TranslateString( chat ) );
-				
-				// NERVE - SMF - add tactical ping for all voice commands
-				if ( g_tacticalPing.integer && cg_tacticalPing.integer && 
-					 cg_tacticalPingIcons.integer ) {
-					vchat.tacticalPingTime = cg.time + g_tacticalPingDuration.integer;
-					vchat.tacticalPingClient = clientNum;
-					vchat.tacticalPingTeam = TEAM_ALLIES; // default
-				}
 			}
 			CG_AddBufferedVoiceChat(&vchat);
 		}

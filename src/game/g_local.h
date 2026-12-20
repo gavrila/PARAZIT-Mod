@@ -1211,6 +1211,10 @@ typedef struct {
 	int			numSpawnVarChars;
 	char		spawnVarChars[MAX_SPAWN_VARS_CHARS];
 
+	// MultiView auto-selection scheduling (map-local, not serialized).
+	int mvAutoNextFillTime;
+	int mvAutoViewerCursor;
+
 	// intermission state
 	int			intermissionQueued;		// intermission was qualified, but
 										// wait INTERMISSION_DELAY_TIME before
@@ -2733,6 +2737,7 @@ void G_smvDel_cmd(gentity_t *ent);
 void G_smvAddView(gentity_t *ent, int pID);
 void G_smvAllRemoveSingleClient(int pID);
 void G_smvClearViews(gentity_t *ent);
+void G_smvAutoFillViews(void);
 unsigned int G_smvGenerateClientList(gentity_t *ent);
 qboolean G_smvLocateEntityInMVList(gentity_t *ent, int pID, qboolean fRemove);
 void G_smvRegenerateClients(gentity_t *ent, int clientList);

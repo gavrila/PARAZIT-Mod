@@ -172,6 +172,7 @@ set g_parazitKillCam "1"
 set g_parazitLegInjury "0"
 set g_parazitLegSpeedPenalty "15"
 set g_parazitMultiView "0"
+set g_parazitMultiViewAuto "0"
 set g_parazitMVP "0"
 set g_parazitNemesis "0"
 set g_parazitNemesisKills "3"
@@ -370,7 +371,7 @@ set lua_modules ""
 set lua_allowedModules ""
 
 // =====================================================================
-// PARAZIT 2.3.5 - 3.1.0: SERVER AND CLIENT QUICK REFERENCE
+// PARAZIT 2.3.5 - 3.1.1: SERVER AND CLIENT QUICK REFERENCE
 // English reference; examples are comments, not executed automatically.
 // Server: edit the active set above or use /rcon set NAME VALUE.
 // Client: enter /seta NAME VALUE in the local game console, not RCON.
@@ -476,6 +477,8 @@ set lua_allowedModules ""
 // set g_parazitLegSpeedPenalty "15"
 // g_parazitMultiView: Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31.
 // set g_parazitMultiView "0"
+// g_parazitMultiViewAuto: 1 automatically maintains up to four private spectator cameras; 0 manual. Requires g_parazitMultiView 1.
+// set g_parazitMultiViewAuto "0"
 // g_parazitMVP: Announce the highest-scoring human player at live match end (0: off, 1: on).
 // set g_parazitMVP "0"
 // g_parazitNemesis: Optional repeated-opponent kill announcements and rewards (0: off, 1: on).

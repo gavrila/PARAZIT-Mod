@@ -1,4 +1,4 @@
-# Configuration guide — 3.1.0
+# Configuration guide — 3.1.1 Beta 4
 
 ## Choose the correct file
 
@@ -11,6 +11,17 @@ Back up existing configurations before upgrading. Keep passwords and API keys pr
 ## Server weapon flags
 
 `set g_weapons "13754367"` combines 1171455, 4194304 (global heat override), and 8388608 (level-four secondary choices). Preserve unrelated flags when customizing.
+
+## Automatic spectator MultiView
+
+Add the following to the server's existing `parazit.cfg` (replace the values, do not duplicate them):
+
+```text
+set g_parazitMultiView "1"
+set g_parazitMultiViewAuto "1"
+```
+
+Authorized human free spectators automatically receive up to four live camera insets. Both teams must be viewable; the automatic selection prefers a balance between them and fills empty slots once per second. It respects the existing 32 global portal limit, player slots 0–31, and the entity reserve. Follow mode, gameplay, Limbo and intermission are excluded. With Auto 1, removing a camera automatically refills it; Auto 0 restores manual control, and the master switch 0 disables all MultiView. No client forcecvar or B4 is required.
 
 ## Enforced client profile
 

@@ -3162,19 +3162,6 @@ static void CG_DrawCrosshairNames( void ) {
 
                 // Construct name string
 		        s = va( "[%s] %s %s^7", CG_TranslateString( playerClass ), playerRank, name );
-
-		        // Get distance to player
-		        float dist = 0;
-		        if (clientNum >= 0 && clientNum < MAX_CLIENTS) {
-		            dist = VectorDistance(cg.predictedPlayerState.origin, cgs.clientinfo[clientNum].origin);
-		        }
-
-		        // Construct name string with distance if enabled
-		        if (cg_crosshairNamesDistance.integer && clientNum >= 0 && clientNum < MAX_CLIENTS) {
-		            char distStr[32];
-		            Q_snprintf(distStr, sizeof(distStr), " (%dm)", (int)dist);
-		            Q_strcat(s, sizeof(s), distStr);
-		        }
 		        w = CG_DrawStrlen( s ) * SMALLCHAR_WIDTH;
 
 		        // Draw the name and class (force red for color)
@@ -6456,31 +6443,6 @@ static void CG_DrawSuppression() {
     }
 }
 
-static void CG_DrawCrashRecovery() {
-    if ( !cg_crashRecoveryIcons.integer ) { return; }
-    if ( !g_crashRecovery.integer ) { return; }
-    // Check if we have a valid snapshot and client
-    if ( !cg.snap ) { return; }
-    if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) { return; }
-    // Draw crash recovery indicator in the top-left corner
-    // Show if the client had crash recovery enabled and has a recent save
-    vec4_t color = { 1.0f, 0.8f, 0.2f, 0.7f }; // amber/orange color
-    trap_R_SetColor( color );
-    // "CR" icon for crash recovery - use a simple shader or draw text
-    // Since we may not have a dedicated shader, draw text indicator instead
-    char buf[32];
-    Q_snprintf( buf, sizeof( buf ), "CR" );
-    CG_DrawStringExt( 5, 15, buf, colorWhite, qfalse, qtrue,
-        0.4f * SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0 );
-    // Draw duration remaining if available
-    if ( g_crashRecoveryDuration.integer > 0 ) {
-        Q_snprintf( buf, sizeof( buf ), "Recovery in %dms", g_crashRecoveryDuration.integer );
-        CG_DrawStringExt( 5, 30, buf, colorWhite, qfalse, qtrue,
-            0.35f * SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0 );
-    }
-    trap_R_SetColor( NULL );
-}
-
 static void CG_Draw2D( void ) {
 	CG_ScreenFade();
 
@@ -6521,48 +6483,6 @@ static void CG_Draw2D( void ) {
 		CG_DrawFlashBlendBehindHUD();
 		CG_DrawShellShock();
 		CG_DrawSuppression();
-	CG_DrawCrashRecovery();
-
-	// Tactical Ping (v3.2.0) - configurable ping display with color coding
-	if ( cg_tacticalPing.integer ) {
-		float ping = cg.snap->ps.ping;
-		int packetLoss = cg.snap->ps.persistant[PERS_PACKET_LOSS];
-		float jitter = cg.snap->ps.frametime / 10.0f; // approximate jitter
-
-		if ( ping >= 0 ) {
-			int r, g, b;
-			const char* label;
-			if ( ping < 100 ) { r = 0; g = 200; b = 0; label = "EXCELLENT"; }
-			else if ( ping < 250 ) { r = 200; g = 160; b = 0; label = "GOOD"; }
-			else { r = 200; g = 50; b = 0; label = "BAD"; }
-
-			char pingStr[32];
-			Q_snprintf(pingStr, sizeof(pingStr), "Ping: %dms (%s)", (int)ping, label);
-
-			float scale = 0.5f;
-			int font = SMALLCHAR_HEIGHT;
-			trap_R_SetColor( color4( r/255.f, g/255.f, b/255.f, 0.8f ) );
-			CG_DrawStringExt( 10, SCREEN_HEIGHT - 30, pingStr, colorWhite, qfalse, qtrue, 
-				(int)(SMALLCHAR_WIDTH * scale), font, 0 );
-			trap_R_SetColor( NULL );
-
-			// Packet loss
-			if ( packetLoss >= 0 ) {
-				char lossStr[32];
-				Q_snprintf(lossStr, sizeof(lossStr), "Loss: %d%%", packetLoss);
-				CG_DrawStringExt( 10, SCREEN_HEIGHT - 10, lossStr, colorWhite, qfalse, qtrue,
-					(int)(SMALLCHAR_WIDTH * scale), font, 0 );
-			}
-
-			// Jitter
-			if ( jitter > 0 ) {
-				char jitStr[32];
-				Q_snprintf(jitStr, sizeof(jitStr), "Jitter: %.1fms", jitter);
-				CG_DrawStringExt( 10, SCREEN_HEIGHT - 50, jitStr, colorWhite, qfalse, qtrue,
-					(int)(SMALLCHAR_WIDTH * scale), font, 0 );
-			}
-		}
-	}
 
 		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
 			CG_DrawSpectator();

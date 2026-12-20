@@ -63,6 +63,8 @@ qboolean G_smvCommands(gentity_t *ent, char *cmd) {
     // Cleanup is permitted even if a setting or permission has changed.
     if (none || (toggle && ent->client->pers.mvCount > 0)) {
         G_smvClearViews(ent);
+        if (g_parazitMultiViewAuto.integer == 1 && G_MultiViewViewerAllowed(ent))
+            CP("print \"Automatic MultiView is enabled; views will refill.\\n\"");
         return qtrue;
     }
     if (del) {
@@ -121,6 +123,57 @@ void G_smvAddTeam_cmd(gentity_t *ent, int team) {
         const int id = level.sortedClients[i];
         if (G_MultiViewTargetAllowed(ent, id) && g_entities[id].client->sess.sessionTeam == team)
             G_smvAddView(ent, id);
+    }
+}
+
+// Persistent server policy: reuse the existing private portals, never force a
+// player into spectator/follow mode. Give available viewers one view per pass
+// so a crowded server shares the existing global budget rather than starving
+// later spectators. Refill only missing views; do not rotate valid cameras.
+void G_smvAutoFillViews(void) {
+    if (!g_parazitMultiView.integer || g_parazitMultiViewAuto.integer != 1 ||
+        level.intermissiontime || level.intermissionQueued || level.maxclients <= 0) {
+        level.mvAutoNextFillTime = level.time;
+        return;
+    }
+    if (level.time < level.mvAutoNextFillTime) return;
+    level.mvAutoNextFillTime = level.time + 1000;
+
+    unsigned int axis = 0, allies = 0;
+    for (int id = 0; id < level.maxclients && id < parazit::MultiViewSlotLimit; ++id) {
+        if (!G_MultiViewTargetAllowed(nullptr, id)) continue;
+        if (g_entities[id].client->sess.sessionTeam == TEAM_AXIS)
+            axis |= parazit::MultiViewBit(id);
+        else
+            allies |= parazit::MultiViewBit(id);
+    }
+    // Prune permissions and stale targets before allocating new portals.
+    for (int i = 0; i < level.maxclients; ++i) {
+        auto *viewer = &g_entities[i];
+        if (viewer->client && viewer->client->pers.mvCount)
+            G_smvRemoveInvalidClients(viewer, TEAM_FREE);
+    }
+    if (!(axis | allies)) return;
+
+    const int start = level.mvAutoViewerCursor % level.maxclients;
+    level.mvAutoViewerCursor = (start + 1) % level.maxclients;
+    int global = G_MultiViewGlobalCount();
+    for (int pass = 0; pass < parazit::MultiViewWindowLimit; ++pass) {
+        bool added = false;
+        for (int offset = 0; offset < level.maxclients; ++offset) {
+            if (global >= parazit::MultiViewGlobalLimit ||
+                level.num_entities >= ENTITYNUM_MAX_NORMAL - 64) return;
+            auto *viewer = &g_entities[(start + offset) % level.maxclients];
+            if (!G_MultiViewViewerAllowed(viewer) || (viewer->r.svFlags & SVF_BOT)) continue;
+            const int previous = viewer->client->pers.mvCount;
+            if (!parazit::MultiViewCapacity(previous, global, true)) continue;
+            const int id = parazit::MultiViewAutoNextSlot(G_smvGenerateClientList(viewer), axis, allies);
+            if (id < 0) continue;
+            G_smvAddView(viewer, id);
+            global += viewer->client->pers.mvCount - previous;
+            added |= viewer->client->pers.mvCount > previous;
+        }
+        if (!added) break;
     }
 }
 
@@ -188,7 +241,7 @@ unsigned int G_smvGenerateClientList(gentity_t *ent) {
 }
 
 void G_smvRegenerateClients(gentity_t *ent, int) {
-    // Slot IDs may now refer to other players. Require new explicit selection.
+    // Slot IDs may now refer to other players. Clear; auto mode selects fresh targets.
     G_smvClearViews(ent);
     if (ent && ent->client) ent->client->pers.mvReferenceList = 0;
 }

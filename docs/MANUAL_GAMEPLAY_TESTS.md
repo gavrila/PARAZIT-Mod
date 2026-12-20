@@ -193,6 +193,16 @@ team-balance scenarios.
   without leaking data or changing the normal spectator view. Check rendering
   with 4:3/widescreen, HUD-off, scoreboard and crowded maps.
 
+- [ ] Beta 4: enable both `g_parazitMultiView 1` and `g_parazitMultiViewAuto 1`.
+  Join free spectator without any client command. With four eligible target
+  players (human or bot), verify four live insets within one second and
+  preference for both teams. Disconnect a target, enter Limbo, switch teams,
+  and restart the map; check automatic replacement or fewer views if there
+  are not enough eligible slots. Verify manual removal refills with auto on,
+  auto off restores manual operation, and master off removes all views.
+  Check team locks, follow, spectator disconnect, 32 global portal limit,
+  entity reserve and both widescreen and 4:3 rendering.
+
 ## Baseline and Last Man Standing
 
 - [ ] Run Objective gameplay with random events off.

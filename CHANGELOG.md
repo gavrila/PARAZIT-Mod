@@ -1,5 +1,15 @@
 # PARAZIT-Mod changelog
 
+## 3.1.1 (Beta 4)
+
+### Added
+
+- Add server-controlled persistent spectator MultiView: set `g_parazitMultiView "1"` and `g_parazitMultiViewAuto "1"` in `parazit.cfg` to automatically maintain up to four simultaneous private camera insets for authorized human free spectators. Prefer both teams, refill disconnected or ineligible player slots approximately once per second, and select fresh targets after map changes. Existing 32-slot wire mask, 32 global portal limit, entity reserve and both-team spectator permissions remain unchanged. Set auto to 0 for manual control; manual removal refills while auto is enabled. No client scripts, forcecvars or B4 package required.
+
+### Modified
+
+- Set version metadata to 3.1.1 experimental for the Beta 4 prerelease. This is not a Stable release; Windows interactive gameplay and visual checks are pending unless independently documented.
+
 ## 3.1.0 (Stable)
 
 ### Added
@@ -77,32 +87,6 @@
 ### Release validation
 
 - The earlier interactive-test waiver has been withdrawn; real gameplay and visual validation are mandatory and remain pending until supported by evidence. Compilation, automated regression, strict Sphinx, actual Wiki synchronization and verified package checks remain mandatory before publication.
-
-## 3.2.1 (2026-12-19)
-
-### Added
-- Crash Recovery System: 3 new CVARs (g_crashRecovery, g_crashRecoveryDuration, cg_crashRecoveryIcons)
-- Client-side state persistence across disconnects: player state saved to crashSave<clientNum> CVAR on disconnect, restored on reconnect
-- Automatic reconnection with preserved state: session data (team, score, ping) restored from previous disconnect
-- UI indicators for crash recovery status: "CR" amber/orange icon and remaining time drawn in HUD
-- Integration with existing networking layer: state saved/restored during connect/disconnect cycle
-- Critical crash fixes: AbstractHitModel::ghostCleanup() and ghostPrune() use-after-free and double-free bugs resolved
-  - Client validation before deleting ghosts still referenced by active players
-  - Prevents iterator invalidation and concurrent modification issues with Omni-Bot
-
-### Modified
-- src/game/AbstractHitModel.cpp: Fixed ghostCleanup() and ghostPrune() crash bugs
-- src/game/g_client.cpp: Implemented crash recovery save/restore logic
-- src/cgame/cg_main.cpp: Registered 3 new CVARs and initialized crash recovery state buffer
-- src/cgame/cg_draw.cpp: Added crash recovery HUD indicator drawing
-- src/cgame/cg_scoreboard.cpp: AC icon drawing with verified/pending/failed shaders (existing)
-- src/cgame/cg_servercmds.cpp: Tactical Ping integration into Voice Chat system (existing)
-- pak/ui/parazit_display.menu: Crosshair names MULTI entry (existing)
-
-### Fixed
-- AbstractHitModel::ghostCleanup(): Prevents use-after-free/double-free by validating ghosts and checking client references
-- AbstractHitModel::ghostPrune(): Validates ghost pointers and client references before pruning, prevents iterator invalidation
-- Crash recovery state: Proper initialization and restore cycle on connect/disconnect
 
 ## 3.0.0 (2026-12-16)
 
