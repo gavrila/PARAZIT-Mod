@@ -2,6 +2,19 @@
 
 namespace parazit {
 
+// Death scripts may select two different tracks. Use both or fall back together.
+inline bool RestoreCorpsePose(int legs, int torso, int toggle, int count,
+                              int& bodyLegs, int& bodyTorso) {
+    legs &= ~toggle;
+    torso &= ~toggle;
+    if (legs < 0 || torso < 0 || legs >= count || torso >= count) {
+        return false;
+    }
+    bodyLegs = legs;
+    bodyTorso = torso;
+    return true;
+}
+
 enum DynamicDeathAnimation {
 	DYNAMIC_DEATH_ANIMATION_DEFAULT = 0,
 	DYNAMIC_DEATH_ANIMATION_PRONE,

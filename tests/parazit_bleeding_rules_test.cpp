@@ -248,6 +248,15 @@ int main() {
 		DynamicDeathAnimationFor(false, false, true, true) == DYNAMIC_DEATH_ANIMATION_EXPLOSIVE &&
 		DynamicDeathAnimationFor(false, false, false, true) == DYNAMIC_DEATH_ANIMATION_MELEE,
 		"dynamic death animation priority is prone, headshot, explosive, melee, default");
+	{
+		int legs = 1, torso = 2;
+		check(RestoreCorpsePose(73 | 128, 62, 128, 74, legs, torso) &&
+		      legs == 73 && torso == 62, "corpse keeps distinct scripted tracks without restart bits");
+		check(!RestoreCorpsePose(-1, 0, 128, 74, legs, torso) &&
+		      !RestoreCorpsePose(0, 74, 128, 74, legs, torso) &&
+		      !RestoreCorpsePose(0, 0, 128, 0, legs, torso) &&
+		      legs == 73 && torso == 62, "invalid or absent death pose leaves fallback intact");
+	}
 	check(std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_DEFAULT), "death_machinegun_1") == 0 &&
 		std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_PRONE), "prone_die1") == 0 &&
 		std::strcmp(DynamicDeathAnimationName(DYNAMIC_DEATH_ANIMATION_HEADSHOT), "death_rifle_head_2") == 0 &&

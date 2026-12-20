@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## 3.2.3 (Beta 2 candidate)
+
+### Fixed
+
+- Preserve the recorded death animation when creating a corpse. Fall back to the stock pose if the animation is unavailable.
+
 ## 3.2.3 (Experimental)
 
 ### Fixed

@@ -5,6 +5,7 @@
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
 #include <game/g_parazit.h>
+#include <game/parazit_dynamic_death_rules.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
 #include <bgame/parazit_auth_shared.h>
@@ -504,24 +505,29 @@ void CopyToBodyQue( gentity_t *ent ) {
 		body->s.events[i] = 0;
 	body->s.eventSequence = 0;
 
-	// DHM - Nerve
-	// change the animation to the last-frame only, so the sequence
-	// doesn't repeat anew for the body
-	switch ( body->s.legsAnim & ~ANIM_TOGGLEBIT ) 
-	{
-	case BOTH_DEATH1:	
-	case BOTH_DEAD1:
-	default:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD1;
-		break;
-	case BOTH_DEATH2:
-	case BOTH_DEAD2:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD2;
-		break;
-	case BOTH_DEATH3:
-	case BOTH_DEAD3:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD3;
-		break;
+	// ET_CORPSE freezes the final frame on the client. Keep the actual
+	// death tracks, including scripted poses outside the stock three.
+	const auto* character = ent->client->pers.character;
+	const int count = character && character->animModelInfo
+		? character->animModelInfo->numAnimations : 0;
+	if (!parazit::RestoreCorpsePose(ent->client->legsDeathAnim, ent->client->torsoDeathAnim,
+	                               ANIM_TOGGLEBIT, count, body->s.legsAnim, body->s.torsoAnim)) {
+		switch ( body->s.legsAnim & ~ANIM_TOGGLEBIT )
+		{
+		case BOTH_DEATH1:
+		case BOTH_DEAD1:
+		default:
+			body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD1;
+			break;
+		case BOTH_DEATH2:
+		case BOTH_DEAD2:
+			body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD2;
+			break;
+		case BOTH_DEATH3:
+		case BOTH_DEAD3:
+			body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD3;
+			break;
+		}
 	}
 
 	body->r.svFlags = ent->r.svFlags & ~SVF_BOT;
@@ -3117,6 +3123,9 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	
 	clientObject.reset();
 	
+	// A revive or respawn starts a new life without a recorded death pose.
+	client->legsDeathAnim = client->torsoDeathAnim = -1;
+
 	// Restore authentication state
 	clientObject.authenticated = savedAuthenticated;
 	clientObject.authWarningShown = savedAuthWarningShown;
