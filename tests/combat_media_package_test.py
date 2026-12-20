@@ -119,6 +119,26 @@ class CombatMediaPackageTest(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<HHB", texture, 12), (256, 64, 24))
         self.assertEqual(len(texture), 18 + 256*64*3)
 
+    def test_corpse_retains_selected_death_animation(self):
+        client = (ROOT / "src/game/g_client.cpp").read_text(encoding="utf-8")
+        corpse = client.split("void CopyToBodyQue( gentity_t *ent ) {", 1)[1].split(
+            "SetClientViewAngle", 1
+        )[0]
+        self.assertIn("ent->client->ps.pm_type == PM_DEAD && animModel", corpse)
+        self.assertIn("legsDeath < animModel->numAnimations", corpse)
+        self.assertIn("torsoDeath < animModel->numAnimations", corpse)
+        self.assertIn("body->s.legsAnim = ent->client->legsDeathAnim;", corpse)
+        self.assertIn("body->s.torsoAnim = ent->client->torsoDeathAnim;", corpse)
+        combat = (ROOT / "src/game/g_combat.cpp").read_text(encoding="utf-8")
+        self.assertIn("ps.pm_time >= 0 ? self->client->ps.torsoAnim : -1", combat)
+        self.assertIn("ps.pm_time >= 0 ? self->client->ps.legsAnim : -1", combat)
+        player = (ROOT / "src/cgame/cg_players.cpp").read_text(encoding="utf-8")
+        terminal = player.split("// check for forcing last frame", 1)[1].split(
+            "// if we have passed the current frame", 1
+        )[0]
+        self.assertIn("cent->currentState.eType == ET_CORPSE", terminal)
+        self.assertIn("anim->flags & ANIMFL_REVERSED", terminal)
+
     def test_existing_bombs_use_matching_original_media(self):
         for name in ("bomb", "bombax"):
             weapon = (ROOT / f"pak/weapons/{name}.weap").read_text()

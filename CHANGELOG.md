@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- Preserve the actual script-selected death animation when copying a dead player into the corpse queue, guard missing or invalid recorded animations, and freeze reversed animations at the correct terminal frame. Live visual verification remains required.
+
 - Separate spectators from the two team lists into a neutral paginated panel, keep rows above intermission chat, and support mouse-wheel paging in the debriefing scoreboard. Draw spectator-camera names using the scoreboard's color-code-aware glyph renderer and preserve original colors in the legacy MultiView hover label. Visual validation remains pending.
 
 - Use the authoritative snapshot for intermission scoreboard visibility and full opacity, even when live camera mode, warmup/demo or pause flags remain set. Keep the existing UI-menu and live-play visibility behavior. Add a source-level regression guard. Windows in-game debriefing verification remains required.

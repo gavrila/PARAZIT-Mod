@@ -926,9 +926,10 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 				}
 			}
 
-			// record the death animation to be used later on by the corpse
-			self->client->torsoDeathAnim = self->client->ps.torsoAnim;
-			self->client->legsDeathAnim = self->client->ps.legsAnim;
+			// Record only a successfully selected death animation; never use
+			// a stale locomotion pose as the terminal corpse animation.
+			self->client->torsoDeathAnim = self->client->ps.pm_time >= 0 ? self->client->ps.torsoAnim : -1;
+			self->client->legsDeathAnim = self->client->ps.pm_time >= 0 ? self->client->ps.legsAnim : -1;
 
 			G_AddEvent( self, EV_DEATH1 + 1, killer );
 

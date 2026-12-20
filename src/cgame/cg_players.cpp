@@ -646,7 +646,9 @@ void CG_RunLerpFrameRate( clientInfo_t *ci, lerpFrame_t *lf, int newAnimation, c
 		// so that the death animation can end up in different positions
 		// and the body will stay in that position
 		|| cent->currentState.eType == ET_CORPSE ) {
-		lf->oldFrame = lf->frame = anim->firstFrame + anim->numFrames - 1;
+		// Reversed animations finish at their first stored frame.
+		lf->oldFrame = lf->frame = (anim->flags & ANIMFL_REVERSED) ?
+			anim->firstFrame : anim->firstFrame + anim->numFrames - 1;
 		lf->oldFrameModel = lf->frameModel = anim->mdxFile;
 		lf->backlerp = 0;
 		return;

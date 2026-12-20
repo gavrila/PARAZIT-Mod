@@ -504,24 +504,34 @@ void CopyToBodyQue( gentity_t *ent ) {
 		body->s.events[i] = 0;
 	body->s.eventSequence = 0;
 
-	// DHM - Nerve
-	// change the animation to the last-frame only, so the sequence
-	// doesn't repeat anew for the body
-	switch ( body->s.legsAnim & ~ANIM_TOGGLEBIT ) 
-	{
-	case BOTH_DEATH1:	
-	case BOTH_DEAD1:
-	default:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD1;
-		break;
-	case BOTH_DEATH2:
-	case BOTH_DEAD2:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD2;
-		break;
-	case BOTH_DEATH3:
-	case BOTH_DEAD3:
-		body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD3;
-		break;
+	// The client already freezes ET_CORPSE at the terminal frame. Keep the
+	// actual script-selected death animation (including dynamic deaths)
+	// instead of mapping every unfamiliar animation to BOTH_DEAD1.
+	const auto *animModel = ent->client->pers.character ?
+		ent->client->pers.character->animModelInfo : nullptr;
+	const int legsDeath = ent->client->legsDeathAnim & ~ANIM_TOGGLEBIT;
+	const int torsoDeath = ent->client->torsoDeathAnim & ~ANIM_TOGGLEBIT;
+	if (ent->client->ps.pm_type == PM_DEAD && animModel &&
+	    legsDeath >= 0 && legsDeath < animModel->numAnimations &&
+	    torsoDeath >= 0 && torsoDeath < animModel->numAnimations &&
+	    animModel->animations[legsDeath] && animModel->animations[torsoDeath]) {
+		body->s.legsAnim = ent->client->legsDeathAnim;
+		body->s.torsoAnim = ent->client->torsoDeathAnim;
+	} else {
+		// Legacy fallback when no actual death animation was recorded.
+		switch ( body->s.legsAnim & ~ANIM_TOGGLEBIT ) {
+		case BOTH_DEATH2:
+		case BOTH_DEAD2:
+			body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD2;
+			break;
+		case BOTH_DEATH3:
+		case BOTH_DEAD3:
+			body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD3;
+			break;
+		default:
+			body->s.torsoAnim = body->s.legsAnim = BOTH_DEAD1;
+			break;
+		}
 	}
 
 	body->r.svFlags = ent->r.svFlags & ~SVF_BOT;

@@ -2,6 +2,11 @@
 
 ## 3.2.3 — P0 Intermission/Debriefing
 
+- Sandbag commit `a4f89ba` passed Linux client/server (50643116931) and quick (50643117086); its full integration run was in progress at the next checkpoint.
+
+- Death pose: the previous corpse queue remapped non-stock death animations to BOTH_DEAD1, even though the client freezes the selected animation itself. Retain the valid recorded death animation (legs/torso) and handle reversed terminal frames. Source regression added; runtime validation after death and limbo/respawn required.
+- The 2cd9527 integration matrix was cancelled when the sandbag commit superseded it; its Linux checks passed. Validate the final HEAD matrix as a whole.
+
 - The previous intermission hardening at `ffb24e7` also passed the full integration candidate workflow (50641819796). The spectator/camera label change `2cd9527` passed Linux full and quick builds (50642672161 / 50642672199); its integration matrix is pending at this checkpoint.
 - Sandbag appearance: four wider, cross-stacked original cloth props with smoothly averaged vertex normals, seams, new 256×64 texture; same 62×62×32 server footprint and unchanged gameplay. Local generation reproducibility, 484-vertex / 896-triangle MD3, UV, nondegeneracy and bounds checks passed. In-engine appearance remains unverified.
 
