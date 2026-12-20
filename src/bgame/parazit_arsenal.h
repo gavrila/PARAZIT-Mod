@@ -114,13 +114,13 @@ constexpr ArsenalAutomaticProfile BG_ArsenalAutomaticProfile(int) { return {}; }
 inline int BG_PlayerWeaponClipSize(const playerState_t &ps, int weapon) {
 	return weapon == WP_PARAZIT_AUTOMATIC
 	       ? BG_ArsenalAutomaticProfile(ps.stats[STAT_PARAZIT_ARSENAL]).clipSize
-       : GetAmmoTableData(weapon)->maxclip;
+	       : GetAmmoTableData(weapon)->maxclip;
 }
 
 inline int BG_PlayerWeaponReserveLimit(const playerState_t &ps, weapon_t ammo, int *skill) {
 	return ammo == WP_PARAZIT_AUTOMATIC
 	       ? BG_ArsenalAutomaticProfile(ps.stats[STAT_PARAZIT_ARSENAL]).spawnReserve
-       : BG_MaxAmmoForWeapon(ammo, skill);
+	       : BG_MaxAmmoForWeapon(ammo, skill);
 }
 
 constexpr bool BG_ArsenalAutomaticProfilesMatchRoster() {
@@ -137,7 +137,7 @@ constexpr bool BG_ArsenalAutomaticProfilesMatchRoster() {
 	return true;
 }
 
-static_assert(BG_ArsenalAutomaticProfilesMatchRoster(), "Automatic profiles must match the roster");
+static_assert(BG_ArsenalAutomaticProfilesMatchRoster(), "Automatic profiles must match the arsenal roster");
 
 constexpr int BG_ArsenalIdForMod(int mod) {
 	switch (mod) {
@@ -145,7 +145,8 @@ constexpr int BG_ArsenalIdForMod(int mod) {
 		case MOD_PARAZIT_STG44: return static_cast<int>(ArsenalWeapon::StG44);
 		case MOD_PARAZIT_MP34: return static_cast<int>(ArsenalWeapon::Mp34);
 		case MOD_PARAZIT_BAZOOKA: return static_cast<int>(ArsenalWeapon::Bazooka);
-	default: return 0;
+		case MOD_PARAZIT_PANZERSCHRECK: return static_cast<int>(ArsenalWeapon::RetiredPanzerschreck);
+		default: return 0;
 	}
 }
 
@@ -154,7 +155,8 @@ static_assert(BG_ParseArsenalId("10") == 0 && BG_ParseArsenalId("11") == 0);
 static_assert(BG_ArsenalCarrier(2) == WP_NONE);
 static_assert(BG_ArsenalCarrier(8) == WP_NONE);
 static_assert(BG_ArsenalCarrier(5) == WP_NONE && BG_ArsenalCarrier(257) == WP_NONE);
-static_assert(BG_ParseArsenalWeapon("2", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::None);
+static_assert(BG_ParseArsenalWeapon("2", TEAM_ALLIES, PC_SOLDIER) == ArsenalWeapon::None);
 static_assert(BG_ParseArsenalWeapon("8", TEAM_AXIS, PC_SOLDIER) == ArsenalWeapon::None);
+static_assert(BG_ParseArsenalWeapon("5", TEAM_ALLIES, PC_ENGINEER) == ArsenalWeapon::None);
 static_assert(BG_ParseArsenalWeapon("2", TEAM_AXIS, PC_SOLDIER) == ArsenalWeapon::None);
 static_assert(BG_ParseArsenalWeapon("8x", TEAM_AXIS, PC_SOLDIER) == ArsenalWeapon::None);
