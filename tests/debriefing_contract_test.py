@@ -12,6 +12,8 @@ class DebriefingContractTest(unittest.TestCase):
         cls.servercmds = (ROOT / "src/cgame/cg_servercmds.cpp").read_text(encoding="utf-8")
         cls.stats = (ROOT / "src/game/g_stats.cpp").read_text(encoding="utf-8")
         cls.scoreboard = (ROOT / "src/cgame/cg_scoreboard.cpp").read_text(encoding="utf-8")
+        cls.draw = (ROOT / "src/cgame/cg_draw.cpp").read_text(encoding="utf-8")
+        cls.multiview = (ROOT / "src/cgame/cg_multiview.cpp").read_text(encoding="utf-8")
 
     def test_startup_resets_score_request_throttle(self):
         startup = self.debriefing.split("void CG_Debriefing_Startup", 1)[1].split(
@@ -58,6 +60,32 @@ class DebriefingContractTest(unittest.TestCase):
         self.assertIn("cg.showScores || intermission", draw)
         self.assertNotIn("cg.predictedPlayerState.pm_type == PM_INTERMISSION", draw)
         self.assertIn("trap_Key_GetCatcher() & KEYCATCH_UI", draw)
+
+    def test_spectators_use_separate_neutral_paginated_panel(self):
+        team = self.scoreboard.split("static int WM_TeamScoreboard(", 1)[1].split(
+            "static void WM_SpectatorScoreboard(", 1
+        )[0]
+        self.assertNotIn("TEAM_SPECTATOR", team)
+        self.assertIn("const int total = cg.teamPlayers[team];", team)
+        self.assertIn("rowBottom - y", team)
+        spectator = self.scoreboard.split("static void WM_SpectatorScoreboard(", 1)[1].split(
+            "static int CG_SortByKills", 1
+        )[0]
+        self.assertIn('CG_TranslateString("SPECTATORS")', spectator)
+        self.assertIn("team != TEAM_SPECTATOR", spectator)
+        self.assertIn("shown < capacity", spectator)
+        self.assertIn("const int bottom = intermission ? 356 : 466;", self.scoreboard)
+        self.assertIn("WM_SpectatorScoreboard(x, x_right, spectatorY", self.scoreboard)
+        self.assertIn("key == K_MWHEELDOWN || key == K_MWHEELUP", self.debriefing)
+
+    def test_camera_names_retain_et_color_codes(self):
+        inset = self.draw.split("bool CG_DrawSpectatorMultiView( void ) {", 1)[1].split(
+            "void CG_DrawKillCam", 1
+        )[0]
+        self.assertIn("ci.name, foreground, qfalse, qtrue", inset)
+        self.assertIn("maxNameChars", inset)
+        self.assertIn("nameColor, qfalse, qtrue", self.multiview)
+        self.assertNotIn("colorYellow, qtrue, qtrue,", self.multiview)
 
     def test_endgame_awards_reset_connected_sorted_clients(self):
         self.assertIn("level.clients[level.sortedClients[i]].hasaward = qfalse;", self.stats)

@@ -2,6 +2,9 @@
 
 ## 3.2.3 — P0 Intermission/Debriefing
 
+- Linux module and quick builds passed at `ffb24e7` (50641819903 / 50641819818). Maintainer reports the scoreboard was already appearing before the change; the original failure is not reproduced and the fix is not proven in live gameplay. Multiplatform CI and complete end-of-map tests remain required.
+- Next P0 display fixes: separate spectators from Axis and Allies in a neutral paginated section; clip team rows above that panel and chat; use original ET player color codes for camera labels and legacy hover text. Source guards added; actual visual testing remains required.
+
 - Baseline `9bb64e3`: all three GitHub Actions workflows succeeded (integration matrix `50631496980`, Linux modules `50631496915`, quick `50631496920`).
 - Identified another client-side visibility issue: the debriefing draws chat and READY even if the scoreboard exits due to lingering live camera/pause/warmup state or stale predicted player state. The scoreboard now uses the same authoritative intermission snapshot as the debriefing entry point, while preserving the explicit UI-menu gate and normal live-play behavior.
 - Added source-level regression checks. New CI and actual ET:Legacy Windows end-of-map gameplay, scoreboard/awards tabs, READY and next-map transition checks are required before publication. No runtime validation is claimed.

@@ -1914,6 +1914,14 @@ void CG_Debriefing_KeyEvent( int key, qboolean down ) {
 			}
 			break;
 		case 0:
+			// Page through the team and spectator lists without editing chat.
+			if (key == K_MWHEELDOWN || key == K_MWHEELUP) {
+				if (down) {
+					if (key == K_MWHEELDOWN) ++cg.scorePage;
+					else if (cg.scorePage > 0) --cg.scorePage;
+				}
+				return;
+			}
 			break;
 		case 2:
 			if( BG_PanelButtonsKeyEvent( key, down, debriefPanelButtons ) ) {

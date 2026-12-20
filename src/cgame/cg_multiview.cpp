@@ -587,7 +587,8 @@ void CG_mvWindowOverlay(int pID, float b_x, float b_y, float b_w, float b_h, flo
 	else if(x == PC_FIELDOPS) { p_class = "^2F"; noSelectBorder = &colorMdGreen; }
 	else if(x == PC_COVERTOPS) { p_class = "^3C"; noSelectBorder = &colorMdYellow; }
 
-	CG_DrawStringExt( int(b_x + 1), int(b_y + b_h - (fh*2 + 1 + 2)), ci->name, colorWhite, qfalse, qtrue, int(fw), int(fh), 0);
+	vec4_t nameColor = {1.f, 1.f, 1.f, 1.f};
+	CG_DrawStringExt( int(b_x + 1), int(b_y + b_h - (fh*2 + 1 + 2)), ci->name, nameColor, qfalse, qtrue, int(fw), int(fh), 0);
 	CG_DrawStringExt( int(b_x + 1), int(b_y + b_h - (fh + 2)), va("%s^7%d", CG_TranslateString(p_class), ci->health), colorWhite, qfalse, qtrue, int(fw), int(fh), 0);
 
 	p_class = va("%d^1/^7%d", ci->ammoclip, ci->ammo);
@@ -767,9 +768,10 @@ void CG_mvOverlayDisplay(void)
 					int w = CG_DrawStrlen(cgs.clientinfo[pID].name) * (MVINFO_TEXTSIZE - 1);
 
 					CG_FillRect(x - 1 - w - 6, y + 1, w + 2, MVINFO_TEXTSIZE - 1 + 2, colorMdGrey);
+					vec4_t nameColor = {1.f, 1.f, 1.f, 1.f};
 					CG_DrawStringExt(x - w - 6, y + 1,
 									 cgs.clientinfo[pID].name,
-									 colorYellow, qtrue, qtrue,
+									 nameColor, qfalse, qtrue,
 									 MVINFO_TEXTSIZE-1,
 									 MVINFO_TEXTSIZE-1, 0);
 				}

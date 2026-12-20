@@ -7085,14 +7085,13 @@ bool CG_DrawSpectatorMultiView( void ) {
             ci.team == TEAM_AXIS ? cgs.media.axisFlag : cgs.media.alliedFlag);
         if (ci.cls >= PC_SOLDIER && ci.cls < NUM_PLAYER_CLASSES)
             CG_DrawPic(x + 20.f, y - 14.f, 12.f, 12.f, cgs.media.limboClassButtons[ci.cls]);
-        // Keep the original ET color codes; clip by measured visible glyphs.
-        constexpr float scale = .19f;
-        int limit = 1;
-        while (limit < MAX_NAME_LENGTH &&
-               CG_Text_Width_Ext(ci.name, scale, limit + 1, &cgs.media.limboFont1) <= width - 38.f)
-            ++limit;
-        CG_Text_Paint_Ext(x + 35.f, y - 4.f, scale, scale, foreground,
-            ci.name, 0, limit, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+        // Match the scoreboard's ET color-code-aware glyph renderer. It
+        // clips visible characters (not color escapes); each name has a local
+        // base color since CG_DrawStringExt updates the supplied color.
+        constexpr int nameCharWidth = 6, nameCharHeight = 9;
+        const int maxNameChars = static_cast<int>((width - 38.f) / nameCharWidth);
+        CG_DrawStringExt(static_cast<int>(x + 35.f), static_cast<int>(y - 13.f),
+            ci.name, foreground, qfalse, qtrue, nameCharWidth, nameCharHeight, maxNameChars);
         ++count;
     }
     }

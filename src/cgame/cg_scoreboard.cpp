@@ -852,7 +852,7 @@ static int WM_DrawInfoLine( int x, int y, float fade ) {
 }
 
 // CHRUKER: b035 - Added absolute maximum rows
-static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows, int absmaxrows ) {
+static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows, int absmaxrows, int rowBottom ) {
 	vec4_t hcolor;
 	float tempx, tempy;
 	int width;
@@ -867,11 +867,8 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 	width = INFO_TOTAL_WIDTH;
 
 	cg.teamPlayers[team] = 0;
-	int spectators = 0;
 	for (i = 0; i < cg.numScores; ++i) {
-		const int side = cgs.clientinfo[cg.scores[i].client].team;
-		if (side == team) ++cg.teamPlayers[team];
-		if (side == TEAM_SPECTATOR && (i % 2) == (team == TEAM_ALLIES ? 1 : 0)) ++spectators;
+		if (cgs.clientinfo[cg.scores[i].client].team == team) ++cg.teamPlayers[team];
 	}
 
 	// Calculate average ping
@@ -978,11 +975,16 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 	// CHRUKER: b076 - The math says char height + 2 * border width (1 pixel)
 	y += SMALLCHAR_HEIGHT + 2;
 
-	const int total = cg.teamPlayers[team] + spectators;
+	const int total = cg.teamPlayers[team];
+	// Reserve space for the separate spectator panel and intermission chat.
+	const int available = rowBottom - y;
+	if (maxrows > available / SMALLCHAR_HEIGHT) maxrows = available / SMALLCHAR_HEIGHT;
 	if (total > maxrows) {
 		maxrows = absmaxrows;
+		if (maxrows > available / MINICHAR_HEIGHT) maxrows = available / MINICHAR_HEIGHT;
 		use_mini_chars = qtrue;
 	}
+	if (maxrows <= 0) return y;
 	const int pages = total ? (total + maxrows - 1) / maxrows : 1;
 	const int first = (cg.scorePage % pages) * maxrows;
 	int ordinal = 0;
@@ -1047,25 +1049,38 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 		count++;
 	}
 
-	// Spectators share the same bounded page as the team.
-	for (i = 0; i < cg.numScores && count < maxrows; ++i) {
-		if (cgs.clientinfo[cg.scores[i].client].team != TEAM_SPECTATOR ||
-		    (i % 2) != (team == TEAM_ALLIES ? 1 : 0)) continue;
-		if (ordinal++ < first) continue;
-		++count;
-		// CHRUKER: b034 - Missing support for minichars; b035 - Using the flag instead
-		if( use_mini_chars ) {
-			WM_DrawClientScore_Small( x, y, &cg.scores[i], hcolor, fade );
-			y += MINICHAR_HEIGHT;
-		} else {
-			WM_DrawClientScore( x, y, &cg.scores[i], hcolor, fade );
-			y += SMALLCHAR_HEIGHT;
-		}
-	}
 
 	return y;
 }
 // -NERVE - SMF
+
+// Spectators are not members of either team. Give them one neutral panel
+// with its own count and page capacity, retaining the existing score renderer.
+static void WM_SpectatorScoreboard(int x, int xRight, int y, int width, int count,
+                                   int rows, float fade) {
+	if (count <= 0 || rows <= 0) return;
+	const int capacity = rows * 2;
+	const int pages = (count + capacity - 1) / capacity;
+	const int page = cg.scorePage % pages;
+	const int first = page * capacity;
+	vec4_t panel = { .10f, .11f, .12f, .90f * fade };
+	vec4_t header = { .24f, .26f, .28f, .95f * fade };
+	vec4_t textColor = { 1.f, 1.f, 1.f, fade };
+	CG_FillRect(x - 5, y, width + 5, 16 + rows * MINICHAR_HEIGHT, panel);
+	CG_FillRect(x - 5, y, width + 5, 16, header);
+	CG_Text_Paint_Ext(x, y + 11, .20f, .20f, textColor,
+	                  va("%s (%d)  %d/%d", CG_TranslateString("SPECTATORS"), count, page + 1, pages),
+	                  0, 0, 0, &cgs.media.limboFont1);
+	int ordinal = 0, shown = 0;
+	for (int i = 0; i < cg.numScores && shown < capacity; ++i) {
+		if (cgs.clientinfo[cg.scores[i].client].team != TEAM_SPECTATOR) continue;
+		if (ordinal++ < first) continue;
+		const int rowX = (shown % 2 == 0) ? x : xRight;
+		const int rowY = y + 16 + (shown / 2) * MINICHAR_HEIGHT;
+		WM_DrawClientScore_Small(rowX, rowY, &cg.scores[i], textColor, fade);
+		++shown;
+	}
+}
 
 static int CG_SortByKills( const void *a, const void *b ) {
 	const score_t *sa = (const score_t *)a;
@@ -1189,21 +1204,30 @@ qboolean CG_DrawScoreboard( void ) {
 		qsort( cg.scores, cg.numScores, sizeof(score_t), CG_SortByKills );
 	}
 
-	if ( cgs.gametype == GT_WOLF_STOPWATCH && ( cg.snap->ps.pm_type == PM_INTERMISSION ) ) {
-		y = WM_DrawInfoLine( x, 155, fade );
-
-		// CHRUKER: b035 - The maxrows has been split into one for when to use the mini chars and one for when to stop writing.
-		WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 8, 10 );
-		WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 8, 10 );
-	} else {
-		if(cg.snap->ps.pm_type == PM_INTERMISSION) {
-			WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 9, 12 );
-			WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 9, 12 );
-		} else {
-			WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 25, 33 );
-			WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 25, 33 );
-		} // b035
+	int spectatorCount = 0;
+	for (int i = 0; i < cg.numScores; ++i) {
+		if (cgs.clientinfo[cg.scores[i].client].team == TEAM_SPECTATOR) ++spectatorCount;
 	}
+	int spectatorRows = (spectatorCount + 1) / 2;
+	const int maxSpectatorRows = intermission ? 2 : 3;
+	if (spectatorRows > maxSpectatorRows) spectatorRows = maxSpectatorRows;
+	// Chat starts at y=360 in the debriefing. Never draw player rows under it.
+	const int bottom = intermission ? 356 : 466;
+	const int spectatorY = bottom - (spectatorRows ? 16 + spectatorRows * MINICHAR_HEIGHT : 0);
+	const int teamBottom = spectatorY - 4;
+
+	if ( cgs.gametype == GT_WOLF_STOPWATCH && intermission ) {
+		y = WM_DrawInfoLine( x, 155, fade );
+		WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 8, 10, teamBottom );
+		WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 8, 10, teamBottom );
+	} else if (intermission) {
+		WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 9, 12, teamBottom );
+		WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 9, 12, teamBottom );
+	} else {
+		WM_TeamScoreboard( x, y, TEAM_AXIS, fade, 25, 33, teamBottom );
+		WM_TeamScoreboard( x_right, y, TEAM_ALLIES, fade, 25, 33, teamBottom );
+	}
+	WM_SpectatorScoreboard(x, x_right, spectatorY, width, spectatorCount, spectatorRows, fade);
 
 	return qtrue;
 }
