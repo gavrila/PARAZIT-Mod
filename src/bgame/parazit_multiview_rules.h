@@ -17,6 +17,11 @@ inline bool MultiViewAccess(bool enabled, bool connected, bool freeSpectator,
                             bool axisAllowed, bool alliesAllowed) {
     return enabled && connected && freeSpectator && axisAllowed && alliesAllowed;
 }
+// Only deliberate activation may request a team change; auto refill cannot.
+inline bool MultiViewExplicitSpectatorSwitch(bool explicitActivation,
+        bool freeSpectator, bool intermission, bool bot) {
+    return explicitActivation && !freeSpectator && !intermission && !bot;
+}
 inline bool MultiViewCapacity(int viewerCount, int globalCount, bool spareEntities) {
     return viewerCount >= 0 && viewerCount < MultiViewWindowLimit &&
         globalCount >= 0 && globalCount < MultiViewGlobalLimit && spareEntities;

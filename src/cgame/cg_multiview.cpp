@@ -107,7 +107,8 @@ void CG_mvToggleView_f(void)
 void CG_mvToggleAll_f(void)
 {
 	if(!cg.demoPlayback) {
-		trap_SendClientCommand((cg.mvTotalClients > 0) ? "mvnone\n" : "mvall\n");
+		// The server owns the current view list and spectator team transition.
+		trap_SendClientCommand("mvactivate\n");
 	}
 }
 

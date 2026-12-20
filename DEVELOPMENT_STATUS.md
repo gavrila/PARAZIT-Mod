@@ -28,3 +28,7 @@ Development branch: parazit-3.0.0-development. Release baseline: v3.1.1 Beta 4 (
 | 3.2.2 | Integration, optimization, full build and release verification. |
 
 Source history is preserved in the first parent; the second parent is the released Beta 4. Do not mark any roadmap version complete solely on code review or partial CI.
+
+## v3.1.2 spectator regression checkpoint
+
+Explicit /mvactivate and /mvall request a normal server-side spectator team transition before allocating views. The client also checks its own scoreboard team info before drawing. Automatic refill remains spectator-only and cannot move playing team members. Native policy checks and manual TAB/limbo/team-change test cases added. Build and in-game validation pending.

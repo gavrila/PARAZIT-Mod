@@ -59,7 +59,8 @@ qboolean G_smvCommands(gentity_t *ent, char *cmd) {
     const bool none = !Q_stricmp(cmd, "mvnone");
     const bool toggle = !Q_stricmp(cmd, "mvactivate");
     if (!all && !axis && !allies && !add && !del && !none && !toggle) return qfalse;
-    if (!ent || !ent->client) return qtrue;
+    if (!ent || !ent->inuse || !ent->client ||
+        ent->client->pers.connected != CON_CONNECTED) return qtrue;
     // Cleanup is permitted even if a setting or permission has changed.
     if (none || (toggle && ent->client->pers.mvCount > 0)) {
         G_smvClearViews(ent);
@@ -74,6 +75,24 @@ qboolean G_smvCommands(gentity_t *ent, char *cmd) {
     if (!g_parazitMultiView.integer) {
         CP("print \"MultiView is disabled on this server.\\n\"");
         return qtrue;
+    }
+    // Explicit activation is a request to enter real spectator mode, not
+    // merely to draw camera windows while remaining on a playing team.
+    // The automatic per-frame refill never calls SetTeam.
+    const auto &cl = *ent->client;
+    const bool freeSpectator = cl.sess.sessionTeam == TEAM_SPECTATOR &&
+        cl.sess.spectatorState == SPECTATOR_FREE &&
+        !(cl.ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW));
+    if (parazit::MultiViewExplicitSpectatorSwitch(all || toggle, freeSpectator,
+            level.intermissiontime || level.intermissionQueued,
+            (ent->r.svFlags & SVF_BOT) != 0)) {
+        G_smvClearViews(ent);
+        // Use the ordinary server team transition (including max-lives
+        // restrictions, userinfo, ClientBegin, scoreboard and team lists).
+        if (!SetTeam(ent, "spectator", qfalse, (weapon_t)-1, (weapon_t)-1, qfalse)) {
+            CP("print \"Unable to enter spectator mode for MultiView.\\n\"");
+            return qtrue;
+        }
     }
     if (!G_MultiViewViewerAllowed(ent)) {
         G_smvClearViews(ent);

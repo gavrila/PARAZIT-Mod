@@ -400,3 +400,9 @@ These checks are planned, not recorded as passed.
 
 - [ ] Open PARAZIT Options > Welcome on an active server, verify hostname, class guidance, all navigation shortcuts, website/community confirmation, Esc and Continue. Check 4:3 and widescreen, custom menu list fallback, long/color-coded hostname, language rendering and no overlapping text.
 - [ ] Default auto-off: no new popup. Select Show next time, open the in-game menu and confirm one presentation, no repeat across menu openings, reconnect or map changes. Do not show again should persist while manual access remains available. Verify no forced popup in active play, loading, intermission or front-end.
+
+## MultiView — real spectator transition (pending runtime)
+
+- [ ] Join Axis, then explicitly run `/mvactivate`; after server team change verify TAB lists your own name under Spectators and only then cameras appear. Repeat from Allies and from limbo.
+- [ ] Verify ordinary `/team spectator` with automatic MultiView; cameras appear after free spectator state. With auto enabled, alive and dead playing-team members must never be moved automatically.
+- [ ] Verify disabled MultiView, intermission, max-lives denied team change, and locked-team access do not grant any camera views. Rejoin a playing team and confirm cameras disappear and TAB shows the new team. Test toggle with auto disabled and automatic refill with auto enabled.

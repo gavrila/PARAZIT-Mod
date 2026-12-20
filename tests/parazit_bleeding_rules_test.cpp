@@ -282,6 +282,12 @@ int main() {
         !MultiViewAccess(true, true, true, false, true) &&
         !MultiViewAccess(true, true, true, true, false),
         "MultiView requires free authorized spectator and permission for both teams");
+    check(MultiViewExplicitSpectatorSwitch(true, false, false, false) &&
+          !MultiViewExplicitSpectatorSwitch(false, false, false, false) &&
+          !MultiViewExplicitSpectatorSwitch(true, true, false, false) &&
+          !MultiViewExplicitSpectatorSwitch(true, false, true, false) &&
+          !MultiViewExplicitSpectatorSwitch(true, false, false, true),
+          "only explicit human activation outside intermission requests spectator team change");
     check(MultiViewCapacity(3, 31, true) && !MultiViewCapacity(4, 31, true) &&
         !MultiViewCapacity(3, 32, true) && !MultiViewCapacity(0, 0, false) &&
         !MultiViewCapacity(-1, 0, true), "MultiView has per-viewer and global portal caps");

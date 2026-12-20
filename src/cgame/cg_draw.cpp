@@ -6940,7 +6940,12 @@ bool CG_DrawSpectatorMultiView( void ) {
         cg.cameraMode || cg.showGameView || cg.scoreBoardShowing ||
         cg.intermissionStarted || !cg.refdef_current) return false;
     const auto &ps = cg.snap->ps;
-    if (ps.clientNum != cg.clientNum || ps.persistant[PERS_TEAM] != TEAM_SPECTATOR ||
+    // Require both server-issued own-client team info (used by the
+    // scoreboard) and the spectator snapshot before displaying feeds.
+    if (cg.clientNum < 0 || cg.clientNum >= MAX_CLIENTS ||
+        !cgs.clientinfo[cg.clientNum].infoValid ||
+        cgs.clientinfo[cg.clientNum].team != TEAM_SPECTATOR ||
+        ps.clientNum != cg.clientNum || ps.persistant[PERS_TEAM] != TEAM_SPECTATOR ||
         ps.pm_type != PM_SPECTATOR || (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
         ps.powerups[PW_BLACKOUT]) return false;
     const unsigned int mask = static_cast<unsigned int>(ps.powerups[PW_MVCLIENTLIST]);
