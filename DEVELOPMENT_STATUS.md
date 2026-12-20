@@ -32,3 +32,7 @@ Source history is preserved in the first parent; the second parent is the releas
 ## v3.1.2 spectator regression checkpoint
 
 Explicit /mvactivate and /mvall request a normal server-side spectator team transition before allocating views. The client also checks its own scoreboard team info before drawing. Automatic refill remains spectator-only and cannot move playing team members. Native policy checks and manual TAB/limbo/team-change test cases added. Build and in-game validation pending.
+
+## v3.1.2 display checkpoint
+
+Quick Linux qagame build and native tests passed for 59a9dc9 (run 50594366691). Display overflow controls moved to Combat HUD, crosshair names control restored on a dedicated row, and profile entry uses checked navigation to preserve the originating menu if the destination is missing. UI reload no longer reads an uninitialized menu name. Development Linux full module build (server/client/UI) added; actual game screenshots and interactions remain pending.

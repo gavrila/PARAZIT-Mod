@@ -1,0 +1,44 @@
+name: Development Linux client and server
+on:
+  push:
+    branches: [parazit-3.0.0-development]
+    paths:
+      - 'src/**'
+      - 'pak/**'
+      - 'tests/**'
+      - 'project/**'
+      - '.github/workflows/development-linux-modules.yml'
+permissions:
+  contents: read
+concurrency:
+  group: development-linux-modules-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  all-modules:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install native dependencies
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y build-essential python3 zip m4 libcurl4-openssl-dev
+      - name: Build server, client and UI
+        env:
+          PLATFORM: linux64
+        run: |
+          chmod +x project/info.py
+          make VARIANT=release all MODULES="src/lua src/sqlite3 src/jsoncpp src/base src/game src/cgame src/ui" -j2
+      - name: Native gameplay rules
+        run: |
+          g++ -std=c++17 -Isrc tests/parazit_bleeding_rules_test.cpp -o "$RUNNER_TEMP/rules"
+          "$RUNNER_TEMP/rules"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: development-linux64-modules
+          if-no-files-found: error
+          path: |
+            build.linux64-release/game/qagame.mp.x86_64.so
+            build.linux64-release/cgame/cgame.mp.x86_64.so
+            build.linux64-release/ui/ui.mp.x86_64.so

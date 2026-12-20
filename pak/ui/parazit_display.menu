@@ -60,15 +60,14 @@ menuDef {
 	SLIDER( LEFT_X+2, 274, (SUBWINDOW_WIDTH)-4, 10, "^7Compass Zoom:",         .2, 8, "cg_mapZoom" 1.2 1 7.43, "Set the amount of zoom for the compass." )
 
 	// Crosshair & Names
-	SUBWINDOW( LEFT_X, 294, (SUBWINDOW_WIDTH), 80, "^oCROSSHAIR & NAMES" )
+	SUBWINDOW( LEFT_X, 294, (SUBWINDOW_WIDTH), 90, "^oCROSSHAIR & NAMES" )
 	MULTI( LEFT_X+2, 310, (SUBWINDOW_WIDTH)-4, 10, "^7Fireteam HUD:", .2, 8, "cg_drawFireteamOverlay", cvarFloatList { "^dOff" 0 "^dStandard" 1 "^dHealth bars" 2 }, "Show fireteam details with optional health bars." )
-	//CHECKBOXACTIONBITFLAG( LEFT_X+140, 308, 60, 10, "Enable", .2, 10, 8, "cg_drawCrosshairNames", 1, togglecvarbit cg_drawCrosshairNames 1, "Enable Name Drawing" )
-	//CHECKBOXACTIONBITFLAG( LEFT_X+210, 320, 60, 10, "Ranks", .2, 10, 8, "cg_drawCrosshairNames", 2, togglecvarbit cg_drawCrosshairNames 2, "Draw Player Ranks" )
-	YESNO(  LEFT_X+2, 324, (SUBWINDOW_WIDTH)-4, 10, "^7Wounded Player Names:",  .2, 8, "cg_woundedNames",        "Draw names above players waiting for revives" )
-	YESNO(  LEFT_X+2, 336, (SUBWINDOW_WIDTH)-4, 10, "^7Descriptive Text:",      .2, 8, "cg_descriptiveText",     "Show Spectator Info" )
-	MULTI(  LEFT_X+2, 348, (SUBWINDOW_WIDTH)-4, 10, "^7Spectator Names:",      .2, 8, "cg_drawSpectatorNames",      cvarFloatList { "^dOff" 0 "^dShow (1)" 1 "^dShow (2)" 2 }, "Show spectator names" )
-	YESNO(  LEFT_X+2, 360, 142, 10, "^7Kill Notification:", .2, 8, "cg_drawKillNotifications", "Show kill notification" )
-	YESNO( LEFT_X+150, 360, 144, 10, "^7Disguise status:", .2, 8, "cg_parazitDisguiseStatus", "Label your own active disguise and briefly show disguise loss. No additional enemy detection." )
+	YESNO( LEFT_X+2, 322, (SUBWINDOW_WIDTH)-4, 10, "^7Crosshair Names:", .2, 8, "cg_drawCrosshairNames", "Show player names at the crosshair." )
+	YESNO(  LEFT_X+2, 334, (SUBWINDOW_WIDTH)-4, 10, "^7Wounded Player Names:",  .2, 8, "cg_woundedNames",        "Draw names above players waiting for revives" )
+	YESNO(  LEFT_X+2, 346, (SUBWINDOW_WIDTH)-4, 10, "^7Descriptive Text:",      .2, 8, "cg_descriptiveText",     "Show Spectator Info" )
+	MULTI(  LEFT_X+2, 358, (SUBWINDOW_WIDTH)-4, 10, "^7Spectator Names:",      .2, 8, "cg_drawSpectatorNames",      cvarFloatList { "^dOff" 0 "^dShow (1)" 1 "^dShow (2)" 2 }, "Show spectator names" )
+	YESNO(  LEFT_X+2, 370, 142, 10, "^7Kill Notification:", .2, 8, "cg_drawKillNotifications", "Show kill notification" )
+	YESNO( LEFT_X+150, 370, 144, 10, "^7Disguise status:", .2, 8, "cg_parazitDisguiseStatus", "Label your own active disguise and briefly show disguise loss. No additional enemy detection." )
 	// RECHTE SPALTE //
 
 	// Utilities
@@ -106,30 +105,46 @@ menuDef {
 	MULTI( RIGHT_X+2, 357, (SUBWINDOW_WIDTH)-4, 10, "^7Explosion Detail:", .2, 8, "cg_parazitExplosionDetail", cvarFloatList { "^dStock" 0 "^dSmoke" 1 "^dSmoke, debris and sound" 2 "^dFull with lighting" 3 }, "Add nearby effects; use Stock for the original effects" )
 	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dBrown Bundle" 1 "^dRed-Brown Bundle" 2 }, "Choose how unarmed dynamite looks" )
 
-	YESNO( RIGHT_X+2, 386, 142, 10, "^7Live stats:", .2, 8, "cg_liveStats", "Show score, kills and deaths." )
-	YESNO( RIGHT_X+150, 386, 144, 10, "^7Quick slots:", .2, 8, "cg_compactSelector", "Show selected weapon bank." )
+	BUTTON( 6, 394, SUBWINDOW_WIDTH, 18, "^7COMBAT HUD", .25, 14, close parazit_display ; open parazit_display_combat )
+	BUTTON( 308, 394, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )
+}
 
-	YESNO( RIGHT_X+2, 398, 142, 10, "^7Advanced health:", .2, 8, "cg_advancedHealthIndicator", "Show maximum health and low-health colors; Medics see teammate HP, distance and current injury severity." )
-	YESNO( RIGHT_X+150, 398, 144, 10, "^7Build progress:", .2, 8, "cg_constructionProgress", "Show construction/repair progress, with objective name and stage on compatible servers." )
+#undef WINDOW_HEIGHT
+#define WINDOW_HEIGHT 162
 
-	YESNO( RIGHT_X+2, 410, 142, 10, "^7Hitmarker:", .2, 8, "cg_hitmarker", "Visual feedback from your existing enemy hit notices. Hitsounds are controlled separately in Sound." )
-	MULTI( RIGHT_X+150, 410, 144, 10, "^7Hit colors:", .2, 8, "cg_hitmarkerPalette", cvarFloatList { "^dClassic" 0 "^dHigh-vis" 1 }, "Distinct colors/shapes for normal, head and confirmed elimination notices." )
-	SLIDER( RIGHT_X+2, 422, 142, 10, "^7Hit duration:", .2, 8, "cg_hitmarkerDuration" 300 100 750, "Marker duration in milliseconds." )
-	YESNO( RIGHT_X+150, 422, 144, 10, "^7Elimination cue:", .2, 8, "cg_hitmarkerElimination", "Show a distinct confirmed enemy elimination when Hitmarker is enabled." )
+menuDef {
+    name "parazit_display_combat"
+    visible 0
+    fullscreen 0
+    rect WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+    style WINDOW_STYLE_FILLED
+    onESC { close parazit_display_combat ; open parazit_display }
+    WINDOW( "^d Parazit ^7Combat HUD", 94 )
+    SUBWINDOW( LEFT_X, 32, SUBWINDOW_WIDTH, 92, "^oDAMAGE & STATUS" )
+    SUBWINDOW( RIGHT_X, 32, SUBWINDOW_WIDTH, 92, "^oCOMBAT FEEDBACK" )
+	YESNO( RIGHT_X+2, 48, 142, 10, "^7Live stats:", .2, 8, "cg_liveStats", "Show score, kills and deaths." )
+	YESNO( RIGHT_X+150, 48, 144, 10, "^7Quick slots:", .2, 8, "cg_compactSelector", "Show selected weapon bank." )
 
-	YESNO( LEFT_X+2, 398, 142, 10, "^7Damage direction:", .2, 8, "cg_damageIndicator", "Show the direction of your own incoming damage." )
-	MULTI( LEFT_X+150, 398, 144, 10, "^7Damage color:", .2, 8, "cg_damageIndicatorPalette", cvarFloatList { "^dRed" 0 "^dGold" 1 "^dCyan" 2 "^dWhite" 3 }, "Select a visible color; direction also uses shape and position." )
-	SLIDER( LEFT_X+2, 410, 142, 10, "^7Opacity:", .2, 8, "cg_damageIndicatorOpacity" 80 0 100, "Damage indicator opacity in percent." )
-	SLIDER( LEFT_X+150, 410, 144, 10, "^7Intensity:", .2, 8, "cg_damageIndicatorIntensity" 100 50 200, "Size of the damage indicator in percent." )
-	SLIDER( LEFT_X+2, 422, (SUBWINDOW_WIDTH)-4, 10, "^7Damage duration:", .2, 8, "cg_damageIndicatorDuration" 650 150 1500, "Damage indicator duration in milliseconds." )
-	YESNO( LEFT_X+2, 434, 142, 10, "^7Bleeding cue:", .2, 8, "cg_bleedingIndicator", "Show your own active bleeding state when the server enables the optional system." )
-	MULTI( LEFT_X+150, 434, 144, 10, "^7Shell shock:", .2, 8, "cg_shellShockEffects", cvarFloatList { "^dOff" 0 "^dScreen" 1 "^dScreen+Cam" 3 "^dAll" 7 }, "Client effects for server-enabled shell shock: 1 screen, 2 camera, 4 audio." )
+	YESNO( RIGHT_X+2, 60, 142, 10, "^7Health detail:", .2, 8, "cg_advancedHealthIndicator", "Show maximum health and low-health colors; Medics see teammate HP, distance and current injury severity." )
+	YESNO( RIGHT_X+150, 60, 144, 10, "^7Build progress:", .2, 8, "cg_constructionProgress", "Show construction/repair progress, with objective name and stage on compatible servers." )
 
-	YESNO( RIGHT_X+2, 434, 142, 10, "^7Kill feed anim.:", .2, 8, "cg_parazitKillFeedAnim", "Animate existing left-side/icon death popups only." )
-	SLIDER( RIGHT_X+150, 434, 144, 10, "^7Animation time:", .2, 8, "cg_parazitKillFeedAnimTime" 200 80 600, "Kill-feed entrance animation duration in milliseconds." )
+	YESNO( RIGHT_X+2, 72, 142, 10, "^7Hitmarker:", .2, 8, "cg_hitmarker", "Visual feedback from your existing enemy hit notices. Hitsounds are controlled separately in Sound." )
+	MULTI( RIGHT_X+150, 72, 144, 10, "^7Hit colors:", .2, 8, "cg_hitmarkerPalette", cvarFloatList { "^dClassic" 0 "^dHigh-vis" 1 }, "Distinct colors/shapes for normal, head and confirmed elimination notices." )
+	SLIDER( RIGHT_X+2, 84, 142, 10, "^7Hit duration:", .2, 8, "cg_hitmarkerDuration" 300 100 750, "Marker duration in milliseconds." )
+	YESNO( RIGHT_X+150, 84, 144, 10, "^7Kill cue:", .2, 8, "cg_hitmarkerElimination", "Show a distinct confirmed enemy elimination when Hitmarker is enabled." )
 
-	YESNO( LEFT_X+2, 446, (SUBWINDOW_WIDTH)-4, 10, "^7Objective progress:", .2, 8, "cg_parazitObjectiveProgress", "Own team map objectives: + complete, - open, X failed, ? not reported. Uses map script status." )
+	YESNO( LEFT_X+2, 60, 142, 10, "^7Damage dir.:", .2, 8, "cg_damageIndicator", "Show the direction of your own incoming damage." )
+	MULTI( LEFT_X+150, 60, 144, 10, "^7Damage color:", .2, 8, "cg_damageIndicatorPalette", cvarFloatList { "^dRed" 0 "^dGold" 1 "^dCyan" 2 "^dWhite" 3 }, "Select a visible color; direction also uses shape and position." )
+	SLIDER( LEFT_X+2, 72, 142, 10, "^7Opacity:", .2, 8, "cg_damageIndicatorOpacity" 80 0 100, "Damage indicator opacity in percent." )
+	SLIDER( LEFT_X+150, 72, 144, 10, "^7Intensity:", .2, 8, "cg_damageIndicatorIntensity" 100 50 200, "Size of the damage indicator in percent." )
+	SLIDER( LEFT_X+2, 84, (SUBWINDOW_WIDTH)-4, 10, "^7Damage duration:", .2, 8, "cg_damageIndicatorDuration" 650 150 1500, "Damage indicator duration in milliseconds." )
+	YESNO( LEFT_X+2, 96, 142, 10, "^7Bleeding cue:", .2, 8, "cg_bleedingIndicator", "Show your own active bleeding state when the server enables the optional system." )
+	MULTI( LEFT_X+150, 96, 144, 10, "^7Shell shock:", .2, 8, "cg_shellShockEffects", cvarFloatList { "^dOff" 0 "^dScreen" 1 "^dScreen+Cam" 3 "^dAll" 7 }, "Client effects for server-enabled shell shock: 1 screen, 2 camera, 4 audio." )
 
-	// Back Button
-	BUTTON( 6, 378, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )
+	YESNO( RIGHT_X+2, 96, 142, 10, "^7Kill feed anim.:", .2, 8, "cg_parazitKillFeedAnim", "Animate existing left-side/icon death popups only." )
+	SLIDER( RIGHT_X+150, 96, 144, 10, "^7Animation time:", .2, 8, "cg_parazitKillFeedAnimTime" 200 80 600, "Kill-feed entrance animation duration in milliseconds." )
+
+	YESNO( LEFT_X+2, 108, (SUBWINDOW_WIDTH)-4, 10, "^7Objective progress:", .2, 8, "cg_parazitObjectiveProgress", "Own team map objectives: + complete, - open, X failed, ? not reported. Uses map script status." )
+
+    BUTTON( 6, 134, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display_combat ; open parazit_display )
 }

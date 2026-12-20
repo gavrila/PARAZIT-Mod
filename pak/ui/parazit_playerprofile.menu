@@ -148,5 +148,5 @@ menuDef {
 	name "parazit_frontend_items"
 	visible 0
 	rect 0 0 640 480
-	BUTTON( 6, 200, 136, 18, "^7PLAYER PROFILE", 0.21, 14, close main ; open parazit_playerprofile )
+	BUTTON( 6, 200, 136, 18, "^7PLAYER PROFILE", 0.21, 14, uiScript parazitProfileNavigate main parazit_playerprofile )
 }

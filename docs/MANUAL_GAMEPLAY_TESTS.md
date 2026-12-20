@@ -406,3 +406,9 @@ These checks are planned, not recorded as passed.
 - [ ] Join Axis, then explicitly run `/mvactivate`; after server team change verify TAB lists your own name under Spectators and only then cameras appear. Repeat from Allies and from limbo.
 - [ ] Verify ordinary `/team spectator` with automatic MultiView; cameras appear after free spectator state. With auto enabled, alive and dead playing-team members must never be moved automatically.
 - [ ] Verify disabled MultiView, intermission, max-lives denied team change, and locked-team access do not grant any camera views. Rejoin a playing team and confirm cameras disappear and TAB shows the new team. Test toggle with auto disabled and automatic refill with auto enabled.
+
+## v3.1.2 Display navigation (pending runtime)
+
+- [ ] Open Display at 640x480 and widescreen. Verify Crosshair Names has its own row, no overlap, and toggles the existing cg_drawCrosshairNames setting.
+- [ ] Open Combat HUD, check every moved option is visible and editable, and verify BACK and ESC return to Display. Return from Display to PARAZIT Options.
+- [ ] Open Player Profile from the frontend and in game. If the destination is missing from an older media pack, the current menu remains visible and the console reports the missing target; otherwise verify normal entry and return.
