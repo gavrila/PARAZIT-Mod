@@ -36,6 +36,7 @@ jobs:
           python3 tests/crash_supervisor_test.py
           python3 tests/configuration_release_test.py
           python3 tests/combat_media_package_test.py
+          python3 tests/debriefing_contract_test.py
           python3 tests/player_profile_menu_test.py
   build:
     needs: preflight

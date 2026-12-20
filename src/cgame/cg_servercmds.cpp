@@ -1334,6 +1334,8 @@ static void CG_MapRestart( void ) {
     cgs.rpcsRoundAwards[0] = 0;
     cgs.rpcsCombatAwards[0] = 0;
     cgs.rpcsPerformanceAwards[0] = 0;
+    cgs.rpcsEndgameStats[0] = 0;
+    cgs.dbAwardsParsed = qfalse;
 	cg.timelimitWarnings = 0;
 	cgs.voteTime = 0;
 	cgs.dumpStatsTime = 0;

@@ -887,7 +887,7 @@ void G_BuildEndgameStats( void ) {
     G_BuildRoundAwards();
 
 	for( i = 0; i < level.numConnectedClients; i++ ) {
-		level.clients[ i ].hasaward = qfalse;
+		level.clients[level.sortedClients[i]].hasaward = qfalse;
 	}
 
 	*buffer = '\0';

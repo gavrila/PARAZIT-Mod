@@ -1241,6 +1241,7 @@ void CG_Debriefing_Startup( void ) {
 	cgs.dbPlayerKillsDeathsRecieved = qfalse;
 
 	cgs.dbLastRequestTime = 0;
+	cgs.dbLastScoreRequest = 0;
 	cgs.dbSelectedClient = cg.clientNum;
 
 	cgs.dbAwardsParsed = qfalse;
@@ -1575,6 +1576,9 @@ int QDECL CG_SortPlayersByXP( const void *a, const void *b ) {
 	int ca = *(int*)a;
 	int cb = *(int*)b;
 
+	if( !cgs.clientinfo[ca].infoValid && !cgs.clientinfo[cb].infoValid ) {
+		return 0;
+	}
 	if( !cgs.clientinfo[cb].infoValid ) {
 		return -1;
 	}
@@ -2040,7 +2044,7 @@ void CG_Debriefing_PlayerName_Draw( panel_button_t* button ) {
 clientInfo_t* CG_Debriefing_GetSelectedClientInfo( void ) {
 	clientInfo_t* ci;
 
-	if( cgs.dbSelectedClient < 0 || cgs.dbSelectedClient > MAX_CLIENTS ) {
+	if( cgs.dbSelectedClient < 0 || cgs.dbSelectedClient >= MAX_CLIENTS ) {
 		CG_Debrieing_SetSelectedClient( cg.clientNum );
 	}
 	
