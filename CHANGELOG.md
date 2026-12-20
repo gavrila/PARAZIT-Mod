@@ -1,5 +1,12 @@
 # PARAZIT-Mod changelog
 
+## 3.2.3 (Experimental)
+
+### Fixed
+
+- Reset score requests and award data between rounds, validate selected client indices and clear awards for connected players in sparse slots.
+- Run integration and native Linux checks on the 3.2.3 development branch.
+
 ## 3.2.2 (Development candidate)
 
 ### Modified

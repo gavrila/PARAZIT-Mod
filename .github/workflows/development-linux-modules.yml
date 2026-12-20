@@ -1,7 +1,7 @@
 name: Development Linux client and server
 on:
   push:
-    branches: [parazit-3.0.0-development]
+    branches: [parazit-3.0.0-development, parazit-3.2.3-development]
     paths:
       - 'src/**'
       - 'pak/**'
