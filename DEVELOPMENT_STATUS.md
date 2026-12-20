@@ -259,7 +259,7 @@ All 21 v3.1.x requirements completed and verified:
 | NoQuarter req 13 Improved Antilag | g_antilag.cpp exists |
 | NoQuarter req 14 Advanced Weapon Scripts | g_weaponscripts.cpp exists |
 | NoQuarter req 15 Security and Gameplay Fixes | Broad category, review needed |
-| Jaymod requirements (1-12) | Not addressed in v3.2.x |
+| Jaymod requirements (1-12) | 10 of 12 implemented, 2 pending (Prepare/Fight announcements) |
 | Xmod requirements (1-23) | Not addressed in v3.2.x |
 | N!tmod requirements (1-11) | Not addressed in v3.2.x |
 
