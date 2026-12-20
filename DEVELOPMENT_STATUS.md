@@ -16,8 +16,8 @@ Development branch: parazit-3.0.0-development. Release baseline: v3.1.1 Beta 4 (
 | --- | --- |
 | 3.1.2 | DONE - beta1 released: menu repairs (display overflow, crosshair names), Player Profile navigation, Spectator Cam regression (/mvactivate /mvall team transition), crosshair CVAR fixes, ForceCvar policy independence from anti-cheat. Linux full module build and native rules passed. |
 | 3.1.3 | DONE - beta1 released: Spectator Cam 2.0 four camera views (two per team when eligible), actual watched weapon, colored names, team/class icons, respect spectator rules. Linux full module build and native rules passed at 9b02b7d. |
-| 3.1.4 | In progress - Original anti-cheat icon with authoritative status; no bot or disabled-PRZAC icon. |
-| 3.1.5 | Pending - Audit existing suppression and extend only as needed. |
+| 3.1.4 | DONE - beta1 released: Original anti-cheat icon with authoritative status; no bot or disabled-PRZAC icon. Linux full and quick workflows passed at 266a47d. Visual tests pending. |
+| 3.1.5 | DONE - beta1 released: Audit existing suppression and extend only as needed. Client-only, default-off cg_parazitSuppression in Display. Existing ordinary and MG42 wall impact events with a valid hostile player trigger a local bounded screen-edge darkening only when near the local player's eye and unobstructed by solid geometry. Rate-limited fading, capped intensity and reset on map restart/respawn/transitions; shell shock takes precedence. Pure native rule tests cover radius, expiry, time rewind, accumulation and rate limiting. |
 | 3.1.6 | Pending - Last Stand. |
 | 3.1.7 | Pending - Weapon inspection. |
 | 3.1.8 | Pending - Helmet physics. |
