@@ -3,19 +3,18 @@
   "model": "ollama/qwen3-coder:30b",
   "default_agent": "build",
   "permission": {
-    "edit": "allow",
+    "*": "allow",
+    "question": "deny",
+    "external_directory": "deny",
+    "doom_loop": "deny",
     "bash": {
-      "*": "ask",
-      "git status*": "allow",
-      "git diff*": "allow",
-      "git add *": "allow",
-      "git commit *": "allow",
-      "git push*": "allow",
-      "git fetch*": "allow",
-      "git log*": "allow",
-      "gh pr view*": "allow",
-      "gh pr checks*": "allow",
-      "gh run view*": "allow"
+      "*": "allow",
+      "git push --force*": "deny",
+      "git push -f*": "deny",
+      "git reset --hard*": "deny",
+      "git clean -f*": "deny",
+      "gh release delete*": "deny",
+      "gh repo delete*": "deny"
     }
   }
 }

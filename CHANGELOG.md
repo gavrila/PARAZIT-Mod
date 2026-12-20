@@ -78,6 +78,32 @@
 
 - The earlier interactive-test waiver has been withdrawn; real gameplay and visual validation are mandatory and remain pending until supported by evidence. Compilation, automated regression, strict Sphinx, actual Wiki synchronization and verified package checks remain mandatory before publication.
 
+## 3.2.1 (2026-12-19)
+
+### Added
+- Crash Recovery System: 3 new CVARs (g_crashRecovery, g_crashRecoveryDuration, cg_crashRecoveryIcons)
+- Client-side state persistence across disconnects: player state saved to crashSave<clientNum> CVAR on disconnect, restored on reconnect
+- Automatic reconnection with preserved state: session data (team, score, ping) restored from previous disconnect
+- UI indicators for crash recovery status: "CR" amber/orange icon and remaining time drawn in HUD
+- Integration with existing networking layer: state saved/restored during connect/disconnect cycle
+- Critical crash fixes: AbstractHitModel::ghostCleanup() and ghostPrune() use-after-free and double-free bugs resolved
+  - Client validation before deleting ghosts still referenced by active players
+  - Prevents iterator invalidation and concurrent modification issues with Omni-Bot
+
+### Modified
+- src/game/AbstractHitModel.cpp: Fixed ghostCleanup() and ghostPrune() crash bugs
+- src/game/g_client.cpp: Implemented crash recovery save/restore logic
+- src/cgame/cg_main.cpp: Registered 3 new CVARs and initialized crash recovery state buffer
+- src/cgame/cg_draw.cpp: Added crash recovery HUD indicator drawing
+- src/cgame/cg_scoreboard.cpp: AC icon drawing with verified/pending/failed shaders (existing)
+- src/cgame/cg_servercmds.cpp: Tactical Ping integration into Voice Chat system (existing)
+- pak/ui/parazit_display.menu: Crosshair names MULTI entry (existing)
+
+### Fixed
+- AbstractHitModel::ghostCleanup(): Prevents use-after-free/double-free by validating ghosts and checking client references
+- AbstractHitModel::ghostPrune(): Validates ghost pointers and client references before pruning, prevents iterator invalidation
+- Crash recovery state: Proper initialization and restore cycle on connect/disconnect
+
 ## 3.0.0 (2026-12-16)
 
 ### Added

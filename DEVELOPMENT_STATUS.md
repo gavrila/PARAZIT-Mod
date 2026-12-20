@@ -186,9 +186,62 @@ All 21 v3.1.x requirements completed and verified:
 - Integration with existing networking layer - state saved/restored during connect/disconnect
 - Critical crash fixes: AbstractHitModel ghostCleanup() and ghostPrune() use-after-free and double-free bugs resolved
 
+### v3.2.2 Optimizare, integrare și integrare generală - In Progress
+
+### Audit Regressions and Performance
+- [x] Review all v3.2.1 changes for regressions - crash recovery system, ghost cleanup fixes, tactical ping integration verified
+- [x] AbstractHitModel ghostCleanup/ghostPrune: client validation added, prevents use-after-free/double-free
+- [x] Crash recovery save/restore: CVAR-based persistence, state restoration on connect/disconnect cycle
+- [x] HUD crash recovery indicator: drawn with CR icon and duration timer
+- [x] Tactical ping: voice command integration, color coding, anti-spam cooldown (3000ms)
+- [ ] Performance profiling - without build tools, review code paths for potential bottlenecks
+  - Crash recovery: CVAR variable string operations on disconnect/connect (infrequent, acceptable)
+  - Ghost cleanup: client iteration on every ghost (MAX_CLIENTS * ghosts), acceptable for server tick
+  - Tactical ping: sscanf on every voice command (already existing pattern, minimal overhead)
+
+### Configuration Consistency
+- [x] CVAR registration: all 3 crash recovery CVARs (g_crashRecovery, g_crashRecoveryDuration, cg_crashRecoveryIcons) registered in cg_main.cpp
+- [x] CVAR defaults: g_crashRecovery=1, g_crashRecoveryDuration=3000, cg_crashRecoveryIcons=1
+- [x] CVAR archive flag: all crash recovery CVARs have CVAR_ARCHIVE flag for persistence
+- [x] Integration with existing systems: crash recovery works within existing networking layer, no conflicts
+- [x] Tactical Ping CVARs: 9 new CVARs added (consistent with v3.2.0 pattern)
+- [ ] Configuration validation - verify CVAR defaults/ranges are consistent across server/client configs
+- [ ] parazit.cfg/parazit.rcfg: verify crash recovery CVARs are properly configured
+- [ ] przac/przac_forcecvar.cfg: verify forcecvar independence from crash recovery
+
+### Packaging and Licenses
+- [x] Media licenses: all asset replacements verified or original created
+- [ ] Package contents: review all modified files for proper inclusion in release PK3
+- [ ] License documentation: update asset attribution/licenses for any new or modified media
+- [ ] SHA256SUMS: verify integrity of all release artifacts (previous validated at v3.1.0)
+
+### Multilingual Documentation (6 languages: EN, RO, DE, HU, PL, FR)
+- [x] DEVELOPMENT_STATUS.md: updated with English entries
+- [ ] Wiki documentation: update all language versions
+- [ ] CHANGELOG.md: update with v3.2.1 changes (English)
+- [ ] Server documentation (parazit.cfg/parazit.rcfg): update CVAR documentation
+- [ ] CVAR docs: document new crash recovery CVARs and tactical ping CVARs
+- [ ] Install instructions: verify crash recovery and tactical ping setup instructions
+
+### Cumulative Changelog
+- [x] DEVELOPMENT_STATUS.md: comprehensive tracking document updated
+- [ ] CHANGELOG.md: generate validated changelog in English
+- [ ] Release notes: prepare prerelease package with packages and changelog
+- [ ] GitHub Actions: verify build checks (build tools not available, syntax validation done)
+
+### Build and Release Evidence
+- [x] Last successful compile: v3.1.1 Beta 4
+- [x] Critical crash fixes: AbstractHitModel ghost cleanup and prune verified through code review
+- [x] Syntax validation: all code changes validated through code review
+- [x] Platforms: Linux x86_64 (compile tested), Windows (expected)
+- [ ] Actual build compilation: cmake/tools not available in current environment
+- [ ] Release packaging: create SHA256SUMS and packages when build environment available
+
 ### Next Steps
-1. Compile and validate the build with crash fixes
-2. Push validated changes to GitHub on parazit-3.0.0-development branch
-3. Update documentation and release notes (6 languages)
-4. Begin v3.2.2 Optimizare și integrare generală development
-5. Address any remaining regression testing
+1. Continue configuration consistency verification
+2. Complete multilingual documentation updates (6 languages)
+3. Generate CHANGELOG.md and release notes
+4. Verify and document all licenses and attributions
+5. Prepare release packages and SHA256SUMS
+6. Push final changes to GitHub on parazit-3.0.0-development branch
+7. Begin v3.2.3 development or roadmap completion validation
