@@ -585,6 +585,10 @@ void CopyToBodyQue( gentity_t *ent ) {
 	}
 
 
+	// Consume the recorded pose so a second corpse from the same life cannot
+	// reuse a stale animation.
+	ent->client->torsoDeathAnim = ent->client->legsDeathAnim = -1;
+
 	VectorCopy ( body->s.pos.trBase, body->r.currentOrigin );
 	trap_LinkEntity (body);
 }
@@ -3041,6 +3045,8 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	client->lastStandDuration = 0;
 	client->nextSandbagAttemptTime = 0;
 	client->nextTacticalPingTime = 0;
+	// A corpse may only use the death animation recorded in this life.
+	client->torsoDeathAnim = client->legsDeathAnim = -1;
 	G_ResetBleeding(ent);
 	G_ResetBodyInjuries(ent);
 	G_ResetExplosionSlowdown(ent);

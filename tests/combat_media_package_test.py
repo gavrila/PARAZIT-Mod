@@ -138,6 +138,12 @@ class CombatMediaPackageTest(unittest.TestCase):
         self.assertIn("torsoDeath < animModel->numAnimations", corpse)
         self.assertIn("body->s.legsAnim = ent->client->legsDeathAnim;", corpse)
         self.assertIn("body->s.torsoAnim = ent->client->torsoDeathAnim;", corpse)
+        # The recorded pose is per life and is consumed exactly once.
+        spawn = client.split("void ClientSpawn( gentity_t *ent, qboolean revived )", 1)[1].split(
+            "G_UpdateSpawnCounts", 1
+        )[0]
+        self.assertIn("client->torsoDeathAnim = client->legsDeathAnim = -1;", spawn)
+        self.assertIn("ent->client->torsoDeathAnim = ent->client->legsDeathAnim = -1;", corpse)
         combat = (ROOT / "src/game/g_combat.cpp").read_text(encoding="utf-8")
         self.assertIn("ps.pm_time >= 0 ? self->client->ps.torsoAnim : -1", combat)
         self.assertIn("ps.pm_time >= 0 ? self->client->ps.legsAnim : -1", combat)
