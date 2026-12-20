@@ -299,7 +299,7 @@ Latched settings take effect after a restart.
 | `g_watermark` | `parazit` | `parazit` | set server watermark used for client display. |
 | `g_watermarkFadeAfter` | `60` | `60` | set amount of time before watermark begins to fade. |
 | `g_watermarkFadeTime` | `60` | `60` | set amount of time to fade watermark. |
-| `g_weapons` | `0` | `13754367` | Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Add 8388608 to unlock level-four secondary choices without granting XP. Bits 1 and 2 independently disable Sten and mobile MG42 heat. |
+| `g_weapons` | `0` | `13754367` | Weapon bitmask. Add 128 for underwater syringes, 256 for underwater pliers, 16384 for helmet restoration from ammo packs or 4194304 to disable heat on all weapons including mounts. Add 8388608 to unlock level-four secondary choices without granting XP. Bits 1 and 2 independently disable Sten and mobile MG42 heat. Bit 512 gives level-five Engineers the Bomb (WP_BOMB for Axis, WP_BOMB_ALLIES for Allies; selected and fired like a normal weapon, no console command); bit 2048 lets that Bomb damage movers. |
 | `g_weaponScriptsDir` | `empty` | `empty` (latched) | Custom weapon script directory. Must be distributed to clients; restart the map after changing. |
 | `g_weaponsenable` | `0` | `0` | enable/disable special weapons. |
 | `g_wolfrof` | `0` | `0` | enable/disable &rtcw:name; rate of fire. |
