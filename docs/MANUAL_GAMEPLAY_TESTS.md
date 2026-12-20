@@ -457,3 +457,8 @@ These checks are planned, not recorded as passed.
 ## HD tracers (v3.1.10)
 
 - [ ] Compare default stock style and cg_parazitTracerHD 1 with matching cg_tracerChance, width, length and speed. Verify same occurrence, path endpoints and visibility, no change to weapons/accuracy, no audio or additional information; electric sparks unchanged. Check close, long, mounted, water and flesh impacts, low/high FPS, widescreen and spectators; no tracer beyond impact after muzzle-tag shift or CVAR change.
+
+## Tactical Ping (v3.2.0)
+
+- [ ] Four clients across teams, including spectator/follow: default server 0 yields no marker. Enable 1 and use /vsay_team TacticalPing and /tacticalping aimed at static surface. Sender and live same-team clients get one fixed 5s marker/chat notice; opposing team, spectator/follow/limbo, bots and ignored senders receive no ping data. Inspect client console/reliable messages if available, not only visuals.
+- [ ] Reject public/buddy TacticalPing macro, long range/sky/no impact, player hit, dead sender, muted sender, pause and rapidly repeated attempts. Verify no position supplied by client is honored. Check four-second personal/1.5-second team limit, overwrite, expiration and team change/death/respawn/map restart. Toggle client preference and HUD; no stale marker after switching teams or following. Normal voice commands remain unchanged.

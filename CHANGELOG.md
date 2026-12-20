@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## 3.2.0 (Development)
+
+### Added
+
+- Optional team-only Tactical Ping through the existing voice chat route, using server-traced static map surfaces, voice mute/ignore/spam rules and a temporary client HUD marker. Default server setting off.
+
 ## 3.1.10 (Development)
 
 ### Added

@@ -959,6 +959,11 @@ typedef struct {
 		vec3_t origin;
 	} supportRequest;
 	struct {
+		int sender, team, start;
+		bool active;
+		vec3_t origin;
+	} tacticalPing;
+	struct {
 		int clientNum;
 		int status;
 		int expires;
@@ -2454,6 +2459,7 @@ extern	vmCvar_t		cg_cursorHints;
 extern	vmCvar_t		cg_letterbox;	//----(SA)	added
 extern	vmCvar_t		cg_tracerChance;
 extern vmCvar_t cg_parazitTracerHD;
+extern vmCvar_t cg_parazitTacticalPing;
 extern	vmCvar_t		cg_tracerWidth;
 extern	vmCvar_t		cg_tracerLength;
 extern	vmCvar_t		cg_tracerSpeed;

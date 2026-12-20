@@ -3027,6 +3027,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	client->lastStandStartTime = 0;
 	client->lastStandDuration = 0;
 	client->nextSandbagAttemptTime = 0;
+	client->nextTacticalPingTime = 0;
 	G_ResetBleeding(ent);
 	G_ResetBodyInjuries(ent);
 	G_ResetExplosionSlowdown(ent);

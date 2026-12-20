@@ -1306,6 +1306,7 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("throwback");
 	trap_AddCommand ("dropmagazine");
 	trap_AddCommand ("sandbags");
+	trap_AddCommand ("tacticalping");
 	trap_AddCommand ("say");
 	trap_AddCommand ("listbotgoals");
 	trap_AddCommand ("give");

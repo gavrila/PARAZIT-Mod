@@ -194,6 +194,7 @@ set g_parazitShellShockMaxDuration "9000"
 set g_parazitShellShockMinDamage "20"
 set g_parazitSniperBreath "0"
 set g_parazitSuspiciousStats "0"
+set g_parazitTacticalPing "0"
 set g_parazitWeaponMelee "0"
 set g_pickAnyWeapon "0"
 set g_playDead "0"
@@ -524,6 +525,8 @@ set lua_allowedModules ""
 // set g_parazitSniperBreath "0"
 // g_parazitSuspiciousStats: Enable private, non-punitive classic SMG review statistics (0: off, 1: on). Grant B/evidenceReview to trusted moderators; no automatic actions.
 // set g_parazitSuspiciousStats "0"
+// g_parazitTacticalPing: Enable team-only tactical pings from server-traced map surfaces using the voice chat system (0: off, 1: on).
+// set g_parazitTacticalPing "0"
 // g_parazitWeaponMelee: Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics.
 // set g_parazitWeaponMelee "0"
 // g_revenge: enables the revenge feature which announces when a player kills someone who recently killed them.
@@ -700,6 +703,8 @@ set lua_allowedModules ""
 // seta cg_parazitHelmetPhysics "0"
 // Optional original high-definition tracer gradient; stock tracer visibility rules and dimensions remain unchanged.
 // seta cg_parazitTracerHD "0"
+// Display authorized friendly tactical ping markers and their chat notices (0: off, 1: on).
+// seta cg_parazitTacticalPing "1"
 // Own disguise active/lost label.
 // seta cg_parazitDisguiseStatus "0"
 // Enhanced local view recoil.

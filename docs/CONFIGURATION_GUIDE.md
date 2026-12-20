@@ -122,3 +122,7 @@ These features are development candidates; visual gameplay validation has not ye
 ### HD tracers (3.1.10)
 
 Client: `/seta cg_parazitTracerHD 1` for the optional original gradient on existing bullet tracer effects. Default 0, no enforced policy and no new tracer events or audio.
+
+### Tactical Ping (3.2.0)
+
+Enable `set g_parazitTacticalPing "1"` on the test server. Players can use `/vsay_team TacticalPing` or `/tacticalping`, or bind a preferred key to `vsay_team TacticalPing`. This is a fixed map-surface ping, not a player tracking marker. The sender and live teammates receive one five-second marker and a team chat notice; ignored senders, spectators and enemies receive nothing. Client `cg_parazitTacticalPing 1` controls presentation. No new voice audio.

@@ -4,6 +4,7 @@
 #include "parazit_hud_values.h"
 #include "parazit_objective_rules.h"
 #include "parazit_suppression_rules.h"
+#include <bgame/parazit_tactical_ping_rules.h>
 #include "parazit_disguise_rules.h"
 #include <bgame/parazit_artillery_warning_rules.h>
 #include <bgame/parazit_multiview_rules.h>
@@ -6205,6 +6206,44 @@ static bool CG_SupportPosition( vec3_t position ) {
 	return true;
 }
 
+static void CG_DrawTacticalPing() {
+    if (!cg.tacticalPing.active) return;
+    const auto &ps = cg.snap->ps;
+    const int sender = cg.tacticalPing.sender;
+    const bool eligible = cg_parazitTacticalPing.integer && !cg.cameraMode &&
+        !cg.renderingThirdPerson && !cg.demoPlayback && cg.mvTotalClients == 0 &&
+        !cg.showGameView && !cg.zoomedBinoc && ps.clientNum == cg.clientNum &&
+        ps.pm_type == PM_NORMAL && ps.stats[STAT_HEALTH] > 0 &&
+        !(ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW)) &&
+        ps.persistant[PERS_TEAM] == cg.tacticalPing.team &&
+        sender >= 0 && sender < MAX_CLIENTS && cgs.clientinfo[sender].infoValid &&
+        cgs.clientinfo[sender].team == cg.tacticalPing.team;
+    if (!parazit::TacticalPingVisible(eligible, cg.time, cg.tacticalPing.start)) {
+        cg.tacticalPing = {};
+        return;
+    }
+    vec2_t point;
+    if (!WorldToScreen(cg.tacticalPing.origin, point) || cg.refdef.width <= 0 || cg.refdef.height <= 0) return;
+    const float screenWidth = Ccg_WideX(SCREEN_WIDTH);
+    const float x = point[0] * screenWidth / cg.refdef.width;
+    const float y = point[1] * SCREEN_HEIGHT / cg.refdef.height;
+    if (!(x > 18.f && x < screenWidth - 18.f && y > 45.f && y < SCREEN_HEIGHT - 40.f)) return;
+    const float alpha = Com_Clamp(0.f, 1.f,
+        (parazit::TacticalPingDuration - (cg.time - cg.tacticalPing.start)) / 500.f);
+    vec4_t color = {1.f, .75f, .20f, alpha};
+    vec4_t shadow = {.08f, .06f, .02f, .75f * alpha};
+    // Original four corner marker, fixed location; no tracking or wall outline.
+    CG_FillRect(x-9,y-9,18,18,shadow);
+    CG_FillRect(x-9,y-9,18,2,color);
+    CG_FillRect(x-9,y+7,18,2,color);
+    CG_FillRect(x-9,y-7,2,14,color);
+    CG_FillRect(x+7,y-7,2,14,color);
+    const int distance = int(Distance(ps.origin,cg.tacticalPing.origin) / OBJIND_UNITS_PER_METER + .5f);
+    const char* label = va("PING %d m", distance);
+    const float width = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
+    CG_DrawSmallStringColor(int(Com_Clamp(4.f,screenWidth-width-4.f,x-width*.5f)),int(y-25.f),label,color);
+}
+
 static void CG_DrawSupportMarker() {
 	vec3_t position;
 	if ( !CG_SupportPosition(position) ) {
@@ -6525,6 +6564,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawObjectiveStatus();
 				CG_DrawObjectiveDynamiteCountdown();
 				CG_DrawSupportMarker();
+				CG_DrawTacticalPing();
 				CG_DrawBleedingIndicator();
 				CG_DrawHitmarker();
 				CG_DrawDamageIndicator();

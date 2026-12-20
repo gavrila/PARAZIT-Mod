@@ -412,3 +412,5 @@ Active branch: `parazit-3.0.0-development`. The current recovery and feature che
 - 3.1.9: optional engineer sandbags candidate added, original generated media and runtime checklist; no verified live tests. Next: bullet tracers, team-only tactical ping, external crash supervisor and integration.
 
 - 3.1.10: optional original HD tracer texture candidate added, preserving authorization/selection and existing geometry; bounded moving tracer lifetime and muzzle endpoint fixes. No new audio or Bullet Whizz. Next: team-only tactical ping, external crash supervisor, integration.
+
+- 3.2.0: team-only Tactical Ping candidate through the voice chat route, server-traced fixed surface, rate-limited and client team-validated. Runtime privacy tests pending. Next: external crash supervisor and integration/release checks.

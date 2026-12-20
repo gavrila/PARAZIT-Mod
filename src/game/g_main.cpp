@@ -467,6 +467,7 @@ vmCvar_t        g_allowShareClip;
 vmCvar_t        g_parazitAmmoDrop;
 vmCvar_t        g_parazitAmmoDropLifetime;
 vmCvar_t        g_parazitSandbags;
+vmCvar_t        g_parazitTacticalPing;
 vmCvar_t        g_parazitLastStand;
 vmCvar_t        g_parazitLastStandDuration;
 vmCvar_t        g_parazitBleeding;
@@ -713,6 +714,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_medicChargeTime, "g_medicChargeTime", "45000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_parazitCPR, "g_parazitCPR", "0", CVAR_ARCHIVE, 0, qfalse, qtrue },
 	{ &g_parazitSandbags, "g_parazitSandbags", "0", CVAR_ARCHIVE },
+	{ &g_parazitTacticalPing, "g_parazitTacticalPing", "0", CVAR_ARCHIVE },
 	{ &g_parazitLastStand, "g_parazitLastStand", "0", CVAR_ARCHIVE },
 	{ &g_parazitLastStandDuration, "g_parazitLastStandDuration", "4000", CVAR_ARCHIVE },
 	{ &g_parazitBleeding, "g_parazitBleeding", "0", CVAR_ARCHIVE },

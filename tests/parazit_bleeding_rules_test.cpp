@@ -4,6 +4,7 @@
 #include "../src/cgame/parazit_helmet_physics_rules.h"
 #include "../src/game/parazit_sandbag_rules.h"
 #include "../src/cgame/parazit_tracer_rules.h"
+#include "../src/bgame/parazit_tactical_ping_rules.h"
 #include "../src/game/parazit_body_injury_rules.h"
 #include "../src/game/parazit_explosion_slowdown_rules.h"
 #include "../src/game/parazit_shell_shock_rules.h"
@@ -31,6 +32,17 @@ static void check(bool condition, const char* message) {
 
 int main() {
 	using namespace parazit;
+	check(TacticalPingRecipient(true,true,true,true,false) &&
+		!TacticalPingRecipient(true,true,true,false,false) &&
+		!TacticalPingRecipient(true,true,true,true,true) &&
+		!TacticalPingRecipient(true,false,true,true,false) &&
+		!TacticalPingRecipient(true,true,false,true,false) &&
+		!TacticalPingRecipient(false,true,true,true,false),
+		"tactical ping recipients are live connected same-team players not ignoring the sender");
+	check(TacticalPingVisible(true,5099,100) && !TacticalPingVisible(true,5100,100) &&
+		!TacticalPingVisible(true,99,100) && !TacticalPingVisible(false,100,100) &&
+		TacticalPingCoordinateValid(65536.) && !TacticalPingCoordinateValid(65537.),
+		"tactical ping validates bounded coordinates and expires");
 	check(TracerLengthValid(160.f) && !TracerLengthValid(0.f) && !TracerLengthValid(9000.f) &&
 		TracerWidthValid(.8f) && !TracerWidthValid(-1.f) &&
 		TracerTravelMs(450.f,4500.f) == 100 && !TracerTravelMs(450.f,0.f) &&

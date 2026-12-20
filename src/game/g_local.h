@@ -1025,6 +1025,7 @@ struct gclient_s {
 	int lastStandStartTime;
 	int lastStandDuration;
 	int nextSandbagAttemptTime;
+	int nextTacticalPingTime;
 	int			bleedStartTime;
 	int			bleedEndTime;
 	int			bleedNextTickTime;
@@ -1221,6 +1222,7 @@ typedef struct {
 	int mvAutoViewerCursor;
 
 	// intermission state
+	int parazitPingNext[2]; // rate limit each active team independently
 	int			intermissionQueued;		// intermission was qualified, but
 										// wait INTERMISSION_DELAY_TIME before
 										// actually going there so the last
@@ -2065,6 +2067,7 @@ extern vmCvar_t		g_debugConstruct;
 extern vmCvar_t		g_landminetimeout;
 
 extern vmCvar_t     g_parazitSandbags;
+extern vmCvar_t     g_parazitTacticalPing;
 extern vmCvar_t     g_parazitLastStand;
 extern vmCvar_t     g_parazitLastStandDuration;
 extern vmCvar_t		g_parazitBleeding;

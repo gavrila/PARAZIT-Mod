@@ -1,4 +1,5 @@
 #include <bgame/parazit_report_rules.h>
+#include <bgame/parazit_tactical_ping_rules.h>
 #include <bgame/parazit_compat.h>
 // cg_servercmds.c -- reliably sequenced text commands sent by the server
 // these are processed at snapshot transition time, so there will definately
@@ -2818,6 +2819,34 @@ static void CG_ServerCommand( void ) {
 
 	// The server sends only the local player's bleeding state; no other
 	// player's health, injury or location is disclosed.
+	if (!Q_stricmp(cmd, "xtacticalping")) {
+		if (!cg_parazitTacticalPing.integer || cg.demoPlayback || trap_Argc() != 6 || !cg.snap) return;
+		long values[5];
+		for (int i = 0; i < 5; ++i) {
+			const char *arg = CG_Argv(i + 1);
+			char *end = nullptr;
+			values[i] = strtol(arg, &end, 10);
+			if (end == arg || *end != '\0') return;
+		}
+		const playerState_t &ps = cg.snap->ps;
+		if (values[0] < 0 || values[0] >= MAX_CLIENTS ||
+		    (values[1] != TEAM_AXIS && values[1] != TEAM_ALLIES) ||
+		    ps.clientNum != cg.clientNum || ps.persistant[PERS_TEAM] != values[1] ||
+		    ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
+		    (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) ||
+		    (cg.nextSnap && cg.nextSnap->ps.persistant[PERS_TEAM] != values[1])) return;
+		const clientInfo_t &sender = cgs.clientinfo[values[0]];
+		if (!sender.infoValid || sender.team != values[1]) return;
+		for (int i = 2; i < 5; ++i)
+			if (!parazit::TacticalPingCoordinateValid(values[i])) return;
+		cg.tacticalPing.sender = static_cast<int>(values[0]);
+		cg.tacticalPing.team = static_cast<int>(values[1]);
+		cg.tacticalPing.start = cg.time;
+		cg.tacticalPing.active = true;
+		VectorSet(cg.tacticalPing.origin, values[2], values[3], values[4]);
+		CG_AddToTeamChat(va("%s^7: ^3Tactical ping", sender.name), cg.tacticalPing.sender, cg.tacticalPing.team);
+		return;
+	}
 	if (!Q_stricmp(cmd, "xbleed")) {
 		if (trap_Argc() != 2) return;
 		const char *active = CG_Argv(1);

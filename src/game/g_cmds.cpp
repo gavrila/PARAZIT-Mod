@@ -1,4 +1,5 @@
 #include <game/parazit_equipment_rules.h>
+#include <bgame/parazit_tactical_ping_rules.h>
 #include <bgame/impl.h>
 #include <bgame/chat_text.h>
 #include <omnibot/et/g_etbot_interface.h>
@@ -1910,6 +1911,58 @@ void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *id, qboo
 	}
 }
 
+// TacticalPing is a reserved team voice macro. The marker is computed
+// by the server, never from client-provided coordinates or target identity.
+static void G_TacticalPing(gentity_t *ent) {
+    if (!g_parazitTacticalPing.integer || !ent || !ent->client ||
+        cvars::gameState.ivalue != GS_PLAYING || level.intermissionQueued ||
+        level.match_pause != PAUSE_NONE) return;
+    gclient_t *cl = ent->client;
+    const playerState_t &ps = cl->ps;
+    const int team = cl->sess.sessionTeam;
+    const int sender = ent - g_entities;
+    if (sender < 0 || sender >= level.maxclients ||
+        !ent->inuse || cl->pers.connected != CON_CONNECTED || ent->health <= 0 ||
+        (team != TEAM_AXIS && team != TEAM_ALLIES) || cl->noclip ||
+        ps.pm_type != PM_NORMAL || ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW) ||
+        ps.eFlags & EF_PLAYDEAD || BG_PlayerMounted(ps.eFlags) ||
+        ::parazit::isClientMuted(sender)) return;
+    const int teamIndex = team == TEAM_AXIS ? 0 : 1;
+    if (cl->nextTacticalPingTime > level.timeCurrent ||
+        level.parazitPingNext[teamIndex] > level.timeCurrent) return;
+    cl->nextTacticalPingTime = level.timeCurrent + parazit::TacticalPingSenderDelay;
+    vec3_t start, direction, end;
+    VectorCopy(ps.origin, start);
+    start[2] += ps.viewheight;
+    AngleVectors(ps.viewangles, direction, nullptr, nullptr);
+    VectorMA(start, parazit::TacticalPingRange, direction, end);
+    trace_t tr;
+    trap_Trace(&tr, start, nullptr, nullptr, end, sender, MASK_SHOT);
+    // Mark only a static surface hit. No player tracking, enemy IDs,
+    // free spectator coordinates or through-wall server trace.
+    if (tr.startsolid || tr.allsolid || tr.fraction == 1.f ||
+        tr.entityNum != ENTITYNUM_WORLD || tr.surfaceFlags & SURF_SKY) {
+        trap_SendServerCommand(sender, "cp \"Aim at a nearby map surface to ping.\\n\"");
+        return;
+    }
+    for (int i = 0; i < 3; ++i)
+        if (!parazit::TacticalPingCoordinateValid(tr.endpos[i])) return;
+    level.parazitPingNext[teamIndex] = level.timeCurrent + parazit::TacticalPingTeamDelay;
+    for (int i = 0; i < level.maxclients; ++i) {
+        const gentity_t &other = g_entities[i];
+        if (!other.client || !other.inuse || other.r.svFlags & SVF_BOT) continue;
+        const gclient_t &recipient = *other.client;
+        if (!parazit::TacticalPingRecipient(true,
+            other.health > 0 && recipient.ps.pm_type == PM_NORMAL &&
+            !(recipient.ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)),
+            recipient.pers.connected == CON_CONNECTED,
+            recipient.sess.sessionTeam == team,
+            COM_BitCheck(recipient.sess.ignoreClients, sender))) continue;
+        trap_SendServerCommand(i, va("xtacticalping %d %d %d %d %d", sender, team,
+            int(tr.endpos[0]), int(tr.endpos[1]), int(tr.endpos[2])));
+    }
+}
+
 void G_Voice( gentity_t *ent, gentity_t *target, int mode, const char *id, qboolean voiceonly, string msg ) {
     if (!::parazit::checkClientNospam(ent - g_entities)) return;
 	int			j;
@@ -1932,6 +1985,11 @@ void G_Voice( gentity_t *ent, gentity_t *target, int mode, const char *id, qbool
 		return;
 
 	ent->voiceChatSquelch += (34000 / g_voiceChatsAllowed.integer);
+
+    if (id && !Q_stricmp(id, "TacticalPing")) {
+        if (mode == SAY_TEAM && !target) G_TacticalPing(ent);
+        return; // Never forward the reserved ID to public or buddy chat.
+    }
 
     // Do censor checks
 	if (g_censor.integer && !cmd::entityHasPermission( ent, priv::base::censorImmunity )) {
@@ -4228,6 +4286,8 @@ void ClientCommand( int clientNum ) {
             Q_strcat(ranks, sizeof(ranks), va("%d. %s^7  %d\n", j+1, name, kills[j]));
         }
         trap_SendServerCommand(clientNum, va("print \"%s\"", ranks));
+    } else if (!Q_stricmp(cmd, "tacticalping")) {
+        if (!::parazit::isClientMuted(clientNum)) G_Voice(ent, NULL, SAY_TEAM, "TacticalPing", qfalse, "");
     } else if (!Q_stricmp(cmd, "sandbags")) {
         G_PlaceSandbags(ent);
     } else if (!Q_stricmp(cmd, "weaponmelee")) {

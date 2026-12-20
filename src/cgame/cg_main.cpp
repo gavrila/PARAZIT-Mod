@@ -148,6 +148,7 @@ vmCvar_t	cg_gun_y;
 vmCvar_t	cg_gun_z;
 vmCvar_t	cg_tracerChance;
 vmCvar_t cg_parazitTracerHD;
+vmCvar_t cg_parazitTacticalPing;
 vmCvar_t	cg_tracerWidth;
 vmCvar_t	cg_tracerLength;
 vmCvar_t	cg_tracerSpeed;
@@ -499,6 +500,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_footsteps, "cg_footsteps", "1", CVAR_CHEAT },
 	{ &cg_tracerChance, "cg_tracerchance", "0.4", CVAR_CHEAT },
 	{ &cg_parazitTracerHD, "cg_parazitTracerHD", "0", CVAR_ARCHIVE },
+	{ &cg_parazitTacticalPing, "cg_parazitTacticalPing", "1", CVAR_ARCHIVE },
 	{ &cg_tracerWidth, "cg_tracerwidth", "0.8", CVAR_CHEAT },
 	{ &cg_tracerSpeed, "cg_tracerSpeed", "4500", CVAR_CHEAT },
 	{ &cg_tracerLength, "cg_tracerlength", "160", CVAR_CHEAT },
@@ -842,6 +844,7 @@ void CG_UpdateCvars( void ) {
                 cv->modificationCount = cv->vmCvar->modificationCount;
 
                 if (cv->vmCvar == &cg_parazitSuppression || cv->vmCvar == &cg_draw2D) cg.suppression = {};
+                if (cv->vmCvar == &cg_parazitTacticalPing || cv->vmCvar == &cg_draw2D) cg.tacticalPing = {};
                 if (cv->vmCvar == &cg_artilleryHints) cg.artilleryHintActive = false;
                 if (cv->vmCvar == &cg_parazitDisguiseStatus) cg.disguiseLost = {};
 

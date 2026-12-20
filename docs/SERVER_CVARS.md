@@ -229,6 +229,7 @@ Latched settings take effect after a restart.
 | `g_parazitShellShockMinDamage` | `20` | `20` | Minimum post-mitigation explosion damage that can trigger or refresh shell shock (clamped to 1-100). |
 | `g_parazitSniperBreath` | `0` | `0` | Enable optional stationary scoped breath control using Sprint and the existing stamina reservoir (0: off, 1: on). Faster stock spread recovery; no extra input binding. |
 | `g_parazitSuspiciousStats` | `0` | `0` | Enable private, non-punitive classic SMG review statistics (0: off, 1: on). Grant B/evidenceReview to trusted moderators; no automatic actions. |
+| `g_parazitTacticalPing` | `0` | `0` | Enable team-only tactical pings from server-traced map surfaces using the voice chat system (0: off, 1: on). |
 | `g_parazitWeaponMelee` | `0` | `0` | Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics. |
 | `g_password` | `none` | `server-private.cfg` | set password for connecting clients. |
 | `g_pickAnyWeapon` | `0` | `0` | allow players to pick up any weapon regardless of class. |
