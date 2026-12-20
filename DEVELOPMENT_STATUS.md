@@ -44,3 +44,7 @@ Both Linux workflows passed at 22e8bac (50594678605 and 50594678684). Fix the pr
 ## v3.1.3 spectator camera checkpoint (development)
 
 Linux server/client/UI and native tests passed for f31abc5 (50596498826). Manual all and automatic MultiView prefer two Axis/two Allies and replace surplus feeds when the other team becomes eligible. Camera titles use original colored names, team flags and class icons. Remote weapon models use snapshot weapon IDs and existing first-person media without replacing local predicted state. The first-person pose is approximate (idle/fire snapshot flags, no authoritative reload/aim animation). Replaying bounded model submissions instead of rerunning packet processing avoids duplicate audiovisual effects; particles and other non-model effects are not copied to the new insets. Build and visual runtime verification pending. No new release tag.
+
+## v3.1.4 PRZAC scoreboard icon (development)
+
+Linux full and quick workflows passed at 266a47d (50608643699, 50608643676). Replaced green AC text with an original amber pixel shield on both scoreboard layouts. Only the server-authorized, unexpired heartbeat status is displayed, never a claim of clean or verified integrity. No extra assets or shader dependencies. The icon reserves name-column width without shifting class/stat columns. Visual tests and build pending.

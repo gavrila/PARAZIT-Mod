@@ -424,3 +424,8 @@ These checks are planned, not recorded as passed.
 - [ ] With two eligible Axis and two Allies, verify four distinct feeds, original colored names including long names, correct team flag and class icon. Test manual /mvall and auto mode when one team joins late, and when players disconnect or change team.
 - [ ] Verify first-person held stock weapon and parts change when target switches weapons. Test engineer tools, rifles, SMGs, sniper zoom, prone and mounted weapons. Remote pose is approximate; no claim of exact reload, scope or firing animation.
 - [ ] Confirm other snapshot players/models appear in camera feeds without duplicating audio or advancing local weapon animation; main HUD and controls remain unchanged. Locked teams, limbo, follow and scoreboard must never show unauthorized feeds.
+
+## PRZAC scoreboard shield (pending runtime)
+
+- [ ] With PRZAC enabled and the authorized admin integrity setting active, verify an amber shield, not AC letters or a green verification check, for a human reporting a heartbeat. Verify normal and compact scoreboards, long colored names, ranks, roles and medals do not shift the statistics columns.
+- [ ] Without permission, with PRZAC disabled, with the client setting disabled, on bots or when status expires, no shield is displayed. Verify map restart, disconnect, slot reuse and privilege changes; a heartbeat is not proof of a clean scan.

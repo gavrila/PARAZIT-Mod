@@ -309,10 +309,45 @@ static const char* WM_ScoreboardName(const score_t* score, const clientInfo_t& c
 	}
 	const char* referee = cg_parazitScoreboardRoles.integer && client.refStatus > RL_NONE ? "^3R^7 " : "";
 	const char* caster = cg_parazitScoreboardRoles.integer && client.shoutcaster ? "^5SC^7 " : "";
-	const char* integrity = cg_parazitScoreboardIntegrity.integer && cg.time < cg.scoreboardIntegrityUntil &&
-	                        cg.scoreboardIntegrity[score->client] == 'H' ? "^2AC^7 " : "";
-	if (!*rank && !*referee && !*caster && !*integrity) return client.name;
-	return va("%s%s%s%s%s", rank, referee, caster, integrity, client.name);
+	if (!*rank && !*referee && !*caster) return client.name;
+	return va("%s%s%s%s", rank, referee, caster, client.name);
+}
+
+// The server only reports a PRZAC heartbeat, not verified or clean status.
+// Original pixel shield: amber means heartbeat present, never a green check.
+static bool WM_DrawIntegrityShield(const score_t* score, float x, float y, float size, float fade) {
+	if (!cg_parazitScoreboardIntegrity.integer || cg.time >= cg.scoreboardIntegrityUntil ||
+	    score->client < 0 || score->client >= MAX_CLIENTS ||
+	    cg.scoreboardIntegrity[score->client] != 'H') return false;
+
+	static const char* const pixels[] = {
+		"..#####..",
+		".#+++++#.",
+		"#+++++++#",
+		"#+*+++*+#",
+		"#*+***++#",
+		"#+++++++#",
+		".#+++++#.",
+		"..#+++#..",
+		"...###..."
+	};
+	const vec4_t border = { 0.19f, 0.12f, 0.04f, fade };
+	const vec4_t amber = { 0.84f, 0.50f, 0.10f, fade };
+	const vec4_t pulse = { 1.0f, 0.92f, 0.62f, fade };
+	const float cell = size / 9.0f;
+	for (int row = 0; row < 9; ++row) {
+		for (int col = 0; col < 9;) {
+			const char pixel = pixels[row][col];
+			int end = col + 1;
+			while (end < 9 && pixels[row][end] == pixel) ++end;
+			if (pixel != '.') {
+				CG_FillRect(x + col * cell, y + row * cell, (end - col) * cell, cell,
+				            pixel == '#' ? border : (pixel == '+' ? amber : pulse));
+			}
+			col = end;
+		}
+	}
+	return true;
 }
 
 static void WM_DrawClientScore( int x, int y, score_t *score, float *color, float fade ) {
@@ -424,6 +459,12 @@ static void WM_DrawClientScore( int x, int y, score_t *score, float *color, floa
 
 	// Draw name with reduced size (-30%) with shadow
 	{
+		if (maxchars > 2 && WM_DrawIntegrityShield(score, tempx, y + (SMALLCHAR_HEIGHT - 11) * 0.5f, 11, fade)) {
+			const int shieldWidth = 2 * SCORE_CHAR_WIDTH;
+			tempx += shieldWidth;
+			offset += shieldWidth;
+			maxchars -= 2;
+		}
 		int nameYOff = y + (SMALLCHAR_HEIGHT - SCORE_CHAR_HEIGHT) / 2;
 		const char* name = WM_ScoreboardName(score, *ci);
 		CG_DrawStringExt( int(tempx), nameYOff, name, hcolor, qfalse, qtrue, SCORE_CHAR_WIDTH, SCORE_CHAR_HEIGHT, maxchars );
@@ -648,6 +689,12 @@ static void WM_DrawClientScore_Small( int x, int y, score_t *score, float *color
 
 	// draw name with reduced size (-30%) with shadow
 	{
+		if (maxchars > 2 && WM_DrawIntegrityShield(score, tempx, y + (MINICHAR_HEIGHT - 9) * 0.5f, 9, fade)) {
+			const int shieldWidth = 2 * SCORE_MINI_WIDTH;
+			tempx += shieldWidth;
+			offset += shieldWidth;
+			maxchars -= 2;
+		}
 		int nameYOff = y + (MINICHAR_HEIGHT - SCORE_MINI_HEIGHT) / 2;
 		const char* name = WM_ScoreboardName(score, *ci);
 		CG_DrawStringExt( int(tempx), nameYOff, name, hcolor, qfalse, qtrue, SCORE_MINI_WIDTH, SCORE_MINI_HEIGHT, maxchars );
