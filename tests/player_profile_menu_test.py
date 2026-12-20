@@ -37,6 +37,20 @@ class PlayerProfileMenuTest(unittest.TestCase):
         self.assertRegex(profile, r'"\^7REFRESH".*uiScript parazitProfileRequest')
         self.assertRegex(profile, r'"\^7BACK".*uiScript parazitProfileBack')
 
+    def test_profile_and_leaderboard_keep_original_name_colors(self):
+        ui = ROOT / "pak/ui"
+        profile = (ui / "parazit_playerprofile.menu").read_text()
+        # The profile header shows the player's own (coloured) name CVAR.
+        self.assertIn('PROFILE_ROW( "player", 59, "name"', profile)
+        loader = (ROOT / "src/ui/ui_main.cpp").read_text(encoding="utf-8")
+        paint = loader.split("void Text_Paint_Ext", 1)[1].split("void Text_Paint(", 1)[0]
+        self.assertIn("Q_IsColorString( s )", paint)
+        # Server and client forward complete escapes instead of stripping them.
+        client = (ROOT / "src/cgame/cg_servercmds.cpp").read_text(encoding="utf-8")
+        self.assertIn("parazit::DisplayName(CG_Argv(3))", client)
+        server = (ROOT / "src/game/parazit_globals.cpp").read_text(encoding="utf-8")
+        self.assertIn("DisplayName(leaders[i].first)", server)
+
     def test_welcome_menu_registration_and_opt_in(self):
         ui = ROOT / "pak/ui"
         loader = (ROOT / "src/ui/ui_main.cpp").read_text(encoding="utf-8")
