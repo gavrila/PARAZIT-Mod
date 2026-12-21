@@ -75,7 +75,7 @@ def stage(destination, strict_private=False):
     # even if an existing private file was preserved in this output directory.
     # Explicit public-file allowlist: never copy a live server's keys, ACLs,
     # edited rules, caches, logs, databases or backup files into a release.
-    inputs = [ROOT / "pkg/antirush/antirush.cfg", ROOT / "pkg/gavrila.cfg"]
+    inputs = [ROOT / "pkg/antirush/antirush.cfg", ROOT / "pkg/parazit-bind.cfg"]
     inputs += sorted((ROOT / "pkg/antirush/maps").glob("*.cfg"))
     inputs += sorted((ROOT / "pkg/przac").glob("*.cfg"))
     inputs += sorted((ROOT / "pkg/mapscripts").glob("*.script"))

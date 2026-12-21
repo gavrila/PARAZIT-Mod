@@ -4,7 +4,7 @@
 
 - Add every new bindable player command to `PARAZIT Options > Key Bindings` in the same change that introduces it. Include a descriptive label, help text and any required parameters. Preserve each player's existing keys, warn about conflicts and verify that assigning, clearing and saving the binding works after restart. Cover the menu entry in the command's regression tests.
 - Maintain the three public templates under `parazit/`. Preserve their layout and chosen values when adding features. Keep live data and credentials private.
-- Add new configurable server switches to `parazit/parazit.cfg`. Review new client controls for `parazit/przac/przac_forcecvar.cfg` and add applicable approved rules exactly once. Keep personal preferences, server switches and commands out of ForceCvar. Update the optional `parazit/gavrila.cfg` for new player actions without reusing keys.
+- Add new configurable server switches to `parazit/parazit.cfg`. Review new client controls for `parazit/przac/przac_forcecvar.cfg` and add applicable approved rules exactly once. Keep personal preferences, server switches and commands out of ForceCvar. Update the optional `parazit/parazit-bind.cfg` for new player actions without reusing keys.
 - Run `python3 build-tools/generate_server_configs.py`, then `python3 build-tools/generate_client_reference.py`, then `python3 build-tools/generate_cvar_history.py`. Commit the generated package copies and references. Run `python3 tests/configuration_release_test.py` and verify all three files in packaged server configurations. Never auto-execute the player binds.
 
 

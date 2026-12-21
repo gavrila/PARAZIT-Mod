@@ -356,7 +356,7 @@ def merge_profile(profile, defaults):
 
 def public_files(config):
     files = {ROOT / "pkg/parazit.cfg.m4": config}
-    for relative in ("przac/przac_forcecvar.cfg", "gavrila.cfg"):
+    for relative in ("przac/przac_forcecvar.cfg", "parazit-bind.cfg"):
         files[ROOT / "pkg" / relative] = (ROOT / "parazit" / relative).read_text(encoding="utf-8")
     return files
 

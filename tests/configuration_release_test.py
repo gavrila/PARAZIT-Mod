@@ -34,7 +34,7 @@ class ReleaseConfigurationTest(unittest.TestCase):
 
     def test_player_bindings(self):
         keys = set()
-        for line in (ROOT / "parazit/gavrila.cfg").read_text().splitlines():
+        for line in (ROOT / "parazit/parazit-bind.cfg").read_text().splitlines():
             if not line.strip() or line.startswith("//"):
                 continue
             self.assertRegex(line, r'^bind [^ ]+ "[^";]+"$')
@@ -48,7 +48,7 @@ class ReleaseConfigurationTest(unittest.TestCase):
             dest = Path(temp)
             manifest = stage(dest, strict_private=True)
             check_private(dest)
-            for relative in ("parazit.cfg", "przac/przac_forcecvar.cfg", "gavrila.cfg"):
+            for relative in ("parazit.cfg", "przac/przac_forcecvar.cfg", "parazit-bind.cfg"):
                 self.assertIn(dest / relative, manifest)
                 self.assertEqual((dest / relative).read_text(), (ROOT / "parazit" / relative).read_text())
             self.assertFalse(server.active_settings((dest / "parazit.cfg").read_text()).keys() & client.policy().keys())
