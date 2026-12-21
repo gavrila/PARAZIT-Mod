@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## Unreleased
+
+### Modified
+
+- Ship the PARAZIT-Clan server settings and PRZAC rules in new builds. Include the optional 36-key player profile as a loose configuration file.
+
 ## 3.2.4 (Stable)
 
 ### Modified

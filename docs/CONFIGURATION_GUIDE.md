@@ -1,8 +1,8 @@
-# Configuration guide — 3.1.1 Beta 4
+# Configuration guide — PARAZIT-Clan
 
 ## Choose the correct file
 
-- `parazit.cfg`: server settings (`set`). The shipped template is `pkg/parazit.cfg.m4`.
+- `parazit.cfg`: server settings (`set`). The public source is `parazit/parazit.cfg`. Review Omni-bot and campaign paths before installation.
 - `przac/przac_forcecvar.cfg`: enforced client values (`forcecvar NAME VALUE`) and range restrictions (`sv_cvar NAME IN MIN MAX`). These are administrator policy, not client defaults.
 - Client `autoexec.cfg`: personal preferences (`seta`), subject to server enforcement.
 
@@ -36,7 +36,7 @@ Authorized human free spectators automatically receive up to four live camera in
 
 ## Enforced client profile
 
-The shipped profile uses the maintainer-selected values below. Administrators may remove individual force rules to restore player choice. Visual effects can affect accessibility and performance.
+The table shows selected rules. See the [complete policy](CLIENT_CVARS.md). Administrators may remove individual force rules to restore player choice. Visual effects can affect accessibility and performance.
 
 | CVAR | Forced value | Description |
 | --- | --- | --- |
@@ -46,11 +46,11 @@ The shipped profile uses the maintainer-selected values below. Administrators ma
 | `cg_constructionProgress` | 1 | Engineer construction/repair progress. |
 | `cg_parazitObjectiveProgress` | 1 | Own-team objective progress HUD. |
 | `cg_bleedingIndicator` | 1 | Private bleeding HUD; requires server bleeding. |
-| `cg_hitmarker` | 1 | Hitmarker body/head feedback. |
+| `cg_hitmarker` | 0 | Hitmarker body/head feedback. |
 | `cg_hitmarkerDuration` | 300 | Hitmarker duration in ms. |
 | `cg_hitmarkerPalette` | 1 | Hitmarker palette (0 or 1). |
-| `cg_hitmarkerElimination` | 1 | Confirmed elimination marker. |
-| `cg_hitmarkerEliminationSound` | 1 | Independent elimination sound. |
+| `cg_hitmarkerElimination` | 0 | Confirmed elimination marker. |
+| `cg_hitmarkerEliminationSound` | 0 | Independent elimination sound. |
 | `cg_damageIndicator` | 1 | Eight-sector damage indicator. |
 | `cg_damageIndicatorPalette` | 0 | Damage indicator color palette. |
 | `cg_damageIndicatorOpacity` | 80 | Damage indicator opacity percent. |
@@ -111,7 +111,7 @@ The [client registration and full PRZAC policy inventory](CLIENT_CVARS.md) lists
 
 - `set g_parazitLastStand "1"` — one eligible lethal firearm body hit leaves 1 HP per spawn, with a temporary 50% movement penalty and no immunity. Default 0. `g_parazitLastStandDuration "4000"` is bounded to 1000–10000 ms.
 - Client: `/bind i inspect` (example key) or `/inspect` starts or cancels the 1.5-second cosmetic firearm pose. Firing/reload cancels it.
-- Client: `/seta cg_parazitHelmetPhysics 1` — enhanced cosmetic lost-helmet physics, default 0. No forced policy entry.
+- Client: `/seta cg_parazitHelmetPhysics 1` — enhanced cosmetic lost-helmet physics, default 0. The clan profile enforces 1.
 
 These features are development candidates; visual gameplay validation has not yet been completed.
 
@@ -121,7 +121,7 @@ These features are development candidates; visual gameplay validation has not ye
 
 ### HD tracers (3.1.10)
 
-Client: `/seta cg_parazitTracerHD 1` for the optional original gradient on existing bullet tracer effects. Default 0, no enforced policy and no new tracer events or audio.
+Client: `/seta cg_parazitTracerHD 1` for the optional original gradient on existing bullet tracer effects. The compiled default is 0. The clan profile enforces 1.
 
 ### Tactical Ping (3.2.0)
 

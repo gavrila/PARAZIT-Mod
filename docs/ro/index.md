@@ -11,7 +11,7 @@ set g_weapons "13754367"
 ```
 
 ```cfg
-forcecvar cg_hitmarker 1
+forcecvar cg_hitmarker 0
 ```
 
 [Configuration reference (EN)](../CONFIGURATION_GUIDE.md) · [Server CVARs (EN)](../SERVER_CVARS.md) · [PRZAC (EN)](../PRZAC.md)
@@ -46,11 +46,11 @@ Elimină regula forcecvar pentru a reda jucătorului libertatea de alegere. Lini
 | `cg_constructionProgress` | 1 | 0 |
 | `cg_parazitObjectiveProgress` | 1 | 0 |
 | `cg_bleedingIndicator` | 1 | 0 |
-| `cg_hitmarker` | 1 | 0 |
+| `cg_hitmarker` | 0 | 0 |
 | `cg_hitmarkerDuration` | 300 | 300 |
 | `cg_hitmarkerPalette` | 1 | 0 |
-| `cg_hitmarkerElimination` | 1 | 0 |
-| `cg_hitmarkerEliminationSound` | 1 | 0 |
+| `cg_hitmarkerElimination` | 0 | 0 |
+| `cg_hitmarkerEliminationSound` | 0 | 0 |
 | `cg_damageIndicator` | 1 | 0 |
 | `cg_damageIndicatorPalette` | 0 | 0 |
 | `cg_damageIndicatorOpacity` | 80 | 80 |

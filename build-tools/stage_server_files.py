@@ -8,7 +8,7 @@ import re
 import shutil
 import sys
 
-from generate_server_configs import PRIVATE_CVARS, active_settings, generate, validate_templates
+from generate_server_configs import PRIVATE_CVARS, active_settings, validate_templates
 from generate_client_reference import policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,9 +60,6 @@ def prepare_private(destination, strict=False):
 
 
 def stage(destination, strict_private=False):
-    generated, _ = generate()
-    if (ROOT / "pkg/parazit.cfg.m4").read_text(encoding="utf-8") != generated:
-        raise ValueError("Stale cvar template; run build-tools/generate_server_configs.py")
     validate_templates()
     policy()
     destination = Path(destination)
@@ -78,7 +75,7 @@ def stage(destination, strict_private=False):
     # even if an existing private file was preserved in this output directory.
     # Explicit public-file allowlist: never copy a live server's keys, ACLs,
     # edited rules, caches, logs, databases or backup files into a release.
-    inputs = [ROOT / "pkg/antirush/antirush.cfg"]
+    inputs = [ROOT / "pkg/antirush/antirush.cfg", ROOT / "pkg/gavrila.cfg"]
     inputs += sorted((ROOT / "pkg/antirush/maps").glob("*.cfg"))
     inputs += sorted((ROOT / "pkg/przac").glob("*.cfg"))
     inputs += sorted((ROOT / "pkg/mapscripts").glob("*.script"))

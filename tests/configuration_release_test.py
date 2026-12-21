@@ -21,11 +21,37 @@ class ReleaseConfigurationTest(unittest.TestCase):
         self.assertEqual(client.render(), (ROOT / "docs/CLIENT_CVARS.md").read_text(encoding="utf-8"))
         self.assertEqual(history.render(), (ROOT / "docs/CVAR_HISTORY.md").read_text(encoding="utf-8"))
 
+    def test_profile_update(self):
+        profile = '// Keep order\nset g_Test   "7"\n'
+        defaults = ['set g_test "0"', 'set g_new "1"']
+        updated = server.merge_profile(profile, defaults)
+        self.assertTrue(updated.startswith(profile))
+        self.assertEqual(server.active_settings(updated), {"g_test": "7", "g_new": "1"})
+        self.assertEqual(server.merge_profile(updated, defaults), updated)
+        for bad in ('set G_TEST "1"', 'set rconpassword "x"', 'exec private.cfg'):
+            with self.assertRaises(ValueError):
+                server.merge_profile(profile + bad, defaults)
+
+    def test_player_bindings(self):
+        keys = set()
+        for line in (ROOT / "parazit/gavrila.cfg").read_text().splitlines():
+            if not line.strip() or line.startswith("//"):
+                continue
+            self.assertRegex(line, r'^bind [^ ]+ "[^";]+"$')
+            key = line.split()[1].lower()
+            self.assertNotIn(key, keys)
+            keys.add(key)
+        self.assertTrue(keys)
+
     def test_release_staging(self):
         with tempfile.TemporaryDirectory() as temp:
             dest = Path(temp)
             manifest = stage(dest, strict_private=True)
             check_private(dest)
+            for relative in ("parazit.cfg", "przac/przac_forcecvar.cfg", "gavrila.cfg"):
+                self.assertIn(dest / relative, manifest)
+                self.assertEqual((dest / relative).read_text(), (ROOT / "parazit" / relative).read_text())
+            self.assertFalse(server.active_settings((dest / "parazit.cfg").read_text()).keys() & client.policy().keys())
             self.assertNotIn(dest / "server-private.cfg", manifest)
             policy = dest / "przac/przac_forcecvar.cfg"
             self.assertEqual(policy.read_bytes(), (dest / "przac/defaults/przac_forcecvar.cfg").read_bytes())

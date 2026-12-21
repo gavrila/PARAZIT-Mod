@@ -332,16 +332,41 @@ def generate():
         'set lua_modules ""',
         'set lua_allowedModules ""',
     ])
-    config = "\n".join(lines) + "\n"
-    # Preserve the maintainer's commented quick reference as a maintained input
-    # rather than permitting manual edits to the generated release template.
-    appendix = (ROOT / "build-tools/config_quick_reference.txt").read_text(encoding="utf-8")
-    if any(line.strip() and not line.startswith("//") for line in appendix.splitlines()):
-        raise ValueError("The quick reference must contain comments only")
-    for name, value in re.findall(r'^// set (\w+) "([^"\r\n]*)"$', appendix, re.M):
-        if active_settings(config).get(name.lower()) != value:
-            raise ValueError(f"Stale commented server setting: {name}")
-    return config + "\n" + appendix, cvars
+    # The public clan profile owns ordering, comments and intentional overrides.
+    return merge_profile((ROOT / "parazit/parazit.cfg").read_text(encoding="utf-8"), lines), cvars
+
+
+def merge_profile(profile, defaults):
+    allowed = active_settings("\n".join(defaults))
+    allowed.update({f"g_banner{i}": "" for i in range(1, 7)})
+    for number, line in enumerate(profile.splitlines(), 1):
+        if line.strip() and not line.lstrip().startswith("//") and not active_settings(line):
+            raise ValueError(f"Expected a quoted server setting or comment on profile line {number}")
+    values = active_settings(profile)
+    unknown = values.keys() - allowed.keys()
+    if unknown:
+        raise ValueError(f"Unknown, retired or private server settings: {sorted(unknown)}")
+    if values.get("g_banips"):
+        raise ValueError("Keep live IP lists out of the public profile")
+    missing = [line for line in defaults if line.split()[1].lower() not in values]
+    if missing:
+        profile = profile.rstrip() + "\n\n// New server settings\n" + "\n".join(missing) + "\n"
+    return profile
+
+
+def public_files(config):
+    files = {ROOT / "pkg/parazit.cfg.m4": config}
+    for relative in ("przac/przac_forcecvar.cfg", "gavrila.cfg"):
+        files[ROOT / "pkg" / relative] = (ROOT / "parazit" / relative).read_text(encoding="utf-8")
+    return files
+
+
+def check_profile(config):
+    if (ROOT / "parazit/parazit.cfg").read_text(encoding="utf-8") != config:
+        raise ValueError("Update the public profile with build-tools/generate_server_configs.py")
+    for path, content in public_files(config).items():
+        if path.read_text(encoding="utf-8") != content:
+            raise ValueError(f"Stale {path.name}. Run build-tools/generate_server_configs.py")
 
 
 def cvar_reference(config, cvars):
@@ -401,8 +426,8 @@ def active_settings(text):
 
 
 def validate_templates():
-    registry = registrations()
-    all_values = {}
+    config, registry = generate()
+    check_profile(config)
     owners = {}
     counts = {}
     for filename in ("server.cfg", "parazit.cfg", "server-private.cfg"):
@@ -412,7 +437,6 @@ def validate_templates():
         for name, value in values.items():
             if name in owners:
                 raise ValueError(f"Duplicate {name}: {owners[name]} and {filename}")
-            all_values[name] = value
             owners[name] = filename
         if filename == "server-private.cfg":
             if set(values) != PRIVATE_CVARS or any(values.values()):
@@ -423,8 +447,6 @@ def validate_templates():
             expected_owner = "server-private.cfg" if key in PRIVATE_CVARS else "server.cfg" if key in HOST_CVARS else "parazit.cfg"
             if owners.get(key) != expected_owner:
                 raise ValueError(f"Missing or misplaced {cvar.name}; expected {expected_owner}")
-            if expected_owner == "parazit.cfg" and all_values[key] != STARTER_OVERRIDES.get(cvar.name, cvar.default):
-                raise ValueError(f"Default/starter mismatch for {cvar.name}")
         elif key in owners:
             raise ValueError("Read-only/state/development setting must not be active: " + cvar.name)
     return counts
@@ -436,7 +458,8 @@ def main():
     args = parser.parse_args()
     content, cvars = generate()
     outputs = {
-        ROOT / "pkg/parazit.cfg.m4": content,
+        ROOT / "parazit/parazit.cfg": content,
+        **public_files(content),
         ROOT / "docs/SERVER_CVARS.md": cvar_reference(content, cvars),
     }
     for target, expected in outputs.items():

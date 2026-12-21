@@ -4,6 +4,14 @@ A **Wolfenstein: Enemy Territory** mod with Engineer equipment, spectator camera
 
 **[Download 3.2.4 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/download/v3.2.4/PARAZIT-Mod-3.2.4-Full.zip)** · [All platforms and checksums](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.4) · [Activare în română](docs/ACTIVATION_3.2.4.md) · [Changelog](CHANGELOG.md)
 
+## PARAZIT-Clan configuration
+
+[Server settings](parazit/parazit.cfg) · [PRZAC rules](parazit/przac/przac_forcecvar.cfg) · [Optional player binds](parazit/gavrila.cfg)
+
+These files are the current profile for new builds. For 3.2.4 Stable, download them separately or use the [supplementary clan archive](https://github.com/gavrila/PARAZIT-Mod/raw/refs/heads/main/.github/downloads/PARAZIT-Clan-3.2.4-Config.zip). Keep the folder layout. Review the Linux Omni-bot path, campaign settings and PRZAC policy before deploying. Back up existing files and keep credentials in `server-private.cfg`.
+
+Players can put `gavrila.cfg` in the local `parazit/` directory, save their bindings with `/writeconfig backup_gavrila.cfg` and run `/exec gavrila.cfg`. This replaces 36 bindings including NumPad 1–6. MultiView can switch you to spectator. Change the example player ID 3 as needed.
+
 ## Get started
 
 1. Back up your SQLite database and private configuration. Install the matching server module and `parazit-3.2.4.pk3`. Move old PK3s and local Bomb test overrides outside the active mod folder.

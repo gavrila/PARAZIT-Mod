@@ -20,8 +20,8 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_ammoUnlimited` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_animspeed` | `1` | `CVAR_CHEAT` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_animState` | `0` | `CVAR_CHEAT` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
-| `cg_announcer` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
-| `cg_announcer` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `cg_announcer` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | See source and game options. |
+| `cg_announcer` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `1` | See source and game options. |
 | `cg_artilleryHints` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_atmosphericEffects` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | See source and game options. |
 | `cg_autoAction` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
@@ -93,9 +93,9 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_descriptiveText` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_djHeight` | `1.4` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_doubleJump` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
-| `cg_draw2D` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_draw2D` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | See source and game options. |
 | `cg_drawBuddies` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
-| `cg_drawCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_drawCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | See source and game options. |
 | `cg_drawClock` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_drawCompass` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_drawCompass` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
@@ -142,10 +142,10 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_gunX` | `0` | `CVAR_CHEAT` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_gunY` | `0` | `CVAR_CHEAT` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_gunZ` | `0` | `CVAR_CHEAT` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
-| `cg_hitmarker` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Hitmarker body/head feedback. |
+| `cg_hitmarker` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | Hitmarker body/head feedback. |
 | `cg_hitmarkerDuration` | `300` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `300` | Hitmarker duration in ms. |
-| `cg_hitmarkerElimination` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Confirmed elimination marker. |
-| `cg_hitmarkerEliminationSound` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Independent elimination sound. |
+| `cg_hitmarkerElimination` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | Confirmed elimination marker. |
+| `cg_hitmarkerEliminationSound` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | Independent elimination sound. |
 | `cg_hitmarkerPalette` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Hitmarker palette (0 or 1). |
 | `cg_hitmode` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_hitsounds` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
@@ -180,7 +180,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_messagePlayerName` | `empty` | `CVAR_TEMP` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_messageType` | `1` | `CVAR_TEMP` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_misc` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
-| `cg_muzzleFlash` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_muzzleFlash` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | See source and game options. |
 | `cg_noAmmoAutoSwitch` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_noAmmoAutoSwitch` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `cg_noCharge` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
@@ -209,7 +209,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitDynamiteVariant` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | 0 stock, 1 brown bundle, 2 red-brown bundle; unarmed only. |
 | `cg_parazitExplosionDetail` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra explosion detail. |
 | `cg_parazitHeadshotSound` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Headshot sound preference. |
-| `cg_parazitHelmetPhysics` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Optional cosmetic helmet tumble and damped bounce (0: stock, 1: enhanced). |
+| `cg_parazitHelmetPhysics` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Optional cosmetic helmet tumble and damped bounce (0: stock, 1: enhanced). |
 | `cg_parazitImpactEffects` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra bullet impact detail. |
 | `cg_parazitKillCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Private death camera; server authorization required. |
 | `cg_parazitKillDetails` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Kill details display. |
@@ -229,8 +229,8 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitSniperBreath` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitSupportCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Support request inset. |
 | `cg_parazitSuppression` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Visual suppression from nearby hostile impacts. |
-| `cg_parazitTacticalPing` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Display authorized friendly tactical ping markers and their chat notices (0: off, 1: on). |
-| `cg_parazitTracerHD` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Optional original high-definition tracer gradient; stock tracer visibility rules and dimensions remain unchanged. |
+| `cg_parazitTacticalPing` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Display authorized friendly tactical ping markers and their chat notices (0: off, 1: on). |
+| `cg_parazitTracerHD` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Optional original high-definition tracer gradient; stock tracer visibility rules and dimensions remain unchanged. |
 | `cg_parazitWeaponRecoil` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Enhanced local view recoil. |
 | `cg_parazitWoundEffects` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Enhanced wound visuals; requires cg_showblood. |
 | `cg_parazitWoundIntensity` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `100` | Wound intensity 25-200 percent. |
@@ -261,8 +261,8 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_selectedPlayerName` | `empty` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `cg_shadows` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_shellShockEffects` | `7` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `7` | Mask: 1 screen, 2 camera, 4 audio; 0 off. |
-| `cg_showblood` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
-| `cg_showblood` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `cg_showblood` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | See source and game options. |
+| `cg_showblood` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `1` | See source and game options. |
 | `cg_showmiss` | `0` | `0` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_sk5_battle` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_sk5_cvops` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
@@ -299,7 +299,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_useWeapsForZoom` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `cg_voiceSpriteTime` | `6000` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_voicespritetime` | `6000` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
-| `cg_watermarkOpacity` | `1.0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_watermarkOpacity` | `1.0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1.0` | See source and game options. |
 | `cg_weaponCycleDelay` | `150` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_weapons` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_weaponsenable` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
@@ -544,7 +544,6 @@ The module registration inventory does not establish a default for these engine-
 | `cl_pitchspeed` | `140` |
 | `cl_yawspeed` | `140` |
 | `com_maxfps` | `30 .. 500` |
-| `r_ambientScale` | `0.5` |
 | `r_colorMipLevels` | `0` |
 | `r_drawentities` | `1` |
 | `r_drawworld` | `1` |
@@ -553,7 +552,6 @@ The module registration inventory does not establish a default for these engine-
 | `r_lightmap` | `0` |
 | `r_lodcurveerror` | `60 .. 500` |
 | `r_picmip` | `0 .. 2` |
-| `r_primitives` | `2` |
 | `r_showmodelbounds` | `0` |
 | `r_shownormals` | `0` |
 | `r_showtris` | `0` |

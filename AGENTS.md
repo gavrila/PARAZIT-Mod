@@ -1,5 +1,12 @@
 # Project rules
 
+## Public clan profile for every future release
+
+- Maintain the three public templates under `parazit/`. Preserve their layout and chosen values when adding features. Keep live data and credentials private.
+- Add new configurable server switches to `parazit/parazit.cfg`. Review new client controls for `parazit/przac/przac_forcecvar.cfg` and add applicable approved rules exactly once. Keep personal preferences, server switches and commands out of ForceCvar. Update the optional `parazit/gavrila.cfg` for new player actions without reusing keys.
+- Run `python3 build-tools/generate_server_configs.py`, then `python3 build-tools/generate_client_reference.py`, then `python3 build-tools/generate_cvar_history.py`. Commit the generated package copies and references. Run `python3 tests/configuration_release_test.py` and verify all three files in packaged server configurations. Never auto-execute the player binds.
+
+
 > **Current development continuation:** Work exclusively on `parazit-3.0.0-development` for the 3.1.2–3.2.2 recovery roadmap. `DEVELOPMENT_STATUS.md` is the current checkpoint; PR #21 and the old development branch are historical. The 3.2.2 candidate is experimental. Keep the existing Stable publication gate until verified runtime evidence and explicit maintainer authorization; do not force-push or restart a production server.
 
 > **Post-release continuation (historical):** v3.0.0 was published and PR #20 merged. New development belongs on `parazit-post-3.0-development` (PR #21), using `docs/development/post-3.0-roadmap.md` as the active work register. The 3.0.0 plan below is historical; preserve the released baseline and permanent removals.
