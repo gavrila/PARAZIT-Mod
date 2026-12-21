@@ -1,0 +1,64 @@
+name: Publish verified 3.2.4 Stable
+on:
+  push:
+    branches: [release/3.2.4]
+    paths: [.github/workflows/publish-324.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    if: github.repository == 'gavrila/PARAZIT-Mod'
+    env:
+      TARGET: b6f10c82d140b3c5fa6b28905f729445d3498ce7
+      GH_REPO: gavrila/PARAZIT-Mod
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Confirm tested revision and download immutable artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for run in 50843698858 50843698677 50843698772; do
+            gh api "repos/$GH_REPO/actions/runs/$run" | jq -e --arg sha "$TARGET" '.head_sha==$sha and .conclusion=="success"'
+          done
+          gh api "repos/$GH_REPO/actions/artifacts/17457436005/zip" > package.zip
+          echo "d5c9cfe41d2324e94e7c54afb796adc2c166e012b7563aa7918c02a632c42793  package.zip" | sha256sum -c
+          unzip -q package.zip -d release
+      - name: Check packages and bundled notices
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum -c SHA256SUMS.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          files = {p.name for p in Path('.').iterdir()} - {'SHA256SUMS.txt'}
+          assert files == {line.split()[-1].lstrip('*') for line in Path('SHA256SUMS.txt').read_text().splitlines() if line}
+          for f in files:
+              if f.endswith(('.zip','.pk3')):
+                  with zipfile.ZipFile(f) as z:
+                      assert z.testzip() is None
+          for f,names in [('PARAZIT-Mod-3.2.4-Full.zip',['LICENSE','ASSET_LICENSE.txt','THIRD_PARTY_NOTICES.md']),('parazit-3.2.4.pk3',['PARAZIT-LICENSE.txt','PARAZIT-ASSET-LICENSE.txt','PARAZIT-THIRD-PARTY-NOTICES.md'])]:
+              with zipfile.ZipFile(f) as z:
+                  for name in names:
+                      assert any(Path(i.filename).name==name and i.file_size for i in z.infolist()), name
+          assert len(files) == 20
+          with zipfile.ZipFile("parazit-3.2.4.pk3") as pk3:
+              for folder in ("charges", "sandbags"):
+                  for f in Path("../pak/models/parazit",folder).iterdir():
+                      if f.is_file() and f.suffix in (".tga",".md3"):
+                          assert pk3.read(f.relative_to("../pak").as_posix()) == f.read_bytes()
+          with zipfile.ZipFile("PARAZIT-Mod-3.2.4-Full.zip") as full:
+              assert full.read("parazit/parazit-3.2.4.pk3") == Path("parazit-3.2.4.pk3").read_bytes()
+          PY
+      - name: Publish Stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/parazit-3.2.4-development --jq .sha)" = "$TARGET"
+          gh release create v3.2.4 release/* --target "$TARGET" --latest --title 'PARAZIT-Mod 3.2.4 Stable' --notes-file release-notes-3.2.4.md
