@@ -1,6 +1,12 @@
+# PARAZIT-Mod 3.2.4
+
+Stable channel requested by the maintainer. The new artwork was reviewed in Blender from the exported MD3s. This does not constitute a live gameplay test. Fresh two-client and production crash checks remain unverified. Use [the activation guide](docs/ACTIVATION_3.2.4.md) and matching modules.
+
+## Historical 3.2.3 notes
+
 # PARAZIT-Mod 3.2.3 Beta 2 candidate
 
-Active branch: parazit-3.2.3-development. Published baseline: [3.2.3 Beta 1](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.3-beta1) at c3ab883.
+Active branch: parazit-3.2.3-development. Historical baseline: 3.2.3 Beta 1 at c3ab883.
 
 - The maintainer confirmed the end-of-map screen works. No intermission changes in this candidate.
 - Preserve recorded death tracks when entering limbo. Verify prone and standing deaths, revive, gib and immediate limbo on a live client.

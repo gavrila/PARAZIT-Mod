@@ -1,6 +1,13 @@
 # PARAZIT-Mod changelog
 
-## 3.2.3 (Beta 2 candidate)
+## 3.2.4 (Stable)
+
+### Modified
+
+- Ship a new procedural Bomb model with a weathered HD PARAZIT crest for both teams, including held, thrown and pickup views. Weapon rules and team animations are unchanged.
+- Reshape the seven Engineer sandbags with offset seams, compressed corners and muddy woven cloth. Keep the existing collision and placement rules.
+
+## 3.2.3 (Beta 2)
 
 ### Fixed
 

@@ -88,6 +88,18 @@ class CombatMediaPackageTest(unittest.TestCase):
         self.assertLess(held[3]-held[0], world[3]-world[0])
         self.assertLess(abs(pickup[2]), .1)
 
+    def test_hd_media(self):
+        for name in ("charges/bomb_metal", "sandbags/sandbags"):
+            image = self.payloads[f"models/parazit/{name}.tga"]
+            self.assertEqual(struct.unpack_from("<HHBB", image, 12), (1024, 1024, 24, 0))
+            self.assertEqual(len(image), 18 + 1024*1024*3)
+        data = self.payloads["models/parazit/sandbags/sandbags.md3"]
+        bounds = struct.unpack_from("<6f", data, 108)
+        for actual, limit in zip(bounds, (31,30,32,31,30,32)):
+            self.assertLessEqual(abs(actual), limit)
+        self.assertGreaterEqual(bounds[2], 0)
+        self.assertLessEqual(struct.unpack_from("<i",data,164+80)[0], 512)
+
     def test_existing_bombs_use_matching_original_media(self):
         for name in ("bomb", "bombax"):
             weapon = (ROOT / f"pak/weapons/{name}.weap").read_text()

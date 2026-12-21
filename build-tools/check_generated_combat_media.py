@@ -9,6 +9,11 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+HD_TEXTURES = {
+    "pak/models/parazit/charges/bomb_metal.tga": "19c2fa7f85336e7e2b51fa455db3f1a2ce29a87823bc59dce075934224a25380",
+    "pak/models/parazit/sandbags/sandbags.tga": "dc1b9ff1a50e83c6277ca6eb717f8b0983144237184a73f772c1b40a73a0fb17",
+}
+
 ASSETS = {
     "generate_charge_variants.py": tuple(
         f"pak/models/parazit/charges/{name}.{extension}"
@@ -142,6 +147,10 @@ def main():
                 (generated / asset).parent.mkdir(parents=True, exist_ok=True)
             subprocess.run([sys.executable, str(tools / generator)], check=True)
             for asset in assets:
+                if asset in HD_TEXTURES:
+                    if hashlib.sha256((ROOT / asset).read_bytes()).hexdigest() != HD_TEXTURES[asset]:
+                        raise SystemExit(f"Unexpected HD texture: {asset}")
+                    continue
                 if asset_bytes(ROOT / asset) != asset_bytes(generated / asset):
                     raise SystemExit(f"{asset} is stale; run build-tools/{generator}")
     print(f"Verified {sum(map(len, ASSETS.values()))} generated combat assets")

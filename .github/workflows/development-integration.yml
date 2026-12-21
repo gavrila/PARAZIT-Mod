@@ -1,7 +1,7 @@
 name: Development integration candidate
 on:
   push:
-    branches: [parazit-3.0.0-development, parazit-3.2.3-development]
+    branches: [parazit-3.0.0-development, parazit-3.2.3-development, parazit-3.2.4-development]
     paths:
       - 'src/**'
       - 'pak/**'
@@ -21,14 +21,19 @@ concurrency:
   cancel-in-progress: true
 jobs:
   preflight:
-    if: github.ref == 'refs/heads/parazit-3.0.0-development' || github.ref == 'refs/heads/parazit-3.2.3-development'
+    if: github.ref == 'refs/heads/parazit-3.0.0-development' || github.ref == 'refs/heads/parazit-3.2.3-development' || github.ref == 'refs/heads/parazit-3.2.4-development'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - name: Validate experimental candidate and regression fixtures
+      - name: Validate release candidate and regression fixtures
         run: |
           set -euo pipefail
-          grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*experimental$' project/info.db
+          channel=experimental
+          if [[ "$GITHUB_REF" == refs/heads/parazit-3.2.4-development ]]; then
+            channel=stable
+            test "$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')" = "3.2.4"
+          fi
+          grep -Eq "^releaseChannel[[:space:]]*=[[:space:]]*${channel}$" project/info.db
           python3 build-tools/generate_server_configs.py --check
           python3 build-tools/generate_client_reference.py --check
           python3 build-tools/generate_cvar_history.py --check
@@ -57,7 +62,7 @@ jobs:
         with:
           name: parazit-sphinx-html
           path: sphinx-html
-      - name: Verify experimental archives and localized help
+      - name: Verify release archives and localized help
         run: |
           set -euo pipefail
           version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')

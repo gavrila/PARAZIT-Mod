@@ -80,37 +80,54 @@ class Mesh:
             b,c=contour[(i+1)%len(contour)]
             self.faceted(((x0,y,z),(x0,b,c),(x1,b,c),(x1,y,z)), 1)
 
-    def plated_sphere(self, radius, center_z=0):
-        # A fictional, riveted industrial shell, unrelated to a real device.
-        # Low-poly curved silhouette, with a recessed central seam and separate
-        # broad panels. Geometry stays safely within the legacy renderer budget.
-        profile = ((-.96,.28),(-.77,.64),(-.44,.90),(-.10,.99),
-                   (.10,.99),(.44,.90),(.77,.64),(.96,.28))
-        sides = 12
-        rings = [[(radius*r*math.cos(math.tau*i/sides),
-                   radius*r*math.sin(math.tau*i/sides), center_z+radius*z)
-                  for i in range(sides)] for z,r in profile]
-        for k,(lower,upper) in enumerate(zip(rings,rings[1:])):
-            for i in range(sides):
-                j=(i+1)%sides
-                material = 2 if k == 3 else (1 if k in (0,6) else 0)
-                if k==4 and i==1: material=3
-                self.faceted((lower[i],lower[j],upper[j],upper[i]),material)
-                # Raised exterior decorative straps. Offset them radially
-                # from adjacent panels to avoid coplanar faces.
-                if i in (0,4,8) and k != 3:
-                    def side(a,b,t):
-                        x,y,z=(a[d]*(1-t)+b[d]*t for d in range(3))
-                        return (x*1.045,y*1.045,z)
-                    self.faceted((side(lower[i],lower[j],.30),
-                                  side(lower[i],lower[j],.66),
-                                  side(upper[i],upper[j],.66),
-                                  side(upper[i],upper[j],.30)),1)
-        for contour,sign in ((rings[0],-1),(rings[-1],1)):
-            for i in range(sides):
-                pts=((0,0,contour[0][2]),contour[i],contour[(i+1)%sides])
-                if sign<0: pts=tuple(reversed(pts))
-                self.faceted(pts,1,((.5,.5),(.1,.1),(.9,.1)))
+    def branded_sphere(self, radius, center_z):
+        # Original parametric prop. Project the crest onto each hemisphere,
+        # with separate UVs at the rim to keep both logos readable.
+        def vertex(point, direction, uv):
+            x,y,z = direction
+            theta = math.atan2(y,x)
+            phi = math.acos(max(-1,min(1,z/math.sqrt(x*x+y*y+z*z))))
+            normal = ((round(theta*255/math.tau)&255)<<8) | round(phi*255/math.tau)
+            self.vertices.append(((point[0]*radius,point[1]*radius,point[2]*radius+center_z),uv,normal))
+
+        sides = 24
+        for sign in (-1,1):
+            pole = len(self.vertices)
+            vertex((sign,0,0),(sign,0,0),(.5,.48))
+            for ring in range(1,8):
+                angle = math.pi*ring/14
+                for j in range(sides):
+                    a = j*math.tau/sides
+                    x = sign*math.cos(angle)
+                    y = sign*math.sin(angle)*math.cos(a)
+                    z = math.sin(angle)*math.sin(a)
+                    vertex((x,y,z),(x,y,z),(.5+sign*.445*y,.48-.445*z))
+                start = len(self.vertices)-sides
+                for j in range(sides):
+                    u,v = start+j,start+(j+1)%sides
+                    if ring == 1:
+                        self.triangles.append((pole,v,u))
+                    else:
+                        self.triangles.extend(((u-sides,v,u),(u-sides,v-sides,v)))
+
+        # Decorative collar and curved cord, mapped to unprinted steel.
+        def trim(profile, sides):
+            for k,(y,z,r,tilt) in enumerate(profile):
+                start = len(self.vertices)
+                for j in range(sides):
+                    a = math.tau*j/sides
+                    dx,dy,dz = math.cos(a),math.sin(a)*math.cos(tilt),math.sin(a)*math.sin(tilt)
+                    vertex((r*dx,y+r*dy,z+r*dz),(dx,dy,dz),(.05+.032*dx,.12+.065*k+.024*dy))
+                if k:
+                    for j in range(sides):
+                        u,v = start+j,start+(j+1)%sides
+                        self.triangles.extend(((u-sides,u,v),(u-sides,v,v-sides)))
+            for j in range(1,sides-1):
+                self.triangles.append((start,start+j+1,start+j))
+        trim([(0,.96,.20,0),(0,1.02,.21,0),(0,1.09,.16,0),(0,1.10,.10,0)],12)
+        trim([(0,1.08,.063,0),(-.02,1.21,.06,.42),(-.13,1.32,.058,1.15),
+              (-.27,1.34,.056,1.63),(-.45,1.29,.055,1.92),(-.63,1.22,.056,1.77),
+              (-.79,1.21,.055,1.37),(-.96,1.29,.054,1.07),(-1.07,1.37,.05,.97)],8)
 
     def write(self, name, directory=OUT, shader_directory=NAME, tags=(), skin=None):
         if len(self.vertices) > 512:
@@ -243,13 +260,11 @@ def main():
 
     # Same original metallic skin and silhouette on both team variants.
     # A larger projectile and a compact held form preserve existing animations.
-    for name,radius,z in (("bomb_world",8.8,0),("bomb_held",6.2,0),
-                          ("bomb_pickup",8.8,8.45)):
+    for name,radius,z in (("bomb_world",8.8,0),("bomb_held",5.55,0),
+                          ("bomb_pickup",8.8,8.8)):
         mesh=Mesh()
-        mesh.plated_sphere(radius,z)
+        mesh.branded_sphere(radius,z)
         mesh.write(name,skin="bomb_metal")
-    texture("bomb_metal",[(72,77,75),(113,115,111),(49,53,51),(92,95,88)],
-            metal=True)
     bomb_icon()
 
 
