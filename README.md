@@ -1,34 +1,59 @@
 # PARAZIT-Mod
 
-**PARAZIT-Mod maintainer:** `{PRZ}Gavrila` · www.parazit.ro
+A **Wolfenstein: Enemy Territory** mod with Engineer equipment, spectator cameras, persistent player profiles and server administration tools.
 
-PARAZIT-Mod is a modification for **Wolfenstein: Enemy Territory** with native gameplay, server administration, and client interface features.
+**[Download 3.2.4 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/download/v3.2.4/PARAZIT-Mod-3.2.4-Full.zip)** · [All platforms and checksums](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.4) · [Activare în română](docs/ACTIVATION_3.2.4.md) · [Changelog](CHANGELOG.md)
 
-[Downloads](https://github.com/gavrila/PARAZIT-Mod/releases) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [Documentation](docs/index.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+## Get started
 
-## Documentation languages
+1. Back up your SQLite database and private configuration. Install the matching server module and `parazit-3.2.4.pk3`. Move old PK3s and local Bomb test overrides outside the active mod folder.
+2. Merge the [server settings](docs/SERVER_SETUP.md) into your configuration. Keep existing private files and map rotations.
+3. Start with `+set fs_game parazit +exec server.cfg`. To enable Engineer barricades, set `g_parazitSandbags "1"` in `parazit.cfg` and use `/sandbags` on clear, level ground.
 
-[English](docs/en/index.md) · [Deutsch](docs/de/index.md) · [Română](docs/ro/index.md) · [Magyar](docs/hu/index.md) · [Polski](docs/pl/index.md) · [Français](docs/fr/index.md)
+## Engineer equipment
 
-[Help center](docs/index.md) · [Configuration guide](docs/CONFIGURATION_GUIDE.md)
+| Burlap barricade | PARAZIT Bomb |
+| --- | --- |
+| ![Seven muddy burlap bags in two staggered rows](.github/previews/sandbags.jpg) | ![Dark metal Bomb with the PARAZIT crest](.github/previews/bomb.jpg) |
+| The temporary barricade lasts up to 30 seconds. | Level 5 Engineers receive it when the 512 bit of `g_weapons` is enabled. |
 
-## Configuration and administration
+Both previews are Blender renders of the shipped 3.2.4 models. In-game lighting varies by map.
 
-Start with the [configuration guide](docs/CONFIGURATION_GUIDE.md) for server settings, enforced client preferences and local commands. See the [server CVAR reference](docs/SERVER_CVARS.md), [client CVARs and PRZAC policy](docs/CLIENT_CVARS.md), [CVAR history since 2.3.5](docs/CVAR_HISTORY.md) and [PRZAC guide](docs/PRZAC.md) for details.
+## Resources
 
-## PARAZIT-Mod 3.2.4 Stable
+| Task | Links |
+| --- | --- |
+| Configure a server | [Configuration](docs/CONFIGURATION_GUIDE.md) · [Server CVARs](docs/SERVER_CVARS.md) · [Client CVARs](docs/CLIENT_CVARS.md) · [PRZAC](docs/PRZAC.md) |
+| Find a command | [Player commands](#commands) · [Admin commands](#admin-commands) · [Game modes](docs/GAME_MODES.md) |
+| Build or contribute | [Build instructions](docs/BUILD_CURRENT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) |
+| Older downloads | [2.5.2](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v2.5.2) · [2.4.5](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v2.4.5) |
 
-Install the matching 3.2.4 modules and `parazit-3.2.4.pk3`. Remove older PARAZIT PK3s and local Bomb test overrides from the active mod directory. The HD Bomb and burlap barricade are included. See [activation settings](docs/ACTIVATION_3.2.4.md).
+[English](docs/en/index.md) · [Română](docs/ro/index.md) · [Deutsch](docs/de/index.md) · [Magyar](docs/hu/index.md) · [Polski](docs/pl/index.md) · [Français](docs/fr/index.md) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki)
 
-Automatic spectator MultiView is opt-in: set `g_parazitMultiView "1"` and `g_parazitMultiViewAuto "1"` in `parazit.cfg`. No client forcecvar is required. Use matching client and server artifacts from the same release/tag. Back up player databases and private server files before upgrading.
+Maintained by **{PRZ}Gavrila** · [parazit.ro](https://www.parazit.ro)
 
-The loading panel shows the public `URL` from server.cfg when configured. Use `/reinfTimer 30` to start a repeating 30-second HUD countdown, `/reinfTimer` to restart it and `/reinfTimer 0` to stop it. See [server settings](docs/SERVER_CVARS.md) for cooldowns and heat options.
+## Table of Contents
 
-## Validation scope
+- [Features](#features)
+  - [Gameplay Features](#gameplay-features)
+  - [Admin System](#admin-system)
+  - [Lua Scripting](#lua-scripting)
+  - [Bot Support](#bot-support)
+- [Installation](#installation)
+- [Server Configuration](#server-configuration)
+  - [Key CVARs](#key-cvars)
+  - [Game Modes](#game-modes)
+- [Admin Commands](#admin-commands)
+- [Building from Source](#building-from-source)
+- [Platform Support](#platform-support)
+- [License](#license)
 
-See the [3.1.0 roadmap and validation record](docs/development/post-3.0-roadmap.md) for verified CI evidence and pending checks. Interactive gameplay and visual validation are required before Stable publication; the previous waiver is withdrawn. CPR and scoreboard paging can be bound under PARAZIT Options -> Misc -> Controls. CPR requires server enablement and a full Medic charge; successful revives contribute to revive awards and standard server logs without syringe XP or weapon statistics.
+---
 
 ## Commands
+
+- Use `/inspect` with a supported weapon. Use `/tacticalping` on a visible surface when the server enables team pings.
+- For automatic spectator views, enable both `g_parazitMultiView` and `g_parazitMultiViewAuto` on the server. Spectator permissions still apply.
 
 - Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
 - Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined classic SMG kills (MP40, Thompson and Sten; the reserved former PPSh statistics slot remains for compatibility).
@@ -66,110 +91,6 @@ together. Back up player databases and PRZAC files before any migration.
 - Configure kill notifications, optional scoreboard details, and private SQLite snapshots.
 
 [Installation and migration](docs/SERVER_SETUP.md) · [Changelog](CHANGELOG.md)
-
-## 2.5.2 game modes (development)
-
-The 2.5.2 development branch retains Objective and Last Man Standing and
-provides nine configurable random events. Random events are off by default. Its distributed server template enables all six server-authorized
-projectile camera feeds and the private post-death camera; administrators can
-disable feeds through `g_missileCams`, the kill camera through
-`g_parazitKillCam`, and the Limbo objective camera through
-`g_parazitObjectiveCam`. See the [game modes guide](docs/GAME_MODES.md) and the
-[manual graphical test checklist](docs/MANUAL_GAMEPLAY_TESTS.md). These
-features are not part of a stable release until their automated and manual
-validation is complete.
-
-PRZAC loaded-module reporting remains independently configurable. The Windows
-process-memory fingerprint scanner is a separate opt-in (`przac_memoryScan`,
-default `0`) and does not transmit memory contents. See the [PRZAC guide](docs/PRZAC.md).
-
-## What's new in 2.4.4 (development)
-
-Players can add headshot, streak, and multikill details to kill notifications and
-enable optional scoreboard ranks and status indicators. See the [client setup
-options](docs/SERVER_SETUP.md#client-hud-and-scoreboard).
-
-## What's new in 2.4.3 (development)
-
-Servers can persist authenticated player statistics in SQLite and keep team-switch
-cooldowns across reconnects. See the [server setup guide](docs/SERVER_SETUP.md).
-
-## What's new in 2.4.2 (development)
-
-PRZAC status reports how many module reports the server received for the last scan.
-Authorized administrators can review recent command permission decisions with `!adminaudit`.
-
-## What's new in 2.4.1 (development)
-
-Servers can set a target population for managed Omni-Bot players and enable automatic
-human team balancing during warmup or limbo. See the [map rotation guide](docs/MAP_ROTATION_2.3.7.md).
-
-## What's new in 2.4.0 (development)
-
-Objective rotation can apply per-map limits to the number of human players.
-Servers can also use those limits and the selected rotation pool to filter objective
-map votes. See the [map rotation guide](docs/MAP_ROTATION_2.3.7.md).
-
-## What's new in 2.3.8 (development)
-
-Auto Shoutcaster and Auto Referee assign the existing in-game roles on connection without Lua.
-The new client PK3 responds to the server's one-time challenge after PARAZIT GUID authentication.
-Password logins and console role commands remain available.
-
-1. In `server-private.cfg`, set `g_autoShoutcaster` or `g_autoReferee` to a space-separated list of `GUID:KEY` pairs. Use the player's 40-character PARAZIT GUID from `!userinfo` and a unique, randomly generated 32-character hexadecimal key. Each setting supports up to three pairs.
-2. Share the key privately with the player. On the client, set `cg_parazitAutoRoleKey` to that key before connecting. If one player has both roles, use the same key in both lists.
-3. Keep both settings empty to disable automatic grants. Configuration changes apply on the next connection. To remove an active grant, use the existing server console role-removal command or have the player disconnect.
-
-### Upgrading an existing server
-
-Stop the server before deploying the new build and keep its existing mod homepath.
-The first startup creates `parazit.db` from an earlier default database and retains
-both the original and a backup snapshot. Custom database filenames configured through
-`g_userConfig` stay in use. Player GUIDs, including those in role allowlists, keep their values.
-
-The server imports previous integrity rules, logs, and screenshots into `przac/`.
-See the [PRZAC migration guide](docs/PRZAC.md).
-
-## What's new in 2.3.7 (development)
-
-V1 adds opt-in objective-mode population-aware fallback rotation. At match exit,
-it counts human Axis and Allies players and selects the next valid map from the
-small or large rotation pool. It preserves a valid vote winner and uses the
-original next-map command when no eligible map exists.
-
-See the [Advanced Map Rotation guide](docs/MAP_ROTATION_2.3.7.md).
-
-## What's new in 2.3.6
-
-- Objective-mode, opt-in map voting with administrator allowlist, exclusions, BSP validation and duplicate/current-map filtering.
-- Recent-map history across map changes, minimum map age and oldest-map tie breaking.
-- Human Axis/Allies ballots, replaceable votes, rate limiting, and original rotation fallback.
-- Graphical intermission menu with map previews, mouse and 1–9 keyboard voting, countdown and live counts.
-- V4: green winner highlight, vote percentages, voter total, frozen final counts, voting lock and configurable result display.
-- V5: optional randomized candidate sampling across the full eligible allowlist, without duplicates.
-- V6: optional disk-backed recent-map history (up to 13 distinct maps), restored after restart; incomplete writes are ignored.
-- Generated configuration includes result time, random selection and persistent history; voting remains opt-in.
-- Maintainer branding updated to `{PRZ}Gavrila`; upstream copyright and credits retained.
-
-See the [Map Voting guide](docs/MAP_VOTING_2.3.6.md) and [changelog](CHANGELOG.md).
-
-## Table of Contents
-
-- [Features](#features)
-  - [Gameplay Features](#gameplay-features)
-  - [Admin System](#admin-system)
-  - [Lua Scripting](#lua-scripting)
-  - [Bot Support](#bot-support)
-- [Installation](#installation)
-- [Server Configuration](#server-configuration)
-  - [Key CVARs](#key-cvars)
-  - [Game Modes](#game-modes)
-- [Admin Commands](#admin-commands)
-- [Building from Source](#building-from-source)
-- [Platform Support](#platform-support)
-- [License](#license)
-
----
 
 ## Features
 
@@ -605,3 +526,95 @@ Previously CC BY 4.0-licensed original PARAZIT-Mod media remains under **CC BY 4
 - [PARAZIT-Mod source and issues](https://github.com/gavrila/PARAZIT-Mod)
 - [Wolfenstein: Enemy Territory](https://www.splashdamage.com/games/wolfenstein-enemy-territory/)
 
+
+<details>
+<summary>Archived 2.x development notes</summary>
+
+## 2.5.2 game modes (development)
+
+The 2.5.2 development branch retains Objective and Last Man Standing and
+provides nine configurable random events. Random events are off by default. Its distributed server template enables all six server-authorized
+projectile camera feeds and the private post-death camera; administrators can
+disable feeds through `g_missileCams`, the kill camera through
+`g_parazitKillCam`, and the Limbo objective camera through
+`g_parazitObjectiveCam`. See the [game modes guide](docs/GAME_MODES.md) and the
+[manual graphical test checklist](docs/MANUAL_GAMEPLAY_TESTS.md). These
+features are not part of a stable release until their automated and manual
+validation is complete.
+
+PRZAC loaded-module reporting remains independently configurable. The Windows
+process-memory fingerprint scanner is a separate opt-in (`przac_memoryScan`,
+default `0`) and does not transmit memory contents. See the [PRZAC guide](docs/PRZAC.md).
+
+## What's new in 2.4.4 (development)
+
+Players can add headshot, streak, and multikill details to kill notifications and
+enable optional scoreboard ranks and status indicators. See the [client setup
+options](docs/SERVER_SETUP.md#client-hud-and-scoreboard).
+
+## What's new in 2.4.3 (development)
+
+Servers can persist authenticated player statistics in SQLite and keep team-switch
+cooldowns across reconnects. See the [server setup guide](docs/SERVER_SETUP.md).
+
+## What's new in 2.4.2 (development)
+
+PRZAC status reports how many module reports the server received for the last scan.
+Authorized administrators can review recent command permission decisions with `!adminaudit`.
+
+## What's new in 2.4.1 (development)
+
+Servers can set a target population for managed Omni-Bot players and enable automatic
+human team balancing during warmup or limbo. See the [map rotation guide](docs/MAP_ROTATION_2.3.7.md).
+
+## What's new in 2.4.0 (development)
+
+Objective rotation can apply per-map limits to the number of human players.
+Servers can also use those limits and the selected rotation pool to filter objective
+map votes. See the [map rotation guide](docs/MAP_ROTATION_2.3.7.md).
+
+## What's new in 2.3.8 (development)
+
+Auto Shoutcaster and Auto Referee assign the existing in-game roles on connection without Lua.
+The new client PK3 responds to the server's one-time challenge after PARAZIT GUID authentication.
+Password logins and console role commands remain available.
+
+1. In `server-private.cfg`, set `g_autoShoutcaster` or `g_autoReferee` to a space-separated list of `GUID:KEY` pairs. Use the player's 40-character PARAZIT GUID from `!userinfo` and a unique, randomly generated 32-character hexadecimal key. Each setting supports up to three pairs.
+2. Share the key privately with the player. On the client, set `cg_parazitAutoRoleKey` to that key before connecting. If one player has both roles, use the same key in both lists.
+3. Keep both settings empty to disable automatic grants. Configuration changes apply on the next connection. To remove an active grant, use the existing server console role-removal command or have the player disconnect.
+
+### Upgrading an existing server
+
+Stop the server before deploying the new build and keep its existing mod homepath.
+The first startup creates `parazit.db` from an earlier default database and retains
+both the original and a backup snapshot. Custom database filenames configured through
+`g_userConfig` stay in use. Player GUIDs, including those in role allowlists, keep their values.
+
+The server imports previous integrity rules, logs, and screenshots into `przac/`.
+See the [PRZAC migration guide](docs/PRZAC.md).
+
+## What's new in 2.3.7 (development)
+
+V1 adds opt-in objective-mode population-aware fallback rotation. At match exit,
+it counts human Axis and Allies players and selects the next valid map from the
+small or large rotation pool. It preserves a valid vote winner and uses the
+original next-map command when no eligible map exists.
+
+See the [Advanced Map Rotation guide](docs/MAP_ROTATION_2.3.7.md).
+
+## What's new in 2.3.6
+
+- Objective-mode, opt-in map voting with administrator allowlist, exclusions, BSP validation and duplicate/current-map filtering.
+- Recent-map history across map changes, minimum map age and oldest-map tie breaking.
+- Human Axis/Allies ballots, replaceable votes, rate limiting, and original rotation fallback.
+- Graphical intermission menu with map previews, mouse and 1–9 keyboard voting, countdown and live counts.
+- V4: green winner highlight, vote percentages, voter total, frozen final counts, voting lock and configurable result display.
+- V5: optional randomized candidate sampling across the full eligible allowlist, without duplicates.
+- V6: optional disk-backed recent-map history (up to 13 distinct maps), restored after restart; incomplete writes are ignored.
+- Generated configuration includes result time, random selection and persistent history; voting remains opt-in.
+- Maintainer branding updated to `{PRZ}Gavrila`; upstream copyright and credits retained.
+
+See the [Map Voting guide](docs/MAP_VOTING_2.3.6.md) and [changelog](CHANGELOG.md).
+
+
+</details>
