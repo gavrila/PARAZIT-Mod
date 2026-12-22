@@ -4,6 +4,10 @@ A **Wolfenstein: Enemy Territory** mod with Engineer equipment, spectator camera
 
 **[Download 3.2.5 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/download/v3.2.5/PARAZIT-Mod-3.2.5-Full.zip)** · [All platforms and checksums](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.5) · [Activare în română](docs/ACTIVATION_3.2.5.md) · [Changelog](CHANGELOG.md)
 
+## 3.2.6 development
+
+The experimental branch groups shortcuts into three pages and adds player slots to spectator feeds. See the [configuration guide](docs/CONFIGURATION_GUIDE.md). Production downloads above remain on 3.2.5.
+
 ## 3.2.5 Stable
 
 See [player controls](docs/CONFIGURATION_GUIDE.md) for the new Key Bindings menu, Space camera rotation and personal timer controls. Use the same version on clients and server.

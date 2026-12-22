@@ -1,3 +1,7 @@
+# 3.2.6 Experimental
+
+Branch `parazit-3.2.6-development`. Validate the three binding pages, MultiView slot labels and PRZAC loopback listener on an isolated instance. Verify the three packaged profiles and the native UI and ForceCvar tests. No database schema changes. Keep 3.2.5 Stable on production.
+
 # 3.2.5 Stable — local runtime checks complete
 
 Branch `parazit-3.2.5-development`. The maintainer authorized 3.2.5 Stable publication after the runtime and integration checks below. Keep 3.2.4 available for rollback.

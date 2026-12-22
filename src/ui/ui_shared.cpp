@@ -4639,7 +4639,10 @@ static const char* keyHelp = "Select an action, press a key. DEL clears, ESC can
 
 qboolean Item_Bind_HandleKey(itemDef_t *item, int key, qboolean down) {
     const auto *parent = static_cast<menuDef_t*>(item->parent);
-    if (parent && parent->window.name && !Q_stricmp(parent->window.name, "parazit_keys")) {
+    if (parent && parent->window.name &&
+        (!Q_stricmp(parent->window.name, "parazit_keys") ||
+         !Q_stricmp(parent->window.name, "parazit_keys_stats") ||
+         !Q_stricmp(parent->window.name, "parazit_keys_camera"))) {
         if (!down || (key & K_CHAR_FLAG)) return qfalse;
         if (!g_waitingForKey) {
             if (key != K_MOUSE1 && key != K_ENTER) return qfalse;

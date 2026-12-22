@@ -1,5 +1,17 @@
 # PARAZIT-Mod changelog
 
+## 3.2.6 (Experimental)
+
+### Modified
+
+- Put Key Bindings first in PARAZIT Options and split the controls into Combat, Score & Stats and Spectator pages. Existing keys, personal settings and the optional profile remain compatible.
+- Show a two-digit player slot on each MultiView feed and right-align incomplete rows. Cache name clipping and skip scene capture while scores or other blocking screens are visible.
+- Parse ForceCvar range limits when the policy changes. Continue checking client values on each update.
+
+### Fixed
+
+- Bind the PRZAC TCP listener to loopback when the server explicitly sets net_ip to 127.0.0.1.
+
 ## 3.2.5 (Stable)
 
 ### Added

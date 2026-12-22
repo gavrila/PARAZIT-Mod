@@ -1,7 +1,7 @@
 name: Development integration candidate
 on:
   push:
-    branches: [parazit-3.0.0-development, parazit-3.2.3-development, parazit-3.2.4-development, parazit-3.2.5-development]
+    branches: [parazit-3.0.0-development, parazit-3.2.3-development, parazit-3.2.4-development, parazit-3.2.5-development, parazit-3.2.6-development]
     paths:
       - 'src/**'
       - 'pak/**'
@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   preflight:
-    if: github.ref == 'refs/heads/parazit-3.0.0-development' || github.ref == 'refs/heads/parazit-3.2.3-development' || github.ref == 'refs/heads/parazit-3.2.4-development' || github.ref == 'refs/heads/parazit-3.2.5-development'
+    if: github.ref == 'refs/heads/parazit-3.0.0-development' || github.ref == 'refs/heads/parazit-3.2.3-development' || github.ref == 'refs/heads/parazit-3.2.4-development' || github.ref == 'refs/heads/parazit-3.2.5-development' || github.ref == 'refs/heads/parazit-3.2.6-development'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -43,6 +43,8 @@ jobs:
           python3 build-tools/check_generated_combat_media.py
           python3 tests/crash_supervisor_test.py
           python3 tests/configuration_release_test.py
+          g++ -std=c++17 -O3 -ffast-math -Isrc tests/forced_cvars_test.cpp -o "$RUNNER_TEMP/forced-cvars"
+          "$RUNNER_TEMP/forced-cvars"
           python3 tests/combat_media_package_test.py
           python3 tests/debriefing_contract_test.py
           python3 tests/player_profile_menu_test.py

@@ -1,6 +1,14 @@
 # Configuration guide — PARAZIT-Clan
 
-## Player controls in 3.2.5
+## Player controls in 3.2.6
+
+Choose Combat for field actions and equipment, Score & Stats for profiles, statistics and the timer, or Spectator for MultiView and following players. The two-digit number in a camera header is the player slot. RESET applies to all three pages. New actions must appear in the menu, binding table, reset defaults and optional profile together.
+
+## Server upgrades
+
+Back up the active configuration and SQLite database. Stop the game service before replacing the native module and PK3. Move older mod packages out of the active directory, synchronize Fast Download and start the service. On systems using etserver.service, use `systemctl stop etserver.service` and `systemctl start etserver.service`. A map restart can retain the old library. Compare the server and client versions with Mod info. Keep personal controls out of ForceCvar.
+
+## Assigning keys
 
 Open PARAZIT Options > Key Bindings. Select an action and press a key. Press DEL to clear it or ESC to cancel. A second press confirms replacement of an occupied key. RESET requires two clicks within four seconds. The optional local `/exec parazit-bind.cfg` applies all defaults immediately. Older bindings with explicit numbers still use those numbers. Rebind the actions in the new menu or load the updated file to use the configurable slot and timer.
 
