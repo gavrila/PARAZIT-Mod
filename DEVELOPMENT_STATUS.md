@@ -9,7 +9,15 @@ Branch `parazit-3.2.5-development`. The items below have candidate code. Check e
 - [ ] Attach animated fire to the PARAZIT Bomb fuse endpoint in first person, third person and flight.
 - [ ] Rotate all four MultiView feeds on jump (Space by default) and every ten seconds. Prioritize eligible humans over bots, avoid duplicates and respect viewer restrictions.
 - [ ] Display rank icons in the player profile, Medals and Leaders. Track the latest accepted player name across renames and reconnects without changing account identity or progress.
-Local Linux x64 build, camera selection tests and SQLite identity tests passed. Check the latest integration workflow for the matching cross-platform package. No production deployment.
+
+## Automated checks for 31c813d
+
+- [Integration attempt 2](https://github.com/gavrila/PARAZIT-Mod/actions/runs/50969084138/attempts/2) passed, including Fedora 44, packaging, archive checksums and localized documentation. The first attempt timed out while testing Fedora. [Linux quick build](https://github.com/gavrila/PARAZIT-Mod/actions/runs/50969084256) passed.
+- The downloaded CI checksum manifest matched the local rebuild. Full ZIP SHA-256 `efb088db25362eee2d142773ea3ea5db62396a6ddfa78de75cfa9ce9d1ff8a92`.
+- An isolated Linux harness linked against the game objects with a simulated engine verified four feeds with 0, 1, 4, 5 and 8 human slots among eight participants. Holding jump sent one rotation. The next rotation occurred at 10,000 ms and locking a team removed the feeds.
+- A second process reopened a temporary SQLite file and found the same account ID, updated display name, 17 eliminations and one progression point in the leaderboard data.
+
+Next, run the in-game checks above with matching client and server modules. This workspace lacks ET: Legacy and the base game data. No production deployment.
 
 # PARAZIT-Mod 3.2.4
 
