@@ -4632,6 +4632,7 @@ void UI_RunMenuScript(char **args) {
 		}
 
 		if (!Q_stricmp(name, "parazitProfileRequest")) {
+			trap_Cvar_Set("ui_parazitRankIcon", "0");
 			for (const char* field : {"Rank", "XP", "Combat", "Accuracy", "Matches", "Playtime", "Daily", "Weekly", "Title", "Flag", "Fraction"}) {
 				trap_Cvar_Set(va("ui_parazitProfile%s", field), "");
 			}
@@ -4653,7 +4654,10 @@ void UI_RunMenuScript(char **args) {
 		}
 
 		if (!Q_stricmp(name, "parazitLeaderboardRequest")) {
-			for (int i = 1; i <= 10; ++i) trap_Cvar_Set(va("ui_parazitLeaderboard%d", i), "");
+			for (int i = 1; i <= 10; ++i) {
+				trap_Cvar_Set(va("ui_parazitLeaderboard%d", i), "");
+				trap_Cvar_Set(va("ui_parazitLeaderIcon%d", i), "0");
+			}
 			uiClientState_t state;
 			trap_GetClientState(&state);
 			if (state.connState == CA_ACTIVE) {

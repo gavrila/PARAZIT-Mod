@@ -684,7 +684,6 @@ void SpectatorThink( gentity_t *ent, usercmd_t *ucmd ) {
 		pm.character = client->pers.character;
 		pm.cmd = *ucmd;
         G_smvJump(ent, ucmd->upmove > 0);
-        if (client->pers.mvCount && pm.cmd.upmove > 0) pm.cmd.upmove = 0;
         pm.skill = client->sess.skill;
 		pm.tracemask = MASK_PLAYERSOLID & ~CONTENTS_BODY;	// spectators can fly through bodies
 		pm.trace = trap_TraceCapsuleNoEnts;

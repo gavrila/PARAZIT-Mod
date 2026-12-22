@@ -6314,6 +6314,9 @@ void PmoveSingle (pmove_t *pmove) {
 	}
 
 	if ( pm->ps->pm_type == PM_SPECTATOR ) {
+		// Jump cycles MultiView feeds. Match client prediction to server movement.
+		if (pm->ps->powerups[PW_MVCLIENTLIST] && pm->cmd.upmove > 0)
+			pm->cmd.upmove = 0;
 		PM_CheckDuck ();
 		PM_FlyMove ();
 		PM_DropTimers ();
