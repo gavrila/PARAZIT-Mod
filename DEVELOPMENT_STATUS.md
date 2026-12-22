@@ -1,14 +1,14 @@
-# 3.2.5 Experimental — runtime checks remaining
+# 3.2.5 Experimental — local runtime checks complete
 
 Branch `parazit-3.2.5-development`. The items below have candidate code. Check each box only after in-game verification. Continue from the current branch and latest Actions results. Keep 3.2.4 Stable intact.
 
 - [x] Remove the gray background behind the Spectators heading and names in both scoreboard columns. Keep the heading and names legible over the existing Axis and Allies row colors. Check with unequal spectator counts as in the Railgun_EU warmup screenshot.
 - [x] Investigate the reported second turn after a player falls dead. Verify that the body retains its final orientation when entering limbo and becoming a corpse. Compare g_parazitDynamicDeaths 1 and 0 from a fixed spectator view to distinguish body rotation from camera movement.
-- [ ] Investigate the six reported 3.2.4 shortcuts in parazit/parazit-bind.cfg. Compare direct console commands with F5 (scorePage with TAB, single and multiple pages), F7 (records), HOME (hitregions), END (smgranks), INS (myreports) and PGUP (parazitinfo). Check saved bindings, server availability, authentication and SQLite. Provide visible feedback in game when a result goes only to the console, is empty or is unavailable.
-- [ ] Add PARAZIT Options > Key Bindings for all 36 player shortcuts. Group gameplay, score and stats, reinforcement timer and spectator MultiView. Reuse existing controls including scorePage in parazit_misc.menu. Let players assign, clear and save keys locally, warn before replacing a binding, and preserve unrelated keys. Allow choosing timer duration and spectator target instead of a fixed ID. Test persistence after reconnect and restart without requiring parazit-bind.cfg.
+- [x] Investigate the six reported 3.2.4 shortcuts in parazit/parazit-bind.cfg. Compare direct console commands with F5 (scorePage with TAB, single and multiple pages), F7 (records), HOME (hitregions), END (smgranks), INS (myreports) and PGUP (parazitinfo). Check saved bindings, server availability, authentication and SQLite. Provide visible feedback in game when a result goes only to the console, is empty or is unavailable.
+- [x] Add PARAZIT Options > Key Bindings for all 36 player shortcuts. Group gameplay, score and stats, reinforcement timer and spectator MultiView. Reuse existing controls including scorePage in parazit_misc.menu. Let players assign, clear and save keys locally, warn before replacing a binding, and preserve unrelated keys. Allow choosing timer duration and spectator target instead of a fixed ID. Test persistence after reconnect and restart without requiring parazit-bind.cfg.
 - [x] Attach animated fire to the PARAZIT Bomb fuse endpoint in first person, third person and flight.
-- [ ] Rotate all four MultiView feeds on jump (Space by default) and every ten seconds. Prioritize eligible humans over bots, avoid duplicates and respect viewer restrictions.
-- [ ] Display rank icons in the player profile, Medals and Leaders. Track the latest accepted player name across renames and reconnects without changing account identity or progress.
+- [x] Rotate all four MultiView feeds on jump (Space by default) and every ten seconds. Prioritize eligible humans over bots, avoid duplicates and respect viewer restrictions.
+- [x] Display rank icons in the player profile, Medals and Leaders. Track the latest accepted player name across renames and reconnects without changing account identity or progress.
 
 ## Automated checks for 31c813d
 
@@ -26,14 +26,20 @@ After building Linux x64 release modules, run `bash tests/run_parazit_keys.sh`. 
 - [Linux quick build for fce7081](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51018317933) passed. Track [multiplatform integration](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51018317921) separately.
 
 - [Integration for e529c5a](https://github.com/gavrila/PARAZIT-Mod/actions/runs/50987486036) passed. Tested ET: Legacy 2.86.2 Linux x64 offscreen with networking disabled. No production deployment.
-- Verified the six key assignments persisted after restarting without executing the bind profile again. Executing the bound commands showed page 1/1, records, hit regions, empty SMG and report results, and mod info. Physical key input and multi-page testing remain open.
+- Verified the six key assignments persisted after restarting without executing the bind profile again. Executing the bound commands showed page 1/1, records, hit regions, empty SMG and report results, and mod info. See the X11 event tests below for actual shortcut handling and pagination.
 - A seven-client scoreboard with two spectators on the left and one on the right kept both team colors behind the headings and names. The same SQLite ID 1 changed from TestBefore to {PRZ}Gavrila after reconnecting.
 - The original game lacks rank1.tga. Retested the locally rebuilt UI with a drawn Recruit stripe in Profile, Medals and Leaders. The isolated Leaders fixture used 17 synthetic eliminations. Test-only menu routing opened submenus for screenshots. The darker Key Bindings panel showed all 36 controls.
 - Following a map restart, the Engineer Bomb showed fire at the fuse tip in first person, in flight and from an external camera on Oasis.
 - The dedicated test server used loopback networking only. Its temporary PRZAC build bound TCP to 127.0.0.1 because the standard listener uses all interfaces even with net_ip set. This override is absent from the candidate.
 - Four scripted ET clients joined opposing teams and a fifth watched as spectator. A simulated jump (+moveup followed by -moveup) changed all four feeds without duplicates. In a second session the feeds changed automatically from 3/2/4/1 to 2/4/1/3 without further input. The exact 10 s interval was checked in the harness.
 - Two clients on devmap Oasis tested g_parazitDynamicDeaths 1 and 0 with g_instantSpawn 1. The attacker stayed in place, shot a low-health target with a Thompson and watched the target tap out and respawn. In both runs the body kept its head to the right and feet to the left after falling. No second turn was visible. This covers one weapon and location with fast respawn.
-- Interactive key edits, mixed human/bot tests in the engine and a longer limbo interval with normal reinforcement waves still need coverage. GitHub reported insufficient macOS arm64 capacity for integration attempt 1. Check attempt 2 before downloading the package.
+- With g_instantSpawn switched to 0 before a Thompson kill and g_parazitDynamicDeaths 1, the attacker saw the same body orientation before and after tap-out. The target entered spectator view awaiting reinforcements.
+
+## Input and mixed client checks on Oasis
+
+- Xvfb and XTest sent keyboard and pointer events to ET: Legacy on a private display. No physical keyboard was used. F7, HOME, END, INS and PGUP produced the same records, hit regions, empty SMG/report results and mod details as direct commands. Holding TAB and pressing F5 showed 1/1. With 36 Axis bots the first page held rows 1–31 and F5 showed rows 32–36 plus the spectator on page 2.
+- Opened PARAZIT Options > Key Bindings through the game menu. Reassigning F7 required confirmation. Delete cleared both bindings and resetting twice restored the defaults. Canceling a separate F12 conflict preserved autorecord. Added I alongside HOME, set 37 seconds and slot 12. After a full process restart without loading the bind script, both values and both keys were shown, I displayed hit regions and SQLite authenticated {PRZ}Gavrila as ID 1. Restored the local defaults after testing.
+- Omni-bot 0.93 and separate scripted clients shared the loopback server. Four distinct bot feeds gave way to one client plus three bots and then four clients. Five eligible clients rotated through four distinct slots. The native harness separately checks exact timing and permissions.
 
 # PARAZIT-Mod 3.2.4
 
