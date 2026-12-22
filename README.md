@@ -2,11 +2,11 @@
 
 A **Wolfenstein: Enemy Territory** mod with Engineer equipment, spectator cameras, persistent player profiles and server administration tools.
 
-**[Download 3.2.4 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/download/v3.2.4/PARAZIT-Mod-3.2.4-Full.zip)** · [All platforms and checksums](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.4) · [Activare în română](docs/ACTIVATION_3.2.4.md) · [Changelog](CHANGELOG.md)
+**[Download 3.2.5 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/download/v3.2.5/PARAZIT-Mod-3.2.5-Full.zip)** · [All platforms and checksums](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.5) · [Activare în română](docs/ACTIVATION_3.2.5.md) · [Changelog](CHANGELOG.md)
 
-## 3.2.5 development
+## 3.2.5 Stable
 
-This branch is experimental. See [player controls](docs/CONFIGURATION_GUIDE.md) for the new Key Bindings menu, Space camera rotation and personal timer controls. Use the same candidate version on clients and server.
+See [player controls](docs/CONFIGURATION_GUIDE.md) for the new Key Bindings menu, Space camera rotation and personal timer controls. Use the same version on clients and server.
 
 ## PARAZIT-Clan configuration
 
@@ -18,7 +18,7 @@ Players can put `parazit-bind.cfg` in the local `parazit/` directory, save their
 
 ## Get started
 
-1. Back up your SQLite database and private configuration. Install the matching server module and `parazit-3.2.4.pk3`. Move old PK3s and local Bomb test overrides outside the active mod folder.
+1. Back up your SQLite database and private configuration. Install the matching server module and `parazit-3.2.5.pk3`. Move old PK3s and local Bomb test overrides outside the active mod folder.
 2. Merge the [server settings](docs/SERVER_SETUP.md) into your configuration. Keep existing private files and map rotations.
 3. Start with `+set fs_game parazit +exec server.cfg`. To enable Engineer barricades, set `g_parazitSandbags "1"` in `parazit.cfg` and use `/sandbags` on clear, level ground.
 

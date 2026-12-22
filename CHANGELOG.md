@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 3.2.5 (Experimental)
+## 3.2.5 (Stable)
 
 ### Added
 

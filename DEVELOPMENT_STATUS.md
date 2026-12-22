@@ -1,6 +1,8 @@
-# 3.2.5 Experimental — local runtime checks complete
+# 3.2.5 Stable — local runtime checks complete
 
-Branch `parazit-3.2.5-development`. The items below have candidate code. Check each box only after in-game verification. Continue from the current branch and latest Actions results. Keep 3.2.4 Stable intact.
+Branch `parazit-3.2.5-development`. The maintainer authorized 3.2.5 Stable publication after the runtime and integration checks below. Keep 3.2.4 available for rollback.
+
+## Experimental validation history
 
 - [x] Remove the gray background behind the Spectators heading and names in both scoreboard columns. Keep the heading and names legible over the existing Axis and Allies row colors. Check with unequal spectator counts as in the Railgun_EU warmup screenshot.
 - [x] Investigate the reported second turn after a player falls dead. Verify that the body retains its final orientation when entering limbo and becoming a corpse. Compare g_parazitDynamicDeaths 1 and 0 from a fixed spectator view to distinguish body rotation from camera movement.

@@ -12,7 +12,7 @@ versionPoint = 5
 
 buildDate    = enable
 buildRelease = enable
-releaseChannel = experimental
+releaseChannel = stable
 
 repoURL    = disable
 repoUUID   = enable
