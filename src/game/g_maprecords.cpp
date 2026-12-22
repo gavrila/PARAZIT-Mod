@@ -98,14 +98,20 @@ void G_SaveMapRecords(qboolean announce) {
 
 void G_PrintMapRecords(int clientNum) {
     if (!g_mapRecords.integer) {
+        trap_SendServerCommand(clientNum, "cp \"Map records are disabled\"");
         PrintLine(clientNum, "^3Map records are disabled (g_mapRecords 0).");
         return;
     }
     parazit::MapRecords stored;
     if (!DatabaseReady() || !parazit::g_database->getMapRecords(level.rawmapname, stored)) {
+        trap_SendServerCommand(clientNum, "cp \"Map records unavailable - check SQLite\"");
         PrintLine(clientNum, "^1Map records are unavailable: a valid SQLite database is required.");
         return;
     }
+    const auto spree = SafeRecordText(stored.spreePlayer);
+    const auto frag = SafeRecordText(stored.fragPlayer);
+    trap_SendServerCommand(clientNum, va("cp \"^3Map records^7\nSpree %d  %.32s^7\nFrags %d  %.32s^7\"",
+        stored.spreeRecord, spree.c_str(), stored.fragRecord, frag.c_str()));
     PrintLine(clientNum, va("^3Records for ^7%s", level.rawmapname));
     RecordLine(clientNum, qfalse, "Spree", stored.spreeRecord, stored.spreePlayer, stored.spreeDate, false);
     RecordLine(clientNum, qfalse, "Frag", stored.fragRecord, stored.fragPlayer, stored.fragDate, false);

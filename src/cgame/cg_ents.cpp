@@ -1365,6 +1365,7 @@ void CG_Missile( centity_t *cent ) {
 	if ( s1->weapon == WP_BOMB || s1->weapon == WP_BOMB_ALLIES ) {
 		ent.origin[2] += 8.5f;
 		ent.oldorigin[2] += 8.5f;
+		CG_BombFuse(ent, 8.8f);
 	}
 
 	// Rafael

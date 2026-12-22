@@ -1,8 +1,21 @@
 # PARAZIT-Mod changelog
 
-## Unreleased
+## 3.2.5 (Experimental)
+
+### Added
+
+- Configure 36 shortcuts in PARAZIT Options > Key Bindings. Choose the spectator slot and reinforcement period, confirm conflicts, and restore the profile with a second click.
+- Show a burning fuse on the held and thrown Engineer Bomb. Add lifetime rank insignia to player profiles, Medals and Leaders.
+
+### Fixed
+
+- Refresh the SQLite display name at sign-in and on accepted player renames. Keep the same account, rank progress and statistics.
+- Keep team colors under spectator rows, show scoreboard pagination and add in-game feedback for records, hit regions, SMG rankings, report history and mod information.
+- Retain the death animation tracks during the grounded wait before limbo to avoid switching to a generic pose.
 
 ### Modified
+
+- Rotate spectator views on jump and every ten seconds in automatic mode. Prioritize eligible humans before filling remaining windows with bots.
 
 - Ship the PARAZIT-Clan server settings and PRZAC rules in new builds. Include the optional 36-key player profile as a loose configuration file.
 

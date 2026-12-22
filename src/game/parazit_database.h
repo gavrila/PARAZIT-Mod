@@ -95,7 +95,7 @@ public:
     bool recordProgressKill(int userId, int victimId, int64_t now);
     bool readPlayerProgress(int userId, int64_t now, PlayerProgress& progress);
     bool setPlayerProfile(int userId, int avatar, const char* title);
-    bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows);
+    bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows, std::vector<int64_t>* progress = nullptr);
     ReportInsert submitReport(PlayerReport& report) { return isOpen ? StorePlayerReport(db, report) : ReportInsert::Error; }
     bool readReports(int owner, int64_t before, int64_t now, std::vector<PlayerReport>& rows) { return isOpen && ReadPlayerReports(db, owner, before, now, rows); }
     bool countTargetCheatingReports(int target, int64_t now, ReportReviewCounts& counts) { return isOpen && CountTargetCheatingReports(db, target, now, counts); }

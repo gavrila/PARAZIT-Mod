@@ -2513,6 +2513,7 @@ void CG_ForceTapOut_f( void );
 
 void CG_ParazitMapVoteState();
 static void CG_PlayerProfile() {
+    trap_Cvar_Set("ui_parazitRankIcon", "0");
     constexpr int fields = 18;
     if (trap_Argc() != fields + 2) {
         trap_Cvar_Set("ui_parazitProfileStatus", "Authenticated player statistics are unavailable on this server.");
@@ -2535,6 +2536,7 @@ static void CG_PlayerProfile() {
     };
     const auto rank = progress / rankStep;
     const auto level = rank < 11 ? rank : 11;
+    trap_Cvar_Set("ui_parazitRankIcon", va("%lld", level + 1));
     trap_Cvar_Set("ui_parazitProfileProgress", va("%lld", progress));
     trap_Cvar_Set("ui_parazitProfileRank", va("%s   |   Level %lld", ranks[level], level + 1));
     const auto current = level == 11 ? rankStep : progress % rankStep;
@@ -2569,8 +2571,13 @@ static void CG_PlayerProfile() {
 }
 
 static void CG_ParazitLeaderboardCommand() {
+    if (!strcmp(CG_Argv(1), "clear") || !strcmp(CG_Argv(1), "unavailable")) {
+        for (int i = 1; i <= 10; ++i) {
+            trap_Cvar_Set(va("ui_parazitLeaderIcon%d", i), "0");
+            trap_Cvar_Set(va("ui_parazitLeaderboard%d", i), "");
+        }
+    }
     if (trap_Argc() == 2 && !strcmp(CG_Argv(1), "clear")) {
-        for (int i = 1; i <= 10; ++i) trap_Cvar_Set(va("ui_parazitLeaderboard%d", i), "");
         trap_Cvar_Set("ui_parazitLeaderboardStatus", "Loading authenticated lifetime leaderboard...");
         return;
     }
@@ -2586,10 +2593,12 @@ static void CG_ParazitLeaderboardCommand() {
         trap_Cvar_Set("ui_parazitLeaderboardStatus", "Authenticated lifetime statistics are unavailable on this server.");
         return;
     }
-    if (trap_Argc() != 4) return;
+    if (trap_Argc() != 4 && trap_Argc() != 5) return;
     const int place = atoi(CG_Argv(1));
     const long long kills = strtoll(CG_Argv(2), nullptr, 10);
     if (place < 1 || place > 10 || kills < 0) return;
+    const int icon = trap_Argc() == 5 ? atoi(CG_Argv(4)) : 0;
+    trap_Cvar_Set(va("ui_parazitLeaderIcon%d", place), va("%d", icon >= 1 && icon <= 12 ? icon : 0));
     const auto name = parazit::DisplayName(CG_Argv(3), 40);
     trap_Cvar_Set(va("ui_parazitLeaderboard%d", place),
                   va("%d.  %s^7  -  %lld kills", place, name.c_str(), kills));
@@ -2607,6 +2616,7 @@ static void CG_ServerCommand( void ) {
 	}
 
     if (!strcmp(cmd, "parazitprofile")) { CG_PlayerProfile(); return; }
+    if (!strcmp(cmd, "przmvrotate")) { cg.mvRotate = true; return; }
     if (!strcmp(cmd, "parazitleaderboard")) { CG_ParazitLeaderboardCommand(); return; }
     if (!strcmp(cmd, "parazitmv")) { CG_ParazitMapVoteState(); return; }
     if (!strcmp( cmd, "pmR" )) {

@@ -184,16 +184,18 @@ bool Database::resetPlayerTotals(int userId) {
     return ok;
 }
 
-bool Database::readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows) {
+bool Database::readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows, std::vector<int64_t>* progress) {
     if (!isOpen) return false;
     sqlite3_stmt* statement = nullptr;
-    const char* sql = "SELECT COALESCE(users.name,''),player_stats.kills FROM player_stats "
-                      "JOIN users ON users.id=player_stats.user_id WHERE player_stats.kills>0 "
+    const char* sql = "SELECT COALESCE(users.name,''),player_stats.kills,COALESCE(p.kills,0) FROM player_stats "
+                      "JOIN users ON users.id=player_stats.user_id LEFT JOIN player_progress p ON p.player=users.id WHERE player_stats.kills>0 "
                       "ORDER BY player_stats.kills DESC,player_stats.deaths,users.id LIMIT 10;";
     if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
     rows.clear();
+    if (progress) progress->clear();
     int step;
     while ((step = sqlite3_step(statement)) == SQLITE_ROW) {
+        if (progress) progress->push_back(sqlite3_column_int64(statement, 2));
         rows.emplace_back(reinterpret_cast<const char*>(sqlite3_column_text(statement, 0)),
                           sqlite3_column_int64(statement, 1));
     }

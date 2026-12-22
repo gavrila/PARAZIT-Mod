@@ -236,7 +236,11 @@ bool Session::guidReceived(const std::string& hashedGuid, const std::string& has
             
             // Get namex from gclient if available, otherwise use plain name
             if (client && client->pers.netname[0]) {
-                namex = client->pers.netname;  // This includes color codes
+                namex = client->pers.netname;
+                name = namex;
+                str::etDecolorize(name);
+                if (!name.empty() && namex != userData.name && !db->updateName(userId, namex))
+                    G_Printf("Unable to refresh display name for user %d\n", userId);
             } else {
                 namex = userData.name;
             }

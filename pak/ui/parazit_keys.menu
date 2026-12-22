@@ -1,0 +1,65 @@
+#include "ui/menudef.h"
+#define WINDOW_X 16
+#define WINDOW_Y 16
+#define WINDOW_WIDTH 608
+#define WINDOW_HEIGHT 448
+#define GROUP_NAME "grpParazitKeys"
+#include "ui/menumacros.h"
+
+menuDef {
+    name "parazit_keys"
+    visible 0
+    fullscreen 0
+    rect WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+    style WINDOW_STYLE_FILLED
+    onOpen { uiScript parazitKeysOpen }
+    onESC { close parazit_keys ; open parazit_options }
+    WINDOW( "^dPARAZIT ^7KEY BINDINGS", 90 )
+    SUBWINDOW( 6, 30, 296, 184, "^oCOMBAT & SUPPORT" )
+    BIND( 8, 46, 292, 14, "^7Sandbags:", .21, 11, "sandbags", "Engineer on clear ground" )
+    BIND( 8, 61, 292, 14, "^7Medic CPR:", .21, 11, "cpr", "Medic with full charge near a teammate" )
+    BIND( 8, 76, 292, 14, "^7Weapon melee:", .21, 11, "weaponmelee", "Strike at close range" )
+    BIND( 8, 91, 292, 14, "^7Tactical ping:", .21, 11, "tacticalping", "Mark a surface for teammates" )
+    BIND( 8, 106, 292, 14, "^7Throw back:", .21, 11, "throwback", "Redirect a nearby grenade without resetting the fuse" )
+    BIND( 8, 121, 292, 14, "^7Inspect:", .21, 11, "inspect", "Inspect your weapon" )
+    BIND( 8, 136, 292, 14, "^7Play dead:", .21, 11, "playdead", "Toggle fake death" )
+    BIND( 8, 151, 292, 14, "^7Drop objective:", .21, 11, "dropobj", "Release the carried objective" )
+    BIND( 8, 166, 292, 14, "^7Drop weapon:", .21, 11, "dropweapon", "Drop primary weapon" )
+    BIND( 8, 181, 292, 14, "^7Share clip:", .21, 11, "shareclip", "Give ammo to a teammate" )
+    BIND( 8, 196, 292, 14, "^7Drop magazine:", .21, 11, "dropmagazine", "Leave a spare clip on the ground" )
+    SUBWINDOW( 6, 228, 296, 139, "^oSCORE & PROFILE" )
+    BIND( 8, 244, 292, 14, "^7Scoreboard:", .21, 11, "+scores", "Hold to show the scores" )
+    BIND( 8, 259, 292, 14, "^7Next page:", .21, 11, "scorePage", "Press while holding the scoreboard key" )
+    BIND( 8, 274, 292, 14, "^7My profile:", .21, 11, "parazitprofile", "Open player profile" )
+    BIND( 8, 289, 292, 14, "^7Map records:", .21, 11, "records", "View current map records" )
+    BIND( 8, 304, 292, 14, "^7Hit regions:", .21, 11, "hitregions", "See where shots landed" )
+    BIND( 8, 319, 292, 14, "^7SMG ranking:", .21, 11, "smgranks", "Top five SMG players" )
+    BIND( 8, 334, 292, 14, "^7My reports:", .21, 11, "myreports", "Review your reports" )
+    BIND( 8, 349, 292, 14, "^7Mod info:", .21, 11, "parazitinfo", "Client and server versions" )
+    SUBWINDOW( 306, 30, 296, 64, "^oPLAYERS & STATS" )
+    BIND( 308, 46, 292, 14, "^7Player IDs:", .21, 11, "players", "List player slots in the console" )
+    BIND( 308, 61, 292, 14, "^7Weapon stats:", .21, 11, "+stats", "Hold to view statistics" )
+    BIND( 308, 76, 292, 14, "^7Top shots:", .21, 11, "+topshots", "Hold to view best accuracy" )
+    SUBWINDOW( 306, 100, 296, 64, "^oREINFORCEMENTS" )
+    BIND( 308, 116, 292, 14, "^7Start timer:", .21, 11, "reinfTimer preset", "Start a repeating countdown" )
+    BIND( 308, 131, 292, 14, "^7Restart timer:", .21, 11, "reinfTimer", "Resync the countdown" )
+    BIND( 308, 146, 292, 14, "^7Stop timer:", .21, 11, "reinfTimer 0", "Cancel the countdown" )
+    SUBWINDOW( 306, 169, 296, 184, "^oSPECTATOR & MULTIVIEW" )
+    BIND( 308, 185, 292, 14, "^7MultiView:", .21, 11, "mvactivate", "May move you to spectator mode" )
+    BIND( 308, 200, 292, 14, "^7Axis feeds:", .21, 11, "mvaxis", "Watch Axis players" )
+    BIND( 308, 215, 292, 14, "^7Allies feeds:", .21, 11, "mvallies", "Watch Allies players" )
+    BIND( 308, 230, 292, 14, "^7All feeds:", .21, 11, "mvall", "Enter spectator mode and fill feeds" )
+    BIND( 308, 245, 292, 14, "^7Close feeds:", .21, 11, "mvnone", "Auto mode refills cameras" )
+    BIND( 308, 260, 292, 14, "^7Add player:", .21, 11, "mvadd selected", "Add selected slot" )
+    BIND( 308, 275, 292, 14, "^7Remove player:", .21, 11, "mvdel selected", "Remove selected slot" )
+    BIND( 308, 290, 292, 14, "^7Follow next:", .21, 11, "follownext", "Watch next player" )
+    BIND( 308, 305, 292, 14, "^7Follow previous:", .21, 11, "followprev", "Watch previous player" )
+    BIND( 308, 320, 292, 14, "^7Follow ID:", .21, 11, "follow selected", "Watch selected slot" )
+    BIND( 308, 335, 292, 14, "^7Spectate:", .21, 11, "team s", "Leave your team for spectator mode" )
+    NUMERICFIELD( 308, 359, 285, 14, "Player ID (0-31)", .20, 11, "ui_parazitTargetSlot", 2, "Used by Add, Remove and Follow ID" )
+    NUMERICFIELD( 308, 376, 285, 14, "Timer (1-120s)", .20, 11, "ui_parazitTimerSeconds", 3, "Interval in seconds" )
+    itemDef { rect 8 397 592 16 type ITEM_TYPE_TEXT cvar "ui_parazitKeyHint" textfont UI_FONT_ARIBLK_16 textscale .21 textaligny 12 forecolor 1 1 1 1 visible 1 decoration }
+    BUTTON( 6, 423, 188, 18, "RESET 36 KEYS", .25, 14, uiScript parazitKeysReset )
+    BUTTON( 205, 423, 198, 18, "PLAYER IDS", .25, 14, exec "players" )
+    BUTTON( 414, 423, 188, 18, "DONE", .25, 14, close parazit_keys ; open parazit_options )
+}

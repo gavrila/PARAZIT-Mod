@@ -92,6 +92,15 @@ int main()
     check(database.readPlayerProgress(profile.id, monday + 7 * 86400, progress) &&
           progress.kills == 4 && progress.daily == 0 && progress.weekly == 0,
           "Monday UTC clears weekly progress without clearing permanent rank points");
+    parazit::PlayerTotals saved{};
+    saved.values[0] = 12;
+    std::vector<std::pair<std::string, int64_t>> leaders;
+    std::vector<int64_t> points;
+    check(database.savePlayerTotals({{profile.id, saved}}) &&
+          database.updateName(profile.id, "{PRZ}Gavrila") &&
+          database.readPlayerLeaders(leaders, &points) && leaders.size() == 1 &&
+          leaders.front().first == "{PRZ}Gavrila" && leaders.front().second == 12 &&
+          points.size() == 1 && points.front() == 4, "renamed leader retains totals and earned rank");
     database.addMapVotes("Oasis", 2);
     database.addMapVotes("oasis", 3);
     check(database.mapPopularity("OASIS") == 5, "map popularity preserves case-insensitive vote totals");
@@ -135,6 +144,7 @@ int main()
         check(pending.authLevel == 0 && pending.fakeguid, "never authenticate the pending user");
         check(database.getUserData(guidArg, data) && data.level == 5, "database level unchanged");
 
+        check(data.name == g_clients[0].pers.netname, "authentication refreshes the current display name");
         // Repeated auth and the session-restoration path used by ClientBegin.
         parazit::OnClientCommand(0, "authenticate");
         connectedUsers[0] = &User::BAD;

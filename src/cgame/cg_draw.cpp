@@ -7045,9 +7045,9 @@ bool CG_DrawSpectatorMultiView( void ) {
     const unsigned int mask = static_cast<unsigned int>(ps.powerups[PW_MVCLIENTLIST]);
     if (!mask) return false;
     int count = 0;
-    // Axis feeds precede Allies feeds; use the full space if one team is empty.
+    int slots[parazit::MultiViewWindowLimit], n = 0;
     for (const int team : {TEAM_AXIS, TEAM_ALLIES}) {
-    for (int id = 0; id < MAX_MVCLIENTS && count < parazit::MultiViewWindowLimit; ++id) {
+    for (int id = 0; id < MAX_MVCLIENTS && n < parazit::MultiViewWindowLimit; ++id) {
         if (!(mask & parazit::MultiViewBit(id)) || id == cg.clientNum) continue;
         const auto &ci = cgs.clientinfo[id];
         auto &cent = cg_entities[id];
@@ -7055,6 +7055,16 @@ bool CG_DrawSpectatorMultiView( void ) {
             ci.team != team || cent.currentState.clientNum != id ||
             (cent.currentState.eFlags & EF_NODRAW)) continue;
 
+        slots[n++] = id;
+    }
+    }
+    if (!n) return false;
+    parazit::MultiViewOrder(cg.mvPrevious, slots, n, cg.mvRotate);
+    cg.mvRotate = false;
+    for (int index = 0; index < n; ++index) {
+        const int id = cg.mvPrevious[index] - 1;
+        const auto &ci = cgs.clientinfo[id];
+        auto &cent = cg_entities[id];
         constexpr float width = 144.f, height = 100.f;
         const float x = Ccg_WideX(SCREEN_WIDTH) - 2.f * (width + 8.f) + (count % 2) * (width + 8.f);
         const float y = 208.f + (count / 2) * (height + 20.f);
@@ -7094,7 +7104,6 @@ bool CG_DrawSpectatorMultiView( void ) {
         CG_Text_Paint_Ext(x + 35.f, y - 4.f, scale, scale, foreground,
             ci.name, 0, limit, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
         ++count;
-    }
     }
     return count > 0;
 }

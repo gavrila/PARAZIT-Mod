@@ -43,6 +43,22 @@ class ReleaseConfigurationTest(unittest.TestCase):
             keys.add(key)
         self.assertTrue(keys)
 
+    def test_bind_menu(self):
+        import re
+        cfg = (ROOT / "parazit/parazit-bind.cfg").read_text()
+        actions = re.findall(r'^bind \S+ "([^"]+)"', cfg, re.M)
+        menu = (ROOT / "pak/ui/parazit_keys.menu").read_text()
+        controls = re.findall(r'^ +BIND\(.*?, "([^"]+)", "[^"]+" \)', menu, re.M)
+        self.assertCountEqual(actions, controls)
+        self.assertEqual(len(actions), len(set(actions)))
+        self.assertIn("open parazit_keys", (ROOT / "pak/ui/parazit_options.menu").read_text())
+        self.assertIn("ui/parazit_keys.menu", (ROOT / "pak/ui/menus.txt").read_text())
+        reset = (ROOT / "src/ui/ui_main.cpp").read_text().split('parazitKeysReset"', 1)[1].split('};', 1)[0]
+        self.assertCountEqual(actions, re.findall(r'\{ [^,]+, "([^"]+)" \}', reset))
+        table = (ROOT / "src/ui/ui_shared.cpp").read_text().split("static bind_t g_bindings[] = {", 1)[1].split("/*", 1)[0]
+        for action in actions:
+            self.assertEqual(table.lower().count('"' + action.lower() + '"'), 1, action)
+
     def test_release_staging(self):
         with tempfile.TemporaryDirectory() as temp:
             dest = Path(temp)

@@ -370,6 +370,26 @@ int main() {
         BreathRemaining(50, 20) == 0 &&
         BreathRemaining(0, 100) == 0 && BreathRemaining(100, -1) == 100,
         "sniper breath stamina cost is time-based, bounded and cannot underflow");
+    for (unsigned count = 0; count <= 8; ++count) {
+        const unsigned available = (1u << count) - 1;
+        for (unsigned humans = 0; humans <= available; ++humans) {
+            unsigned seen = 0;
+            for (unsigned turn = 0; turn < 8; ++turn) {
+                unsigned selected = MultiViewSelection(available & 0x55, available & 0xaa, humans, turn);
+                const int real = MultiViewCountMask(humans);
+                check(!(selected & ~available) && MultiViewCountMask(selected) == int(count < 4 ? count : 4) &&
+                    MultiViewCountMask(selected & humans) == (real < 4 ? real : 4), "human priority before bots");
+                seen |= selected;
+            }
+            check((seen & humans) == humans, "all humans rotate through the four windows");
+        }
+    }
+    int previous[4] = {1, 2, 3, 4};
+    const int targets[4] = {0, 1, 2, 3};
+    MultiViewOrder(previous, targets, 4, true);
+    for (int i = 0; i < 4; ++i) check(previous[i] == (i+1)%4+1, "all windows advance");
+    MultiViewOrder(previous, targets, 4, false);
+    check(previous[0] == 2 && previous[3] == 1, "stable camera order between turns");
     check(MultiViewSlotAllowed(31, 64) && !MultiViewSlotAllowed(32, 64) &&
         !MultiViewSlotAllowed(-1, 64) && !MultiViewSlotAllowed(8, 8) &&
         MultiViewBit(31) == 0x80000000u && MultiViewBit(32) == 0u &&

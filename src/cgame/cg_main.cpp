@@ -1927,6 +1927,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.onFireShader = trap_R_RegisterShader( "entityOnFire2" );
 	cgs.media.viewFadeBlack = trap_R_RegisterShader( "viewFadeBlack" );
 	cgs.media.sparkFlareShader = trap_R_RegisterShader( "sparkFlareParticle" );
+    for (int frame = 0; frame < 8; ++frame)
+        cgs.media.bombFlames[frame] = trap_R_RegisterShader(va("nozzleFlame%d", frame+1));
 	cgs.media.spotLightShader = trap_R_RegisterShader( "spotLight" );
 	cgs.media.spotLightBeamShader = trap_R_RegisterShader( "lightBeam" );
 	cgs.media.bulletParticleTrailShader = trap_R_RegisterShader( "bulletParticleTrail" );

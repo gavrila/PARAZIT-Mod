@@ -896,6 +896,9 @@ typedef struct {
 	qboolean	scoreBoardShowing;
 	int			scoreFadeTime;
 	unsigned int scorePage;
+    int mvPrevious[4]; // slot + 1, zero for an empty view
+    bool mvRotate;
+    int scorePageNotice;
 	qboolean	scoresSortByKills;
 	int			lastScoresDownTime;
 	int			scoreToggleTime;
@@ -1694,6 +1697,7 @@ typedef struct {
 	qhandle_t	onFireShader, onFireShader2;
 	qhandle_t	viewFadeBlack;
 	qhandle_t	sparkFlareShader;
+    qhandle_t bombFlames[8];
 	qhandle_t	funnelFireShader[NUM_FUNNEL_SPRITES];
 	qhandle_t	spotLightShader;
 	qhandle_t	spotLightBeamShader;
@@ -2812,6 +2816,7 @@ void CG_DrawStringExt_Shadow( int x, int y, const char *string, const float *set
 // END JOSEPH
 void CG_DrawBigString( int x, int y, const char *s, float alpha );
 void CG_DrawBigStringColor( int x, int y, const char *s, vec4_t color );
+void CG_BombFuse(const refEntity_t& bomb, float radius);
 void CG_DrawSmallString( int x, int y, const char *s, float alpha );
 void CG_DrawSmallStringColor( int x, int y, const char *s, vec4_t color );
 // JOSEPH 4-25-00

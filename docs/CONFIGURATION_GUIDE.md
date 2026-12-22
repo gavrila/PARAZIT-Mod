@@ -1,5 +1,13 @@
 # Configuration guide — PARAZIT-Clan
 
+## Player controls in 3.2.5
+
+Open PARAZIT Options > Key Bindings. Select an action and press a key. Press DEL to clear it or ESC to cancel. A second press confirms replacement of an occupied key. RESET requires two clicks within four seconds. The optional local `/exec parazit-bind.cfg` applies all defaults immediately. Older bindings with explicit numbers still use those numbers. Rebind the actions in the new menu or load the updated file to use the configurable slot and timer.
+
+The client stores `ui_parazitTargetSlot` (0–31, default 3) and `ui_parazitTimerSeconds` (1–120, default 15). Keep these personal settings out of ForceCvar. Hold the scoreboard key while pressing Next Page. A single page shows 1/1.
+
+In free spectator MultiView, press Jump (Space by default) to cycle the cameras. Automatic mode rotates every ten seconds and fills eligible humans first. With more than four eligible humans the selection cycles. With one available player there is no alternate view. Permissions and the existing 32-slot network mask still apply.
+
 ## Choose the correct file
 
 - `parazit.cfg`: server settings (`set`). The public source is `parazit/parazit.cfg`. Review Omni-bot and campaign paths before installation.
@@ -32,7 +40,7 @@ set g_parazitMultiView "1"
 set g_parazitMultiViewAuto "1"
 ```
 
-Authorized human free spectators automatically receive up to four live camera insets. Both teams must be viewable; the automatic selection prefers a balance between them and fills empty slots once per second. It respects the existing 32 global portal limit, player slots 0–31, and the entity reserve. Follow mode, gameplay, Limbo and intermission are excluded. With Auto 1, removing a camera automatically refills it; Auto 0 restores manual control, and the master switch 0 disables all MultiView. No client forcecvar or B4 is required.
+Authorized human free spectators automatically receive up to four live camera insets. Both teams must be viewable; the automatic selection prioritizes people, alternates teams within each group and fills empty slots once per second. It respects the existing 32 global portal limit, player slots 0–31, and the entity reserve. Follow mode, gameplay, Limbo and intermission are excluded. With Auto 1, removing a camera automatically refills it; Auto 0 restores manual control, and the master switch 0 disables all MultiView. No client forcecvar or B4 is required.
 
 ## Enforced client profile
 

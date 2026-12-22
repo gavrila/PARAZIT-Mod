@@ -128,6 +128,10 @@ static bool CanReviewReports(int slot) {
 
 static void ReportReply(int slot, const std::string& message) {
     const std::string clean = ReportClean(message.c_str(), 180);
+    char request[32];
+    trap_Argv(0, request, sizeof(request));
+    if (!Q_stricmp(request, "myreports"))
+        trap_SendServerCommand(slot, va("cp \"%s\"", clean.c_str()));
     trap_SendServerCommand(slot, va("print \"%s\n\"", clean.c_str()));
     trap_SendServerCommand(slot, va("xreportui \"%s\"", clean.c_str()));
 }
@@ -496,6 +500,12 @@ static bool HandlePlayerReport(int slot, const char* cmd) {
             static_cast<long long>(row.id), ReportStatus(row.status), ReportCategory(row.category),
             mine ? "" : reporter.c_str(), mine ? "" : " -> ", target.c_str(),
             map.c_str(), row.matchSeconds, static_cast<long long>(row.created), description.c_str()));
+    }
+    if (mine) {
+        const auto &recent = rows.front();
+        ReportReply(slot, va("My reports (%d) - #%lld %s, %s. Details in console.",
+            int(rows.size()), static_cast<long long>(recent.id), ReportCategory(recent.category), ReportStatus(recent.status)));
+        return true;
     }
     ReportReply(slot, rows.size() == 10 ? va("For older reports use /%s %lld (console).", cmd,
         static_cast<long long>(rows.back().id)) : "History shown in console.");

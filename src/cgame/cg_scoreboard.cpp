@@ -997,6 +997,11 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 	}
 	const int pages = total ? (total + maxrows - 1) / maxrows : 1;
 	const auto layout = parazit::LiveScoreRows(cg.teamPlayers[team], spectators, maxrows, cg.scorePage);
+    if (cg.scorePageNotice > cg.time) {
+        const int n = live ? layout.pages : pages;
+        CG_DrawStringExt(x + 54, y - 14, va("^3Page %u/%d", 1 + cg.scorePage % n, n),
+                         colorWhite, qfalse, qtrue, 6, 11, 0);
+    }
 	const int first = live ? layout.first : (cg.scorePage % pages) * maxrows;
 	int ordinal = 0;
 	// save off y val
@@ -1063,8 +1068,6 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 	if (live) {
 		if (!layout.observers) return y;
 		const int rowHeight = use_mini_chars ? MINICHAR_HEIGHT : SMALLCHAR_HEIGHT;
-		vec4_t neutral = {0.09f, 0.11f, 0.13f, fade};
-		CG_FillRect(x-5, y, width+5, (layout.observers+1)*rowHeight, neutral);
 		CG_DrawStringExt(x, y+1, CG_TranslateString("Spectators"), hcolor, qfalse, qtrue,
 		                 SCORE_CHAR_WIDTH, rowHeight-2, 0);
 		y += rowHeight;

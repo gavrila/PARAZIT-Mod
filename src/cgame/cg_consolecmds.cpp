@@ -635,6 +635,8 @@ static void CG_PrivateSend_f( void )
 }
 
 static void CG_PrintParazitInfo_f( void ) {
+    CG_CenterPrint(va("^3%s^7\nServer version %s\nDetails in console", PARAZIT_title,
+        Info_ValueForKey(cgs.rpcsParazitinfo, "jver")), 260, SMALLCHAR_WIDTH);
 	char *s = Info_ValueForKey( cgs.rpcsParazitinfo, "jver" );
     const string stitle = s ? s : "undefined";
 
@@ -1099,14 +1101,30 @@ typedef struct {
 	void	(*function)(void);
 } consoleCommand_t;
 
-static void CG_ScorePage_f() { ++cg.scorePage; }
+static void CG_ScorePage_f() {
+    if (!cg.showScores) {
+        CG_CenterPrint("Hold your scoreboard key and press Next Page", 300, SMALLCHAR_WIDTH);
+        return;
+    }
+    ++cg.scorePage;
+    cg.scorePageNotice = cg.time + 2000;
+}
 
 static void CG_ReinforcementTimer_f() {
 	if (trap_Argc() == 1 && cg.reinforcementPeriodMs) {
 		cg.reinforcementStartMs = cg.time;
 		return;
 	}
-	const char *arg = CG_Argv(1);
+    const char *arg = CG_Argv(1);
+    char preset[16];
+    if (!Q_stricmp(arg, "preset")) {
+        trap_Cvar_VariableStringBuffer("ui_parazitTimerSeconds", preset, sizeof(preset));
+        arg = preset;
+        if (!atoi(arg) || atoi(arg) > 120 || strlen(arg) > 3) {
+            CG_CenterPrint("Set a timer from 1 to 120 seconds", 280, SMALLCHAR_WIDTH);
+            return;
+        }
+    }
 	int seconds = 0;
 	if (trap_Argc() != 2 || !*arg || strlen(arg) > 3) {
 		CG_Printf("Usage: /reinfTimer <1-120 seconds | 0 to stop> or /reinfTimer to restart\n");
@@ -1264,6 +1282,17 @@ qboolean CG_ConsoleCommand( void ) {
 
 	cmd = CG_Argv(0);
 
+    if (trap_Argc() == 2 && (!Q_stricmp(cmd, "mvadd") || !Q_stricmp(cmd, "mvdel") || !Q_stricmp(cmd, "follow"))) {
+        char arg[32];
+        trap_Argv(1, arg, sizeof(arg));
+        if (!Q_stricmp(arg, "selected")) {
+            trap_Cvar_VariableStringBuffer("ui_parazitTargetSlot", arg, sizeof(arg));
+            if (!*arg || strlen(arg) > 2 || strspn(arg, "0123456789") != strlen(arg) || atoi(arg) >= MAX_MVCLIENTS)
+                CG_CenterPrint("Choose player ID 0-31 in Key Bindings", 280, SMALLCHAR_WIDTH);
+            else trap_SendClientCommand(va("%s %d", cmd, atoi(arg)));
+            return qtrue;
+        }
+    }
 	if (!Q_stricmp(cmd, PARAZIT_LEGACY_INFO_COMMAND)) cmd = "parazitinfo";
 	for ( i = 0 ; i < int(sizeof( commands ) / sizeof( commands[0] )) ; i++ ) {
 		if ( !Q_stricmp( cmd, commands[i].cmd ) ) {

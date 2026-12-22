@@ -43,6 +43,7 @@ menuDef {
 	}
 	PROFILE_ROW( "player", 59, "name", 0.24, 255 )
 	PROFILE_ROW( "playerTitle", 76, "ui_parazitProfileTitle", 0.18, 255 )
+	itemDef { rect 122 163 18 18 ownerdraw UI_PARAZIT_RANK_ICON special 0 visible 1 decoration }
 	PROFILE_ROW( "rank", 96, "ui_parazitProfileRank", 0.20, 255 )
 	PROFILE_ROW( "progress", 114, "ui_parazitProfileXP", 0.21, 255 )
 	itemDef { rect 145 200 240 4 ownerdraw UI_PARAZIT_PROFILE_BAR visible 1 decoration }
@@ -73,6 +74,7 @@ menuDef {
 	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
 	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
 	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7PERMANENT RANKS" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale 0.26 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 122 142 18 18 ownerdraw UI_PARAZIT_RANK_ICON special 0 visible 1 decoration }
 	PROFILE_LINE( "current", 75, "ui_parazitProfileRank", 0.26 )
 	PROFILE_LINE( "progress", 99, "ui_parazitProfileXP", 0.24 )
 	itemDef { rect 145 190 240 4 ownerdraw UI_PARAZIT_PROFILE_BAR visible 1 decoration }
@@ -114,6 +116,8 @@ menuDef {
 	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
 	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
 	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7ACHIEVEMENTS & MEDALS" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale 0.25 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 122 139 18 18 ownerdraw UI_PARAZIT_RANK_ICON special 0 visible 1 decoration }
+	PROFILE_LINE( "medalRank", 72, "ui_parazitProfileRank", 0.21 )
 	PROFILE_LINE( "medal1", 100, "ui_parazitMedal1", 0.21 )
 	PROFILE_LINE( "medal2", 126, "ui_parazitMedal2", 0.21 )
 	PROFILE_LINE( "medal3", 152, "ui_parazitMedal3", 0.21 )

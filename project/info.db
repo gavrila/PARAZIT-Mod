@@ -8,11 +8,11 @@ irc       =
 
 versionMajor = 3
 versionMinor = 2
-versionPoint = 4
+versionPoint = 5
 
 buildDate    = enable
 buildRelease = enable
-releaseChannel = stable
+releaseChannel = experimental
 
 repoURL    = disable
 repoUUID   = enable

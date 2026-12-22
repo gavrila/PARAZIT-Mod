@@ -82,6 +82,7 @@
 	loadMenu { "ui/parazit_sound.menu" }
 	loadMenu { "ui/parazit_display.menu" }
 	loadMenu { "ui/parazit_misc.menu" }
+	loadMenu { "ui/parazit_keys.menu" }
 	loadMenu { "ui/ingame_vote_generic.menu" }
 	loadMenu { "ui/ingame_privatemessage.menu" }
 	loadMenu { "ui/credits_parazit.menu" }

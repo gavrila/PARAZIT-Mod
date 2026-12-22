@@ -26,6 +26,53 @@ inline bool MultiViewCapacity(int viewerCount, int globalCount, bool spareEntiti
     return viewerCount >= 0 && viewerCount < MultiViewWindowLimit &&
         globalCount >= 0 && globalCount < MultiViewGlobalLimit && spareEntities;
 }
+// Keep continuing feeds in their previous slots, fill vacancies, then shift
+// one place. Even a full set of four humans changes all four windows.
+inline void MultiViewOrder(int* previous, const int* slots, int count, bool advance) {
+    int order[MultiViewWindowLimit] = {};
+    if (count < 1 || count > MultiViewWindowLimit) return;
+    unsigned used = 0;
+    for (int i = 0; i < count; ++i) {
+        for (int j = 0; j < count; ++j) {
+            if (previous[i] == slots[j] + 1) {
+                order[i] = previous[i];
+                used |= MultiViewBit(slots[j]);
+            }
+        }
+    }
+    int next = 0;
+    for (int i = 0; i < count; ++i) {
+        if (order[i]) continue;
+        while (next < count && (used & MultiViewBit(slots[next]))) ++next;
+        if (next < count) order[i] = slots[next++] + 1;
+    }
+    for (int i = 0; i < MultiViewWindowLimit; ++i)
+        previous[i] = i < count ? order[(i + int(advance)) % count] : 0;
+}
+
+inline int MultiViewCountMask(unsigned int mask);
+// Build a round-robin list for each priority class, alternating teams.
+inline unsigned MultiViewSelection(unsigned axis, unsigned allies, unsigned humans,
+                                   unsigned turn, int capacity = MultiViewWindowLimit) {
+    unsigned result = 0;
+    for (int group = 0; group < 2; ++group) {
+        const unsigned pool = (axis | allies) & (group ? ~humans : humans);
+        int order[MultiViewSlotLimit], n = 0;
+        unsigned a = axis & pool, b = allies & pool & ~axis;
+        while (a || b) {
+            unsigned &team = (a && (!b || n % 2 == 0)) ? a : b;
+            int id = 0;
+            while (!(team & MultiViewBit(id))) ++id;
+            order[n++] = id;
+            team &= ~MultiViewBit(id);
+        }
+        const int room = capacity - MultiViewCountMask(result);
+        for (int i = 0; i < n && i < room; ++i)
+            result |= MultiViewBit(order[(turn + i) % n]);
+    }
+    return result;
+}
+
 // Prefer the less represented team, then use any remaining eligible slot.
 inline int MultiViewCountMask(unsigned int mask) {
     int count = 0;

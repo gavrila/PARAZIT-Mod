@@ -2058,6 +2058,13 @@ void ClientUserinfoChanged( int clientNum ) {
     if ( client->pers.connected == CON_CONNECTED ) {
         if ( strcmp( oldname, client->pers.netname ) ) {
             g_clientObjects[clientNum].notifyNameChanged();
+            const int account = parazit::authenticatedPlayerId(clientNum);
+            if (account && !user.name.empty() && parazit::g_database) {
+                parazit::g_sessions[clientNum]->setName(user.name);
+                parazit::g_sessions[clientNum]->setNamex(user.namex);
+                if (!parazit::g_database->updateName(account, user.namex))
+                    G_Printf("Unable to refresh display name for user %d\n", account);
+            }
             trap_SendServerCommand( -1, va("print \"[lof]%s" S_COLOR_WHITE " [lon]renamed to[lof] %s\n\"", oldname, 
                 client->pers.netname) );
         }

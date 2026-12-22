@@ -488,6 +488,8 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `ui_parazitReportCategory` | `1` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitReportDescription` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitReportFeedback` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitTargetSlot` | `3` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitTimerSeconds` | `15` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitWelcomeAuto` | `0` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `1` | Optional automatic welcome guide. |
 | `ui_parazitWelcomeSeen` | `0` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | Welcome guide seen state; reset to 0 to clear. |
 | `ui_parazitWelcomeServer` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |

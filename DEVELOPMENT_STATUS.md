@@ -228,6 +228,9 @@ Tactical Ping full and quick Linux runs 50611644343 / 50611644321 both passed at
 
 ## 3.2.5 development backlog
 
+Branch `parazit-3.2.5-development`. The items below have candidate code. Check each box only after in-game verification. Continue from the current branch and latest Actions results. Keep 3.2.4 Stable intact.
+
+
 - [ ] Remove the gray background behind the Spectators heading and names in both scoreboard columns. Keep the heading and names legible over the existing Axis and Allies row colors. Check with unequal spectator counts as in the Railgun_EU warmup screenshot.
 - [ ] Investigate the reported second turn after a player falls dead. Verify that the body retains its final orientation when entering limbo and becoming a corpse. Compare g_parazitDynamicDeaths 1 and 0 from a fixed spectator view to distinguish body rotation from camera movement.
 - [ ] Investigate the six reported 3.2.4 shortcuts in parazit/parazit-bind.cfg. Compare direct console commands with F5 (scorePage with TAB, single and multiple pages), F7 (records), HOME (hitregions), END (smgranks), INS (myreports) and PGUP (parazitinfo). Check saved bindings, server availability, authentication and SQLite. Provide visible feedback in game when a result goes only to the console, is empty or is unavailable.

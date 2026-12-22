@@ -2210,6 +2210,31 @@ static const byte drawGunColors[][3] = {
 CG_AddWeaponWithPowerups
 ========================
 */
+// Local coordinates are the final cord ring in Mesh.branded_sphere.
+void CG_BombFuse(const refEntity_t& bomb, float radius) {
+    if (!bomb.hModel) return;
+    refEntity_t flame{};
+    flame.reType = RT_SPRITE;
+    flame.renderfx = bomb.renderfx & (RF_FIRST_PERSON | RF_THIRD_PERSON | RF_DEPTHHACK);
+    VectorMA(bomb.origin, -1.07f*radius, bomb.axis[1], flame.origin);
+    VectorMA(flame.origin, 1.37f*radius, bomb.axis[2], flame.origin);
+    const float flicker = 0.94f + 0.06f*sinf(cg.time*0.038f);
+    flame.customShader = cgs.media.sparkFlareShader;
+    flame.radius = 0.16f*radius*flicker;
+    flame.shaderRGBA[0] = 255;
+    flame.shaderRGBA[1] = 160;
+    flame.shaderRGBA[2] = 48;
+    flame.shaderRGBA[3] = 255;
+    trap_R_AddRefEntityToScene(&flame);
+    flame.customShader = cgs.media.bombFlames[(cg.time/50)&7];
+    flame.radius = radius*0.24f*flicker;
+    flame.origin[2] += flame.radius*0.55f;
+    flame.rotation = 9.f*sinf(cg.time*0.021f);
+    flame.shaderRGBA[1] = 225;
+    flame.shaderRGBA[2] = 175;
+    trap_R_AddRefEntityToScene(&flame);
+}
+
 static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups, playerState_t *ps, centity_t *cent ) {
 	// Only apply to first-person weapon (when ps is not NULL and not rendering third person)
 	if (ps && !cg.renderingThirdPerson) {
@@ -2474,6 +2499,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		}
 
 		CG_AddWeaponWithPowerups( &gun, cent->currentState.powerups, ps, cent );
+		if (!ps && (weaponNum == WP_BOMB || weaponNum == WP_BOMB_ALLIES)) CG_BombFuse(gun, 5.55f);
 	}
 	
 	if( (!ps || cg.renderingThirdPerson) &&
@@ -2581,6 +2607,7 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 					}
 
 					CG_AddWeaponWithPowerups( &barrel, cent->currentState.powerups, ps, cent );
+		if (i == W_PART_1 && (weaponNum == WP_BOMB || weaponNum == WP_BOMB_ALLIES)) CG_BombFuse(barrel, 5.55f);
 
 					if( weaponNum == WP_SATCHEL_DET && i == W_PART_1 ) {
 						float rangeSquared;

@@ -817,7 +817,10 @@ typedef struct {
 	int				cmd_debounce;		// Dampening of command spam
 	unsigned int	invite;				// Invitation to a team to join
 	mview_t			mv[MULTIVIEW_MAXVIEWS];	// Multiview portals
-	int				mvCount;			// Number of active portals
+	unsigned        mvTurn;
+    int             mvNextRotation;
+    bool            mvJumpHeld;
+    int             mvCount;			// Number of active portals
 	int				mvReferenceList;	// Reference list used to generate views after a map_restart
 	int				mvScoreUpdate;		// Period to send score info to MV clients
 	int				panzerDropTime;		// Time which a player dropping panzer still "has it" if limiting panzer counts
@@ -2750,6 +2753,7 @@ void G_smvAddView(gentity_t *ent, int pID);
 void G_smvAllRemoveSingleClient(int pID);
 void G_smvClearViews(gentity_t *ent);
 void G_smvAutoFillViews(void);
+void G_smvJump(gentity_t *viewer, bool down);
 unsigned int G_smvGenerateClientList(gentity_t *ent);
 qboolean G_smvLocateEntityInMVList(gentity_t *ent, int pID, qboolean fRemove);
 void G_smvRegenerateClients(gentity_t *ent, int clientList);

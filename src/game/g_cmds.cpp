@@ -4255,6 +4255,8 @@ void ClientCommand( int clientNum ) {
 		return;
 	} else if (!Q_stricmp(cmd, "hitregions")) {
         const auto &hits = ent->client->pers.playerStats.hitRegions;
+        trap_SendServerCommand(clientNum, va("cp \"^3Hit regions^7\nHead %d   Body %d\nArms %d   Legs %d\"",
+            hits[HR_HEAD], hits[HR_BODY], hits[HR_ARMS], hits[HR_LEGS]));
         trap_SendServerCommand(clientNum, va("print \"Head %d  Body %d  Arms %d  Legs %d\n\"",
             hits[HR_HEAD], hits[HR_BODY], hits[HR_ARMS], hits[HR_LEGS]));
     } else if (!Q_stricmp(cmd, "smgranks")) {
@@ -4286,6 +4288,7 @@ void ClientCommand( int clientNum ) {
             Q_strcat(ranks, sizeof(ranks), va("%d. %s^7  %d\n", j+1, name, kills[j]));
         }
         trap_SendServerCommand(clientNum, va("print \"%s\"", ranks));
+        trap_SendServerCommand(clientNum, va("cp \"%s\"", ranks));
     } else if (!Q_stricmp(cmd, "tacticalping")) {
         if (!::parazit::isClientMuted(clientNum)) G_Voice(ent, NULL, SAY_TEAM, "TacticalPing", qfalse, "");
     } else if (!Q_stricmp(cmd, "sandbags")) {

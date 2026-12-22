@@ -305,7 +305,8 @@ void sendPlayerProfile(int slot) {
 
     flushPlayerStatistics();
     std::vector<std::pair<std::string, int64_t>> leaders;
-    if (!g_database->readPlayerLeaders(leaders)) {
+    std::vector<int64_t> points;
+    if (!g_database->readPlayerLeaders(leaders, &points)) {
         trap_SendServerCommand(slot, "parazitleaderboard unavailable");
         return;
     }
@@ -314,7 +315,8 @@ void sendPlayerProfile(int slot) {
     for (size_t i = 0; i < count; ++i) {
         const auto name = parazit::DisplayName(leaders[i].first.c_str(), 40);
         const std::string row = "parazitleaderboard " + std::to_string(i + 1) + " " +
-            std::to_string(leaders[i].second) + " \"" + name + "\"";
+            std::to_string(leaders[i].second) + " \"" + name + "\" " +
+            std::to_string(1 + (std::min)(int64_t(11), points[i] / step));
         trap_SendServerCommand(slot, row.c_str());
     }
     trap_SendServerCommand(slot, leaders.empty() ? "parazitleaderboard empty" :

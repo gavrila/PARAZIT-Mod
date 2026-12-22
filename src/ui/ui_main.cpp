@@ -1426,6 +1426,7 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
     if (!Menus_FindByName("parazit_welcome")) {
         UI_ParseMenu("ui/parazit_welcome.menu");
     }
+    if (!Menus_FindByName("parazit_keys")) UI_ParseMenu("ui/parazit_keys.menu");
     if (!Menus_FindByName("parazit_report")) UI_ParseMenu("ui/parazit_report.menu");
     if (!Menus_FindByName("parazit_evidence")) UI_ParseMenu("ui/parazit_evidence.menu");
 
@@ -3111,6 +3112,14 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
 /*		case UI_TEAMFLAG:
 			UI_DrawFlag( &rect );
 			break;*/
+        case UI_PARAZIT_RANK_ICON: {
+            const int row = int(special);
+            const int rank = int(trap_Cvar_VariableValue(row ? va("ui_parazitLeaderIcon%d", row) : "ui_parazitRankIcon"));
+            if (rank > 0 && rank <= 12)
+                UI_DrawHandlePic(rect.x, rect.y, rect.w, rect.h, trap_R_RegisterShaderNoMip(
+                    rank == 12 ? "ui/przclean/logo" : va("gfx/hud/ranks/rank%d", rank)));
+            break;
+        }
 		case UI_PARAZIT_PROFILE_BAR: {
 			const float fraction = trap_Cvar_VariableValue("ui_parazitProfileFraction");
 			if (fraction < 0.f || fraction > 1.f) break;
@@ -4458,6 +4467,69 @@ void UI_RunMenuScript(char **args) {
 
 	if (String_Parse(args, &name)) {
 
+        static int confirmResetUntil = 0;
+        if (!Q_stricmp(name, "parazitKeysOpen")) {
+            confirmResetUntil = 0;
+            Controls_GetConfig();
+            trap_Cvar_Set("ui_parazitKeyHint", "Select an action, press a key. DEL clears, ESC cancels. Changes save automatically.");
+            return;
+        }
+        if (!Q_stricmp(name, "parazitKeysReset")) {
+            if (!confirmResetUntil || uiInfo.uiDC.realTime >= confirmResetUntil) {
+                confirmResetUntil = uiInfo.uiDC.realTime + 4000;
+                trap_Cvar_Set("ui_parazitKeyHint", "^3Press RESET again within 4 seconds to overwrite the 36 default keys.");
+                return;
+            }
+            confirmResetUntil = 0;
+            static const struct { int key; const char *action; } defaults[] = {
+                { 'h', "sandbags" },
+                { 'j', "cpr" },
+                { 'k', "weaponmelee" },
+                { K_MOUSE4, "tacticalping" },
+                { K_MOUSE5, "throwback" },
+                { 'n', "inspect" },
+                { 'p', "playdead" },
+                { 'o', "dropobj" },
+                { K_BACKSPACE, "dropweapon" },
+                { '[', "shareclip" },
+                { ']', "dropmagazine" },
+                { K_TAB, "+scores" },
+                { K_F5, "scorePage" },
+                { K_F6, "parazitprofile" },
+                { K_F7, "records" },
+                { K_HOME, "hitregions" },
+                { K_END, "smgranks" },
+                { K_INS, "myreports" },
+                { K_PGUP, "parazitinfo" },
+                { K_PGDN, "players" },
+                { K_ALT, "+stats" },
+                { K_CTRL, "+topshots" },
+                { K_F8, "reinfTimer preset" },
+                { K_F9, "reinfTimer" },
+                { K_F10, "reinfTimer 0" },
+                { 'm', "mvactivate" },
+                { K_KP_END, "mvaxis" },
+                { K_KP_DOWNARROW, "mvallies" },
+                { K_KP_PGDN, "mvall" },
+                { K_KP_LEFTARROW, "mvnone" },
+                { K_KP_5, "mvadd selected" },
+                { K_KP_RIGHTARROW, "mvdel selected" },
+                { K_RIGHTARROW, "follownext" },
+                { K_LEFTARROW, "followprev" },
+                { K_UPARROW, "follow selected" },
+                { K_DOWNARROW, "team s" },
+            };
+            for (const auto& entry : defaults) {
+                int a = -1, b = -1;
+                uiInfo.uiDC.getKeysForBinding(entry.action, &a, &b);
+                if (a >= 0) uiInfo.uiDC.setBinding(a, "");
+                if (b >= 0) uiInfo.uiDC.setBinding(b, "");
+            }
+            for (const auto& entry : defaults) uiInfo.uiDC.setBinding(entry.key, entry.action);
+            Controls_GetConfig();
+            trap_Cvar_Set("ui_parazitKeyHint", "PARAZIT keys restored.");
+            return;
+        }
         if (!Q_stricmp(name, "parazitEvidenceOpen")) {
             UI_BuildPlayerList();
             Menu_SetFeederSelection(NULL, FEEDER_PLAYER_LIST, 0, NULL);
@@ -8886,6 +8958,8 @@ UI_RegisterCvars
 void UI_RegisterCvars( void ) {
 	int			i;
 	cvarTable_t	*cv;
+    trap_Cvar_Register(NULL, "ui_parazitTimerSeconds", "15", CVAR_ARCHIVE);
+    trap_Cvar_Register(NULL, "ui_parazitTargetSlot", "3", CVAR_ARCHIVE);
     trap_Cvar_Register(NULL, "ui_parazitWelcomeAuto", "0", CVAR_ARCHIVE);
     trap_Cvar_Register(NULL, "ui_parazitWelcomeSeen", "0", CVAR_ARCHIVE);
     trap_Cvar_Register(NULL, "ui_parazitAnimatedLogo", "0", CVAR_ARCHIVE);

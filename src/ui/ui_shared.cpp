@@ -4226,6 +4226,31 @@ typedef struct
 
 // Gordon: These MUST be all lowercase now
 static bind_t g_bindings[] = {
+    { "sandbags", -1, -1, -1, -1, -1, -1 },
+    { "tacticalping", -1, -1, -1, -1, -1, -1 },
+    { "throwback", -1, -1, -1, -1, -1, -1 },
+    { "inspect", -1, -1, -1, -1, -1, -1 },
+    { "dropmagazine", -1, -1, -1, -1, -1, -1 },
+    { "parazitprofile", -1, -1, -1, -1, -1, -1 },
+    { "records", -1, -1, -1, -1, -1, -1 },
+    { "hitregions", -1, -1, -1, -1, -1, -1 },
+    { "smgranks", -1, -1, -1, -1, -1, -1 },
+    { "myreports", -1, -1, -1, -1, -1, -1 },
+    { "parazitinfo", -1, -1, -1, -1, -1, -1 },
+    { "players", -1, -1, -1, -1, -1, -1 },
+    { "reinfTimer preset", -1, -1, -1, -1, -1, -1 },
+    { "reinfTimer", -1, -1, -1, -1, -1, -1 },
+    { "reinfTimer 0", -1, -1, -1, -1, -1, -1 },
+    { "mvaxis", -1, -1, -1, -1, -1, -1 },
+    { "mvallies", -1, -1, -1, -1, -1, -1 },
+    { "mvall", -1, -1, -1, -1, -1, -1 },
+    { "mvnone", -1, -1, -1, -1, -1, -1 },
+    { "mvadd selected", -1, -1, -1, -1, -1, -1 },
+    { "mvdel selected", -1, -1, -1, -1, -1, -1 },
+    { "follownext", -1, -1, -1, -1, -1, -1 },
+    { "followprev", -1, -1, -1, -1, -1, -1 },
+    { "follow selected", -1, -1, -1, -1, -1, -1 },
+    { "team s", -1, -1, -1, -1, -1, -1 },
 
 	{ "+forward",	'w',			-1,	K_UPARROW,		-1,	-1,	-1 },
 	{ "+back",		's',			-1,	K_DOWNARROW,	-1,	-1,	-1 },
@@ -4609,7 +4634,44 @@ qboolean Display_KeyBindPending() {
 	return g_waitingForKey;
 }
 
+static int pendingKey = -1;
+static const char* keyHelp = "Select an action, press a key. DEL clears, ESC cancels. Changes save automatically.";
+
 qboolean Item_Bind_HandleKey(itemDef_t *item, int key, qboolean down) {
+    const auto *parent = static_cast<menuDef_t*>(item->parent);
+    if (parent && parent->window.name && !Q_stricmp(parent->window.name, "parazit_keys")) {
+        if (!down || (key & K_CHAR_FLAG)) return qfalse;
+        if (!g_waitingForKey) {
+            if (key != K_MOUSE1 && key != K_ENTER) return qfalse;
+            g_waitingForKey = qtrue;
+            g_bindItem = item;
+            pendingKey = -1;
+            DC->setCVar("ui_parazitKeyHint", "Press a key. DEL clears this action, ESC cancels.");
+            return qtrue;
+        }
+        if (key == '`' || key < 0 || key >= 256) return qtrue;
+        int first = -1, second = -1;
+        DC->getKeysForBinding(item->cvar, &first, &second);
+        if (key != K_ESCAPE) {
+            char existing[1024] = {};
+            DC->getBindingBuf(key, existing, sizeof(existing));
+            if (key != K_DEL && existing[0] && Q_stricmp(existing, item->cvar) && pendingKey != key) {
+                pendingKey = key;
+                DC->setCVar("ui_parazitKeyHint", "^3Key in use. Press the same key again to replace it, or ESC to cancel.");
+                return qtrue;
+            }
+            if (key == K_DEL || (key != first && key != second && second >= 0)) {
+                if (first >= 0) DC->setBinding(first, "");
+                if (second >= 0) DC->setBinding(second, "");
+            }
+            if (key != K_DEL) DC->setBinding(key, item->cvar);
+            Controls_GetConfig();
+        }
+        DC->setCVar("ui_parazitKeyHint", keyHelp);
+        g_waitingForKey = qfalse;
+        g_bindItem = NULL;
+        return qtrue;
+    }
 	int			id;
 	int			i;
 

@@ -1,7 +1,7 @@
 name: Development integration candidate
 on:
   push:
-    branches: [parazit-3.0.0-development, parazit-3.2.3-development, parazit-3.2.4-development]
+    branches: [parazit-3.0.0-development, parazit-3.2.3-development, parazit-3.2.4-development, parazit-3.2.5-development]
     paths:
       - 'src/**'
       - 'pak/**'
@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   preflight:
-    if: github.ref == 'refs/heads/parazit-3.0.0-development' || github.ref == 'refs/heads/parazit-3.2.3-development' || github.ref == 'refs/heads/parazit-3.2.4-development'
+    if: github.ref == 'refs/heads/parazit-3.0.0-development' || github.ref == 'refs/heads/parazit-3.2.3-development' || github.ref == 'refs/heads/parazit-3.2.4-development' || github.ref == 'refs/heads/parazit-3.2.5-development'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
