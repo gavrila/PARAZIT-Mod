@@ -11,6 +11,15 @@ from rebuild_supplemental_media import rebuild_media
 
 
 class PlayerProfileMenuTest(unittest.TestCase):
+    def test_rank_icons_do_not_require_a_missing_stock_rank1_shader(self):
+        code = (ROOT / "src/ui/ui_main.cpp").read_text().split("case UI_PARAZIT_RANK_ICON:", 1)[1].split("break;", 1)[0]
+        self.assertIn("rank == 1", code)
+        self.assertIn("UI_FillRect", code)
+        self.assertIn("rank >= 2", code)
+        self.assertIn("rank == 12", code)
+        self.assertIn("gfx/hud/ranks/rank%d", code)
+        self.assertTrue((ROOT / "pak/ui/przclean/logo.tga").is_file())
+
     def test_profile_navigation_targets_are_registered(self):
         ui = ROOT / "pak/ui"
         menu_list = (ui / "menus.txt").read_text()

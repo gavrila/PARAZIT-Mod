@@ -4,11 +4,12 @@
 
 ### Added
 
-- Configure 36 shortcuts in PARAZIT Options > Key Bindings. Choose the spectator slot and reinforcement period, confirm conflicts, and restore the profile with a second click.
+- Configure 36 shortcuts in PARAZIT Options > Key Bindings. Choose the spectator slot and reinforcement period, confirm conflicts, read assignments on a darker panel and restore the profile with a second click.
 - Show a burning fuse on the held and thrown Engineer Bomb. Add lifetime rank insignia to player profiles, Medals and Leaders.
 
 ### Fixed
 
+- Draw a gold Recruit stripe in profiles, Medals and Leaders. Stock ET only ships rank textures 2 through 11.
 - Refresh the SQLite display name at sign-in and on accepted player renames. Keep the same account, rank progress and statistics.
 - Keep team colors under spectator rows, show scoreboard pagination and add in-game feedback for records, hit regions, SMG rankings, report history and mod information.
 - Retain the death animation tracks during the grounded wait before limbo to avoid switching to a generic pose.

@@ -21,7 +21,13 @@ Branch `parazit-3.2.5-development`. The items below have candidate code. Check e
 
 After building Linux x64 release modules, run `bash tests/run_parazit_keys.sh`. The local test passed with the production UI handlers and simulated engine bindings. It covers conflict warnings, cancel, confirmation, two keys, Delete, reopening, reset timeout, preservation of unrelated controls, the six reported default keys and the complete action list. The native Unix workflow now runs this check. Engine configuration writes and persistence after a real restart still require live testing.
 
-Next, run the in-game checks above with matching client and server modules. This workspace lacks ET: Legacy and the base game data. No production deployment.
+## Local engine checks on Oasis
+
+- [Integration for e529c5a](https://github.com/gavrila/PARAZIT-Mod/actions/runs/50987486036) passed. Tested ET: Legacy 2.86.2 Linux x64 offscreen with networking disabled. No production deployment.
+- Verified the six key assignments persisted after restarting without executing the bind profile again. Executing the bound commands showed page 1/1, records, hit regions, empty SMG and report results, and mod info. Physical key input and multi-page testing remain open.
+- The scoreboard kept the team color behind the spectator. Check both columns with more spectators. The same SQLite ID 1 changed from TestBefore to {PRZ}Gavrila after reconnecting.
+- The original game lacks rank1.tga. Retested the locally rebuilt UI with a drawn Recruit stripe in Profile, Medals and Leaders. The isolated Leaders fixture used 17 synthetic eliminations. Test-only menu routing opened submenus for screenshots. The darker Key Bindings panel showed all 36 controls.
+- Remaining live checks include the four feeds with multiple clients, corpse orientation, the bomb fuse and interactive menu edits. The initial bomb captures showed the limbo menu and provide no visual proof of the effect.
 
 # PARAZIT-Mod 3.2.4
 

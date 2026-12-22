@@ -3115,7 +3115,15 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
         case UI_PARAZIT_RANK_ICON: {
             const int row = int(special);
             const int rank = int(trap_Cvar_VariableValue(row ? va("ui_parazitLeaderIcon%d", row) : "ui_parazitRankIcon"));
-            if (rank > 0 && rank <= 12)
+            // Stock ET starts at rank2. Give Recruit its own single cloth bar.
+            if (rank == 1) {
+                static const vec4_t edge = {0.06f, 0.07f, 0.03f, 1.f};
+                static const vec4_t braid = {0.67f, 0.59f, 0.17f, 1.f};
+                static const vec4_t highlight = {0.95f, 0.84f, 0.38f, 1.f};
+                UI_FillRect(x + w * .08f, y + h * .32f, w * .84f, h * .36f, edge);
+                UI_FillRect(x + w * .14f, y + h * .38f, w * .72f, h * .24f, braid);
+                UI_FillRect(x + w * .14f, y + h * .38f, w * .72f, h * .07f, highlight);
+            } else if (rank >= 2 && rank <= 12)
                 UI_DrawHandlePic(rect.x, rect.y, rect.w, rect.h, trap_R_RegisterShaderNoMip(
                     rank == 12 ? "ui/przclean/logo" : va("gfx/hud/ranks/rank%d", rank)));
             break;
