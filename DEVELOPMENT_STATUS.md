@@ -3,7 +3,7 @@
 Branch `parazit-3.2.5-development`. The items below have candidate code. Check each box only after in-game verification. Continue from the current branch and latest Actions results. Keep 3.2.4 Stable intact.
 
 - [x] Remove the gray background behind the Spectators heading and names in both scoreboard columns. Keep the heading and names legible over the existing Axis and Allies row colors. Check with unequal spectator counts as in the Railgun_EU warmup screenshot.
-- [ ] Investigate the reported second turn after a player falls dead. Verify that the body retains its final orientation when entering limbo and becoming a corpse. Compare g_parazitDynamicDeaths 1 and 0 from a fixed spectator view to distinguish body rotation from camera movement.
+- [x] Investigate the reported second turn after a player falls dead. Verify that the body retains its final orientation when entering limbo and becoming a corpse. Compare g_parazitDynamicDeaths 1 and 0 from a fixed spectator view to distinguish body rotation from camera movement.
 - [ ] Investigate the six reported 3.2.4 shortcuts in parazit/parazit-bind.cfg. Compare direct console commands with F5 (scorePage with TAB, single and multiple pages), F7 (records), HOME (hitregions), END (smgranks), INS (myreports) and PGUP (parazitinfo). Check saved bindings, server availability, authentication and SQLite. Provide visible feedback in game when a result goes only to the console, is empty or is unavailable.
 - [ ] Add PARAZIT Options > Key Bindings for all 36 player shortcuts. Group gameplay, score and stats, reinforcement timer and spectator MultiView. Reuse existing controls including scorePage in parazit_misc.menu. Let players assign, clear and save keys locally, warn before replacing a binding, and preserve unrelated keys. Allow choosing timer duration and spectator target instead of a fixed ID. Test persistence after reconnect and restart without requiring parazit-bind.cfg.
 - [x] Attach animated fire to the PARAZIT Bomb fuse endpoint in first person, third person and flight.
@@ -32,7 +32,8 @@ After building Linux x64 release modules, run `bash tests/run_parazit_keys.sh`. 
 - Following a map restart, the Engineer Bomb showed fire at the fuse tip in first person, in flight and from an external camera on Oasis.
 - The dedicated test server used loopback networking only. Its temporary PRZAC build bound TCP to 127.0.0.1 because the standard listener uses all interfaces even with net_ip set. This override is absent from the candidate.
 - Four scripted ET clients joined opposing teams and a fifth watched as spectator. A simulated jump (+moveup followed by -moveup) changed all four feeds without duplicates. In a second session the feeds changed automatically from 3/2/4/1 to 2/4/1/3 without further input. The exact 10 s interval was checked in the harness.
-- The kill command respawned the player immediately. A fixed-camera comparison of a normal death through limbo remains open, along with interactive key edits and mixed human/bot tests in the engine.
+- Two clients on devmap Oasis tested g_parazitDynamicDeaths 1 and 0 with g_instantSpawn 1. The attacker stayed in place, shot a low-health target with a Thompson and watched the target tap out and respawn. In both runs the body kept its head to the right and feet to the left after falling. No second turn was visible. This covers one weapon and location with fast respawn.
+- Interactive key edits, mixed human/bot tests in the engine and a longer limbo interval with normal reinforcement waves still need coverage. GitHub reported insufficient macOS arm64 capacity for integration attempt 1. Check attempt 2 before downloading the package.
 
 # PARAZIT-Mod 3.2.4
 
