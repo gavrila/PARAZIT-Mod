@@ -2,11 +2,11 @@
 
 Branch `parazit-3.2.5-development`. The items below have candidate code. Check each box only after in-game verification. Continue from the current branch and latest Actions results. Keep 3.2.4 Stable intact.
 
-- [ ] Remove the gray background behind the Spectators heading and names in both scoreboard columns. Keep the heading and names legible over the existing Axis and Allies row colors. Check with unequal spectator counts as in the Railgun_EU warmup screenshot.
+- [x] Remove the gray background behind the Spectators heading and names in both scoreboard columns. Keep the heading and names legible over the existing Axis and Allies row colors. Check with unequal spectator counts as in the Railgun_EU warmup screenshot.
 - [ ] Investigate the reported second turn after a player falls dead. Verify that the body retains its final orientation when entering limbo and becoming a corpse. Compare g_parazitDynamicDeaths 1 and 0 from a fixed spectator view to distinguish body rotation from camera movement.
 - [ ] Investigate the six reported 3.2.4 shortcuts in parazit/parazit-bind.cfg. Compare direct console commands with F5 (scorePage with TAB, single and multiple pages), F7 (records), HOME (hitregions), END (smgranks), INS (myreports) and PGUP (parazitinfo). Check saved bindings, server availability, authentication and SQLite. Provide visible feedback in game when a result goes only to the console, is empty or is unavailable.
 - [ ] Add PARAZIT Options > Key Bindings for all 36 player shortcuts. Group gameplay, score and stats, reinforcement timer and spectator MultiView. Reuse existing controls including scorePage in parazit_misc.menu. Let players assign, clear and save keys locally, warn before replacing a binding, and preserve unrelated keys. Allow choosing timer duration and spectator target instead of a fixed ID. Test persistence after reconnect and restart without requiring parazit-bind.cfg.
-- [ ] Attach animated fire to the PARAZIT Bomb fuse endpoint in first person, third person and flight.
+- [x] Attach animated fire to the PARAZIT Bomb fuse endpoint in first person, third person and flight.
 - [ ] Rotate all four MultiView feeds on jump (Space by default) and every ten seconds. Prioritize eligible humans over bots, avoid duplicates and respect viewer restrictions.
 - [ ] Display rank icons in the player profile, Medals and Leaders. Track the latest accepted player name across renames and reconnects without changing account identity or progress.
 
@@ -19,15 +19,20 @@ Branch `parazit-3.2.5-development`. The items below have candidate code. Check e
 
 ## Key binding regression
 
-After building Linux x64 release modules, run `bash tests/run_parazit_keys.sh`. The local test passed with the production UI handlers and simulated engine bindings. It covers conflict warnings, cancel, confirmation, two keys, Delete, reopening, reset timeout, preservation of unrelated controls, the six reported default keys and the complete action list. The native Unix workflow now runs this check. Engine configuration writes and persistence after a real restart still require live testing.
+After building Linux x64 release modules, run `bash tests/run_parazit_keys.sh`. The local test passed with the production UI handlers and simulated engine bindings. It covers conflict warnings, cancel, confirmation, two keys, Delete, reopening, reset timeout, preservation of unrelated controls, the six reported default keys and the complete action list. The native Unix workflow now runs this check. See the engine checks below for restart results.
 
 ## Local engine checks on Oasis
 
+- [Linux quick build for fce7081](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51018317933) passed. Track [multiplatform integration](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51018317921) separately.
+
 - [Integration for e529c5a](https://github.com/gavrila/PARAZIT-Mod/actions/runs/50987486036) passed. Tested ET: Legacy 2.86.2 Linux x64 offscreen with networking disabled. No production deployment.
 - Verified the six key assignments persisted after restarting without executing the bind profile again. Executing the bound commands showed page 1/1, records, hit regions, empty SMG and report results, and mod info. Physical key input and multi-page testing remain open.
-- The scoreboard kept the team color behind the spectator. Check both columns with more spectators. The same SQLite ID 1 changed from TestBefore to {PRZ}Gavrila after reconnecting.
+- A seven-client scoreboard with two spectators on the left and one on the right kept both team colors behind the headings and names. The same SQLite ID 1 changed from TestBefore to {PRZ}Gavrila after reconnecting.
 - The original game lacks rank1.tga. Retested the locally rebuilt UI with a drawn Recruit stripe in Profile, Medals and Leaders. The isolated Leaders fixture used 17 synthetic eliminations. Test-only menu routing opened submenus for screenshots. The darker Key Bindings panel showed all 36 controls.
-- Remaining live checks include the four feeds with multiple clients, corpse orientation, the bomb fuse and interactive menu edits. The initial bomb captures showed the limbo menu and provide no visual proof of the effect.
+- Following a map restart, the Engineer Bomb showed fire at the fuse tip in first person, in flight and from an external camera on Oasis.
+- The dedicated test server used loopback networking only. Its temporary PRZAC build bound TCP to 127.0.0.1 because the standard listener uses all interfaces even with net_ip set. This override is absent from the candidate.
+- Four scripted ET clients joined opposing teams and a fifth watched as spectator. A simulated jump (+moveup followed by -moveup) changed all four feeds without duplicates. In a second session the feeds changed automatically from 3/2/4/1 to 2/4/1/3 without further input. The exact 10 s interval was checked in the harness.
+- The kill command respawned the player immediately. A fixed-camera comparison of a normal death through limbo remains open, along with interactive key edits and mixed human/bot tests in the engine.
 
 # PARAZIT-Mod 3.2.4
 
