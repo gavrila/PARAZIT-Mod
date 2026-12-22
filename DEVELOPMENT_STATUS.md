@@ -23,7 +23,8 @@ After building Linux x64 release modules, run `bash tests/run_parazit_keys.sh`. 
 
 ## Local engine checks on Oasis
 
-- [Linux quick build for fce7081](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51018317933) passed. Track [multiplatform integration](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51018317921) separately.
+- [Linux quick build for fce7081](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51018317933) passed. [Multiplatform integration attempt 3](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51018317921/attempts/3) passed after two Apple Silicon runner capacity cancellations. The downloaded artifact matched GitHub's SHA-256. All 20 manifest entries passed. Both Full and Server-Configs matched all three tracked profiles byte for byte. Full included the 36 unique binds and corresponding menu entries. Full SHA-256 is `2ddd61b9b456339cb4765033e3b71d69148064d96addf58595995d82fa881527`.
+- Subsequent commits through 32c9e45 changed only this status file. [Linux quick build](https://github.com/gavrila/PARAZIT-Mod/actions/runs/51031643071) passed. The candidate remains Experimental pending publication authorization. Runtime checks were on Linux only.
 
 - [Integration for e529c5a](https://github.com/gavrila/PARAZIT-Mod/actions/runs/50987486036) passed. Tested ET: Legacy 2.86.2 Linux x64 offscreen with networking disabled. No production deployment.
 - Verified the six key assignments persisted after restarting without executing the bind profile again. Executing the bound commands showed page 1/1, records, hit regions, empty SMG and report results, and mod info. See the X11 event tests below for actual shortcut handling and pagination.
