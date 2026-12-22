@@ -225,3 +225,13 @@ Tactical Ping full and quick Linux runs 50611644343 / 50611644321 both passed at
 - [ ] CI results for exact commit must be verified before treating candidate artifacts as ready
 - [ ] Visual/gameplay and actual crash regression still pending
 - [ ] Latest published baseline independently verifiable in GitHub Releases
+
+## 3.2.5 development backlog
+
+- [ ] Remove the gray background behind the Spectators heading and names in both scoreboard columns. Keep the heading and names legible over the existing Axis and Allies row colors. Check with unequal spectator counts as in the Railgun_EU warmup screenshot.
+- [ ] Investigate the reported second turn after a player falls dead. Verify that the body retains its final orientation when entering limbo and becoming a corpse. Compare g_parazitDynamicDeaths 1 and 0 from a fixed spectator view to distinguish body rotation from camera movement.
+- [ ] Investigate the six reported 3.2.4 shortcuts in parazit/parazit-bind.cfg. Compare direct console commands with F5 (scorePage with TAB, single and multiple pages), F7 (records), HOME (hitregions), END (smgranks), INS (myreports) and PGUP (parazitinfo). Check saved bindings, server availability, authentication and SQLite. Provide visible feedback in game when a result goes only to the console, is empty or is unavailable.
+- [ ] Add PARAZIT Options > Key Bindings for all 36 player shortcuts. Group gameplay, score and stats, reinforcement timer and spectator MultiView. Reuse existing controls including scorePage in parazit_misc.menu. Let players assign, clear and save keys locally, warn before replacing a binding, and preserve unrelated keys. Allow choosing timer duration and spectator target instead of a fixed ID. Test persistence after reconnect and restart without requiring parazit-bind.cfg.
+- [ ] Attach animated fire to the PARAZIT Bomb fuse endpoint in first person, third person and flight.
+- [ ] Rotate all four MultiView feeds on jump (Space by default) and every ten seconds. Prioritize eligible humans over bots, avoid duplicates and respect viewer restrictions.
+- [ ] Display rank icons in the player profile, Medals and Leaders. Track the latest accepted player name across renames and reconnects without changing account identity or progress.
