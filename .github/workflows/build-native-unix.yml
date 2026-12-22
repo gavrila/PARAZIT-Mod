@@ -190,6 +190,10 @@ jobs:
           chmod +x project/info.py
           make VARIANT=release all MODULES="src/lua src/sqlite3 src/jsoncpp src/base src/game src/cgame src/ui" -j2
 
+      - name: Test PARAZIT key capture and reset against the shipped profile
+        if: matrix.platform == 'linux64'
+        run: bash tests/run_parazit_keys.sh
+
       - name: Check VPN worker and load server module
         timeout-minutes: 2
         env:

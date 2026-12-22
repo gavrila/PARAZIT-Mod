@@ -17,6 +17,10 @@ Branch `parazit-3.2.5-development`. The items below have candidate code. Check e
 - An isolated Linux harness linked against the game objects with a simulated engine verified four feeds with 0, 1, 4, 5 and 8 human slots among eight participants. Holding jump sent one rotation. The next rotation occurred at 10,000 ms and locking a team removed the feeds.
 - A second process reopened a temporary SQLite file and found the same account ID, updated display name, 17 eliminations and one progression point in the leaderboard data.
 
+## Key binding regression
+
+After building Linux x64 release modules, run `bash tests/run_parazit_keys.sh`. The local test passed with the production UI handlers and simulated engine bindings. It covers conflict warnings, cancel, confirmation, two keys, Delete, reopening, reset timeout, preservation of unrelated controls, the six reported default keys and the complete action list. The native Unix workflow now runs this check. Engine configuration writes and persistence after a real restart still require live testing.
+
 Next, run the in-game checks above with matching client and server modules. This workspace lacks ET: Legacy and the base game data. No production deployment.
 
 # PARAZIT-Mod 3.2.4
