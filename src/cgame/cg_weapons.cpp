@@ -8,6 +8,7 @@
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_melee_rules.h>
+#include <bgame/parazit_molotov_rules.h>
 #include "parazit_weapon_recoil_rules.h"
 #include "parazit_weapon_inspect_rules.h"
 #include "parazit_tracer_rules.h"
@@ -2210,14 +2211,12 @@ static const byte drawGunColors[][3] = {
 CG_AddWeaponWithPowerups
 ========================
 */
-// Local coordinates are the final cord ring in Mesh.branded_sphere.
-void CG_BombFuse(const refEntity_t& bomb, float radius) {
-    if (!bomb.hModel) return;
+// Shared existing game fuse sprite visual. origin is the fuse endpoint.
+static void CG_AddFuseFlameSprites(const vec3_t origin, int renderfx, float radius) {
     refEntity_t flame{};
     flame.reType = RT_SPRITE;
-    flame.renderfx = bomb.renderfx & (RF_FIRST_PERSON | RF_THIRD_PERSON | RF_DEPTHHACK);
-    VectorMA(bomb.origin, -1.07f*radius, bomb.axis[1], flame.origin);
-    VectorMA(flame.origin, 1.37f*radius, bomb.axis[2], flame.origin);
+    flame.renderfx = renderfx & (RF_FIRST_PERSON | RF_THIRD_PERSON | RF_DEPTHHACK);
+    VectorCopy(origin, flame.origin);
     const float flicker = 0.94f + 0.06f*sinf(cg.time*0.038f);
     flame.customShader = cgs.media.sparkFlareShader;
     flame.radius = 0.16f*radius*flicker;
@@ -2233,6 +2232,97 @@ void CG_BombFuse(const refEntity_t& bomb, float radius) {
     flame.shaderRGBA[1] = 225;
     flame.shaderRGBA[2] = 175;
     trap_R_AddRefEntityToScene(&flame);
+}
+
+// Local coordinates are the final cord ring in Mesh.branded_sphere.
+void CG_BombFuse(const refEntity_t& bomb, float radius) {
+    if (!bomb.hModel) return;
+    vec3_t origin;
+    VectorMA(bomb.origin, -1.07f*radius, bomb.axis[1], origin);
+    VectorMA(origin, 1.37f*radius, bomb.axis[2], origin);
+    CG_AddFuseFlameSprites(origin, bomb.renderfx, radius);
+}
+
+static void CG_MolotovLocalPoint(const refEntity_t& parent, const vec3_t local, vec3_t out) {
+    VectorCopy(parent.origin, out);
+    for (int i = 0; i < 3; ++i)
+        VectorMA(out, local[i], parent.axis[i], out);
+}
+
+// Original cloth wick/wrap + larger animated fuse flame + subtle smoke at the
+// Molotov bottle mouth. Visual only; no gameplay, projectile or timing change.
+void CG_MolotovWick(const refEntity_t& bottle, bool firstPerson, float bombRadius) {
+    if (!bottle.hModel || !cgs.media.molotovWickModel) return;
+
+    // Bottle mouth and neck axis in each stock model's local space.
+    static const vec3_t uprightMouth = { 0.0f, 0.0f, 11.057f };
+    static const vec3_t uprightNeck  = { 0.0f, 0.0f, 1.0f };
+    static const vec3_t tiltedMouth  = { -0.077f, 7.135f, 9.094f };
+    static const vec3_t tiltedNeck   = { 0.011f, 0.500f, 0.866f };
+    const vec3_t& mouthLocal = firstPerson ? tiltedMouth : uprightMouth;
+    const vec3_t& neckLocal  = firstPerson ? tiltedNeck : uprightNeck;
+
+    vec3_t neck;
+    VectorClear(neck);
+    for (int i = 0; i < 3; ++i)
+        VectorMA(neck, neckLocal[i], bottle.axis[i], neck);
+    if (VectorNormalize(neck) < 0.5f) return;
+
+    vec3_t base;
+    CG_MolotovLocalPoint(bottle, mouthLocal, base);
+    VectorMA(base, -1.15f, neck, base);
+
+    vec3_t axis0, axis1;
+    VectorCopy(bottle.axis[0], axis0);
+    VectorMA(axis0, -DotProduct(axis0, neck), neck, axis0);
+    if (VectorNormalize(axis0) < 0.1f) {
+        VectorCopy(bottle.axis[1], axis0);
+        VectorMA(axis0, -DotProduct(axis0, neck), neck, axis0);
+        if (VectorNormalize(axis0) < 0.1f) return;
+    }
+    CrossProduct(neck, axis0, axis1);
+    if (VectorNormalize(axis1) < 0.5f) return;
+
+    refEntity_t wick{};
+    wick.hModel = cgs.media.molotovWickModel;
+    wick.renderfx = bottle.renderfx;
+    VectorCopy(bottle.lightingOrigin, wick.lightingOrigin);
+    wick.shadowPlane = bottle.shadowPlane;
+    VectorCopy(base, wick.origin);
+    VectorCopy(axis0, wick.axis[0]);
+    VectorCopy(axis1, wick.axis[1]);
+    VectorCopy(neck, wick.axis[2]);
+    wick.frame = wick.oldframe = 0;
+    wick.backlerp = 0.0f;
+    trap_R_AddRefEntityToScene(&wick);
+
+    vec3_t tipLocal = { 0.0f, 0.0f, 3.30f };
+    vec3_t tip;
+    CG_MolotovLocalPoint(wick, tipLocal, tip);
+    CG_AddFuseFlameSprites(tip, wick.renderfx,
+        parazit::MolotovFuseBaseRadius(bombRadius));
+
+    if (cgs.media.molotovSmokeShader) {
+        for (int i = 0; i < parazit::MOLOTOV_SMOKE_PUFFS; ++i) {
+            const parazit::MolotovSmokePuff puff =
+                parazit::CalcMolotovSmokePuff(i, cg.time);
+            refEntity_t smoke{};
+            smoke.reType = RT_SPRITE;
+            smoke.renderfx = wick.renderfx & (RF_FIRST_PERSON | RF_THIRD_PERSON | RF_DEPTHHACK);
+            VectorCopy(tip, smoke.origin);
+            smoke.origin[0] += 0.22f * sinf((cg.time + i * 370) * 0.0023f);
+            smoke.origin[1] += 0.18f * cosf((cg.time + i * 410) * 0.0019f);
+            smoke.origin[2] += puff.rise;
+            smoke.radius = puff.radius;
+            smoke.rotation = 25.0f * sinf((cg.time + i * 530) * 0.0017f);
+            smoke.customShader = cgs.media.molotovSmokeShader;
+            smoke.shaderRGBA[0] = 188;
+            smoke.shaderRGBA[1] = 183;
+            smoke.shaderRGBA[2] = 172;
+            smoke.shaderRGBA[3] = static_cast<byte>(puff.alpha);
+            trap_R_AddRefEntityToScene(&smoke);
+        }
+    }
 }
 
 static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups, playerState_t *ps, centity_t *cent ) {
@@ -2499,7 +2589,10 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		}
 
 		CG_AddWeaponWithPowerups( &gun, cent->currentState.powerups, ps, cent );
-		if (!ps && (weaponNum == WP_BOMB || weaponNum == WP_BOMB_ALLIES)) CG_BombFuse(gun, 5.55f);
+		if (!ps && (weaponNum == WP_BOMB || weaponNum == WP_BOMB_ALLIES))
+			CG_BombFuse(gun, 5.55f);
+		if (!ps && weaponNum == WP_MOLOTOV)
+			CG_MolotovWick(gun, false, parazit::MOLOTOV_HELD_MODEL_RADIUS);
 	}
 	
 	if( (!ps || cg.renderingThirdPerson) &&
@@ -2608,6 +2701,8 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 
 					CG_AddWeaponWithPowerups( &barrel, cent->currentState.powerups, ps, cent );
 		if (i == W_PART_1 && (weaponNum == WP_BOMB || weaponNum == WP_BOMB_ALLIES)) CG_BombFuse(barrel, 5.55f);
+					if (i == W_PART_1 && weaponNum == WP_MOLOTOV)
+						CG_MolotovWick(barrel, true, parazit::MOLOTOV_HELD_MODEL_RADIUS);
 
 					if( weaponNum == WP_SATCHEL_DET && i == W_PART_1 ) {
 						float rangeSquared;

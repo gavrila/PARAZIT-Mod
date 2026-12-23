@@ -2,15 +2,23 @@
 
 ## 3.2.6 (Experimental)
 
+### Added
+
+- Enable chat text shortcuts by default (`g_shortcuts 1`; `0` disables). Support all eleven shortcuts (`[a]`, `[d]`, `[h]`, `[k]`, `[l]`, `[n]`, `[p]`, `[r]`, `[s]`, `[t]`, `[w]`), preserve original ET nickname color codes, restore the surrounding chat color after expanded names, and keep expansion bounded, non-recursive and safe. Stale player references reset after disconnect or slot reuse; `[p]` remains team-only.
+- Add advisory Windows Authenticode validation with WinVerifyTrust, publisher certificate extraction and SHA-256 module digests alongside the historical MD5/SHA-1 reports. Legacy clients and servers remain compatible; client trust never overrides server deny rules, and diagnostics are bounded and sanitized.
+
 ### Modified
 
 - Put Key Bindings first in PARAZIT Options and split the controls into Combat, Score & Stats and Spectator pages. Existing keys, personal settings and the optional profile remain compatible.
 - Show a two-digit player slot on each MultiView feed and right-align incomplete rows. Cache name clipping and skip scene capture while scores or other blocking screens are visible.
 - Parse ForceCvar range limits when the policy changes. Continue checking client values on each update.
+- Replace the Molotov bottle cap with an original procedural cloth wick/wrap and add an animated flame 1.75 times the Engineer Bomb fuse flame plus subtle smoke at the bottle mouth, covering first-person, third-person and thrown projectile views without gameplay changes.
+- Cross-build macOS ARM64 on an Intel runner and verify Universal binary architectures during packaging.
 
 ### Fixed
 
 - Bind the PRZAC TCP listener to loopback when the server explicitly sets net_ip to 127.0.0.1.
+- Preserve the full normal death animation on bounded server and client prediction paths, then freeze the matching final pose; continue an unfinished animation on the corpse instead of jumping to its final frame, and reset stale corpse lean/yaw transitions.
 
 ## 3.2.5 (Stable)
 

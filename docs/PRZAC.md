@@ -123,9 +123,16 @@ seta przac_memoryScan "0"
 ```
 
 `przac_moduleScan` reports loaded client modules and checks configured module
-signatures. `przac_memoryScan` is an independent opt-in for the Windows-only
-process-memory fingerprint scanner. Disabling it leaves module reports unchanged.
-It has no effect on non-Windows clients. Both settings require PRZAC to be enabled.
+signatures. Existing clients and servers keep the MD5/SHA-1 report format;
+updated clients also send a supplemental SHA-256 digest and bounded advisory
+Windows Authenticode status (verified, unsigned, invalid or unavailable with a
+sanitized publisher name) when the server advertises support. Client-reported
+trust is diagnostic only and never overrides the server MD5 denylist, module
+signatures or explicit `allow` rules. Diagnostic output is bounded to four
+sanitized per-module lines and one summary per scan. `przac_memoryScan` is an
+independent opt-in for the Windows-only process-memory fingerprint scanner.
+Disabling it leaves module reports unchanged. It has no effect on non-Windows
+clients. Both settings require PRZAC to be enabled.
 
 ### Cheat signature database (`przac_cheats.cfg`)
 
@@ -143,8 +150,23 @@ The shipped database trusts the Avast/AVG/Norton hook modules
 (`aswhook.dll`, `aswhookx.dll`) with `allow` rules, and name-based signatures
 never fire on these basenames even without the rules. The MD5 denylist
 (`przac_md5.cfg`) still applies to their content, so a real cheat cannot hide
-behind those names. If older packages banned players for `aswhook.dll`, remove
-those false-positive bans from the admin database.
+behind those names. Explicit `allow` rules always take precedence over
+enforcement rules regardless of file order. If older packages banned players
+for `aswhook.dll`, remove those false-positive bans from the admin database.
+
+### Module digest and Authenticode reporting
+
+Updated Windows clients validate loaded module files with the operating
+system Authenticode verifier (WinVerifyTrust), extract a bounded sanitized
+publisher display name from the signer certificate and compute SHA-256 in
+addition to the historical MD5/SHA-1 digests. Results are sent in a separate
+optional command only when the server advertises support; legacy clients send
+only the original command and legacy servers ignore the extra key. The new
+digest command is validated, bounded and logged at most four sanitized module
+lines plus one summary per scan. The trust result is strictly advisory
+telemetry: it never clears an MD5 denylist entry, disables a module signature,
+or changes server enforcement rules. On non-Windows or unavailable
+verification, the status is `unavailable`.
 
 ---
 

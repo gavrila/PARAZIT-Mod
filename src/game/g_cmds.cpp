@@ -1744,8 +1744,10 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 		}
 	}
 
-	// Next, replace chat shortcuts
-	G_ChatShortcuts(ent, text);
+	// Next, replace chat shortcuts preserving the chat color across names.
+	const char initialColor = (mode == SAY_TEAM || mode == SAY_TEAMNL) ? COLOR_CYAN :
+		(mode == SAY_BUDDY ? COLOR_YELLOW : COLOR_GREEN);
+	G_ChatShortcuts(ent, text, initialColor);
 
 	switch (mode) {
 	default:
@@ -1998,8 +2000,12 @@ void G_Voice( gentity_t *ent, gentity_t *target, int mode, const char *id, qbool
 		}
 	}
 
-	// Next, replace chat shortcuts
-	G_ChatShortcuts(ent, msg);
+	// Next, replace chat shortcuts (voice chat colors follow G_VoiceTo)
+	{
+		const char voiceColor = mode == SAY_TEAM ? COLOR_CYAN :
+			(mode == SAY_BUDDY ? COLOR_YELLOW : COLOR_GREEN);
+		G_ChatShortcuts(ent, msg, voiceColor);
+	}
 
 	if ( target ) {
 		G_VoiceTo( ent, target, mode, id, voiceonly, msg );
@@ -4333,8 +4339,7 @@ void ClientCommand( int clientNum ) {
             if (++awards.reviveSpree > awards.bestReviveSpree)
                 awards.bestReviveSpree = awards.reviveSpree;
             G_LogPrintf("Medic_Revive: %d %d\n", (int)(ent - g_entities), (int)(patient - g_entities));
-            Q_strncpyz(patient->client->pers.lastrevive, ent->client->pers.netname,
-                       sizeof(patient->client->pers.lastrevive));
+            G_RecordChatShortcutReference(patient->client, CHAT_REF_REVIVE, ent);
             G_ProcessRevive(ent, patient);
         }
     } else if (!Q_stricmp(cmd, "playdead")) {

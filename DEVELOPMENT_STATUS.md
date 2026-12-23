@@ -1,3 +1,47 @@
+# fix/przac-antivirus-3.2.6 (PR #26)
+
+Checkpoint 2026-12-23. No release or Stable promotion authorized from this checkpoint.
+
+- Implemented SHA-256 module digests and advisory Windows Authenticode verification
+  (WinVerifyTrust, sanitized publisher extraction) in the optional `jxac_module_digest`
+  report advertised by server key `R=1`. Legacy MD5/SHA-1 reports and servers are
+  unchanged; client-reported trust never overrides MD5 denylists, module signatures
+  or explicit `allow` rules. Per-scan diagnostics are bounded to four sanitized
+  module lines plus one summary.
+- Enabled `g_shortcuts` by default (`1`) and expanded all eleven shortcuts with
+  color-preserving ET nicknames, restored surrounding chat color, bounded
+  non-recursive expansion, team-only `[p]`, and connection-scoped stale reference
+  reset.
+- Preserved the full normal death animation before freezing the matching final
+  pose; corpses continue unfinished animations without a lean/yaw snap. Unit-tested
+  by `parazit_visual_rules`; live visual corpse verification remains pending.
+- Replaced the Molotov cap visually with generated original cloth wick/wrap, a
+  1.75x Engineer Bomb fuse flame scale and animated smoke in first-person,
+  third-person and projectile code paths. Regenerated the three new media files
+  and verified all 20 generated combat assets. First-person Molotov appearance
+  was observed in isolated ET:Legacy 2.86.2 with the public `parazit/parazit.cfg`
+  weapon settings and confirmed by the maintainer (`molotovul e ok`).
+
+Validation performed on this checkpoint:
+
+- Python: generated server/client/CVAR-history checks passed; 5 configuration
+  release tests, 15 combat media tests, 6 player profile menu tests and 5
+  debriefing contract tests passed. `check_generated_combat_media.py` verified
+  20 assets. `crash_supervisor_test.py` could not run locally because
+  `systemd-analyze` is unavailable on Windows (CI Linux covers it).
+- MSVC x86 and x64 Release builds of `game`, `cgame`, `ui` and native tests
+  passed. MSVC x64 CTest 14/14 passed, including `przac_module_rules` and
+  `parazit_visual_rules`.
+- Isolated loopback ET:Legacy 2.86.2 x86 server/client smoke with the rebuilt
+  x86 modules and matching test PK3: server loaded `oasis`, PRZAC loaded 87
+  forced CVARs/306 MD5 hashes on loopback port 27998, client loaded cgame 3.2.6,
+  authenticated via SQLite, joined Allied Engineer with the public weapon config,
+  and stayed alive. Live PRZAC log showed `Authenticode verified module etl.exe
+  publisher SignPath Foundation` (and Microsoft Windows for ntdll/KERNEL32/
+  KERNELBASE). Full scan completion, live death/corpse visuals, and separately
+  captured third-person/projectile Molotov frames remain unverified. No production
+  server was contacted.
+
 # 3.2.6 Experimental
 
 Branch `parazit-3.2.6-development`. Validate the three binding pages, MultiView slot labels and PRZAC loopback listener on an isolated instance. Verify the three packaged profiles and the native UI and ForceCvar tests. No database schema changes. Keep 3.2.5 Stable on production.

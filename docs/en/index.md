@@ -282,3 +282,10 @@ set g_parazitMultiViewAuto "1"
 ```
 
 Set both settings to 1 in the server configuration to keep up to four private cameras per authorized free spectator, automatically refilling empty views. Set Auto to 0 for manual control. The global limit is 32 views; no client forcecvar or B4 is required.
+
+## 3.2.6 notes
+
+- Chat shortcuts are enabled by default (`set g_shortcuts "0"` disables them). All eleven shortcuts preserve original ET nickname colors, restore the surrounding chat color and reset stale player references after disconnect or slot reuse.
+- The Molotov now uses an original cloth wick/wrap, an animated flame 1.75 times the Engineer Bomb fuse flame and subtle smoke in first person, third person and flight.
+- Normal death animations play fully before freezing the matching final pose; corpses continue unfinished animations without a sudden lean or yaw snap.
+- Updated PRZAC clients report SHA-256 digests and advisory Windows Authenticode status. Client-reported trust never overrides server deny or allow rules.

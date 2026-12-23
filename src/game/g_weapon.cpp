@@ -711,7 +711,7 @@ void Weapon_Syringe(gentity_t *ent) {
 
 				if (usedSyringe) {
 					// Jaybird - log the revive for shrubbot shortcuts
-					Q_strncpyz(traceEnt->client->pers.lastrevive, ent->client->pers.netname, sizeof(traceEnt->client->pers.lastrevive));
+					G_RecordChatShortcutReference(traceEnt->client, CHAT_REF_REVIVE, ent);
 
 					// Stats
 					ent->client->sess.revives++;

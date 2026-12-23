@@ -73,6 +73,8 @@ public:
     static void handleCheatCvarResponse( int clientNum, const char* cvarName, const char* value );
     static void checkModuleSignature( int clientNum, const char* moduleName, const char* checksum );
     static void handleModuleMd5( int clientNum, const char* md5, const char* sha1, const char* encodedBasename );
+    static void handleModuleDigest( int clientNum, const char* encodedBasename, const char* md5,
+                                    const char* sha256, const char* trustState, const char* publisherHex );
     static void handleModuleStart(int clientNum);
     static void handleModuleComplete(int clientNum, unsigned int sent);
     static void handleMemoryHit( int clientNum, const char* ruleId );

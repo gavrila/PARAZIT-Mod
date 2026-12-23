@@ -2079,11 +2079,12 @@ static void PM_GroundTrace( void ) {
 	pml.walking = qtrue;
 	pm->ps->pm_flags &= ~PMF_DOUBLEJUMPING;
 
-	// hitting solid ground will end a waterjump
+	// hitting solid ground will end a waterjump (but must not shorten a
+	// selected death animation)
 	if (pm->ps->pm_flags & PMF_TIME_WATERJUMP)
 	{
 		pm->ps->pm_flags &= ~(PMF_TIME_WATERJUMP | PMF_TIME_LAND);
-		pm->ps->pm_time = 0;
+		if (pm->ps->pm_type != PM_DEAD) pm->ps->pm_time = 0;
 	}
 
 	if ( pm->ps->groundEntityNum == ENTITYNUM_NONE ) {
@@ -2095,7 +2096,8 @@ static void PM_GroundTrace( void ) {
 		PM_CrashLand();
 
 		// don't do landing time if we were just going down a slope
-		if ( pml.previous_velocity[2] < -200 ) {
+		if (pml.previous_velocity[2] < -200 && pm->ps->pm_type != PM_DEAD &&
+		    !(pm->ps->eFlags & EF_DEAD)) {
 			// don't allow another jump for a little while
 			pm->ps->pm_flags |= PMF_TIME_LAND;
 			pm->ps->pm_time = 250;
@@ -2232,6 +2234,12 @@ static void PM_Footsteps( void ) {
 
 	if (pm->ps->eFlags & (EF_DEAD | EF_PLAYDEAD)) {
 
+		// Keep the selected death animation track/final pose while PM_DEAD.
+		// Client movement prediction follows the same rule, so no generic
+		// wounded pose runs before limbo or the corpse copy.
+		if (pm->ps->pm_type == PM_DEAD) {
+			return;
+		}
 
 		//if ( pm->ps->groundEntityNum == ENTITYNUM_NONE )
 		if ( pm->ps->pm_flags & PMF_FLAILING ) {

@@ -282,3 +282,10 @@ set g_parazitMultiViewAuto "1"
 ```
 
 Setează ambele comenzi la 1 în configurația serverului pentru a menține automat până la patru camere private pentru fiecare spectator liber autorizat. Auto 0 permite control manual. Limita globală este de 32 de camere; nu este necesar niciun forcecvar de client sau B4.
+
+## Note pentru 3.2.6
+
+- Scurtaturile de chat sunt activate implicit (`set g_shortcuts "0"` le dezactiveaza). Toate cele unsprezece scurtaturi pastreaza culorile originale ale numelor ET, restaureaza culoarea chatului si reseteaza referintele vechi dupa deconectare sau reutilizarea slotului.
+- Molotov-ul foloseste acum un fitil si o infasurare din material textil, o flacara animata de 1,75 ori flacara fitilului bombei de geniu si fum discret in perspectiva proprie, la persoana a treia si in zbor.
+- Animatiile normale de moarte ruleaza complet inainte de inghetarea pozitiei finale; cadavrele continua animatiile neterminate fara o rotire sau inclinare brusca.
+- Clientii PRZAC actualizati raporteaza sume SHA-256 si starea Windows Authenticode cu rol consultativ. Increderea raportata de client nu anuleaza regulile de blocare sau permitere ale serverului.

@@ -356,6 +356,8 @@ typedef struct centity_s {
 	// item highlighting
 	int				highlightTime;
 	qboolean		highlighted;
+	int				corpseAnimStartTime;	// cg.time when this corpse's elapsed clock started
+	int				corpseAnimBase;			// server-reported elapsed time at that moment
 
 	// spline stuff
 	vec3_t			origin2;
@@ -1698,6 +1700,8 @@ typedef struct {
 	qhandle_t	viewFadeBlack;
 	qhandle_t	sparkFlareShader;
     qhandle_t bombFlames[8];
+    qhandle_t molotovWickModel;
+    qhandle_t molotovSmokeShader;
 	qhandle_t	funnelFireShader[NUM_FUNNEL_SPRITES];
 	qhandle_t	spotLightShader;
 	qhandle_t	spotLightBeamShader;
@@ -2401,6 +2405,7 @@ typedef struct {
 	int					sv_missileCams;     // g_missileCams from server (bitflags)
 	qboolean				sv_objectiveCam;    // g_parazitObjectiveCam server authorization
 	bool sv_multiView; // optional spectator portals
+	bool sv_przacModuleDigestV2; // server accepts SHA-256 + Advisory Authenticode module reports
 	int					sv_customClassMaxHP; // g_classesMaxHP active (any class has non-zero)
 } cgs_t;
 
@@ -2817,6 +2822,7 @@ void CG_DrawStringExt_Shadow( int x, int y, const char *string, const float *set
 void CG_DrawBigString( int x, int y, const char *s, float alpha );
 void CG_DrawBigStringColor( int x, int y, const char *s, vec4_t color );
 void CG_BombFuse(const refEntity_t& bomb, float radius);
+void CG_MolotovWick(const refEntity_t& bottle, bool firstPerson, float bombRadius);
 void CG_DrawSmallString( int x, int y, const char *s, float alpha );
 void CG_DrawSmallStringColor( int x, int y, const char *s, vec4_t color );
 // JOSEPH 4-25-00

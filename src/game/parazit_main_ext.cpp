@@ -662,6 +662,21 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		return qtrue;
 	}
 
+	// Supplemental SHA-256 digest and advisory Windows Authenticode report.
+	// Older clients never send this command; old servers never advertise it.
+	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_MODULE_DIGEST) == 0) {
+		if (trap_Argc() == 6) {
+			char basename[256], md5[34], sha256[66], trust[16], publisher[256];
+			trap_Argv(1, basename, sizeof(basename));
+			trap_Argv(2, md5, sizeof(md5));
+			trap_Argv(3, sha256, sizeof(sha256));
+			trap_Argv(4, trust, sizeof(trust));
+			trap_Argv(5, publisher, sizeof(publisher));
+			przac::Server::handleModuleDigest(clientNum, basename, md5, sha256, trust, publisher);
+		}
+		return qtrue;
+	}
+
 	if (Q_stricmp(cmd, PARAZIT_WIRE_PRZAC_MODULE) == 0) {
 		if (trap_Argc() != 3) return qtrue;
 		char moduleName[256];

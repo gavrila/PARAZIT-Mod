@@ -57,7 +57,7 @@ class CombatMediaPackageTest(unittest.TestCase):
                     offset += surface[11]
 
     def test_original_charge_models_fit_legacy_md3_limits(self):
-        for name in ("canvas", "waxed", "bomb_world", "bomb_held", "bomb_pickup"):
+        for name in ("canvas", "waxed", "bomb_world", "bomb_held", "bomb_pickup", "molotov_wick"):
             with self.subTest(model=name):
                 data = self.payloads[f"models/parazit/charges/{name}.md3"]
                 header = struct.unpack_from("<4si64s9i", data)
@@ -99,6 +99,24 @@ class CombatMediaPackageTest(unittest.TestCase):
             self.assertLessEqual(abs(actual), limit)
         self.assertGreaterEqual(bounds[2], 0)
         self.assertLessEqual(struct.unpack_from("<i",data,164+80)[0], 512)
+
+    def test_original_molotov_wick_and_smoke_media(self):
+        wick = self.payloads["models/parazit/charges/molotov_wick.tga"]
+        smoke = self.payloads["models/parazit/charges/molotov_smoke.tga"]
+        self.assertEqual(struct.unpack_from("<HHBB", wick, 12), (64, 64, 24, 0x20))
+        self.assertEqual(struct.unpack_from("<HHBB", smoke, 12), (32, 32, 32, 0x28))
+        self.assertEqual(len(wick), 18 + 64 * 64 * 3)
+        self.assertEqual(len(smoke), 18 + 32 * 32 * 4)
+        shader = self.payloads["scripts/parazit_charges.shader"].decode()
+        self.assertIn("models/parazit/charges/molotov_wick", shader)
+        self.assertIn("models/parazit/charges/molotov_smoke", shader)
+        self.assertIn("map models/parazit/charges/molotov_smoke.tga", shader)
+        self.assertIn("map models/parazit/charges/molotov_wick.tga", shader)
+        data = self.payloads["models/parazit/charges/molotov_wick.md3"]
+        bounds = struct.unpack_from("<6f", data, 108)
+        self.assertGreaterEqual(bounds[2], 0.0)
+        self.assertGreater(bounds[5], 3.0)
+        self.assertLess(bounds[5], 4.0)
 
     def test_existing_bombs_use_matching_original_media(self):
         for name in ("bomb", "bombax"):

@@ -131,6 +131,24 @@ The [client registration and full PRZAC policy inventory](CLIENT_CVARS.md) lists
 
 These features are development candidates; visual gameplay validation has not yet been completed.
 
+### Chat shortcuts (3.2.6)
+
+`g_shortcuts` defaults to `1` in the public profile and compiled default. Set
+`set g_shortcuts "0"` to disable all expansions. Supported bracketed shortcuts
+(case-insensitive) are: `[a]` last ammo giver, `[d]` last killer, `[h]` last
+health giver, `[k]` last victim, `[l]` current location, `[n]` own nickname,
+`[p]` live same-team player under the cursor, `[r]` last reviver, `[s]` current
+health, `[t]` current weapon ammunition total and `[w]` current weapon name.
+Player-name expansions preserve original ET nickname color codes (for example
+`^1`, `^7`, `^N`) and restore the surrounding chat color after the name so
+following literal text is not recolored. Expansion is bounded, sanitizes
+control characters in inserted values without altering literal text, never
+resplits color pairs or UTF-8 characters and never recursively expands text
+introduced by a shortcut. Stored player references are connection-scoped and
+reset to `nobody` after disconnect or slot reuse; `[p]` never discloses enemy
+or spectator names. Disable with `set g_shortcuts "0"` if a server prefers
+pure literal chat.
+
 ### Engineer sandbags (3.1.9)
 
 `set g_parazitSandbags "1"` on a private test server enables `/sandbags` for living engineers on clear world ground. Defaults to 0; one per connection, two per team, four globally; 30 seconds, 180 HP. No class-charge cost or bot navigation changes. Verify map safety and client collision/visibility before using on a live server.
