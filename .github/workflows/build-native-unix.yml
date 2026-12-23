@@ -143,7 +143,7 @@ jobs:
             flags: -arch x86_64
             suffix: _mac.binary
           - label: macOS Apple Silicon
-            runner: macos-26
+            runner: macos-15
             platform: osx-arm64
             artifact: parazit-macos-arm64
             arch: arm64
