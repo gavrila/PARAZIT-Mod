@@ -65,6 +65,43 @@ inline bool decodeBasename(const std::string& encoded, std::string& name) {
 
 typedef std::map<std::string, std::string> Rules;
 
+inline char lowerChar(char c) {
+    return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+}
+
+// Case-insensitive module-name matching for cheat signatures. A pattern
+// without '*' must equal the WHOLE basename: the previous substring matching
+// permanently banned Avast/AVG/Norton users because the legitimate security
+// module "aswhook.dll" contains the cheat name "hook.dll". '*' matches any
+// run of characters, so legacy globs such as "cheatengine*" or "*hook.dll"
+// remain expressible.
+inline bool matchModulePattern(const std::string& name, const std::string& pattern) {
+    if (pattern.empty()) return false;
+    size_t n = 0, p = 0, star = std::string::npos, retry = 0;
+    while (n < name.size()) {
+        if (p < pattern.size() && pattern[p] != '*' && lowerChar(pattern[p]) == lowerChar(name[n])) {
+            ++n; ++p;
+        } else if (p < pattern.size() && pattern[p] == '*') {
+            star = p++; retry = n;
+        } else if (star != std::string::npos) {
+            p = star + 1; n = ++retry;
+        } else {
+            return false;
+        }
+    }
+    while (p < pattern.size() && pattern[p] == '*') ++p;
+    return p == pattern.size();
+}
+
+// Well-known security-software modules injected into user processes. They are
+// not game cheats, so name-based signatures must never fire on them. The MD5
+// denylist still applies to these files, and servers can extend the set with
+// "allow" rules in the cheat database.
+inline bool trustedModuleBasename(const std::string& name) {
+    // Avast/AVG/Norton 360 hook DLLs (32-bit and 64-bit variants).
+    return matchModulePattern(name, "aswhook.dll") || matchModulePattern(name, "aswhookx.dll");
+}
+
 // Parse transactionally: callers retain their active list on any failure.
 inline bool parse(const std::string& contents, Rules& result, size_t& errorLine, std::string& error) {
     Rules parsed;
