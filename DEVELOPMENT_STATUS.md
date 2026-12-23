@@ -2,6 +2,29 @@
 
 Checkpoint 2026-12-23. No release or Stable promotion authorized from this checkpoint.
 
+## Final validation checkpoint (commit e6ddd1d)
+
+Status: **NOT READY FOR RELEASE — mandatory runtime validation remains incomplete.**
+No merge, tag, release, or package publication was performed.
+
+PASS:
+- Local MSVC x64 Release build of `game`, `cgame`, `ui` and native tests passed; x64 CTest 15/15 passed. MSVC x86 Release build passed. Local Linux/GCC execution was not available (no `g++`/WSL distro), but GitHub Actions Linux builds passed.
+- Local Python checks passed: configuration release (5 tests), combat media package (15), player profile menu (6), debriefing contract (5), generated configs/client reference/CVAR history checks, and 20 generated combat asset checks.
+- GitHub Actions for `e6ddd1d`: all 7 workflow runs succeeded on push and pull_request — Build Multi-Platform (including Linux x86_64/i386/ARM64, Alpine musl, macOS Intel/Apple Silicon/Universal, Windows MSVC x86/x64, Android, WebAssembly, package macOS Universal, Create Release Package), Quick Build Linux 64-bit, Quick Build Mixed Platforms (MinGW Windows x86/x64), and Build Documentation. `gh pr checks 26` reported all checks SUCCESS.
+- Local native tests passed for `przac_authenticode` (WinVerifyTrust: unsigned test binary, verified signed system module with sanitized publisher, tampered signed copy classified invalid, missing/directory/non-Windows unavailable), `przac_module_rules` (legacy MD5/SHA-1 matching, module rules, allow precedence, trust token sanitization), and `parazit_visual_rules` (all 11 shortcuts, color preservation/restoration, bounded non-recursive expansion, corpse frame/elapsed rules, Molotov flame/smoke rules).
+- Isolated ET:Legacy 2.86.2 x86 smoke: server loaded `oasis`; client loaded `cgame_mp_x86.dll` 3.2.6, authenticated via SQLite, joined Allied Engineer with public `parazit/parazit.cfg`, and remained running. Live PRZAC logs showed `Authenticode verified module etl.exe publisher SignPath Foundation`, `ntdll.dll publisher Microsoft Windows`, `KERNEL32.DLL publisher Microsoft Windows`, and `KERNELBASE.dll publisher Microsoft Windows`. The supplemental digest command accepted the 64-hex SHA-256 field and sanitized publisher values.
+- Isolated ET:Legacy chat probes with `g_shortcuts` default `1`: `/say Probe [n] [s] [w] [t] [l] [a] [d] [h] [k] [r]` produced `Probe MolotovTest^2 100 thompson 90 B,5 nobody^2 ...`, and with nickname `^1Molotov^7Test` produced `Probe ^1Molotov^7Test^2 100 thompson 90 B,5 nobody^2 ...`. This verifies 10 of 11 shortcuts (all except a live teammate target for `[p]`) plus preserved nickname colors and restored surrounding chat color.
+
+INCOMPLETE / BLOCKED (withhold release):
+- Death animation and corpse rotation: native rule tests pass, but final live visual capture/verification of the complete death sequence and final corpse orientation was not completed.
+- Molotov first-person cloth/flame/smoke was previously observed and confirmed by the maintainer (`molotovul e ok`) on the same implementation; the final e6ddd1d run did not re-capture Molotov cleanly, and third-person view plus thrown-projectile visual verification remain incomplete.
+- `[p]` live same-team target and two-client team-only privacy runtime check remain unperformed (covered by native logic tests only).
+- PRZAC live denied-MD5 + verified-Authenticode precedence experiment was not run; precedence is covered by unit tests and code audit.
+- ET 2.60b compatibility runtime test was not performed; ET 2.60b binaries/assets are installed and available for the next validation pass.
+- No release/Stable merge or publication is authorized until the above runtime checks pass.
+
+## Implementation checkpoint
+
 - Implemented SHA-256 module digests and advisory Windows Authenticode verification
   (WinVerifyTrust, sanitized publisher extraction) in the optional `jxac_module_digest`
   report advertised by server key `R=1`. Legacy MD5/SHA-1 reports and servers are
