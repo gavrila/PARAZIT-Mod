@@ -30,8 +30,13 @@ Validation performed on this checkpoint:
   20 assets. `crash_supervisor_test.py` could not run locally because
   `systemd-analyze` is unavailable on Windows (CI Linux covers it).
 - MSVC x86 and x64 Release builds of `game`, `cgame`, `ui` and native tests
-  passed. MSVC x64 CTest 14/14 passed, including `przac_module_rules` and
-  `parazit_visual_rules`.
+  passed. MSVC x64 CTest 15/15 passed, including `przac_module_rules`,
+  `przac_authenticode` and `parazit_visual_rules`. The new
+  `przac_authenticode_test` exercises WinVerifyTrust directly: an unsigned test
+  binary is classified unsigned, a trusted system module verifies with a
+  sanitized publisher, a tampered copy of that signed module is classified
+  invalid, and missing/directory/non-Windows inputs report unavailable. Local
+  `g++` preflight compilation could not run because `g++` is not installed.
 - Isolated loopback ET:Legacy 2.86.2 x86 server/client smoke with the rebuilt
   x86 modules and matching test PK3: server loaded `oasis`, PRZAC loaded 87
   forced CVARs/306 MD5 hashes on loopback port 27998, client loaded cgame 3.2.6,
