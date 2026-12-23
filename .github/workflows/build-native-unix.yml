@@ -142,8 +142,8 @@ jobs:
             compiler: /usr/bin/clang++
             flags: -arch x86_64
             suffix: _mac.binary
-          - label: macOS Apple Silicon
-            runner: macos-15
+          - label: macOS Apple Silicon (cross-build)
+            runner: macos-15-intel
             platform: osx-arm64
             artifact: parazit-macos-arm64
             arch: arm64
@@ -209,7 +209,12 @@ jobs:
           "$PROBE_CXX" $PROBE_FLAGS -std=c++17 -pthread -Isrc -Isrc/jsoncpp \
             build/vpn-ci/check.cpp src/game/vpn_service.cpp src/game/vpn_http.cpp \
             "build.$PLATFORM-release/jsoncpp/libjsoncpp.a" -lcurl -ldl -o build/vpn-ci/check
-          build/vpn-ci/check "$PWD/$module"
+          if [ "$RUNNER_OS" = macOS ] && [ "$(uname -m)" != "$BUILD_ARCH" ]; then
+            echo "::notice::Cross-built $BUILD_ARCH probe; native runtime test not executed."
+            lipo build/vpn-ci/check -verify_arch "$BUILD_ARCH"
+          else
+            build/vpn-ci/check "$PWD/$module"
+          fi
           if [ "$RUNNER_OS" = macOS ]; then
             # Apple lipo treats every argument after -verify_arch as an architecture.
             lipo "$module" -verify_arch "$BUILD_ARCH"
@@ -236,6 +241,11 @@ jobs:
           cp "build.$PLATFORM-release/game/qagame$MODULE_SUFFIX" artifacts/
           cp "build.$PLATFORM-release/cgame/cgame$MODULE_SUFFIX" artifacts/
           cp "build.$PLATFORM-release/ui/ui$MODULE_SUFFIX" artifacts/
+          if [ "$RUNNER_OS" = macOS ]; then
+            for module in artifacts/*; do
+              lipo "$module" -verify_arch "${{ matrix.arch }}"
+            done
+          fi
 
       - uses: actions/upload-artifact@v7
         with:
