@@ -282,3 +282,10 @@ set g_parazitMultiViewAuto "1"
 ```
 
 Ustaw obie opcje na 1 w konfiguracji serwera, aby automatycznie uzupełniać maksymalnie cztery prywatne kamery dla każdego uprawnionego wolnego obserwatora. Auto 0 przywraca sterowanie ręczne. Limit globalny: 32 widoki; bez forcecvar klienta i B4.
+
+## Uwagi do 3.2.6
+
+- Skroty czatu sa domyslnie wlaczone (`set g_shortcuts "0"` je wylacza). Wszystkie jedenascie skrotow zachowuja oryginalne kolory nazw ET, przywracaja kolor czatu i resetuja nieaktualne odwolania po rozlaczeniu lub ponownym uzyciu slotu.
+- Molotow ma teraz oryginalny materialowy knot i owijke, animowany plomien 1,75 razy wiekszy od plomienia zapalnika bomby inzyniera oraz subtelny dym w widoku pierwszej osoby, trzeciej osoby i w locie.
+- Normalne animacje smierci odtwarzaja sie w calosci, a nastepnie zatrzymuja na pasujacej pozycji koncowej; zwloki kontynuuja przerwana animacje bez naglowego przechylenia lub obrotu.
+- Zaktualizowani klienci PRZAC raportuja skroty SHA-256 i doradczy status Windows Authenticode. Zaufanie zgloszone przez klienta nigdy nie omija regul blokujacych ani zezwalajacych serwera.

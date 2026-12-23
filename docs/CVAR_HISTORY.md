@@ -869,7 +869,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_scriptdebug` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_scriptdebuglevel` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_scriptname` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
-| `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_shove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_shovenoz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_shutdownexit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -1318,7 +1318,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_revivespreeoptions` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `g_rockets` | — | — | — | `0` | `0` | `0` | `0` | `0` |
 | `g_savecampaignstats` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
-| `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_shove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_shovenoz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_shutdownexit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |

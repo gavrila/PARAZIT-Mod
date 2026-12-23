@@ -850,6 +850,9 @@ typedef struct {
 	char lasthealth[MAX_NETNAME];  // Last person who gave you health
 	char lastkill[MAX_NETNAME];    // Last person you killed
 	char lastrevive[MAX_NETNAME];  // Last person who revived you
+	// Validated connection-scoped references for the stored shortcut names.
+	int shortcutRefClient[5];
+	int shortcutRefConnectTime[5];
 
 //unlagged - client options
 	// these correspond with variables in the userinfo string
@@ -1103,6 +1106,8 @@ struct gclient_s {
 	pmoveExt_t		pmext;
 	qboolean		isCivilian;		// whether this is a civilian
 	int				deathTime;		// if we are dead, when did we die
+	int				deathAnimStartTime;	// start of the selected death animation
+	int				deathAnimEndTime;	// nominal end of the selected death animation
 
 	int				lastHealTimes[2];
 	int				lastAmmoTimes[2];

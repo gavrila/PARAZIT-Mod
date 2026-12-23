@@ -16,13 +16,15 @@ MATH.l     =
 IPHLPAPI.l = iphlpapi
 ADVAPI.l   = advapi32
 WS2_32.l   = ws2_32
+WINTRUST.l = wintrust
+CRYPT32.l  = crypt32
 VPNHTTP.l = winhttp
 VPNHTTP.cflags =
 
 ###############################################################################
 
 # MinGW-w64 cross-compiler for Windows 32-bit
-# Install on Ubuntu/Debian: sudo apt-get install mingw-w64
+# Install on Ubuntu/Debian: sudo apt-get install g++-mingw-w64-i686-posix binutils-mingw-w64-i686
 GCC/ = /usr/
 
 CXX = $(GCC/)bin/i686-w64-mingw32-g++

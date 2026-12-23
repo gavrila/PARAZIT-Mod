@@ -560,7 +560,7 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_watermarkFadeTime,	"g_watermarkFadeTime",	"60",		CVAR_ARCHIVE },
 	{ &g_goomba,			"g_goomba",				"0",		CVAR_ARCHIVE },
 	{ &g_headshot,			"g_headshot",			"0",		CVAR_ARCHIVE },
-	{ &g_shortcuts,			"g_shortcuts",			"0",		CVAR_ARCHIVE },
+	{ &g_shortcuts,			"g_shortcuts",			"1",		CVAR_ARCHIVE },
 	{ &g_campaignFile,		"g_campaignFile",		"",			0 },
 	{ &g_truePing,			"g_truePing",			"1",		0 },
 	{ &sv_fps,				"sv_fps",				"20",		CVAR_SYSTEMINFO | CVAR_ARCHIVE },

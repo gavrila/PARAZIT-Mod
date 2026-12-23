@@ -1,4 +1,5 @@
 #include <bgame/parazit_compat.h>
+#include <bgame/parazit_chat_shortcuts.h>
 #include <bgame/impl.h>
 #include <game/parazit_database.h>
 #include <game/parazit_globals.h>
@@ -1073,144 +1074,117 @@ qboolean G_UniformSteal(gentity_t *ent, gentity_t *traceEnt) {
 	return qtrue;
 }
 
+static char* G_ChatShortcutStoredName(gclient_t* client, int kind) {
+    if (!client || kind < 0 || kind >= CHAT_REF_COUNT) return NULL;
+    switch (kind) {
+        case CHAT_REF_AMMO: return client->pers.lastammo;
+        case CHAT_REF_KILLED: return client->pers.lastkilled;
+        case CHAT_REF_HEALTH: return client->pers.lasthealth;
+        case CHAT_REF_KILL: return client->pers.lastkill;
+        case CHAT_REF_REVIVE: return client->pers.lastrevive;
+        default: return NULL;
+    }
+}
+
+void G_RecordChatShortcutReference(gclient_t* owner, int kind, gentity_t* source) {
+    if (!owner) return;
+    char* stored = G_ChatShortcutStoredName(owner, kind);
+    if (!stored) return;
+    if (!source || !source->client || source->s.number < 0 || source->s.number >= MAX_CLIENTS) {
+        Q_strncpyz(stored, "nobody", MAX_NETNAME);
+        owner->pers.shortcutRefClient[kind] = -1;
+        owner->pers.shortcutRefConnectTime[kind] = 0;
+        return;
+    }
+    Q_strncpyz(stored, source->client->pers.netname, MAX_NETNAME);
+    owner->pers.shortcutRefClient[kind] = source->s.number;
+    owner->pers.shortcutRefConnectTime[kind] = source->client->pers.connectTime;
+}
+
+const char* G_ResolveChatShortcutReference(gclient_t* owner, int kind) {
+    static const char* nobody = "nobody";
+    if (!owner) return nobody;
+    char* stored = G_ChatShortcutStoredName(owner, kind);
+    if (!stored) return nobody;
+    const int slot = owner->pers.shortcutRefClient[kind];
+    const int connectTime = owner->pers.shortcutRefConnectTime[kind];
+    if (slot >= 0 && slot < MAX_CLIENTS) {
+        gentity_t* source = &g_entities[slot];
+        if (source->inuse && source->client &&
+            parazit::ValidChatShortcutReference(slot, connectTime, MAX_CLIENTS,
+                source->client->pers.connected == CON_CONNECTED,
+                source->client->pers.connectTime)) {
+            Q_strncpyz(stored, source->client->pers.netname, MAX_NETNAME);
+            return stored;
+        }
+        // Player disconnected or the slot was reused by a new connection.
+        owner->pers.shortcutRefClient[kind] = -1;
+        owner->pers.shortcutRefConnectTime[kind] = 0;
+        Q_strncpyz(stored, nobody, MAX_NETNAME);
+        return stored;
+    }
+    // Keep legacy world/special values such as "<world>" without rescanning.
+    return stored;
+}
+
 /*
 ====================
 G_ChatShortcuts
 ====================
 */
-void G_ChatShortcuts(gentity_t *ent, string &buf) {
+void G_ChatShortcuts(gentity_t *ent, string &buf, char initialColor) {
 
-	if( !g_shortcuts.integer )
-		return;
+    if (!g_shortcuts.integer || !ent || !ent->client)
+        return;
 
-	const char* s = buf.c_str();
-	stringstream result;
+    parazit::ChatShortcutValues values;
+    values.lastAmmo = G_ResolveChatShortcutReference(ent->client, CHAT_REF_AMMO);
+    values.lastKilled = G_ResolveChatShortcutReference(ent->client, CHAT_REF_KILLED);
+    values.lastHealth = G_ResolveChatShortcutReference(ent->client, CHAT_REF_HEALTH);
+    values.lastKill = G_ResolveChatShortcutReference(ent->client, CHAT_REF_KILL);
+    values.lastRevive = G_ResolveChatShortcutReference(ent->client, CHAT_REF_REVIVE);
+    values.name = ent->client->pers.netname;
+    const char* location = BG_GetLocationString(ent->r.currentOrigin);
+    values.location = location ? location : "";
+    values.health = ent->health;
 
-	while (*s) {
-		if ( *s == '[') {
-            // Last person who gave you ammo
-			if (!Q_strncmp( s, "[a]", 3 ) || !Q_strncmp( s, "[A]", 3 )) {
-                result << ent->client->pers.lastammo;
-				s += 3;
-				continue;
-			}
+    const int weapon = ent->client->ps.weapon;
+    if (weapon > WP_NONE && weapon < WP_NUM_WEAPONS) {
+        values.ammo = ent->client->ps.ammoclip[weapon] + ent->client->ps.ammo[weapon];
+        const char* weaponName = G_WeaponNumToStr((weapon_t)weapon);
+        values.hasWeapon = weaponName != NULL;
+        values.weapon = weaponName ? weaponName : "nothing";
+    } else {
+        values.weapon = "nothing";
+    }
 
-            // Last person who killed you
-			if (!Q_strncmp( s, "[d]", 3) || !Q_strncmp( s, "[D]", 3 )) {
-                result << ent->client->pers.lastkilled;
-				s += 3;
-				continue;
-			}
-
-            // Last person who gave you health
-			if (!Q_strncmp( s, "[h]", 3) || !Q_strncmp( s, "[H]", 3 )) {
-                result << ent->client->pers.lasthealth;
-				s += 3;
-				continue;
-			}
-
-            // Last person you killed
-			if (!Q_strncmp( s, "[k]", 3) || !Q_strncmp( s, "[K]", 3 )) {
-                result << ent->client->pers.lastkill;
-				s += 3;
-				continue;
-			}
-
-            // Your location
-			if (!Q_strncmp( s, "[l]", 3) || !Q_strncmp( s, "[L]", 3 )) {
-                result << BG_GetLocationString(ent->r.currentOrigin);
-				s += 3;
-				continue;
-			}
-
-            // Your name
-			if (!Q_strncmp( s, "[n]", 3) || !Q_strncmp( s, "[N]", 3 )) {
-                result << ent->client->pers.netname;
-				s += 3;
-				continue;
-			}
-
-            // Last person who revived you
-			if (!Q_strncmp( s, "[r]", 3) || !Q_strncmp( s, "[R]", 3 )) {
-                result << ent->client->pers.lastrevive;
-				s += 3;
-				continue;
-			}
-
-            // Player under cursor
-			if (!Q_strncmp( s, "[p]", 3) || !Q_strncmp( s, "[P]", 3 )) {
-				vec3_t		end;
-				vec3_t		forward, right, up, offset;
-
-				AngleVectors (ent->client->ps.viewangles, forward, right, up);
-				CalcMuzzlePointForActivate (ent, forward, right, up, offset);
-				VectorMA (offset, 8192, forward, end);
-
-                // Check for a player under the cursor
-                TraceContext trx(*ent, *ent, MASK_PLAYERSOLID, reinterpret_cast<vec_t(&)[3]>(*offset), reinterpret_cast<vec_t(&)[3]>(*end) );
-                if (AbstractBulletModel::fireWorld( trx ) && trx.resultIsPlayer()) {
-                    gentity_t* traceEnt = &g_entities[ trx.data.entityNum ];
-				    if (ent->client->sess.sessionTeam == traceEnt->client->sess.sessionTeam) {
-                        result << traceEnt->client->pers.netname;
-					    s += 3;
-					    continue;
-				    }
+    // Player under cursor: team-only disclosure. Enemies and spectators
+    // always resolve to "nobody", matching the historical privacy limit.
+    values.target = "nobody";
+    const int team = ent->client->sess.sessionTeam;
+    if ((team == TEAM_AXIS || team == TEAM_ALLIES) && ent->health > 0) {
+        vec3_t end, forward, right, up, offset;
+        AngleVectors(ent->client->ps.viewangles, forward, right, up);
+        CalcMuzzlePointForActivate(ent, forward, right, up, offset);
+        VectorMA(offset, 8192, forward, end);
+        TraceContext trx(*ent, *ent, MASK_PLAYERSOLID,
+                         reinterpret_cast<vec_t(&)[3]>(*offset),
+                         reinterpret_cast<vec_t(&)[3]>(*end));
+        if (AbstractBulletModel::fireWorld(trx) && trx.resultIsPlayer()) {
+            const int entityNum = trx.data.entityNum;
+            if (entityNum >= 0 && entityNum < MAX_CLIENTS) {
+                gentity_t* traceEnt = &g_entities[entityNum];
+                if (traceEnt->inuse && traceEnt->client &&
+                    traceEnt->client->pers.connected == CON_CONNECTED &&
+                    traceEnt->client->sess.sessionTeam == team &&
+                    (team == TEAM_AXIS || team == TEAM_ALLIES)) {
+                    values.target = traceEnt->client->pers.netname;
                 }
-	
-                // Not pointing at anyone
-                result << "nobody";
-				s += 3;
-				continue;
-			}
+            }
+        }
+    }
 
-            // Current health
-			if (!Q_strncmp( s, "[s]", 3) || !Q_strncmp( s, "[S]", 3 )) {
-                result << ent->health;
-				s += 3;
-				continue;
-			}
-
-            // Current weapon
-			if (!Q_strncmp( s, "[w]", 3) || !Q_strncmp( s, "[W]", 3 )) {
-				char * weapon;
-
-                // Find description of current weapon
-                weapon = G_WeaponNumToStr( (weapon_t)ent->client->ps.weapon );
-				if (weapon) {
-					result << weapon;
-					s += 3;
-					continue;
-				}
-
-                // No valid weapon
-				result << "nothing";
-				s += 3;
-				continue;
-			}
-
-            // Current ammo total for current weapon
-			if (!Q_strncmp( s, "[t]", 3) || !Q_strncmp( s, "[T]", 3 )) {
-				int total = 0;
-
-                // Get total ammo
-				total += ent->client->ps.ammoclip[ent->client->ps.weapon];
-				total += ent->client->ps.ammo[ent->client->ps.weapon];
-
-				result << total;
-				s += 3;
-				continue;
-			}
-		}
-
-        // Just a normal character
-		result << *(s++);
-	}
-
-    buf = result.str();
-
-    // Shortcuts expand after the input budget. G_SayTo bounds the complete
-    // protocol envelope, so names/locations no longer eat the user's text.
-    if (buf.length() > 1000) buf.resize(1000);
+    buf = parazit::ExpandChatShortcuts(buf, initialColor, values, 1000);
 }
 
 /*
@@ -1432,6 +1406,10 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
     // also resets the client's one-report latch instead of discarding a report.
     Info_SetValueForKey( cs2, "I", (cvars::g_przacAntiTamper.ivalue && cvars::g_przacCheckWallhack.ivalue) ? "1" : "0" );
     Info_SetValueForKey( cs2, "J", cvars::g_przacCheckSpeedhack.svalue );  // Speedhack check enabled
+
+    // Newer clients may send supplemental SHA-256 module digests and bounded
+    // advisory Authenticode status. Legacy clients ignore this key.
+    Info_SetValueForKey( cs2, "R", "1" );
 
 	// "K" is taken!!! (shit code -> shit fixes)
 

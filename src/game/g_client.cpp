@@ -6,6 +6,7 @@
 #include <game/g_antirush.h>
 #include <game/g_parazit.h>
 #include <game/parazit_dynamic_death_rules.h>
+#include <bgame/parazit_corpse_rules.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
 #include <bgame/parazit_auth_shared.h>
@@ -485,6 +486,21 @@ void CopyToBodyQue( gentity_t *ent ) {
 
 	body->s.eType = ET_CORPSE;
 	body->classname = "corpse";
+	// Continue a full non-looping death animation on the corpse from the
+	// elapsed server time instead of jumping to its final frame immediately.
+	// Legacy clients ignore this field for ET_CORPSE.
+	int animElapsed = level.time - ent->client->deathAnimStartTime;
+	if (ent->client->deathAnimStartTime <= 0) animElapsed = 0;
+	body->s.time = parazit::EncodeCorpseAnimationElapsed(animElapsed);
+	// Sync the corpse facing to the latest player view angles. Limbo can be
+	// entered directly from player_die before the next client think copies
+	// those angles into ent->s.
+	VectorCopy(ent->client->ps.viewangles, body->s.angles);
+	VectorCopy(ent->client->ps.viewangles, body->s.apos.trBase);
+	VectorClear(body->s.apos.trDelta);
+	body->s.apos.trType = TR_INTERPOLATE;
+	body->s.apos.trTime = level.time;
+	body->s.apos.trDuration = 0;
 	body->s.powerups = 0;	// clear powerups
 	body->s.loopSound = 0;	// clear lava burning
 	body->s.number = body - g_entities;
@@ -2484,6 +2500,10 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	client->pers.autoRolePending = firstTime && !isBot;
 	client->pers.autoRoleNonce[0] = '\0';
 	client->pers.connectTime = level.time;			// DHM - Nerve
+	for ( int i = 0; i < CHAT_REF_COUNT; ++i ) {
+		client->pers.shortcutRefClient[i] = -1;
+		client->pers.shortcutRefConnectTime[i] = 0;
+	}
 
 	if( firstTime )
 		client->pers.initialSpawn = qtrue;				// DHM - Nerve
@@ -2774,6 +2794,10 @@ void ClientBegin( int clientNum )
 	Q_strncpyz(client->pers.lasthealth, "nobody", sizeof(client->pers.lasthealth));
 	Q_strncpyz(client->pers.lastkill, "nobody", sizeof(client->pers.lastkill));
 	Q_strncpyz(client->pers.lastrevive, "nobody", sizeof(client->pers.lastrevive));
+	for ( int i = 0; i < CHAT_REF_COUNT; ++i ) {
+		client->pers.shortcutRefClient[i] = -1;
+		client->pers.shortcutRefConnectTime[i] = 0;
+	}
 
 	// locate ent at a spawn point
 	ClientSpawn( ent, qfalse );
@@ -3386,6 +3410,8 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 
 	// xkan, 1/13/2003 - reset death time
 	client->deathTime = 0;
+	client->deathAnimStartTime = 0;
+	client->deathAnimEndTime = 0;
 
 	if ( level.intermissiontime ) {
 		MoveClientToIntermission( ent );

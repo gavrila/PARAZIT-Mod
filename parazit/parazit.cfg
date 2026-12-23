@@ -138,7 +138,7 @@ set g_redlimbotime                     "30000"
 set g_reflectFriendlyFire              "100"
 set g_reviveSpreeOptions               "1"
 set g_saveCampaignStats                "1"
-set g_shortcuts                        "0"
+set g_shortcuts                        "1"
 set g_shove                            "0"
 set g_shoveNoZ                         "0"
 set g_shutdownExit                     "0"
@@ -397,7 +397,7 @@ set g_parazitPlayerReports                "1"
 set g_parazitSuspiciousStats              "1"
 set g_parazitEvidenceDashboard            "1"
 
-// PARAZIT 3.2.6 Experimental - Engineer, Tactical Ping, MultiView si lupta
+// PARAZIT 3.2.6 - Engineer, Tactical Ping, MultiView si lupta
 // Bomb pentru Engineer nivel 5 este inclusa in g_weapons (bit 512).
 set g_parazitSandbags                     "1"
 set g_parazitTacticalPing                 "1"

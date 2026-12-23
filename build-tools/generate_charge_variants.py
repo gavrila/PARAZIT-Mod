@@ -266,6 +266,9 @@ def main():
         mesh.branded_sphere(radius,z)
         mesh.write(name,skin="bomb_metal")
     bomb_icon()
+    wick_mesh()
+    wick_texture()
+    smoke_texture()
 
 
 def bomb_icon():
@@ -291,6 +294,101 @@ def bomb_icon():
     icons.mkdir(parents=True,exist_ok=True)
     header=struct.pack("<BBBHHBHHHHBB",0,0,2,0,0,0,0,0,size,size,32,0x28)
     (icons/"parazit_bomb.tga").write_bytes(header+pixels)
+
+
+def wick_mesh():
+    """Original cloth-wrapped bottle mouth with a ragged twisted wick."""
+    mesh = Mesh()
+    sides = 12
+    rings = [(0.0, 1.32), (0.35, 1.56), (1.15, 1.50), (1.68, 1.34)]
+    wrap_height = 1.68
+    for (z0, r0), (z1, r1) in zip(rings, rings[1:]):
+        for i in range(sides):
+            a0, a1 = math.tau * i / sides, math.tau * (i + 1) / sides
+            p0 = (r0 * math.cos(a0), r0 * math.sin(a0), z0)
+            p1 = (r0 * math.cos(a1), r0 * math.sin(a1), z0)
+            p2 = (r1 * math.cos(a1), r1 * math.sin(a1), z1)
+            p3 = (r1 * math.cos(a0), r1 * math.sin(a0), z1)
+            u0, u1 = i / sides, (i + 1) / sides
+            v0, v1 = (z0 / wrap_height) * 0.7, (z1 / wrap_height) * 0.7
+            mesh.faceted((p0, p1, p2, p3), 0,
+                         ((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+    # Top cloth disc closes the former visible cap.
+    top_z, top_r = 1.70, 1.36
+    center = (0.0, 0.0, top_z + 0.07)
+    for i in range(sides):
+        a0, a1 = math.tau * i / sides, math.tau * (i + 1) / sides
+        p1 = (top_r * math.cos(a0), top_r * math.sin(a0), top_z)
+        p2 = (top_r * math.cos(a1), top_r * math.sin(a1), top_z)
+        mesh.faceted((center, p1, p2), 0,
+                     ((0.5, 0.5),
+                      (0.5 + 0.44 * math.cos(a0), 0.5 + 0.44 * math.sin(a0)),
+                      (0.5 + 0.44 * math.cos(a1), 0.5 + 0.44 * math.sin(a1))))
+    # Twisted cloth strip extending above the wrap.
+    segments = 5
+    for k in range(segments):
+        t0, t1 = k / segments, (k + 1) / segments
+        z0, z1 = 1.73 + 1.50 * t0, 1.73 + 1.50 * t1
+        w0, w1 = 0.66 * (1.0 - 0.55 * t0), 0.66 * (1.0 - 0.55 * t1)
+        a0, a1 = k * 0.9, (k + 1) * 0.9
+        cx0, cy0 = 0.10 * math.sin(k * 1.7), 0.10 * math.cos(k * 1.3)
+        cx1, cy1 = 0.10 * math.sin((k + 1) * 1.7), 0.10 * math.cos((k + 1) * 1.3)
+        dx0, dy0 = math.cos(a0), math.sin(a0)
+        dx1, dy1 = math.cos(a1), math.sin(a1)
+        p0 = (cx0 - w0 * dx0, cy0 - w0 * dy0, z0)
+        p1 = (cx0 + w0 * dx0, cy0 + w0 * dy0, z0)
+        p2 = (cx1 + w1 * dx1, cy1 + w1 * dy1, z1)
+        p3 = (cx1 - w1 * dx1, cy1 - w1 * dy1, z1)
+        u0, u1 = 0.12, 0.88
+        v0, v1 = 0.72 + 0.26 * t0, 0.72 + 0.26 * t1
+        mesh.faceted((p0, p1, p2, p3), 0,
+                     ((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+        # Cross ribbon keeps the cloth visible from either viewing side.
+        q0 = (cx0 - w0 * dy0 * 0.55, cy0 + w0 * dx0 * 0.55, z0)
+        q1 = (cx0 + w0 * dy0 * 0.55, cy0 - w0 * dx0 * 0.55, z0)
+        q2 = (cx1 + w1 * dy1 * 0.55, cy1 - w1 * dx1 * 0.55, z1)
+        q3 = (cx1 - w1 * dy1 * 0.55, cy1 + w1 * dx1 * 0.55, z1)
+        mesh.faceted((q0, q1, q2, q3), 0,
+                     ((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+    mesh.write("molotov_wick", skin="molotov_wick")
+
+
+def write_tga(name, width, height, pixels, bpp, descriptor):
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0,
+                         width, height, bpp, descriptor)
+    (OUT / f"{name}.tga").write_bytes(header + pixels)
+
+
+def wick_texture():
+    size = 64
+    pixels = bytearray()
+    for y in range(size):
+        for x in range(size):
+            weave = ((x // 2) % 4) * 8 + ((y // 3) % 5) * 6
+            grain = ((x * 37 + y * 71 + x * y * 13) % 21) - 10
+            edge = min(x, y, size - 1 - x, size - 1 - y)
+            burn = max(0, (24 - y) * 4) if x > 18 and x < 46 else 0
+            shade = grain + weave - max(0, 7 - edge) * 4 - burn
+            r = max(0, min(255, 176 + shade))
+            g = max(0, min(255, 142 + shade))
+            b = max(0, min(255, 96 + shade))
+            pixels.extend((b, g, r))
+    write_tga("molotov_wick", size, size, pixels, 24, 0x20)
+
+
+def smoke_texture():
+    size = 32
+    pixels = bytearray()
+    for y in range(size):
+        for x in range(size):
+            dx, dy = (x - 15.5) / 15.5, (y - 15.5) / 15.5
+            d = math.sqrt(dx * dx + dy * dy)
+            alpha = max(0.0, 1.0 - d)
+            alpha = alpha * alpha * (3.0 - 2.0 * alpha)
+            alpha_byte = int(255 * alpha * 0.82)
+            center = int(210 + 30 * (1.0 - d))
+            pixels.extend((center, center, center, alpha_byte))
+    write_tga("molotov_smoke", size, size, pixels, 32, 0x28)
 
 
 if __name__ == "__main__":
