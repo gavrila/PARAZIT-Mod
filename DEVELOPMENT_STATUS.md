@@ -22,6 +22,13 @@ Checkpoint 2026-12-23. No release or Stable promotion authorized from this check
   was observed in isolated ET:Legacy 2.86.2 with the public `parazit/parazit.cfg`
   weapon settings and confirmed by the maintainer (`molotovul e ok`).
 
+- Fixed Linux GCC compilation (CI run 51352836262): removed the `<algorithm>`
+  include and `std::clamp` use from `bgame/parazit_corpse_rules.h`, which is
+  included after ET `q_shared.h` in `g_client.cpp` and `cg_players.cpp` where
+  the `min`/`max` macros broke libstdc++ headers. Local MSVC x86/x64 builds and
+  the 15-test x64 CTest suite passed after the fix; Linux CI verification is
+  pending push of the commit.
+
 Validation performed on this checkpoint:
 
 - Python: generated server/client/CVAR-history checks passed; 5 configuration

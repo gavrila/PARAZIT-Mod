@@ -1,7 +1,9 @@
 #ifndef BGAME_PARAZIT_CORPSE_RULES_H
 #define BGAME_PARAZIT_CORPSE_RULES_H
 
-#include <algorithm>
+// Do not include C++ standard library headers here. This header is included
+// after q_shared.h in game/cgame translation units, where ET's min()/max()
+// macros conflict with <algorithm> and std::clamp on GCC/Linux.
 
 namespace parazit {
 
@@ -65,7 +67,10 @@ inline CorpseAnimationFrame CalcCorpseAnimationFrame(int elapsedMs, int frameLer
         result.oldFrameIndex = current;
         result.frameIndex = next;
     }
-    result.backlerp = 1.0f - std::clamp(fraction, 0.0f, 1.0f);
+    float clampedFraction = fraction;
+    if (clampedFraction < 0.0f) clampedFraction = 0.0f;
+    else if (clampedFraction > 1.0f) clampedFraction = 1.0f;
+    result.backlerp = 1.0f - clampedFraction;
     return result;
 }
 

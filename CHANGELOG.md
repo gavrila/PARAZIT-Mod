@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- Build game/cgame on Linux GCC without `q_shared.h` `min`/`max` macros conflicting with C++ standard library headers in the corpse animation rules included by `g_client.cpp` and `cg_players.cpp`.
 - Bind the PRZAC TCP listener to loopback when the server explicitly sets net_ip to 127.0.0.1.
 - Preserve the full normal death animation on bounded server and client prediction paths, then freeze the matching final pose; continue an unfinished animation on the corpse instead of jumping to its final frame, and reset stale corpse lean/yaw transitions.
 
