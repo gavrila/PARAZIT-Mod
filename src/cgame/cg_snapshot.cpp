@@ -92,6 +92,8 @@ static void CG_ResetEntity( centity_t *cent ) {
 	cent->lastFuseSparkTime = 0;
 	cent->highlightTime = 0;
 	cent->highlighted = qfalse;
+	cent->corpseAnimStartTime = 0;
+	cent->corpseAnimBase = 0;
                 
 	cent->moving = qfalse;
 	cent->akimboFire = qfalse;

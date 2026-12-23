@@ -248,7 +248,7 @@ Latched settings take effect after a restart.
 | `g_scriptDebug` | `0` | Development | enables debug of map script parsing. |
 | `g_scriptDebugLevel` | `0` | Development | enables script generated debug output. |
 | `g_scriptName` | `empty` | Development | sets an alternative mapscript to use on a map. |
-| `g_shortcuts` | `0` | `0` | enable/disable text shortcuts. |
+| `g_shortcuts` | `1` | `1` | Enable chat text shortcuts such as [p], [n], [w], [t], [a], [d], [h], [k], [l], [r] and [s] (0: off, 1: on). Player names keep ET colors and restore the surrounding chat color. |
 | `g_shoutcastpassword` | `empty` | `server-private.cfg` | set password for clients to use shoutcasting. |
 | `g_shove` | `0` | `0` | set player shoving distance. |
 | `g_shoveNoZ` | `0` | `0` | enable/disable supression of Z-axis shoving. |
@@ -351,7 +351,7 @@ Latched settings take effect after a restart.
 | `przac_logFile` | `przac/przac.log` | `przac/przac.log` | sets the filename for the PRZAC anticheat log. |
 | `przac_md5File` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload. |
 | `przac_memoryScan` | `0` | `0` | Opt-in Windows process-memory fingerprint scan (0 = disabled, 1 = enabled; default 0). |
-| `przac_moduleScan` | `1` | `1` | Loaded-module hashes and SHA-1/MD5 reports. !przac_status shows module scan coverage; see PRZAC.md. |
+| `przac_moduleScan` | `1` | `1` | Loaded-module hashes and SHA-1/MD5 reports. New clients also report SHA-256 and advisory Windows Authenticode status; never overrides server deny rules. !przac_status shows module scan coverage; see PRZAC.md. |
 | `przac_screenshotPath` | `przac/screenshots/` | `przac/screenshots/` | sets the directory where PRZAC anticheat screenshots are saved. |
 | `przac_screenshotQuality` | `85` | `85` | sets the JPEG quality for anticheat screenshots. |
 | `refereePassword` | `none` | `server-private.cfg` | set password for client referee promotion. |

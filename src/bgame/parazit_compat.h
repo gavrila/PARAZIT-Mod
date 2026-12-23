@@ -8,6 +8,7 @@
 #define PARAZIT_WIRE_PRZAC_MEMORY_HIT "jxac_memory_hit"
 #define PARAZIT_WIRE_PRZAC_MEMORY_STATUS "jxac_memory_status"
 #define PARAZIT_WIRE_PRZAC_MODULE_COMPLETE "jxac_module_complete"
+#define PARAZIT_WIRE_PRZAC_MODULE_DIGEST "jxac_module_digest"
 #define PARAZIT_WIRE_PRZAC_MODULE_MD5 "jxac_module_md5"
 #define PARAZIT_WIRE_PRZAC_MODULE "jxac_module"
 #define PARAZIT_WIRE_PRZAC_SS_COMPLETE "jxac_ss_complete"

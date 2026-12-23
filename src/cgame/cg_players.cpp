@@ -7,6 +7,7 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_corpse_rules.h>
 #include <cgame/przac/przac_antitamper.h>
 
 #define	SWING_RIGHT	1
@@ -641,12 +642,40 @@ void CG_RunLerpFrameRate( clientInfo_t *ci, lerpFrame_t *lf, int newAnimation, c
 	anim = lf->animation;
 
 	// check for forcing last frame
-	if( cent->currentState.eFlags & EF_FORCE_END_FRAME 
-		// xkan, 12/27/2002 - In SP, corpse also stays at the last frame (of the death animation)
-		// so that the death animation can end up in different positions
-		// and the body will stay in that position
-		|| cent->currentState.eType == ET_CORPSE ) {
-		lf->oldFrame = lf->frame = anim->firstFrame + anim->numFrames - 1;
+	if (cent->currentState.eFlags & EF_FORCE_END_FRAME) {
+		lf->oldFrame = lf->frame = (anim->flags & ANIMFL_REVERSED) ?
+			anim->firstFrame : anim->firstFrame + anim->numFrames - 1;
+		lf->oldFrameModel = lf->frameModel = anim->mdxFile;
+		lf->backlerp = 0;
+		return;
+	}
+
+	// ET_CORPSE: newer servers carry death-animation elapsed time in
+	// currentState.time (marker + milliseconds), allowing the corpse to
+	// finish the non-looping death animation and freeze on its exact final
+	// frame. Legacy servers omit the marker and keep the immediate freeze.
+	if (cent->currentState.eType == ET_CORPSE) {
+		int recordedElapsed = 0;
+		if (parazit::DecodeCorpseAnimationElapsed(cent->currentState.time, recordedElapsed)) {
+			if (cent->corpseAnimStartTime == 0) {
+				cent->corpseAnimStartTime = cg.time ? cg.time : 1;
+				cent->corpseAnimBase = recordedElapsed;
+			}
+			const int elapsed = parazit::CorpseElapsedTime(
+				cent->corpseAnimBase, cent->corpseAnimStartTime, cg.time);
+			const parazit::CorpseAnimationFrame frame = parazit::CalcCorpseAnimationFrame(
+				elapsed, anim->frameLerp, anim->numFrames,
+				(anim->flags & ANIMFL_REVERSED) != 0);
+			lf->oldFrame = anim->firstFrame + frame.oldFrameIndex;
+			lf->frame = anim->firstFrame + frame.frameIndex;
+			lf->oldFrameModel = lf->frameModel = anim->mdxFile;
+			lf->backlerp = frame.final ? 0.0f : frame.backlerp;
+			lf->animationNumber = newAnimation;
+			lf->animation = anim;
+			return;
+		}
+		lf->oldFrame = lf->frame = (anim->flags & ANIMFL_REVERSED) ?
+			anim->firstFrame : anim->firstFrame + anim->numFrames - 1;
 		lf->oldFrameModel = lf->frameModel = anim->mdxFile;
 		lf->backlerp = 0;
 		return;
@@ -1172,11 +1201,18 @@ static void CG_PlayerAngles( centity_t *cent, vec3_t legs[3], vec3_t torso[3], v
 	// The lean value is sent from BG_PlayerStateToEntityState (leanf range: -28..+28)
 	{
 		float rawLean = cent->currentState.angles2[ROLL];
+		const bool deadBody = (cent->currentState.eFlags & (EF_DEAD | EF_PLAYDEAD)) != 0 ||
+			cent->currentState.eType == ET_CORPSE;
 
 		// Smooth interpolation for third-person lean animation
 		static float smoothedLean[MAX_GENTITIES];
 		int idx = cent->currentState.number;
-		if (idx >= 0 && idx < MAX_GENTITIES) {
+		if (deadBody) {
+			// Never roll a dead body/corpse from a stale lean value; the new
+			// corpse entity number otherwise lerps from zero and visibly turns.
+			rawLean = 0.0f;
+			if (idx >= 0 && idx < MAX_GENTITIES) smoothedLean[idx] = 0.0f;
+		} else if (idx >= 0 && idx < MAX_GENTITIES) {
 			float dt = cg.frametime / 1000.0f;
 			if (dt > 0 && dt < 0.5f) {
 				float alpha = 8.0f * dt; // smooth tracking (~125ms time constant)

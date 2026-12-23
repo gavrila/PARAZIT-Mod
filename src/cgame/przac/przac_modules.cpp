@@ -2,7 +2,9 @@
 #include <bgame/impl.h>
 #include <bgame/parazit_md5.h>
 #include <bgame/parazit_sha1.h>
+#include <bgame/parazit_sha256.h>
 #include <cgame/przac/przac_modules.h>
+#include <cgame/przac/przac_authenticode.h>
 
 #ifdef min
 #undef min
@@ -51,6 +53,10 @@ struct ModuleReport {
     char md5[33];
     char sha1[41];
     char basenameHex[MAX_BASENAME_BYTES * 2 + 1];
+    char sha256[65];
+    char publisherHex[MAX_BASENAME_BYTES * 2 + 1];
+    const char* trustState;
+    bool legacySent;
 };
 
 static std::vector<ModulePath> modulePaths;
@@ -61,6 +67,8 @@ static bool scanStartPending = false;
 static bool transferActive = false;
 static parazit_md5::MD5 md5;
 static parazit_sha1::SHA1 sha1;
+static parazit_sha256::SHA256 sha256;
+static std::string activeUtf8Path;
 static uint64_t expectedBytes = 0;
 static uint64_t readBytes = 0;
 static std::string activeBasename;
@@ -93,6 +101,16 @@ static void closeFile() {
 #endif
     expectedBytes = readBytes = 0;
     activeBasename.clear();
+    activeUtf8Path.clear();
+}
+
+static void encodeHex(const unsigned char* data, size_t length, char* output) {
+    static const char digits[] = "0123456789abcdef";
+    for (size_t i = 0; i < length; ++i) {
+        output[i * 2] = digits[(data[i] >> 4) & 0xf];
+        output[i * 2 + 1] = digits[data[i] & 0xf];
+    }
+    output[length * 2] = '\0';
 }
 
 static void addPath(const ModulePath& path, std::set<ModulePath>& seen) {
@@ -162,6 +180,15 @@ static bool openFile(const ModulePath& path) {
         if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, basename.c_str(),
             static_cast<int>(basename.size()), &activeBasename[0], length, NULL, NULL)) {
             activeBasename.clear();
+        }
+    }
+    const int pathLength = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
+        path.c_str(), static_cast<int>(path.size()), NULL, 0, NULL, NULL);
+    if (pathLength > 0) {
+        activeUtf8Path.resize(static_cast<size_t>(pathLength));
+        if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
+            path.c_str(), static_cast<int>(path.size()), &activeUtf8Path[0], pathLength, NULL, NULL)) {
+            activeUtf8Path.clear();
         }
     }
     return true;
@@ -241,6 +268,7 @@ static bool openFile(const ModulePath& path) {
     expectedBytes = static_cast<uint64_t>(initialFileInfo.st_size);
     const size_t separator = path.find_last_of('/');
     activeBasename = path.substr(separator == ModulePath::npos ? 0 : separator + 1);
+    activeUtf8Path = path;
     return true;
 }
 
@@ -266,13 +294,16 @@ static bool unchangedFile() {
 static void finishFile() {
 #if !defined(__EMSCRIPTEN__)
     if (readBytes == expectedBytes && unchangedFile() && !activeBasename.empty()) {
-        ModuleReport report;
+        ModuleReport report = {};
         uint8_t digest[20];
         md5.finalize(digest);
         parazit_md5::toHex(digest, report.md5);
         // Keep the existing checksum algorithm for legacy server rules.
         sha1.finalize(digest);
         parazit_sha1::toHex(digest, 20, report.sha1);
+        uint8_t digest256[32];
+        sha256.finalize(digest256);
+        parazit_sha256::toHex(digest256, sizeof(digest256), report.sha256);
         size_t length = activeBasename.size();
         if (length > MAX_BASENAME_BYTES) {
             length = MAX_BASENAME_BYTES;
@@ -288,6 +319,30 @@ static void finishFile() {
         }
         parazit_sha1::toHex(reinterpret_cast<const uint8_t*>(activeBasename.data()),
                        length, report.basenameHex);
+        const przac::ModuleTrustReport trust = przac::VerifyModuleAuthenticode(activeUtf8Path);
+        switch (trust.state) {
+            case przac::ModuleTrustState::Verified:
+                report.trustState = "verified";
+                break;
+            case przac::ModuleTrustState::Unsigned:
+                report.trustState = "unsigned";
+                break;
+            case przac::ModuleTrustState::Invalid:
+                report.trustState = "invalid";
+                break;
+            default:
+                report.trustState = "unavailable";
+                break;
+        }
+        if (!trust.publisher.empty()) {
+            const size_t publisherLength = trust.publisher.size() < MAX_BASENAME_BYTES
+                ? trust.publisher.size() : MAX_BASENAME_BYTES;
+            encodeHex(reinterpret_cast<const unsigned char*>(trust.publisher.data()),
+                      publisherLength, report.publisherHex);
+        } else {
+            std::strcpy(report.publisherHex, "-");
+        }
+        report.legacySent = false;
         readyReports.push_back(report);
     }
 #endif
@@ -318,6 +373,7 @@ void clearModuleQueue() {
     transferActive = false;
     md5.reset();
     sha1.reset();
+    sha256.reset();
 }
 
 void processModuleScan() {
@@ -336,6 +392,7 @@ void processModuleScan() {
             if (!openFile(path)) continue;
             md5.reset();
             sha1.reset();
+            sha256.reset();
             readBytes = 0;
         }
         if (readBytes == expectedBytes) {
@@ -358,6 +415,7 @@ void processModuleScan() {
         } else {
             md5.update(buffer, count);
             sha1.update(buffer, count);
+            sha256.update(buffer, count);
             readBytes += count;
             if (readBytes == expectedBytes) finishFile();
         }
@@ -374,11 +432,22 @@ bool processModuleQueue() {
         return true;
     }
     if (!readyReports.empty()) {
-        const ModuleReport& report = readyReports.front();
-        trap_SendClientCommand(va(PARAZIT_WIRE_PRZAC_MODULE_MD5 " %s %s %s",
-            report.md5, report.sha1, report.basenameHex));
+        ModuleReport& report = readyReports.front();
+        if (!report.legacySent) {
+            trap_SendClientCommand(va(PARAZIT_WIRE_PRZAC_MODULE_MD5 " %s %s %s",
+                report.md5, report.sha1, report.basenameHex));
+            report.legacySent = true;
+            ++sentReports;
+            return true;
+        }
+        // Only newer servers advertise support for the supplemental report.
+        // Legacy servers receive exactly the historical MD5/SHA-1 command.
+        if (cgs.sv_przacModuleDigestV2) {
+            trap_SendClientCommand(va(PARAZIT_WIRE_PRZAC_MODULE_DIGEST " %s %s %s %s %s",
+                report.basenameHex, report.md5, report.sha256, report.trustState,
+                report.publisherHex));
+        }
         readyReports.pop_front();
-        ++sentReports;
         return true;
     }
     if (nextModule == modulePaths.size() && !fileOpen()) {

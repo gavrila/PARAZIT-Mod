@@ -620,12 +620,15 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
     }
 
 	self->enemy = attacker;
-	// Jaybird - shrubbot shortcuts
-	Q_strncpyz(self->client->pers.lastkilled, killerName, sizeof(self->client->pers.lastkilled));
-    if (attacker && attacker->client) {
-		Q_strncpyz(attacker->client->pers.lastkill, self->client->pers.netname, sizeof(attacker->client->pers.lastkill));
-
-    }
+	// Jaybird - shrubbot shortcuts (validated connection references + stored colored name)
+	if (attacker && attacker->client) {
+		G_RecordChatShortcutReference(self->client, CHAT_REF_KILLED, attacker);
+		G_RecordChatShortcutReference(attacker->client, CHAT_REF_KILL, self);
+	} else {
+		Q_strncpyz(self->client->pers.lastkilled, killerName, sizeof(self->client->pers.lastkilled));
+		self->client->pers.shortcutRefClient[CHAT_REF_KILLED] = -1;
+		self->client->pers.shortcutRefConnectTime[CHAT_REF_KILLED] = 0;
+	}
 
 	//self->client->ps.persistant[PERS_KILLED]++;
 
@@ -885,6 +888,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	}
 
 	self->client->legsDeathAnim = self->client->torsoDeathAnim = -1;
+	self->client->deathAnimStartTime = level.time;
+	self->client->deathAnimEndTime = level.time;
 	if(nogib){
 		// normal death
 		// for the no-blood option, we need to prevent the health
@@ -928,7 +933,12 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			}
 
 			// record the death animation to be used later on by the corpse
-			if (self->client->ps.pm_time >= 0) {
+			if (self->client->ps.pm_time > 0) {
+				self->client->torsoDeathAnim = self->client->ps.torsoAnim;
+				self->client->legsDeathAnim = self->client->ps.legsAnim;
+				self->client->deathAnimStartTime = level.time;
+				self->client->deathAnimEndTime = level.time + self->client->ps.pm_time;
+			} else if (self->client->ps.pm_time >= 0) {
 				self->client->torsoDeathAnim = self->client->ps.torsoAnim;
 				self->client->legsDeathAnim = self->client->ps.legsAnim;
 			}

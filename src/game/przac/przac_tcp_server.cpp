@@ -61,7 +61,10 @@ qboolean TcpServer::start(int port) {
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = INADDR_ANY;
+    // A loopback-only game must not expose the PRZAC listener externally.
+    char netIp[256] = {};
+    trap_Cvar_VariableStringBuffer("net_ip", netIp, sizeof(netIp));
+    addr.sin_addr.s_addr = !strcmp(netIp, "127.0.0.1") ? htonl(INADDR_LOOPBACK) : INADDR_ANY;
     addr.sin_port = htons((unsigned short)port);
     
     if (::bind(listenSocket, (struct sockaddr*)&addr, sizeof(addr)) == PRZAC_SOCKET_ERROR) {

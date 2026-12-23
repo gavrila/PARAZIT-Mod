@@ -1,7 +1,7 @@
 name: Development integration candidate
 on:
   push:
-    branches: [parazit-3.0.0-development, parazit-3.2.3-development, parazit-3.2.4-development, parazit-3.2.5-development]
+    branches: [parazit-3.0.0-development, parazit-3.2.3-development, parazit-3.2.4-development, parazit-3.2.5-development, parazit-3.2.6-development]
     paths:
       - 'src/**'
       - 'pak/**'
@@ -21,21 +21,22 @@ concurrency:
   cancel-in-progress: true
 jobs:
   preflight:
-    if: github.ref == 'refs/heads/parazit-3.0.0-development' || github.ref == 'refs/heads/parazit-3.2.3-development' || github.ref == 'refs/heads/parazit-3.2.4-development' || github.ref == 'refs/heads/parazit-3.2.5-development'
+    if: github.ref == 'refs/heads/parazit-3.0.0-development' || github.ref == 'refs/heads/parazit-3.2.3-development' || github.ref == 'refs/heads/parazit-3.2.4-development' || github.ref == 'refs/heads/parazit-3.2.5-development' || github.ref == 'refs/heads/parazit-3.2.6-development'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - name: Validate release candidate and regression fixtures
         run: |
           set -euo pipefail
-          channel=experimental
-          if [[ "$GITHUB_REF" == refs/heads/parazit-3.2.4-development ]]; then
-            channel=stable
-            test "$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')" = "3.2.4"
-          elif [[ "$GITHUB_REF" == refs/heads/parazit-3.2.5-development ]]; then
-            channel=stable
-            test "$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')" = "3.2.5"
-          fi
+          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
+          branch_version="${GITHUB_REF#refs/heads/parazit-}"
+          branch_version="${branch_version%-development}"
+          case "$branch_version" in
+            3.0.0|3.2.3) channel=experimental ;;
+            3.2.4|3.2.5|3.2.6) channel=stable ;;
+            *) echo "Unsupported development branch: $GITHUB_REF" >&2; exit 1 ;;
+          esac
+          test "$version" = "$branch_version"
           grep -Eq "^releaseChannel[[:space:]]*=[[:space:]]*${channel}$" project/info.db
           python3 build-tools/generate_server_configs.py --check
           python3 build-tools/generate_client_reference.py --check
@@ -43,6 +44,12 @@ jobs:
           python3 build-tools/check_generated_combat_media.py
           python3 tests/crash_supervisor_test.py
           python3 tests/configuration_release_test.py
+          g++ -std=c++17 -O3 -ffast-math -Isrc tests/forced_cvars_test.cpp -o "$RUNNER_TEMP/forced-cvars"
+          "$RUNNER_TEMP/forced-cvars"
+          g++ -std=c++17 -O3 -Isrc tests/parazit_visual_rules_test.cpp -o "$RUNNER_TEMP/visual-rules"
+          "$RUNNER_TEMP/visual-rules"
+          g++ -std=c++17 -O3 -Isrc tests/przac_authenticode_test.cpp src/cgame/przac/przac_authenticode.cpp -o "$RUNNER_TEMP/przac-authenticode"
+          "$RUNNER_TEMP/przac-authenticode"
           python3 tests/combat_media_package_test.py
           python3 tests/debriefing_contract_test.py
           python3 tests/player_profile_menu_test.py

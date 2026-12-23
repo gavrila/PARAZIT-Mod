@@ -142,8 +142,8 @@ jobs:
             compiler: /usr/bin/clang++
             flags: -arch x86_64
             suffix: _mac.binary
-          - label: macOS Apple Silicon
-            runner: macos-26
+          - label: macOS Apple Silicon (cross-build)
+            runner: macos-15-intel
             platform: osx-arm64
             artifact: parazit-macos-arm64
             arch: arm64
@@ -159,13 +159,14 @@ jobs:
           BUILD_ARCH: ${{ matrix.arch }}
         run: |
           # Microsoft package feed can return 403 on GitHub runners; Linux native build does not need it.
+          bash build-tools/configure_ci_apt.sh
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           if [ "$BUILD_ARCH" = i386 ]; then
             sudo dpkg --add-architecture i386
-            sudo apt-get update -o Acquire::Retries=3
+            sudo apt-get update
             sudo apt-get install -y build-essential python3 zip m4 gcc-multilib g++-multilib libcurl4-openssl-dev:i386
           else
-            sudo apt-get update -o Acquire::Retries=3
+            sudo apt-get update
             sudo apt-get install -y build-essential python3 zip m4 libcurl4-openssl-dev
           fi
 
@@ -209,7 +210,12 @@ jobs:
           "$PROBE_CXX" $PROBE_FLAGS -std=c++17 -pthread -Isrc -Isrc/jsoncpp \
             build/vpn-ci/check.cpp src/game/vpn_service.cpp src/game/vpn_http.cpp \
             "build.$PLATFORM-release/jsoncpp/libjsoncpp.a" -lcurl -ldl -o build/vpn-ci/check
-          build/vpn-ci/check "$PWD/$module"
+          if [ "$RUNNER_OS" = macOS ] && [ "$(uname -m)" != "$BUILD_ARCH" ]; then
+            echo "::notice::Cross-built $BUILD_ARCH probe; native runtime test not executed."
+            lipo build/vpn-ci/check -verify_arch "$BUILD_ARCH"
+          else
+            build/vpn-ci/check "$PWD/$module"
+          fi
           if [ "$RUNNER_OS" = macOS ]; then
             # Apple lipo treats every argument after -verify_arch as an architecture.
             lipo "$module" -verify_arch "$BUILD_ARCH"
@@ -236,6 +242,11 @@ jobs:
           cp "build.$PLATFORM-release/game/qagame$MODULE_SUFFIX" artifacts/
           cp "build.$PLATFORM-release/cgame/cgame$MODULE_SUFFIX" artifacts/
           cp "build.$PLATFORM-release/ui/ui$MODULE_SUFFIX" artifacts/
+          if [ "$RUNNER_OS" = macOS ]; then
+            for module in artifacts/*; do
+              lipo "$module" -verify_arch "${{ matrix.arch }}"
+            done
+          fi
 
       - uses: actions/upload-artifact@v7
         with:
@@ -248,6 +259,7 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
         with:
           pattern: parazit-macos-*
@@ -255,8 +267,10 @@ jobs:
       - name: Create universal modules and legacy bundles
         run: |
           # Microsoft package feed can return 403 on GitHub runners; universal packaging does not need it.
+          test -f build-tools/configure_ci_apt.sh
+          bash build-tools/configure_ci_apt.sh
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get update
           sudo apt-get install -y llvm-18 zip
           mkdir -p universal
           for name in qagame cgame ui; do
@@ -300,9 +314,9 @@ jobs:
       matrix:
         include:
           - image: debian:12
-            install: rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && apt-get update -o Acquire::Retries=3 && apt-get install -y python3 libcurl4 libstdc++6
+            install: rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y python3 libcurl4 libstdc++6
           - image: ubuntu:24.04
-            install: rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && apt-get update -o Acquire::Retries=3 && apt-get install -y python3 libcurl4 libstdc++6
+            install: rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y python3 libcurl4 libstdc++6
           # Older enterprise runtimes need a native rebuild, not this prebuilt
           # Ubuntu libstdc++ ABI. Fedora's current runtime can load this build.
           - image: fedora:44

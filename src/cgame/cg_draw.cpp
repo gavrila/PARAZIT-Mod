@@ -6990,7 +6990,11 @@ void CG_BeginMultiViewSceneCapture() {
     mvScene.clear();
     mvCaptureOwner = -1;
     mvCaptureFrame = cg.clientFrame;
-    mvCapturing = cgs.sv_multiView && cg.snap &&
+    mvCapturing = cgs.sv_multiView && cg.snap && cg_draw2D.integer &&
+        !cg.showScores && !cg.scoreBoardShowing && !cg.demoPlayback &&
+        !cg.showGameView && !cg.cameraMode && !cg.intermissionStarted &&
+        !(cg.snap->ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+        !cg.snap->ps.powerups[PW_BLACKOUT] &&
         cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
         cg.snap->ps.powerups[PW_MVCLIENTLIST] != 0;
 }
@@ -7031,7 +7035,7 @@ static void CG_RenderMultiViewInset(refdef_t& view, const centity_t& target) {
 // Do not modify the main-view playerstate, aim, input, audio or spectator state.
 bool CG_DrawSpectatorMultiView( void ) {
     if (!cgs.sv_multiView || !cg.snap || !cg_draw2D.integer || cg.demoPlayback ||
-        cg.cameraMode || cg.showGameView || cg.scoreBoardShowing ||
+        cg.cameraMode || cg.showGameView || cg.showScores || cg.scoreBoardShowing ||
         cg.intermissionStarted || !cg.refdef_current) return false;
     const auto &ps = cg.snap->ps;
     // Require both server-issued own-client team info (used by the
@@ -7066,7 +7070,9 @@ bool CG_DrawSpectatorMultiView( void ) {
         const auto &ci = cgs.clientinfo[id];
         auto &cent = cg_entities[id];
         constexpr float width = 144.f, height = 100.f;
-        const float x = Ccg_WideX(SCREEN_WIDTH) - 2.f * (width + 8.f) + (count % 2) * (width + 8.f);
+        // Right-align a lone feed, including the last row of a three-feed grid.
+        const int column = (count % 2 || count == n - 1) ? 1 : 0;
+        const float x = Ccg_WideX(SCREEN_WIDTH) - (2 - column) * (width + 8.f);
         const float y = 208.f + (count / 2) * (height + 20.f);
         float ax = x, ay = y, aw = width, ah = height;
         CG_AdjustFrom640(&ax, &ay, &aw, &ah);
@@ -7097,12 +7103,26 @@ bool CG_DrawSpectatorMultiView( void ) {
             CG_DrawPic(x + 20.f, y - 14.f, 12.f, 12.f, cgs.media.limboClassButtons[ci.cls]);
         // Keep the original ET color codes; clip by measured visible glyphs.
         constexpr float scale = .19f;
-        int limit = 1;
-        while (limit < MAX_NAME_LENGTH &&
-               CG_Text_Width_Ext(ci.name, scale, limit + 1, &cgs.media.limboFont1) <= width - 38.f)
-            ++limit;
+        // A visible slot ID matches the Add, Remove and Follow controls.
+        CG_DrawStringExt(x + width - 18.f, y - 12.f, va("%02d", id), colorWhite,
+                         qtrue, qtrue, 7, 9, 2);
+        // Measure once per name change rather than scanning every prefix per frame.
+        struct Label { char name[MAX_NAME_LENGTH]; int limit; };
+        static Label labels[MAX_MVCLIENTS] = {};
+        auto &label = labels[id];
+        if (!label.limit || strncmp(label.name, ci.name, sizeof(label.name))) {
+            Q_strncpyz(label.name, ci.name, sizeof(label.name));
+            int low = 1, high = MAX_NAME_LENGTH;
+            while (low < high) {
+                const int mid = (low + high + 1) / 2;
+                if (CG_Text_Width_Ext(ci.name, scale, mid, &cgs.media.limboFont1) <= width - 56.f)
+                    low = mid;
+                else high = mid - 1;
+            }
+            label.limit = low;
+        }
         CG_Text_Paint_Ext(x + 35.f, y - 4.f, scale, scale, foreground,
-            ci.name, 0, limit, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+            ci.name, 0, label.limit, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
         ++count;
     }
     return count > 0;

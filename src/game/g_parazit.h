@@ -353,7 +353,18 @@ void     G_ApplyCustomRanks      ( gclient_t* );
 void     G_AuthCheck             ( gentity_t*, char* );
 void     G_Banners               ( );
 void     G_BinocWar              ( qboolean );
-void     G_ChatShortcuts         ( gentity_t* , string& );
+enum ChatShortcutReferenceType {
+    CHAT_REF_AMMO = 0,
+    CHAT_REF_KILLED,
+    CHAT_REF_HEALTH,
+    CHAT_REF_KILL,
+    CHAT_REF_REVIVE,
+    CHAT_REF_COUNT
+};
+
+void     G_RecordChatShortcutReference( gclient_t* owner, int kind, gentity_t* source );
+const char* G_ResolveChatShortcutReference( gclient_t* owner, int kind );
+void     G_ChatShortcuts         ( gentity_t* , string&, char initialColor = COLOR_WHITE );
 void     G_FallDamage            ( gentity_t*, int );
 void     G_InitCustomLevels      ( );
 void     G_PlayDead              ( gentity_t* );

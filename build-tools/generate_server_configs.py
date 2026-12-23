@@ -114,6 +114,7 @@ NOTES = {
     "g_parazitShellShockIntensity": "Client effect intensity percent supplied to opted-in clients (clamped to 0-200).",
     "g_parazitSniperBreath": "Enable optional stationary scoped breath control using Sprint and the existing stamina reservoir (0: off, 1: on). Faster stock spread recovery; no extra input binding.",
     "g_parazitWeaponMelee": "Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics.",
+    "g_shortcuts": "Enable chat text shortcuts such as [p], [n], [w], [t], [a], [d], [h], [k], [l], [r] and [s] (0: off, 1: on). Player names keep ET colors and restore the surrounding chat color.",
     "g_parazitDynamicDeaths": "Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.",
     "g_parazitFirstBlood": "Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on).",
     "g_parazitEvidenceDashboard": "Enable on-demand private moderator evidence dashboard (0: off, 1: on). Requires B/evidenceReview; report counts additionally require B/reportReview.",
@@ -154,7 +155,7 @@ NOTES = {
     "przac_forceCvarFile": "Forced client cvars; reload with !przac_reload after editing.",
     "przac_md5File": "Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload.",
     "przac_autoBan": "Permanent SQLite admin ban after cheat screenshot completes or fails. 0: GAMEHACK still kicks; 1: ban. Requires authenticated identity and writable database.",
-    "przac_moduleScan": "Loaded-module hashes and SHA-1/MD5 reports. !przac_status shows module scan coverage; see PRZAC.md.",
+    "przac_moduleScan": "Loaded-module hashes and SHA-1/MD5 reports. New clients also report SHA-256 and advisory Windows Authenticode status; never overrides server deny rules. !przac_status shows module scan coverage; see PRZAC.md.",
     "przac_memoryScan": "Opt-in Windows process-memory fingerprint scan (0 = disabled, 1 = enabled; default 0).",
 }
 

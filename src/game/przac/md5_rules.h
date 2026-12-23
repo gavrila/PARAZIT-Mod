@@ -3,6 +3,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 namespace przac {
 namespace md5rules {
@@ -52,18 +53,184 @@ inline std::string safeText(const std::string& source, size_t limit = 255) {
     return result;
 }
 
-inline bool decodeBasename(const std::string& encoded, std::string& name) {
-    if (encoded.empty() || encoded.size() > MAX_MODULE_NAME * 2 || encoded.size() % 2) return false;
-    name.clear();
+inline bool decodeHexBytes(const std::string& encoded, std::string& bytes, size_t maxBytes) {
+    if (encoded.empty() || encoded.size() % 2 || encoded.size() > maxBytes * 2) return false;
+    bytes.clear();
+    bytes.reserve(encoded.size() / 2);
     for (size_t i = 0; i < encoded.size(); i += 2) {
         const int hi = hexValue(encoded[i]), lo = hexValue(encoded[i + 1]);
         if (hi < 0 || lo < 0) return false;
-        name += static_cast<char>((hi << 4) | lo);
+        bytes += static_cast<char>((hi << 4) | lo);
     }
+    return true;
+}
+
+inline bool decodeBasename(const std::string& encoded, std::string& name) {
+    if (!decodeHexBytes(encoded, name, MAX_MODULE_NAME)) return false;
     return validBasename(name);
 }
 
 typedef std::map<std::string, std::string> Rules;
+
+inline char lowerChar(char c) {
+    return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+}
+
+// Case-insensitive module-name matching for cheat signatures. A pattern
+// without '*' must equal the WHOLE basename: the previous substring matching
+// permanently banned Avast/AVG/Norton users because the legitimate security
+// module "aswhook.dll" contains the cheat name "hook.dll". '*' matches any
+// run of characters, so legacy globs such as "cheatengine*" or "*hook.dll"
+// remain expressible.
+inline bool matchModulePattern(const std::string& name, const std::string& pattern) {
+    if (pattern.empty()) return false;
+    size_t n = 0, p = 0, star = std::string::npos, retry = 0;
+    while (n < name.size()) {
+        if (p < pattern.size() && pattern[p] != '*' && lowerChar(pattern[p]) == lowerChar(name[n])) {
+            ++n; ++p;
+        } else if (p < pattern.size() && pattern[p] == '*') {
+            star = p++; retry = n;
+        } else if (star != std::string::npos) {
+            p = star + 1; n = ++retry;
+        } else {
+            return false;
+        }
+    }
+    while (p < pattern.size() && pattern[p] == '*') ++p;
+    return p == pattern.size();
+}
+
+// Well-known security-software modules injected into user processes. They are
+// not game cheats, so name-based signatures must never fire on them. The MD5
+// denylist still applies to these files, and servers can extend the set with
+// "allow" rules in the cheat database.
+inline bool trustedModuleBasename(const std::string& name) {
+    // Avast/AVG/Norton 360 hook DLLs (32-bit and 64-bit variants).
+    return matchModulePattern(name, "aswhook.dll") || matchModulePattern(name, "aswhookx.dll");
+}
+
+inline bool equalsIgnoreCase(const std::string& left, const std::string& right) {
+    if (left.size() != right.size()) return false;
+    for (size_t i = 0; i < left.size(); ++i) {
+        if (lowerChar(left[i]) != lowerChar(right[i])) return false;
+    }
+    return true;
+}
+
+inline bool containsIgnoreCase(const std::string& haystack, const std::string& needle) {
+    if (needle.empty()) return true;
+    if (needle.size() > haystack.size()) return false;
+    for (size_t i = 0; i + needle.size() <= haystack.size(); ++i) {
+        bool equal = true;
+        for (size_t j = 0; j < needle.size(); ++j) {
+            if (lowerChar(haystack[i + j]) != lowerChar(needle[j])) {
+                equal = false;
+                break;
+            }
+        }
+        if (equal) return true;
+    }
+    return false;
+}
+
+// Preserve the existing server matching semantics in one testable place:
+// type substring (dll accepts .dll/.so, exe accepts .exe, process is any),
+// whole-basename wildcard pattern and SHA-1 digest (SHA-256 can be passed by
+// future signature databases with a 64-character checksum).
+inline bool matchesModuleSignature(const std::string& moduleName,
+                                   const std::string& digest,
+                                   const std::string& type,
+                                   const std::string& namePattern,
+                                   const std::string& checksum) {
+    bool typeMatch = false;
+    if (equalsIgnoreCase(type, "dll")) {
+        typeMatch = containsIgnoreCase(moduleName, ".dll") ||
+                    containsIgnoreCase(moduleName, ".so");
+    } else if (equalsIgnoreCase(type, "exe")) {
+        typeMatch = containsIgnoreCase(moduleName, ".exe");
+    } else if (equalsIgnoreCase(type, "process")) {
+        typeMatch = true;
+    }
+    if (!typeMatch) return false;
+    if (namePattern != "*" && !matchModulePattern(moduleName, namePattern)) return false;
+    return checksum == "*" || equalsIgnoreCase(digest, checksum);
+}
+
+// Explicit "allow" rules win over enforcement rules regardless of file order.
+// The caller has already checked content denylists (MD5); client-reported
+// Authenticode trust must never bypass either check.
+template <typename Rule, typename MatchFn>
+inline const Rule* FindMatchingModuleRule(const std::vector<Rule>& rules,
+                                          MatchFn matches,
+                                          bool& allowed) {
+    for (const auto& rule : rules) {
+        if (equalsIgnoreCase(rule.action, "allow") && matches(rule)) {
+            allowed = true;
+            return &rule;
+        }
+    }
+    for (const auto& rule : rules) {
+        if (!equalsIgnoreCase(rule.action, "allow") && matches(rule)) {
+            allowed = false;
+            return &rule;
+        }
+    }
+    return nullptr;
+}
+
+// Windows Authenticode module trust tokens are bounded strings carried by the
+// optional digest report. Legacy clients omit them entirely.
+enum class TrustState : unsigned char {
+    Unavailable = 0,
+    Unsigned = 1,
+    Invalid = 2,
+    Verified = 3
+};
+
+inline const char* trustStateToken(TrustState state) {
+    switch (state) {
+        case TrustState::Unsigned: return "unsigned";
+        case TrustState::Invalid: return "invalid";
+        case TrustState::Verified: return "verified";
+        case TrustState::Unavailable:
+        default: return "unavailable";
+    }
+}
+
+inline bool parseTrustState(const std::string& token, TrustState& state) {
+    if (equalsIgnoreCase(token, "unavailable")) { state = TrustState::Unavailable; return true; }
+    if (equalsIgnoreCase(token, "unsigned")) { state = TrustState::Unsigned; return true; }
+    if (equalsIgnoreCase(token, "invalid")) { state = TrustState::Invalid; return true; }
+    if (equalsIgnoreCase(token, "verified")) { state = TrustState::Verified; return true; }
+    return false;
+}
+
+inline std::string sanitizePublisher(const std::string& source, size_t limit = 127) {
+    std::string result;
+    for (unsigned char c : source) {
+        if (result.size() == limit) break;
+        if (c < 32 || c == 127 || c == '"' || c == '\\' || c == ';' || c == '^') {
+            result.push_back(' ');
+        } else {
+            result.push_back(static_cast<char>(c));
+        }
+    }
+    while (!result.empty() && result.back() == ' ') result.pop_back();
+    return result;
+}
+
+inline std::string formatModuleTrustDiagnostic(const std::string& moduleName,
+                                                TrustState state,
+                                                const std::string& publisher,
+                                                size_t limit = 255) {
+    std::string line = "Authenticode " + std::string(trustStateToken(state)) +
+                       " module " + safeText(moduleName, 127);
+    if (state == TrustState::Verified && !publisher.empty()) {
+        line += " publisher " + sanitizePublisher(publisher, 96);
+    }
+    if (line.size() > limit) line.resize(limit);
+    return line;
+}
 
 // Parse transactionally: callers retain their active list on any failure.
 inline bool parse(const std::string& contents, Rules& result, size_t& errorLine, std::string& error) {

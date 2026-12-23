@@ -389,6 +389,9 @@ void CG_ParseParazitinfo2( void) {
     cvars::bg_przacAntiTamper.set  ( Info_ValueForKey( info, "I" ));
     cvars::bg_przacSpeedhack.set   ( Info_ValueForKey( info, "J" ));
 
+    // Optional SHA-256 and advisory Windows Authenticode module report support.
+    cgs.sv_przacModuleDigestV2 = !strcmp(Info_ValueForKey(info, "R"), "1");
+
 	// "K" is taken
 
     // Missile Cameras

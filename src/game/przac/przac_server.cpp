@@ -52,12 +52,23 @@ static przacPlayerData_t playerData[MAX_CLIENTS];
 static qboolean initialized = qfalse;
 
 struct ModuleDigest {
-    std::string md5, sha1, name;
+    std::string md5, sha1, name, sha256, trustState, publisher;
+    bool signatureChecked = false;
 };
 static const size_t MAX_CACHED_MODULES = 1024;
 static std::vector<ModuleDigest> moduleDigests[MAX_CLIENTS];
 static size_t nextModuleDigest[MAX_CLIENTS];
 static unsigned int validMd5Reports[MAX_CLIENTS];
+struct ModuleTrustCounters {
+    unsigned int verified = 0;
+    unsigned int unsignedModules = 0;
+    unsigned int invalid = 0;
+    unsigned int unavailable = 0;
+    unsigned int logged = 0;
+    std::string lastPublisher;
+};
+static ModuleTrustCounters moduleTrust[MAX_CLIENTS];
+static const unsigned int MAX_TRUST_DIAGNOSTIC_LINES_PER_SCAN = 4;
 struct ModuleCoverage {
     unsigned int baseline = 0;
     unsigned int received = 0;
@@ -436,6 +447,7 @@ void Server::init() {
     for (int i = 0; i < MAX_CLIENTS; ++i) evidence[i] = PendingEvidence();
     memset(nextModuleDigest, 0, sizeof(nextModuleDigest));
     memset(validMd5Reports, 0, sizeof(validMd5Reports));
+    for (auto& trust : moduleTrust) trust = ModuleTrustCounters();
     for (auto& coverage : moduleCoverage) coverage = {};
     for (int i = 0; i < MAX_CLIENTS; ++i) memoryScanState[i] = MemoryScanState::NotReported;
     memoryScanEnabled = cvar::objects::g_przacEnable.ivalue && cvar::objects::g_przacMemoryScan.ivalue;
@@ -637,6 +649,7 @@ void Server::clientConnect( int clientNum ) {
     pd->violations = 0;
     pd->screenshotPending = qfalse;
     pd->ssBuffer = NULL;
+    moduleTrust[clientNum] = ModuleTrustCounters();
     
     // Reset CVAR check batch indexes for this client
     currentCvarBatch[clientNum] = 0;
@@ -677,6 +690,7 @@ void Server::clientDisconnect( int clientNum ) {
     nextModuleDigest[clientNum] = 0;
     validMd5Reports[clientNum] = 0;
     moduleCoverage[clientNum] = {};
+    moduleTrust[clientNum] = ModuleTrustCounters();
     gamehackReported[clientNum] = false;
     evidence[clientNum] = PendingEvidence();
     memoryScanState[clientNum] = MemoryScanState::NotReported;
@@ -706,6 +720,7 @@ void Server::clientBegin( int clientNum, bool cgameRestart ) {
         nextModuleDigest[clientNum] = 0;
         validMd5Reports[clientNum] = 0;
         moduleCoverage[clientNum] = {};
+        moduleTrust[clientNum] = ModuleTrustCounters();
         memoryScanState[clientNum] = MemoryScanState::NotReported;
     }
 
@@ -2135,6 +2150,7 @@ void Server::handleModuleStart(int clientNum) {
     // Reliable commands queued before a map restart may arrive before the
     // new scan starts. Keep checking those digests but exclude them here.
     moduleCoverage[clientNum].baseline = validMd5Reports[clientNum];
+    moduleTrust[clientNum] = ModuleTrustCounters();
 }
 
 void Server::handleModuleComplete(int clientNum, unsigned int sent) {
@@ -2144,6 +2160,18 @@ void Server::handleModuleComplete(int clientNum, unsigned int sent) {
     coverage.claimed = sent;
     coverage.baseline = validMd5Reports[clientNum];
     coverage.completedAt = level.time;
+
+    const auto& trust = moduleTrust[clientNum];
+    if (trust.verified || trust.unsignedModules || trust.invalid || trust.unavailable) {
+        std::string summary = "Module digest diagnostics (advisory, never overrides deny rules): verified=" +
+            std::to_string(trust.verified) + " unsigned=" + std::to_string(trust.unsignedModules) +
+            " invalid=" + std::to_string(trust.invalid) + " unavailable=" + std::to_string(trust.unavailable);
+        if (!trust.lastPublisher.empty()) {
+            summary += " publisher=" + md5rules::sanitizePublisher(trust.lastPublisher, 96);
+        }
+        if (summary.size() > 511) summary.resize(511);
+        logAction(clientNum, g_entities[clientNum].client ? g_entities[clientNum].client->pers.netname : "unknown", summary);
+    }
 }
 
 void Server::handleModuleMd5(int clientNum, const char* md5, const char* sha1, const char* encodedBasename) {
@@ -2163,9 +2191,19 @@ void Server::handleModuleMd5(int clientNum, const char* md5, const char* sha1, c
         return;
     }
     auto& cached = moduleDigests[clientNum];
-    for (const auto& previous : cached) {
-        if (previous.md5 == module.md5 && previous.sha1 == module.sha1 && previous.name == module.name) return;
+    for (auto& previous : cached) {
+        if (previous.md5 == module.md5 && previous.name == module.name) {
+            if (previous.sha1.empty()) {
+                previous.sha1 = module.sha1;
+                if (!previous.signatureChecked) {
+                    previous.signatureChecked = true;
+                    checkModuleSignature(clientNum, previous.name.c_str(), previous.sha1.c_str());
+                }
+            }
+            return;
+        }
     }
+    module.signatureChecked = false;
     if (cached.size() < MAX_CACHED_MODULES) cached.push_back(module);
     else {
         cached[nextModuleDigest[clientNum]] = module;
@@ -2174,52 +2212,114 @@ void Server::handleModuleMd5(int clientNum, const char* md5, const char* sha1, c
     checkModuleSignature(clientNum, module.name.c_str(), module.sha1.c_str());
 }
 
+void Server::handleModuleDigest(int clientNum, const char* encodedBasename, const char* md5,
+                                const char* sha256, const char* trustState, const char* publisherHex) {
+    if (!moduleScanActive(clientNum) || !encodedBasename || !md5 || !sha256 ||
+        !trustState || !publisherHex) return;
+
+    ModuleDigest module;
+    md5rules::TrustState state;
+    if (!md5rules::normalizeHash(md5, 32, module.md5) ||
+        !md5rules::normalizeHash(sha256, 64, module.sha256) ||
+        !md5rules::decodeBasename(encodedBasename, module.name) ||
+        !md5rules::parseTrustState(trustState, state)) return;
+
+    if (strcmp(publisherHex, "-") != 0) {
+        std::string rawPublisher;
+        if (!md5rules::decodeHexBytes(publisherHex, rawPublisher, 127)) return;
+        module.publisher = md5rules::sanitizePublisher(rawPublisher, 96);
+    }
+    module.trustState = md5rules::trustStateToken(state);
+
+    // Content deny rules are authoritative. Advisory client trust can never
+    // clear an MD5 denylist match, even if this supplemental report arrives
+    // before or independently of the legacy MD5/SHA-1 report.
+    const auto denied = md5Denylist.find(module.md5);
+    if (denied != md5Denylist.end()) {
+        const std::string details = "MD5 " + module.md5 + " module " + md5rules::safeText(module.name) +
+            (denied->second.empty() ? "" : " [" + denied->second + "]");
+        reportGamehack(clientNum, details.c_str());
+        return;
+    }
+
+    auto& cached = moduleDigests[clientNum];
+    ModuleDigest* entry = nullptr;
+    for (auto& previous : cached) {
+        if (previous.md5 == module.md5 && previous.name == module.name) {
+            entry = &previous;
+            break;
+        }
+    }
+    if (!entry) {
+        if (cached.size() < MAX_CACHED_MODULES) {
+            cached.push_back(module);
+            entry = &cached.back();
+        } else {
+            cached[nextModuleDigest[clientNum]] = module;
+            entry = &cached[nextModuleDigest[clientNum]];
+            nextModuleDigest[clientNum] = (nextModuleDigest[clientNum] + 1) % MAX_CACHED_MODULES;
+        }
+    } else {
+        entry->sha256 = module.sha256;
+        entry->trustState = module.trustState;
+        entry->publisher = module.publisher;
+    }
+
+    auto& trust = moduleTrust[clientNum];
+    switch (state) {
+        case md5rules::TrustState::Verified:
+            if (trust.verified < UINT_MAX) ++trust.verified;
+            if (!module.publisher.empty()) trust.lastPublisher = module.publisher;
+            break;
+        case md5rules::TrustState::Unsigned:
+            if (trust.unsignedModules < UINT_MAX) ++trust.unsignedModules;
+            break;
+        case md5rules::TrustState::Invalid:
+            if (trust.invalid < UINT_MAX) ++trust.invalid;
+            break;
+        default:
+            if (trust.unavailable < UINT_MAX) ++trust.unavailable;
+            break;
+    }
+
+    // Bounded per-scan diagnostics: at most four sanitized module lines.
+    if (trust.logged < MAX_TRUST_DIAGNOSTIC_LINES_PER_SCAN) {
+        const std::string line = md5rules::formatModuleTrustDiagnostic(
+            module.name, state, module.publisher, 255);
+        logAction(clientNum, module.name, line);
+        ++trust.logged;
+    }
+}
+
 void Server::checkModuleSignature( int clientNum, const char* moduleName, const char* checksum ) {
     if (!moduleScanActive(clientNum) || !moduleName || !checksum || evidence[clientNum].finished) return;
     std::string digest;
     if (!md5rules::validBasename(moduleName) || !md5rules::normalizeHash(checksum, 40, digest)) return;
-    
-    for ( const auto& sig : cheatSignatures ) {
-        // Check if type matches (dll/exe)
-        bool typeMatch = false;
-        if ( Q_stricmp( sig.type, "dll" ) == 0 && 
-            ( Q_stristr( moduleName, ".dll" ) || Q_stristr( moduleName, ".so" ) ) ) {
-            typeMatch = true;
-        } else if ( Q_stricmp( sig.type, "exe" ) == 0 && 
-                   Q_stristr( moduleName, ".exe" ) ) {
-            typeMatch = true;
-        } else if ( Q_stricmp( sig.type, "process" ) == 0 ) {
-            typeMatch = true;
-        }
-        
-        if ( !typeMatch ) continue;
-        
-        // Check name match (case-insensitive, partial match)
-        if ( strcmp(sig.name, "*") != 0 && Q_stristr( moduleName, sig.name ) == NULL ) continue;
-        
-        // Check checksum (if not wildcard)
-        if ( strcmp(sig.checksum, "*") == 0 ) {
-            // Wildcard - any DLL with this name is banned
-        } else if ( Q_stricmp( digest.c_str(), sig.checksum ) != 0 ) {
-            continue; // Checksum mismatch
-        }
-        
-        // Found match - take action
-        char details[512];
-        Com_sprintf( details, sizeof( details ), 
-                   "Cheat module detected: %s (SHA1: %s)", md5rules::safeText(moduleName).c_str(), digest.c_str() );
-        
-        if ( Q_stricmp( sig.action, "ban" ) == 0 ) {
-            if (!evidence[clientNum].pending) recordViolation( clientNum, PRZAC_VIOLATION_CHECKSUM, details );
-            beginEvidence(clientNum, true, "Cheat module detected", details);
-        } else if ( Q_stricmp( sig.action, "kick" ) == 0 ) {
-            if (!evidence[clientNum].pending) recordViolation( clientNum, PRZAC_VIOLATION_CHECKSUM, details );
-            beginEvidence(clientNum, false, "Cheat module detected", details);
-        } else if ( Q_stricmp( sig.action, "none" ) != 0 ) {
-            recordViolation( clientNum, PRZAC_VIOLATION_CHECKSUM, details );
-        }
-        
-        return;
+
+    // Security-software hook DLLs (Avast/AVG/Norton) are not game cheats.
+    // Name-based signatures must never fire on them; the MD5 denylist still
+    // applies to their content.
+    if (md5rules::trustedModuleBasename(moduleName)) return;
+
+    const std::string name(moduleName);
+    bool allowed = false;
+    const CheatSignature* matched = md5rules::FindMatchingModuleRule(
+        cheatSignatures, [&](const CheatSignature& sig) {
+            return md5rules::matchesModuleSignature(name, digest, sig.type, sig.name, sig.checksum);
+        }, allowed);
+    if (!matched || allowed) return;
+
+    char details[512];
+    Com_sprintf( details, sizeof( details ),
+               "Cheat module detected: %s (SHA1: %s)", md5rules::safeText(moduleName).c_str(), digest.c_str() );
+    if ( Q_stricmp( matched->action, "ban" ) == 0 ) {
+        if (!evidence[clientNum].pending) recordViolation( clientNum, PRZAC_VIOLATION_CHECKSUM, details );
+        beginEvidence(clientNum, true, "Cheat module detected", details);
+    } else if ( Q_stricmp( matched->action, "kick" ) == 0 ) {
+        if (!evidence[clientNum].pending) recordViolation( clientNum, PRZAC_VIOLATION_CHECKSUM, details );
+        beginEvidence(clientNum, false, "Cheat module detected", details);
+    } else if ( Q_stricmp( matched->action, "none" ) != 0 ) {
+        recordViolation( clientNum, PRZAC_VIOLATION_CHECKSUM, details );
     }
 }
 

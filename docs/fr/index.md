@@ -282,3 +282,10 @@ set g_parazitMultiViewAuto "1"
 ```
 
 Réglez les deux paramètres sur 1 dans la configuration serveur pour maintenir jusqu’à quatre caméras privées par spectateur libre autorisé, avec remplissage automatique des places. Auto 0 rétablit le contrôle manuel. Limite globale : 32 vues ; aucun forcecvar client ni B4 requis.
+
+## Notes 3.2.6
+
+- Les raccourcis de chat sont actives par defaut (`set g_shortcuts "0"` les desactive). Les onze raccourcis conservent les couleurs d'origine des pseudos ET, restaurent la couleur du chat et reinitialisent les references obsoletes apres deconnexion ou reutilisation d'emplacement.
+- Le Molotov utilise desormais une meche et un enveloppement en tissu originaux, une flamme animee 1,75 fois plus grande que celle du fusible de la bombe du genie et une fumee discrete en vue subjective, exterieure et en vol.
+- Les animations de mort normales se jouent entierement avant de figer la pose finale correspondante; les cadavres poursuivent une animation inachevee sans brusque inclinaison ni rotation.
+- Les clients PRZAC mis a jour signalent des empreintes SHA-256 et un etat Windows Authenticode indicatif. La confiance declaree par le client ne contourne jamais les regles de refus ou d'autorisation du serveur.

@@ -694,7 +694,7 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 					}
 				}
 				// Jaybird - shrubbot text shortcuts
-				Q_strncpyz(other->client->pers.lastammo, ent->parent->client->pers.netname, sizeof(other->client->pers.lastammo));
+				G_RecordChatShortcutReference(other->client, CHAT_REF_AMMO, ent->parent);
 
 				ent->parent->client->PCSpecialPickedUpCount++;
 				if (cvars::gameState.ivalue == GS_PLAYING) ent->parent->client->pers.roundAwards.ammo++;
@@ -936,8 +936,7 @@ int Pickup_Health (gentity_t *ent, gentity_t *other) {
 			G_LogPrintf("Health_Pack: %d %d\n", (int)(ent->parent - g_entities),
 				(int)(other - g_entities));
 		}
-		Q_strncpyz(other->client->pers.lasthealth, ent->parent->client->pers.netname,
-			sizeof(other->client->pers.lasthealth));
+		G_RecordChatShortcutReference(other->client, CHAT_REF_HEALTH, ent->parent);
 		if (cvars::gameState.ivalue == GS_PLAYING)
 			ent->parent->client->pers.roundAwards.heals++;
 		G_AddSkillPoints(ent->parent, SK_FIRST_AID, 1.f);

@@ -282,3 +282,10 @@ set g_parazitMultiViewAuto "1"
 ```
 
 Állítsd mindkét szerverbeállítást 1-re: az engedélyezett szabad nézők legfeljebb négy privát kamerát kapnak, az üres helyek automatikusan feltöltődnek. Auto 0: kézi vezérlés. Globális korlát: 32 nézet; kliens forcecvar és B4 nem szükséges.
+
+## 3.2.6 megjegyzesek
+
+- A chat roviditesek alapbol be vannak kapcsolva (`set g_shortcuts "0"` kikapcsolja oket). Mind a tizenegy rovidites megorzi az eredeti ET nevszineket, visszaallitja a korulvevo chat szinet, es elavult jatekos-hivatkozast torol leválasztas vagy slot-ujrafelhasznalas utan.
+- A Molotov uj, eredeti szovet kanocot es burkolatot, a mernok bomba gyujto langjanak 1,75-szoros meretu animált langot es diszkret fustot hasznal elsoszemu, harmadik szemelyu es repulo nezetben.
+- A normal halal-animaciok teljesen lejatszodnak, majd a pontos vegso pozban megfagynak; a holttestek a be nem fejezett animaciot folytatjak hirtelen doles vagy elfordulas nelkul.
+- A frissitett PRZAC kliensek SHA-256 lenyomatot es tanacsado Windows Authenticode allapotot jelentenek. A kliens altal jelzett bizalom soha nem irja felul a szerver tiltasi vagy engedelyezesi szabalyait.

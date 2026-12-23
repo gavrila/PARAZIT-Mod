@@ -24,6 +24,9 @@ ASSETS = {
         "pak/models/parazit/charges/bomb_held.md3",
         "pak/models/parazit/charges/bomb_pickup.md3",
         "pak/models/parazit/charges/bomb_metal.tga",
+        "pak/models/parazit/charges/molotov_wick.md3",
+        "pak/models/parazit/charges/molotov_wick.tga",
+        "pak/models/parazit/charges/molotov_smoke.tga",
         "pak/icons/parazit_bomb.tga",
     ),
     "generate_tracer_hd.py": (
