@@ -127,6 +127,25 @@ signatures. `przac_memoryScan` is an independent opt-in for the Windows-only
 process-memory fingerprint scanner. Disabling it leaves module reports unchanged.
 It has no effect on non-Windows clients. Both settings require PRZAC to be enabled.
 
+### Cheat signature database (`przac_cheats.cfg`)
+
+Each rule is `type,name_pattern,sha1_checksum,action`:
+
+- **type**: `exe`, `dll` or `process`.
+- **name_pattern**: whole module basename, case-insensitive. `*` is the only
+  wildcard (for example `cheatengine*`); plain names are exact matches, so
+  `hook.dll` does not match the legitimate `aswhook.dll` security module.
+- **sha1_checksum**: full SHA1 of the module, or `*` for any checksum.
+- **action**: `kick`, `ban`, `log` or `allow`. `allow` marks a trusted module
+  and wins over every enforcement rule regardless of rule order.
+
+The shipped database trusts the Avast/AVG/Norton hook modules
+(`aswhook.dll`, `aswhookx.dll`) with `allow` rules, and name-based signatures
+never fire on these basenames even without the rules. The MD5 denylist
+(`przac_md5.cfg`) still applies to their content, so a real cheat cannot hide
+behind those names. If older packages banned players for `aswhook.dll`, remove
+those false-positive bans from the admin database.
+
 ---
 
 ## Admin Commands

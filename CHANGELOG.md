@@ -27,6 +27,10 @@
 
 ## 3.2.2 (Development candidate)
 
+### Fixed
+
+- Stop PRZAC from permanently banning players running Avast, AVG or Norton security software: the legitimate `aswhook.dll`/`aswhookx.dll` AV hook modules were flagged by the broad `hook.dll` cheat signature. Module-name matching now compares whole basenames with `*` as the only wildcard, cheat databases support trusted `allow` rules that win over enforcement rules in any order, and the known AV hook basenames are exempt from name-based signatures (the MD5 denylist still applies to their content). Servers must remove existing `aswhook.dll` false-positive bans from the admin database.
+
 ### Modified
 
 - Synchronize experimental build and package version metadata, current source-derived CVAR history, integration checks and recovery documentation. Run the existing full platform matrix and documentation workflow without creating tags or publishing a Stable release.

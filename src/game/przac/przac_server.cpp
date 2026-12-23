@@ -2180,37 +2180,48 @@ void Server::checkModuleSignature( int clientNum, const char* moduleName, const 
     if (!moduleScanActive(clientNum) || !moduleName || !checksum || evidence[clientNum].finished) return;
     std::string digest;
     if (!md5rules::validBasename(moduleName) || !md5rules::normalizeHash(checksum, 40, digest)) return;
-    
-    for ( const auto& sig : cheatSignatures ) {
+
+    // Security-software hook DLLs (Avast/AVG/Norton) are not game cheats.
+    // Name-based signatures must never fire on them; the MD5 denylist still
+    // applies to their content.
+    if (md5rules::trustedModuleBasename(moduleName)) return;
+
+    const auto signatureMatches = [&]( const CheatSignature& sig ) {
         // Check if type matches (dll/exe)
         bool typeMatch = false;
-        if ( Q_stricmp( sig.type, "dll" ) == 0 && 
+        if ( Q_stricmp( sig.type, "dll" ) == 0 &&
             ( Q_stristr( moduleName, ".dll" ) || Q_stristr( moduleName, ".so" ) ) ) {
             typeMatch = true;
-        } else if ( Q_stricmp( sig.type, "exe" ) == 0 && 
+        } else if ( Q_stricmp( sig.type, "exe" ) == 0 &&
                    Q_stristr( moduleName, ".exe" ) ) {
             typeMatch = true;
         } else if ( Q_stricmp( sig.type, "process" ) == 0 ) {
             typeMatch = true;
         }
-        
-        if ( !typeMatch ) continue;
-        
-        // Check name match (case-insensitive, partial match)
-        if ( strcmp(sig.name, "*") != 0 && Q_stristr( moduleName, sig.name ) == NULL ) continue;
-        
+
+        if ( !typeMatch ) return false;
+
+        // Whole-basename match (case-insensitive); '*' is the only wildcard.
+        if ( strcmp(sig.name, "*") != 0 && !md5rules::matchModulePattern( moduleName, sig.name ) ) return false;
+
         // Check checksum (if not wildcard)
-        if ( strcmp(sig.checksum, "*") == 0 ) {
-            // Wildcard - any DLL with this name is banned
-        } else if ( Q_stricmp( digest.c_str(), sig.checksum ) != 0 ) {
-            continue; // Checksum mismatch
-        }
-        
+        return strcmp(sig.checksum, "*") == 0 || Q_stricmp( digest.c_str(), sig.checksum ) == 0;
+    };
+
+    // Explicit "allow" rules mark trusted modules and win over every
+    // enforcement rule regardless of their order in the database file.
+    for ( const auto& sig : cheatSignatures ) {
+        if ( Q_stricmp( sig.action, "allow" ) == 0 && signatureMatches( sig ) ) return;
+    }
+
+    for ( const auto& sig : cheatSignatures ) {
+        if ( Q_stricmp( sig.action, "allow" ) == 0 || !signatureMatches( sig ) ) continue;
+
         // Found match - take action
         char details[512];
-        Com_sprintf( details, sizeof( details ), 
+        Com_sprintf( details, sizeof( details ),
                    "Cheat module detected: %s (SHA1: %s)", md5rules::safeText(moduleName).c_str(), digest.c_str() );
-        
+
         if ( Q_stricmp( sig.action, "ban" ) == 0 ) {
             if (!evidence[clientNum].pending) recordViolation( clientNum, PRZAC_VIOLATION_CHECKSUM, details );
             beginEvidence(clientNum, true, "Cheat module detected", details);
@@ -2220,7 +2231,7 @@ void Server::checkModuleSignature( int clientNum, const char* moduleName, const 
         } else if ( Q_stricmp( sig.action, "none" ) != 0 ) {
             recordViolation( clientNum, PRZAC_VIOLATION_CHECKSUM, details );
         }
-        
+
         return;
     }
 }
