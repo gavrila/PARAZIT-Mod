@@ -46,6 +46,14 @@ Validation performed on this checkpoint:
   KERNELBASE). Full scan completion, live death/corpse visuals, and separately
   captured third-person/projectile Molotov frames remain unverified. No production
   server was contacted.
+- Isolated ET:Legacy chat probe with `g_shortcuts` at the shipped default
+  `1`: client joined Allied Engineer and `/say Probe [n] [s] [w] [t] [l] [a]
+  [d] [h] [k] [r]` produced `Probe MolotovTest^2 100 thompson 90 B,5
+  nobody^2 ...`. This confirms runtime expansion, health/ammo/weapon/location
+  values, unavailable player references resolving to `nobody`, and restoration
+  of the surrounding chat color (`^2`) after player-name shortcuts. Runtime
+  multicolored nickname preservation and two-client team-only `[p]` checks
+  remain covered only by native regression tests.
 
 # 3.2.6 Experimental
 
