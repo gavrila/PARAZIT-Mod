@@ -1,3 +1,116 @@
+# fix/przac-antivirus-3.2.6 (PR #26)
+
+## 3.2.6 Stable final validation status
+
+Status: **READY FOR STABLE PUBLICATION.** Source code is unchanged since commit
+`e6ddd1d` (all 7 GitHub Actions workflows passed there: Multi-Platform,
+Quick Linux, Quick Mixed/MinGW, Documentation, push and PR). This documentation
+commit updates release metadata only; exact-commit CI must pass before the
+Stable tag and packages are published.
+
+### Maintainer-confirmed manual validations (not automated test results)
+
+- **Death animation and corpse orientation:** The maintainer manually tested
+  and confirmed on 2026-12-23 that the death animation and corpse behavior work
+  correctly. Recorded as maintainer-confirmed manual validation, not as an
+  automated runtime result.
+- **Molotov:** The maintainer manually tested and confirmed on 2026-12-23 that
+  the Molotov works correctly (cloth wick/wrap, animated flame and smoke).
+  Recorded as maintainer-confirmed manual validation, not as an automated
+  runtime result. The earlier first-person observation was also confirmed by the
+  maintainer (`molotovul e ok`).
+
+### Automated runtime validations
+
+- **Shortcut `[p]` with two isolated ET:Legacy 2.86.2 clients on devmap Oasis**
+  (commands typed through the game console with `/` as the first character and
+  no leading spaces; server/client logs verified):
+  - Same team: `/say_team Check [p] here` expanded to
+    `sayteam: ^1Ally^7Sender: Check ^2Teal^7Mate^5 here`. Both clients received
+    the message (`Check`, colored target name preserved); surrounding team chat
+    color `^5` was restored after the shortcut. Evidence screenshots:
+    `build/runtime-shortcut-p/screenshots/shortcut-p-03-same-team-sender.png`
+    and `shortcut-p-04-same-team-receiver.png`.
+  - After moving the target client to Axis, `/say_team Secret [p] only` expanded
+    to `sayteam: ^1Ally^7Sender: Secret nobody^5 only`. The Allied sender saw the
+    line; the Axis client's log did not contain `Secret`, the server log did not
+    leak the enemy name, and `[p]` resolved to `nobody`. Evidence:
+    `build/runtime-shortcut-p/screenshots/shortcut-p-06-enemy-sender.png` and
+    `shortcut-p-07-enemy-receiver.png`, plus `build/shortcut-p-rerun.log`.
+- **PRZAC MD5 deny-rule precedence over valid Authenticode (isolated ET:Legacy
+  2.86.2):** `etl.exe` had `Get-AuthenticodeSignature = Valid` with signer
+  `CN=SignPath Foundation` and MD5 `9744e7990f672965d75d6b8f3f3056a4`.
+  - Control run (no denylist entry): server logged
+    `PRZAC: Client 0 (etl.exe): Authenticode verified module etl.exe publisher SignPath Foundation`
+    and Microsoft Windows verified publishers for ntdll/KERNEL32/KERNELBASE.
+  - Deny run (same valid signed executable's MD5 added to
+    `przac/przac_md5.cfg` as `VERIFIED-ETL-EXE-DENY-TEST`): server logged
+    `PRZAC VIOLATION: Client 0 ... GAMEHACK: MD5 9744e7990f672965d75d6b8f3f3056a4 module etl.exe [VERIFIED-ETL-EXE-DENY-TEST]`,
+    `Cheat detected: awaiting screenshot before kick`, saved the screenshot, and
+    kicked client 0. Evidence: `build/runtime-przac-deny/control/` and
+    `build/runtime-przac-deny/deny/` (`server-home/parazit/etconsole.log`,
+    `przac/przac.log`, screenshot under `przac/screenshots/`). Client-reported
+    trust cannot override authoritative MD5 deny rules; also covered by
+    `przac_module_rules_test` and `przac_authenticode_test`.
+- **ET 2.60b compatibility (isolated loopback, installed ET 2.60b binaries and
+  base assets, current x86 3.2.6 modules/PK3):** ET 2.60b dedicated server
+  initialized `PARAZIT 3.2.6` (`mod_version 3.2.6`, PRZAC loaded 306 MD5 hashes
+  and 87 forced CVAR rules); ET 2.60b client loaded cgame/UI 3.2.6, authenticated
+  via SQLite, and executed slash-prefixed interactive console commands:
+  `/viewpos` returned `(2656 7841 -174) : -73`, `/team b 2` produced
+  `[skipnotify]ET260Client^7 entered the game` and `joined the Allied team`,
+  spawned in-game and stayed alive. PRZAC logs showed `Authenticode verified
+  module ntdll.dll/KERNEL32.DLL/KERNELBASE.dll publisher Microsoft Windows`.
+  Evidence screenshot:
+  `build/runtime-et260/screenshots/et260-final-joined.png` and server/client
+  logs. Earlier ET 2.60b run also rendered server chat (`console: ET260 server
+  probe`) in the client.
+- **Native and Python checks (code state `e6ddd1d`, unchanged source):** MSVC
+  x86/x64 Release builds of game/cgame/ui and tests passed; MSVC x64 CTest
+  15/15 passed including `przac_authenticode`, `przac_module_rules` and
+  `parazit_visual_rules`. Python checks passed: configuration release (5),
+  combat media package (15), player profile menu (6), debriefing contract (5),
+  generated server configs, client reference, CVAR history and 20 generated
+  combat assets.
+- **GitHub Actions for `e6ddd1d`:** all 7 workflows succeeded on push and
+  pull_request, including Multi-Platform, Quick Linux, Quick Mixed/MinGW,
+  Documentation and packaging artifacts (`Create Release Package`). `gh pr
+  checks 26` reported all checks SUCCESS.
+
+### Release metadata
+
+- `project/info.db`: `releaseChannel = stable`, version 3.2.6.
+- `CHANGELOG.md`: `## 3.2.6 (Stable)` finalized.
+- `README.md`: 3.2.6 Stable download/checksum links and setup instructions.
+- Public config comments updated from "3.2.6 Experimental" to "3.2.6".
+- No production server was contacted; all runtime tests were isolated loopback.
+
+## Historical 3.2.6 implementation notes
+
+- Implemented SHA-256 module digests and advisory Windows Authenticode
+  verification (WinVerifyTrust, sanitized publisher extraction) in the optional
+  `jxac_module_digest` report advertised by server key `R=1`. Legacy MD5/SHA-1
+  reports and servers are unchanged; client-reported trust never overrides MD5
+  denylists, module signatures or explicit `allow` rules. Per-scan diagnostics
+  are bounded to four sanitized module lines plus one summary.
+- Enabled `g_shortcuts` by default (`1`) and expanded all eleven shortcuts with
+  color-preserving ET nicknames, restored surrounding chat color, bounded
+  non-recursive expansion, team-only `[p]`, and connection-scoped stale reference
+  reset.
+- Preserved the full normal death animation before freezing the matching final
+  pose; corpses continue unfinished animations without a lean/yaw snap.
+- Replaced the Molotov cap visually with generated original cloth wick/wrap, a
+  1.75x Engineer Bomb fuse flame scale and animated smoke in first-person,
+  third-person and projectile code paths.
+- Fixed Linux GCC compilation by removing `<algorithm>`/`std::clamp` from
+  `bgame/parazit_corpse_rules.h`; local MSVC x86/x64 builds and 15-test x64
+  CTest suite passed, and all Linux CI jobs passed.
+- CI dependency hardening: `build-tools/configure_ci_apt.sh` replaces the slow
+  Azure Ubuntu mirror with the official Ubuntu archive and bounds APT
+  timeouts/retries; Windows x86/x64 cross-builds install only required POSIX
+  MinGW toolchains; macOS Universal packaging checks out the repository before
+  running scripts.
+
 # 3.2.5 Stable — local runtime checks complete
 
 Branch `parazit-3.2.5-development`. The maintainer authorized 3.2.5 Stable publication after the runtime and integration checks below. Keep 3.2.4 available for rollback.

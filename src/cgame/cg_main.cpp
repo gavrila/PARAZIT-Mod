@@ -1929,6 +1929,8 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.sparkFlareShader = trap_R_RegisterShader( "sparkFlareParticle" );
     for (int frame = 0; frame < 8; ++frame)
         cgs.media.bombFlames[frame] = trap_R_RegisterShader(va("nozzleFlame%d", frame+1));
+    cgs.media.molotovWickModel = trap_R_RegisterModel("models/parazit/charges/molotov_wick.md3");
+    cgs.media.molotovSmokeShader = trap_R_RegisterShader("models/parazit/charges/molotov_smoke");
 	cgs.media.spotLightShader = trap_R_RegisterShader( "spotLight" );
 	cgs.media.spotLightBeamShader = trap_R_RegisterShader( "lightBeam" );
 	cgs.media.bulletParticleTrailShader = trap_R_RegisterShader( "bulletParticleTrail" );

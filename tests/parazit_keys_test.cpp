@@ -63,6 +63,13 @@ int main() {
         assert(Display_KeyBindPending());
     };
 
+    for (auto page : {"parazit_keys", "parazit_keys_stats", "parazit_keys_camera"}) {
+        menu.window.name = page;
+        capture();
+        press(K_ESCAPE);
+        assert(!Display_KeyBindPending());
+    }
+    menu.window.name = "parazit_keys_stats";
     bindKey('z', "+attack");
     bindKey('w', "+forward");
     script("parazitKeysOpen");

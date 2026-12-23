@@ -49,6 +49,16 @@ class ReleaseConfigurationTest(unittest.TestCase):
         actions = re.findall(r'^bind \S+ "([^"]+)"', cfg, re.M)
         menu = (ROOT / "pak/ui/parazit_keys.menu").read_text()
         controls = re.findall(r'^ +BIND\(.*?, "([^"]+)", "[^"]+" \)', menu, re.M)
+        pages = menu.split("menuDef {")[1:]
+        names = ["parazit_keys", "parazit_keys_stats", "parazit_keys_camera"]
+        self.assertEqual(len(names), len(pages))
+        for page, name in zip(pages, names):
+            self.assertIn(f'name "{name}"', page)
+            for target in names:
+                self.assertIn(f'close {name} ; open {target} )', page)
+            self.assertIn('uiScript parazitKeysReset', page)
+        self.assertIn("ui_parazitTimerSeconds", pages[1])
+        self.assertIn("ui_parazitTargetSlot", pages[2])
         self.assertCountEqual(actions, controls)
         self.assertEqual(len(actions), len(set(actions)))
         self.assertIn("open parazit_keys", (ROOT / "pak/ui/parazit_options.menu").read_text())

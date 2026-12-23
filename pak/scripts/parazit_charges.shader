@@ -24,3 +24,23 @@ models/parazit/charges/bomb_metal
         rgbGen lightingDiffuse
     }
 }
+
+models/parazit/charges/molotov_wick
+{
+    cull disable
+    {
+        map models/parazit/charges/molotov_wick.tga
+        rgbGen lightingDiffuse
+    }
+}
+
+models/parazit/charges/molotov_smoke
+{
+    cull disable
+    {
+        map models/parazit/charges/molotov_smoke.tga
+        blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+        rgbGen vertex
+        alphaGen vertex
+    }
+}

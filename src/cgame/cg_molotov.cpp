@@ -1,4 +1,5 @@
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <bgame/parazit_molotov_rules.h>
 
 extern qhandle_t flameShaders[];
 
@@ -73,6 +74,7 @@ draw( centity_t& cent )
 
         // add to scene
         trap_R_AddRefEntityToScene( &re );
+        CG_MolotovWick(re, false, parazit::MOLOTOV_MISSILE_MODEL_RADIUS);
 
         return;
     }

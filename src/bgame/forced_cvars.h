@@ -40,7 +40,7 @@ inline int ParazitNextForcedCvar(int& cursor, int count) {
 }
 
 class ParazitForcedCvars {
-    struct Rule { std::string value, minimum, maximum; bool range; };
+    struct Rule { std::string value, maximum; bool range; double lo, hi; };
     std::map<std::string, Rule> rules;
 public:
     void clear() { rules.clear(); }
@@ -48,11 +48,11 @@ public:
         if (!ParazitCvarNameValid(name) || value.size() >= 128 || maximum.size() >= 128) return false;
         for (char& c : name) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
         if (rules.size() >= 256 && rules.find(name) == rules.end()) return false;
+        double lo = 0, hi = 0;
         if (range) {
-            double lo, hi;
             if (!ParazitCvarNumber(value, lo) || !ParazitCvarNumber(maximum, hi) || lo > hi) return false;
         }
-        Rule rule = {value, value, maximum, range};
+        Rule rule = {value, maximum, range, lo, hi};
         rules[name] = rule;
         return true;
     }
@@ -64,12 +64,10 @@ public:
             if (!rule.range) {
                 if (current != rule.value) write(item.first.c_str(), rule.value.c_str());
             } else {
-                double value, lo, hi;
-                ParazitCvarNumber(rule.minimum, lo);
-                ParazitCvarNumber(rule.maximum, hi);
-                if (!ParazitCvarNumber(current, value) || value < lo)
-                    write(item.first.c_str(), rule.minimum.c_str());
-                else if (value > hi)
+                double value;
+                if (!ParazitCvarNumber(current, value) || value < rule.lo)
+                    write(item.first.c_str(), rule.value.c_str());
+                else if (value > rule.hi)
                     write(item.first.c_str(), rule.maximum.c_str());
             }
         }

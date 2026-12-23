@@ -36,8 +36,9 @@ jobs:
       - name: Install dependencies
         run: |
           # Disable unused Microsoft APT repository
+          bash build-tools/configure_ci_apt.sh
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get update
           sudo apt-get install -y build-essential python3 zip m4 libcurl4-openssl-dev
       
       - name: Ensure scripts are executable
@@ -66,9 +67,22 @@ jobs:
       - name: Install dependencies
         run: |
           # Disable unused Microsoft APT repository
+          bash build-tools/configure_ci_apt.sh
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-          sudo apt-get update -o Acquire::Retries=3
-          sudo apt-get install -y build-essential python3 mingw-w64 zip m4
+          sudo apt-get update
+          # Install only the POSIX MinGW C++ toolchains needed for cgame/ui;
+          # the mingw-w64 meta-package also pulls both win32 variants and
+          # unrelated tools, slowing dependency downloads.
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3 zip m4 \
+            g++-mingw-w64-i686-posix g++-mingw-w64-x86-64-posix \
+            binutils-mingw-w64-i686 binutils-mingw-w64-x86-64
+          for triple in i686-w64-mingw32 x86_64-w64-mingw32; do
+            if [ ! -x "/usr/bin/$triple-g++" ] && [ -x "/usr/bin/$triple-g++-posix" ]; then
+              sudo ln -s "/usr/bin/$triple-g++-posix" "/usr/bin/$triple-g++"
+            fi
+            "/usr/bin/$triple-g++" --version
+          done
       
       - name: Ensure scripts are executable
         run: chmod +x project/info.py

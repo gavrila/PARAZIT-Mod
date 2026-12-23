@@ -1,6 +1,5 @@
 #include <bgame/impl.h>
 #include <game/g_antirush.h>
-#include "parazit_dynamic_death_rules.h"
 #include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
 #include "parazit_body_injury_rules.h"
@@ -1698,19 +1697,6 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 	}
 
     Pmove( &pm );
-
-    // PM_Footsteps selects a generic fallen pose after the death timer. Keep
-    // the original tracks (including their toggle bits) until the body copy.
-    if (client->ps.pm_type == PM_DEAD && !client->ps.pm_time &&
-        !(client->ps.pm_flags & (PMF_LIMBO | PMF_FLAILING)) &&
-        client->ps.groundEntityNum != ENTITYNUM_NONE && pm.character && pm.character->animModelInfo) {
-        int legs, torso;
-        if (parazit::RestoreCorpsePose(client->legsDeathAnim, client->torsoDeathAnim,
-                ANIM_TOGGLEBIT, pm.character->animModelInfo->numAnimations, legs, torso)) {
-            client->ps.legsAnim = client->legsDeathAnim;
-            client->ps.torsoAnim = client->torsoDeathAnim;
-        }
-    }
 
 	// Gordon: thx to bani for this
 	// ikkyo - fix leaning players bug                                       
