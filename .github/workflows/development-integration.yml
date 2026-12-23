@@ -28,17 +28,15 @@ jobs:
       - name: Validate release candidate and regression fixtures
         run: |
           set -euo pipefail
-          channel=experimental
-          if [[ "$GITHUB_REF" == refs/heads/parazit-3.2.4-development ]]; then
-            channel=stable
-            test "$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')" = "3.2.4"
-          elif [[ "$GITHUB_REF" == refs/heads/parazit-3.2.5-development ]]; then
-            channel=stable
-            test "$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')" = "3.2.5"
-          elif [[ "$GITHUB_REF" == refs/heads/parazit-3.2.6-development ]]; then
-            channel=stable
-            test "$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')" = "3.2.6"
-          fi
+          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
+          branch_version="${GITHUB_REF#refs/heads/parazit-}"
+          branch_version="${branch_version%-development}"
+          case "$branch_version" in
+            3.0.0|3.2.3) channel=experimental ;;
+            3.2.4|3.2.5|3.2.6) channel=stable ;;
+            *) echo "Unsupported development branch: $GITHUB_REF" >&2; exit 1 ;;
+          esac
+          test "$version" = "$branch_version"
           grep -Eq "^releaseChannel[[:space:]]*=[[:space:]]*${channel}$" project/info.db
           python3 build-tools/generate_server_configs.py --check
           python3 build-tools/generate_client_reference.py --check

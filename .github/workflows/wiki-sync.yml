@@ -21,7 +21,7 @@ permissions:
   contents: read
 jobs:
   sync:
-    if: inputs.release_gate || (github.ref == 'refs/heads/main' && !startsWith(github.event.head_commit.message, 'Release PARAZIT-Mod 3.1.0 Stable (validated)'))
+    if: inputs.release_gate || github.ref == 'refs/heads/main'
     concurrency:
       group: parazit-wiki-sync
       cancel-in-progress: false

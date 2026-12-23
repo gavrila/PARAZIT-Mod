@@ -1,10 +1,8 @@
 name: Build and Release
 
 on:
-  # One-shot, explicitly authorized 3.1.0 promotion via a validated PR merge.
-  # Ordinary main pushes never publish a release.
-  push:
-    branches: [main]
+  # Explicit release publication dispatch only. Integrating the validated
+  # release branch into main must never trigger an automatic republish.
   workflow_dispatch:
     inputs:
       publish:
@@ -17,7 +15,6 @@ permissions:
 
 jobs:
   preflight:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release PARAZIT-Mod 3.1.0 Stable (validated)')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -30,23 +27,21 @@ jobs:
         run: |
           set -euo pipefail
           version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
-          test "$version" = "3.1.0"
+          test -n "$version"
           grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*stable$' project/info.db
           grep -Eq '^buildRelease[[:space:]]*=[[:space:]]*enable$' project/info.db
-          if [ "$EVENT" = "push" ]; then
-            test "$REF" = "refs/heads/main"
-          elif [ "${{ inputs.publish }}" = "true" ]; then
-            test "$REF" = "refs/tags/v3.1.0"
+          if [ "${{ inputs.publish }}" = "true" ]; then
+            test "$REF" = "refs/tags/v$version"
           fi
           git merge-base --is-ancestor HEAD origin/main
-          if git rev-parse --verify --quiet "refs/tags/v3.1.0" >/dev/null; then
-            test "$(git rev-list -n1 v3.1.0)" = "$GITHUB_SHA"
+          if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
+            test "$(git rev-list -n1 "v$version")" = "$GITHUB_SHA"
           fi
           python3 build-tools/generate_server_configs.py --check
           python3 build-tools/generate_client_reference.py --check
           python3 build-tools/generate_cvar_history.py --check
           python3 build-tools/check_generated_combat_media.py
-          grep -Eq '^## 3\.1\.0 \(Stable' CHANGELOG.md
+          grep -Eq "^## ${version//./\\.} \\(Stable" CHANGELOG.md
           grep -F 'RELEASE REDISTRIBUTION STATUS: CLEARED' THIRD_PARTY_NOTICES.md
 
   build:
@@ -59,7 +54,7 @@ jobs:
 
   wiki:
     needs: [build, documentation]
-    if: github.event_name == 'push' || inputs.publish
+    if: inputs.publish
     uses: ./.github/workflows/wiki-sync.yml
     with:
       release_gate: true
@@ -68,7 +63,7 @@ jobs:
 
   publish:
     needs: [preflight, build, documentation, wiki]
-    if: github.event_name == 'push' || inputs.publish
+    if: inputs.publish
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -82,19 +77,20 @@ jobs:
         env:
           REF: ${{ github.ref }}
           EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
-          if [ "$EVENT" = "push" ]; then
-            test "$REF" = "refs/heads/main"
-            test "$version" = "3.1.0"
-            # Never move an existing release tag; retries may use the same SHA.
-            if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
-              test "$(git rev-list -n1 "v$version")" = "$GITHUB_SHA"
-            fi
-          else
-            test "$REF" = "refs/tags/v$version"
+          test -n "$version"
+          test "$REF" = "refs/tags/v$version"
+          # Never move an existing release tag; retries may use the same SHA.
+          if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
+            test "$(git rev-list -n1 "v$version")" = "$GITHUB_SHA"
           fi
-          test "$version" = "3.1.0"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$version already exists; refusing duplicate publication." >&2
+            exit 1
+          fi
           git merge-base --is-ancestor HEAD origin/main
           echo "version=$version" >> "$GITHUB_OUTPUT"
           python3 - "$version" <<'PY'
@@ -124,6 +120,8 @@ jobs:
           path: sphinx-html
 
       - name: Package verified Sphinx help center
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
           for lang in en de ro hu pl fr; do
@@ -131,11 +129,12 @@ jobs:
           done
           test -s sphinx-html/CLIENT_CVARS.html
           test -s sphinx-html/CVAR_HISTORY.html
-          (cd sphinx-html && zip -qr "../release/PARAZIT-Mod-3.1.0-Documentation.zip" .)
+          doczip="PARAZIT-Mod-${VERSION}-Documentation.zip"
+          (cd sphinx-html && zip -qr "../release/${doczip}" .)
           # The multiplatform package already hashed its own Documentation.zip;
           # replace that stale entry instead of appending a duplicate line.
-          grep -v 'PARAZIT-Mod-3\.1\.0-Documentation\.zip' release/SHA256SUMS.txt > release/SHA256SUMS.next
-          (cd release && sha256sum PARAZIT-Mod-3.1.0-Documentation.zip >> SHA256SUMS.next && mv SHA256SUMS.next SHA256SUMS.txt)
+          grep -v "  ${doczip}$" release/SHA256SUMS.txt > release/SHA256SUMS.next
+          (cd release && sha256sum "${doczip}" >> SHA256SUMS.next && mv SHA256SUMS.next SHA256SUMS.txt)
 
       - name: Verify release downloads
         run: |
@@ -166,7 +165,7 @@ jobs:
         with:
           tag_name: v${{ steps.release.outputs.version }}
           target_commitish: ${{ github.sha }}
-          name: PARAZIT-Mod 3.1.0 — Stable Release
+          name: PARAZIT-Mod ${{ steps.release.outputs.version }} - Stable Release
           body_path: RELEASE_NOTES.md
           draft: false
           prerelease: false
@@ -181,19 +180,21 @@ jobs:
       - name: Verify published release metadata and downloadable assets
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
-          gh release view v3.1.0 --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/release.json"
-          python3 - "$RUNNER_TEMP/release.json" <<'PYVERIFY'
+          tag="v${VERSION}"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/release.json"
+          python3 - "$RUNNER_TEMP/release.json" "$tag" <<'PYVERIFY'
           import json, sys
           from pathlib import Path
           release = json.loads(Path(sys.argv[1]).read_text())
-          assert release["tagName"] == "v3.1.0" and not release["isDraft"] and not release["isPrerelease"]
+          assert release["tagName"] == sys.argv[2] and not release["isDraft"] and not release["isPrerelease"]
           required = {p.name for p in Path("release").iterdir() if p.is_file()}
           actual = {asset["name"] for asset in release["assets"] if asset["size"] > 0}
           assert required <= actual, f"Missing published assets: {required - actual}"
           PYVERIFY
           mkdir "$RUNNER_TEMP/published"
-          gh release download v3.1.0 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published" --pattern 'PARAZIT-Mod-*' --pattern 'parazit-*.pk3' --pattern 'SHA256SUMS.txt'
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published" --pattern 'PARAZIT-Mod-*' --pattern 'parazit-*.pk3' --pattern 'SHA256SUMS.txt'
           cmp release/SHA256SUMS.txt "$RUNNER_TEMP/published/SHA256SUMS.txt"
           (cd "$RUNNER_TEMP/published" && sha256sum --check SHA256SUMS.txt)
