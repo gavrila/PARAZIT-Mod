@@ -35,6 +35,9 @@ jobs:
           elif [[ "$GITHUB_REF" == refs/heads/parazit-3.2.5-development ]]; then
             channel=stable
             test "$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')" = "3.2.5"
+          elif [[ "$GITHUB_REF" == refs/heads/parazit-3.2.6-development ]]; then
+            channel=stable
+            test "$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')" = "3.2.6"
           fi
           grep -Eq "^releaseChannel[[:space:]]*=[[:space:]]*${channel}$" project/info.db
           python3 build-tools/generate_server_configs.py --check
