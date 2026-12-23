@@ -159,13 +159,14 @@ jobs:
           BUILD_ARCH: ${{ matrix.arch }}
         run: |
           # Microsoft package feed can return 403 on GitHub runners; Linux native build does not need it.
+          bash build-tools/configure_ci_apt.sh
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           if [ "$BUILD_ARCH" = i386 ]; then
             sudo dpkg --add-architecture i386
-            sudo apt-get update -o Acquire::Retries=3
+            sudo apt-get update
             sudo apt-get install -y build-essential python3 zip m4 gcc-multilib g++-multilib libcurl4-openssl-dev:i386
           else
-            sudo apt-get update -o Acquire::Retries=3
+            sudo apt-get update
             sudo apt-get install -y build-essential python3 zip m4 libcurl4-openssl-dev
           fi
 
@@ -265,8 +266,9 @@ jobs:
       - name: Create universal modules and legacy bundles
         run: |
           # Microsoft package feed can return 403 on GitHub runners; universal packaging does not need it.
+          bash build-tools/configure_ci_apt.sh
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get update
           sudo apt-get install -y llvm-18 zip
           mkdir -p universal
           for name in qagame cgame ui; do
@@ -310,9 +312,9 @@ jobs:
       matrix:
         include:
           - image: debian:12
-            install: rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && apt-get update -o Acquire::Retries=3 && apt-get install -y python3 libcurl4 libstdc++6
+            install: rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y python3 libcurl4 libstdc++6
           - image: ubuntu:24.04
-            install: rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && apt-get update -o Acquire::Retries=3 && apt-get install -y python3 libcurl4 libstdc++6
+            install: rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y python3 libcurl4 libstdc++6
           # Older enterprise runtimes need a native rebuild, not this prebuilt
           # Ubuntu libstdc++ ABI. Fedora's current runtime can load this build.
           - image: fedora:44

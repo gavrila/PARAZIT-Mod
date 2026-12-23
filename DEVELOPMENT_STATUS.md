@@ -28,6 +28,13 @@ Checkpoint 2026-12-23. No release or Stable promotion authorized from this check
   the `min`/`max` macros broke libstdc++ headers. Local MSVC x86/x64 builds and
   the 15-test x64 CTest suite passed after the fix; Linux CI verification is
   pending push of the commit.
+- CI dependency hardening for PR #26: added
+  `build-tools/configure_ci_apt.sh` to replace the slow Azure Ubuntu mirror
+  with the official Ubuntu archive and configure APT timeouts/retries across
+  Linux jobs. Windows x86/x64 cross-build dependencies now install only the
+  POSIX MinGW C++ toolchains plus required binutils instead of the full
+  `mingw-w64` meta-package; workflow YAML and script shell syntax were checked
+  locally.
 
 Validation performed on this checkpoint:
 
