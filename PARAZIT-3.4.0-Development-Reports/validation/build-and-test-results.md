@@ -1,6 +1,6 @@
 # Build and test results
 
-Validated source commit: `c98dac385a44c50a2ecad439a1f73caf79a8a3ce`
+Validated source commit: `4f16480f145b963106dff02a5c22c9e1c7c44886`
 Date: 2026-12-24
 Host: Windows, Visual Studio 18 2026 MSVC toolchain
 
@@ -31,19 +31,19 @@ Built with `python build-tools/package_release.py --platforms windows-x86 window
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| `parazit-3.4.0.pk3` | 16503003 | `1669ea644196e579d2f9f1059e2584447a6f8ead1c83f124e61553209ff96cce` |
-| `parazit-3.4.0.zip` | 22221318 | `523359a1a8a260673eeb59f4583e7a97cda772a6a0b4baa6ccdbe6b953f76fea` |
+| `parazit-3.4.0.pk3` | 16503041 | `c26f34e4fbdee2d28c68c48362f9c01cae2f280d81e8e01f1bf201f6008f6d6f` |
+| `parazit-3.4.0.zip` | 22221319 | `60f898f0074b7c5cc09f1cabe2cf8c1034ad465a1f0fddcaa8fec304090b7352` |
 
 PK3 verified: zip integrity OK, 361 files, versioned dat marker `parazit-3.4.0.dat`, new theme/menu/shader/profile cfg assets present, no server-private files.
 
 Module SHA-256:
 
 - `qagame_mp_x86.dll`: `6da23cb4193cc9734f13d1472b65b29a103259d2a4f5ef953e22098e6f739a04`
-- `cgame_mp_x86.dll`: `d76fffa72bd9b784b5868982902f9b00997483882ed727e3e2ea4ebf03a55b0f`
-- `ui_mp_x86.dll`: `083e5fa45d1669ef7a2b86159795a7032275eb0b705091f02e910a826254de49`
+- `cgame_mp_x86.dll`: `832d7d6f04c88e2d47d26f9d93d22e3e0d23e9904d53038a3b4ced2562a8520c`
+- `ui_mp_x86.dll`: `919e93bfacccb2f4847005e9ae9b06d50d91638e9adb34e3c1d39df21db5bcf2`
 - `qagame_mp_x64.dll`: `3849193df6ac366c56b1d2eb607b16c04602b8d6dc85d0b072ac79fe2bfbfce4`
-- `cgame_mp_x64.dll`: `19a7fa2ba42ace3c9af1de4ff0afd168538afecdf5ad240bc1de5da4e03daa7a`
-- `ui_mp_x64.dll`: `6793eea506c968a4bdaf15fca2ceb0160e4d1aa77519c295bc6987ae71ec0e6e`
+- `cgame_mp_x64.dll`: `e7f673801dfffd1025220853c11f3ea6083c4ed3701122e5b7b12ab63177d253`
+- `ui_mp_x64.dll`: `d8ab82782e37b1bccd047a0f29ecb4dad61edf527c7d340dd26d042f53c7fe58`
 
 ## Not performed
 

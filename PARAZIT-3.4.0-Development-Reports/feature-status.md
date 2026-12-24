@@ -1,6 +1,6 @@
 # Feature status register - PARAZIT-Mod 3.4.0 development candidate
 
-Validated source commit: `c98dac385a44c50a2ecad439a1f73caf79a8a3ce`.
+Validated source commit: `4f16480f145b963106dff02a5c22c9e1c7c44886`.
 Statuses use exactly: IMPLEMENTED, VALIDATED, FAILED, BLOCKED, NOT TESTED.
 
 | Phase | Requirement area | Status | Evidence / note |
