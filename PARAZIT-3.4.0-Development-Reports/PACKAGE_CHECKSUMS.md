@@ -1,7 +1,7 @@
 # Package checksums - PARAZIT-Mod 3.4.0
 
 Date: 2026-12-24
-Source: `parazit-3.4.0-development` at local commit `7a35a41` (package built from final source; original 3.2.6 Stable menus restored)
+Source: `parazit-3.4.0-development` at local commit `fe73577` (package built from final source; original 3.2.6 Stable menus restored)
 Output directory: `build/release-3.4.0-final`
 
 | Artifact | Size (bytes) | SHA-256 |

@@ -4,7 +4,7 @@
   "status": "release_candidate_not_ready_for_public_stable",
   "branch": "parazit-3.4.0-development",
   "base_commit": "7a35a41",
-  "final_commit": "pending_local_commit",
+  "final_commit": "fe73577",
   "local_tag": "v3.4.0-rc1",
   "pushed": false,
   "published": false,
@@ -50,3 +50,4 @@
     "Then implement Phase 2 3.5.0 roadmap features individually CVAR-configurable with tests and validation."
   ]
 }
+
