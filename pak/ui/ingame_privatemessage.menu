@@ -4,7 +4,7 @@
 #define WINDOW_HEIGHT 480
 #define GROUP_NAME "grpParazitPrivateMessage"
 
-#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/prz340/button"
 #include "ui/menumacros.h"
 
 menuDef {
@@ -22,12 +22,12 @@ menuDef {
 	onEnter { close ingame_privatemessage ; exec privateSend ; }
 
 	// The same original PARAZIT Clan frame and controls used by public/admin chat.
-	itemDef { name "parazitPrivatePanel" rect 120 294 400 128 style WINDOW_STYLE_SHADER background "ui/przclean/panel_dock" visible 1 decoration }
-	itemDef { name "parazitPrivateAccent" rect 166 304 308 3 style WINDOW_STYLE_SHADER background "ui/przclean/accent" visible 1 decoration }
+	itemDef { name "parazitPrivatePanel" rect 120 294 400 128 style WINDOW_STYLE_SHADER background "ui/prz340/panel_dock" visible 1 decoration }
+	itemDef { name "parazitPrivateAccent" rect 166 304 308 3 style WINDOW_STYLE_SHADER background "ui/prz340/accent" visible 1 decoration }
 
 	LABELWHITE( 150, 308, 340, 12, "PRIVATE MESSAGE", .22, ITEM_ALIGN_CENTER, 170, 9 )
 	LABELWHITE( 154, 322, 44, 14, "MESSAGE:", .17, ITEM_ALIGN_LEFT, 2, 10 )
-	itemDef { name "privateMessageFieldFrame" rect 204 321 282 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
+	itemDef { name "privateMessageFieldFrame" rect 204 321 282 19 style WINDOW_STYLE_SHADER background "ui/prz340/button_wide" visible 1 decoration }
 	itemDef {
 		name "efleftSay:"
 		group GROUP_NAME
@@ -48,7 +48,7 @@ menuDef {
 	}
 
 	LABELWHITE( 154, 344, 36, 14, "TO:", .17, ITEM_ALIGN_LEFT, 2, 10 )
-	itemDef { name "privateRecipientFieldFrame" rect 204 343 282 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
+	itemDef { name "privateRecipientFieldFrame" rect 204 343 282 19 style WINDOW_STYLE_SHADER background "ui/prz340/button_wide" visible 1 decoration }
 	itemDef {
 		name "efleftTo: "
 		group GROUP_NAME

@@ -289,3 +289,7 @@ Ustaw obie opcje na 1 w konfiguracji serwera, aby automatycznie uzupełniać mak
 - Molotow ma teraz oryginalny materialowy knot i owijke, animowany plomien 1,75 razy wiekszy od plomienia zapalnika bomby inzyniera oraz subtelny dym w widoku pierwszej osoby, trzeciej osoby i w locie.
 - Normalne animacje smierci odtwarzaja sie w calosci, a nastepnie zatrzymuja na pasujacej pozycji koncowej; zwloki kontynuuja przerwana animacje bez naglowego przechylenia lub obrotu.
 - Zaktualizowani klienci PRZAC raportuja skroty SHA-256 i doradczy status Windows Authenticode. Zaufanie zgloszone przez klienta nigdy nie omija regul blokujacych ani zezwalajacych serwera.
+
+## 3.4.0 Kandydat rozwojowy (niepublikowany)
+
+Kandydat 3.4.0 dodaje oryginalny natywny motyw interfejsu PARAZIT (`^1PA^3RAZ^4IT^2-Clan`), ujednolicone menu, edytor HUD, podglad celownika na zywo, konfigurator CVAR klienta, profile graficzne, panele serwera, bezpieczenstwa i administracji oraz trwale Profile 2.0 (bronie, historia meczow, rekordy, asysty, osiagniecia, prestiz, prywatnosc). Uwzgledniono retencje logow PRZAC, przelaczniki powiadomien i indeksy SQLite. To nie jest opublikowane wydanie Stable; szczegoly walidacji i pozostale testy runtime znajduja sie w raportach rozwojowych.

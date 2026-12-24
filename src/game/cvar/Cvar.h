@@ -46,6 +46,7 @@ namespace objects {
     extern Cvar g_przacCheatCvarFile;
     extern Cvar g_przacCheatDbFile;
     extern Cvar g_przacMd5File;
+    extern Cvar g_przacLogRetentionDays;
 
     extern Cvar g_kickMessage;
     extern Cvar g_kickTime;

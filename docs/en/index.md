@@ -289,3 +289,7 @@ Set both settings to 1 in the server configuration to keep up to four private ca
 - The Molotov now uses an original cloth wick/wrap, an animated flame 1.75 times the Engineer Bomb fuse flame and subtle smoke in first person, third person and flight.
 - Normal death animations play fully before freezing the matching final pose; corpses continue unfinished animations without a sudden lean or yaw snap.
 - Updated PRZAC clients report SHA-256 digests and advisory Windows Authenticode status. Client-reported trust never overrides server deny or allow rules.
+
+## 3.4.0 Development candidate (unpublished)
+
+The 3.4.0 candidate adds an original native PARAZIT interface theme (`^1PA^3RAZ^4IT^2-Clan`), unified menu hubs, HUD editor, crosshair live preview, client CVAR configurator, graphics profiles, server/security/administration panels and Profile 2.0 persistence (weapons, match history, records, assists, achievements, prestige, privacy). PRZAC log retention, notification switches and SQLite indexes are included. This is not a published Stable release; see the repository development reports for validation status and runtime checks remaining.

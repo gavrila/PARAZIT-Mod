@@ -1,6 +1,29 @@
 # PARAZIT-Mod changelog
 
-## 3.2.6 (Stable)
+## 3.4.0 (Development candidate)
+
+Development candidate built on the 3.2.6 Stable baseline. Not published as Stable; see `PARAZIT-3.4.0-Development-Reports` for validation status.
+
+### Added
+
+- Complete native PARAZIT 3.3.0 theme in `pak/ui/prz340` with generated original anthracite/black/dark-red panels, headers, buttons, accent and the approved original logo, plus matching shaders. Unified `ingame_main` and `parazit_main` hubs use `^1PA^3RAZ^4IT^2-Clan` branding and working entries for Resume, Team & Class, Settings, Player Profile, Voting, PRZAC Security, Server Information, Administration, Config Profiles, Minimize, Disconnect and Quit.
+- Native tool menus: movable HUD editor widgets (clock, match stats, performance) with position/scale/opacity/visibility and save/load/reset (`parazit_hud.cfg`), crosshair selector with live preview and color/size/opacity/pulse controls, client CVAR configurator with category/search filters and default restoration, graphics profile presets LOW/BALANCED/HIGH/ULTRA, custom config save/load/backup/restore, live server information page, weapon information page, PRZAC Security panel and Administration panel.
+- Player Profile 2.0 SQLite schema (`PRAGMA user_version 2`): per-weapon lifetime statistics, match history with configurable retention, personal records, kill assists, prestige claims, achievement unlocks with configurable thresholds, server-enforced leaderboard/history privacy mask and `quick_check` integrity validation. New profile pages expose service record, weapon statistics, match history and privacy/prestige controls.
+- Configurable notification switches: `g_parazitNotifyAssist`, `g_parazitNotifyMultikill`, `g_parazitNotifyStreak`, `g_parazitNotifyFirstBlood` retain XP/statistics while allowing servers to silence announcements.
+- Structured PRZAC log retention via `przac_logRetentionDays` (default 30 days; unparseable lines preserved).
+- Read-only server-authoritative `securitypanel` and `adminpanel` commands and native panels. Security details require `evidenceReview`; administration details require an authenticated admin level. Credentials, private server configuration and raw logs are never sent to clients.
+- SQLite leaderboard/profile indexes (`idx_player_stats_leaders`, `idx_player_stats_xp`, match/weapon/achievement indexes) and a reproducible SQLite microbenchmark script. The measured leaderboard query median improved from 2.98 ms to 0.12 ms (about 25x) on the synthetic benchmark dataset.
+
+### Modified
+
+- Version metadata updated to 3.4.0 with experimental release channel for the unpublished development candidate.
+- Existing `parazit.cfg`, `parazit-bind.cfg`, PRZAC rule templates and generated server/client CVAR references were regenerated from source; no new ForceCvar rules were added for personal HUD/UI preferences.
+- Profile requests keep the existing 18-field legacy protocol and add separate `parazitprofilemeta`, `parazitweapon` and `parazitmatch` commands so older clients/servers remain compatible.
+
+### Fixed
+
+- Preserve existing player statistics, progression, privileges, reports and PRZAC rule precedence while migrating existing databases in place; duplicate columns are handled silently and new profile tables are created idempotently.
+- Keep the 3.2.6 Panzerfaust, PANZER CAM, Molotov, corpse, sandbag, weapon, SQLite and PRZAC behavior unchanged; no external media package is required or referenced by the official PK3.
 
 ### Added
 

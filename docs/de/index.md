@@ -289,3 +289,7 @@ Setze beide Einstellungen in der Serverkonfiguration auf 1, um bis zu vier priva
 - Die Molotow-Flasche nutzt nun einen eigenen Stoffdocht mit Wickelung, eine animierte Flamme in 1,75-facher Groesse der Bomber-Zuenderflamme und dezenten Rauch in Ego-, Verfolger- und Flugansicht.
 - Normale Todesanimationen laufen vollstaendig ab, bevor die passende Endpose einfriert; Leichen setzen unvollstaendige Animationen ohne ploetzliches Neigen oder Drehen fort.
 - Aktualisierte PRZAC-Clients melden SHA-256-Pruefsummen und Hinweise zum Windows-Authenticode-Status. Vom Client gemeldetes Vertrauen hebelt keine Server-Sperr- oder Freigaberegeln aus.
+
+## 3.4.0 Entwicklungs-Kandidat (nicht veroffentlicht)
+
+Der 3.4.0-Kandidat erganzt ein eigenes natives PARAZIT-Oberflachendesign (`^1PA^3RAZ^4IT^2-Clan`), vereinheitlichte Menus, HUD-Editor, Live-Vorschau fur das Fadenkreuz, Client-CVAR-Konfigurator, Grafikprofile, Server-/Sicherheits-/Administrationspaneele sowie Profil-2.0-Persistenz (Waffen, Matchverlauf, Rekorde, Assists, Erfolge, Prestige, Datenschutz). PRZAC-Log-Aufbewahrung, Benachrichtigungsschalter und SQLite-Indizes sind enthalten. Dies ist keine veroffentlichte Stable-Version; siehe Entwicklungsberichte fur Validierungsstatus und ausstehende Laufzeittests.

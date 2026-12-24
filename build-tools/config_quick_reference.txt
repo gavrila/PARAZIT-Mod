@@ -104,6 +104,26 @@
 // seta ui_parazitAnimatedLogo "0"
 // Animated menu background.
 // seta ui_parazitDynamicBackground "0"
+// HUD editor: movable clock widget visibility, position, scale and opacity.
+// seta cg_parazitHudClock "0"
+// seta cg_parazitHudClockX "32"
+// seta cg_parazitHudClockY "112"
+// seta cg_parazitHudClockScale "100"
+// seta cg_parazitHudClockOpacity "90"
+// HUD editor: movable match-stats widget visibility, position, scale and opacity.
+// seta cg_parazitHudStats "0"
+// seta cg_parazitHudStatsX "32"
+// seta cg_parazitHudStatsY "70"
+// seta cg_parazitHudStatsScale "100"
+// seta cg_parazitHudStatsOpacity "90"
+// HUD editor: movable performance widget visibility, position, scale and opacity.
+// seta cg_parazitHudPerf "0"
+// seta cg_parazitHudPerfX "520"
+// seta cg_parazitHudPerfY "70"
+// seta cg_parazitHudPerfScale "100"
+// seta cg_parazitHudPerfOpacity "90"
+// Profile privacy: 0 public, 1 hide from leaderboard, 2 hide history, 3 both.
+// seta ui_parazitProfilePrivacy "0"
 // Additional client choices: /seta cg_obituaryLocation 2 (graphical obituaries)
 // /seta cg_drawFireteamOverlay 2 (fireteam health bars)
 // PLAYER COMMANDS (local console; server permissions/settings apply)

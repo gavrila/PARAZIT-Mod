@@ -289,3 +289,7 @@ Réglez les deux paramètres sur 1 dans la configuration serveur pour maintenir 
 - Le Molotov utilise desormais une meche et un enveloppement en tissu originaux, une flamme animee 1,75 fois plus grande que celle du fusible de la bombe du genie et une fumee discrete en vue subjective, exterieure et en vol.
 - Les animations de mort normales se jouent entierement avant de figer la pose finale correspondante; les cadavres poursuivent une animation inachevee sans brusque inclinaison ni rotation.
 - Les clients PRZAC mis a jour signalent des empreintes SHA-256 et un etat Windows Authenticode indicatif. La confiance declaree par le client ne contourne jamais les regles de refus ou d'autorisation du serveur.
+
+## 3.4.0 Candidat de developpement (non publie)
+
+Le candidat 3.4.0 ajoute un theme d'interface natif PARAZIT original (`^1PA^3RAZ^4IT^2-Clan`), des menus unifies, un editeur HUD, un apercu en direct du reticule, un configurateur de CVAR client, des profils graphiques, des panneaux serveur/securite/administration et la persistance Profil 2.0 (armes, historique des parties, records, assists, succes, prestige, confidentialite). La retention des logs PRZAC, les interrupteurs de notifications et les index SQLite sont inclus. Il ne s'agit pas d'une version Stable publiee ; consultez les rapports de developpement pour l'etat de validation et les tests d'execution restants.

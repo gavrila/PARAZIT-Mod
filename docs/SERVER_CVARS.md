@@ -173,6 +173,15 @@ Latched settings take effect after a restart.
 | `g_parazit_repoLCRev` | `<build-dependent>` | Read-only |  |
 | `g_parazit_repoUUID` | `<build-dependent>` | Read-only |  |
 | `g_parazit_title` | `<build-dependent>` | Read-only |  |
+| `g_parazitAchAssists` | `25` | `25` | Profile 2.0 achievement threshold: recorded kill assists (1-1000000). |
+| `g_parazitAchHeadshots` | `50` | `50` | Profile 2.0 achievement threshold: lifetime headshots (1-1000000). |
+| `g_parazitAchKills1` | `100` | `100` | Profile 2.0 achievement threshold: eligible lifetime kills for bronze (1-1000000). |
+| `g_parazitAchKills2` | `500` | `500` | Profile 2.0 achievement threshold: eligible lifetime kills for silver (1-1000000). |
+| `g_parazitAchKills3` | `1000` | `1000` | Profile 2.0 achievement threshold: eligible lifetime kills for gold (1-1000000). |
+| `g_parazitAchKillstreak` | `5` | `5` | Profile 2.0 achievement threshold: best single-match killstreak (1-1000). |
+| `g_parazitAchPlaytimeHours` | `10` | `10` | Profile 2.0 achievement threshold: lifetime playtime hours (1-100000). |
+| `g_parazitAchPrestige` | `1` | `1` | Profile 2.0 achievement threshold: claimed prestige levels (1-100). |
+| `g_parazitAchWins` | `25` | `25` | Profile 2.0 achievement threshold: lifetime match wins (1-1000000). |
 | `g_parazitAmmoDrop` | `0` | `1` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `20` | Lifetime of a dropped player magazine in seconds (3-30). |
 | `g_parazitArmInjury` | `0` | `1` | Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
@@ -208,12 +217,17 @@ Latched settings take effect after a restart.
 | `g_parazitLastStandDuration` | `4000` | `4000` | Last Stand movement penalty in milliseconds (1000-10000); healing above 1 HP ends it early. |
 | `g_parazitLegInjury` | `0` | `1` | Enable bounded leg-mobility penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
 | `g_parazitLegSpeedPenalty` | `15` | `15` | Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%). |
+| `g_parazitMatchHistoryLimit` | `200` | `200` | Maximum latest finished matches retained per authenticated account; nonpositive uses 200, clamped to 10-2000. |
 | `g_parazitMultiView` | `0` | `1` | Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31. |
 | `g_parazitMultiViewAuto` | `0` | `1` | Automatically maintain up to four private cameras for each authorized human free spectator (0: manual, 1: persistent automatic). Requires g_parazitMultiView 1. Refills vacant views once per second; global maximum 32; manual removal refills while enabled. |
 | `g_parazitMVP` | `0` | `1` | Announce the highest-scoring human player at live match end (0: off, 1: on). |
 | `g_parazitNemesis` | `0` | `1` | Optional repeated-opponent kill announcements and rewards (0: off, 1: on). |
 | `g_parazitNemesisKills` | `3` | `3` | Human kills of the same opponent that trigger nemesis status (2-100 per map). |
 | `g_parazitNemesisXP` | `2` | `2` | Battle Sense points for reaching the nemesis threshold (0-100). |
+| `g_parazitNotifyAssist` | `1` | `1` | Show kill-assist notifications to eligible assistants while retaining XP and statistics (1: on, 0: notifications off). |
+| `g_parazitNotifyFirstBlood` | `1` | `1` | Show the first-blood announcement/sound while retaining first-blood state (1: on, 0: announcement off). |
+| `g_parazitNotifyMultikill` | `1` | `1` | Show existing multikill announcements/stats while retaining tracking (1: on, 0: announcement off). |
+| `g_parazitNotifyStreak` | `1` | `1` | Show existing kill-streak announcements while retaining streak tracking and map records (1: on, 0: announcement off). |
 | `g_parazitObjectiveCam` | `1` | `1` | Enable the native Limbo objective camera (0: off, 1: on). Clients also control this view with cg_parazitObjectiveCam. |
 | `g_parazitPlayerReports` | `0` | `1` | Enable authenticated player reports with private review, persistent rate limits and 90-day history (0: off, 1: on). Grant B/reportReview only to trusted moderators. |
 | `g_parazitRandomEventDuration` | `30` | `30` | Duration of each random event in seconds, clamped to 5-300. |
@@ -349,6 +363,7 @@ Latched settings take effect after a restart.
 | `przac_forceCvarFile` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | Forced client cvars; reload with !przac_reload after editing. |
 | `przac_heartbeatTimeout` | `60000` | `60000` | sets the timeout in milliseconds for PRZAC client heartbeats. |
 | `przac_logFile` | `przac/przac.log` | `przac/przac.log` | sets the filename for the PRZAC anticheat log. |
+| `przac_logRetentionDays` | `30` | `30` | Days of structured PRZAC detection-log lines retained at initialization; 0 disables pruning, positive values are clamped to 1-3650. Unparseable lines are preserved. |
 | `przac_md5File` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | Local MD5 denylist; GAMEHACK screenshot then kick or przac_autoBan, no masterserver. Reload: !przac_reload. |
 | `przac_memoryScan` | `0` | `0` | Opt-in Windows process-memory fingerprint scan (0 = disabled, 1 = enabled; default 0). |
 | `przac_moduleScan` | `1` | `1` | Loaded-module hashes and SHA-1/MD5 reports. New clients also report SHA-256 and advisory Windows Authenticode status; never overrides server deny rules. !przac_status shows module scan coverage; see PRZAC.md. |

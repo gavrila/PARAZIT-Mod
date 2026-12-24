@@ -406,3 +406,22 @@ set g_parazitMultiViewAuto                "1"
 set g_parazitDynamicDeaths                "1"
 set g_parazitLastStand                    "1"
 set g_parazitLastStandDuration            "4000"
+
+// New server settings
+set g_parazitAchAssists "25"
+set g_parazitAchHeadshots "50"
+set g_parazitAchKills1 "100"
+set g_parazitAchKills2 "500"
+set g_parazitAchKills3 "1000"
+set g_parazitAchKillstreak "5"
+set g_parazitAchPlaytimeHours "10"
+set g_parazitAchPrestige "1"
+set g_parazitAchWins "25"
+set g_parazitMatchHistoryLimit "200"
+set przac_logRetentionDays "30"
+
+// New server settings
+set g_parazitNotifyAssist "1"
+set g_parazitNotifyFirstBlood "1"
+set g_parazitNotifyMultikill "1"
+set g_parazitNotifyStreak "1"

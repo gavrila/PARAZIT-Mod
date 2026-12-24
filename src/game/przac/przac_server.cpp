@@ -18,8 +18,79 @@
 #include <cfloat>
 #include <climits>
 #include <sstream>
+#include <fstream>
 
 namespace przac {
+
+namespace {
+// Structured PRZAC log lines start with [YYYY-MM-DD HH:MM:SS].
+// Lines without a valid timestamp are retained so manual notes are never lost.
+bool parsePrzacLogTimestamp(const std::string& line, time_t& timestamp) {
+    if (line.size() < 21 || line[0] != '[' || line[20] != ']') return false;
+    int year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0;
+    if (sscanf(line.c_str(), "[%4d-%2d-%2d %2d:%2d:%2d]", &year, &month, &day, &hour, &minute, &second) != 6)
+        return false;
+    if (year < 2000 || year > 2200 || month < 1 || month > 12 || day < 1 || day > 31 ||
+        hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 60) return false;
+    struct tm value = {};
+    value.tm_year = year - 1900;
+    value.tm_mon = month - 1;
+    value.tm_mday = day;
+    value.tm_hour = hour;
+    value.tm_min = minute;
+    value.tm_sec = second;
+    value.tm_isdst = -1;
+    timestamp = mktime(&value);
+    return timestamp != static_cast<time_t>(-1);
+}
+
+void prunePrzacLog() {
+    const int configured = cvar::objects::g_przacLogRetentionDays.ivalue;
+    if (configured <= 0) return;
+    const int days = std::clamp(configured, 1, 3650);
+    std::string path;
+    if (!cvar::objects::g_przacLogFile.svalue[0] ||
+        !serverlog::resolve(cvar::objects::g_przacLogFile.svalue, path)) return;
+    std::ifstream input(path.c_str(), std::ios::in | std::ios::binary);
+    if (!input.good()) return;
+    const time_t cutoff = time(nullptr) - static_cast<time_t>(days) * 86400;
+    std::string retained, line;
+    size_t removed = 0, kept = 0;
+    while (std::getline(input, line)) {
+        time_t timestamp = 0;
+        if (parsePrzacLogTimestamp(line, timestamp) && timestamp < cutoff) {
+            ++removed;
+            continue;
+        }
+        retained += line;
+        retained += '\n';
+        ++kept;
+    }
+    input.close();
+    if (removed == 0) return;
+    const std::string temporary = path + ".retention.tmp";
+    {
+        std::ofstream output(temporary.c_str(), std::ios::out | std::ios::binary | std::ios::trunc);
+        if (!output.good()) return;
+        output.write(retained.data(), static_cast<std::streamsize>(retained.size()));
+        if (!output.good()) {
+            output.close();
+            std::error_code ignored;
+            std::filesystem::remove(temporary, ignored);
+            return;
+        }
+    }
+    std::error_code error;
+    std::filesystem::rename(temporary, path, error);
+    if (error) {
+        error.clear();
+        std::filesystem::copy_file(temporary, path, std::filesystem::copy_options::overwrite_existing, error);
+        std::filesystem::remove(temporary, error);
+    }
+    Com_Printf("PRZAC: Log retention kept %u entries and removed %u older than %d days\n",
+               static_cast<unsigned>(kept), static_cast<unsigned>(removed), days);
+}
+} // namespace
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -469,6 +540,7 @@ void Server::init() {
     
     // Load CVAR config file (if exists)
     loadCvarConfig( cvar::objects::g_przacCvarFile.svalue );
+    prunePrzacLog();
     
     // Load forced CVAR config
     loadForceCvarConfig( cvar::objects::g_przacForceCvarFile.svalue );

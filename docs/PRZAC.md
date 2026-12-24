@@ -374,3 +374,10 @@ or function-hook detection.
 PRZAC is part of the parazit project and is released under the Apache 2.0 License.
 
 See LICENSE file for details.
+
+## 3.4.0 PRZAC 2.0 additions
+
+- **Structured detection log retention:** `przac_logRetentionDays` defaults to 30 days (`przac_logRetentionDays 0` disables pruning; positive values are clamped to 1-3650). At PRZAC initialization, old lines whose `[YYYY-MM-DD HH:MM:SS]` timestamp is older than the window are removed atomically; unparseable lines are retained. The log path remains `przac_logFile`.
+- **Native Security panel:** clients can open `PRZAC Security` from the in-game menu or Settings page. The panel queries the server-authoritative `securitypanel` handler and shows own protection state and retention to every authenticated connected player. Moderators with `evidenceReview` receive additional aggregate counts (flagged clients, recorded events, loaded MD5 rules). Client-reported trust never overrides server deny rules.
+- **Existing protections preserved:** readable `aswhook.dll` exemption, exact basename / explicit wildcard matching, MD5 deny-rule precedence over valid Authenticode, SHA-256 advisory reports, server-side deny/allow policy, screenshots and report review remain unchanged. The native panel never exposes credentials or raw logs.
+- **Administration dashboard:** the `Administration` page uses the separate `adminpanel` handler, which requires an authenticated admin level. Server-validated existing commands (mute/unmute/kick/spectate/putteam/slap) are available for the selected player; no new privilege bypass is introduced.

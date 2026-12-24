@@ -1,6 +1,7 @@
 #include <bgame/impl.h>
 #include "parazit_database.h"
 #include <cstring>
+#include <algorithm>
 #include <sstream>
 
 namespace parazit {
@@ -159,7 +160,7 @@ bool Database::readPlayerProgress(int userId, int64_t now, PlayerProgress& progr
     return result == SQLITE_ROW || result == SQLITE_DONE;
 }
 
-bool Database::setPlayerProfile(int userId, int avatar, const char* title) {
+bool Database::setPlayerProfile(int userId, int avatar, const char* title, int privacyMask) {
     if (!isOpen) return false;
     sqlite3_stmt* statement = nullptr;
     const char* sql = "INSERT INTO player_cosmetics VALUES(?,?,?) ON CONFLICT(player) "
@@ -168,7 +169,316 @@ bool Database::setPlayerProfile(int userId, int avatar, const char* title) {
     sqlite3_bind_int(statement, 1, userId);
     sqlite3_bind_int(statement, 2, avatar);
     sqlite3_bind_text(statement, 3, title, -1, SQLITE_TRANSIENT);
+    bool ok = sqlite3_step(statement) == SQLITE_DONE;
+    sqlite3_finalize(statement);
+    if (ok && privacyMask >= 0) ok = setPlayerPrivacy(userId, privacyMask);
+    return ok;
+}
+
+bool Database::readPlayerMeta(int userId, PlayerMeta& meta) {
+    meta = {};
+    if (!isOpen) return false;
+    sqlite3_stmt* statement = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT prestige,privacy_mask FROM player_meta WHERE user_id=?;",
+                           -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    const int result = sqlite3_step(statement);
+    if (result == SQLITE_ROW) {
+        meta.prestige = (std::max)(0, sqlite3_column_int(statement, 0));
+        meta.privacyMask = sqlite3_column_int(statement, 1) & 3;
+    }
+    sqlite3_finalize(statement);
+    return result == SQLITE_ROW || result == SQLITE_DONE;
+}
+
+bool Database::setPlayerPrivacy(int userId, int privacyMask) {
+    if (!isOpen) return false;
+    privacyMask &= 3;
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "INSERT INTO player_meta(user_id,prestige,privacy_mask,updated_at) VALUES(?,0,?,?) "
+                      "ON CONFLICT(user_id) DO UPDATE SET privacy_mask=excluded.privacy_mask,updated_at=excluded.updated_at;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    sqlite3_bind_int(statement, 2, privacyMask);
+    sqlite3_bind_int64(statement, 3, static_cast<int64_t>(time(nullptr)));
     const bool ok = sqlite3_step(statement) == SQLITE_DONE;
+    sqlite3_finalize(statement);
+    return ok;
+}
+
+bool Database::claimPrestige(int userId, int64_t pointsPerPrestige, int& outPrestige, int64_t now) {
+    outPrestige = 0;
+    if (!isOpen || pointsPerPrestige <= 0) return false;
+    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
+    bool ok = true;
+    sqlite3_stmt* statement = nullptr;
+    if (sqlite3_prepare_v2(db, "INSERT OR IGNORE INTO player_meta(user_id,prestige,privacy_mask,updated_at) VALUES(?,0,0,?);",
+                           -1, &statement, nullptr) != SQLITE_OK) ok = false;
+    if (ok) {
+        sqlite3_bind_int(statement, 1, userId);
+        sqlite3_bind_int64(statement, 2, now);
+        ok = sqlite3_step(statement) == SQLITE_DONE;
+    }
+    sqlite3_finalize(statement);
+    if (ok) {
+        statement = nullptr;
+        const char* sql = "UPDATE player_meta SET prestige=prestige+1,updated_at=? WHERE user_id=? "
+                          "AND prestige < (SELECT COALESCE(kills,0) FROM player_progress WHERE player=?) / ?;";
+        ok = sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) == SQLITE_OK;
+        if (ok) {
+            sqlite3_bind_int64(statement, 1, now);
+            sqlite3_bind_int(statement, 2, userId);
+            sqlite3_bind_int(statement, 3, userId);
+            sqlite3_bind_int64(statement, 4, pointsPerPrestige);
+            ok = sqlite3_step(statement) == SQLITE_DONE && sqlite3_changes(db) == 1;
+        }
+        sqlite3_finalize(statement);
+    }
+    statement = nullptr;
+    if (ok && sqlite3_prepare_v2(db, "SELECT prestige FROM player_meta WHERE user_id=?;",
+                                 -1, &statement, nullptr) == SQLITE_OK) {
+        sqlite3_bind_int(statement, 1, userId);
+        if (sqlite3_step(statement) == SQLITE_ROW) outPrestige = sqlite3_column_int(statement, 0);
+    }
+    sqlite3_finalize(statement);
+    if (ok && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::addPlayerAssists(int userId, int64_t count) {
+    if (!isOpen || count <= 0) return false;
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "INSERT INTO player_records(user_id,assists,updated_at) VALUES(?,?,?) "
+                      "ON CONFLICT(user_id) DO UPDATE SET assists=assists+excluded.assists,updated_at=excluded.updated_at;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    sqlite3_bind_int64(statement, 2, count);
+    sqlite3_bind_int64(statement, 3, static_cast<int64_t>(time(nullptr)));
+    const bool ok = sqlite3_step(statement) == SQLITE_DONE;
+    sqlite3_finalize(statement);
+    return ok;
+}
+
+bool Database::recordWeaponStats(int userId, const std::vector<WeaponStatDelta>& deltas) {
+    if (!isOpen || deltas.empty()) return false;
+    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "INSERT INTO player_weapon_stats(user_id,weapon,kills,headshots,hits,shots) VALUES(?,?,?,?,?,?) "
+                      "ON CONFLICT(user_id,weapon) DO UPDATE SET kills=kills+excluded.kills,"
+                      "headshots=headshots+excluded.headshots,hits=hits+excluded.hits,shots=shots+excluded.shots;";
+    bool ok = sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) == SQLITE_OK;
+    for (const auto& delta : deltas) {
+        if (!ok) break;
+        if (delta.weapon.empty() || delta.weapon.size() > 32 ||
+            delta.kills < 0 || delta.headshots < 0 || delta.hits < 0 || delta.shots < 0) continue;
+        if (!delta.kills && !delta.headshots && !delta.hits && !delta.shots) continue;
+        sqlite3_bind_int(statement, 1, userId);
+        sqlite3_bind_text(statement, 2, delta.weapon.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_int64(statement, 3, delta.kills);
+        sqlite3_bind_int64(statement, 4, delta.headshots);
+        sqlite3_bind_int64(statement, 5, delta.hits);
+        sqlite3_bind_int64(statement, 6, delta.shots);
+        ok = sqlite3_step(statement) == SQLITE_DONE;
+        sqlite3_reset(statement);
+    }
+    sqlite3_finalize(statement);
+    if (ok && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::readWeaponStats(int userId, std::vector<WeaponStatRow>& rows, int limit) {
+    if (!isOpen) return false;
+    rows.clear();
+    limit = std::clamp(limit, 1, 10);
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "SELECT weapon,kills,headshots,hits,shots FROM player_weapon_stats "
+                      "WHERE user_id=? ORDER BY kills DESC,headshots DESC,weapon ASC LIMIT ?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    sqlite3_bind_int(statement, 2, limit);
+    int step;
+    while ((step = sqlite3_step(statement)) == SQLITE_ROW) {
+        WeaponStatRow row;
+        const char* weapon = reinterpret_cast<const char*>(sqlite3_column_text(statement, 0));
+        row.weapon = weapon ? weapon : "";
+        row.kills = sqlite3_column_int64(statement, 1);
+        row.headshots = sqlite3_column_int64(statement, 2);
+        row.hits = sqlite3_column_int64(statement, 3);
+        row.shots = sqlite3_column_int64(statement, 4);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(statement);
+    return step == SQLITE_DONE;
+}
+
+bool Database::recordMatch(int userId, const MatchRecord& match, int historyLimit) {
+    if (!isOpen) return false;
+    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
+    bool ok = true;
+    sqlite3_stmt* statement = nullptr;
+    const char* matchSql = "INSERT INTO match_history(user_id,map,winning_team,player_team,kills,deaths,"
+                           "headshots,xp,objectives,duration_ms,ended_at) VALUES(?,?,?,?,?,?,?,?,?,?,?);";
+    if (sqlite3_prepare_v2(db, matchSql, -1, &statement, nullptr) != SQLITE_OK) ok = false;
+    if (ok) {
+        const std::string map = match.map.size() > 64 ? match.map.substr(0, 64) : match.map;
+        sqlite3_bind_int(statement, 1, userId);
+        sqlite3_bind_text(statement, 2, map.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_int(statement, 3, match.winningTeam);
+        sqlite3_bind_int(statement, 4, match.playerTeam);
+        sqlite3_bind_int(statement, 5, match.kills);
+        sqlite3_bind_int(statement, 6, match.deaths);
+        sqlite3_bind_int(statement, 7, match.headshots);
+        sqlite3_bind_int(statement, 8, match.xp);
+        sqlite3_bind_int(statement, 9, match.objectives);
+        sqlite3_bind_int64(statement, 10, match.durationMs);
+        sqlite3_bind_int64(statement, 11, match.endedAt);
+        ok = sqlite3_step(statement) == SQLITE_DONE;
+    }
+    sqlite3_finalize(statement);
+    statement = nullptr;
+    if (ok) {
+        const int kdX100 = match.deaths > 0 ? static_cast<int>((std::min)(static_cast<int64_t>(1000000),
+            static_cast<int64_t>(match.kills) * 100 / match.deaths)) : (std::min)(match.kills * 100, 1000000);
+        const char* recSql =
+            "INSERT INTO player_records(user_id,best_killstreak,best_match_kills,best_match_kd_x100,updated_at) "
+            "VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET "
+            "best_killstreak=max(best_killstreak,excluded.best_killstreak),"
+            "best_match_kills=max(best_match_kills,excluded.best_match_kills),"
+            "best_match_kd_x100=max(best_match_kd_x100,excluded.best_match_kd_x100),"
+            "updated_at=excluded.updated_at;";
+        ok = sqlite3_prepare_v2(db, recSql, -1, &statement, nullptr) == SQLITE_OK;
+        if (ok) {
+            sqlite3_bind_int(statement, 1, userId);
+            sqlite3_bind_int(statement, 2, (std::max)(0, match.bestStreak));
+            sqlite3_bind_int(statement, 3, (std::max)(0, match.kills));
+            sqlite3_bind_int(statement, 4, kdX100);
+            sqlite3_bind_int64(statement, 5, match.endedAt);
+            ok = sqlite3_step(statement) == SQLITE_DONE;
+        }
+        sqlite3_finalize(statement);
+    }
+    statement = nullptr;
+    if (ok) {
+        historyLimit = std::clamp(historyLimit, 10, 2000);
+        const char* pruneSql = "DELETE FROM match_history WHERE user_id=? AND id NOT IN "
+                               "(SELECT id FROM match_history WHERE user_id=? ORDER BY ended_at DESC, id DESC LIMIT ?);";
+        ok = sqlite3_prepare_v2(db, pruneSql, -1, &statement, nullptr) == SQLITE_OK;
+        if (ok) {
+            sqlite3_bind_int(statement, 1, userId);
+            sqlite3_bind_int(statement, 2, userId);
+            sqlite3_bind_int(statement, 3, historyLimit);
+            ok = sqlite3_step(statement) == SQLITE_DONE;
+        }
+        sqlite3_finalize(statement);
+    }
+    if (ok && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::readMatchHistory(int userId, std::vector<MatchHistoryRow>& rows, int limit) {
+    if (!isOpen) return false;
+    rows.clear();
+    limit = std::clamp(limit, 1, 20);
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = "SELECT id,map,winning_team,player_team,kills,deaths,headshots,xp,objectives,duration_ms,ended_at "
+                      "FROM match_history WHERE user_id=? ORDER BY ended_at DESC, id DESC LIMIT ?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    sqlite3_bind_int(statement, 2, limit);
+    int step;
+    while ((step = sqlite3_step(statement)) == SQLITE_ROW) {
+        MatchHistoryRow row;
+        row.id = sqlite3_column_int64(statement, 0);
+        const char* map = reinterpret_cast<const char*>(sqlite3_column_text(statement, 1));
+        row.match.map = map ? map : "";
+        row.match.winningTeam = sqlite3_column_int(statement, 2);
+        row.match.playerTeam = sqlite3_column_int(statement, 3);
+        row.match.kills = sqlite3_column_int(statement, 4);
+        row.match.deaths = sqlite3_column_int(statement, 5);
+        row.match.headshots = sqlite3_column_int(statement, 6);
+        row.match.xp = sqlite3_column_int(statement, 7);
+        row.match.objectives = sqlite3_column_int(statement, 8);
+        row.match.durationMs = sqlite3_column_int64(statement, 9);
+        row.match.endedAt = sqlite3_column_int64(statement, 10);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(statement);
+    return step == SQLITE_DONE;
+}
+
+bool Database::readPlayerRecords(int userId, PlayerRecords& records) {
+    records = {};
+    if (!isOpen) return false;
+    sqlite3_stmt* statement = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT best_killstreak,best_match_kills,best_match_kd_x100,assists,updated_at "
+                               "FROM player_records WHERE user_id=?;", -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    const int result = sqlite3_step(statement);
+    if (result == SQLITE_ROW) {
+        records.bestKillstreak = (std::max)(0, sqlite3_column_int(statement, 0));
+        records.bestMatchKills = (std::max)(0, sqlite3_column_int(statement, 1));
+        records.bestMatchKdX100 = (std::max)(0, sqlite3_column_int(statement, 2));
+        records.assists = (std::max)(0, sqlite3_column_int(statement, 3));
+        records.updatedAt = sqlite3_column_int64(statement, 4);
+    }
+    sqlite3_finalize(statement);
+    return result == SQLITE_ROW || result == SQLITE_DONE;
+}
+
+bool Database::unlockAchievements(int userId, const std::vector<std::string>& ids, int64_t now) {
+    if (!isOpen) return false;
+    if (ids.empty()) return true;
+    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
+    sqlite3_stmt* statement = nullptr;
+    bool ok = sqlite3_prepare_v2(db, "INSERT OR IGNORE INTO player_achievements(user_id,achievement_id,unlocked_at) VALUES(?,?,?);",
+                                 -1, &statement, nullptr) == SQLITE_OK;
+    for (const auto& id : ids) {
+        if (!ok) break;
+        if (id.empty() || id.size() > 32 || id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_") != std::string::npos) continue;
+        sqlite3_bind_int(statement, 1, userId);
+        sqlite3_bind_text(statement, 2, id.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_int64(statement, 3, now);
+        ok = sqlite3_step(statement) == SQLITE_DONE;
+        sqlite3_reset(statement);
+    }
+    sqlite3_finalize(statement);
+    if (ok && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::readAchievements(int userId, std::vector<std::pair<std::string, int64_t>>& rows) {
+    if (!isOpen) return false;
+    rows.clear();
+    sqlite3_stmt* statement = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT achievement_id,unlocked_at FROM player_achievements WHERE user_id=? "
+                               "ORDER BY unlocked_at ASC, achievement_id ASC;", -1, &statement, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(statement, 1, userId);
+    int step;
+    while ((step = sqlite3_step(statement)) == SQLITE_ROW) {
+        const char* id = reinterpret_cast<const char*>(sqlite3_column_text(statement, 0));
+        rows.emplace_back(id ? id : "", sqlite3_column_int64(statement, 1));
+    }
+    sqlite3_finalize(statement);
+    return step == SQLITE_DONE;
+}
+
+bool Database::quickCheck(std::string* detail) {
+    if (!isOpen || !db) return false;
+    sqlite3_stmt* statement = nullptr;
+    if (sqlite3_prepare_v2(db, "PRAGMA quick_check;", -1, &statement, nullptr) != SQLITE_OK) {
+        if (detail) *detail = sqlite3_errmsg(db);
+        return false;
+    }
+    bool ok = false;
+    if (sqlite3_step(statement) == SQLITE_ROW) {
+        const char* result = reinterpret_cast<const char*>(sqlite3_column_text(statement, 0));
+        ok = result && !std::strcmp(result, "ok");
+        if (detail) *detail = result ? result : "unknown";
+    }
     sqlite3_finalize(statement);
     return ok;
 }
@@ -188,7 +498,9 @@ bool Database::readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& r
     if (!isOpen) return false;
     sqlite3_stmt* statement = nullptr;
     const char* sql = "SELECT COALESCE(users.name,''),player_stats.kills,COALESCE(p.kills,0) FROM player_stats "
-                      "JOIN users ON users.id=player_stats.user_id LEFT JOIN player_progress p ON p.player=users.id WHERE player_stats.kills>0 "
+                      "JOIN users ON users.id=player_stats.user_id LEFT JOIN player_progress p ON p.player=users.id "
+                      "LEFT JOIN player_meta meta ON meta.user_id=users.id "
+                      "WHERE player_stats.kills>0 AND (COALESCE(meta.privacy_mask,0) & 1)=0 "
                       "ORDER BY player_stats.kills DESC,player_stats.deaths,users.id LIMIT 10;";
     if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
     rows.clear();
@@ -347,7 +659,46 @@ bool Database::createTables() {
                       "CREATE INDEX IF NOT EXISTS progression_pairs_victim ON progression_pairs(victim);"
                       "CREATE TRIGGER IF NOT EXISTS clear_player_progress AFTER DELETE ON users BEGIN "
                       "DELETE FROM player_progress WHERE player=OLD.id;"
-                      "DELETE FROM progression_pairs WHERE player=OLD.id OR victim=OLD.id; END;");
+                      "DELETE FROM progression_pairs WHERE player=OLD.id OR victim=OLD.id; END;") &&
+           executeSQL("CREATE TABLE IF NOT EXISTS player_meta ("
+                      "user_id INTEGER PRIMARY KEY, prestige INTEGER NOT NULL DEFAULT 0,"
+                      "privacy_mask INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);"
+                      "CREATE TABLE IF NOT EXISTS player_records ("
+                      "user_id INTEGER PRIMARY KEY, best_killstreak INTEGER NOT NULL DEFAULT 0,"
+                      "best_match_kills INTEGER NOT NULL DEFAULT 0,"
+                      "best_match_kd_x100 INTEGER NOT NULL DEFAULT 0,"
+                      "assists INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);"
+                      "CREATE TABLE IF NOT EXISTS player_weapon_stats ("
+                      "user_id INTEGER NOT NULL, weapon TEXT NOT NULL,"
+                      "kills INTEGER NOT NULL DEFAULT 0, headshots INTEGER NOT NULL DEFAULT 0,"
+                      "hits INTEGER NOT NULL DEFAULT 0, shots INTEGER NOT NULL DEFAULT 0,"
+                      "PRIMARY KEY(user_id, weapon));"
+                      "CREATE TABLE IF NOT EXISTS match_history ("
+                      "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,"
+                      "map TEXT NOT NULL, winning_team INTEGER NOT NULL, player_team INTEGER NOT NULL,"
+                      "kills INTEGER NOT NULL DEFAULT 0, deaths INTEGER NOT NULL DEFAULT 0,"
+                      "headshots INTEGER NOT NULL DEFAULT 0, xp INTEGER NOT NULL DEFAULT 0,"
+                      "objectives INTEGER NOT NULL DEFAULT 0, duration_ms INTEGER NOT NULL DEFAULT 0,"
+                      "ended_at INTEGER NOT NULL);"
+                      "CREATE TABLE IF NOT EXISTS player_achievements ("
+                      "user_id INTEGER NOT NULL, achievement_id TEXT NOT NULL,"
+                      "unlocked_at INTEGER NOT NULL, PRIMARY KEY(user_id, achievement_id));"
+                      "CREATE TABLE IF NOT EXISTS admin_audit_log ("
+                      "id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT NOT NULL, action TEXT NOT NULL,"
+                      "target TEXT, detail TEXT, created_at INTEGER NOT NULL);"
+                      "CREATE INDEX IF NOT EXISTS idx_player_stats_leaders ON player_stats(kills DESC, deaths ASC, user_id);"
+                      "CREATE INDEX IF NOT EXISTS idx_player_stats_xp ON player_stats(xp DESC, user_id);"
+                      "CREATE INDEX IF NOT EXISTS idx_match_history_user ON match_history(user_id, ended_at DESC);"
+                      "CREATE INDEX IF NOT EXISTS idx_match_history_ended ON match_history(ended_at);"
+                      "CREATE INDEX IF NOT EXISTS idx_weapon_stats_kills ON player_weapon_stats(weapon, kills DESC);"
+                      "CREATE INDEX IF NOT EXISTS idx_player_achievements_user ON player_achievements(user_id);"
+                      "CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_log(created_at DESC);"
+                      "CREATE TRIGGER IF NOT EXISTS clear_profile2_meta AFTER DELETE ON users BEGIN "
+                      "DELETE FROM player_meta WHERE user_id=OLD.id;"
+                      "DELETE FROM player_records WHERE user_id=OLD.id;"
+                      "DELETE FROM player_weapon_stats WHERE user_id=OLD.id;"
+                      "DELETE FROM match_history WHERE user_id=OLD.id;"
+                      "DELETE FROM player_achievements WHERE user_id=OLD.id; END;");
     
     if (result) result = executeSQL(ReportSchema);
     // Keep reports distinct from legacy data; prune only the new report table.
@@ -372,6 +723,7 @@ bool Database::createTables() {
         result = executeSQL("SELECT nospam_expiry, nospam_last_chat FROM users LIMIT 0;") &&
                  executeSQL("SELECT frag_record, frag_player, frag_date FROM maps LIMIT 0;");
     }
+    if (result) result = executeSQL("PRAGMA user_version = 2;");
     
     return result;
 }
@@ -404,6 +756,13 @@ bool Database::open(const std::string& path) {
     // Create tables if they don't exist
     if (!createTables()) {
         G_Printf("Failed to create database tables\n");
+        close();
+        return false;
+    }
+
+    std::string checkDetail;
+    if (!quickCheck(&checkDetail)) {
+        G_Printf("SQLite integrity check failed: %s\n", checkDetail.c_str());
         close();
         return false;
     }

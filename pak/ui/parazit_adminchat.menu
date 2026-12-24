@@ -4,7 +4,7 @@
 #define WINDOW_HEIGHT 480
 #define GROUP_NAME "grpParazitAdminMessage"
 
-#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/prz340/button"
 #include "ui/menumacros.h"
 
 menuDef {
@@ -22,12 +22,12 @@ menuDef {
 	onEnter { close ingame_messagemode5 ; exec messageSend ; }
 
 	// Original PARAZIT Clan dock, logo banner and metallic button artwork.
-	itemDef { name "parazitAdminPanel" rect 120 302 400 112 style WINDOW_STYLE_SHADER background "ui/przclean/panel_dock" visible 1 decoration }
-	itemDef { name "parazitAdminAccent" rect 166 314 308 3 style WINDOW_STYLE_SHADER background "ui/przclean/accent" visible 1 decoration }
+	itemDef { name "parazitAdminPanel" rect 120 302 400 112 style WINDOW_STYLE_SHADER background "ui/prz340/panel_dock" visible 1 decoration }
+	itemDef { name "parazitAdminAccent" rect 166 314 308 3 style WINDOW_STYLE_SHADER background "ui/prz340/accent" visible 1 decoration }
 
 	LABELWHITE( 150, 318, 340, 12, "ADMIN MESSAGE", .22, ITEM_ALIGN_CENTER, 170, 9 )
 	LABELWHITE( 154, 334, 72, 14, "MESSAGE:", .19, ITEM_ALIGN_LEFT, 2, 10 )
-	itemDef { name "adminMessageFieldFrame" rect 218 333 268 19 style WINDOW_STYLE_SHADER background "ui/przclean/button_wide" visible 1 decoration }
+	itemDef { name "adminMessageFieldFrame" rect 218 333 268 19 style WINDOW_STYLE_SHADER background "ui/prz340/button_wide" visible 1 decoration }
 	itemDef {
 		name "efleft"
 		group GROUP_NAME

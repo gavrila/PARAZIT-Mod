@@ -1,6 +1,6 @@
 #include "ui/menudef.h"
 #define GROUP_NAME "grpParazitReport"
-#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/prz340/button"
 #include "ui/menumacros.h"
 
 menuDef {

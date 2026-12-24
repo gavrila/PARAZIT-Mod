@@ -462,3 +462,15 @@ These checks are planned, not recorded as passed.
 
 - [ ] Four clients across teams, including spectator/follow: default server 0 yields no marker. Enable 1 and use /vsay_team TacticalPing and /tacticalping aimed at static surface. Sender and live same-team clients get one fixed 5s marker/chat notice; opposing team, spectator/follow/limbo, bots and ignored senders receive no ping data. Inspect client console/reliable messages if available, not only visuals.
 - [ ] Reject public/buddy TacticalPing macro, long range/sky/no impact, player hit, dead sender, muted sender, pause and rapidly repeated attempts. Verify no position supplied by client is honored. Check four-second personal/1.5-second team limit, overwrite, expiration and team change/death/respawn/map restart. Toggle client preference and HUD; no stale marker after switching teams or following. Normal voice commands remain unchanged.
+
+## 3.4.0 development candidate checklist (not yet runtime-verified in this session)
+
+- [ ] Launch paired 3.4.0 clients and open every menu/submenu at 4:3, 16:9 and ultrawide: main, in-game hub, Settings, Player Profile pages (service record/history/privacy/prestige), HUD Editor, Crosshair Selector, Graphics Profiles, CVAR Configurator, Weapon Information, PRZAC Security, Administration, Voting, Referee/RCON paths, server info, loading/connection and confirmation dialogs. Confirm ESC/BACK, no overlap, no click-through and no accidental activation.
+- [ ] HUD Editor: toggle each widget, move X/Y, scale, opacity, verify rendering behind the menu, save `parazit_hud.cfg`, restart client, load and reset.
+- [ ] Crosshair Selector: cycle all 16 reticles and Off, verify live preview matches in-game `cg_drawCrosshair`, size, alpha, color, health and pulse settings.
+- [ ] Graphics Profiles: apply LOW/BALANCED/HIGH/ULTRA by two clients and confirm only approved client CVARs change; verify save/load/backup/restore of custom profile.
+- [ ] CVAR Configurator: filter by category and search, toggle/cycle/reset defaults and verify changes apply in-game; verify server ForceCvar still overrides local values.
+- [ ] Profile 2.0 on isolated server with `g_parazitPersistentStats 1`: play eligible matches, verify weapon rows, match history order, assists, records, achievements, prestige claim boundary and privacy mask hiding leaderboard rows; restart server and verify persistence; verify old 3.2.6 database migrates and rollback from backup works.
+- [ ] PRZAC: with `przac_enable 0` verify ForceCvar still enforced; verify `przac_logRetentionDays` prunes only timestamped lines; verify regular player Security panel cannot see aggregate/private data and moderator with `evidenceReview` can; verify admin panel rejects non-admin and credential/raw-log absence.
+- [ ] Notifications: with each `g_parazitNotify*` cvar at 0 verify announcement is suppressed while XP/streak/record/first-blood state remains; with 1 verify stock behavior.
+- [ ] Existing regression smoke: Panzerfaust/PANZER CAM, Molotov, corpse pose, sandbags, team-only tactical ping with two clients, reconnect, SQLite restart and no external media package loading.

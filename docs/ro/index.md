@@ -289,3 +289,7 @@ Setează ambele comenzi la 1 în configurația serverului pentru a menține auto
 - Molotov-ul foloseste acum un fitil si o infasurare din material textil, o flacara animata de 1,75 ori flacara fitilului bombei de geniu si fum discret in perspectiva proprie, la persoana a treia si in zbor.
 - Animatiile normale de moarte ruleaza complet inainte de inghetarea pozitiei finale; cadavrele continua animatiile neterminate fara o rotire sau inclinare brusca.
 - Clientii PRZAC actualizati raporteaza sume SHA-256 si starea Windows Authenticode cu rol consultativ. Increderea raportata de client nu anuleaza regulile de blocare sau permitere ale serverului.
+
+## 3.4.0 - Candidat de dezvoltare (nepublicat)
+
+Candidatul 3.4.0 adauga o tema grafica nativa originala PARAZIT (`^1PA^3RAZ^4IT^2-Clan`), meniuri unificate, editor HUD, previzualizare live pentru reticula, configurator de CVAR-uri client, profiluri grafice, panouri pentru server, securitate si administrare, plus Persistenta Profil 2.0 (arme, istoric meciuri, recorduri, asistenta, realizari, prestigiu, confidentialitate). Sunt incluse retinerea logurilor PRZAC, comutatoare pentru notificari si indexuri SQLite. Aceasta nu este o versiune Stable publicata; consultati rapoartele de dezvoltare pentru starea validarii si testele runtime ramase.

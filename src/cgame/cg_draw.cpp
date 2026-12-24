@@ -11,6 +11,7 @@
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
 #include <bgame/parazit_arsenal.h>
+#include <algorithm>
 #include <vector>
 
 #define STATUSBARHEIGHT 452
@@ -6483,6 +6484,7 @@ static void CG_DrawSuppression() {
     }
 }
 
+static void CG_DrawParazitHudWidgets(void);
 static void CG_Draw2D( void ) {
 	CG_ScreenFade();
 
@@ -6637,6 +6639,12 @@ static void CG_Draw2D( void ) {
 		}
 	}
 
+	// PARAZIT native HUD widgets controlled by the in-game HUD editor.
+	if (!cg.cameraMode && cg.snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR &&
+	    (cg.snap->ps.stats[STAT_HEALTH] > 0 || (cg.snap->ps.pm_flags & PMF_FOLLOW))) {
+		CG_DrawParazitHudWidgets();
+	}
+
 	if( cg.showFireteamMenu ) {
 		CG_Fireteams_Draw();
 	}
@@ -6651,6 +6659,56 @@ static void CG_Draw2D( void ) {
 	CG_DrawFlashBlend();
 
 	CG_DrawDemoRecording();
+}
+
+static void CG_DrawParazitHudWidgets(void) {
+	if (cg.demoPlayback || cg_parazitHudClock.integer == 0 && cg_parazitHudStats.integer == 0 &&
+	    cg_parazitHudPerf.integer == 0) return;
+	const float now = static_cast<float>(trap_Milliseconds());
+	auto drawWidget = [&](bool enabled, float baseX, float baseY, float baseScale, float opacity,
+	                      const char* text) {
+		if (!enabled || !text || !*text) return;
+		const float scale = std::clamp(baseScale, 50.f, 200.f) / 100.f;
+		const float alpha = std::clamp(opacity, 0.f, 100.f) / 100.f;
+		if (alpha <= 0.f) return;
+		const float textScale = 0.19f * scale;
+		const float w = CG_Text_Width_Ext(text, textScale, 0, &cgs.media.limboFont1) + 10.f;
+		const float h = 14.f * scale;
+		const float x = std::clamp(baseX, 0.f, 640.f - w);
+		const float y = std::clamp(baseY, 0.f, 480.f - h);
+		vec4_t bg = {0.03f, 0.035f, 0.04f, 0.72f * alpha};
+		vec4_t border = {0.48f, 0.12f, 0.12f, 0.95f * alpha};
+		vec4_t fg = {0.86f, 0.88f, 0.88f, alpha};
+		CG_FillRect(x, y, w, h, bg);
+		CG_DrawRect_FixedBorder(x, y, w, h, 1, border);
+		CG_Text_Paint_Ext(x + 5.f, y + h - 3.f * scale, textScale, textScale, fg, text, 0, 0, 0,
+		                  &cgs.media.limboFont1);
+	};
+	if (cg_parazitHudClock.integer) {
+		time_t stamp = time(nullptr);
+		struct tm* local = localtime(&stamp);
+		char text[32] = "PARAZIT CLOCK";
+		if (local) strftime(text, sizeof(text), "%H:%M:%S", local);
+		drawWidget(true, cg_parazitHudClockX.value, cg_parazitHudClockY.value,
+		           cg_parazitHudClockScale.value, cg_parazitHudClockOpacity.value, text);
+	}
+	if (cg_parazitHudStats.integer) {
+		const int health = cg.snap ? cg.snap->ps.stats[STAT_HEALTH] : 0;
+		const int score = cg.snap ? cg.snap->ps.persistant[PERS_SCORE] : 0;
+		const int ping = cg.snap ? cg.snap->ping : 0;
+		char text[64];
+		Com_sprintf(text, sizeof(text), "HP %d  SCORE %d  PING %d", health, score, ping);
+		drawWidget(true, cg_parazitHudStatsX.value, cg_parazitHudStatsY.value,
+		           cg_parazitHudStatsScale.value, cg_parazitHudStatsOpacity.value, text);
+	}
+	if (cg_parazitHudPerf.integer) {
+		const int fps = cg.frametime > 0 ? 1000 / cg.frametime : 0;
+		char text[64];
+		Com_sprintf(text, sizeof(text), "FPS %d  FRAME %dms", fps, cg.frametime);
+		drawWidget(true, cg_parazitHudPerfX.value, cg_parazitHudPerfY.value,
+		           cg_parazitHudPerfScale.value, cg_parazitHudPerfOpacity.value, text);
+	}
+	(void)now;
 }
 
 // NERVE - SMF

@@ -3,7 +3,7 @@
 #define WINDOW_WIDTH 420
 #define WINDOW_HEIGHT 346
 #define GROUP_NAME "grpParazitProfile"
-#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/prz340/button"
 #include "ui/menumacros.h"
 
 #define PROFILE_ART( NAME, X, Y, W, H, ART ) \
@@ -24,8 +24,8 @@ menuDef {
 	onOpen { uiScript parazitProfileRequest }
 	onEsc { close parazit_playerprofile ; uiScript parazitProfileBack }
 
-	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
-	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/prz340/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/prz340/header" )
 	itemDef { rect 413 119 83 83 ownerdraw UI_PARAZIT_PROFILE_AVATAR visible 1 decoration }
 	itemDef {
 		name "title"
@@ -55,13 +55,15 @@ menuDef {
 	PROFILE_LINE( "playtime", 214, "ui_parazitProfilePlaytime", 0.19 )
 	PROFILE_LINE( "daily", 234, "ui_parazitProfileDaily", 0.19 )
 	PROFILE_LINE( "weekly", 254, "ui_parazitProfileWeekly", 0.19 )
-	BUTTON( 145, 374, 84, 22, "^7REFRESH", 0.19, 16, uiScript parazitProfileRequest )
-	BUTTON( 233, 374, 84, 22, "^7LEADERS", 0.19, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_leaderboard )
-	BUTTON( 321, 374, 84, 22, "^7CUSTOM", 0.19, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_profilecustomize )
-	BUTTON( 409, 374, 84, 22, "^7BACK", 0.19, 16, close parazit_playerprofile ; uiScript parazitProfileBack )
-	BUTTON( 145, 344, 110, 22, "^7RANKS", 0.21, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_ranks )
-	BUTTON( 260, 344, 110, 22, "^7CHALLENGES", 0.19, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_challenges )
-	BUTTON( 375, 344, 120, 22, "^7MEDALS", 0.21, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_achievements )
+	BUTTON( 145, 374, 70, 22, "^7REFRESH", 0.17, 16, uiScript parazitProfileRequest )
+	BUTTON( 221, 374, 70, 22, "^7LEADERS", 0.17, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_leaderboard )
+	BUTTON( 297, 374, 70, 22, "^7CUSTOM", 0.17, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_profilecustomize )
+	BUTTON( 373, 374, 76, 22, "^7SETTINGS", 0.17, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_profilecustomize )
+	BUTTON( 455, 374, 68, 22, "^7BACK", 0.17, 16, close parazit_playerprofile ; uiScript parazitProfileBack )
+	BUTTON( 145, 344, 78, 22, "^7RANKS", 0.19, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_ranks )
+	BUTTON( 229, 344, 86, 22, "^7CHALLENGES", 0.17, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_challenges )
+	BUTTON( 321, 344, 78, 22, "^7MEDALS", 0.19, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_achievements )
+	BUTTON( 405, 344, 86, 22, "^7STATS", 0.19, 16, uiScript parazitProfileNavigate parazit_playerprofile parazit_profile_stats )
 }
 
 menuDef {
@@ -71,8 +73,8 @@ menuDef {
 	rect 0 0 640 480
 	onOpen { uiScript parazitProfileRequest }
 	onEsc { uiScript parazitProfileNavigate parazit_ranks parazit_playerprofile }
-	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
-	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/prz340/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/prz340/header" )
 	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7PERMANENT RANKS" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale 0.26 forecolor 1 1 1 1 visible 1 decoration }
 	itemDef { rect 122 142 18 18 ownerdraw UI_PARAZIT_RANK_ICON special 0 visible 1 decoration }
 	PROFILE_LINE( "current", 75, "ui_parazitProfileRank", 0.26 )
@@ -95,8 +97,8 @@ menuDef {
 	rect 0 0 640 480
 	onOpen { uiScript parazitProfileRequest }
 	onEsc { uiScript parazitProfileNavigate parazit_challenges parazit_playerprofile }
-	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
-	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/prz340/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/prz340/header" )
 	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7CHALLENGES" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale 0.28 forecolor 1 1 1 1 visible 1 decoration }
 	PROFILE_LINE( "daily", 104, "ui_parazitProfileDaily", 0.22 )
 	PROFILE_LINE( "weekly", 136, "ui_parazitProfileWeekly", 0.22 )
@@ -113,8 +115,8 @@ menuDef {
 	rect 0 0 640 480
 	onOpen { uiScript parazitProfileRequest }
 	onEsc { uiScript parazitProfileNavigate parazit_achievements parazit_playerprofile }
-	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
-	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/prz340/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/prz340/header" )
 	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7ACHIEVEMENTS & MEDALS" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale 0.25 forecolor 1 1 1 1 visible 1 decoration }
 	itemDef { rect 122 139 18 18 ownerdraw UI_PARAZIT_RANK_ICON special 0 visible 1 decoration }
 	PROFILE_LINE( "medalRank", 72, "ui_parazitProfileRank", 0.21 )
@@ -130,21 +132,69 @@ menuDef {
 }
 
 menuDef {
+	name "parazit_profile_stats"
+	visible 0
+	fullscreen 0
+	rect 0 0 640 480
+	onOpen { uiScript parazitProfileRequest }
+	onEsc { uiScript parazitProfileNavigate parazit_profile_stats parazit_playerprofile }
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/prz340/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/prz340/header" )
+	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7SERVICE RECORD" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale 0.25 forecolor 1 1 1 1 visible 1 decoration }
+	PROFILE_ROW( "prestige", 59, "ui_parazitProfilePrestige", 0.18, 350 )
+	PROFILE_ROW( "records", 78, "ui_parazitProfileRecords", 0.165, 350 )
+	PROFILE_ROW( "achievements", 97, "ui_parazitProfileAchievements", 0.155, 350 )
+	itemDef { rect 145 174 350 15 type ITEM_TYPE_TEXT text "^oTOP WEAPONS - AUTHENTICATED LIFETIME STATISTICS" textfont UI_FONT_ARIBLK_16 textscale 0.16 forecolor 1 1 1 1 visible 1 decoration }
+	PROFILE_ROW( "weapon1", 113, "ui_parazitWeaponRow1", 0.165, 350 )
+	PROFILE_ROW( "weapon2", 130, "ui_parazitWeaponRow2", 0.165, 350 )
+	PROFILE_ROW( "weapon3", 147, "ui_parazitWeaponRow3", 0.165, 350 )
+	PROFILE_ROW( "weapon4", 164, "ui_parazitWeaponRow4", 0.165, 350 )
+	PROFILE_ROW( "weapon5", 181, "ui_parazitWeaponRow5", 0.165, 350 )
+	itemDef { rect 145 316 350 15 type ITEM_TYPE_TEXT text "Weapon stats accrue during eligible live matches on persisted servers." textfont UI_FONT_ARIBLK_16 textscale 0.15 forecolor 1 1 1 1 visible 1 decoration }
+	BUTTON( 145, 374, 160, 22, "^7MATCH HISTORY", 0.18, 16, uiScript parazitProfileNavigate parazit_profile_stats parazit_profile_history )
+	BUTTON( 335, 374, 160, 22, "^7BACK", 0.21, 16, uiScript parazitProfileNavigate parazit_profile_stats parazit_playerprofile )
+}
+
+menuDef {
+	name "parazit_profile_history"
+	visible 0
+	fullscreen 0
+	rect 0 0 640 480
+	onOpen { uiScript parazitProfileRequest }
+	onEsc { uiScript parazitProfileNavigate parazit_profile_history parazit_profile_stats }
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/prz340/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/prz340/header" )
+	itemDef { rect 130 79 380 36 type ITEM_TYPE_TEXT text "^1PA^3RA^4ZIT ^7MATCH HISTORY" textfont UI_FONT_ARIBLK_16 textalign ITEM_ALIGN_CENTER textalignx 190 textaligny 24 textscale 0.25 forecolor 1 1 1 1 visible 1 decoration }
+	PROFILE_ROW( "match1", 62, "ui_parazitMatchRow1", 0.165, 350 )
+	PROFILE_ROW( "match2", 81, "ui_parazitMatchRow2", 0.165, 350 )
+	PROFILE_ROW( "match3", 100, "ui_parazitMatchRow3", 0.165, 350 )
+	PROFILE_ROW( "match4", 119, "ui_parazitMatchRow4", 0.165, 350 )
+	PROFILE_ROW( "match5", 138, "ui_parazitMatchRow5", 0.165, 350 )
+	itemDef { rect 145 240 350 15 type ITEM_TYPE_TEXT text "Latest finished matches for your authenticated account." textfont UI_FONT_ARIBLK_16 textscale 0.16 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { rect 145 258 350 15 type ITEM_TYPE_TEXT text "History retention and visibility are controlled by the server and privacy setting." textfont UI_FONT_ARIBLK_16 textscale 0.15 forecolor 1 1 1 1 visible 1 decoration }
+	BUTTON( 145, 374, 160, 22, "^7SERVICE RECORD", 0.18, 16, uiScript parazitProfileNavigate parazit_profile_history parazit_profile_stats )
+	BUTTON( 335, 374, 160, 22, "^7BACK", 0.21, 16, uiScript parazitProfileNavigate parazit_profile_history parazit_playerprofile )
+}
+
+menuDef {
 	name "parazit_profilecustomize"
 	visible 0
 	fullscreen 0
 	rect 0 0 640 480
 	onEsc { uiScript parazitProfileNavigate parazit_profilecustomize parazit_playerprofile }
 
-	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/przclean/panel_dock" )
-	PROFILE_ART( "header", 20, 12, 380, 36, "ui/przclean/header" )
+	PROFILE_ART( "frame", 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, "ui/prz340/panel_dock" )
+	PROFILE_ART( "header", 20, 12, 380, 36, "ui/prz340/header" )
 	PROFILE_LINE( "status", 69, "ui_parazitProfileStatus", 0.19 )
 	itemDef { rect 272 155 96 96 ownerdraw UI_PARAZIT_PROFILE_AVATAR visible 1 decoration }
 	EDITFIELD( 145, 277, 350, 20, "Player title", .28, 16, "ui_parazitProfileEditTitle", 32, 32, "Profile title" )
 	MULTI( 145, 311, 300, 20, "Avatar", .28, 16, "ui_parazitProfileAvatar",
 		cvarFloatList { "Clan emblem" 0 "Field badge" 1 "Service badge" 2 }, "Profile avatar" )
-	BUTTON( 145, 374, 116, 22, "^7SAVE", 0.21, 16, uiScript parazitProfileSave )
-	BUTTON( 379, 374, 116, 22, "^7BACK", 0.21, 16, uiScript parazitProfileNavigate parazit_profilecustomize parazit_playerprofile )
+	MULTI( 145, 343, 340, 20, "Privacy", .24, 14, "ui_parazitProfilePrivacy",
+		cvarFloatList { "Public" 0 "Hide leaderboard" 1 "Hide history" 2 "Private (both)" 3 }, "Server-enforced statistics sharing." )
+	BUTTON( 145, 374, 110, 22, "^7SAVE", 0.20, 16, uiScript parazitProfileSave )
+	BUTTON( 265, 374, 120, 22, "^3PRESTIGE", 0.18, 16, uiScript parazitProfilePrestige )
+	BUTTON( 395, 374, 104, 22, "^7BACK", 0.20, 16, uiScript parazitProfileNavigate parazit_profilecustomize parazit_playerprofile )
 }
 
 // Source for the extra button appended to the engine front-end menu.

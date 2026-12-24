@@ -11,6 +11,7 @@
 #include <game/UserManager.h>
 #include <game/Privilege.h>
 #include <ctime>
+#include <algorithm>
 #include <climits>
 #include <sqlite3/sqlite3.h>
 #include <sstream>
@@ -512,12 +513,118 @@ static bool HandlePlayerReport(int slot, const char* cmd) {
     return true;
 }
 
+static int lastSecurityPanelRequest[MAX_CLIENTS];
+static int lastAdminPanelRequest[MAX_CLIENTS];
+
+static bool PanelRequestArg(int64_t& request) {
+    if (trap_Argc() != 2) return false;
+    char buffer[24];
+    trap_Argv(1, buffer, sizeof(buffer));
+    request = 0;
+    if (!*buffer || strlen(buffer) > 10) return false;
+    for (const char* p = buffer; *p; ++p) {
+        if (*p < '0' || *p > '9') return false;
+        request = request * 10 + (*p - '0');
+    }
+    return request > 0 && request <= 2147483647;
+}
+
+// Read-only PRZAC security panel. Regular players only receive their own
+// protection state; aggregate rule/event details require evidenceReview.
+static bool HandleSecurityPanel(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "securitypanel")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int64_t request = 0;
+    if (!PanelRequestArg(request)) return true;
+    int& last = lastSecurityPanelRequest[slot];
+    if (last && level.time >= last && level.time - last < 1000) return true;
+    last = level.time;
+    const bool enabled = trap_Cvar_VariableIntegerValue("przac_enable") != 0;
+    const bool reviewer = CanReviewEvidence(slot);
+    int connected = 0, reporting = 0, flagged = 0, totalViolations = 0;
+    for (int i = 0; i < level.maxclients; ++i) {
+        if (level.clients[i].pers.connected != CON_CONNECTED || (g_entities[i].r.svFlags & SVF_BOT)) continue;
+        ++connected;
+        const char* state = przac::Server::getStatusString(i);
+        if (state && Q_stricmp(state, "UNKNOWN") && Q_stricmp(state, "DISABLED") && Q_stricmp(state, "CONNECTED"))
+            ++reporting;
+        const auto* data = przac::Server::getPlayerData(i);
+        if (data && data->violations > 0) {
+            ++flagged;
+            totalViolations += (std::max)(0, data->violations);
+        }
+    }
+    const int retention = std::clamp(trap_Cvar_VariableIntegerValue("przac_logRetentionDays"), 1, 3650);
+    const char* ownState = przac::Server::getStatusString(slot);
+    const std::string summary = enabled
+        ? va("PRZAC protection: ENABLED | connected humans %d | reporting %d", connected, reporting)
+        : "PRZAC protection: DISABLED by server policy";
+    const std::string status = ReportClean(va("Your client status: %s%s", ownState ? ownState : "UNKNOWN",
+        enabled ? "" : " | protection disabled"), 180);
+    std::string history;
+    if (reviewer) {
+        history = va("Moderator view: flagged clients %d | recorded events %d | MD5 rules %d | log retention %d days",
+            flagged, totalViolations, przac::Server::getMd5RuleCount(), retention);
+    } else {
+        history = va("Detection history is private. EvidenceReview permission required. Log retention %d days.", retention);
+    }
+    trap_SendServerCommand(slot, va("xsecuritypanel %lld \"%s\" \"%s\" \"%s\"",
+        static_cast<long long>(request), ReportClean(summary.c_str(), 180).c_str(),
+        status.c_str(), ReportClean(history.c_str(), 180).c_str()));
+    return true;
+}
+
+// Read-only administration dashboard. Sensitive server configuration,
+// credentials and raw logs are never returned to the client.
+static bool HandleAdminPanel(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "adminpanel")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int64_t request = 0;
+    if (!PanelRequestArg(request)) return true;
+    int& last = lastAdminPanelRequest[slot];
+    if (last && level.time >= last && level.time - last < 1000) return true;
+    last = level.time;
+    const int adminLevel = getClientLevel(slot);
+    if (adminLevel <= 0) {
+        trap_SendServerCommand(slot, va("xadminpanel %lld \"Player\" \"Authentication required.\" \"Administration panel requires an authenticated server role.\"",
+            static_cast<long long>(request)));
+        return true;
+    }
+    int humans = 0, spectators = 0, axis = 0, allies = 0;
+    for (int i = 0; i < level.maxclients; ++i) {
+        if (level.clients[i].pers.connected != CON_CONNECTED || (g_entities[i].r.svFlags & SVF_BOT)) continue;
+        ++humans;
+        const int team = level.clients[i].sess.sessionTeam;
+        if (team == TEAM_SPECTATOR) ++spectators;
+        else if (team == TEAM_AXIS) ++axis;
+        else if (team == TEAM_ALLIES) ++allies;
+    }
+    char nextMap[64] = "rotation";
+    trap_Cvar_VariableStringBuffer("nextmap", nextMap, sizeof(nextMap));
+    const int backupInterval = (std::max)(0, trap_Cvar_VariableIntegerValue("g_parazitBackupInterval"));
+    const int backupRetention = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBackupRetention"), 1, 100);
+    const int users = g_database && g_database->isOpened() ? g_database->getUserCount() : -1;
+    const std::string role = va("Admin level %d", adminLevel);
+    const std::string summary = va("Players: %d humans (%d Axis, %d Allies, %d spec) | map: %s | next: %s",
+        humans, axis, allies, spectators, level.rawmapname ? level.rawmapname : "unknown", nextMap);
+    const std::string status = va("Database: %s (%d accounts) | backup interval %d min | retention %d | prompt server-authoritative",
+        users >= 0 ? "open" : "unavailable", users >= 0 ? users : 0, backupInterval, backupRetention);
+    trap_SendServerCommand(slot, va("xadminpanel %lld \"%s\" \"%s\" \"%s\"",
+        static_cast<long long>(request), ReportClean(role.c_str(), 64).c_str(),
+        ReportClean(summary.c_str(), 220).c_str(), ReportClean(status.c_str(), 220).c_str()));
+    return true;
+}
+
 qboolean OnClientCommand(int clientNum, const char* cmd) {
 	if (HandleReviewStats(clientNum, cmd) || HandleEvidenceDashboard(clientNum, cmd)) return qtrue;
+	if (HandleSecurityPanel(clientNum, cmd) || HandleAdminPanel(clientNum, cmd)) return qtrue;
 	if (HandlePlayerReport(clientNum, cmd)) return qtrue;
 	const bool profileRequest = !Q_stricmp(cmd, "parazit_profile_request");
 	const bool profileSave = !Q_stricmp(cmd, "parazit_profile_save");
-	if (profileRequest || profileSave) {
+	const bool profilePrestige = !Q_stricmp(cmd, "parazit_profile_prestige");
+	if (profileRequest || profileSave || profilePrestige) {
 		if (clientNum >= 0 && clientNum < level.maxclients &&
 		    level.clients[clientNum].pers.connected == CON_CONNECTED) {
 			int& previous = level.clients[clientNum].pers.lastProfileRequestTime;
@@ -525,16 +632,29 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			previous = level.time;
 			const int user = authenticatedPlayerId(clientNum);
 			if (user && profileSave && g_database && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats") &&
-			    trap_Argc() == 3) {
-				char avatar[4], title[33];
+			    (trap_Argc() == 3 || trap_Argc() == 4)) {
+				char avatar[4], title[33], privacy[4] = {};
 				trap_Argv(1, avatar, sizeof(avatar));
 				trap_Argv(2, title, sizeof(title));
+				if (trap_Argc() == 4) trap_Argv(3, privacy, sizeof(privacy));
 				for (char* ch = title; *ch; ++ch) {
 					if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\') *ch = ' ';
 				}
+				int privacyMask = -1;
+				if (privacy[0] >= '0' && privacy[0] <= '3' && !privacy[1]) privacyMask = privacy[0] - '0';
 				if (avatar[0] >= '0' && avatar[0] <= '2' && !avatar[1]) {
-					g_database->setPlayerProfile(user, avatar[0] - '0', title);
+					g_database->setPlayerProfile(user, avatar[0] - '0', title, privacyMask);
 				}
+			}
+			if (user && profilePrestige && g_database && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats")) {
+				int step = trap_Cvar_VariableIntegerValue("g_parazitRankStep");
+				if (step <= 0) step = 100;
+				step = (std::min)(step, 100000);
+				int prestige = 0;
+				const bool claimed = g_database->claimPrestige(user, int64_t(step) * 12, prestige, std::time(nullptr));
+				trap_SendServerCommand(clientNum, claimed
+					? va("print \"Prestige %d unlocked. Your permanent service record was updated.\\n\"", prestige)
+					: "print \"Prestige requires another completed rank cycle.\\n\"");
 			}
 			sendPlayerProfile(clientNum);
 		}

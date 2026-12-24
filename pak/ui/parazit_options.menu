@@ -1,20 +1,13 @@
 #include "ui/menudef.h"
 
-// Defines //
+#define WINDOW_X        14
+#define WINDOW_Y        8
+#define WINDOW_WIDTH    232
+#define WINDOW_HEIGHT   452
+#define GROUP_NAME      "grpParazit"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/prz340/button"
 
-#define WINDOW_X		16
-#define WINDOW_Y		16
-//#define WINDOW_WIDTH	128
-#define WINDOW_WIDTH	160
-#define WINDOW_HEIGHT	356
-#define GROUP_NAME		"grpParazit"
-
-// Macros //
-
-#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
 #include "ui/menumacros.h"
-
-// Main Menu //
 
 menuDef {
 	name		"parazit_options"
@@ -22,50 +15,52 @@ menuDef {
 	fullscreen	0
 	rect		WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
 	style		WINDOW_STYLE_FILLED
-  
+
 	onOpen {
-		// ydnar
 		conditionalscript ROldModeCheck 2
 			( "clearFocus ; open vid_confirm" )
 			( "clearFocus" )
 	}
-	
+
 	onEsc {
 		close parazit_options ;
 		open ingame_main
 	}
 
-// Window //
-
-	itemDef { name "parazitPanel" rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/przclean/panel" visible 1 decoration }
-	itemDef { name "parazitHeader" rect 6 4 148 24 style WINDOW_STYLE_SHADER background "ui/przclean/header" visible 1 decoration }
+	itemDef { name "parazitPanel" rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/prz340/panel_main" visible 1 decoration }
+	itemDef { name "parazitHeader" rect 8 6 216 34 style WINDOW_STYLE_SHADER background "ui/prz340/header" visible 1 decoration }
 	itemDef {
 		name "parazitOptionsTitle"
-		rect 6 4 148 24
+		rect 18 10 196 26
 		type ITEM_TYPE_TEXT
-		text "^dPARAZIT ^7OPTIONS"
+		text "^1PA^3RAZ^4IT^2-Clan ^7SETTINGS"
 		textfont UI_FONT_ARIBLK_16
 		textalign ITEM_ALIGN_CENTER
-		textalignx 74
-		textaligny 16
-		textscale .22
+		textalignx 98
+		textaligny 18
+		textscale 0.20
 		forecolor 1 1 1 1
 		visible 1
 		decoration
 	}
-	
-    BUTTON( 6, 32, WINDOW_WIDTH-12, 20, "^3KEY BINDINGS", .27, 14, close parazit_options ; open parazit_keys )
-    BUTTON( 6, 58, WINDOW_WIDTH-12, 20, "^7DISPLAY", .3, 14, close parazit_options ; open parazit_display )
-    BUTTON( 6, 84, WINDOW_WIDTH-12, 20, "^7CAMERAS", .3, 14, close parazit_options ; open parazit_camera )
-    BUTTON( 6, 110, WINDOW_WIDTH-12, 20, "^7SOUND", .3, 14, close parazit_options ; open parazit_sound )
-    BUTTON( 6, 136, WINDOW_WIDTH-12, 20, "^7MISC", .3, 14, close parazit_options ; open parazit_misc )
-    itemDef { rect 9 161 142 1 style WINDOW_STYLE_FILLED backcolor .38 .71 .81 .65 visible 1 decoration }
-    BUTTON( 6, 168, WINDOW_WIDTH-12, 20, "^7REPORT PLAYER", .3, 14, close parazit_options ; open parazit_report )
-    BUTTON( 6, 194, WINDOW_WIDTH-12, 20, "^7EVIDENCE REVIEW", .27, 14, close parazit_options ; open parazit_evidence )
-    itemDef { rect 9 219 142 1 style WINDOW_STYLE_FILLED backcolor .38 .71 .81 .65 visible 1 decoration }
-    BUTTON( 6, 226, WINDOW_WIDTH-12, 20, "^7WELCOME", .3, 14, close parazit_options ; open parazit_welcome )
-    BUTTON( 6, 252, WINDOW_WIDTH-12, 20, "^7SUPPORT", .3, 14, close parazit_options ; open parazit_website )
-    BUTTON( 6, 278, WINDOW_WIDTH-12, 20, "^7DISCORD", .3, 14, close parazit_options ; open parazit_discord )
-    BUTTON( 6, 304, WINDOW_WIDTH-12, 20, "^7CREDITS", .3, 14, setcvar ui_przCreditsBack 0 ; close parazit_options ; open credits_parazit )
-    BUTTON( 6, 330, WINDOW_WIDTH-12, 20, "BACK", .3, 14, close parazit_options ; open ingame_main )
+	itemDef { rect 8 42 216 1 style WINDOW_STYLE_FILLED backcolor .45 .12 .12 .9 visible 1 decoration }
+
+	BUTTON( 8, 50, 216, 20, "^3KEY BINDINGS", .22, 15, close parazit_options ; open parazit_keys )
+	BUTTON( 8, 73, 216, 20, "^7DISPLAY", .23, 15, close parazit_options ; open parazit_display )
+	BUTTON( 8, 96, 216, 20, "^7HUD EDITOR", .23, 15, close parazit_options ; open parazit_hud_editor )
+	BUTTON( 8, 119, 216, 20, "^7CROSSHAIR SELECTOR", .21, 15, close parazit_options ; open parazit_crosshair )
+	BUTTON( 8, 142, 216, 20, "^7GRAPHICS PROFILES", .21, 15, close parazit_options ; open parazit_config_profiles )
+	BUTTON( 8, 165, 216, 20, "^7CLIENT CVAR CONFIGURATOR", .18, 15, close parazit_options ; open parazit_cvar_configurator )
+	BUTTON( 8, 188, 216, 20, "^7WEAPON INFORMATION", .21, 15, close parazit_options ; open parazit_weapon_info )
+	BUTTON( 8, 211, 216, 20, "^7CAMERAS", .23, 15, close parazit_options ; open parazit_camera )
+	BUTTON( 8, 234, 216, 20, "^7SOUND", .23, 15, close parazit_options ; open parazit_sound )
+	BUTTON( 8, 257, 216, 20, "^7MISC", .23, 15, close parazit_options ; open parazit_misc )
+	itemDef { rect 8 280 216 1 style WINDOW_STYLE_FILLED backcolor .45 .12 .12 .9 visible 1 decoration }
+	BUTTON( 8, 286, 216, 20, "^7REPORT PLAYER", .22, 15, close parazit_options ; open parazit_report )
+	BUTTON( 8, 309, 216, 20, "^7EVIDENCE REVIEW", .22, 15, close parazit_options ; open parazit_evidence )
+	BUTTON( 8, 332, 216, 20, "^7WELCOME", .22, 15, close parazit_options ; open parazit_welcome )
+	BUTTON( 8, 355, 216, 20, "^7SUPPORT", .22, 15, close parazit_options ; open parazit_website )
+	BUTTON( 8, 378, 216, 20, "^7DISCORD", .22, 15, close parazit_options ; open parazit_discord )
+	BUTTON( 8, 401, 216, 20, "^7CREDITS", .22, 15, setcvar ui_przCreditsBack 0 ; close parazit_options ; open credits_parazit )
+	BUTTON( 8, 424, 216, 22, "^7BACK", .24, 16, close parazit_options ; open ingame_main )
 }

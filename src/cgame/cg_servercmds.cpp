@@ -12,7 +12,9 @@
 #include <cgame/parazit_client_auth.h>
 #include <bgame/parazit_auth_shared.h>
 #include <cgame/parazit_server_commands_handler.h>
+#include <algorithm>
 #include <climits>
+#include <ctime>
 
 #define SCOREPARSE_COUNT	9
 
@@ -2571,6 +2573,105 @@ static void CG_PlayerProfile() {
     trap_Cvar_Set("ui_parazitRankList2", "Sergeant  |  Lieutenant  |  Captain");
     trap_Cvar_Set("ui_parazitRankList3", "Major  |  Colonel  |  General");
     trap_Cvar_Set("ui_parazitRankList4", "PARAZIT Elite  |  Master  |  Legend");
+    // Profile 2.0 rows are sent separately after the legacy fields. Keep them
+    // empty until the newer snapshot arrives so old servers stay compatible.
+    trap_Cvar_Set("ui_parazitProfilePrestige", "Prestige 0");
+    trap_Cvar_Set("ui_parazitProfilePrivacy", "0");
+    trap_Cvar_Set("ui_parazitProfileRecords", "Awaiting service record...");
+    trap_Cvar_Set("ui_parazitProfileAchievements", "Achievements unavailable");
+    for (int i = 1; i <= 5; ++i) {
+        trap_Cvar_Set(va("ui_parazitWeaponRow%d", i), "");
+        trap_Cvar_Set(va("ui_parazitMatchRow%d", i), "");
+    }
+}
+
+static void CG_ParazitProfileMetaCommand() {
+    if (trap_Argc() != 9) return;
+    long long value[8] = {};
+    for (int i = 0; i < 8; ++i) {
+        value[i] = strtoll(CG_Argv(i + 1), nullptr, 10);
+        if (value[i] < 0) return;
+    }
+    const int prestige = int(std::min<long long>(value[0], 99));
+    const int privacy = int(value[1] & 3);
+    const int assists = int(std::min<long long>(value[2], 1000000000));
+    const int bestStreak = int(std::min<long long>(value[3], 1000000));
+    const int bestMatchKills = int(std::min<long long>(value[4], 1000000));
+    const int bestKdX100 = int(std::min<long long>(value[5], 1000000));
+    const unsigned int bits = static_cast<unsigned int>(value[6] & 0x1ff);
+    const int earned = int(std::min<long long>(value[7], 99));
+    int unlocked = 0;
+    for (unsigned int mask = bits; mask; mask &= mask - 1) ++unlocked;
+    trap_Cvar_Set("ui_parazitProfilePrestige", earned > prestige
+        ? va("^3Prestige %d   |   %d PRESTIGE READY TO CLAIM", prestige, earned - prestige)
+        : va("Prestige %d   |   Cycle progress %d/%d", prestige, prestige, earned));
+    trap_Cvar_Set("ui_parazitProfilePrivacy", va("%d", privacy));
+    trap_Cvar_Set("ui_parazitProfileRecords",
+        va("Assists %d   |   Best killstreak %d   |   Best match %d kills   |   Best K/D %.2f",
+           assists, bestStreak, bestMatchKills, bestKdX100 / 100.0));
+    trap_Cvar_Set("ui_parazitProfileAchievements",
+        va("Achievements unlocked %d / 9   |   Shareable profile: %s", unlocked,
+           (privacy & 1) ? "hidden from leaderboard" : "leaderboard visible"));
+}
+
+static void CG_ParazitWeaponRowCommand() {
+    if (trap_Argc() != 7) return;
+    const int rank = atoi(CG_Argv(1));
+    if (rank < 1 || rank > 5) return;
+    long long value[4] = {};
+    for (int i = 0; i < 4; ++i) {
+        value[i] = strtoll(CG_Argv(i + 2), nullptr, 10);
+        if (value[i] < 0) return;
+    }
+    const long long kills = value[0], headshots = value[1], hits = value[2], shots = value[3];
+    const auto name = parazit::DisplayName(CG_Argv(6), 18);
+    trap_Cvar_Set(va("ui_parazitWeaponRow%d", rank),
+        va("^7%d. %-16s  Kills %lld  HS %lld  Acc %.1f%%", rank, name.c_str(), kills, headshots,
+           shots > 0 ? 100.0 * hits / shots : 0.0));
+}
+
+static void CG_ParazitSecurityPanelCommand() {
+    if (trap_Argc() != 5) return;
+    const auto summary = parazit::ReportClean(CG_Argv(2), 180);
+    const auto status = parazit::ReportClean(CG_Argv(3), 180);
+    const auto history = parazit::ReportClean(CG_Argv(4), 180);
+    trap_Cvar_Set("ui_parazitSecuritySummary", summary.c_str());
+    trap_Cvar_Set("ui_parazitSecurityStatus", status.c_str());
+    trap_Cvar_Set("ui_parazitSecurityHistory", history.c_str());
+}
+
+static void CG_ParazitAdminPanelCommand() {
+    if (trap_Argc() != 5) return;
+    const auto role = parazit::ReportClean(CG_Argv(2), 64);
+    const auto summary = parazit::ReportClean(CG_Argv(3), 220);
+    const auto status = parazit::ReportClean(CG_Argv(4), 220);
+    trap_Cvar_Set("ui_parazitAdminRole", role.c_str());
+    trap_Cvar_Set("ui_parazitAdminSummary", summary.c_str());
+    trap_Cvar_Set("ui_parazitAdminStatus", status.c_str());
+}
+
+static void CG_ParazitMatchRowCommand() {
+    if (trap_Argc() != 10) return;
+    const int rank = atoi(CG_Argv(1));
+    if (rank < 1 || rank > 5) return;
+    const int winner = atoi(CG_Argv(2));
+    const int team = atoi(CG_Argv(3));
+    long long value[5] = {};
+    for (int i = 0; i < 5; ++i) {
+        value[i] = strtoll(CG_Argv(i + 4), nullptr, 10);
+        if (value[i] < 0) return;
+    }
+    const long long ended = value[4];
+    const char* result = (winner != TEAM_AXIS && winner != TEAM_ALLIES) ? "DRAW" :
+                         (winner == team ? "WIN" : "LOSS");
+    const auto map = parazit::DisplayName(CG_Argv(9), 16);
+    char when[32] = "";
+    const time_t stamp = static_cast<time_t>(ended);
+    const struct tm* utc = gmtime(&stamp);
+    if (utc) strftime(when, sizeof(when), "%Y-%m-%d", utc);
+    trap_Cvar_Set(va("ui_parazitMatchRow%d", rank),
+        va("^7%d. %s  %-16s  %s  K %lld  D %lld  HS %lld  XP %lld", rank, when, map.c_str(),
+           result, value[0], value[1], value[2], value[3]));
 }
 
 static void CG_ParazitLeaderboardCommand() {
@@ -2619,6 +2720,11 @@ static void CG_ServerCommand( void ) {
 	}
 
     if (!strcmp(cmd, "parazitprofile")) { CG_PlayerProfile(); return; }
+    if (!strcmp(cmd, "parazitprofilemeta")) { CG_ParazitProfileMetaCommand(); return; }
+    if (!strcmp(cmd, "parazitweapon")) { CG_ParazitWeaponRowCommand(); return; }
+    if (!strcmp(cmd, "parazitmatch")) { CG_ParazitMatchRowCommand(); return; }
+    if (!strcmp(cmd, "xsecuritypanel")) { CG_ParazitSecurityPanelCommand(); return; }
+    if (!strcmp(cmd, "xadminpanel")) { CG_ParazitAdminPanelCommand(); return; }
     if (!strcmp(cmd, "przmvrotate")) { cg.mvRotate = true; return; }
     if (!strcmp(cmd, "parazitleaderboard")) { CG_ParazitLeaderboardCommand(); return; }
     if (!strcmp(cmd, "parazitmv")) { CG_ParazitMapVoteState(); return; }

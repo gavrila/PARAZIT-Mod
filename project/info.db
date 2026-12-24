@@ -7,12 +7,12 @@ copyright = Copyright (c) 2005-2011 Jaybird, 2025 ETc|#.Jay.#; 2026 {PRZ}Gavrila
 irc       = 
 
 versionMajor = 3
-versionMinor = 2
-versionPoint = 6
+versionMinor = 4
+versionPoint = 0
 
 buildDate    = enable
 buildRelease = enable
-releaseChannel = stable
+releaseChannel = experimental
 
 repoURL    = disable
 repoUUID   = enable

@@ -4,6 +4,10 @@ A **Wolfenstein: Enemy Territory** mod with Engineer equipment, spectator camera
 
 **[Download 3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/download/v3.2.6/PARAZIT-Mod-3.2.6-Full.zip)** · [All platforms and checksums](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) · [Configuration guide](docs/CONFIGURATION_GUIDE.md) · [Changelog](CHANGELOG.md)
 
+## 3.4.0 Development candidate (unpublished)
+
+The native interface is redesigned with an original anthracite/dark-red PARAZIT theme (`^1PA^3RAZ^4IT^2-Clan`), unified command hubs and working tool pages for HUD editing, crosshair preview, client CVAR configuration, graphics profiles, server information, PRZAC Security and Administration. Player Profile 2.0 extends the existing SQLite database in place with weapon statistics, match history, records, assists, achievements, prestige and privacy controls. PRZAC structured log retention, server-authoritative security/admin panels, configurable notification switches and SQLite indexing are included. Keep the released 3.2.6 package for production until the 3.4.0 validation and publication gates are approved. See [development reports](PARAZIT-3.4.0-Development-Reports/README.md) and [changelog](CHANGELOG.md).
+
 ## 3.2.6 Stable
 
 Chat shortcuts are enabled by default and grouped into three Key Bindings pages, spectator feeds show player slots, and normal death animations finish cleanly on corpses. The Molotov now has a cloth wick, animated flame and smoke, and PRZAC clients report advisory SHA-256 digests and Windows Authenticode status without overriding server rules. See the [configuration guide](docs/CONFIGURATION_GUIDE.md).

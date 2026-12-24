@@ -210,6 +210,21 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitExplosionDetail` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra explosion detail. |
 | `cg_parazitHeadshotSound` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Headshot sound preference. |
 | `cg_parazitHelmetPhysics` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Optional cosmetic helmet tumble and damped bounce (0: stock, 1: enhanced). |
+| `cg_parazitHudClock` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | HUD editor: movable clock widget visibility, position, scale and opacity. |
+| `cg_parazitHudClockOpacity` | `90` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | seta cg_parazitHudClockScale "100" |
+| `cg_parazitHudClockScale` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitHudClockX` | `32` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitHudClockY` | `112` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | seta cg_parazitHudClockX "32" |
+| `cg_parazitHudPerf` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | HUD editor: movable performance widget visibility, position, scale and opacity. |
+| `cg_parazitHudPerfOpacity` | `90` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | seta cg_parazitHudPerfScale "100" |
+| `cg_parazitHudPerfScale` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitHudPerfX` | `520` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitHudPerfY` | `70` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | seta cg_parazitHudPerfX "520" |
+| `cg_parazitHudStats` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | HUD editor: movable match-stats widget visibility, position, scale and opacity. |
+| `cg_parazitHudStatsOpacity` | `90` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | seta cg_parazitHudStatsScale "100" |
+| `cg_parazitHudStatsScale` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitHudStatsX` | `32` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitHudStatsY` | `70` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | seta cg_parazitHudStatsX "32" |
 | `cg_parazitImpactEffects` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra bullet impact detail. |
 | `cg_parazitKillCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Private death camera; server authorization required. |
 | `cg_parazitKillDetails` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Kill details display. |
@@ -475,7 +490,12 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `ui_parazit_repoLCRev` | `<PARAZIT_repoLCRev>` | `CVAR_ROM` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazit_repoUUID` | `<PARAZIT_repoUUID>` | `CVAR_ROM` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazit_title` | `<PARAZIT_title>` | `CVAR_ROM` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitAdminRole` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitAdminStatus` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitAdminSummary` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitAnimatedLogo` | `0` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `1` | Animated menu logo. |
+| `ui_parazitCvarSearch` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitCvarStatus` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitDynamicBackground` | `0` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `1` | Animated menu background. |
 | `ui_parazitEvidenceMP40` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitEvidencePRZAC` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
@@ -485,11 +505,25 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `ui_parazitEvidenceSten` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitEvidenceTarget` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitEvidenceThompson` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitProfileAchievements` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitProfileAction` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitProfilePrestige` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitProfilePrivacy` | `0` | `0` | `src/ui/ui_main.cpp` | `—` | Profile privacy: 0 public, 1 hide from leaderboard, 2 hide history, 3 both. |
+| `ui_parazitProfileRecords` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitReportCategory` | `1` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitReportDescription` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitReportFeedback` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitSecurityHistory` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitSecurityStatus` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitSecuritySummary` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitServerMap` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitServerMode` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitServerName` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitServerPlayers` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitServerStatus` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitTargetSlot` | `3` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitTimerSeconds` | `15` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
+| `ui_parazitUiFeedback` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `ui_parazitWelcomeAuto` | `0` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `1` | Optional automatic welcome guide. |
 | `ui_parazitWelcomeSeen` | `0` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | Welcome guide seen state; reset to 0 to clear. |
 | `ui_parazitWelcomeServer` | `empty` | `0` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
