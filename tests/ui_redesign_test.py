@@ -126,6 +126,16 @@ class UiRedesignTest(unittest.TestCase):
         self.assertIn('say !%s', commands)
         self.assertIn("trap_SendClientCommand(command)", commands)
         self.assertIn("parazitServerConsole", commands)
+        export_handler = server.split("static bool HandleReportExport", 1)[1].split(
+            "static bool HandleSecurityPanel", 1)[0] if "static bool HandleReportExport" in server else ""
+        self.assertIn("CanReviewReports(slot)", export_handler)
+        self.assertIn("readReportsForExport", export_handler)
+        self.assertIn("level.time - last < 5000", export_handler)
+        self.assertNotIn("trap_SendServerCommand(-1", export_handler)
+        evidence = (ROOT / "pak/ui/parazit_evidence.menu").read_text()
+        self.assertIn("uiScript parazitReportExport", evidence)
+        self.assertIn('"parazitReportExport"', (ROOT / "src/ui/ui_main.cpp").read_text(encoding="utf-8"))
+        self.assertIn("CsvReportRow", (ROOT / "src/game/parazit_main_ext.cpp").read_text(encoding="utf-8"))
 
     def test_profile_pages_and_privacy_controls(self):
         menu = (ROOT / "pak/ui/parazit_playerprofile.menu").read_text()

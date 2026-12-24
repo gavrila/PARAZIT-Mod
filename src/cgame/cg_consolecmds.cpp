@@ -1298,6 +1298,10 @@ qboolean CG_ConsoleCommand( void ) {
             return qtrue;
         }
     }
+	if (!Q_stricmp(cmd, "reportexport")) {
+		trap_SendClientCommand("reportexport");
+		return qtrue;
+	}
 	if (!Q_stricmp(cmd, "securitypanel") || !Q_stricmp(cmd, "adminpanel")) {
 		char serial[16] = {};
 		if (trap_Argc() == 2) {
@@ -1376,6 +1380,7 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand("adminpanel");
 	trap_AddCommand("parazitAdminCmd");
 	trap_AddCommand("parazitServerConsole");
+	trap_AddCommand("reportexport");
 	trap_AddCommand("reportprepare");
 	trap_AddCommand("reportclear");
 	trap_AddCommand("reportsubmit");

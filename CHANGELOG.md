@@ -12,6 +12,7 @@ Development candidate built on the 3.2.6 Stable baseline. Not published as Stabl
 - Configurable notification switches: `g_parazitNotifyAssist`, `g_parazitNotifyMultikill`, `g_parazitNotifyStreak`, `g_parazitNotifyFirstBlood` retain XP/statistics while allowing servers to silence announcements.
 - Structured PRZAC log retention via `przac_logRetentionDays` (default 30 days; unparseable lines preserved).
 - Read-only server-authoritative `securitypanel` and `adminpanel` commands and native panels. Security details require `evidenceReview`; administration details require an authenticated admin level. Credentials, private server configuration and raw logs are never sent to clients.
+- Bounded private CSV report export (`reportexport`) for authorized report reviewers, writing sanitized 90-day report history to `przac/reports/reports-<epoch>.csv` with formula-injection protection and rate limiting.
 - SQLite leaderboard/profile indexes (`idx_player_stats_leaders`, `idx_player_stats_xp`, match/weapon/achievement indexes) and a reproducible SQLite microbenchmark script. The measured leaderboard query median improved from 2.98 ms to 0.12 ms (about 25x) on the synthetic benchmark dataset.
 
 ### Modified

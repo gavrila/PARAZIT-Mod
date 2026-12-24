@@ -13,6 +13,9 @@
 #include <ctime>
 #include <algorithm>
 #include <climits>
+#include <filesystem>
+#include <fstream>
+#include <bgame/parazit_csv_rules.h>
 #include <sqlite3/sqlite3.h>
 #include <sstream>
 
@@ -515,6 +518,74 @@ static bool HandlePlayerReport(int slot, const char* cmd) {
 
 static int lastSecurityPanelRequest[MAX_CLIENTS];
 static int lastAdminPanelRequest[MAX_CLIENTS];
+static int lastReportExportRequest[MAX_CLIENTS];
+
+// Private moderator export of recent sanitized report history. The CSV is
+// written inside the server mod folder; no personal paths or credentials are
+// returned to the client, and only a relative path is reported.
+static bool HandleReportExport(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "reportexport")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int& last = lastReportExportRequest[slot];
+    if (last && level.time >= last && level.time - last < 5000) return true;
+    last = level.time;
+    if (!CanReviewReports(slot)) {
+        ReportReply(slot, "Report review permission required for export.");
+        return true;
+    }
+    if (!g_database || !g_database->isOpened()) {
+        ReportReply(slot, "Report export unavailable: database is not open.");
+        return true;
+    }
+    const int64_t now = static_cast<int64_t>(time(nullptr));
+    std::vector<PlayerReport> rows;
+    if (!g_database->readReportsForExport(now - 90LL * 86400, rows, 1000)) {
+        ReportReply(slot, "Report export failed while reading private reports.");
+        return true;
+    }
+    namespace fs = std::filesystem;
+    char home[512] = {}, game[64] = {};
+    trap_Cvar_VariableStringBuffer("fs_homepath", home, sizeof(home));
+    trap_Cvar_VariableStringBuffer("fs_game", game, sizeof(game));
+    for (char* p = game; *p; ++p) {
+        const bool safe = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
+                          (*p >= '0' && *p <= '9') || *p == '_' || *p == '-';
+        if (!safe) *p = '_';
+    }
+    if (!*home || !*game) {
+        ReportReply(slot, "Report export failed: server mod path is unavailable.");
+        return true;
+    }
+    const fs::path directory = fs::path(home) / game / "przac" / "reports";
+    std::error_code error;
+    fs::create_directories(directory, error);
+    if (error) {
+        ReportReply(slot, "Report export failed: cannot create private reports directory.");
+        return true;
+    }
+    const std::string filename = "reports-" + std::to_string(static_cast<long long>(now)) + ".csv";
+    const fs::path target = directory / filename;
+    {
+        std::ofstream out(target, std::ios::out | std::ios::binary | std::ios::trunc);
+        if (!out.good()) {
+            ReportReply(slot, "Report export failed: cannot write CSV file.");
+            return true;
+        }
+        out << parazit::CsvReportHeader();
+        for (const auto& row : rows) out << parazit::CsvReportRow(row);
+        out.flush();
+        if (!out.good()) {
+            out.close();
+            fs::remove(target, error);
+            ReportReply(slot, "Report export failed while writing CSV file.");
+            return true;
+        }
+    }
+    ReportReply(slot, va("Exported %d private report rows to przac/reports/%s (review permission only).",
+        int(rows.size()), filename.c_str()));
+    return true;
+}
 
 static bool PanelRequestArg(int64_t& request) {
     if (trap_Argc() != 2) return false;
@@ -620,6 +691,7 @@ static bool HandleAdminPanel(int slot, const char* cmd) {
 qboolean OnClientCommand(int clientNum, const char* cmd) {
 	if (HandleReviewStats(clientNum, cmd) || HandleEvidenceDashboard(clientNum, cmd)) return qtrue;
 	if (HandleSecurityPanel(clientNum, cmd) || HandleAdminPanel(clientNum, cmd)) return qtrue;
+	if (HandleReportExport(clientNum, cmd)) return qtrue;
 	if (HandlePlayerReport(clientNum, cmd)) return qtrue;
 	const bool profileRequest = !Q_stricmp(cmd, "parazit_profile_request");
 	const bool profileSave = !Q_stricmp(cmd, "parazit_profile_save");

@@ -113,6 +113,24 @@ int main()
 
     std::string detail;
     check(database.quickCheck(&detail) && detail == "ok", "final integrity check");
-    std::puts("PASS: Profile 2.0 schema, prestige, weapon stats, match history, records, assists, achievements, privacy and integrity");
+
+    parazit::PlayerReport report;
+    report.reporter = a.id;
+    report.target = b.id;
+    report.category = 1;
+    report.created = time(nullptr);
+    report.matchSeconds = 30;
+    report.reporterName = "^1PlayerA";
+    report.targetName = "PlayerB";
+    report.map = "oasis";
+    report.description = "test export";
+    check(database.submitReport(report) == parazit::ReportInsert::Saved, "store report for export query");
+    std::vector<parazit::PlayerReport> exportRows;
+    check(database.readReportsForExport(report.created - 10, exportRows, 10) && exportRows.size() == 1 &&
+          exportRows[0].reporterName == "PlayerA" && exportRows[0].targetName == "PlayerB",
+          "bounded export query returns sanitized recent report history");
+    check(database.readReportsForExport(report.created + 10, exportRows, 10) && exportRows.empty(),
+          "export query honors retention window");
+    std::puts("PASS: Profile 2.0 schema, prestige, weapon stats, match history, records, assists, achievements, privacy, report export and integrity");
     return 0;
 }

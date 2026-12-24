@@ -188,6 +188,7 @@ The 3.4.0 candidate keeps the 3.2.6 gameplay baseline and adds native tooling. I
 
 - `przac_logRetentionDays` (default 30; 0 disables pruning; positive values clamped 1-3650) prunes timestamped lines from the configured PRZAC log at PRZAC initialization. Lines without a valid `[YYYY-MM-DD HH:MM:SS]` timestamp are preserved. ForceCvar behavior is independent of PRZAC scanning.
 - Native PRZAC Security page queries `securitypanel`: regular players see only their own protection state and retention; evidence/review permission is required for aggregate flagged-client counts, recorded events and loaded MD5 rule count. No server credentials, raw logs or private report data are returned.
+- Authorized report reviewers can use `export reports csv` from the private evidence dashboard (or client command `reportexport`) to write a bounded, sanitized 90-day CSV history to `przac/reports/reports-<epoch>.csv`. CSV fields strip quotes/control/color codes, are uniformly quoted, and formula-leading characters are prefixed with an apostrophe. The command is rate-limited (5 seconds per slot) and reports only the relative file path.
 - Native Administration page queries `adminpanel` (requires authenticated admin level) and exposes read-only player/map/database/backup summary and existing role-validated actions (mute/unmute/kick/spectate/putteam/slap) by player slot. Server commands retain all existing permission checks and audit logging; buttons do not bypass them.
 
 ### Gameplay notification switches

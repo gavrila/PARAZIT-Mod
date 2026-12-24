@@ -4867,6 +4867,15 @@ static void UI_ParazitScript(const char* name, char** args) {
 		UI_RefreshServerInfo();
 		return;
 	}
+	if (!Q_stricmp(name, "parazitReportExport")) {
+		if (!UI_Active()) {
+			trap_Cvar_Set("ui_parazitReportFeedback", "Join a server to export reports.");
+			return;
+		}
+		trap_Cvar_Set("ui_parazitReportFeedback", "Requesting private CSV export (review permission required)...");
+		trap_Cmd_ExecuteText(EXEC_APPEND, "reportexport\n");
+		return;
+	}
 	if (!Q_stricmp(name, "parazitSecurityRefresh")) {
 		if (!UI_Active()) {
 			trap_Cvar_Set("ui_parazitSecuritySummary", "Not connected.");
@@ -4933,6 +4942,7 @@ void UI_RunMenuScript(char **args) {
 		    !Q_stricmp(name, "parazitCvarOpen") || !Q_stricmp(name, "parazitCvarUp") ||
 		    !Q_stricmp(name, "parazitCvarDown") || !Q_stricmp(name, "parazitCvarNext") ||
 		    !Q_stricmp(name, "parazitCvarReset") || !Q_stricmp(name, "parazitServerInfoRefresh") ||
+		    !Q_stricmp(name, "parazitReportExport") ||
 		    !Q_stricmp(name, "parazitSecurityRefresh") || !Q_stricmp(name, "parazitAdminRefresh") ||
 		    !Q_stricmp(name, "parazitAdminOpen") || !Q_stricmp(name, "parazitAdminAction") ||
 		    !Q_stricmp(name, "parazitServerConsole")) {
