@@ -95,6 +95,17 @@
 4. Complete a full two-client human gameplay regression smoke (PRZAC ForceCvar with PRZAC off, tactical ping privacy, reconnect, map end/READY, existing features) before any publication decision.
 5. Do not publish the 3.4.0 candidate or update Stable tags/releases without explicit maintainer authorization and all required gates passing for the exact commit.
 
+### Checkpoint 9 - Mandatory real runtime validation and scheduled pause (`3.4.0`, 2026-12-24)
+
+- Paused at 09:30 local on `parazit-3.4.0-development` (source HEAD `6f96b9e`), with automatic continuation scheduled for 2026-12-25 00:00 local via Windows Task Scheduler task `PARAZIT-340-AutoResume` using `opencode run --session ses_d5771f83cffeuPZFLI4hHh8IGI --model opencode-go/deepseek-v4.1-flash --auto`.
+- OpenCode session: `ses_d5771f83cffeuPZFLI4hHh8IGI`; model DeepSeek V4.1 Flash 1214; project directory `C:\Users\Gavrila\Documents\GitHub\PARAZIT-Mod`.
+- Created isolated runtime root `build/runtime-mandatory-340/` with `RESUME_STATE.json`, `Resume-OpenCodeSession.ps1`, staged final package modules/PK3/PRZAC/Omni-bot, isolated basepaths (`etlegacy-base`, `et260-base` with stock pak0-2 copied, no stable `parazit` folder), server/client home dirs and `evidence/` screenshots/logs.
+- Phase 1 PASS: ET:Legacy 2.86.2 dedicated server on loopback UDP 27962 with fs_game parazit, radar, `sv_maxclients 64`, `logfile 2`; getstatus reports `PARAZIT-Mod` / `3.4.0` / protocol 84; only final `parazit-3.4.0.pk3` and `qagame_mp_x86.dll` loaded, zero 3.2.6 references; SQLite/PRZAC/Omni-bot 0.93 initialized. (Port 27960 was occupied by unrelated local etlded PID 6560, left untouched.)
+- Real ET:Legacy 2.86.2 client connected successfully. Previous address-resolution stall diagnosed as local client source port 27960 collision with the unrelated server; launching client with `+set net_port 27963` fixed reply routing. Client loaded final PK3/UI/cgame, entered spectator, `/team b` joined Allies and spawned in-game with HUD; `/vid_restart` recreated renderer/cgame and restored HUD; menu screenshots and logs captured. Menu mouse clicking requires `+set in_mouse 2` (ET:Legacy `in_mouse 0` disables the mouse; raw mode 1 ignores injected mouse events).
+- Omni-Bot progressive stress script `Run-OmniBotStress.ps1` completed Stage 8 (300 s, 8 balanced bots across all 5 classes, map_restart and kickall/repopulate checkpoints, 34 bot kills, 12 voice events, 0 bad/reliable-overflow lines, CPU ~0.3%, RAM ~138 MB; summary/metrics/run log in `evidence/`). Stages 16/32/48/60/64 and final 63+1 30-minute stress remain.
+- ET 2.60b dedicated server (etded.exe, port 27964, `com_hunkMegs 256`, `com_zoneMegs 64`) loaded the final 3.4.0 package and reported `PARAZIT-Mod 3.4.0`/protocol 84; ET 2.60b graphical client (port 27965) connected, loaded new cgame/UI, joined Allies and spawned in-game with HUD (screenshots `client-et260-ingame2.png`). Non-fatal legacy missing shader image warnings for `gfx/limbo/cm_ic_*` observed and recorded.
+- All isolated test processes started during this validation were stopped safely for the pause; logs, screenshots, metrics and checkpoint state preserved. Remaining runtime, stress, hitbox, performance comparison, reports and final packaging tasks are listed in `TASKS.md` and `RESUME_STATE.json`; no release or push performed.
+
 ## Key files
 
 - Profile/DB: `src/game/parazit_database.*`, `src/game/parazit_globals.*`, `src/cgame/cg_servercmds.cpp`, `pak/ui/parazit_playerprofile.menu`, `tests/profile_v2_test.cpp`.
