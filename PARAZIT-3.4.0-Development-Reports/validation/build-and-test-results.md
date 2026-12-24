@@ -1,78 +1,70 @@
 # Build and test results
 
-Validated source: baseline `2cd1757c0f25b735eb2943ff61a29c72cc8688ec` plus the 3.4.0 stability/performance/Omni-Bot change set on `a0bf517` (see `git log`, `../stability-performance-audit.md` and `runtime-omni-bot-stress.md`)
+Validated source: `parazit-3.4.0-development` at `6f96b9e` plus runtime-validation and UI-restoration commits (final `pak/ui` 46 files and `src/ui/ui_main.cpp` match v3.2.6 Stable; all 3.4.0 backend changes preserved)
 Date: 2026-12-24
 Host: Windows, Visual Studio 18 2026 MSVC toolchain
 
 ## Builds
 
-| Target | Command | Result |
-| --- | --- | --- |
-| Windows x64 Release | `cmake --build build/msvc-x64 --config Release` | PASS (exit 0), game/cgame/ui modules and all test targets |
-| Windows x86 Release | `cmake --build build/msvc-x86 --config Release` | PASS (exit 0), game/cgame/ui modules and all test targets |
+| Target | Result |
+| --- | --- |
+| Windows x64 Release (`build/msvc-x64`) | PASS (exit 0), game/cgame/ui modules and all test targets |
+| Windows x86 Release (`build/msvc-x86`) | PASS (exit 0), game/cgame/ui modules and all test targets |
 
 ## CTest (Release)
 
-- x64: `ctest --test-dir build/msvc-x64 -C Release --output-on-failure`: **20/20 passed** (10.71 s).
-- x86: `ctest --test-dir build/msvc-x86 -C Release --output-on-failure`: **20/20 passed** (51.31 s).
-- Includes `profile_v2`, `parazit_csv_rules`, `parazit_ncs_transport`, `parazit_stability_rules` and the new `parazit_tinfo_rules` test.
-
-## Generator checks
-
-- `python build-tools/generate_server_configs.py` - PASS (424 unique registered cvars: 372 configurable, 52 read-only/state/development; no duplicates).
-- `python build-tools/generate_client_reference.py` - PASS (564 distinct client registrations, 529 names, 87 PRZAC rules).
-- `python build-tools/generate_cvar_history.py` - PASS (1,538 historical records through 3.4.0).
+- x64: **20/20 PASS** (3.47 s).
+- x86: **20/20 PASS** (37.86 s).
+- Includes `profile_v2`, `parazit_csv_rules`, `parazit_ncs_transport`, `parazit_stability_rules`, `parazit_tinfo_rules`, `auth_mapchange`, `parazit_bleeding_rules`, `windows_module_load`.
 
 ## Python tests
 
-`python -m unittest discover -s tests -p "*_test.py"`: **53 tests ran, 52 passed**, 1 error from `crash_supervisor_test.py` because `systemd-analyze` is not available on Windows (environment blocker, unchanged).
+`python -m unittest discover -s tests -p "*_test.py"`: **51 tests ran, 50 passed, 1 error** (`crash_supervisor_test.py` on Windows requires `systemd-analyze`, unavailable).
 
-Focused suites:
+Focused suites PASS:
+- `tests/ui_redesign_test.py` (restored-UI suite): 7 tests - exact SHA-256 of all 46 v3.2.6 `pak/ui` files and `src/ui/ui_main.cpp`, removal of 3.4.0 redesign theme/hub/HUD editor/presets, preserved 3.4.0 backend markers.
+- `tests/player_profile_menu_test.py`: 6 tests.
+- `tests/configuration_release_test.py`: 5 tests.
+- `tests/stability_audit_test.py`: 33 guards.
+- `tests/omnibot_stability_test.py`: 6 tests.
+- `tests/hotpath_regression_test.py`: 5 tests.
+- `tests/combat_media_package_test.py`: 15 tests.
+- `tests/debriefing_contract_test.py`: 5 tests.
 
-- `tests/stability_audit_test.py`: 33 source guards PASS.
-- `tests/omnibot_stability_test.py`: 6 tests PASS.
-- `tests/hotpath_regression_test.py`: 5 tests PASS.
-- `tests/configuration_release_test.py`: 5 tests PASS.
-- `tests/combat_media_package_test.py`: 15 tests PASS.
-- `tests/debriefing_contract_test.py`: 5 tests PASS.
-- `tests/player_profile_menu_test.py`: 6 tests PASS.
-- `tests/ui_redesign_test.py`: 9 tests PASS.
+## Generators
 
-## Benchmarks (offline microbenchmarks)
+- `generate_server_configs.py`: PASS - 424 unique registered server cvars (372 configurable, 52 read-only/state/development).
+- `generate_client_reference.py`: PASS - 530 distinct client registrations/495 names, 87 PRZAC rules (after removal of 3.4.0 HUD editor/UI redesign cvars).
+- `generate_cvar_history.py`: PASS - 1,504 historical records through 3.4.0.
 
-- `python build-tools/benchmark_sqlite.py --output PARAZIT-3.4.0-Development-Reports/performance/sqlite_benchmark.json` - PASS. Leaderboard read 2.70 ms -> 0.19 ms (13.87x); 64-player totals flush 623.77 ms -> 8.52 ms (73.21x) versus autocommit.
-- `build/msvc-x64/Release/parazit_hotpath_benchmark.exe --json PARAZIT-3.4.0-Development-Reports/performance/hotpath_benchmark.json` - PASS. Explosive counter scan 6.70 us -> 1.80 us (3.72x); artillery hint scan 14.20 us -> 2.30 us (6.17x); NCS validation ~203.6 ns -> 55.6 ns (~3.7x).
-- Details and NOT TESTED axes: `../performance/performance-summary.md`.
+## Runtime validation (isolated loopback, local package)
 
-## Runtime validation (isolated, local)
-
-- Dedicated server startup + SQLite schema migration: PASS (see `runtime-server-startup.md`, earlier commit; re-verified in the new isolated run with final package).
-- Omni-Bot 0.93 lifecycle, `map_restart`, disable/enable cleanup, 60-bot 64-slot stress and map change to `radar`: PASS. `RELIABLE_OVERFLOW_LINES=0`, no crash/error lines, clean `quit` exit 0. See `runtime-omni-bot-stress.md`.
-- Stress testing exposed and fixed a real 64-slot bug: `tinfo` exceeded the 1022-byte reliable command limit for large single-team rosters; fixed with bounded legacy prefix + `tinfo2` chunking for capable clients.
+- ET:Legacy 2.86.2 dedicated server, `fs_game parazit`, port 27962, radar, `sv_maxclients 64`: loaded only final `parazit-3.4.0.pk3` and modules, no 3.2.6 references, PRZAC/SQLite/Omni-bot initialized; `getstatus` reports `PARAZIT-Mod` `3.4.0`, protocol 84.
+- Real ET:Legacy client: connected with `net_port 27963` (fixed local source-port 27960 collision with unrelated process; previous stall root cause), loaded final package, spawned/played with HUD, `/vid_restart` passed (also under 32-bot load), map changes/reconnect passed. Final restored UI screenshot shows original 3.2.6 MAIN MENU and Limbo.
+- ET 2.60b server (port 27964, `com_hunkMegs 256`, `com_zoneMegs 64`) and client (port 27965): connected/spawned/HUD, server `map_restart` re-authenticated existing SQLite user and stayed connected; stock UI-only client parse limitation documented.
+- Omni-Bot stress: 8/16/32/48/60 bots stages (5 min each) PASS; server-only 64-bot target capped at **63 bots** (`No free slots!` for 64th); final **63 bots + 1 real client for 1808 s (30.1 min)** PASS: 3066 bot kills, 959 voice events, 1 hitch 1199 ms, 0 bad/error lines, 0 reliable overflows, RAM ending 126.9 MB, CPU total 389.77 s. See `../OMNIBOT_STRESS_TEST.md`.
+- SQLite check: `user_version=2`, `quick_check=ok`, expected tables/indexes, RuntimeClient/ET260Client and bot users persisted (`evidence/sqlite_runtime_check.json`).
 
 ## Package artifacts (local, not published)
 
-Built from the final source with `python build-tools/package_release.py --platforms windows-x86 windows-x64 --output build/release-3.4.0-final`.
+Built from final source with `python build-tools/package_release.py --platforms windows-x86 windows-x64 --output build/release-3.4.0-final`.
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| `parazit-3.4.0.pk3` | 16506175 | `4ca9beb3d3299ff447f110f3bbd546a5344daea9fb9ec40ef101e9c3f0cca1dd` |
-| `parazit-3.4.0.zip` | 22250722 | `408305723678674ac89e152961c5ad513b00db6a12a768d756723d2c7de0edd1` |
+| `parazit-3.4.0.pk3` | 16095743 | `1a70fb59647776b08b814fa270a4ed22e51124b5f4824a0a0fec63dac1084bbd` |
+| `parazit-3.4.0.zip` | 21850737 | `f5586ab4bd0fc8158c6862d8aa0b57d507447014fd444fffbd90b08e30014fbd` |
 
-PK3 verified: zip integrity OK, 363 files, `parazit-3.4.0.dat` marker present, theme/profile assets present, no server-private files, databases, logs, reports, `server.cfg` or `parazit.cfg` entries.
+PK3 verified: zip integrity OK, **345 files**, `parazit-3.4.0.dat` present, original 3.2.6 `przclean` UI assets present, no `prz340` theme/hub/profile preset files, no private/runtime entries.
 
 Module SHA-256 (final package):
-
-- `qagame_mp_x86.dll`: `712d835644907680d8ac8ccd11ee6f5423dfff5427e77803f6fa69899db88d89`
-- `cgame_mp_x86.dll`: `0488914838dee6bb4003390ce53f1fefaacbf33508d5d5ff791dcebea14f0f0c`
-- `ui_mp_x86.dll`: `bf15bf1690bc946d402e44fcfaee64c3510deda9741f01ba2a659c21148bc18a`
-- `qagame_mp_x64.dll`: `8ff693a21ba18a62e3781d6f368c29c97cc5ce14c42042c2043bd6a56cd5679c`
-- `cgame_mp_x64.dll`: `3798427173958cd615c92ef581717f1467b100cc26eebd9ba8576681c944bc9d`
-- `ui_mp_x64.dll`: `d2bead993097d6560d8d3f08b0dcb8ef38c4170554b04d90ae268728a5d68939`
+- `qagame_mp_x86.dll`: `fbafefe923f2146f41c6ba2aaf0809dfbc55858002a9727556e2dd3eebbf3a20`
+- `cgame_mp_x86.dll`: `b8c96d4c62a9105a5ee2f8453bc5976267cf61d8c20364974d5148f92dcbcefd`
+- `ui_mp_x86.dll`: `1be04f0a015b251eb646876054d042e04d6ba1548a7a9a8f9e0c23843df7853c`
+- `qagame_mp_x64.dll`: `6e7ba183183762e7e7dfaf8844bbe7243b4d0f5becc42f98019d15aefd512c2e`
+- `cgame_mp_x64.dll`: `3f901fc4cd4c8a3b8bd4ce7b0625e12339a893591925df1ab3649ebd9ca6eefa`
+- `ui_mp_x64.dll`: `6b2da8a00fcb7591f25f8176929867476eed5196c5ea91927376ea2259f65269`
 
 ## Not performed / blocked
 
-- Linux x86/x64/ARM64, macOS Intel/Apple Silicon, Android and WASM builds: NOT TESTED locally (no toolchains installed; CI workflows cover these platforms when executed).
-- Graphical client interactive menu walkthrough, live `tinfo2` chunk reception, client `vid_restart`/reconnect synchronization and in-game hitbox visual validation: NOT TESTED/BLOCKED in this environment (client launched to renderer/UI load but unattended `+connect` did not complete).
-- Full two-client human gameplay regression smoke: NOT TESTED.
-- Linux `crash_supervisor_test`: BLOCKED on Windows (`systemd-analyze` absent).
+- In-game hitbox modes 4/5/6 visual validation: NOT TESTED.
+- Full restored-UI click-through/resolutions; campaign/nextmap/backup restore/CSV live file/PRZAC retention runtime; 3.2.6-vs-3.4.0 live FPS/memory/network comparison; Linux/macOS/Android/WASM builds; Linux `crash_supervisor_test`: NOT TESTED/BLOCKED as detailed in `../RELEASE_READINESS.md`.

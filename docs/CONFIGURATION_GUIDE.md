@@ -161,35 +161,31 @@ Client: `/seta cg_parazitTracerHD 1` for the optional original gradient on exist
 
 Enable `set g_parazitTacticalPing "1"` on the test server. Players can use `/vsay_team TacticalPing` or `/tacticalping`, or bind a preferred key to `vsay_team TacticalPing`. This is a fixed map-surface ping, not a player tracking marker. The sender and live teammates receive one five-second marker and a team chat notice; ignored senders, spectators and enemies receive nothing. Client `cg_parazitTacticalPing 1` controls presentation. No new voice audio.
 
-## 3.4.0 Development candidate - native UI, Profile 2.0 and operations
+## 3.4.0 Development candidate - restored 3.2.6 interface, Profile 2.0 backend and operations
 
-The 3.4.0 candidate keeps the 3.2.6 gameplay baseline and adds native tooling. It is not published as Stable; see `PARAZIT-3.4.0-Development-Reports/README.md` for what was compiled, tested and left for runtime validation.
+The 3.4.0 candidate keeps the 3.2.6 gameplay baseline and the original 3.2.6 Stable menus and visual interface. It is not published as Stable; see `PARAZIT-3.4.0-Development-Reports/README.md` for what was compiled, tested and left for runtime validation.
 
-### Native interface and tools
+### Interface and menus
 
-- `PARAZIT-Mod` now uses original generated theme textures in `ui/prz340/` (black, anthracite, dark red) and the `^1PA^3RAZ^4IT^2-Clan` branding in the main, in-game and settings menus. No external media package is required.
-- The in-game menu (`ESC`) lists Resume Game, Team & Class, Settings, Player Profile, Voting, PRZAC Security, Server Information, Administration, Config Profiles, Minimize Game, Disconnect and Quit Game.
-- Settings includes HUD Editor, Crosshair Selector, Graphics Profiles, Client CVAR Configurator, Weapon Information and the existing menu pages.
-- HUD Editor edits three optional live widgets: clock (`cg_parazitHudClock`, X/Y/Scale/Opacity), match stats (`cg_parazitHudStats`, X/Y/Scale/Opacity) and performance (`cg_parazitHudPerf`, X/Y/Scale/Opacity). Coordinates are 640x480 virtual pixels. Save writes `parazit_hud.cfg`, Load executes it and Reset restores defaults.
-- Crosshair Selector previews `cg_drawCrosshair` (-1 off, 0-15 shipped reticles), `cg_crosshairSize` (16-96), `cg_crosshairAlpha` (0.0-1.0), `cg_crosshairColor`, `cg_crosshairHealth` and `cg_crosshairPulse` before entering a match.
-- Client CVAR Configurator lists only registered client CVARs from the native table, with category and search filters, toggle/next and reset-to-default. Forced PRZAC/server rules remain authoritative.
-- Graphics profiles execute shipped client configs `parazit_profile_low.cfg`, `parazit_profile_balanced.cfg`, `parazit_profile_high.cfg` and `parazit_profile_ultra.cfg`. Custom profiles can be saved, loaded, backed up and restored as `parazit_profile_custom.cfg` / `parazit_profile_backup.cfg` in the writable mod folder. These are client-side visual preferences and are not added to ForceCvar.
+- The main menu, in-game menu, Limbo menu, vote menu, key bindings, graphics/display settings, HUD options, general options, controls, fonts, colors, backgrounds, textures, layout and PARAZIT-Clan branding are restored directly from PARAZIT-Mod 3.2.6 Stable (`pak/ui` and `src/ui/ui_main.cpp` match the 3.2.6 Stable source/PK3 assets exactly).
+- The 3.4.0 redesign theme (`ui/prz340/`), unified hub (`parazit_hub.menu`), HUD editor widgets, crosshair selector, client CVAR configurator and graphics profile presets were removed; 3.4.0 keeps the original 3.2.6 menus unchanged.
+- All 3.4.0 server/client backend improvements remain: stability fixes, NCS/XCS/RPCS transport and `tinfo2` chunking/legacy fallback, reliable command overflow protection, hitbox and antilag improvements, Omni-Bot lifecycle fixes, SQLite optimizations, Profile 2.0 data backend and PRZAC security/CSV reports.
 
-### Player Profile 2.0
+### Player Profile 2.0 backend
 
 - Existing `parazit.db` data is preserved; additive tables are created with `PRAGMA user_version = 2`: `player_meta`, `player_records`, `player_weapon_stats`, `match_history` and `player_achievements`.
 - Eligible persisted matches record per-weapon kills/headshots/hits/shots, newest-first match history (default 200 rows per account, `g_parazitMatchHistoryLimit` clamped 10-2000), personal records and assists. Lifetime totals and progression logic remain in the existing tables and are saved in transactions.
 - Achievements unlock with configurable thresholds: `g_parazitAchKills1` (100), `g_parazitAchKills2` (500), `g_parazitAchKills3` (1000), `g_parazitAchHeadshots` (50), `g_parazitAchAssists` (25), `g_parazitAchWins` (25), `g_parazitAchKillstreak` (5), `g_parazitAchPlaytimeHours` (10), `g_parazitAchPrestige` (1). Achievement unlocks are idempotent.
-- Prestige is claimed from the Player Profile customize/settings page (button sends `parazit_profile_prestige`). Each prestige requires one completed 12-rank cycle (`g_parazitRankStep * 12` eligible kills); the server validates the claim. Prestige is permanent and never resets lifetime statistics.
+- The Player Profile customize/settings page exposes the original 3.2.6 profile controls. The 3.4.0 backend additionally supports `parazit_profile_prestige`: each prestige requires one completed 12-rank cycle (`g_parazitRankStep * 12` eligible kills); the server validates the claim and prestige is permanent without resetting lifetime statistics.
 - Privacy is stored in `player_meta.privacy_mask`: 0 public, 1 hide from leaderboards, 2 reserved for history privacy, 3 both. The leaderboard query excludes mask bit 0; profile save accepts the optional fourth privacy argument while older three-argument clients keep their existing value.
 - Database integrity is checked with `PRAGMA quick_check` on open; scheduled/verified backups remain unchanged. To migrate, back up `parazit.db`, install the 3.4.0 modules/PK3 and start the server once (the schema is additive). Rollback: stop, restore the backed-up 3.2.6 database/modules/PK3; the added tables can be left in the backup copy, and no existing columns are dropped by this migration.
 
-### PRZAC 2.0 and administration panels
+### PRZAC 2.0 backend and operations
 
 - `przac_logRetentionDays` (default 30; 0 disables pruning; positive values clamped 1-3650) prunes timestamped lines from the configured PRZAC log at PRZAC initialization. Lines without a valid `[YYYY-MM-DD HH:MM:SS]` timestamp are preserved. ForceCvar behavior is independent of PRZAC scanning.
-- Native PRZAC Security page queries `securitypanel`: regular players see only their own protection state and retention; evidence/review permission is required for aggregate flagged-client counts, recorded events and loaded MD5 rule count. No server credentials, raw logs or private report data are returned.
-- Authorized report reviewers can use `export reports csv` from the private evidence dashboard (or client command `reportexport`) to write a bounded, sanitized 90-day CSV history to `przac/reports/reports-<epoch>.csv`. CSV fields strip quotes/control/color codes, are uniformly quoted, and formula-leading characters are prefixed with an apostrophe. The command is rate-limited (5 seconds per slot) and reports only the relative file path.
-- Native Administration page queries `adminpanel` (requires authenticated admin level) and exposes read-only player/map/database/backup summary and existing role-validated actions (mute/unmute/kick/spectate/putteam/slap) by player slot. Server commands retain all existing permission checks and audit logging; buttons do not bypass them.
+- The server-authoritative `securitypanel` command (and its client-side response handler) remains implemented: regular players see only their own protection state and retention; evidence/review permission is required for aggregate flagged-client counts, recorded events and loaded MD5 rule count. No server credentials, raw logs or private report data are returned. The original 3.2.6 evidence/report menus remain in use.
+- Authorized report reviewers can use client command `reportexport` to write a bounded, sanitized 90-day CSV history to `przac/reports/reports-<epoch>.csv`. CSV fields strip quotes/control/color codes, are uniformly quoted, and formula-leading characters are prefixed with an apostrophe. The command is rate-limited (5 seconds per slot) and reports only the relative file path.
+- The server-authoritative `adminpanel` command and client handler remain implemented (requires authenticated admin level) and expose read-only player/map/database/backup summary plus existing role-validated actions (mute/unmute/kick/spectate/putteam/slap) by player slot. Server commands retain all existing permission checks and audit logging; the original 3.2.6 administration/chat menus are used for UI access.
 
 ### Gameplay notification switches
 

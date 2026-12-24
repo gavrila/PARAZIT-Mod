@@ -1,13 +1,20 @@
 #include "ui/menudef.h"
 
-#define WINDOW_X        12
-#define WINDOW_Y        12
-#define WINDOW_WIDTH    210
-#define WINDOW_HEIGHT   354
-#define GROUP_NAME      "grpIngameMain"
-#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/prz340/button"
+// Defines //
 
+#define WINDOW_X		16
+#define WINDOW_Y		16
+//#define WINDOW_WIDTH	128
+#define WINDOW_WIDTH	160
+#define WINDOW_HEIGHT	320
+#define GROUP_NAME		"grpIngameMain"
+
+// Macros //
+
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
 #include "ui/menumacros.h"
+
+// Main Menu //
 
 menuDef {
 	name		"ingame_main"
@@ -15,54 +22,41 @@ menuDef {
 	fullscreen	0
 	rect		WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
 	style		WINDOW_STYLE_FILLED
-
+  
 	onOpen {
+		// ydnar
 		conditionalscript ROldModeCheck 2
 			( "clearFocus ; open vid_confirm" )
 			( "clearFocus" )
 	}
-
+	
 	onEsc {
 		close ingame_main ;
 	}
 
-	itemDef { name "parazitPanel" rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/prz340/panel_main" visible 1 decoration }
-	itemDef { name "parazitHeader" rect 8 6 194 34 style WINDOW_STYLE_SHADER background "ui/prz340/header" visible 1 decoration }
-	itemDef {
-		name "parazitBrand"
-		rect 20 10 180 26
-		type ITEM_TYPE_TEXT
-		text "^1PA^3RAZ^4IT^2-Clan"
-		textfont UI_FONT_ARIBLK_27
-		textscale 0.31
-		textalign ITEM_ALIGN_CENTER
-		textalignx 88
-		textaligny 18
-		forecolor 1 1 1 1
-		visible 1
-		decoration
-	}
-	itemDef { rect 8 42 194 1 style WINDOW_STYLE_FILLED backcolor .45 .12 .12 .9 visible 1 decoration }
-	itemDef { rect 8 46 194 14 type ITEM_TYPE_TEXT cvar "ui_parazitUiFeedback" textfont UI_FONT_ARIBLK_16 textscale 0.14 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
+	itemDef { name "parazitPanel" rect 0 0 WINDOW_WIDTH WINDOW_HEIGHT style WINDOW_STYLE_SHADER background "ui/przclean/panel_main" visible 1 decoration }
+	itemDef { name "parazitHeader" rect 6 4 148 24 style WINDOW_STYLE_SHADER background "ui/przclean/main_header" visible 1 decoration }
+	itemDef { name "parazitLogo" rect 26 324 108 60 style WINDOW_STYLE_SHADER background "ui/przclean/logo" visible 1 decoration }
 
-	BUTTON( 8, 64, 194, 21, "^7RESUME GAME", .23, 15, close ingame_main )
-	BUTTON( 8, 88, 194, 21, "^7TEAM & CLASS", .23, 15, uiScript parazitTeamClass )
-	BUTTON( 8, 112, 194, 21, "^7SETTINGS", .23, 15, uiScript parazitUiOpen parazit_options )
-	BUTTON( 8, 136, 194, 21, "^7PLAYER PROFILE", .23, 15, uiScript parazitProfileNavigate ingame_main parazit_playerprofile )
+// Buttons //
 
-	BUTTONEXT( 8, 160, 194, 21, "^7VOTING", .23, 15, uiScript clientCheckVote ;
-		conditionalScript cg_ui_novote 0 ( "clearFocus ; open ingame_votedisabled" ) ( "close ingame_main ; open ingame_vote" ),
-		cvarTest "authLevel" showCVar { RL_NONE } )
-	BUTTONEXT( 8, 160, 194, 21, "^1REFEREE", .23, 15, close ingame_main ; open ingame_vote, cvarTest "authLevel" showCVar { RL_REFEREE } )
-	BUTTONEXT( 8, 160, 194, 21, "^1RCON", .23, 15, close ingame_main ; open ingame_vote, cvarTest "authLevel" showCVar { RL_RCON } )
-
-	BUTTON( 8, 184, 194, 21, "^7PRZAC SECURITY", .23, 15, uiScript parazitUiOpen parazit_security )
-	BUTTON( 8, 208, 194, 21, "^7SERVER INFORMATION", .23, 15, uiScript parazitUiOpen parazit_serverinfo )
-	BUTTON( 8, 232, 194, 21, "^7ADMINISTRATION", .23, 15, uiScript parazitUiOpen parazit_admin )
-	BUTTON( 8, 256, 194, 21, "^7CONFIG PROFILES", .23, 15, uiScript parazitUiOpen parazit_config_profiles )
-	BUTTON( 8, 280, 194, 21, "^7MINIMIZE GAME", .23, 15, close ingame_main ; exec "minimize" )
-	BUTTON( 8, 304, 194, 21, "^9DISCONNECT", .23, 15, uiScript parazitDisconnect )
-	BUTTON( 8, 328, 94, 20, "^7CONSOLE", .19, 14, close ingame_main ; exec "toggleconsole" )
-	BUTTON( 108, 328, 94, 20, "^7SCORE", .20, 14, close ingame_main ; exec "+scores" )
-	itemDef { name "parazitLogo" rect 118 12 84 26 style WINDOW_STYLE_SHADER background "ui/prz340/logo" visible 1 decoration }
+	BUTTONEXT( 6, 32, WINDOW_WIDTH-12, 18, "^7VOTE", .3, 14, uiScript clientCheckVote ; 
+															conditionalScript cg_ui_novote 0
+																( "clearFocus ; open ingame_votedisabled" )
+																( "close ingame_main ; open ingame_vote" ),
+															cvarTest "authLevel" showCVar { RL_NONE } )
+	BUTTONEXT( 6, 32, WINDOW_WIDTH-12, 18, "^1REFEREE", .3, 14, close ingame_main ; open ingame_vote, cvarTest "authLevel" showCVar { RL_REFEREE } )
+	BUTTONEXT( 6, 32, WINDOW_WIDTH-12, 18, "^1RCON", .3, 14, close ingame_main ; open ingame_vote, cvarTest "authLevel" showCVar { RL_RCON } )
+	BUTTON( 6, 56,  WINDOW_WIDTH-12, 18, "^7LIMBO MENU", .3, 14, close ingame_main ; exec "openlimbomenu" )
+	BUTTON( 6, 80,  WINDOW_WIDTH-12, 18, "^7OPTIONS", .3, 14, close ingame_main ; open options )
+	BUTTON( 6, 104, WINDOW_WIDTH-12, 18, "^dPARAZIT OPTIONS ", .3, 14, close ingame_main ; open parazit_options )
+	BUTTON( 6, 128, WINDOW_WIDTH-12, 18, "^7MINIMIZE", .3, 14, close ingame_main ; exec "minimize" )
+	BUTTON( 6, 152, WINDOW_WIDTH-12, 18, "^7SERVER INFO", .3, 14, clearFocus ; open ingame_serverinfo )
+	BUTTON( 6, 176, WINDOW_WIDTH-82, 18, "^7SCORE", .3, 14, close ingame_main ; exec "+scores" )
+	BUTTON( 86, 176, WINDOW_WIDTH-92, 18, "^7CONSOLE", .3, 14, close ingame_main ; exec "toggleconsole" )
+	BUTTON( 6, 200, WINDOW_WIDTH-12, 18, "^7CLOSE MENU", .3, 14, close ingame_main  )
+	BUTTON( 6, 224, WINDOW_WIDTH-12, 18, "^9DISCONNECT", .3, 14, clearFocus ; open ingame_disconnect )
+	BUTTON( 6, 248, WINDOW_WIDTH-12, 18, "^9EXIT GAME", .3, 14, close ingame_main ; open quit )
+	BUTTON( 6, 272, WINDOW_WIDTH-12, 18, "^7CREDITS", .3, 14, setcvar ui_przCreditsBack 1 ; close ingame_main ; open credits_parazit )
+	BUTTON( 6, 296, WINDOW_WIDTH-12, 18, "^7PLAYER PROFILE", .3, 14, uiScript parazitProfileNavigate ingame_main parazit_playerprofile )
 }

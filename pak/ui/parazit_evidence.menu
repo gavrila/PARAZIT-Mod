@@ -1,6 +1,6 @@
 #include "ui/menudef.h"
 #define GROUP_NAME "grpParazitEvidence"
-#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/prz340/button"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
 #include "ui/menumacros.h"
 
 menuDef {
@@ -39,7 +39,6 @@ menuDef {
     itemDef { rect 16 299 488 16 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceMP40" textfont UI_FONT_COURBD_21 textscale .18 textaligny 12 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
     itemDef { rect 16 316 488 16 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceThompson" textfont UI_FONT_COURBD_21 textscale .18 textaligny 12 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
     itemDef { rect 16 333 488 16 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceSten" textfont UI_FONT_COURBD_21 textscale .18 textaligny 12 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
-    itemDef { rect 16 353 488 15 type ITEM_TYPE_TEXT cvar "ui_parazitReportFeedback" textfont UI_FONT_ARIBLK_16 textscale .18 textaligny 11 fitText 1 forecolor 1 .85 .5 1 visible 1 decoration }
-    BUTTON( 16, 373, 300, 22, "EXPORT REPORTS CSV (REVIEW)", .20, 16, uiScript parazitReportExport )
-    BUTTON( 324, 373, 180, 22, "BACK", .22, 16, uiScript parazitEvidenceClose ; close parazit_evidence ; open parazit_options )
+    LABELWHITE( 16, 353, 488, 14, "Snapshot expires after 30 seconds. No automatic enforcement.", .18, ITEM_ALIGN_LEFT, 0, 10 )
+    BUTTON( 16, 373, 488, 22, "BACK", .22, 16, uiScript parazitEvidenceClose ; close parazit_evidence ; open parazit_options )
 }

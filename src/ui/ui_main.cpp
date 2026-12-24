@@ -8,9 +8,6 @@ USER INTERFACE MAIN
 
 #include <bgame/impl.h>
 #include <bgame/parazit_report_rules.h>
-#include <algorithm>
-#include <cctype>
-#include <cstring>
 
 // NERVE - SMF
 #define AXIS_TEAM		0
@@ -1333,26 +1330,22 @@ static void UI_ApplyParazitMenuArt() {
 			if (front) {
 				if (!Q_stricmp(window.name, "window")) {
 					shader = trap_Cvar_VariableValue("ui_parazitDynamicBackground") != 0.0f
-						? "ui/prz340/panel_main_dynamic" : "ui/prz340/panel_main";
+						? "ui/przclean/panel_main_dynamic" : "ui/przclean/panel_main";
 				}
-				if (!Q_stricmp(window.name, "titlebar") || !Q_stricmp(window.name, "titlebargradient"))
-					shader = "ui/prz340/header";
+				if (!Q_stricmp(window.name, "titlebar")) shader = "ui/przclean/header";
 				if (!Q_stricmp(window.name, "et_logo")) {
 					shader = trap_Cvar_VariableValue("ui_parazitAnimatedLogo") != 0.0f
-						? "ui/prz340/logo_animated" : "ui/prz340/logo";
+						? "ui/przclean/logo_animated" : "ui/przclean/logo";
 				}
-				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/prz340/button";
+				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/przclean/button";
 			} else if (voice) {
-				if (!Q_stricmp(window.name, "window")) shader = "ui/prz340/chat_panel";
-				if (!Q_stricmp(window.name, "windowtitle")) shader = "ui/prz340/chat_clan_header";
+				if (!Q_stricmp(window.name, "window")) shader = "ui/przclean/chat_panel";
+				if (!Q_stricmp(window.name, "windowtitle")) shader = "ui/przclean/chat_clan_header";
 			} else if (chat || adminChat) {
-				if (!Q_stricmpn(window.name, "subwindowblacktitle", 19)) shader = "ui/prz340/header";
-				else if (!Q_stricmpn(window.name, "subwindowblack", 14)) shader = "ui/prz340/panel_dock";
-				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/prz340/button";
+				if (!Q_stricmpn(window.name, "subwindowblacktitle", 19)) shader = "ui/przclean/header";
+				else if (!Q_stricmpn(window.name, "subwindowblack", 14)) shader = "ui/przclean/panel_dock";
+				if (menu->items[i]->type == ITEM_TYPE_BUTTON) shader = "ui/przclean/button";
 			}
-			// Apply the dark PARAZIT palette to standard menu navigation buttons too.
-			if (!front && !voice && !chat && !adminChat && menu->items[i]->type == ITEM_TYPE_BUTTON &&
-				!Q_stricmp(menu->window.name, "parazit_main")) shader = "ui/prz340/button";
 			if (shader) {
 				const qhandle_t art = trap_R_RegisterShaderNoMip(shader);
 				if (!art) continue;
@@ -1436,8 +1429,6 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
     if (!Menus_FindByName("parazit_keys")) UI_ParseMenu("ui/parazit_keys.menu");
     if (!Menus_FindByName("parazit_report")) UI_ParseMenu("ui/parazit_report.menu");
     if (!Menus_FindByName("parazit_evidence")) UI_ParseMenu("ui/parazit_evidence.menu");
-    if (!Menus_FindByName("parazit_security")) UI_ParseMenu("ui/parazit_hub.menu");
-    if (!Menus_FindByName("parazit_crosshair")) UI_ParseMenu("ui/parazit_hub.menu");
 
 	UI_ApplyParazitMenuArt();
 	Com_DPrintf("UI menu load time = %d milli seconds\n", trap_Milliseconds() - start);
@@ -3107,146 +3098,6 @@ static void UI_ParseGLConfig( void ) {
 	uiInfo.numGlInfoLines += 4;	// vendor, version and pixelformat + a whiteline
 }
 
-// ---------------------------------------------------------------------------
-// PARAZIT 3.3.0 native client CVAR configurator. Only registered client
-// settings from the static table below are exposed; changes are applied with
-// trap_Cvar_Set so the engine/cgame update paths remain authoritative.
-// ---------------------------------------------------------------------------
-namespace {
-struct ParazitClientCvar {
-    const char* name;
-    int category;       // 1 Display, 2 HUD, 3 Crosshair, 4 Audio, 5 Network
-    int kind;           // 0 boolean, 1 integer, 2 float
-    float minValue;
-    float maxValue;
-    float step;
-    const char* defaultValue;
-};
-
-const ParazitClientCvar parazitClientCvars[] = {
-    {"cg_draw2D",                 1, 0, 0, 1, 1, "1"},
-    {"cg_drawFPS",                1, 0, 0, 1, 1, "0"},
-    {"cg_drawPing",               1, 0, 0, 1, 1, "0"},
-    {"cg_drawClock",              1, 1, 0, 2, 1, "0"},
-    {"cg_lagometer",              1, 0, 0, 1, 1, "0"},
-    {"cg_drawSpeed",              1, 1, 0, 6, 1, "0"},
-    {"cg_mapZoom",                1, 2, 1, 7.43f, 0.25f, "5.159"},
-    {"cg_althud",                 2, 0, 0, 1, 1, "1"},
-    {"cg_liveStats",              2, 0, 0, 1, 1, "0"},
-    {"cg_compactSelector",        2, 0, 0, 1, 1, "0"},
-    {"cg_advancedHealthIndicator",2, 0, 0, 1, 1, "0"},
-    {"cg_constructionProgress",   2, 0, 0, 1, 1, "0"},
-    {"cg_hitmarker",              2, 0, 0, 1, 1, "0"},
-    {"cg_damageIndicator",        2, 0, 0, 1, 1, "0"},
-    {"cg_parazitObjectiveProgress",2,0, 0, 1, 1, "0"},
-    {"cg_parazitSuppression",     2, 0, 0, 1, 1, "0"},
-    {"cg_hudAlpha",               2, 2, 0.1f, 1.f, 0.1f, "1.0"},
-    {"cg_watermarkOpacity",       2, 2, 0.f, 1.f, 0.1f, "1.0"},
-    {"cg_drawCrosshair",          3, 1, -1, 15, 1, "1"},
-    {"cg_crosshairSize",          3, 1, 16, 96, 8, "48"},
-    {"cg_crosshairHealth",        3, 0, 0, 1, 1, "0"},
-    {"cg_crosshairPulse",         3, 0, 0, 1, 1, "1"},
-    {"cg_crosshairAlpha",         3, 2, 0.f, 1.f, 0.1f, "1.0"},
-    {"s_volume",                  4, 2, 0.f, 1.f, 0.1f, "0.8"},
-    {"cg_hitsounds",              4, 0, 0, 1, 1, "1"},
-    {"cg_killspreesounds",        4, 0, 0, 1, 1, "1"},
-    {"cg_noVoiceChats",           4, 0, 0, 1, 1, "0"},
-    {"cg_noVoiceText",            4, 0, 0, 1, 1, "0"},
-    {"cg_pmblock",                4, 0, 0, 1, 1, "0"},
-    {"cg_announcer",              4, 0, 0, 1, 1, "1"},
-    {"rate",                      5, 1, 25000, 90000, 5000, "25000"},
-    {"snaps",                     5, 1, 20, 40, 20, "20"},
-    {"cl_maxpackets",             5, 1, 30, 100, 10, "30"},
-    {"cg_autoRate",               5, 1, 0, 2, 1, "1"},
-    {"cg_delag",                  5, 0, 0, 1, 1, "1"},
-    {"cg_optimizePrediction",     5, 0, 0, 1, 1, "1"},
-};
-constexpr int parazitClientCvarCount = sizeof(parazitClientCvars) / sizeof(parazitClientCvars[0]);
-constexpr int parazitCvarCategories = 5;
-
-bool ParazitCvarMatches(const ParazitClientCvar& entry, int category, const char* search) {
-    if (category > 0 && entry.category != category) return false;
-    if (!search || !*search) return true;
-    char needle[32];
-    Q_strncpyz(needle, search, sizeof(needle));
-    for (char* p = needle; *p; ++p) *p = (char)tolower((unsigned char)*p);
-    char haystack[96];
-    Com_sprintf(haystack, sizeof(haystack), "%s %s %s", entry.name,
-        entry.category == 1 ? "display" : entry.category == 2 ? "hud" :
-        entry.category == 3 ? "crosshair" : entry.category == 4 ? "audio" : "network",
-        entry.kind == 0 ? "bool" : entry.kind == 1 ? "integer" : "float");
-    for (char* p = haystack; *p; ++p) *p = (char)tolower((unsigned char)*p);
-    return strstr(haystack, needle) != NULL;
-}
-
-int ParazitCvarFilter(int indices[], int capacity, int category, const char* search) {
-    int count = 0;
-    for (int i = 0; i < parazitClientCvarCount && count < capacity; ++i) {
-        if (ParazitCvarMatches(parazitClientCvars[i], category, search)) indices[count++] = i;
-    }
-    return count;
-}
-
-int ParazitCvarCategory(void) {
-    return std::clamp(int(trap_Cvar_VariableValue("ui_parazitCvarCategory")), 0, parazitCvarCategories);
-}
-
-int ParazitCvarSelectedIndex(int count) {
-    if (count <= 0) return 0;
-    return std::clamp(int(trap_Cvar_VariableValue("ui_parazitCvarIndex")), 0, count - 1);
-}
-
-void ParazitApplyCvar(const ParazitClientCvar& entry, bool reset) {
-    char value[64];
-    if (reset) {
-        Q_strncpyz(value, entry.defaultValue, sizeof(value));
-    } else if (entry.kind == 0) {
-        const int current = int(trap_Cvar_VariableValue(entry.name)) != 0 ? 1 : 0;
-        Q_strncpyz(value, current ? "0" : "1", sizeof(value));
-    } else {
-        const float current = trap_Cvar_VariableValue(entry.name);
-        float next = current + entry.step;
-        if (next > entry.maxValue + 0.0001f) next = entry.minValue;
-        if (next < entry.minValue) next = entry.minValue;
-        if (entry.kind == 1) Com_sprintf(value, sizeof(value), "%d", int(next + (next >= 0 ? 0.5f : -0.5f)));
-        else Com_sprintf(value, sizeof(value), "%.2f", next);
-    }
-    trap_Cvar_Set(entry.name, value);
-    trap_Cvar_Set("ui_parazitCvarStatus", va("%s = %s", entry.name, value));
-}
-
-void UI_ParazitDrawCvarList(const rectDef_t* rect) {
-    int indices[64];
-    const int category = ParazitCvarCategory();
-    char search[32] = {};
-    trap_Cvar_VariableStringBuffer("ui_parazitCvarSearch", search, sizeof(search));
-    const int count = ParazitCvarFilter(indices, 64, category, search);
-    const int selected = ParazitCvarSelectedIndex(count);
-    int first = 0;
-    if (selected >= 10) first = selected - 9;
-    UI_FillRect(rect->x, rect->y, rect->w, rect->h, colorBlack);
-    static vec4_t rowText = {0.86f, 0.88f, 0.88f, 1.f};
-    static vec4_t rowSelected = {0.36f, 0.07f, 0.07f, 0.95f};
-    static vec4_t rowValue = {0.96f, 0.80f, 0.38f, 1.f};
-    if (!count) {
-        Text_Paint(rect->x + 8, rect->y + 18, 0.22f, rowText, "No matching registered client CVAR.", 0, 0, 0);
-        return;
-    }
-    for (int row = 0; row < 10 && first + row < count; ++row) {
-        const int filteredIndex = first + row;
-        const auto& entry = parazitClientCvars[indices[filteredIndex]];
-        const float y = rect->y + 4.f + row * 16.f;
-        if (filteredIndex == selected) UI_FillRect(rect->x + 2, y - 1, rect->w - 4, 15, rowSelected);
-        char current[64] = {};
-        trap_Cvar_VariableStringBuffer(entry.name, current, sizeof(current));
-        char line[160];
-        Com_sprintf(line, sizeof(line), "%s%s", filteredIndex == selected ? "> " : "  ", entry.name);
-        Text_Paint(rect->x + 6, y + 11, 0.19f, rowText, line, 0, 0, 0);
-        Text_Paint(rect->x + rect->w * 0.63f, y + 11, 0.19f, rowValue, current, 0, 0, 0);
-    }
-}
-} // namespace
-
 // FIXME: table drive
 //
 static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float text_y, int ownerDraw, int ownerDrawFlags, int align, float special, float scale, vec4_t color, qhandle_t shader, int textStyle) {
@@ -3303,38 +3154,6 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
 			UI_AdjustFrom640(&rect.x, &rect.y, &rect.w, &rect.h);
 			trap_R_DrawStretchPic(rect.x, rect.y, rect.w, rect.h, s, t, s + 1.f / 16.f,
 				t + 1.f / 16.f, trap_R_RegisterShaderNoMip("gfx/flags/world_flags"));
-			break;
-		}
-		case UI_PARAZIT_CROSSHAIR_PREVIEW: {
-			// Live preview for the Crosshair selector. Reads the same archived
-			// client cvars that CG_DrawCrosshair uses in game.
-			UI_FillRect(rect.x, rect.y, rect.w, rect.h, colorBlack);
-			_UI_DrawRect(rect.x, rect.y, rect.w, rect.h, 1, colorWhite);
-			const int raw = int(trap_Cvar_VariableValue("cg_drawCrosshair"));
-			if (raw < 0) {
-				Text_Paint(rect.x + rect.w * 0.5f - 12, rect.y + rect.h * 0.5f + 4, 0.24f,
-				           colorWhite, "OFF", 0, 0, 0);
-				break;
-			}
-			const int index = raw % NUM_CROSSHAIRS;
-			const qhandle_t preview = uiInfo.uiDC.Assets.crosshairShader[index];
-			if (!preview) break;
-			char colorName[32] = "White";
-			trap_Cvar_VariableStringBuffer("cg_crosshairColor", colorName, sizeof(colorName));
-			float parsed[4] = {1.f, 1.f, 1.f, 1.f};
-			const float alpha = std::clamp(trap_Cvar_VariableValue("cg_crosshairAlpha"), 0.f, 1.f);
-			BG_setCrosshair(colorName, parsed, alpha, "cg_crosshairColor");
-			const float size = std::clamp(trap_Cvar_VariableValue("cg_crosshairSize"), 16.f, 96.f);
-			const float scale = (std::min)(rect.w, rect.h) / 130.f;
-			const float drawSize = size * scale;
-			trap_R_SetColor(parsed);
-			UI_DrawHandlePic(rect.x + (rect.w - drawSize) * 0.5f,
-			                 rect.y + (rect.h - drawSize) * 0.5f, drawSize, drawSize, preview);
-			trap_R_SetColor(NULL);
-			break;
-		}
-		case UI_PARAZIT_CVAR_LIST: {
-			UI_ParazitDrawCvarList(&rect);
 			break;
 		}
 		case UI_HANDICAP:
@@ -4647,282 +4466,6 @@ void UI_Update(const char *name) {
 UI_RunMenuScript
 ==============
 */
-// ---------------------------------------------------------------------------
-// PARAZIT 3.3.0 UI command handlers: unified hub, config profiles, HUD layout,
-// CVAR configurator, server info and administration panel actions.
-// ---------------------------------------------------------------------------
-static bool UI_Active(void) {
-	uiClientState_t state;
-	trap_GetClientState(&state);
-	return state.connState == CA_ACTIVE;
-}
-
-static void UI_OpenWithFallback(const char* menuName) {
-	menuDef_t* menu = Menus_FindByName(menuName);
-	if (!menu) {
-		trap_Cvar_Set("ui_parazitUiFeedback", va("Menu unavailable: %s", menuName));
-		return;
-	}
-	Menus_CloseAll();
-	Menus_ActivateByName(menuName, qtrue);
-}
-
-static void UI_SendAdminAction(const char* action) {
-	if (!UI_Active()) {
-		trap_Cvar_Set("ui_parazitUiFeedback", "Join a server before using administrative actions.");
-		return;
-	}
-	const int index = uiInfo.playerIndex;
-	if (index < 0 || index >= uiInfo.playerCount) {
-		trap_Cvar_Set("ui_parazitUiFeedback", "Select a connected player first.");
-		return;
-	}
-	const int slot = uiInfo.playerClientNums[index];
-	if (slot < 0 || slot >= MAX_CLIENTS) {
-		trap_Cvar_Set("ui_parazitUiFeedback", "Selected slot is no longer valid.");
-		return;
-	}
-	char command[128] = {};
-	if (!Q_stricmp(action, "mute")) Com_sprintf(command, sizeof(command), "mute %d", slot);
-	else if (!Q_stricmp(action, "unmute")) Com_sprintf(command, sizeof(command), "unmute %d", slot);
-	else if (!Q_stricmp(action, "kick")) Com_sprintf(command, sizeof(command), "kick %d administrative action", slot);
-	else if (!Q_stricmp(action, "spectate")) Com_sprintf(command, sizeof(command), "putteam %d s", slot);
-	else if (!Q_stricmp(action, "axis")) Com_sprintf(command, sizeof(command), "putteam %d r", slot);
-	else if (!Q_stricmp(action, "allies")) Com_sprintf(command, sizeof(command), "putteam %d b", slot);
-	else if (!Q_stricmp(action, "slap")) Com_sprintf(command, sizeof(command), "slap %d 10", slot);
-	if (!command[0]) return;
-	trap_Cvar_Set("ui_parazitUiFeedback", va("Requested validated server action: %s", action));
-	trap_Cmd_ExecuteText(EXEC_APPEND, va("parazitAdminCmd %s %d\n", action, slot));
-}
-
-static void UI_RefreshServerInfo(void) {
-	char info[MAX_INFO_STRING] = {};
-	char buf[512];
-	trap_GetConfigString(CS_SERVERINFO, info, sizeof(info));
-	if (!info[0]) {
-		trap_Cvar_Set("ui_parazitServerName", "Not connected");
-		trap_Cvar_Set("ui_parazitServerMap", "-");
-		trap_Cvar_Set("ui_parazitServerMode", "-");
-		trap_Cvar_Set("ui_parazitServerPlayers", "0");
-		trap_Cvar_Set("ui_parazitServerStatus", "Connect to a server to view live server information.");
-		return;
-	}
-	auto field = [&](const char* key, const char* fallback) {
-		const char* value = Info_ValueForKey(info, key);
-		return (value && *value) ? value : fallback;
-	};
-	trap_Cvar_Set("ui_parazitServerName", field("sv_hostname", "PARAZIT server"));
-	trap_Cvar_Set("ui_parazitServerMap", field("mapname", "unknown"));
-	const char* gt = field("g_gametype", "0");
-	const char* gtName = !strcmp(gt, "2") ? "Objective" : !strcmp(gt, "3") ? "Stopwatch" :
-		!strcmp(gt, "4") ? "Campaign" : !strcmp(gt, "5") ? "Last Man Standing" : "Custom";
-	trap_Cvar_Set("ui_parazitServerMode", gtName);
-	const char* maxClients = field("sv_maxclients", "0");
-	int connected = 0;
-	for (int n = 0; n < MAX_CLIENTS; ++n) {
-		if (trap_GetConfigString(CS_PLAYERS + n, buf, sizeof(buf)) > 0 && buf[0])
-			++connected;
-	}
-	trap_Cvar_Set("ui_parazitServerPlayers", va("%d / %s", connected, maxClients));
-	trap_Cvar_Set("ui_parazitServerStatus", "Live server configuration string snapshot.");
-}
-
-static void UI_ParazitScript(const char* name, char** args) {
-	if (!Q_stricmp(name, "parazitResume")) {
-		if (UI_Active()) Menus_CloseAll();
-		else UI_OpenWithFallback("playonline");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitTeamClass")) {
-		if (!UI_Active()) {
-			trap_Cvar_Set("ui_parazitUiFeedback", "Join a server to choose a team and class.");
-			return;
-		}
-		Menus_CloseAll();
-		trap_Cmd_ExecuteText(EXEC_APPEND, "openlimbomenu\n");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitDisconnect")) {
-		if (!UI_Active()) {
-			trap_Cvar_Set("ui_parazitUiFeedback", "Not connected to a server.");
-			return;
-		}
-		UI_OpenWithFallback("ingame_disconnect");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitBackFromSub")) {
-		if (UI_Active()) UI_OpenWithFallback("ingame_main");
-		else UI_OpenWithFallback("main");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitHubOpen")) {
-		trap_Cvar_Set("ui_parazitUiFeedback", "");
-		if (UI_Active()) UI_OpenWithFallback("ingame_main");
-		else UI_OpenWithFallback("parazit_main");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitOpenIfActive")) {
-		const char *target = NULL;
-		if (!String_Parse(args, &target)) return;
-		if (!UI_Active()) {
-			trap_Cvar_Set("ui_parazitUiFeedback", "Join a server to use this section.");
-			return;
-		}
-		UI_OpenWithFallback(target);
-		return;
-	}
-	if (!Q_stricmp(name, "parazitUiOpen")) {
-		const char *target = NULL;
-		if (String_Parse(args, &target)) UI_OpenWithFallback(target);
-		return;
-	}
-	if (!Q_stricmp(name, "parazitHudSave")) {
-		trap_Cmd_ExecuteText(EXEC_APPEND, "writeconfig parazit_hud.cfg\n");
-		trap_Cvar_Set("ui_parazitUiFeedback", "HUD layout saved to parazit_hud.cfg.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitHudLoad")) {
-		trap_Cmd_ExecuteText(EXEC_APPEND, "exec parazit_hud.cfg\n");
-		trap_Cvar_Set("ui_parazitUiFeedback", "HUD layout loaded from parazit_hud.cfg.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitHudReset")) {
-		static const char* const defaults[][2] = {
-			{"cg_parazitHudClock", "0"}, {"cg_parazitHudClockX", "32"}, {"cg_parazitHudClockY", "112"},
-			{"cg_parazitHudClockScale", "100"}, {"cg_parazitHudClockOpacity", "90"},
-			{"cg_parazitHudStats", "0"}, {"cg_parazitHudStatsX", "32"}, {"cg_parazitHudStatsY", "70"},
-			{"cg_parazitHudStatsScale", "100"}, {"cg_parazitHudStatsOpacity", "90"},
-			{"cg_parazitHudPerf", "0"}, {"cg_parazitHudPerfX", "520"}, {"cg_parazitHudPerfY", "70"},
-			{"cg_parazitHudPerfScale", "100"}, {"cg_parazitHudPerfOpacity", "90"},
-		};
-		for (const auto& entry : defaults) trap_Cvar_Set(entry[0], entry[1]);
-		trap_Cvar_Set("ui_parazitUiFeedback", "HUD layout reset to defaults.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitProfileTheme")) {
-		static const char* const profiles[][1] = {
-			{"exec parazit_profile_low.cfg\n"}, {"exec parazit_profile_balanced.cfg\n"},
-			{"exec parazit_profile_high.cfg\n"}, {"exec parazit_profile_ultra.cfg\n"},
-		};
-		const char *choice = NULL;
-		if (!String_Parse(args, &choice)) return;
-		const int index = atoi(choice);
-		if (index < 0 || index > 3) return;
-		trap_Cmd_ExecuteText(EXEC_APPEND, profiles[index][0]);
-		trap_Cvar_Set("ui_parazitUiFeedback", va("Applied graphics profile preset %d.", index));
-		return;
-	}
-	if (!Q_stricmp(name, "parazitConfigSave")) {
-		trap_Cmd_ExecuteText(EXEC_APPEND, "writeconfig parazit_profile_custom.cfg\n");
-		trap_Cvar_Set("ui_parazitUiFeedback", "Current client configuration saved to parazit_profile_custom.cfg.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitConfigLoad")) {
-		trap_Cmd_ExecuteText(EXEC_APPEND, "exec parazit_profile_custom.cfg\n");
-		trap_Cvar_Set("ui_parazitUiFeedback", "Loaded parazit_profile_custom.cfg.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitConfigBackup")) {
-		trap_Cmd_ExecuteText(EXEC_APPEND, "writeconfig parazit_profile_backup.cfg\n");
-		trap_Cvar_Set("ui_parazitUiFeedback", "Backup written to parazit_profile_backup.cfg.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitConfigRestore")) {
-		trap_Cmd_ExecuteText(EXEC_APPEND, "exec parazit_profile_backup.cfg\n");
-		trap_Cvar_Set("ui_parazitUiFeedback", "Restored settings from parazit_profile_backup.cfg.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitCvarOpen")) {
-		trap_Cvar_Set("ui_parazitCvarCategory", "0");
-		trap_Cvar_Set("ui_parazitCvarSearch", "");
-		trap_Cvar_Set("ui_parazitCvarIndex", "0");
-		trap_Cvar_Set("ui_parazitCvarStatus", "Choose a category or type to filter registered client settings.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitCvarUp") || !Q_stricmp(name, "parazitCvarDown")) {
-		int indices[64];
-		char search[32] = {};
-		trap_Cvar_VariableStringBuffer("ui_parazitCvarSearch", search, sizeof(search));
-		const int count = ParazitCvarFilter(indices, 64, ParazitCvarCategory(), search);
-		if (!count) return;
-		int selected = ParazitCvarSelectedIndex(count);
-		selected += !Q_stricmp(name, "parazitCvarUp") ? -1 : 1;
-		selected = std::clamp(selected, 0, count - 1);
-		trap_Cvar_Set("ui_parazitCvarIndex", va("%d", selected));
-		const auto& entry = parazitClientCvars[indices[selected]];
-		trap_Cvar_Set("ui_parazitCvarStatus", va("Selected %s", entry.name));
-		return;
-	}
-	if (!Q_stricmp(name, "parazitCvarNext") || !Q_stricmp(name, "parazitCvarReset")) {
-		int indices[64];
-		char search[32] = {};
-		trap_Cvar_VariableStringBuffer("ui_parazitCvarSearch", search, sizeof(search));
-		const int count = ParazitCvarFilter(indices, 64, ParazitCvarCategory(), search);
-		if (!count) return;
-		const int selected = ParazitCvarSelectedIndex(count);
-		ParazitApplyCvar(parazitClientCvars[indices[selected]], !Q_stricmp(name, "parazitCvarReset"));
-		return;
-	}
-	if (!Q_stricmp(name, "parazitServerInfoRefresh")) {
-		UI_RefreshServerInfo();
-		return;
-	}
-	if (!Q_stricmp(name, "parazitReportExport")) {
-		if (!UI_Active()) {
-			trap_Cvar_Set("ui_parazitReportFeedback", "Join a server to export reports.");
-			return;
-		}
-		trap_Cvar_Set("ui_parazitReportFeedback", "Requesting private CSV export (review permission required)...");
-		trap_Cmd_ExecuteText(EXEC_APPEND, "reportexport\n");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitSecurityRefresh")) {
-		if (!UI_Active()) {
-			trap_Cvar_Set("ui_parazitSecuritySummary", "Not connected.");
-			trap_Cvar_Set("ui_parazitSecurityStatus", "Join a server to query PRZAC status.");
-			trap_Cvar_Set("ui_parazitSecurityHistory", "");
-			return;
-		}
-		static unsigned int securitySerial = 0;
-		if (!++securitySerial) securitySerial = 1;
-		trap_Cvar_Set("ui_parazitSecuritySummary", "Waiting for server security snapshot...");
-		trap_Cmd_ExecuteText(EXEC_APPEND, va("securitypanel %u\n", securitySerial));
-		return;
-	}
-	if (!Q_stricmp(name, "parazitAdminRefresh")) {
-		if (!UI_Active()) {
-			trap_Cvar_Set("ui_parazitAdminRole", "Offline");
-			trap_Cvar_Set("ui_parazitAdminSummary", "Not connected.");
-			trap_Cvar_Set("ui_parazitAdminStatus", "Join a server to open the administration panel.");
-			return;
-		}
-		static unsigned int adminSerial = 0;
-		if (!++adminSerial) adminSerial = 1;
-		trap_Cvar_Set("ui_parazitAdminSummary", "Waiting for server administration snapshot...");
-		trap_Cmd_ExecuteText(EXEC_APPEND, va("adminpanel %u\n", adminSerial));
-		return;
-	}
-	if (!Q_stricmp(name, "parazitAdminOpen")) {
-		UI_BuildPlayerList();
-		Menu_SetFeederSelection(NULL, FEEDER_PLAYER_LIST, 0, NULL);
-		trap_Cvar_Set("ui_parazitUiFeedback", "Select a player, then use a server-validated action.");
-		return;
-	}
-	if (!Q_stricmp(name, "parazitAdminAction")) {
-		const char *action = NULL;
-		if (String_Parse(args, &action)) UI_SendAdminAction(action);
-		return;
-	}
-	if (!Q_stricmp(name, "parazitServerConsole")) {
-		const char *command = NULL;
-		if (String_Parse(args, &command) && UI_Active()) {
-			trap_Cvar_Set("ui_parazitUiFeedback", va("Requested server report: %s", command));
-			trap_Cmd_ExecuteText(EXEC_APPEND, va("parazitServerConsole %s\n", command));
-		}
-		return;
-	}
-}
-
 void UI_RunMenuScript(char **args) {
 	const char *name, *name2;
 	char *s;
@@ -4931,25 +4474,8 @@ void UI_RunMenuScript(char **args) {
 	menuDef_t *menu;
 
 	if (String_Parse(args, &name)) {
-		if (!Q_stricmp(name, "parazitResume") || !Q_stricmp(name, "parazitTeamClass") ||
-		    !Q_stricmp(name, "parazitDisconnect") || !Q_stricmp(name, "parazitBackFromSub") ||
-		    !Q_stricmp(name, "parazitHubOpen") ||
-		    !Q_stricmp(name, "parazitOpenIfActive") || !Q_stricmp(name, "parazitUiOpen") ||
-		    !Q_stricmp(name, "parazitHudSave") || !Q_stricmp(name, "parazitHudLoad") ||
-		    !Q_stricmp(name, "parazitHudReset") || !Q_stricmp(name, "parazitProfileTheme") ||
-		    !Q_stricmp(name, "parazitConfigSave") || !Q_stricmp(name, "parazitConfigLoad") ||
-		    !Q_stricmp(name, "parazitConfigBackup") || !Q_stricmp(name, "parazitConfigRestore") ||
-		    !Q_stricmp(name, "parazitCvarOpen") || !Q_stricmp(name, "parazitCvarUp") ||
-		    !Q_stricmp(name, "parazitCvarDown") || !Q_stricmp(name, "parazitCvarNext") ||
-		    !Q_stricmp(name, "parazitCvarReset") || !Q_stricmp(name, "parazitServerInfoRefresh") ||
-		    !Q_stricmp(name, "parazitReportExport") ||
-		    !Q_stricmp(name, "parazitSecurityRefresh") || !Q_stricmp(name, "parazitAdminRefresh") ||
-		    !Q_stricmp(name, "parazitAdminOpen") || !Q_stricmp(name, "parazitAdminAction") ||
-		    !Q_stricmp(name, "parazitServerConsole")) {
-			UI_ParazitScript(name, args);
-			return;
-		}
-		static int confirmResetUntil = 0;
+
+        static int confirmResetUntil = 0;
         if (!Q_stricmp(name, "parazitKeysOpen")) {
             confirmResetUntil = 0;
             Controls_GetConfig();
@@ -5121,16 +4647,6 @@ void UI_RunMenuScript(char **args) {
 			for (int medal = 1; medal <= 5; ++medal) {
 				trap_Cvar_Set(va("ui_parazitMedal%d", medal), "");
 			}
-			for (const char* field : {"ui_parazitProfilePrestige", "ui_parazitProfileRecords",
-				"ui_parazitProfileAchievements", "ui_parazitProfilePrivacy"}) trap_Cvar_Set(field, "");
-			for (int row = 1; row <= 5; ++row) {
-				trap_Cvar_Set(va("ui_parazitWeaponRow%d", row), "");
-				trap_Cvar_Set(va("ui_parazitMatchRow%d", row), "");
-			}
-			for (int row = 1; row <= 5; ++row) {
-				trap_Cvar_Set(va("ui_parazitWeaponRow%d", row), "");
-				trap_Cvar_Set(va("ui_parazitMatchRow%d", row), "");
-			}
 			for (int row = 1; row <= 4; ++row) {
 				trap_Cvar_Set(va("ui_parazitRankList%d", row), "");
 			}
@@ -5166,18 +4682,6 @@ void UI_RunMenuScript(char **args) {
 			trap_GetClientState(&state);
 			if (state.connState != CA_ACTIVE) return;
 			trap_Cvar_Set("ui_parazitProfileAction", "save");
-			return;
-		}
-
-		if (!Q_stricmp(name, "parazitProfilePrestige")) {
-			uiClientState_t state;
-			trap_GetClientState(&state);
-			if (state.connState != CA_ACTIVE) {
-				trap_Cvar_Set("ui_parazitProfileStatus", "Join a server to earn prestige.");
-				return;
-			}
-			trap_Cvar_Set("ui_parazitProfileStatus", "Requesting prestige claim...");
-			trap_Cvar_Set("ui_parazitProfileAction", "prestige");
 			return;
 		}
 
@@ -9476,21 +8980,6 @@ void UI_RegisterCvars( void ) {
     trap_Cvar_Register(NULL, "ui_parazitReportFeedback", "", 0);
     trap_Cvar_Register(NULL, "ui_parazitReportCategory", "1", 0);
     trap_Cvar_Register(NULL, "ui_parazitReportDescription", "", 0);
-    trap_Cvar_Register(NULL, "ui_parazitProfileAction", "", 0);
-    for (const char* field : {"ui_parazitProfilePrestige",
-        "ui_parazitProfileRecords", "ui_parazitProfileAchievements", "ui_parazitUiFeedback",
-        "ui_parazitServerName", "ui_parazitServerMap", "ui_parazitServerMode",
-        "ui_parazitServerPlayers", "ui_parazitServerStatus", "ui_parazitCvarSearch",
-        "ui_parazitCvarStatus", "ui_parazitSecuritySummary", "ui_parazitSecurityStatus",
-        "ui_parazitSecurityHistory", "ui_parazitAdminSummary", "ui_parazitAdminStatus",
-        "ui_parazitAdminRole"}) trap_Cvar_Register(NULL, field, "", 0);
-    for (const char* field : {"ui_parazitCvarCategory", "ui_parazitCvarIndex"})
-        trap_Cvar_Register(NULL, field, "0", 0);
-    trap_Cvar_Register(NULL, "ui_parazitProfilePrivacy", "0", 0);
-    for (int row = 1; row <= 5; ++row) {
-        trap_Cvar_Register(NULL, va("ui_parazitWeaponRow%d", row), "", 0);
-        trap_Cvar_Register(NULL, va("ui_parazitMatchRow%d", row), "", 0);
-    }
     trap_Cvar_Register(NULL, "ui_parazitEvidenceRequest", "0", 0);
     for (const char* field : {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC",
         "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson",

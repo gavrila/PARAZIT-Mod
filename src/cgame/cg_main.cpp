@@ -317,21 +317,6 @@ vmCvar_t cg_parazitMuzzleFlash;
 vmCvar_t cg_parazitImpactEffects;
 vmCvar_t cg_parazitSmokeDetail;
 vmCvar_t cg_parazitAnnouncer;
-vmCvar_t cg_parazitHudClock;
-vmCvar_t cg_parazitHudClockX;
-vmCvar_t cg_parazitHudClockY;
-vmCvar_t cg_parazitHudClockScale;
-vmCvar_t cg_parazitHudClockOpacity;
-vmCvar_t cg_parazitHudStats;
-vmCvar_t cg_parazitHudStatsX;
-vmCvar_t cg_parazitHudStatsY;
-vmCvar_t cg_parazitHudStatsScale;
-vmCvar_t cg_parazitHudStatsOpacity;
-vmCvar_t cg_parazitHudPerf;
-vmCvar_t cg_parazitHudPerfX;
-vmCvar_t cg_parazitHudPerfY;
-vmCvar_t cg_parazitHudPerfScale;
-vmCvar_t cg_parazitHudPerfOpacity;
 vmCvar_t	cg_drawFireteamOverlay;
 vmCvar_t	cg_drawSmallPopupIcons;
 
@@ -665,21 +650,6 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitImpactEffects, "cg_parazitImpactEffects", "0", CVAR_ARCHIVE },
 	{ &cg_parazitSmokeDetail, "cg_parazitSmokeDetail", "0", CVAR_ARCHIVE },
 	{ &cg_parazitAnnouncer, "cg_parazitAnnouncer", "0", CVAR_ARCHIVE },
-	{ &cg_parazitHudClock, "cg_parazitHudClock", "0", CVAR_ARCHIVE },
-	{ &cg_parazitHudClockX, "cg_parazitHudClockX", "32", CVAR_ARCHIVE },
-	{ &cg_parazitHudClockY, "cg_parazitHudClockY", "112", CVAR_ARCHIVE },
-	{ &cg_parazitHudClockScale, "cg_parazitHudClockScale", "100", CVAR_ARCHIVE },
-	{ &cg_parazitHudClockOpacity, "cg_parazitHudClockOpacity", "90", CVAR_ARCHIVE },
-	{ &cg_parazitHudStats, "cg_parazitHudStats", "0", CVAR_ARCHIVE },
-	{ &cg_parazitHudStatsX, "cg_parazitHudStatsX", "32", CVAR_ARCHIVE },
-	{ &cg_parazitHudStatsY, "cg_parazitHudStatsY", "70", CVAR_ARCHIVE },
-	{ &cg_parazitHudStatsScale, "cg_parazitHudStatsScale", "100", CVAR_ARCHIVE },
-	{ &cg_parazitHudStatsOpacity, "cg_parazitHudStatsOpacity", "90", CVAR_ARCHIVE },
-	{ &cg_parazitHudPerf, "cg_parazitHudPerf", "0", CVAR_ARCHIVE },
-	{ &cg_parazitHudPerfX, "cg_parazitHudPerfX", "520", CVAR_ARCHIVE },
-	{ &cg_parazitHudPerfY, "cg_parazitHudPerfY", "70", CVAR_ARCHIVE },
-	{ &cg_parazitHudPerfScale, "cg_parazitHudPerfScale", "100", CVAR_ARCHIVE },
-	{ &cg_parazitHudPerfOpacity, "cg_parazitHudPerfOpacity", "90", CVAR_ARCHIVE },
 	{ &cg_drawFireteamOverlay, "cg_drawFireteamOverlay", "1", CVAR_ARCHIVE },
 	{ &cg_drawSmallPopupIcons, "cg_drawSmallPopupIcons", "1", CVAR_ARCHIVE },
 

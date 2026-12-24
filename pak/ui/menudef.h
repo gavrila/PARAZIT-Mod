@@ -329,8 +329,6 @@
 #define UI_PARAZIT_PROFILE_FLAG		304
 #define UI_PARAZIT_RANK_ICON 306
 #define UI_PARAZIT_PROFILE_AVATAR	305
-#define UI_PARAZIT_CROSSHAIR_PREVIEW 307
-#define UI_PARAZIT_CVAR_LIST 308
 
 #define VOICECHAT_GETFLAG			"getflag"				// command someone to get the flag
 #define VOICECHAT_OFFENSE			"offense"				// command someone to go on offense

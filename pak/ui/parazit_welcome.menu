@@ -3,7 +3,7 @@
 #define WINDOW_WIDTH 500
 #define WINDOW_HEIGHT 346
 #define GROUP_NAME "grpParazitWelcome"
-#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/prz340/button"
+#define PARAZIT_MENU_BUTTON_STYLE WINDOW_STYLE_SHADER background "ui/przclean/button"
 #include "ui/menumacros.h"
 
 menuDef {
@@ -23,7 +23,7 @@ menuDef {
         visible 1
         decoration
     }
-    itemDef { rect 8 8 56 34 style WINDOW_STYLE_SHADER background "ui/prz340/logo" visible 1 decoration }
+    itemDef { rect 8 8 56 34 style WINDOW_STYLE_SHADER background "ui/przclean/logo" visible 1 decoration }
     LABELWHITE( 74, 12, 410, 23, "^1PA^3RA^4ZIT ^7WELCOME", .31, ITEM_ALIGN_LEFT, 0, 17 )
     LABELWHITE( 16, 43, 74, 14, "Server:", .21, ITEM_ALIGN_LEFT, 0, 11 )
     itemDef { rect 90 43 394 15 type ITEM_TYPE_TEXT cvar "ui_parazitWelcomeServer" textfont UI_FONT_ARIBLK_16 textscale .20 textaligny 11 fitText 1 forecolor 1 1 1 1 visible 1 decoration }
