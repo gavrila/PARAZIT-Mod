@@ -111,4 +111,4 @@ Evidence: `build/release-3.4.0-final/parazit-3.4.0`: PK3 16,506,175 bytes SHA-25
 
 - 2026-12-24: created checklist; continuing from local commit `6d4f9f5`.
 - 2026-12-24: Priority 4 Omni-Bot fixes committed as `e3de3cb`; x64/x86 builds + CTest 19/19 + Python guards passed at that checkpoint.
-- 2026-12-24: Priority 5 benchmarks and hot-path optimizations implemented; 64-slot runtime stress found and fixed `tinfo` >1022 byte overflow; final CTest 20/20 x64/x86, Python 52/53, final package built, reports/docs refreshed, local commit finalized (not pushed, not published).
+- 2026-12-24: Priority 5 benchmarks and hot-path optimizations implemented; 64-slot runtime stress found and fixed `tinfo` >1022 byte overflow; final CTest 20/20 x64/x86, Python 52/53, final package built, reports/docs refreshed, committed as `dccdeea` (not pushed, not published).
