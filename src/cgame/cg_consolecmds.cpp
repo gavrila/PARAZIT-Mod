@@ -1306,6 +1306,19 @@ qboolean CG_ConsoleCommand( void ) {
 		}
 		return qtrue;
 	}
+	if (!Q_stricmp(cmd, "parazitServerConsole")) {
+		char request[32] = {};
+		if (trap_Argc() == 2) {
+			trap_Argv(1, request, sizeof(request));
+			// Read-only admin reports are executed through the existing chat
+			// admin parser ("say !command"), which enforces role privileges.
+			if (!Q_stricmp(request, "przac_status") || !Q_stricmp(request, "listplayers") ||
+			    !Q_stricmp(request, "adminaudit") || !Q_stricmp(request, "status") ||
+			    !Q_stricmp(request, "reports"))
+				trap_SendClientCommand(va("say !%s", request));
+		}
+		return qtrue;
+	}
 	if (!Q_stricmp(cmd, "parazitAdminCmd")) {
 		char action[24] = {}, slot[8] = {};
 		if (trap_Argc() == 3) {
@@ -1313,15 +1326,14 @@ qboolean CG_ConsoleCommand( void ) {
 			trap_Argv(2, slot, sizeof(slot));
 			const int target = atoi(slot);
 			if (target >= 0 && target < MAX_CLIENTS && slot[0]) {
-				const char* lower = action;
 				char command[96] = {};
-				if (!Q_stricmp(lower, "mute")) Com_sprintf(command, sizeof(command), "mute %d", target);
-				else if (!Q_stricmp(lower, "unmute")) Com_sprintf(command, sizeof(command), "unmute %d", target);
-				else if (!Q_stricmp(lower, "kick")) Com_sprintf(command, sizeof(command), "kick %d administrative action", target);
-				else if (!Q_stricmp(lower, "spectate")) Com_sprintf(command, sizeof(command), "putteam %d s", target);
-				else if (!Q_stricmp(lower, "axis")) Com_sprintf(command, sizeof(command), "putteam %d r", target);
-				else if (!Q_stricmp(lower, "allies")) Com_sprintf(command, sizeof(command), "putteam %d b", target);
-				else if (!Q_stricmp(lower, "slap")) Com_sprintf(command, sizeof(command), "slap %d 10", target);
+				if (!Q_stricmp(action, "mute")) Com_sprintf(command, sizeof(command), "say !mute %d", target);
+				else if (!Q_stricmp(action, "unmute")) Com_sprintf(command, sizeof(command), "say !unmute %d", target);
+				else if (!Q_stricmp(action, "kick")) Com_sprintf(command, sizeof(command), "say !kick %d administrative action", target);
+				else if (!Q_stricmp(action, "spectate")) Com_sprintf(command, sizeof(command), "say !putteam %d s", target);
+				else if (!Q_stricmp(action, "axis")) Com_sprintf(command, sizeof(command), "say !putteam %d r", target);
+				else if (!Q_stricmp(action, "allies")) Com_sprintf(command, sizeof(command), "say !putteam %d b", target);
+				else if (!Q_stricmp(action, "slap")) Com_sprintf(command, sizeof(command), "say !slap %d 10", target);
 				if (command[0]) trap_SendClientCommand(command);
 			}
 		}
@@ -1363,6 +1375,7 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand("securitypanel");
 	trap_AddCommand("adminpanel");
 	trap_AddCommand("parazitAdminCmd");
+	trap_AddCommand("parazitServerConsole");
 	trap_AddCommand("reportprepare");
 	trap_AddCommand("reportclear");
 	trap_AddCommand("reportsubmit");

@@ -4908,7 +4908,7 @@ static void UI_ParazitScript(const char* name, char** args) {
 		const char *command = NULL;
 		if (String_Parse(args, &command) && UI_Active()) {
 			trap_Cvar_Set("ui_parazitUiFeedback", va("Requested server report: %s", command));
-			trap_Cmd_ExecuteText(EXEC_APPEND, va("%s\n", command));
+			trap_Cmd_ExecuteText(EXEC_APPEND, va("parazitServerConsole %s\n", command));
 		}
 		return;
 	}

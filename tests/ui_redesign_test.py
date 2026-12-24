@@ -123,7 +123,9 @@ class UiRedesignTest(unittest.TestCase):
         self.assertIn('"xsecuritypanel"', client)
         self.assertIn('"xadminpanel"', client)
         self.assertIn("parazitAdminCmd", commands)
+        self.assertIn('say !%s', commands)
         self.assertIn("trap_SendClientCommand(command)", commands)
+        self.assertIn("parazitServerConsole", commands)
 
     def test_profile_pages_and_privacy_controls(self):
         menu = (ROOT / "pak/ui/parazit_playerprofile.menu").read_text()
