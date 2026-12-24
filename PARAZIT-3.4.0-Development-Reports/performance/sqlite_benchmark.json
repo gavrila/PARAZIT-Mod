@@ -1,0 +1,53 @@
+{
+  "scope": "SQLite Profile 2.0 queries, 5000 users, 20000 match rows, 30000 weapon rows; median of repeated runs",
+  "without_new_indexes": {
+    "leaderboard_top10": {
+      "median_ms": 2.9805,
+      "min_ms": 2.1963,
+      "iterations": 60
+    },
+    "match_history_last5": {
+      "median_ms": 1.2384,
+      "min_ms": 1.0466,
+      "iterations": 100
+    },
+    "weapon_stats_top5": {
+      "median_ms": 0.1013,
+      "min_ms": 0.0986,
+      "iterations": 100
+    },
+    "query_plan": [
+      "SCAN player_stats",
+      "SEARCH users USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH p USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "SEARCH meta USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  },
+  "with_new_indexes": {
+    "leaderboard_top10": {
+      "median_ms": 0.119,
+      "min_ms": 0.1158,
+      "iterations": 60
+    },
+    "match_history_last5": {
+      "median_ms": 0.1024,
+      "min_ms": 0.1005,
+      "iterations": 100
+    },
+    "weapon_stats_top5": {
+      "median_ms": 0.0985,
+      "min_ms": 0.0952,
+      "iterations": 100
+    },
+    "query_plan": [
+      "SEARCH player_stats USING COVERING INDEX idx_player_stats_leaders (kills>?)",
+      "SEARCH users USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH p USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "SEARCH meta USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+    ]
+  },
+  "generated_by": "build-tools/benchmark_sqlite.py",
+  "leaderboard_speedup_x": 25.05
+}

@@ -3,6 +3,8 @@
 ## Active branch and baseline
 
 - Development branch: `parazit-3.4.0-development` (created from `dd8e259`, the 3.2.6 development/Stable baseline).
+- Validated source commit: `c98dac385a44c50a2ecad439a1f73caf79a8a3ce` (native UI, Profile 2.0, PRZAC retention/admin panels, notification switches, docs/configs/tests).
+- Reports commit: see `git log` after `c98dac3` (adds `PARAZIT-3.4.0-Development-Reports/` and this final progress update).
 - Backup branch: `backup/pre-340-dd8e259` at `dd8e259`.
 - Published `main` and tag `v3.2.6` were not modified. No release was published and nothing was pushed.
 - Untracked local inputs `TASK.txt` and `prz_logo.webp` were preserved untouched and are not committed.
