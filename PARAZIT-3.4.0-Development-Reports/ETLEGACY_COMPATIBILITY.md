@@ -55,3 +55,11 @@ Starting the isolated client with `+set net_port 27963` fixed the reply routing;
 - Screenshots: `build/runtime-mandatory-340/evidence/client-legacy-10s.png`, `client-legacy-allied.png`, `resume-client-legacy-allied.png`, `client-legacy-limbo3.png`, `client-legacy-menu-again.png`, `restored-window.png`, `profile-open2.png`, `profile-stats.png`, `profile-nav-up8.png`, `profile-nav-down3b.png`, `client-legacy-vidrestart.png`, `vidrestart-under-load.png`, `vidrestart-under-load-2.png`.
 - Server log: `build/runtime-mandatory-340/evidence/server-etlegacy-pause.log`, `server-etlegacy-stage8-complete.log`, live `server-home/parazit/etconsole.log`.
 - Client log: `build/runtime-mandatory-340/evidence/client-legacy-pause.log`, `client-legacy-run1.log`, live `client-legacy-home/parazit/etconsole.log`.
+
+## Final blocker-resolution update (2026-12-24)
+
+- Original 3.2.6 Stable MAIN MENU/Limbo smoke on final package remains PASS (`evidence/restored-legacy-ingame-menu.png`, `restored-legacy-limbo.png`); exhaustive navigation/resolution is **WAIVED BY PROJECT OWNER**, not PASS.
+- Capability-less ET:Legacy test client (test-only cgame defaults ncsproto/parazit_tinfo/parazit_dropack=0; not shipped): server userinfo 0s; in-game HUD with 63 Omni-Bot bots + 1 client; `/vid_restart` PASS; `map_restart` PASS preserving 63+1 and re-auth; `/reconnect` PASS existing SQLite user; 0 bad lines/overflow. See `COMPATIBILITY_FALLBACK_TEST.md` and `evidence/compat-nocap-*`.
+- Modern ET:Legacy client capability keys 1 confirmed again on final compat server; connected/joined team PASS.
+- Real 3.2.6 Stable cgame/UI client test: connected/auth/ClientBegin then disconnected by its own Version Mismatch error guard (PARAZIT_title 3.2.6 vs server 3.4.0) - **FAIL by design**; live capability-less fallback validated via variant harness instead.
+- Moving-target hit registration and lean-hit registration NOT TESTED; hitbox visual/standing/crouch/prone hits PASS in `HITBOX_RUNTIME_TEST.md`.

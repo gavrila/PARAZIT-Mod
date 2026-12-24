@@ -1049,6 +1049,19 @@ static void CG_UndoSpeaker_f( void )
 
 // Reserve a quiet slot before PRZAC's periodic reports. The engine can
 // discard a reliable gameplay command sent during its flood interval.
+static char pendingParazitClientCommand[256];
+
+static void CG_QueueParazitClientCommand(const char* command) {
+	if (!command || !*command) return;
+	const auto now = static_cast<uint32_t>(trap_Milliseconds());
+	if (now - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
+		pendingParazitClientCommand[0] = 0;
+		trap_SendClientCommand(command);
+		return;
+	}
+	Q_strncpyz(pendingParazitClientCommand, command, sizeof(pendingParazitClientCommand));
+}
+
 void CG_ResetParazitProfileCommand() {
 	trap_Cvar_Set("ui_parazitProfileAction", "");
 }
@@ -1057,6 +1070,13 @@ void CG_SendPendingParazitProfileCommand() {
 	if (cg.demoPlayback || !cg.snap) return;
 	const auto now = static_cast<uint32_t>(trap_Milliseconds());
 	if (now - CG_LastClientCommandTime() < CG_CLIENT_COMMAND_QUIET_TIME_MS) return;
+	if (pendingParazitClientCommand[0]) {
+		char command[256];
+		Q_strncpyz(command, pendingParazitClientCommand, sizeof(command));
+		pendingParazitClientCommand[0] = 0;
+		trap_SendClientCommand(command);
+		return;
+	}
 	char action[8];
 	trap_Cvar_VariableStringBuffer("ui_parazitProfileAction", action, sizeof(action));
 	if (!action[0]) return;
@@ -1294,19 +1314,19 @@ qboolean CG_ConsoleCommand( void ) {
             trap_Cvar_VariableStringBuffer("ui_parazitTargetSlot", arg, sizeof(arg));
             if (!*arg || strlen(arg) > 2 || strspn(arg, "0123456789") != strlen(arg) || atoi(arg) >= MAX_MVCLIENTS)
                 CG_CenterPrint("Choose player ID 0-31 in Key Bindings", 280, SMALLCHAR_WIDTH);
-            else trap_SendClientCommand(va("%s %d", cmd, atoi(arg)));
+            else CG_QueueParazitClientCommand(va("%s %d", cmd, atoi(arg)));
             return qtrue;
         }
     }
 	if (!Q_stricmp(cmd, "reportexport")) {
-		trap_SendClientCommand("reportexport");
+		CG_QueueParazitClientCommand("reportexport");
 		return qtrue;
 	}
 	if (!Q_stricmp(cmd, "securitypanel") || !Q_stricmp(cmd, "adminpanel")) {
 		char serial[16] = {};
 		if (trap_Argc() == 2) {
 			trap_Argv(1, serial, sizeof(serial));
-			trap_SendClientCommand(va("%s %s", cmd, serial));
+			CG_QueueParazitClientCommand(va("%s %s", cmd, serial));
 		}
 		return qtrue;
 	}
@@ -1319,7 +1339,7 @@ qboolean CG_ConsoleCommand( void ) {
 			if (!Q_stricmp(request, "przac_status") || !Q_stricmp(request, "listplayers") ||
 			    !Q_stricmp(request, "adminaudit") || !Q_stricmp(request, "status") ||
 			    !Q_stricmp(request, "reports"))
-				trap_SendClientCommand(va("say !%s", request));
+				CG_QueueParazitClientCommand(va("say !%s", request));
 		}
 		return qtrue;
 	}
@@ -1338,7 +1358,7 @@ qboolean CG_ConsoleCommand( void ) {
 				else if (!Q_stricmp(action, "axis")) Com_sprintf(command, sizeof(command), "say !putteam %d r", target);
 				else if (!Q_stricmp(action, "allies")) Com_sprintf(command, sizeof(command), "say !putteam %d b", target);
 				else if (!Q_stricmp(action, "slap")) Com_sprintf(command, sizeof(command), "say !slap %d 10", target);
-				if (command[0]) trap_SendClientCommand(command);
+				if (command[0]) CG_QueueParazitClientCommand(command);
 			}
 		}
 		return qtrue;

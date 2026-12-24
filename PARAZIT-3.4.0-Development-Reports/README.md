@@ -47,3 +47,10 @@ Source commit: `6f96b9e` plus runtime/docs checkpoint commits
 4. Other platforms (Linux x86/x64/ARM64, macOS Intel/Apple Silicon, Android, WASM) NOT TESTED locally due missing toolchains; `crash_supervisor_test` blocked on Windows (`systemd-analyze`).
 5. Campaign transitions, `nextmap`, backup/restore drill, CSV file export and per-bot XP progression not asserted at runtime.
 6. Explicit maintainer approval is required before publishing/tagging/pushing 3.4.0; release readiness verdict is NOT READY FOR PUBLICATION.
+
+## Final blocker-resolution status (2026-12-24)
+
+- Final local package rebuilt from final source: `parazit-3.4.0.pk3` SHA-256 `b825936730d829523b1c97c0ef1b6e4bac6d2bb3d1ad7ac427e4ff26bfa95402`, `parazit-3.4.0.zip` SHA-256 `120a44ba2411850cd05b327863102c27c05d84752d3714973cf5b2630cc2dabb` (345 files; original 3.2.6 UI 46/46 exact; no redesign theme/hub/HUD editor/profile presets).
+- New reports: `SERVER_HITCH_INVESTIGATION.md`, `HITBOX_RUNTIME_TEST.md`/`HITBOX_VALIDATION_REPORT.md`, `COMPATIBILITY_FALLBACK_TEST.md`, `DATABASE_PRZAC_VALIDATION.md`, `PERFORMANCE_COMPARISON_326_340.md`; updated `RELEASE_READINESS.md`, `PERFORMANCE_BENCHMARKS.md`, `NETWORK_OPTIMIZATION_REPORT.md`, `OMNIBOT_STABILITY_REPORT.md`, `PLATFORM_BUILD_MATRIX.md`, `REGRESSION_TEST_RESULTS.md`, `PACKAGE_CHECKSUMS.md`, `validation/build-and-test-results.md`.
+- Verdict: **RELEASE CANDIDATE - NOT READY FOR PUBLIC STABLE PUBLICATION**; remaining blockers are cross-platform builds/CI, full client/frame/network profiling, moving-target/lean-hit hitbox registration, full multi-map campaign cycle, capability-less ET260 spawn variant check and maintainer approval. Exhaustive menu navigation/resolution matrix is WAIVED BY PROJECT OWNER. No push/publish; 3.2.6 Stable untouched.
+- Discovered/fixed: cgame admin/report client commands now queue until ET:Legacy's 1 s reliable quiet window (`src/cgame/cg_consolecmds.cpp`); live CSV export revalidated with default `sv_floodProtect 1`.

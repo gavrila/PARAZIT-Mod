@@ -45,3 +45,17 @@ Statuses use exactly: IMPLEMENTED, VALIDATED, FAILED, BLOCKED, NOT TESTED.
 | 3.4.0 | NCS/XCS bounded transport and sync validation | IMPLEMENTED / VALIDATED (unit/build + runtime subset) | `parazit_ncs_transport` boundary/retry tests and source guards pass; live ET:Legacy/ET 2.60b clients advertised `ncsproto=1`/`parazit_tinfo=1` and stayed connected across `vid_restart`/map changes with zero `length exceeds 1022` warnings in stress; pre-3.4.0 capability-less live client fallback NOT TESTED (unit/source only). |
 | 3.4.0 | Hitbox mirrored lean modes 4-6 and advanced right torso zone | FIXED / VALIDATED (source/unit) | Standard/Advanced/Oriented lean right-vector negation confirmed; Advanced `_torsoRightBox` uses `ZONE_TORSO_RIGHT`; antilag opt-out/exact-frame fixes added; in-game visual hitbox verification NOT TESTED (graphical client blocker). |
 | 3.4.0 | Stability/performance audit report and regression guards | VALIDATED | `stability-performance-audit.md`, `performance/performance-summary.md`, `validation/runtime-omni-bot-stress.md`; CTest 20/20 on x64/x86; Python 52/53 pass with only the Linux-only `crash_supervisor_test` error. |
+
+## Final blocker resolution update (2026-12-24)
+
+| Phase | Requirement area | Status | Evidence / note |
+| --- | --- | --- | --- |
+| 3.4.0 | Original 3.2.6 Stable menus/UI kept; no redesign | VALIDATED | 46 UI files + ui_main.cpp exact hashes; final package UI 46/46 vs tag; basic UI smoke PASS; exhaustive navigation/resolution WAIVED BY PROJECT OWNER. |
+| 3.4.0 | 1199 ms hitch investigated | VALIDATED | Map_restart synchronous engine world load; zero steady-state hitches; no source change; `SERVER_HITCH_INVESTIGATION.md`. |
+| 3.4.0 | Hitbox modes 4/5/6 visual + hit registration | VALIDATED (partial) | Visual overlays standing/crouch/prone/lean PASS all modes; standing HEAD/TORSO + crouch/prone hits PASS; antilag client on/off PASS; moving-target and lean-hit registration NOT TESTED. |
+| 3.4.0 | Capability-less client fallback ET:Legacy/ET 2.60b | VALIDATED | Test-only variant cgame defaults 0: ET:Legacy 63 bots+1 vid_restart/map_restart/reconnect 0 overflow; ET 2.60b connect/join/limbo + 8 bots + map_restart; real 3.2.6 client FAIL by Version Mismatch guard. |
+| 3.4.0 | Campaign/transitions/XP/Profile persistence | VALIDATED | Campaign oasis->battery single transition; repeated map changes/2x map_restart; 8 bots preserved; client reauth; XP/Profile saved/restored; full 3-map cycle NOT TESTED. |
+| 3.4.0 | DB backup/restore/PRZAC retention/CSV/permissions | VALIDATED | Backup snapshot verified, rotation 2, restore+restart PASS; quick_check ok; PRZAC retention PASS; CSV export + permission denial PASS; cgame flood queue fix revalidated. |
+| 3.4.0 | Real 3.2.6 vs 3.4.0 performance comparison | VALIDATED (server) / NOT TESTED (client/profiler) | 16/32/48/63 bots 60 s server CPU/RAM/status comparison; no overall gain claim; client FPS/frame-time/network/snapshot/bot-internal/leak profiling NOT TESTED. |
+| 3.4.0 | Cross-platform builds | BLOCKED / NOT TESTED | Windows x64/x86 Release + x64 Debug PASS/CTest 20/20; Linux/macOS/Android/WASM toolchains unavailable locally; WSL not installed; no remote CI. |
+| 3.5.0-4.0.0 | Follow-on roadmap | NOT TESTED / NOT IMPLEMENTED | Tracked in root `ROADMAP.md` / `PROGRESS.md`; no untested feature is marked complete. |

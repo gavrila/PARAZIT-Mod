@@ -1,73 +1,45 @@
 # Regression test results - PARAZIT-Mod 3.4.0
 
-Date: 2026-12-24
-Source: `parazit-3.4.0-development` at `6f96b9e` plus runtime validation and UI-restoration commits (final `pak/ui` and `src/ui/ui_main.cpp` match v3.2.6 Stable)
-Host: Windows MSVC Visual Studio 18 2026, VS CMake path `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin`
+Date: 2026-12-24 (final regression after client-command flood-queue fix)
+Source: `parazit-3.4.0-development` local working tree on base commit `7a35a41` + final blocker resolution changes (restored 3.2.6 UI untouched; cgame command queue fix; docs/reports/tests). 3.2.6 Stable untouched.
+Host: Windows, Visual Studio 18 2026 MSVC.
 
-## Commands and results
+## Automated builds/tests
 
-### Windows builds
+| Check | Result | Notes |
+| --- | --- | --- |
+| Windows x64 Release full build | **PASS** | game/cgame/ui + all CTest targets, exit 0 |
+| Windows x86 Release full build | **PASS** | game/cgame/ui + all CTest targets, exit 0 |
+| Windows x64 Debug full build | **PASS** | game/cgame/ui + all CTest targets, exit 0 |
+| CTest x64 Release | **PASS 20/20** | 4.44 s |
+| CTest x86 Release | **PASS 20/20** | 37.54 s |
+| CTest x64 Debug | **PASS 20/20** | 7.44 s |
+| Python discovery (`unittest discover -s tests -p "*_test.py"`) | **51 tests, 50 pass, 1 known error** | `crash_supervisor_test.py` fails on Windows only because `systemd-analyze` is unavailable; not a PARAZIT regression |
+| `tests/ui_redesign_test.py` | **PASS 7/7** | exact SHA-256 of 46 v3.2.6 `pak/ui` files + `src/ui/ui_main.cpp`; removal of redesign files/cvars; preserved backend markers |
+| `tests/player_profile_menu_test.py` | **PASS 6/6** | |
+| `tests/configuration_release_test.py` | **PASS 5/5** | packaged server configs/reference history |
+| `tests/stability_audit_test.py` | **PASS 33 guards** | |
+| `tests/omnibot_stability_test.py` | **PASS 6/6** | |
+| `tests/hotpath_regression_test.py` | **PASS 5/5** | |
+| `tests/combat_media_package_test.py` | **PASS 15/15** | |
+| `tests/debriefing_contract_test.py` | **PASS 5/5** | |
+| Generators | **PASS** | 424 server CVARs (372 configurable, 52 read-only/state/dev); 530 distinct client registrations/495 names; 87 PRZAC rules; 1,504 CVAR history records; no active duplicates |
+| Package integrity | **PASS** | PK3 345 files, zip testzip OK, original 3.2.6 UI 46/46 verified vs tag, removed redesign files absent, no private/runtime entries; 6 modules; SHA-256 in `PACKAGE_CHECKSUMS.md` |
 
-```
-cmake --build build/msvc-x64 --config Release --parallel 8
-cmake --build build/msvc-x86 --config Release --parallel 8
-```
+## Runtime regression evidence
 
-- x64 Release: **PASS** (game/cgame/ui modules and all test targets)
-- x86 Release: **PASS** (game/cgame/ui modules and all test targets)
+- Final package ET:Legacy dedicated server 2.86.2 `SV_Maxclients 64`, PRZAC/SQLite/Omni-Bot 0.93 initialized; real ET:Legacy client connected, restored 3.2.6 MAIN MENU/Limbo and HUD; `/vid_restart`, `map_restart`, reconnect PASS. ET 2.60b client connect/spawn/HUD/map_restart PASS (earlier + final compatibility checks).
+- Capability-less fallback tests: ET:Legacy 63 bots + 1 human with vid_restart/map_restart/reconnect 0 bad/overflow; ET 2.60b capability-less connect/join/limbo/map_restart 0 bad/overflow; modern clients capability keys 1. See `COMPATIBILITY_FALLBACK_TEST.md`.
+- Omni-Bot stress: final 63 bots + 1 client 30.1 min PASS (3066 kills, 959 voice, 1 map_restart hitch 1199 ms, 0 bad/overflow); progressive stages PASS. `OMNIBOT_STRESS_TEST.md`, `SERVER_HITCH_INVESTIGATION.md`.
+- Campaign/transitions: campaign start/timelimit transition oasis->battery PASS; repeated map radar/goldrush/campaign/map_restart 8 bots preserved; client re-auth; 0 errors/overflows. `DATABASE_PRZAC_VALIDATION.md`.
+- DB/PRZAC: backup verified PASS; rotation PASS; restore + restart PASS; integrity `quick_check=ok`; retention PASS; live CSV export PASS; level-0 permission denial PASS; XP/Profile save+restore PASS.
+- Client-command flood fix live revalidated with default `sv_floodProtect 1`: `/reportexport` exported CSV successfully; no silent drop.
+- Performance comparison 3.2.6 vs 3.4.0 (16/32/48/63 bots, 60 s each) completed; 0 hitches/bad/overflow. `PERFORMANCE_COMPARISON_326_340.md`.
 
-### CTest
+## Excluded / waived / not tested
 
-```
-ctest --test-dir build/msvc-x64 -C Release --output-on-failure
-ctest --test-dir build/msvc-x86 -C Release --output-on-failure
-```
-
-- x64: **20/20 PASS** (includes `profile_v2`, `parazit_csv_rules`, `parazit_ncs_transport`, `parazit_stability_rules`, `parazit_tinfo_rules`, `auth_mapchange`, `parazit_bleeding_rules`, `parazit_combat_rewards`, `windows_module_load`).
-- x86: **20/20 PASS**.
-
-### Python test discovery
-
-```
-python -m unittest discover -s tests -p "*_test.py"
-```
-
-- **51 tests ran, 50 passed, 1 error**: `crash_supervisor_test.py` fails on Windows because `systemd-analyze` is unavailable (known environment blocker, not a PARAZIT regression). Count decreased after replacing removed 3.4.0 redesign tests with the 7-test 3.2.6 UI restoration suite.
-- Focused suites PASS:
-  - `tests/stability_audit_test.py`: 33 source guards PASS
-  - `tests/omnibot_stability_test.py`: 6 tests PASS
-  - `tests/hotpath_regression_test.py`: 5 tests PASS
-  - `tests/configuration_release_test.py`: 5 tests PASS
-  - `tests/combat_media_package_test.py`: 15 tests PASS
-  - `tests/debriefing_contract_test.py`: 5 tests PASS
-  - `tests/player_profile_menu_test.py`: 6 tests PASS
-  - `tests/ui_redesign_test.py`: 7 tests PASS (exact 3.2.6 `pak/ui` + `ui_main.cpp` hashes, removal of 3.4.0 redesign files/cvars, preserved backend markers)
-
-### Generators
-
-```
-python build-tools/generate_server_configs.py
-python build-tools/generate_client_reference.py
-python build-tools/generate_cvar_history.py
-```
-
-PASS: 424 unique registered cvars (372 configurable, 52 read-only/state/development); 530 distinct client registrations/495 names and 87 PRZAC rules; 1,504 historical setting/policy records through 3.4.0 (counts reduced after removing 3.4.0 redesign UI/HUD-editor registrations).
-
-### Benchmarks
-
-- `python build-tools/benchmark_sqlite.py --output PARAZIT-3.4.0-Development-Reports/performance/sqlite_benchmark.json`: PASS (read + write path data in `PERFORMANCE_BENCHMARKS.md`).
-- `build/msvc-x64/Release/parazit_hotpath_benchmark.exe --json PARAZIT-3.4.0-Development-Reports/performance/hotpath_benchmark.json`: PASS (explosive counters, artillery cache, NCS validation).
-
-### Runtime regression (isolated loopback)
-
-- Dedicated server startup/readiness, getstatus version `PARAZIT-Mod` `3.4.0`, module load and no 3.2.6 references: PASS.
-- ET:Legacy client connect, PK3/cgame/UI load, limbo, team/class spawn, HUD, scoreboard, Player Profile 2.0, Settings, PRZAC Security panel, `/vid_restart` (also under 32-bot load), map changes and reconnect: PASS (subset; see `ETLEGACY_COMPATIBILITY.md`).
-- ET 2.60b server/client connect, spawn/HUD and server `map_restart` re-auth: PASS baseline (see `ET260B_COMPATIBILITY.md`).
-- Omni-Bot progressive stress: see `OMNIBOT_STRESS_TEST.md` for completed stages/limits.
-- SQLite runtime check: `user_version=2`, `quick_check=ok`, all expected tables/indexes present, existing RuntimeClient/ET260Client and bot users persisted (`evidence/sqlite_runtime_check.json`).
-
-## Not tested / environment blockers
-
-- `crash_supervisor_test.py` on Linux (systemd-analyze missing on Windows).
-- Linux/macOS/Android/WASM builds and CI run (toolchains unavailable locally; see `PLATFORM_BUILD_MATRIX.md`).
-- Player Profile/Settings/PRZAC panel interaction on ET 2.60b; live pre-3.4.0 client protocol fallback; hitbox modes 4-6 in-game visual validation; full two-human gameplay regression; campaign/nextmap runtime; backup restore drill; CSV live file export; full UI menu/resolution walkthrough.
+- Exhaustive menu navigation, full click-through and resolution matrix: **WAIVED BY PROJECT OWNER** (basic UI loading smoke PASS; not counted as exhaustive PASS).
+- Hitbox moving-target hit, lean-hit registration, server `g_antilag 0` live toggle: NOT TESTED; visual overlays/stances + standing/crouch/prone hits + client opt-out antilag PASS.
+- Full campaign multi-map objective cycle, per-bot XP progression, CSV >1000 rows, PRZAC evidence/screenshot retention, fault-injection invalid indexes: NOT TESTED.
+- Cross-platform builds/CI, Linux crash supervisor: BLOCKED/NOT TESTED locally (`PLATFORM_BUILD_MATRIX.md`).
+- Full client FPS/frame-time/network/snapshot/bot-internal/leak profiling: NOT TESTED (`PERFORMANCE_BENCHMARKS.md`).

@@ -48,3 +48,18 @@ Isolated root: `C:\Users\Gavrila\Documents\GitHub\PARAZIT-Mod\build\runtime-mand
 - `build/runtime-mandatory-340/evidence/` - screenshots (PNG), server/client logs, stress metrics (`omnibot_stress_metrics.jsonl`, `omnibot_stress_summary.json`, `omnibot_stress_run.log`, per-stage console outputs).
 - `build/runtime-mandatory-340/RESUME_STATE.json` - persistent checkpoint state and restart commands.
 - Live server/client logs under `server-home/parazit/`, `client-legacy-home/parazit/`, `et260-server-home/parazit/`, `client-et260-home/parazit/`, `client-et260-legacy-home/parazit/`.
+
+## Final blocker resolution update (2026-12-24)
+
+| Area | Final status | Evidence |
+| --- | --- | --- |
+| Original 3.2.6 menus/UI | **PASS (restored)**; exhaustive navigation/resolution **WAIVED BY PROJECT OWNER** | Exact 46 UI files + ui_main.cpp hash tests; final-package MAIN MENU/Limbo screenshots `evidence/restored-legacy-ingame-menu.png`, `restored-legacy-limbo.png`. |
+| 1199 ms hitch | **Investigated: map_restart synchronous load** | All 9 final63 hitches coincide with startup/map/map_restart; 1199 ms at 3256950 occurred 100 ms after rcon map_restart at 3256850; zero steady gameplay hitches; see `SERVER_HITCH_INVESTIGATION.md`. |
+| Full capacity | **63 bots + 1 real client accepted**; 64th server-only bot refused `No free slots!` | `OMNIBOT_STRESS_TEST.md`; final63 1808 s, 3066 kills, 0 bad/overflow. |
+| Hitboxes modes 4/5/6 | **PASS visual standing/crouch/prone/lean overlays; PASS standing head/torso + crouch/prone hit registrations; antilag client on/off PASS; moving-target and lean-hit registration NOT TESTED** | `HITBOX_RUNTIME_TEST.md`, `HITBOX_VALIDATION_REPORT.md`, `evidence/hitbox-*`, `hitbox_trace_excerpt.log`. |
+| Capability-less fallback | **PASS ET:Legacy (63 bots + 1, vid_restart/map_restart/reconnect, 0 overflow); PASS ET 2.60b connect/auth/join/limbo + 8 bots + map_restart (in-game spawn variant NOT TESTED); real 3.2.6 client FAIL by explicit version guard** | `COMPATIBILITY_FALLBACK_TEST.md`, `evidence/compat-*`. |
+| Campaign/transitions | **PASS campaign oasis->battery timelimit transition (single); PASS repeated map changes/2x map_restart; 8 bots preserved; client reauth; 0 errors/overflows** | `DATABASE_PRZAC_VALIDATION.md`, `evidence/transition-*`. |
+| DB/PRZAC | **PASS backup, rotation, restore+restart, integrity, retention, CSV export, permission denial, XP/Profile save/restore** | `DATABASE_PRZAC_VALIDATION.md`, `evidence/dbprzac-*`, `dbprzac-export-success.csv`. |
+| Real 3.2.6 vs 3.4.0 server perf | **PASS server comparison 16/32/48/63 bots (60 s each); client FPS/frame time/network/snapshot/bot-internal/leak profiling NOT TESTED** | `PERFORMANCE_COMPARISON_326_340.md`, `PERFORMANCE_BENCHMARKS.md`, `evidence/perf_compare_*.json`. |
+| Cross-platform builds | **BLOCKED/NOT TESTED locally** (no Linux/macOS/Android/WASM toolchains; WSL not installed; no remote CI run) | `PLATFORM_BUILD_MATRIX.md`. |
+| Client command flood delivery | **Fixed and revalidated live with sv_floodProtect 1** | cgame queue in `src/cgame/cg_consolecmds.cpp`; `DATABASE_PRZAC_VALIDATION.md`. |

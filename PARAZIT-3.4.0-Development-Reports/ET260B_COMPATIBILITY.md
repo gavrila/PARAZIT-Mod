@@ -34,3 +34,9 @@ Isolated root: `C:\Users\Gavrila\Documents\GitHub\PARAZIT-Mod\build\runtime-mand
 - Screenshots: `build/runtime-mandatory-340/evidence/client-et260-12s.png`, `client-et260-ingame.png`, `client-et260-ingame2.png`, `client-et260-teamb.png`, `client-et260-teamb2.png`, `et260-legacy-ingame.png`, `et260-legacy-ingame2.png`.
 - ET 2.60b server log: `build/runtime-mandatory-340/evidence/server-et260-pause.log`, live `et260-server-home/parazit/etconsole.log`.
 - ET 2.60b client log: `build/runtime-mandatory-340/evidence/client-et260-pause.log`, live `client-et260-home/parazit/etconsole.log`, `client-et260-legacy-home/parazit/etconsole.log` (stock-UI parse error evidence).
+
+## Final blocker-resolution update (2026-12-24)
+
+- ET 2.60b capability-less test client (same test-only variant cgame + 3.4.0 UI; userinfo ncsproto/parazit_tinfo/parazit_dropack all 0): connected, authenticated new SQLite user ID=65, joined Allies (`/team b`), restored 3.2.6 Limbo/Command Map rendered (`evidence/compat-260-nocap-connected.png`, `compat-260-nocap-joined.png`); 8 Omni-Bot bots + server `map_restart` preserved client/bots, re-authenticated existing ID=65, 0 bad/overflow (`compat-260-nocap-status-after-maprestart.txt`, `compat-260-nocap-server.log`). In-game spawn in this capability-less variant run was NOT TESTED (client stayed in Limbo); the earlier 3.4.0-module ET 2.60b run spawned Allies with HUD and survived map_restart (PASS).
+- ET 2.60b modern client connected/authenticated with all three capability keys = 1 (`compat-260-modern-server.log`, `compat-260-modern-connected.png`).
+- Windows 64-bit testing used `com_hunkMegs 256`/`com_zoneMegs 64`; non-fatal legacy HUD shader warnings remain as recorded previously.
