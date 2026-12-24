@@ -2,17 +2,17 @@
 
 Data: 2026-12-24
 Branch: `parazit-3.4.0-development`
-Commit validat (cod + configurație + documentație): `4f16480f145b963106dff02a5c22c9e1c7c44886`
+Commit validat (cod + configurație + documentație): `2cd1757c0f25b735eb2943ff61a29c72cc8688ec`
 Bază: `dd8e259` (3.2.6 Stable/development baseline); `main` și tag-ul `v3.2.6` nu au fost modificate.
 
 ## Rezumat
 
 - Implementare nativă 3.4.0 în branch-ul de dezvoltare, fără pachete media externe și fără modificarea proiectului PARAZIT-Media.
-- Build local Windows x86 și x64 reușit; 16/16 teste CTest trec (inclusiv `profile_v2`).
+- Build local Windows x86 și x64 reușit; 17/17 teste CTest trec (inclusiv `profile_v2`).
 - Teste Python: 41 trec; `crash_supervisor_test` este blocat pe Windows deoarece necesită `systemd-analyze` (unealtă Linux).
 - Pachet local verificat: `parazit-3.4.0.pk3` (361 fișiere) și `parazit-3.4.0.zip` (module x86+x64, config server, config PRZAC, 30 preseturi Antirush).
 - Smoke test server dedicat ET:Legacy 2.86.2 izolat: pornire reușită, PRZAC inițializat, SQLite migrat la `user_version 2`, `PRAGMA quick_check = ok`, fără pachete externe în calea de căutare.
-- Testarea grafică interactivă completă a meniurilor și capturile de ecran reale NU au fost finalizate în această sesiune; sunt marcate explicit mai jos, fără a pretinde trecere.
+- Exportul CSV PRZAC este implementat și acoperit de teste unitare/DB pentru reguli CSV și interogarea de export; scrierea efectivă în fișier pe un server live nu a fost testată runtime.\n\n- Testarea grafică interactivă completă a meniurilor și capturile de ecran reale NU au fost finalizate în această sesiune; sunt marcate explicit mai jos, fără a pretinde trecere.
 
 ## Fișiere din raport
 

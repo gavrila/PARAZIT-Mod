@@ -1,6 +1,6 @@
 # Isolated ET:Legacy dedicated server startup validation
 
-Validated commit: `4f16480f145b963106dff02a5c22c9e1c7c44886`
+Validated commit: `2cd1757c0f25b735eb2943ff61a29c72cc8688ec`
 Engine: ET:Legacy 2.86.2 win-x86 (`etlded.exe`, installed under `C:\Program Files (x86)\ETLegacy`)
 Isolation: separate `fs_homepath` under `build/runtime-3.4.0-smoke2`, custom `fs_game parazit340` to avoid loading any external media package from the installed stable `parazit` directory, loopback bind `127.0.0.1:28149`, `sv_advert 0`.
 Modules staged: `qagame_mp_x86.dll` built from this commit plus `parazit-3.4.0.pk3` (361 files) and public `pkg/przac` rules.

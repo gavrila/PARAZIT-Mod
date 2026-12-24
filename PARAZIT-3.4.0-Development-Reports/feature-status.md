@@ -1,6 +1,6 @@
 # Feature status register - PARAZIT-Mod 3.4.0 development candidate
 
-Validated source commit: `4f16480f145b963106dff02a5c22c9e1c7c44886`.
+Validated source commit: `2cd1757c0f25b735eb2943ff61a29c72cc8688ec`.
 Statuses use exactly: IMPLEMENTED, VALIDATED, FAILED, BLOCKED, NOT TESTED.
 
 | Phase | Requirement area | Status | Evidence / note |
@@ -23,7 +23,7 @@ Statuses use exactly: IMPLEMENTED, VALIDATED, FAILED, BLOCKED, NOT TESTED.
 | 3.3.2 | Structured PRZAC log retention (`przac_logRetentionDays`) | IMPLEMENTED | Pruning function added at PRZAC init; runtime startup loaded config; actual old-line pruning NOT TESTED. |
 | 3.3.2 | Native PRZAC Security panel, privileged detection summary, event filtering | IMPLEMENTED | `securitypanel`/`xsecuritypanel` + menu; role-gated (`evidenceReview`); panel interaction NOT TESTED. |
 | 3.3.2 | Player reporting, evidence dashboard, MD5/Authenticode/SHA-256 rules preserved | VALIDATED (existing) | Existing C++/Python tests pass (`przac_*`, reports/evidence); no weakening or client-override introduced. |
-| 3.3.2 | Report export / remote export workflow | FAILED | Not delivered in this checkpoint; existing private report history/dashboard remains available. |
+| 3.3.2 | Report export (private CSV export) | IMPLEMENTED | `reportexport` requires `reportReview`, rate-limited 5s, writes sanitized 90-day CSV to `przac/reports/`; CSV rules and export DB query covered by CTest; runtime file-write on live server NOT TESTED. |
 | 3.3.3 | Kill assists, multikill, killstreak, first blood, hitmarkers, damage indicators | VALIDATED (existing/build) | Existing features preserved; new notification toggles compile and are documented; live gameplay NOT TESTED. |
 | 3.3.3 | Configurable gameplay notifications (individual CVARs) | IMPLEMENTED | `g_parazitNotifyAssist/Multikill/Streak/FirstBlood` default 1; tracking/XP unchanged; runtime toggle test NOT TESTED. |
 | 3.3.3 | Automatic team balancing, spectator interface, secure reconnect/restore | VALIDATED (existing tests) | Preserved existing team balance, spectator and reconnect code; `auth_mapchange` CTest passes. Full two-client gameplay smoke NOT TESTED. |

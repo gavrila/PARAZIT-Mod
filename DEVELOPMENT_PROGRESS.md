@@ -3,8 +3,8 @@
 ## Active branch and baseline
 
 - Development branch: `parazit-3.4.0-development` (created from `dd8e259`, the 3.2.6 development/Stable baseline).
-- Validated source commits: `c98dac385a44c50a2ecad439a1f73caf79a8a3ce` (native UI, Profile 2.0, PRZAC retention/admin panels, notification switches, docs/configs/tests) and `4f16480f145b963106dff02a5c22c9e1c7c44886` (admin panel reports/actions routed through the existing chat admin parser).
-- Reports commit: see `git log` after `c98dac3` (adds `PARAZIT-3.4.0-Development-Reports/` and this final progress update).
+- Validated source commits: `c98dac385a44c50a2ecad439a1f73caf79a8a3ce` (native UI, Profile 2.0, PRZAC retention/admin panels, notification switches, docs/configs/tests), `4f16480f145b963106dff02a5c22c9e1c7c44886` (admin panel reports/actions routed through the existing chat admin parser) and `2cd1757c0f25b735eb2943ff61a29c72cc8688ec` (bounded private CSV report export with review permission, CSV rules and tests).
+- Reports commit: see `git log` after `2cd1757` (adds/updates `PARAZIT-3.4.0-Development-Reports/` and this progress record).
 - Backup branch: `backup/pre-340-dd8e259` at `dd8e259`.
 - Published `main` and tag `v3.2.6` were not modified. No release was published and nothing was pushed.
 - Untracked local inputs `TASK.txt` and `prz_logo.webp` were preserved untouched and are not committed.
@@ -41,6 +41,15 @@
 - Added `g_parazitNotifyAssist`, `g_parazitNotifyMultikill`, `g_parazitNotifyStreak`, `g_parazitNotifyFirstBlood`; tracking, XP and records remain unchanged.
 - Preserved existing PRZAC protections and permanent removals; no old withdrawn arsenal or external media package is referenced.
 
+### Checkpoint 6 - Private CSV report export (`3.3.2` continuation)
+
+- Added `reportexport` server client-command handler in `src/game/parazit_main_ext.cpp`: requires authenticated `reportReview`, 5-second per-slot rate limit, bounded to 1000 sanitized rows from the last 90 days, writes `przac/reports/reports-<epoch>.csv` under the server mod folder, returns only the relative filename, never broadcasts.
+- Added `ReadPlayerReportsForExport` in `src/game/parazit_report_store.h` and `Database::readReportsForExport`.
+- Added `src/bgame/parazit_csv_rules.h` with uniformly quoted, length-bounded ASCII fields and spreadsheet formula-injection neutralization; added CTest `parazit_csv_rules`.
+- Added Evidence Review button `EXPORT REPORTS CSV (REVIEW)`, UI script `parazitReportExport`, cgame `reportexport` command registration and server-error feedback display.
+- Validation after this checkpoint: Windows x64/x86 builds succeed; CTest 17/17 passed; UI/config/profile/menu Python tests passed; package rebuilt and SHA-256 updated in reports. Live file-write export runtime test NOT TESTED.
+- Added 14 files/changes in commit `2cd1757c0f25b735eb2943ff61a29c72cc8688ec`.
+
 ### Checkpoint 5 - Configuration, documentation and version metadata
 
 - Updated version metadata to 3.4.0 (`releaseChannel = experimental`).
@@ -51,7 +60,7 @@
 
 - Windows x64 Release modules: build succeeded (`build/msvc-x64`).
 - Windows x86 Release modules: build succeeded (`build/msvc-x86`).
-- CTest x64 Release: 16/16 passed, including new `profile_v2` test.
+- CTest x64 Release: 17/17 passed, including new `profile_v2` and `parazit_csv_rules` tests.
 - Python tests: 41 passed; `crash_supervisor_test` could not be imported on Windows because `systemd-analyze` is unavailable (environment blocker for that Linux-only check).
 - Generators: `generate_server_configs.py --check`, `generate_client_reference.py --check`, `generate_cvar_history.py --check` all passed.
 - Packaging: `package_release.py --platforms windows-x86 windows-x64` verified package contents and integrity.
