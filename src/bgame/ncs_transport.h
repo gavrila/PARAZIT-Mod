@@ -11,11 +11,17 @@ inline bool ParazitReliableCommandFits(const char* command) {
 // Reject quoting/control characters and values that would make the complete
 // command exceed the engine's reliable command payload limit.
 inline bool ParazitNcsValueFits(int index, const char* value) {
-    if (index < 0 || !value || std::strpbrk(value, "\"\r\n")) return false;
-    char prefix[32];
-    const int size = std::snprintf(prefix, sizeof(prefix), "ncs %d \"", index);
-    return size > 0 && size < (int)sizeof(prefix) &&
-        std::strlen(value) <= 1022u - (unsigned)size - 1u;
+    if (index < 0 || !value) return false;
+    // One pass validates quoting/control characters and measures the value.
+    size_t length = 0;
+    for (const char* p = value; *p; ++p, ++length) {
+        if (*p == '"' || *p == '\r' || *p == '\n') return false;
+    }
+    // Printed length of "ncs <index> \"" without formatting a prefix on every
+    // entry during a full NCS resync.
+    size_t digits = 1;
+    for (unsigned n = (unsigned)index; n >= 10u; n /= 10u) ++digits;
+    return length <= 1022u - (4u + digits + 2u) - 1u;
 }
 
 // Validate a quoted XCS value for a given command prefix (e.g. "xcs 1 \"").

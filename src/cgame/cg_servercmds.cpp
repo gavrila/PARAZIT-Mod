@@ -142,6 +142,44 @@ static void CG_ParseTeamInfo( void ) {
 	}
 }
 
+// Ordered chunks for full 64-slot teams: tinfo2 <chunk> <chunks> <total> <entries...>
+static void CG_ParseTeamInfoChunk( void ) {
+	const int chunk = atoi( CG_Argv( 1 ) );
+	const int chunks = atoi( CG_Argv( 2 ) );
+	const int total = atoi( CG_Argv( 3 ) );
+	if (chunk < 0 || chunks < 1 || chunks > MAX_CLIENTS || chunk >= chunks ||
+	    total < 0 || total > MAX_CLIENTS) return;
+	static bool present[MAX_CLIENTS];
+	static bool reportedTeam[TEAM_NUM_TEAMS];
+	if (chunk == 0) {
+		memset( present, 0, sizeof(present) );
+		memset( reportedTeam, 0, sizeof(reportedTeam) );
+	}
+	const int argc = trap_Argc();
+	for (int pos = 4; pos + NUMARGS <= argc; pos += NUMARGS) {
+		const int client = atoi( CG_Argv( pos ) );
+		if (client < 0 || client >= MAX_CLIENTS) continue;
+		const int team = cgs.clientinfo[client].team;
+		if (team == TEAM_ALLIES || team == TEAM_AXIS) {
+			present[client] = true;
+			reportedTeam[team] = true;
+		}
+		cgs.clientinfo[client].location[0] = atoi( CG_Argv( pos + 1 ) ) * 64;
+		cgs.clientinfo[client].location[1] = atoi( CG_Argv( pos + 2 ) ) * 64;
+		cgs.clientinfo[client].location[2] = atoi( CG_Argv( pos + 3 ) ) * 64;
+		cgs.clientinfo[client].health = atoi( CG_Argv( pos + 4 ) );
+		cgs.clientinfo[client].powerups = atoi( CG_Argv( pos + 5 ) );
+		cgs.clientinfo[client].teamHealthKnown = present[client];
+	}
+	if (chunk == chunks - 1) {
+		for (int i = 0; i < MAX_CLIENTS; ++i) {
+			const int team = cgs.clientinfo[i].team;
+			if ((team == TEAM_AXIS || team == TEAM_ALLIES) && reportedTeam[team] && !present[i])
+				cgs.clientinfo[i].teamHealthKnown = false;
+		}
+	}
+}
+
 /*
 ================
 CG_ParseServerinfo
@@ -2905,6 +2943,11 @@ static void CG_ServerCommand( void ) {
 
 	if ( !strcmp( cmd, "tinfo" ) ) {
 		CG_ParseTeamInfo();
+		return;
+	}
+
+	if ( !strcmp( cmd, "tinfo2" ) ) {
+		CG_ParseTeamInfoChunk();
 		return;
 	}
 

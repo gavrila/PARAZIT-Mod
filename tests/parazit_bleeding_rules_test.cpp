@@ -342,6 +342,22 @@ int main() {
         !ArtilleryWarningVisible(true, 3500, 1000) && !ArtilleryWarningVisible(false, 1000, 1000) &&
         !ArtilleryWarningVisible(true, 999, 1000),
         "friendly artillery hint expires, clears and handles rewind");
+    {
+        const float nearAxis[3] = {10.f, 0.f, 0.f};
+        const float nearAllies[3] = {1990.f, 10.f, 0.f};
+        const float farAway[3] = {700.f, 0.f, 0.f};
+        const float origin[3] = {0.f, 0.f, 0.f};
+        const ArtilleryThreat threats[2] = {{{0.f, 0.f, 0.f}, 1}, {{2000.f, 0.f, 0.f}, 2}};
+        const float radiusSq = 650.f * 650.f;
+        check(ArtilleryThreatNear(threats, 2, nearAxis, 1, radiusSq) &&
+              ArtilleryThreatNear(threats, 2, nearAllies, 2, radiusSq) &&
+              !ArtilleryThreatNear(threats, 2, nearAxis, 2, radiusSq) &&
+              !ArtilleryThreatNear(threats, 1, nearAllies, 2, radiusSq) &&
+              !ArtilleryThreatNear(threats, 2, farAway, 1, radiusSq) &&
+              !ArtilleryThreatNear(nullptr, 2, origin, 1, radiusSq) &&
+              !ArtilleryThreatNear(threats, 2, origin, 1, -1.f),
+              "cached artillery threats match team, radius and invalid input guards");
+    }
     check(DisguiseStatus(true, true, true, false, false, 100, 0) == DisguiseCue::Active &&
         DisguiseStatus(true, true, false, false, true, 1899, 100) == DisguiseCue::Lost &&
         DisguiseStatus(true, true, false, false, true, 1900, 100) == DisguiseCue::None &&

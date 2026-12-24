@@ -1553,68 +1553,62 @@ void G_FadeItems(gentity_t* ent, int modType) {
 	}
 }
 
-int G_CountTeamLandmines ( team_t team ) {
-	gentity_t* e;
-	int i;
-	int cnt = 0;
+// Single entity pass used by G_RunFrame to refresh all four counters at once.
+// Indexed by team slot 0..3; only TEAM_AXIS/TEAM_ALLIES slots are meaningful.
+void G_CountTeamExplosives( int landmines[4], int tripmines[4] ) {
+	for ( int t = 0; t < 4; ++t ) {
+		landmines[t] = 0;
+		tripmines[t] = 0;
+	}
 
-	e = &g_entities[MAX_CLIENTS];
-	for( i = MAX_CLIENTS ; i<level.num_entities ; i++, e++ ) {
+	gentity_t* e = &g_entities[MAX_CLIENTS];
+	for( int i = MAX_CLIENTS; i < level.num_entities; i++, e++ ) {
 		if ( !e->inuse ) {
 			continue;
 		}
 
-		if ( e->s.eType != ET_MISSILE) {
-			continue;
-		}
+		if ( e->s.eType == ET_MISSILE ) {
+			switch (e->methodOfDeath) {
+				case MOD_LANDMINE:
+					break;
 
-		switch (e->methodOfDeath) {
-			case MOD_LANDMINE:
-				break;
+				case MOD_POISON_GAS:
+					if (e->poisonGasWeaponType != WP_LANDMINE_PGAS)
+						continue;
+					break;
 
-			case MOD_POISON_GAS:
-				if (e->poisonGasWeaponType != WP_LANDMINE_PGAS)
+				default:
 					continue;
-				break;
+			}
 
-			default:
-				continue;
-		}
-
-		if ( e->s.teamNum % 4 == team && e->s.teamNum < 4) {
-			cnt++;
+			if ( e->s.teamNum < 4 ) {
+				const int slot = e->s.teamNum % 4;
+				if ( slot == TEAM_AXIS || slot == TEAM_ALLIES ) {
+					landmines[slot]++;
+				}
+			}
+		} else if ( e->s.eType == ET_BOMB && e->methodOfDeath == MOD_TRIPMINE ) {
+			// Count both armed (teamNum < 4) and unarmed (teamNum >= 4) tripmines
+			const int slot = e->s.teamNum % 4;
+			if ( slot == TEAM_AXIS || slot == TEAM_ALLIES ) {
+				tripmines[slot]++;
+			}
 		}
 	}
+}
 
-	return cnt;
+int G_CountTeamLandmines ( team_t team ) {
+	if ( team < TEAM_FREE || team >= TEAM_NUM_TEAMS ) return 0;
+	int landmines[4], tripmines[4];
+	G_CountTeamExplosives( landmines, tripmines );
+	return landmines[team];
 }
 
 int G_CountTeamTripmines ( team_t team ) {
-	gentity_t* e;
-	int i;
-	int cnt = 0;
-
-	e = &g_entities[MAX_CLIENTS];
-	for( i = MAX_CLIENTS ; i<level.num_entities ; i++, e++ ) {
-		if ( !e->inuse ) {
-			continue;
-		}
-
-		if ( e->s.eType != ET_BOMB) {
-			continue;
-		}
-
-		if ( e->methodOfDeath != MOD_TRIPMINE ) {
-			continue;
-		}
-
-		// Count both armed (teamNum < 4) and unarmed (teamNum >= 4) tripmines
-		if ( e->s.teamNum % 4 == team ) {
-			cnt++;
-		}
-	}
-
-	return cnt;
+	if ( team < TEAM_FREE || team >= TEAM_NUM_TEAMS ) return 0;
+	int landmines[4], tripmines[4];
+	G_CountTeamExplosives( landmines, tripmines );
+	return tripmines[team];
 }
 
 bool G_SweepForLandmines( gentity_t* ent, float radius, int team ) {

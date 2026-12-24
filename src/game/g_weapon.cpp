@@ -2813,29 +2813,15 @@ Also updates config string if appropriate.
 */
 void G_Update_CS_Airstrikes( void ) {
 	char info[MAX_INFO_STRING];
-	char newinfo[MAX_INFO_STRING];
-	int i;
- 
-	newinfo[0] = 0;
-	info[0] = 0;
+	char newinfo[96];
+	const int maxArtillery = G_TeamMaxArtillery();
+	const int axisAvailable = maxArtillery != 0 && level.axisBombCounter < 60 * 1000 ? 1 : 0;
+	const int alliesAvailable = maxArtillery != 0 && level.alliedBombCounter < 60 * 1000 ? 1 : 0;
 
-	Info_SetValueForKey(newinfo, "axis", "1");
-	Info_SetValueForKey(newinfo, "allies", "1");
-
-	Info_SetValueForKey( newinfo, "enabled", va( "%d", G_TeamMaxArtillery() ));
-	for (i = TEAM_AXIS; i <= TEAM_ALLIES; i++) {
-		if (G_TeamMaxArtillery() == 0)
-			Info_SetValueForKey(newinfo, i==TEAM_AXIS?"axis":"allies", "0");
-		else if( i == TEAM_AXIS ) {
-			if( level.axisBombCounter >= 60 * 1000 ) {
-				Info_SetValueForKey(newinfo, "axis", "0");
-			}
-		} else {
-			if( level.alliedBombCounter >= 60 * 1000 ) {
-				Info_SetValueForKey(newinfo, "allies", "0");
-			}
-		}
-	}
+	// Same key order and values as the previous Info_SetValueForKey cascade,
+	// without rebuilding the info string through repeated key scans each frame.
+	Com_sprintf(newinfo, sizeof(newinfo), "\\axis\\%d\\allies\\%d\\enabled\\%d",
+		axisAvailable, alliesAvailable, maxArtillery);
 
 	trap_GetConfigstring(CS_AVAILABLESTRIKES, info, sizeof(info));
 	if (Q_stricmp(info, newinfo)) {

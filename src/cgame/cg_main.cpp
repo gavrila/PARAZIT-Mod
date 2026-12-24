@@ -426,6 +426,7 @@ typedef struct {
 cvarTable_t		cvarTable[] = {
     { NULL, "ncsproto", "1", CVAR_ROM | CVAR_USERINFO },
     { NULL, "parazit_dropack", "1", CVAR_ROM | CVAR_USERINFO },
+    { NULL, "parazit_tinfo", "1", CVAR_ROM | CVAR_USERINFO },
     { NULL, PARAZIT_WIRE_CLIENT_TITLE,       PARAZIT_title,       CVAR_ROM | CVAR_USERINFO },
     { NULL, PARAZIT_AMMO_STATUS_CAPABILITY,  "1",                CVAR_ROM | CVAR_USERINFO },
     { NULL, "cg_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },

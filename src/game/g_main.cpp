@@ -5187,10 +5187,12 @@ void G_RunFrame( int levelTime ) {
 	G_UpdateTeamMapData();
 
 	if(level.gameManager) {
-		level.gameManager->s.otherEntityNum = MAX_TEAM_LANDMINES - G_CountTeamLandmines(TEAM_AXIS);
-		level.gameManager->s.otherEntityNum2 = MAX_TEAM_LANDMINES - G_CountTeamLandmines(TEAM_ALLIES);
-		level.gameManager->s.effect1Time = MAX_TEAM_TRIPMINES - G_CountTeamTripmines(TEAM_AXIS);
-		level.gameManager->s.effect2Time = MAX_TEAM_TRIPMINES - G_CountTeamTripmines(TEAM_ALLIES);
+		int landmines[4], tripmines[4];
+		G_CountTeamExplosives(landmines, tripmines);
+		level.gameManager->s.otherEntityNum = MAX_TEAM_LANDMINES - landmines[TEAM_AXIS];
+		level.gameManager->s.otherEntityNum2 = MAX_TEAM_LANDMINES - landmines[TEAM_ALLIES];
+		level.gameManager->s.effect1Time = MAX_TEAM_TRIPMINES - tripmines[TEAM_AXIS];
+		level.gameManager->s.effect2Time = MAX_TEAM_TRIPMINES - tripmines[TEAM_ALLIES];
 	}
 
 	// Jaybird - Parazit per-server-frame stuff.

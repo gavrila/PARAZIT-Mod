@@ -56,6 +56,7 @@ jobs:
           "$RUNNER_TEMP/parazit-stability-rules"
           python3 tests/stability_audit_test.py
           python3 tests/omnibot_stability_test.py
+          python3 tests/hotpath_regression_test.py
       - uses: actions/upload-artifact@v7
         with:
           name: development-linux64-modules

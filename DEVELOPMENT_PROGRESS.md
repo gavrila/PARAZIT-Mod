@@ -66,23 +66,33 @@
 - Validation: Windows x64 and x86 Release builds succeeded; CTest 19/19 passed on both architectures; Python stability audit (33 guards), debriefing (5), profile menu (6), combat media (15) and configuration release (5) passed; full Python discovery ran 42 tests with only the known Windows `crash_supervisor_test`/`systemd-analyze` environment error.
 - Runtime in-game validation (64-player/map_restart/vid_restart/reconnect/hitbox visuals) NOT TESTED in this session; Linux/macOS/Android/WASM CI pending. No release or push performed.
 
+### Checkpoint 8 - Priority 4 Omni-Bot, Priority 5 performance, regression, 64-slot runtime and package (`3.4.0`, 2026-12-24)
+
+- Omni-Bot stability (`src/omnibot/et/g_etbot_interface.cpp`, `src/game/g_client.cpp`, `src/game/g_main.cpp`): bounded entity/client handles; deferred goal overflow no longer fatal and requires loaded library; idempotent init, interface cleanup on failed load, `omnibot_playing=0` when disabled; init/shutdown/cache resets; null-safe entity events; bounded console args and MG42 names; carried/managed fill bots dropped or rejected when Omni-Bot is disabled/unloaded. Added `tests/omnibot_stability_test.py` (6 tests) wired into CI workflows.
+- Performance: extended `build-tools/benchmark_sqlite.py` with write transactions; added `tests/parazit_hotpath_benchmark.cpp` target; single-pass team explosive counters (`G_CountTeamExplosives`), once-per-frame artillery threat cache (`G_RefreshArtilleryThreats`, pure `ArtilleryThreatNear`), single-format airstrike configstring and single-pass `ParazitNcsValueFits`. Added `tests/hotpath_regression_test.py` (5 tests) and updated `performance/performance-summary.md` with fresh read/write and hot-path measurements; unmeasured axes marked NOT TESTED.
+- 64-slot runtime stress (isolated ET:Legacy 2.86.2 + installed Omni-Bot 0.93 copied to isolated mod dir): Omni-Bot load, managed fill bots, `map_restart` with bots, disable + restart (no fill bots, `omnibot_playing=0`), re-enable, 60 bots in `sv_maxclients 64`, stress `map_restart`, map change to `radar`, clean `quit` exit 0. Stress exposed `tinfo` exceeding the 1022-byte reliable limit for a 60-player team; fixed with bounded legacy prefix plus `parazit_tinfo=1` `tinfo2` chunking (`src/bgame/parazit_tinfo_rules.h`, `g_team.cpp`, `cg_servercmds.cpp`, `cg_main.cpp`); added CTest `parazit_tinfo_rules`. Final stress run: `RELIABLE_OVERFLOW_LINES=0`, no crash/error lines.
+- Validation: Windows x64/x86 Release rebuilt (modules + tests); CTest 20/20 on both; Python discovery 53 tests, 52 pass, only known Windows `crash_supervisor_test`/`systemd-analyze` error; generators regenerated (564 client registrations/529 names, 1,538 historical records including `parazit_tinfo`).
+- Packaging: final local package in `build/release-3.4.0-final`; PK3 363 files zip-verified, no private/runtime files; new SHA-256 in `PARAZIT-3.4.0-Development-Reports/validation/build-and-test-results.md`.
+- Graphical client unattended `+connect` still did not complete past server-address resolution; live `tinfo2` client reception, `vid_restart`, reconnect sync, interactive menus, screenshots and in-game hitbox visuals remain NOT TESTED/BLOCKED. Other platform toolchains remain unavailable locally. No publish/push performed.
+
 ## Validation evidence
 
 - Windows x64 Release modules: build succeeded (`build/msvc-x64`).
 - Windows x86 Release modules: build succeeded (`build/msvc-x86`).
-- CTest x64 Release: 17/17 passed, including new `profile_v2` and `parazit_csv_rules` tests.
-- Python tests: 41 passed; `crash_supervisor_test` could not be imported on Windows because `systemd-analyze` is unavailable (environment blocker for that Linux-only check).
-- Generators: `generate_server_configs.py --check`, `generate_client_reference.py --check`, `generate_cvar_history.py --check` all passed.
-- Packaging: `package_release.py --platforms windows-x86 windows-x64` verified package contents and integrity.
-- Runtime server smoke (isolated loopback, custom `fs_game` directory without external media): ET:Legacy 2.86.2 dedicated server loaded `parazit-3.4.0.pk3` (361 files), initialized PRZAC and SQLite, created schema `user_version 2`, `PRAGMA quick_check = ok`.
-- Visual client/menu interaction and screenshots: NOT COMPLETED in this session (see `PARAZIT-3.4.0-Development-Reports/feature-status.md`); client smoke reached UI module load/renderer init with no menu/module errors in log, but unattended connection/menu walkthrough and screenshot capture were not verified. No pass is claimed.
+- CTest x64/x86 Release: 20/20 passed on both, including `profile_v2`, `parazit_csv_rules`, `parazit_ncs_transport`, `parazit_stability_rules` and `parazit_tinfo_rules`.
+- Python tests: 53 discovered, 52 passed; `crash_supervisor_test` cannot run on Windows because `systemd-analyze` is unavailable (environment blocker for that Linux-only check). Focused guards: stability 33, Omni-Bot 6, hot-path 5, configuration 5, combat media 15, debriefing 5, profile menu 6, UI 9.
+- Generators: `generate_server_configs.py`, `generate_client_reference.py`, `generate_cvar_history.py` all passed.
+- Benchmarks: `sqlite_benchmark.json` and `hotpath_benchmark.json` regenerated; summary in `performance/performance-summary.md`.
+- Packaging: `package_release.py --platforms windows-x86 windows-x64 --output build/release-3.4.0-final` verified package contents and integrity; SHA-256 recorded in reports.
+- Runtime (isolated loopback, custom `fs_game`, no external media): ET:Legacy 2.86.2 loaded the final package/modules, initialized PRZAC and SQLite (`user_version 2`, `quick_check = ok`); Omni-Bot 0.93 lifecycle, `map_restart`, disable cleanup, 60-bot 64-slot stress and map change to `radar` passed with zero reliable-overflow warnings and exit code 0.
+- Graphical client/menu walkthrough, screenshots, `vid_restart`, live `tinfo2` reception and in-game hitbox visuals: NOT COMPLETED/BLOCKED in this session; no pass claimed.
 
 ## Remaining work / resume instructions
 
-1. Run an interactive or UI-automation runtime pass on a desktop session covering every new menu, HUD editor, crosshair preview, CVAR configurator, profile pages, security/admin panels, graphics profiles, save/load/reset, ESC/BACK, 4:3/16:9/ultrawide, and capture real in-game screenshots.
+1. Run an interactive or UI-automation runtime pass on a desktop session covering every new menu, HUD editor, crosshair preview, CVAR configurator, profile pages, security/admin panels, graphics profiles, save/load/reset, ESC/BACK, 4:3/16:9/ultrawide, and capture real in-game screenshots; also verify live `tinfo2` chunk reception, client `vid_restart`, reconnect and hitbox visuals.
 2. Run CI matrix for Linux x86/x64/ARM64, macOS Intel/Apple Silicon, Android and WASM; fix any platform compiler issues. Only Windows x86/x64 were locally built here.
 3. Run Linux `crash_supervisor_test` where `systemd-analyze` is available.
-4. Complete a full two-client gameplay regression smoke (PRZAC ForceCvar with PRZAC off, tactical ping privacy, reconnect, map end/READY, existing features) before any publication decision.
+4. Complete a full two-client human gameplay regression smoke (PRZAC ForceCvar with PRZAC off, tactical ping privacy, reconnect, map end/READY, existing features) before any publication decision.
 5. Do not publish the 3.4.0 candidate or update Stable tags/releases without explicit maintainer authorization and all required gates passing for the exact commit.
 
 ## Key files

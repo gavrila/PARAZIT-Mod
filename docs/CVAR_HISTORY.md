@@ -489,6 +489,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `mv_sensitivity` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
 | `ncsproto` | — | — | — | — | — | — | — | `1` |
 | `parazit_dropack` | — | — | — | — | — | — | — | `1` |
+| `parazit_tinfo` | — | — | — | — | — | — | — | `1` |
 | `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
 | `rate` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |

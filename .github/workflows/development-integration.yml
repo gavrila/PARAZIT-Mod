@@ -59,6 +59,7 @@ jobs:
           python3 tests/player_profile_menu_test.py
           python3 tests/stability_audit_test.py
           python3 tests/omnibot_stability_test.py
+          python3 tests/hotpath_regression_test.py
   build:
     needs: preflight
     uses: ./.github/workflows/build-multiplatform.yml
