@@ -29,6 +29,7 @@ enum BotFlagOptions
 int Bot_Interface_Init();
 void Bot_Interface_InitHandles();
 int Bot_Interface_Shutdown();
+bool IsOmnibotLoaded();
 
 void Bot_Interface_Update();
 

@@ -2295,6 +2295,13 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		return true;
 	}
 
+    // Release carried bot slots on map_restart when Omni-bot is disabled or
+    // its library failed to load. Fresh bots are handled by AddBot/roster logic.
+    if (isBot && !firstTime && (!g_OmniBotEnable.integer || !IsOmnibotLoaded())) {
+        outmsg = "Omni-bot disabled";
+        return true;
+    }
+
 	// IP flood fill check
 	{
 		char* ip = Info_ValueForKey(userinfo, "ip");

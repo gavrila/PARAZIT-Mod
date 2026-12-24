@@ -55,6 +55,7 @@ jobs:
           g++ -std=c++17 -Isrc tests/parazit_stability_rules_test.cpp -o "$RUNNER_TEMP/parazit-stability-rules"
           "$RUNNER_TEMP/parazit-stability-rules"
           python3 tests/stability_audit_test.py
+          python3 tests/omnibot_stability_test.py
       - uses: actions/upload-artifact@v7
         with:
           name: development-linux64-modules

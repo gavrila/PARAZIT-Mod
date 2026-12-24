@@ -3381,7 +3381,15 @@ void PRZRosterFrame() {
     }
 
     const int total = playing[TEAM_AXIS] + playing[TEAM_ALLIES];
-    if ((botTarget > 0 || mapTarget) && g_OmniBotEnable.integer) {
+    if (!g_OmniBotEnable.integer || !IsOmnibotLoaded()) {
+        // Drop any managed fill bots if Omni-bot was disabled or unloaded
+        // during the map; carried bots are also rejected in ClientConnect.
+        for (int team = 0; team < TEAM_NUM_TEAMS; ++team) {
+            if (fillBot[team] >= 0)
+                trap_DropClient(fillBot[team], "Omni-bot disabled", 0);
+        }
+        level.parazitRosterDifficulty = 0;
+    } else if (botTarget > 0 || mapTarget) {
         if (difficulty >= 1 && difficulty <= 6 && difficulty != level.parazitRosterDifficulty &&
             Bot_Interface_SetManagedDifficulty(difficulty)) level.parazitRosterDifficulty = difficulty;
         int reserve = trap_Cvar_VariableIntegerValue("g_parazitBotReserve");
