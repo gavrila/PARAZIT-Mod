@@ -402,6 +402,8 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `match_timeoutlength` | `180` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `match_warmupDamage` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `mv_sensitivity` | `20` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `ncsproto` | `1` | `CVAR_ROM \| CVAR_USERINFO` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `parazit_dropack` | `1` | `CVAR_ROM \| CVAR_USERINFO` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `pmove_fixed` | `0` | `CVAR_USERINFO` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `pmove_msec` | `8` | `0` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `rate` | `empty` | `0` | `src/cgame/static.cpp` | `25000 .. 90000` | See source and game options. |

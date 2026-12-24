@@ -1171,10 +1171,12 @@ void Fire_Lead_Ext( gentity_t *ent, gentity_t *actor, float spread, int damage, 
 
     // Didn't really hit anything, we're done
     if (trx.data.surfaceFlags & SURF_NOIMPACT) {
-        gentity_t& fx = *G_TempEntity( trx.data.endpos, EV_MG42BULLET_HIT_WALL );
-        fx.s.otherEntityNum  = ent->s.number;
-        fx.s.otherEntityNum2 = actor->s.number;
-        fx.s.effect1Time     = seed;
+        if (gentity_t* effect = G_TryTempEntity( trx.data.endpos, EV_MG42BULLET_HIT_WALL )) {
+            gentity_t& fx = *effect;
+            fx.s.otherEntityNum  = ent->s.number;
+            fx.s.otherEntityNum2 = actor->s.number;
+            fx.s.effect1Time     = seed;
+        }
         return;
     }
 
@@ -1183,11 +1185,13 @@ void Fire_Lead_Ext( gentity_t *ent, gentity_t *actor, float spread, int damage, 
 
     // Send bullet impact
     if (traceEnt.takedamage && traceEnt.client) {
-        gentity_t& fx = *G_TempEntity( trx.data.endpos, EV_MG42BULLET_HIT_FLESH );
-        fx.s.eventParm       = traceEnt.s.number;
-        fx.s.otherEntityNum  = ent->s.number;
-        fx.s.otherEntityNum2 = actor->s.number;
-        fx.s.effect1Time     = seed;
+        if (gentity_t* effect = G_TryTempEntity( trx.data.endpos, EV_MG42BULLET_HIT_FLESH )) {
+            gentity_t& fx = *effect;
+            fx.s.eventParm       = traceEnt.s.number;
+            fx.s.otherEntityNum  = ent->s.number;
+            fx.s.otherEntityNum2 = actor->s.number;
+            fx.s.effect1Time     = seed;
+        }
     } else {
         // Ridah, bullet impact should reflect off surface
         float dot = DotProduct( forward, trx.data.plane.normal );
@@ -1196,17 +1200,20 @@ void Fire_Lead_Ext( gentity_t *ent, gentity_t *actor, float spread, int damage, 
         VectorMA( forward, -2*dot, trx.data.plane.normal, reflect );
         VectorNormalize( reflect );
 
-        gentity_t& fx = *G_TempEntity( trx.data.endpos, EV_MG42BULLET_HIT_WALL );
-        fx.s.eventParm       = DirToByte( reflect );
-        fx.s.otherEntityNum  = ent->s.number;
-        fx.s.otherEntityNum2 = actor->s.number;
-        fx.s.effect1Time     = seed;
+        gentity_t* optionalFx = G_TryTempEntity( trx.data.endpos, EV_MG42BULLET_HIT_WALL );
+        if (optionalFx) {
+            gentity_t& fx = *optionalFx;
+            fx.s.eventParm       = DirToByte( reflect );
+            fx.s.otherEntityNum  = ent->s.number;
+            fx.s.otherEntityNum2 = actor->s.number;
+            fx.s.effect1Time     = seed;
 
-        // If the trace hit water, send that info to client to render the effect
-        if (trx.water) {
-            vec3_t v;
-            VectorSubtract( trx.data.endpos, trx.start, v );
-            fx.s.origin2[0] = (8192 * trx.wdata.fraction) / VectorLength( v );
+            // If the trace hit water, send that info to client to render the effect
+            if (trx.water) {
+                vec3_t v;
+                VectorSubtract( trx.data.endpos, trx.start, v );
+                fx.s.origin2[0] = (8192 * trx.wdata.fraction) / VectorLength( v );
+            }
         }
     }
 

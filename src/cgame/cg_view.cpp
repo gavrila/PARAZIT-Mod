@@ -2,6 +2,7 @@
 // for a 3D rendering
 
 #include <bgame/impl.h>
+#include <bgame/ncs_transport.h>
 #include <bgame/parazit_arsenal.h>
 #include <cgame/przac/przac_client.h>
 #include <cgame/parazit_client_auth.h>
@@ -1800,6 +1801,19 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	cg.time = serverTime;
 	cgDC.realTime = cg.time;
 	cg.demoPlayback = demoPlayback;
+
+    if (!demoPlayback) {
+        const int now = trap_Milliseconds();
+        if (cgs.ncsAckSequence && cgs.ncsAckRetries < 3) {
+            if (ParazitNcsRetryAck(now, cgs.ncsAckTime, cgs.ncsAckRetries))
+                trap_SendClientCommand(va("ncsack %d %d", cgs.ncsAckEpoch, cgs.ncsAckSequence));
+        }
+        if (cgs.syncRequestId &&
+            (unsigned)now - (unsigned)cgs.syncRequestTime >= 2500u) {
+            cgs.syncRequestTime = now;
+            trap_SendClientCommand(va("xmod_request %d", cgs.syncRequestId));
+        }
+    }
 
 #ifdef FAKELAG
 	cg.time -= snapshotDelayTime;

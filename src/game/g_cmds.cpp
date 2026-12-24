@@ -3482,7 +3482,7 @@ void Cmd_IntermissionWeaponStats_f ( gentity_t* ent ) {
 	trap_Argv( 1, buffer, sizeof( buffer ) );
 
 	clientNum = atoi( buffer );
-	if( clientNum < 0 || clientNum > MAX_CLIENTS ) {
+	if( clientNum < 0 || clientNum >= MAX_CLIENTS || clientNum >= level.maxclients ) {
 		return;
 	}
 
@@ -4067,7 +4067,17 @@ void ClientCommand( int clientNum ) {
 
 	// Get command name first - needed for early-stage command handling
 	trap_Argv( 0, cmd, sizeof( cmd ) );
-	
+
+    if (!Q_stricmp(cmd, "xmod_dropack")) {
+        char token[32];
+        if (trap_Argc() == 2) {
+            trap_Argv(1, token, sizeof(token));
+            SEngine::acknowledgeClientDrop(clientNum, token);
+        }
+        return;
+    }
+    if (SEngine::clientDropPending(clientNum)) return;
+
 	// Authentication/admin/security handlers log meaningful events themselves.
 	// Per-chunk PRZAC logging here can stall a synchronous game log under load.
 

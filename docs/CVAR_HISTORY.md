@@ -487,6 +487,8 @@ Source-derived public settings at every captured release milestone and the curre
 | `match_timeoutlength` | `180` | `180` | `180` | `180` | `180` | `180` | `180` | `180` |
 | `match_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `mv_sensitivity` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `ncsproto` | — | — | — | — | — | — | — | `1` |
+| `parazit_dropack` | — | — | — | — | — | — | — | `1` |
 | `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
 | `rate` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
@@ -1022,6 +1024,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `omnibot_path` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `omnibot_playing` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `p` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `parazit_syncack` | — | — | — | — | — | — | — | `1` |
 | `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
 | `przac_antitamper` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |

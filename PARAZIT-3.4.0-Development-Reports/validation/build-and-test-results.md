@@ -1,6 +1,6 @@
 # Build and test results
 
-Validated source commit: `2cd1757c0f25b735eb2943ff61a29c72cc8688ec`
+Validated source: baseline `2cd1757c0f25b735eb2943ff61a29c72cc8688ec` plus the 3.4.0 stability/performance change set on `a0bf517` (see `git log` and `../stability-performance-audit.md`)
 Date: 2026-12-24
 Host: Windows, Visual Studio 18 2026 MSVC toolchain
 
@@ -13,19 +13,23 @@ Host: Windows, Visual Studio 18 2026 MSVC toolchain
 
 ## CTest (x64 Release)
 
-`ctest --test-dir build/msvc-x64 -C Release --output-on-failure`: **17/17 passed** (4.02 s), including new `profile_v2` and `parazit_csv_rules`.
+`ctest --test-dir build/msvc-x64 -C Release --output-on-failure`: **19/19 passed** (5.17 s), including `profile_v2`, `parazit_csv_rules`, `parazit_ncs_transport` and `parazit_stability_rules`.
+
+`ctest --test-dir build/msvc-x86 -C Release --output-on-failure`: **19/19 passed** (46.12 s).
 
 ## Generator checks
 
 - `python build-tools/generate_server_configs.py --check` - PASS
-- `python build-tools/generate_client_reference.py --check` - PASS (561 client registrations, 87 PRZAC rules)
-- `python build-tools/generate_cvar_history.py --check` - PASS (1534 historical records through 3.4.0)
+- `python build-tools/generate_client_reference.py --check` - PASS (563 client registrations, 87 PRZAC rules)
+- `python build-tools/generate_cvar_history.py --check` - PASS (1537 historical records through 3.4.0)
 
 ## Python tests
 
-`python -m unittest discover -s tests -p "*_test.py"`: 41 tests passed; `crash_supervisor_test.py` import failed because `systemd-analyze` is not available on Windows (environment blocker). No test failure related to the 3.4.0 changes.
+`python -m unittest discover -s tests -p "*_test.py"`: 42 tests discovered, 41 passed; `crash_supervisor_test.py` import failed because `systemd-analyze` is not available on Windows (environment blocker). No test failure related to the 3.4.0 changes. `tests/stability_audit_test.py`: 33 source guards PASS.
 
 ## Package artifacts (local, not published)
+
+Built before the stability/performance change set and NOT regenerated in this pass; the hashes below describe the earlier 3.4.0 candidate and must be refreshed before publication.
 
 Built with `python build-tools/package_release.py --platforms windows-x86 windows-x64 --output build/release-3.4.0-local`.
 
@@ -36,7 +40,7 @@ Built with `python build-tools/package_release.py --platforms windows-x86 window
 
 PK3 verified: zip integrity OK, 361 files, versioned dat marker `parazit-3.4.0.dat`, new theme/menu/shader/profile cfg assets present, no server-private files.
 
-Module SHA-256:
+Module SHA-256 (earlier candidate, before stability change set):
 
 - `qagame_mp_x86.dll`: `bb73620bb741e63ca297e1da16592c145c992eaf7386401252f11642767611db`
 - `cgame_mp_x86.dll`: `c9db6360f7835f04d953d374c8eb1694ff8cdd4ae59ab2a5b44c408c10a49e4a`

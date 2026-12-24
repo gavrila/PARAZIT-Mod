@@ -3297,8 +3297,8 @@ static void CG_DrawCrosshairNames( void ) {
 		return;
 	}
 
-    // Non-players
-	if (cg.crosshairClientNum > MAX_CLIENTS) {
+    // Non-players (MAX_CLIENTS is the first non-client entity slot)
+	if (cg.crosshairClientNum >= MAX_CLIENTS) {
 
         // Only players and shoutcasters see this
         if (cgs.clientinfo[cg.snap->ps.clientNum].team == TEAM_SPECTATOR && !cgs.clientinfo[cg.snap->ps.clientNum].shoutcaster)

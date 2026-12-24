@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <fstream>
 #include <bgame/parazit_csv_rules.h>
+#include <bgame/ncs_transport.h>
 #include <sqlite3/sqlite3.h>
 #include <sstream>
 
@@ -689,6 +690,26 @@ static bool HandleAdminPanel(int slot, const char* cmd) {
 }
 
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+    // Bounded NCS/XCS acknowledgement. Only clients that advertised
+    // ncsproto=1 enter the acknowledged transport, so legacy clients never
+    // change behaviour.
+    if (!Q_stricmp(cmd, "ncsack")) {
+        if (clientNum >= 0 && clientNum < MAX_CLIENTS && clientNum < level.maxclients &&
+            trap_Argc() == 3) {
+            char epochText[24], sequenceText[24];
+            trap_Argv(1, epochText, sizeof(epochText));
+            trap_Argv(2, sequenceText, sizeof(sequenceText));
+            auto& sync = level.ncsClient[clientNum];
+            const int epoch = ParazitNcsParseRequest(epochText);
+            const int sequence = ParazitNcsParseRequest(sequenceText);
+            if (sync.supportsAck && sync.awaiting > 0 &&
+                epoch == level.startTime && sequence == sync.awaiting) {
+                sync.awaiting = 0;
+            }
+        }
+        return qtrue;
+    }
+
 	if (HandleReviewStats(clientNum, cmd) || HandleEvidenceDashboard(clientNum, cmd)) return qtrue;
 	if (HandleSecurityPanel(clientNum, cmd) || HandleAdminPanel(clientNum, cmd)) return qtrue;
 	if (HandleReportExport(clientNum, cmd)) return qtrue;
@@ -765,6 +786,16 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 
 		// Validate GUID and HWID format (SHA1 hex = 40 chars)
 		if (isValidHexString(guid, parazit_auth::GUID_LENGTH) && isValidHexString(hwid, parazit_auth::HWID_LENGTH)) {
+            const bool enforceLives = g_gametype.integer != GT_WOLF_LMS &&
+                g_enforcemaxlives.integer &&
+                (g_maxlives.integer > 0 || g_axismaxlives.integer > 0 || g_alliedmaxlives.integer > 0);
+            // A fresh authenticated identity is checked here; unauthenticated
+            // placeholder GUIDs never match a real Max-Lives entry.
+            if (enforceLives && !g_clientObjects[clientNum].authenticated &&
+                G_FilterMaxLivesPacket(guid)) {
+                trap_DropClient(clientNum, "Max Lives Enforcement Temp Ban. You will be able to reconnect when the next round starts.", 0);
+                return qtrue;
+            }
 			// Check for duplicate parazitguid - reject if another client already authenticated with the same GUID
 			for (int i = 0; i < level.numConnectedClients; i++) {
 				int otherNum = level.sortedClients[i];
@@ -801,6 +832,8 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			clientObject.authHwid = hwid;
 			clientObject.authenticated = true;
 			clientObject.authWarningShown = false;
+            if (enforceLives && ent->client && ent->client->pers.connected == CON_CONNECTED)
+                AddMaxLivesGUID(guid);
 			restorePlayerReconnect(clientNum);
 
 			G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticated successfully (GUID: %.8s..., level: %d)\n",
@@ -985,10 +1018,37 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 	// This is needed after vid_restart: the cgame module is reloaded and all
 	// NCS/XCS data is lost, but the server doesn't call ClientBegin again.
 	if (Q_stricmp(cmd, PARAZIT_WIRE_STATE_REQUEST) == 0) {
-		if (clientNum >= 0 && clientNum < MAX_CLIENTS) {
-			// The renderer reloads cgame without a new engine ClientBegin.
-			przac::Server::clientBegin(clientNum, true);
-			G_SendParazitCS( clientNum );
+		if (clientNum >= 0 && clientNum < MAX_CLIENTS && clientNum < level.maxclients) {
+            const int argc = trap_Argc();
+            int requestId = 0;
+            if (argc == 2) {
+                char value[24];
+                trap_Argv(1, value, sizeof(value));
+                requestId = ParazitNcsParseRequest(value);
+                if (requestId < 0) return qtrue;
+            } else if (argc != 1) {
+                return qtrue;
+            }
+            auto& sync = level.ncsClient[clientNum];
+            const bool fresh = ParazitNcsNewRequest(requestId, sync.requestId);
+            const bool legacy = requestId == 0 && !sync.requestId &&
+                level.time >= sync.legacyRequestTime;
+            if (fresh || legacy) {
+                // The renderer reloads cgame without a new engine ClientBegin.
+                przac::Server::clientBegin(clientNum, true);
+                G_SendParazitCS( clientNum );
+                sync.requestId = requestId;
+                sync.legacyRequestTime = level.time + 2000;
+                // A renderer reload may have discarded the previous ACK marker.
+                sync.markerRetries = 0;
+                sync.nextSendTime = level.time;
+                sync.requestReplyTime = 0;
+            }
+            if (requestId > 0 && requestId == sync.requestId &&
+                level.time >= sync.requestReplyTime) {
+                sync.requestReplyTime = level.time + 1000;
+                trap_SendServerCommand(clientNum, va("parazit_sync_started %d", requestId));
+            }
 		}
 		return qtrue;
 	}

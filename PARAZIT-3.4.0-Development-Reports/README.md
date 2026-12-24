@@ -7,6 +7,7 @@ Bază: `dd8e259` (3.2.6 Stable/development baseline); `main` și tag-ul `v3.2.6`
 
 ## Rezumat
 
+- 3.4.0 stability/performance update (2026-12-24): Windows x64/x86 builds PASS; CTest 19/19 PASS on both architectures; Python 41/42 discovered with the known Windows `crash_supervisor_test`/`systemd-analyze` environment error; local package hashes predate this update and must be refreshed before publication. See `stability-performance-audit.md`.
 - Implementare nativă 3.4.0 în branch-ul de dezvoltare, fără pachete media externe și fără modificarea proiectului PARAZIT-Media.
 - Build local Windows x86 și x64 reușit; 17/17 teste CTest trec (inclusiv `profile_v2`).
 - Teste Python: 41 trec; `crash_supervisor_test` este blocat pe Windows deoarece necesită `systemd-analyze` (unealtă Linux).
@@ -22,6 +23,7 @@ Bază: `dd8e259` (3.2.6 Stable/development baseline); `main` și tag-ul `v3.2.6`
 - [validation/server-startup-excerpt.log](validation/server-startup-excerpt.log) - extras sanitizat din logul real al serverului
 - [performance/performance-summary.md](performance/performance-summary.md) - comparație performanță SQLite înainte/după
 - [performance/sqlite_benchmark.json](performance/sqlite_benchmark.json) - rezultatul brut al benchmark-ului
+- [stability-performance-audit.md](stability-performance-audit.md) - auditul de stabilitate/performanta fata de Xmod `dev-265` ?i limitele de compatibilitate
 
 ## Blocaje și limitări
 

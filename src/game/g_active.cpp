@@ -1357,6 +1357,7 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 	usercmd_t	*ucmd;
 	gclient_t	*client = ent->client;
 
+    if (SEngine::clientDropPending(ent->s.number)) return;
 
 	// don't think if the client is not yet connected (and thus not yet spawned in)
 	if (client->pers.connected != CON_CONNECTED) {

@@ -56,6 +56,16 @@
 - Regenerated `parazit/parazit.cfg`, `pkg/parazit.cfg.m4`, `pkg/parazit-bind.cfg`, server/client CVAR references and CVAR history.
 - Added descriptions for new server/client settings and documented 3.4.0 behavior in `README.md`, `CHANGELOG.md`, configuration/PRZAC/server setup/manual test docs and all six localized index files (EN/RO/DE/HU/PL/FR).
 
+### Checkpoint 7 - Stability and performance audit (`3.4.0`, 2026-12-24)
+
+- Compared the complete local source tree against upstream Xmod `dev-265` (`6331efe35b666c8d24bcd3e6452b21f3d7186e1b`). Full findings and compatibility limits are in `PARAZIT-3.4.0-Development-Reports/stability-performance-audit.md`.
+- Server stability: entity budget and expired-event reclaim; bounded flame/impact/rail temp entities; opt-in queued disconnect ACK transport; full 40-character Max-Lives GUID storage and NAT-safe GUID-only enforcement; campaign parser and invalid-campaign guards; bounded campaign XP history/cvars/chunks; mover duration validation; strict client index bounds in match stats, intermission stats and crosshair classification; atomic SQLite schema migration and profile save transactions.
+- Client-server communication: NCS/XCS value/command validation; opt-in acknowledged `ncsproto` transport with bounded four-command windows, `ncsblock`/`ncsack`, marker/ACK retry limits and legacy 100 ms fallback; wrap-safe request IDs and `parazit_sync_started`; atomic client NCS rebuild; `vid_restart` request/ACK retry state.
+- Hitbox accuracy: advanced mode 5 right torso zone corrected to `ZONE_TORSO_RIGHT`; confirmed mirrored lean right-vector fix in modes 4-6 (already present and now guarded); restored `cg_delag` opt-out/default, `g_antilag` gate and exact-frame antilag snapshot handling.
+- Added `tests/parazit_ncs_transport_test.cpp`, `tests/parazit_stability_rules_test.cpp` and `tests/stability_audit_test.py`; regenerated server/client/CVAR references.
+- Validation: Windows x64 and x86 Release builds succeeded; CTest 19/19 passed on both architectures; Python stability audit (33 guards), debriefing (5), profile menu (6), combat media (15) and configuration release (5) passed; full Python discovery ran 42 tests with only the known Windows `crash_supervisor_test`/`systemd-analyze` environment error.
+- Runtime in-game validation (64-player/map_restart/vid_restart/reconnect/hitbox visuals) NOT TESTED in this session; Linux/macOS/Android/WASM CI pending. No release or push performed.
+
 ## Validation evidence
 
 - Windows x64 Release modules: build succeeded (`build/msvc-x64`).

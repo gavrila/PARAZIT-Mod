@@ -58,6 +58,13 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_bleeding_rules_test.cpp -o "$RUNNER_TEMP/parazit_bleeding_rules_test"
           "$RUNNER_TEMP/parazit_bleeding_rules_test"
+
+      - name: Test native NCS transport and stability rules
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Isrc tests/parazit_ncs_transport_test.cpp -o "$RUNNER_TEMP/parazit_ncs_transport_test"
+          "$RUNNER_TEMP/parazit_ncs_transport_test"
+          g++ -std=c++17 -Wall -Wextra -Werror -Isrc tests/parazit_stability_rules_test.cpp -o "$RUNNER_TEMP/parazit_stability_rules_test"
+          "$RUNNER_TEMP/parazit_stability_rules_test"
       
       - name: Test private player report storage and limits
         run: |

@@ -424,6 +424,8 @@ typedef struct {
 } cvarTable_t;
 
 cvarTable_t		cvarTable[] = {
+    { NULL, "ncsproto", "1", CVAR_ROM | CVAR_USERINFO },
+    { NULL, "parazit_dropack", "1", CVAR_ROM | CVAR_USERINFO },
     { NULL, PARAZIT_WIRE_CLIENT_TITLE,       PARAZIT_title,       CVAR_ROM | CVAR_USERINFO },
     { NULL, PARAZIT_AMMO_STATUS_CAPABILITY,  "1",                CVAR_ROM | CVAR_USERINFO },
     { NULL, "cg_parazit_buildTarget", PARAZIT_buildTarget, CVAR_ROM },
@@ -3135,6 +3137,7 @@ Will perform callbacks to make the loading info screen update.
 #define DEBUG_INITPROFILE_EXEC(f) if( developer.integer ) { CG_Printf("^5%s passed in %i msec\n", f, elapsed = trap_Milliseconds()-dbgTime );  dbgTime += elapsed; }
 #endif // _DEBUG
 void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qboolean demoPlayback ) {
+    CG_ResetParazitDropNotice();
     trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
     for (const char* field : {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");
 
@@ -3444,8 +3447,17 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	// After vid_restart the cgame module is reloaded and all NCS/XCS data is
 	// lost (models, sounds, shaders, etc.), but the server does not call
 	// ClientBegin again. This command tells the server to re-queue the
-	// deferred NCS/XCS sends for this client.
-	trap_SendClientCommand( PARAZIT_WIRE_STATE_REQUEST );
+	// deferred NCS/XCS sends for this client. Compatible servers advertise
+	// parazit_syncAck and accept a bounded request ID with a start reply.
+    if (!demoPlayback) {
+        if (!strcmp(Info_ValueForKey(CG_ConfigString(CS_SERVERINFO), "parazit_syncAck"), "1")) {
+            cgs.syncRequestTime = trap_Milliseconds();
+            cgs.syncRequestId = (serverMessageNum & 0x3fffffff) + 1;
+            trap_SendClientCommand(va("xmod_request %d", cgs.syncRequestId));
+        } else {
+            trap_SendClientCommand(PARAZIT_WIRE_STATE_REQUEST);
+        }
+    }
 
     // Read in map locations
     locationDB.load();

@@ -14,17 +14,24 @@ Development candidate built on the 3.2.6 Stable baseline. Not published as Stabl
 - Read-only server-authoritative `securitypanel` and `adminpanel` commands and native panels. Security details require `evidenceReview`; administration details require an authenticated admin level. Credentials, private server configuration and raw logs are never sent to clients.
 - Bounded private CSV report export (`reportexport`) for authorized report reviewers, writing sanitized 90-day report history to `przac/reports/reports-<epoch>.csv` with formula-injection protection and rate limiting.
 - SQLite leaderboard/profile indexes (`idx_player_stats_leaders`, `idx_player_stats_xp`, match/weapon/achievement indexes) and a reproducible SQLite microbenchmark script. The measured leaderboard query median improved from 2.98 ms to 0.12 ms (about 25x) on the synthetic benchmark dataset.
+- Opt-in acknowledged NCS/XCS transport (`parazit_syncAck` serverinfo, `ncsproto` client userinfo, `ncsblock`/`ncsack`, bounded request IDs on `xmod_request`, `parazit_sync_started`). Compatible clients exchange at most four data commands plus a marker per window; clients without `ncsproto=1` keep the legacy paced path and older servers remain compatible.
+- Opt-in queued disconnect delivery (`parazit_dropack` client userinfo, `xmod_drop`/`xmod_dropack`) for map-restart rejections and other in-game drops; clients without the capability keep the immediate engine drop path.
 
 ### Modified
 
 - Version metadata updated to 3.4.0 with experimental release channel for the unpublished development candidate.
 - Existing `parazit.cfg`, `parazit-bind.cfg`, PRZAC rule templates and generated server/client CVAR references were regenerated from source; no new ForceCvar rules were added for personal HUD/UI preferences.
 - Profile requests keep the existing 18-field legacy protocol and add separate `parazitprofilemeta`, `parazitweapon` and `parazitmatch` commands so older clients/servers remain compatible.
+- NCS resources reject quote/control characters and values exceeding the 1022-byte reliable command limit before replacing the last usable entry; XCS commands are length/quoting validated and multi-command endgame phases count every sent command against the per-client budget.
 
 ### Fixed
 
 - Preserve existing player statistics, progression, privileges, reports and PRZAC rule precedence while migrating existing databases in place; duplicate columns are handled silently and new profile tables are created idempotently.
 - Keep the 3.2.6 Panzerfaust, PANZER CAM, Molotov, corpse, sandbag, weapon, SQLite and PRZAC behavior unchanged; no external media package is required or referenced by the official PK3.
+- Server stability audit against Xmod `dev-265`: reclaim expired event entities and bound flame/impact effect creation under entity pressure; close campaign parser buffer/field/index bugs and guard invalid campaign state; bound campaign map XP history and legacy XP cvars to complete maps that fit; validate scripted mover durations; fix off-by-one client index bounds in match stats, intermission weapon stats and crosshair entity classification.
+- SQLite schema creation/migration and profile save operations now run atomically as transactions, preserving existing player data and verified backups on failure.
+- Max-Lives enforcement stores full 40-character authenticated GUIDs, checks fresh authenticated identities, and no longer bans shared NAT IP addresses or applies IP bans from ClientBegin.
+- Hitbox accuracy audit: advanced hit mode 5 reports the right torso as `ZONE_TORSO_RIGHT`; mirrored lean rotation guards for hit modes 4-6 are retained and regression-tested; `cg_delag 0` opts out of rewind, missing `cg_delag` stays enabled, `g_antilag 0` disables rewind, and exact-frame snapshots avoid unnecessary ghost interpolation.
 
 ### Added
 

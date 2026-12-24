@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <bgame/impl.h>
+#include <bgame/parazit_stability_rules.h>
 #include <game/parazit_review.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
@@ -692,6 +693,7 @@ cvarTable_t		gameCvarTable[] = {
     { NULL, "mod_binary",  PARAZIT_buildTarget, CVAR_SERVERINFO | CVAR_ROM },
     { NULL, "mod_url",     PARAZIT_website,     CVAR_SERVERINFO | CVAR_ROM },
     { NULL, "mod_version", PARAZIT_version,     CVAR_SERVERINFO | CVAR_ROM },
+    { NULL, "parazit_syncAck", "1",              CVAR_SERVERINFO | CVAR_ROM },
 
     // OS/Architecture support for server browser
     { &g_oss, "g_oss", PARAZIT_OSS_DEFAULT, CVAR_SERVERINFO },
@@ -2104,13 +2106,29 @@ char *strcut( char *dest, char *src, int num ) {
 	return src;
 }
 
-//g_{axies,allies}mapxp overflows and crashes the server
+// Keep both legacy ROM cvars within the VM buffer. The numbered chunks
+// remain authoritative. Drop whole maps in pairs, never individual skills.
+static void publishMapXP( void ) {
+	char axis[MAX_STRING_CHARS];
+	char allies[MAX_STRING_CHARS];
+	ParazitTrimMapXpHistory( level.axisMapsXP, axis, sizeof(axis), SK_NUM_SKILLS,
+		MAX_CVAR_VALUE_STRING - 1 );
+	ParazitTrimMapXpHistory( level.alliedMapsXP, allies, sizeof(allies), SK_NUM_SKILLS,
+		MAX_CVAR_VALUE_STRING - 1 );
+	trap_Cvar_Set( "g_axismapxp", axis[0] ? axis : "0" );
+	trap_Cvar_Set( "g_alliedmapxp", allies[0] ? allies : "0" );
+}
+
+// g_{axies,allies}mapxp overflows and crashes the server
 void bani_clearmapxp( void ) {
 	level.axisMapsXP[0] = '\0';
 	level.alliedMapsXP[0] = '\0';
+	publishMapXP();
 
-	trap_Cvar_Set( va( "%s_axismapxp0", GAMEVERSION ), "" );
-	trap_Cvar_Set( va( "%s_alliedmapxp0", GAMEVERSION ), "" );
+	for ( int index = 0; index <= (int)((sizeof(level.axisMapsXP) - 1) / SNIPSIZE); ++index ) {
+		trap_Cvar_Set( va( "%s_axismapxp%i", GAMEVERSION, index ), "" );
+		trap_Cvar_Set( va( "%s_alliedmapxp%i", GAMEVERSION, index ), "" );
+	}
 
 	// Only broadcast if we're past init (clients get XCS data via deferred sends during init)
 	if ( level.numConnectedClients > 0 ) {
@@ -2122,12 +2140,17 @@ void bani_clearmapxp( void ) {
 void bani_storemapxp( void ) {
 	char u[MAX_STRING_CHARS];
 	char *k;
+	char token[SK_NUM_SKILLS][16];
+	const char *tokens[SK_NUM_SKILLS];
 	int i, j;
 
 	//axis
 	for( i = 0; i < SK_NUM_SKILLS; i++ ) {
-		Q_strcat( level.axisMapsXP, sizeof( level.axisMapsXP ), va( " %i", (int)level.teamXP[ i ][ 0 ] ) );
+		Com_sprintf( token[i], sizeof(token[i]), "%i", (int)level.teamXP[ i ][ 0 ] );
+		tokens[i] = token[i];
 	}
+	ParazitAppendMapXpHistory( level.axisMapsXP, tokens, SK_NUM_SKILLS,
+		level.axisMapsXP, sizeof(level.axisMapsXP), MAX_STRING_CHARS - 24 );
 	// Broadcast axis XP data to all clients
 	trap_SendServerCommand( -1, va("xcs a \"%s\"", level.axisMapsXP) );
 
@@ -2135,8 +2158,8 @@ void bani_storemapxp( void ) {
 	k = strcut( u, level.axisMapsXP, SNIPSIZE );
 	while( strlen( u ) ) {
 		//"to be continued..."
-		if( strlen( u ) == SNIPSIZE ) {
-			strcat( u, "+" );
+		if( *k ) {
+			Q_strcat( u, sizeof(u), "+" );
 		}
 		trap_Cvar_Set( va( "%s_axismapxp%i", GAMEVERSION, j ), u );
 		j++;
@@ -2145,8 +2168,11 @@ void bani_storemapxp( void ) {
 
 	//allies
 	for( i = 0; i < SK_NUM_SKILLS; i++ ) {
-		Q_strcat( level.alliedMapsXP, sizeof( level.alliedMapsXP ), va( " %i", (int)level.teamXP[ i ][ 1 ] ) );
+		Com_sprintf( token[i], sizeof(token[i]), "%i", (int)level.teamXP[ i ][ 1 ] );
+		tokens[i] = token[i];
 	}
+	ParazitAppendMapXpHistory( level.alliedMapsXP, tokens, SK_NUM_SKILLS,
+		level.alliedMapsXP, sizeof(level.alliedMapsXP), MAX_STRING_CHARS - 24 );
 	// Broadcast allied XP data to all clients
 	trap_SendServerCommand( -1, va("xcs b \"%s\"", level.alliedMapsXP) );
 
@@ -2154,41 +2180,49 @@ void bani_storemapxp( void ) {
 	k = strcut( u, level.alliedMapsXP, SNIPSIZE );
 	while( strlen( u ) ) {
 		//"to be continued..."
-		if( strlen( u ) == SNIPSIZE ) {
-			strcat( u, "+" );
+		if( *k ) {
+			Q_strcat( u, sizeof(u), "+" );
 		}
 		trap_Cvar_Set( va( "%s_alliedmapxp%i", GAMEVERSION, j ), u );
 		j++;
 		k = strcut( u, k, SNIPSIZE );
 	}
+	publishMapXP();
+}
+
+static void readMapXP( const char *team, char *dest, size_t capacity ) {
+	size_t used = 0;
+	dest[0] = '\0';
+	for ( int index = 0; index <= (int)((capacity - 1) / SNIPSIZE); ++index ) {
+		char chunk[MAX_STRING_CHARS];
+		trap_Cvar_VariableStringBuffer( va("%s_%smapxp%i", GAMEVERSION, team, index),
+			chunk, sizeof(chunk) );
+		size_t length = strlen( chunk );
+		bool more = length == SNIPSIZE + 1 && chunk[SNIPSIZE] == '+';
+		if ( more ) length--;
+		if ( length > SNIPSIZE || length >= capacity - used ) {
+			G_Printf("Invalid campaign XP history for %s\n", team);
+			dest[0] = '\0';
+			return;
+		}
+		memcpy( dest + used, chunk, length );
+		used += length;
+		dest[used] = '\0';
+		if ( !more ) return;
+	}
 }
 
 void bani_getmapxp( void ) {
-	int j;
-	char s[MAX_STRING_CHARS];
-	char t[MAX_STRING_CHARS];
-
-	j = 0;
-	trap_Cvar_VariableStringBuffer( va( "%s_axismapxp%i", GAMEVERSION, j ), s, sizeof(s) );
-	//reassemble string...
-	while( strrchr( s, '+' ) ) {
-		j++;
-		*strrchr( s, '+' ) = (char)0;
-		trap_Cvar_VariableStringBuffer( va( "%s_axismapxp%i", GAMEVERSION, j ), t, sizeof(t) );
-		strcat( s, t );
-	}
-	Q_strncpyz( level.axisMapsXP, s, sizeof(level.axisMapsXP) );
-
-	j = 0;
-	trap_Cvar_VariableStringBuffer( va( "%s_alliedmapxp%i", GAMEVERSION, j ), s, sizeof(s) );
-	//reassemble string...
-	while( strrchr( s, '+' ) ) {
-		j++;
-		*strrchr( s, '+' ) = (char)0;
-		trap_Cvar_VariableStringBuffer( va( "%s_alliedmapxp%i", GAMEVERSION, j ), t, sizeof(t) );
-		strcat( s, t );
-	}
-	Q_strncpyz( level.alliedMapsXP, s, sizeof(level.alliedMapsXP) );
+	char trimmed[MAX_STRING_CHARS];
+	readMapXP( "axis", level.axisMapsXP, sizeof(level.axisMapsXP) );
+	readMapXP( "allied", level.alliedMapsXP, sizeof(level.alliedMapsXP) );
+	ParazitTrimMapXpHistory( level.axisMapsXP, trimmed, sizeof(trimmed), SK_NUM_SKILLS,
+		MAX_STRING_CHARS - 24 );
+	Q_strncpyz( level.axisMapsXP, trimmed, sizeof(level.axisMapsXP) );
+	ParazitTrimMapXpHistory( level.alliedMapsXP, trimmed, sizeof(trimmed), SK_NUM_SKILLS,
+		MAX_STRING_CHARS - 24 );
+	Q_strncpyz( level.alliedMapsXP, trimmed, sizeof(level.alliedMapsXP) );
+	publishMapXP();
 }
 
 /*
@@ -2316,9 +2350,11 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
     przac::Server::init();  // Timers use this map's initialized server time.
     vpnblocker::init();
 
-	// Initialize per-client NCS pending state (no pending sends)
+	// Initialize per-client NCS/XCS pending state (no pending sends)
 	for ( i = 0; i < MAX_CLIENTS; i++ ) {
-		level.ncsPendingNext[i] = -1;
+		memset(&level.ncsClient[i], 0, sizeof(level.ncsClient[i]));
+		level.xcsPendingPhase[i] = -1;
+        SEngine::clearClientDrop(i);
 	}
 
 	for( i =0; i < level.numConnectedClients; i++ ) {
@@ -2407,7 +2443,12 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	G_ParseCampaigns();
 	if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
-		if( g_campaigns[level.currentCampaign].current == 0 || level.newCampaign ) {
+        if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
+            level.currentCampaign >= MAX_CAMPAIGNS) {
+            G_Printf("^3Campaign data unavailable for '%s'; waiting for gametype fallback.\n",
+                level.rawmapname);
+            level.currentCampaign = -1;
+        } else if( g_campaigns[level.currentCampaign].current == 0 || level.newCampaign ) {
 			trap_Cvar_Set( "g_axiswins", "0" );
 			trap_Cvar_Set( "g_alliedwins", "0" );
 
@@ -3776,6 +3817,13 @@ void ExitLevel (void) {
 	if (MVExit()) { /* winning map queued */ }
 	else if (PRZRotationExit()) { /* population-aware map queued */ }
 	else if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
+        if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
+            level.currentCampaign >= MAX_CAMPAIGNS) {
+            trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
+            level.changemap = NULL;
+            level.intermissiontime = 0;
+            return;
+        }
 		g_campaignInfo_t *campaign = &g_campaigns[level.currentCampaign];
 
 		if( campaign->current + 1 < campaign->mapCount ) {
@@ -3966,7 +4014,9 @@ void LogExit( const char *string ) {
 		if ( !g_currentRound.integer ) {
 			if ( winner == defender ) {
 				// if the defenders won, use default timelimit
-				trap_Cvar_Set( "g_nextTimeLimit", va( "%f", g_timelimit.value ) );
+				char limit[MAX_CVAR_VALUE_STRING];
+				trap_Cvar_VariableStringBuffer( "timelimit", limit, sizeof(limit) );
+				trap_Cvar_Set( "g_nextTimeLimit", limit );
 			}
 			else {
 				// use remaining time as next timer
@@ -3994,11 +4044,14 @@ void LogExit( const char *string ) {
 		trap_GetConfigstring( CS_MULTI_MAPWINNER, cs, sizeof(cs) );
 		winner = atoi( Info_ValueForKey( cs, "winner" ) );
 
-		if( winner == 0 ) {
+        const bool validCampaign = level.currentCampaign >= 0 &&
+            level.currentCampaign < level.campaignCount &&
+            level.currentCampaign < MAX_CAMPAIGNS;
+		if( validCampaign && winner == 0 ) {
 			g_axiswins.integer |= (1 << g_campaigns[level.currentCampaign].current);
 			trap_Cvar_Set( "g_axiswins", va( "%i", g_axiswins.integer ) );
 			trap_Cvar_Update( &g_axiswins );
-		} else if( winner == 1 ) {
+		} else if( validCampaign && winner == 1 ) {
 			g_alliedwins.integer |= (1 << g_campaigns[level.currentCampaign].current);
 			trap_Cvar_Set( "g_alliedwins", va( "%i", g_alliedwins.integer ) );
 			trap_Cvar_Update( &g_alliedwins );
@@ -5090,6 +5143,9 @@ void G_RunFrame( int levelTime ) {
 	for( i = 0; i < level.num_entities; i++ ) {
 		G_RunEntity( &g_entities[ i ], msec );
 	}
+
+    // Deliver queued client disconnects after reliable acknowledgement.
+    SEngine::processClientDrops();
 
     // prune global ghosts.
     AbstractHitModel::ghostPrune();

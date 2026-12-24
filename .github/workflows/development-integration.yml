@@ -48,11 +48,16 @@ jobs:
           "$RUNNER_TEMP/forced-cvars"
           g++ -std=c++17 -O3 -Isrc tests/parazit_visual_rules_test.cpp -o "$RUNNER_TEMP/visual-rules"
           "$RUNNER_TEMP/visual-rules"
+          g++ -std=c++17 -O3 -Isrc tests/parazit_ncs_transport_test.cpp -o "$RUNNER_TEMP/parazit-ncs-transport"
+          "$RUNNER_TEMP/parazit-ncs-transport"
+          g++ -std=c++17 -O3 -Isrc tests/parazit_stability_rules_test.cpp -o "$RUNNER_TEMP/parazit-stability-rules"
+          "$RUNNER_TEMP/parazit-stability-rules"
           g++ -std=c++17 -O3 -Isrc tests/przac_authenticode_test.cpp src/cgame/przac/przac_authenticode.cpp -o "$RUNNER_TEMP/przac-authenticode"
           "$RUNNER_TEMP/przac-authenticode"
           python3 tests/combat_media_package_test.py
           python3 tests/debriefing_contract_test.py
           python3 tests/player_profile_menu_test.py
+          python3 tests/stability_audit_test.py
   build:
     needs: preflight
     uses: ./.github/workflows/build-multiplatform.yml

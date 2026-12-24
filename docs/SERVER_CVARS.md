@@ -342,6 +342,7 @@ Latched settings take effect after a restart.
 | `omnibot_path` | `empty` | `/usr/local/games/enemy-territory/parazit/omni-bot` | Directory containing the architecture-matched Omni-bot library. |
 | `omnibot_playing` | `0` | Read-only |  |
 | `P` | `empty` | Engine or session state |  |
+| `parazit_syncAck` | `1` | Read-only |  |
 | `pmove_fixed` | `0` | `0` | Use fixed-step player movement; coordinate with matching clients. |
 | `pmove_msec` | `8` | `8` | Fixed movement step duration in milliseconds when fixed movement is active. |
 | `przac_antiTamper` | `1` | `1` | enables PRZAC anti-tamper protection to detect modifications to the client game module. |

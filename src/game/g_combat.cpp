@@ -1945,7 +1945,8 @@ explosions and melee attacks.
 */
 
 void G_RailTrail( vec_t* start, vec_t* end ) {
-	gentity_t* temp = G_TempEntity( start, EV_RAILTRAIL );
+	gentity_t* temp = G_TryTempEntity( start, EV_RAILTRAIL );
+    if (!temp) return;
 	VectorCopy( end, temp->s.origin2 );
 	temp->s.dmgFlags = 0;
 }

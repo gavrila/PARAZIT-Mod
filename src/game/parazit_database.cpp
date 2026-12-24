@@ -162,17 +162,22 @@ bool Database::readPlayerProgress(int userId, int64_t now, PlayerProgress& progr
 
 bool Database::setPlayerProfile(int userId, int avatar, const char* title, int privacyMask) {
     if (!isOpen) return false;
+    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
     sqlite3_stmt* statement = nullptr;
     const char* sql = "INSERT INTO player_cosmetics VALUES(?,?,?) ON CONFLICT(player) "
                       "DO UPDATE SET avatar=excluded.avatar,title=excluded.title;";
-    if (sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK) return false;
-    sqlite3_bind_int(statement, 1, userId);
-    sqlite3_bind_int(statement, 2, avatar);
-    sqlite3_bind_text(statement, 3, title, -1, SQLITE_TRANSIENT);
-    bool ok = sqlite3_step(statement) == SQLITE_DONE;
+    bool ok = sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) == SQLITE_OK;
+    if (ok) {
+        sqlite3_bind_int(statement, 1, userId);
+        sqlite3_bind_int(statement, 2, avatar);
+        sqlite3_bind_text(statement, 3, title, -1, SQLITE_TRANSIENT);
+        ok = sqlite3_step(statement) == SQLITE_DONE;
+    }
     sqlite3_finalize(statement);
     if (ok && privacyMask >= 0) ok = setPlayerPrivacy(userId, privacyMask);
-    return ok;
+    if (ok && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
 }
 
 bool Database::readPlayerMeta(int userId, PlayerMeta& meta) {
@@ -557,6 +562,9 @@ bool Database::executeSQLSilent(const char* sql) {
 ///////////////////////////////////////////////////////////////////////////////
 
 bool Database::createTables() {
+    // Keep schema creation and in-place migrations atomic so an interrupted
+    // upgrade cannot leave an existing player database half-migrated.
+    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
     const char* sql_users = 
         "CREATE TABLE IF NOT EXISTS users ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -724,8 +732,10 @@ bool Database::createTables() {
                  executeSQL("SELECT frag_record, frag_player, frag_date FROM maps LIMIT 0;");
     }
     if (result) result = executeSQL("PRAGMA user_version = 2;");
-    
-    return result;
+
+    if (result && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

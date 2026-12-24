@@ -262,7 +262,9 @@ void G_ReadSessionData( gclient_t *client )
 
 
 	// Only load scores back in if this map isn't starting a new campaign
-	if (g_gametype.integer == GT_WOLF_CAMPAIGN) {
+	if (g_gametype.integer == GT_WOLF_CAMPAIGN &&
+	    level.currentCampaign >= 0 && level.currentCampaign < level.campaignCount &&
+	    level.currentCampaign < MAX_CAMPAIGNS) {
 		load = g_campaigns[level.currentCampaign].current != 0 && !level.newCampaign;
 	}
 
@@ -275,7 +277,9 @@ void G_ReadSessionData( gclient_t *client )
 	switch (g_gametype.integer) {
 	case GT_WOLF_CAMPAIGN:
         // If the reset after campaign flag is set, do not allow override
-        if (g_campaigns[level.currentCampaign].current == 0 || level.newCampaign)
+        if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
+            level.currentCampaign >= MAX_CAMPAIGNS ||
+            g_campaigns[level.currentCampaign].current == 0 || level.newCampaign)
             if (g_xpSave.integer & XPSAVE_RESETCAMPAIGN)
                 break;
 	case GT_WOLF_LMS:

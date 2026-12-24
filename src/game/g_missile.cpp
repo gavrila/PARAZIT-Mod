@@ -315,17 +315,19 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace, int impactDamage ) {
 	
 //	G_SetOrigin( ent, trace->endpos );
 
-	temp = G_TempEntity( trace->endpos, event );
-	temp->s.otherEntityNum = otherentnum;
+	temp = G_TryTempEntity( trace->endpos, event );
+    if (temp) {
+        temp->s.otherEntityNum = otherentnum;
 //	temp->r.svFlags |= SVF_BROADCAST;
-	temp->s.eventParm = param;
-	temp->s.weapon = ent->s.weapon;
-	temp->s.clientNum = ent->r.ownerNum;
+        temp->s.eventParm = param;
+        temp->s.weapon = ent->s.weapon;
+        temp->s.clientNum = ent->r.ownerNum;
 
-	if( ent->s.weapon == WP_MORTAR_SET ) {
-		temp->s.legsAnim = ent->s.legsAnim; // need this one as well
-		temp->r.svFlags |= SVF_BROADCAST;
-	}
+        if( ent->s.weapon == WP_MORTAR_SET ) {
+            temp->s.legsAnim = ent->s.legsAnim; // need this one as well
+            temp->r.svFlags |= SVF_BROADCAST;
+        }
+    }
 
 	// splash damage (doesn't apply to person directly hit)
 	if ( ent->splashDamage ) {
@@ -334,10 +336,12 @@ void G_MissileImpact( gentity_t *ent, trace_t *trace, int impactDamage ) {
 
 //	trap_LinkEntity( ent );
 
+    const int weapon = ent->s.weapon;
+    const int ownerNum = ent->r.ownerNum;
 	G_FreeEntity( ent );
 
-	if( ent->s.weapon == WP_MORTAR_SET ) {
-		Bot_Event_MortarImpact(ent->r.ownerNum, trace->endpos);
+	if( weapon == WP_MORTAR_SET ) {
+		Bot_Event_MortarImpact(ownerNum, trace->endpos);
 	}
 }
 
@@ -1419,6 +1423,8 @@ gentity_t *fire_flamechunk (gentity_t *self, vec3_t start, vec3_t dir) {
 	self->count2 = 1;
 	VectorNormalize (dir);
 
+    // Do not exhaust the shared entity array with lingering flame simulation.
+    if (!G_ReserveEntitySlots(MAX_CLIENTS * 2, "flame chunk")) return NULL;
 	bolt = G_Spawn();
 	bolt->classname = "flamechunk";
 	

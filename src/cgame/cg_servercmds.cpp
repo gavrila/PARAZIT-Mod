@@ -2,6 +2,7 @@
 #include <bgame/parazit_report_rules.h>
 #include <bgame/parazit_tactical_ping_rules.h>
 #include <bgame/parazit_compat.h>
+#include <bgame/ncs_transport.h>
 // cg_servercmds.c -- reliably sequenced text commands sent by the server
 // these are processed at snapshot transition time, so there will definately
 // be a valid snapshot this frame
@@ -2708,6 +2709,55 @@ static void CG_ParazitLeaderboardCommand() {
                   va("%d.  %s^7  -  %lld kills", place, name.c_str(), kills));
 }
 
+static bool parazitDisconnectQueued;
+void CG_ResetParazitDropNotice() {
+    parazitDisconnectQueued = false;
+}
+
+// Rebuild the compact NCS string buffer with one entry replaced. The new
+// layout is prepared before touching cgs so an overflow leaves the previous
+// usable resource table intact.
+static void CG_ApplyNcsEntry(int ncsIndex, const char *data) {
+	if ( ncsIndex < 0 || ncsIndex >= NCS_MAX ) {
+		CG_Printf( "^3WARNING: ncs index %d out of range\n", ncsIndex );
+		return;
+	}
+	if ( !data ) data = "";
+	if ( strlen(data) >= NCS_STRING_SIZE ) {
+		CG_Printf( "^1ERROR: NCS entry %d rejected (too long)\n", ncsIndex );
+		return;
+	}
+	const char *oldData = CG_NcsConfigString( ncsIndex );
+	if ( strcmp( oldData, data ) == 0 ) return;
+
+	static char rebuilt[sizeof(cgs.ncsStringData)];
+	int newOffsets[NCS_MAX];
+	for ( int i = 0; i < NCS_MAX; ++i ) newOffsets[i] = -1;
+	size_t used = 0;
+	for ( int i = 0; i < NCS_MAX; ++i ) {
+		const char *src = NULL;
+		if ( i == ncsIndex ) {
+			src = data;
+		} else if ( cgs.ncsStringOffsets[i] >= 0 &&
+		            cgs.ncsStringOffsets[i] < (int)sizeof(cgs.ncsStringData) ) {
+			src = cgs.ncsStringData + cgs.ncsStringOffsets[i];
+		}
+		if ( !src || !src[0] ) continue;
+		const size_t len = strlen(src) + 1;
+		if ( used + len > sizeof(rebuilt) ) {
+			CG_Printf( "^1ERROR: NCS string data overflow\n" );
+			return;
+		}
+		newOffsets[i] = (int)used;
+		memcpy( rebuilt + used, src, len );
+		used += len;
+	}
+	memcpy( cgs.ncsStringData, rebuilt, used );
+	memcpy( cgs.ncsStringOffsets, newOffsets, sizeof(newOffsets) );
+	cgs.ncsDataUsed = (int)used;
+	CG_NcsResourceRegister( ncsIndex );
+}
+
 static void CG_ServerCommand( void ) {
 	const char	*cmd;
 	char		text[MAX_STRING_CHARS];
@@ -2718,6 +2768,49 @@ static void CG_ServerCommand( void ) {
 		// server claimed the command
 		return;
 	}
+
+    if (!Q_stricmp(cmd, "xmod_drop")) {
+        // Leave the callback normally: some engines unload this DLL while
+        // unwinding trap_GetServerCommand. Never execute server text as a command.
+        if (!cg.demoPlayback && !cgs.localServer && !parazitDisconnectQueued) {
+            const bool acknowledged = trap_Argc() == 3;
+            char token[16];
+            Q_strncpyz(token, CG_Argv(1), sizeof(token));
+            if (acknowledged) {
+                for (const char* p = token; *p; ++p) if (*p < '0' || *p > '9') return;
+                if (!token[0]) return;
+            }
+            Com_sprintf(text, sizeof(text), "Server Disconnected - %s",
+                CG_Argv(acknowledged ? 2 : 1));
+            trap_Cvar_Set("com_errorMessage", text);
+            CG_Printf("%s\n", text);
+            parazitDisconnectQueued = true;
+            if (acknowledged) trap_SendClientCommand(va("xmod_dropack %s", token));
+            trap_SendConsoleCommand("disconnect\n");
+        }
+        return;
+    }
+    if (!Q_stricmp(cmd, "parazit_sync_started")) {
+        if (trap_Argc() == 2) {
+            const int request = ParazitNcsParseRequest(CG_Argv(1));
+            if (request > 0 && request == cgs.syncRequestId) cgs.syncRequestId = 0;
+        }
+        return;
+    }
+    if (!Q_stricmp(cmd, "ncsblock")) {
+        if (trap_Argc() == 3) {
+            const int epoch = ParazitNcsParseRequest(CG_Argv(1));
+            const int sequence = ParazitNcsParseRequest(CG_Argv(2));
+            if (epoch > 0 && sequence > 0) {
+                cgs.ncsAckEpoch = epoch;
+                cgs.ncsAckSequence = sequence;
+                cgs.ncsAckTime = trap_Milliseconds();
+                cgs.ncsAckRetries = 0;
+                trap_SendClientCommand(va("ncsack %d %d", epoch, sequence));
+            }
+        }
+        return;
+    }
 
     if (!strcmp(cmd, "parazitprofile")) { CG_PlayerProfile(); return; }
     if (!strcmp(cmd, "parazitprofilemeta")) { CG_ParazitProfileMetaCommand(); return; }
@@ -3270,53 +3363,13 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
-	// NCS (NitMod ConfigStrings): handle model/sound/shader/skin/character data
-	// Format: "ncs <ncsIndex> "<data>""
+	// Each pair carries one NCS resource. Original servers send one pair;
+	// newer servers may batch several pairs per reliable command.
 	if ( !Q_stricmp( cmd, "ncs" ) ) {
-		int ncsIndex = atoi( CG_Argv(1) );
-		const char *data = CG_Argv(2);
-
-		if ( ncsIndex < 0 || ncsIndex >= NCS_MAX ) {
-			CG_Printf( "^3WARNING: ncs index %d out of range\n", ncsIndex );
-			return;
-		}
-
-		// Store in NCS buffer (rebuild like NitMod does)
-		const char *oldData = CG_NcsConfigString( ncsIndex );
-		if ( strcmp( oldData, data ) != 0 ) {
-			// Rebuild NCS string data (like NitMod's nitrox_ConfigStringModified)
-			int oldOffsets[NCS_MAX];
-			memcpy( oldOffsets, cgs.ncsStringOffsets, sizeof(oldOffsets) );
-			char oldStringData[32000];
-			memcpy( oldStringData, cgs.ncsStringData, sizeof(oldStringData) );
-
-			memset( cgs.ncsStringOffsets, -1, sizeof(cgs.ncsStringOffsets) );
-			cgs.ncsDataUsed = 0;
-
-			for ( int i = 0; i < NCS_MAX; i++ ) {
-				const char *src;
-				if ( i == ncsIndex ) {
-					src = data;
-				} else if ( oldOffsets[i] >= 0 ) {
-					src = oldStringData + oldOffsets[i];
-				} else {
-					continue;
-				}
-				if ( !src[0] ) {
-					continue;
-				}
-				int len = strlen( src ) + 1;
-				if ( cgs.ncsDataUsed + len > (int)sizeof(cgs.ncsStringData) ) {
-					CG_Printf( "^1ERROR: NCS string data overflow\n" );
-					break;
-				}
-				cgs.ncsStringOffsets[i] = cgs.ncsDataUsed;
-				memcpy( cgs.ncsStringData + cgs.ncsDataUsed, src, len );
-				cgs.ncsDataUsed += len;
-			}
-
-			// Register the resource
-			CG_NcsResourceRegister( ncsIndex );
+		const int argc = trap_Argc();
+		for ( int arg = 1; arg + 1 < argc; arg += 2 ) {
+			const int ncsIndex = atoi( CG_Argv(arg) );
+			CG_ApplyNcsEntry( ncsIndex, CG_Argv(arg + 1) );
 		}
 		return;
 	}
