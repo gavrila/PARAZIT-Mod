@@ -258,6 +258,15 @@ def generate(app) -> None:
         shutil.copyfile(image, figures / image.name)
 
 
+def copy_visual_assets(app, exception) -> None:
+    if exception is not None:
+        return
+    source = Path(app.srcdir) / "images"
+    if source.is_dir():
+        shutil.copytree(source, Path(app.outdir) / "images", dirs_exist_ok=True)
+
+
 def setup(app):
     app.connect("builder-inited", generate)
+    app.connect("build-finished", copy_visual_assets)
     return {"version": "1.0", "parallel_read_safe": True, "parallel_write_safe": True}

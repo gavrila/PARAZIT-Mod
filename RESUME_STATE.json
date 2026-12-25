@@ -8,7 +8,7 @@
   "pushed": true,
   "published": "prerelease_only_not_stable",
   "stable_3_2_6_untouched": true,
-  "current_task": "4.0.0 local integration candidate: README/GitHub visual documentation redesign completed (12 required sections, 7 measured SVG charts + source_data.json, 23 authentic runtime/evidence images + SOURCES.md, two-column galleries, badges, release notes, wiki visual overview and image-link sync, visual_docs_test 5/5 PASS); Web Admin dashboard/login captured from isolated staging; local loopback packet-fault injection PASS (3% loss, 5% reorder, 25 s); remaining Stable blockers documented in KNOWN_ISSUES.md",
+  "current_task": "4.0.0 extended validation completed: clean 480 s/30-bot+fault soak, 600 s Web Admin HTTPS soak, 3.2.6/v2 upgrade-rollback-DB integrity matrix, PRZAC authenticated protocol fuzz, Discord invalid-URL HTTPS probe, docs image/package readiness, PR #29 CI 25/25 at 452f40b; remaining external/manual gates documented",
   "running_processes": [],
   "github": {
     "branch_pushed": "origin/parazit-3.4.0-development",
@@ -33,7 +33,11 @@
     "prerelease_verified": true,
     "stable_release_published": false,
     "local_commit_ahead_of_remote": null,
-    "push_status": "remote_at_92b7942_25_of_25_ci_green"
+    "push_status": "remote_at_92b7942_25_of_25_ci_green",
+    "latest_ci_commit": "452f40b",
+    "latest_ci_status": "25/25 checks PASS at 452f40b (Build Documentation, Quick Linux x64, Quick Mixed, Multi-Platform)",
+    "ci_452f40b_multiplatform_run": "51846931231",
+    "ci_452f40b_docs_run": "51846931187"
   },
   "completed": [
     "Hardening commit 35708d1 + runtime-validation docs commit 06e543e pushed; PR #29 25/25 checks PASS on 06e543e, including Linux ThreadSanitizer native Discord test, Multi-Platform, Quick Mixed, Quick Linux push/PR, release package and Sphinx docs",
@@ -71,14 +75,22 @@
     "POSIX loopback libcurl Discord test + native Unix workflow step added in local commit; CI run for these additions pending next push; prior Linux TSan + ASan/LSan/UBSan CI steps PASS at 8800fec (Quick Linux run 51823693197)",
     "Public 4.0.0 documentation redesign PASS: README.md with 12 required sections/badges/two-column galleries, real 7-chart SVG benchmark suite from docs/images/4.0.0/benchmarks/source_data.json, 23 provenance-documented authentic runtime/evidence images under docs/images/4.0.0/screenshots/, docs/VISUAL_OVERVIEW_4_0_0.md, docs/RELEASE_NOTES_4_0_0.md, CHANGELOG/wiki/toctree updates; tests/visual_docs_test.py 5/5 PASS; sync_wiki rewrites relative Markdown/HTML images to exact-commit raw URLs; no fake data/secrets/private desktop content; game UI and production untouched",
     "Authentic Live Web Admin dashboard/login screenshots captured via headless Edge against isolated 4.0.0 staging instance (build/runtime-webadmin-screenshot-400) and sanitized Discord companion loopback evidence panel rendered from real result (build/runtime-discord-python-400)",
-    "Local loopback packet-fault proxy runtime PASS (build/runtime-packet-faults-400): 25 s with 3% loss + 5% reorder/40 ms delay both directions; 2,564 c2s / 1,094 s2c packets, 40 c2s + 15 s2c dropped, 69 c2s + 15 s2c reordered; server/client alive, [PRZ]Tester connected, 0 bad lines; WAN/long-duration NOT TESTED"
+    "Local loopback packet-fault proxy runtime PASS (build/runtime-packet-faults-400): 25 s with 3% loss + 5% reorder/40 ms delay both directions; 2,564 c2s / 1,094 s2c packets, 40 c2s + 15 s2c dropped, 69 c2s + 15 s2c reordered; server/client alive, [PRZ]Tester connected, 0 bad lines; WAN/long-duration NOT TESTED",
+    "Extended clean soak PASS (build/runtime-soak-faults-clean-400): isolated stock-only basepath; 32 Omni-Bots added -> 30 bots + 1 real client after Omni-Bot CountSpectators kick; 120 s normal + 360 s at 3% loss + 5% reorder/40 ms through UDP proxy; round end at 262.35 s and map reload at 322.5 s under faults; server/client alive all 31 samples, [PRZ]Tester present all samples, 0 bad lines; server private 264.15->262.66 MB, client private 536.00->535.80 MB; 705 c2s/227 s2c drops, 1,190 c2s/373 s2c reorders; avg FPS 20.1-23.0; startup 4,805 ms + map-reload 905 ms hitches only. Supplementary 600 s run build/runtime-soak-faults-400 also PASS",
+    "Extended Live Web Admin HTTPS soak PASS (build/runtime-webadmin-soak600-400): 600 s concurrent staging against isolated SQLite+RCON; 23,929/23,929 HTTP 200 (18,169 healthz + 2,880 auth API + 2,880 dashboard), 0 errors, RSS 27,452->29,616 KB; plaintext rejected, Secure cookie, static /style.css+/app.js 200, /api/config and /api/overview redacted; backup quick_check=ok (68 users); live g_parazitSeasonDays=31; audit/backup/config persisted across restart",
+    "Upgrade/rollback/DB integrity matrix PASS (build/runtime-upgrade-rollback-400/evidence/result.json): official 3.2.6 server+client seed DB v0 (12 tables); 4.0.0 upgrade to v3 (23 tables, user preserved, quick_check=ok, verified backup snapshot COMPLETE + v3 quick_check ok); v2 legacy DB with 69 users/1 stats/1 cosmetics/2 history -> v3 preserving all user IDs and byte-equal stats/cosmetics/history (expected reconnect name/lastSeen update only); rollback official 3.2.6 server on original v0 DB and on migrated v3 DB boots; 4.0.0 backup snapshot restored to fresh home boots v3 with quick_check=ok",
+    "PRZAC protocol-aware authenticated fuzz PASS (build/runtime-przac-protocol-fuzz-400/evidence/result.json): real client GUID handshake + 10 protocol scenarios (valid ACK 05000000, invalid magic, truncated/fragmented/concatenated frames, unknown types, screenshot frames without pending request, max 16-bit dataLen truncated/body, 30 concurrent authenticated malformed connections); server/client alive, human connected, getstatus PARAZIT-Mod 4.0.0, 0 bad lines",
+    "Discord external HTTPS reachability probe PASS using non-secret invalid URL: HTTP 404 attempts=1 (no retry on 404), URL absent from logs (build/runtime-discord-python-400/evidence/external-probe.json); successful external Python webhook still credential-gated; native Windows live delivery PASS",
+    "Docs packaging readiness: docs/_ext/parazit_reference.py build-finished hook copies docs/images into Sphinx output images/; stage_server_files.py stages VISUAL_OVERVIEW_4_0_0.md, RELEASE_NOTES_4_0_0.md and docs/images/4.0.0; package_ci.py Documentation.zip includes .md/.txt/.svg/.png/.jpg/.json; local Sphinx -n -W PASS 0 warnings, configuration_release_test/visual_docs_test PASS; changes after 452f40b need next CI run",
+    "PR #29 CI at published head 452f40b: 25/25 checks PASS (Build Documentation, Quick Linux x64 TSan/ASan/LSan/UBSan/POSIX libcurl loopback, Quick Mixed, Multi-Platform, glibc load checks, release package); downloaded artifacts build/ci-452f40b-release verified (20 files SHA256SUMS match, 18 zips testzip OK, PK3 363 entries/22 client modules/46 UI normalized match/0 forbidden/0 private)"
   ],
   "remaining_blockers": [
-    "cross-platform gameplay runtime validation on Linux/macOS (CI builds/load/sanitizer/POSIX libcurl loopback PASS at 92b7942)",
-    "external Python Discord webhook delivery (loopback mock CLI delivery PASS); production/long-duration Web Admin TLS soak; WAN/long-duration packet-fault testing (local 3% loss/5% reorder 25 s loopback proxy PASS) and full upgrade/rollback matrix",
-    "dedicated heap profiler leak-free proof and fine-grained snapshot-vs-command/bot-internal timing (runtime memory/byte-rate/frame samples and ASan/LSan native tests PASS; no leak-free claim)",
-    "manual human objective playthrough on every campaign map (isolated Lua/map-script objective harness PASS; timelimit rotation PASS)",
-    "final exact-commit release package rebuild/checksums and final Stable approval/publication decision; 4.0.0 remains NOT Stable"
+    "non-Windows gameplay runtime (no local Linux/macOS/WSL distro/VM; CI builds/load/sanitizers/POSIX libcurl loops PASS at 452f40b)",
+    "successful external Python companion Discord webhook delivery (loopback full delivery + native Windows live delivery + invalid-URL external HTTPS probe PASS; valid credential unavailable)",
+    "manual human objective playthrough on every campaign map (automated objective-driven real-client/Lua/map-script harness PASS; timelimit rotation PASS)",
+    "dedicated heap profiler leak-free proof and fine-grained snapshot-vs-command/bot-internal timing (ASan/LSan CI and process memory stability PASS; no leak-free claim)",
+    "production deployment/long production Web Admin soak and external WAN fault testing (forbidden/unavailable; isolated 600 s Web Admin HTTPS and 480 s/25 s packet-fault soaks PASS); Windows sanitizer runtime NOT TESTED (Linux sanitizers PASS)",
+    "docs-packaging changes after 452f40b need next CI run; final Stable metadata/release decision pending"
   ],
   "package": {
     "directory": "build/release-4.0.0-rc2",
@@ -99,17 +111,21 @@
       "qagame_mp_x64.dll": "99c9046ded1a2956adbea656243004985341fb079a94d37fd4d46f2f9a77bd71",
       "cgame_mp_x64.dll": "aa7cbdfd3046f4d943eb3ee36c9aa7a0dce0f73088abbae8b4e67ba3f66d3f83",
       "ui_mp_x64.dll": "08b6c5bc76bf3a982b12a1fdb2cc944274de92275c6848a09b76a7e850624e2d"
-    }
+    },
+    "latest_ci_artifact_dir": "build/ci-452f40b-release",
+    "latest_ci_pk3_sha256": "a52148f2c6daf577a8eb3a0b2d3926d84e893861986a78fbcdadf088b1b3e56f",
+    "latest_ci_pk3_size": 27361238,
+    "latest_ci_pk3_files": 363
   },
   "previous_4_0_0_package_rc1": {
     "pk3_sha256": "e402410965d6d1fa13514b5a335da2a928b6c77d0ea2b4680e2fc98314a0c1b0",
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "PR #29 CI is 25/25 green at 92b7942 including Build Documentation for visual pages, Quick Linux sanitizers + POSIX libcurl loopback, and Multi-Platform builds.",
-    "Continue independent/available runtime validation for remaining Stable gates; production/long-duration soak, WAN packet faults, external Python Discord webhook, non-Windows gameplay runtime and manual human campaign playthrough require external infrastructure/authorization.",
-    "If all mandatory gates pass for the final exact commit, rebuild the release package from that head, refresh SHA256/documentation and publish only with explicit Stable authorization; otherwise keep NOT Stable prerelease and document exact external intervention needed.",
-    "Never expose private webhook values or credentials; production server and 3.2.6 Stable remain untouched."
+    "Push local docs/validation commit (or maintainer sync) and verify PR #29 CI 25/25 including new image-copy claim/package docs changes.",
+    "Decide/obtain external interventions for residual gates: real external Python Discord credential test, Linux/macOS gameplay machine, human campaign playthrough, dedicated heap profiler, production/WAN testing, Windows sanitizer runtime.",
+    "If all mandatory gates are approved for the exact final commit, update releaseChannel=stable + CHANGELOG Stable heading, rebuild/verify all-platform package + Sphinx Documentation.zip, merge PR #29 into main, tag v4.0.0 and publish via build-release workflow with explicit authorization; otherwise keep NOT Stable prerelease and report exact blockers.",
+    "Never expose private webhook values/credentials; production server and 3.2.6 Stable remain untouched."
   ],
   "runtime_evidence_2026_12_25": {
     "przac_retention_fuzz": "build/runtime-przac-400/evidence/result.json",
@@ -124,7 +140,15 @@
     "perf_runtime": "build/runtime-perf-400/evidence/result.json",
     "packet_faults": "build/runtime-packet-faults-400/evidence/result.json",
     "webadmin_screenshot": "build/runtime-webadmin-screenshot-400/evidence/result.json",
-    "visual_docs_test": "tests/visual_docs_test.py (5/5 PASS)"
+    "visual_docs_test": "tests/visual_docs_test.py (5/5 PASS)",
+    "soak_faults_clean": "build/runtime-soak-faults-clean-400/evidence/result.json",
+    "soak_faults_600": "build/runtime-soak-faults-400/evidence/result.json",
+    "webadmin_soak600": "build/runtime-webadmin-soak600-400/evidence/result.json",
+    "upgrade_rollback": "build/runtime-upgrade-rollback-400/evidence/result.json",
+    "przac_protocol_fuzz": "build/runtime-przac-protocol-fuzz-400/evidence/result.json",
+    "discord_external_probe": "build/runtime-discord-python-400/evidence/external-probe.json",
+    "extended_report": "PARAZIT-4.0.0-Development-Reports/EXTENDED_VALIDATION.md",
+    "ci_452f40b_artifacts": "build/ci-452f40b-release (20 files SHA256SUMS verified; 18 zips testzip OK; PK3 363 entries)"
   },
   "visual_documentation": {
     "readme": "README.md",

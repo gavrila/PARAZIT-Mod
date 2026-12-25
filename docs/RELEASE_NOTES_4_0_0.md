@@ -49,8 +49,8 @@
     <td width="50%" align="center"><img src="images/4.0.0/screenshots/12-player-profile.jpg" width="100%" alt="Player Profile"><br><sub><strong>Player Profile</strong> — lifetime statistics, rank progress and SQLite v3 data.</sub></td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="images/4.0.0/screenshots/20-live-web-admin-dashboard.png" width="100%" alt="Live Web Admin dashboard"><br><sub><strong>PASS (local staging)</strong> — Live Web Admin dashboard; 60 s HTTPS soak: 2,402/2,402 HTTP 200, 0 errors, verified backup, restart persistence.</sub></td>
-    <td width="50%" align="center"><img src="images/4.0.0/screenshots/22-discord-companion-delivery.png" width="100%" alt="Discord companion delivery evidence"><br><sub><strong>PASS (loopback)</strong> — Python companion CLI delivered 7 event kinds via 8 HTTP requests (1× 429 Retry-After retry); mentions disabled; secret redacted. External Python webhook NOT TESTED.</sub></td>
+    <td width="50%" align="center"><img src="images/4.0.0/screenshots/20-live-web-admin-dashboard.png" width="100%" alt="Live Web Admin dashboard"><br><sub><strong>PASS (local staging)</strong> — Live Web Admin dashboard; 60 s and 600 s HTTPS soaks (23,929/23,929 HTTP 200, 0 errors in extended run), verified backup, restart persistence.</sub></td>
+    <td width="50%" align="center"><img src="images/4.0.0/screenshots/22-discord-companion-delivery.png" width="100%" alt="Discord companion delivery evidence"><br><sub><strong>PASS (loopback)</strong> — Python companion CLI delivered 7 event kinds via 8 HTTP requests (1× 429 Retry-After retry); mentions disabled; secret redacted. Invalid-URL external HTTPS probe got HTTP 404 with URL redacted; successful external Python webhook NOT TESTED.</sub></td>
   </tr>
 </table>
 
@@ -60,9 +60,9 @@ Complete gallery: [README In-game Screenshot Gallery](https://github.com/gavrila
 
 | Status | Scope |
 | --- | --- |
-| **PASS** | GitHub Actions PR #29 at `92b7942`: 25/25 checks PASS (Sphinx docs, Quick Linux + TSan + ASan/LSan/UBSan + POSIX libcurl loopback, Multi-Platform builds, release package); Windows MSVC x64 Release CTest 26/26; Python 72 pass / 1 known Windows environment error; configuration generators and release checks; UI 7/7 preserved; PK3/ZIP integrity and secret scan; Linux TSan and ASan/LSan/UBSan CI at `8800fec`; PR #29 25/25 checks at `e2154db`/`06e543e` (Windows, Linux x86_64/i386/ARM64, Alpine musl, macOS universal, Android, WebAssembly, docs); all local runtime evidence listed above and in [RUNTIME_VALIDATION.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) |
+| **PASS** | GitHub Actions PR #29 at `452f40b` (and `92b7942`): 25/25 checks PASS (Sphinx docs, Quick Linux + TSan + ASan/LSan/UBSan + POSIX libcurl loopback, Multi-Platform builds, release package); Windows MSVC x64 Release CTest 26/26; Python 77 pass / 1 known Windows environment error; configuration generators and release checks; UI 7/7 preserved; PK3/ZIP integrity and secret scan; Linux TSan and ASan/LSan/UBSan CI; 600 s Web Admin HTTPS soak; 480 s packet-fault soak; upgrade/rollback/DB matrix; PRZAC protocol-aware authenticated fuzz; local runtime evidence in the report |
 | **PASS (authorized live validation)** | Native Windows Discord delivery to a real forum-channel webhook: all 7 event kinds, 10 messages, HTTP 204 attempts=1, mentions disabled, prefix `[PARAZIT 4.0.0 TEST]`, credentials removed ([DISCORD_LIVE_VALIDATION.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/DISCORD_LIVE_VALIDATION.md)) |
-| **INCOMPLETE / NOT TESTED** | Linux/macOS gameplay runtime; external Python companion Discord webhook; production/long-duration Web Admin soak; full upgrade/rollback matrix; protocol-aware authenticated PRZAC fuzz; dedicated heap profiler; snapshot-vs-command and bot-internal fine timing; manual human objective playthrough on every campaign map; Windows sanitizer runtime; final Stable approval/publication |
+| **INCOMPLETE / NOT TESTED** | Linux/macOS gameplay runtime; successful external Python companion Discord webhook with a valid credential (loopback + invalid-URL HTTPS probe PASS); production deployment/long production Web Admin soak; external WAN fault testing; dedicated heap profiler; snapshot-vs-command and bot-internal fine timing; manual human objective playthrough on every campaign map; Windows sanitizer runtime; final Stable approval/publication |
 
 ## Upgrade / install notes
 

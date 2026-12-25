@@ -108,9 +108,12 @@ def stage(destination, strict_private=False):
         "SERVER_CVARS.md", "CLIENT_CVARS.md", "CVAR_HISTORY.md",
         "PRZAC.md", "GAME_MODES.md", "BUILD_CURRENT.md", "WIKI_NAVIGATION.md",
         "SERVER_MANAGEMENT.md", "ROADMAP_FEATURES.md",
+        "VISUAL_OVERVIEW_4_0_0.md", "RELEASE_NOTES_4_0_0.md",
     )]
     documentation += [ROOT / "docs" / lang / "index.md"
                       for lang in ("en", "de", "ro", "hu", "pl", "fr")]
+    documentation += sorted(path for path in (ROOT / "docs" / "images" / "4.0.0").rglob("*")
+                            if path.is_file())
     for source in documentation:
         target = destination / source.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)

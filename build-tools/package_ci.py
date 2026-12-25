@@ -265,7 +265,7 @@ def package():
     # Keep staged relative paths: several languages ship an index.md and the
     # server package also carries root-level copies of docs pages.
     pages = [(path.relative_to(mod).as_posix(), path)
-             for path in staged if path.suffix in {".md", ".txt"}]
+             for path in staged if path.suffix in {".md", ".txt", ".svg", ".png", ".jpg", ".json"}]
     create_zip(documentation, pages)
     platform_packages.append(documentation)
     assets = sorted([pk3, full, config, *platform_packages])

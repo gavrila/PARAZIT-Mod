@@ -38,7 +38,7 @@ Conditions: ET:Legacy 2.86.2 win-x86 dedicated server on loopback, `radar` Objec
   </tr>
   <tr>
     <td align="center"><sub><strong>PASS (loopback proxy):</strong> c2s 2,899.4 B/s / 125 pkt/s; s2c 1,140.8 B/s / 20 pkt/s; total ~3.95 KB/s; avg s2c datagram 57.0 B, max 303 B. A separate 25 s proxy run with 3% loss + 5% reorder left client/server alive with 0 bad lines. Not a WAN measurement.</sub></td>
-    <td align="center"><sub><strong>PASS (process memory):</strong> server private 242.31 → 242.10 MB during 20 s profile; 242.23/242.45/242.46 MB across 3 map_restart cycles; client private 542.77 → 542.74 MB. No dedicated heap profiler and no leak-free claim; long production soak NOT TESTED.</sub></td>
+    <td align="center"><sub><strong>PASS (process memory):</strong> server private 242.31 → 242.10 MB during 20 s profile; 242.23/242.45/242.46 MB across 3 map_restart cycles; client private 542.77 → 542.74 MB; clean 480 s fault soak server private 264.15 → 262.66 MB, client 536.00 → 535.80 MB, 0 bad lines. No dedicated heap profiler and no leak-free claim; production long soak NOT TESTED.</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="images/4.0.0/benchmarks/server_capacity.svg" width="100%" alt="Server capacity 63 Omni-Bots plus one real client"></td>
@@ -136,7 +136,7 @@ Conditions: ET:Legacy 2.86.2 win-x86 dedicated server on loopback, `radar` Objec
   </tr>
   <tr>
     <td align="center"><sub><strong>PASS — PRZAC evidence retention:</strong> real client admin !ss 0 85 produced valid 112,828-byte JPEG + metadata retained after restart. JPEG validator fuzz: 5,000 streams + 0..631 truncation sweep; TCP fuzz: 150 malformed payloads + 30 concurrent malformed connections.</sub></td>
-    <td align="center"><sub><strong>PASS (local TLS staging soak):</strong> 60 s HTTPS run, 2,402/2,402 HTTP 200, 0 errors, RSS 26.8→28.4 MB, backup quick_check=ok, live CVAR set and restart persistence. Production long soak NOT TESTED.</sub></td>
+    <td align="center"><sub><strong>PASS (local TLS staging soak):</strong> extended 600 s HTTPS run, 23,929/23,929 HTTP 200, 0 errors, RSS 27,452→29,616 KB, backup quick_check=ok, live CVAR set, static assets, config redaction and restart persistence. Production long soak NOT TESTED.</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="images/4.0.0/screenshots/22-discord-companion-delivery.png" width="100%" alt="Discord companion loopback delivery evidence"></td>
@@ -152,8 +152,8 @@ Conditions: ET:Legacy 2.86.2 win-x86 dedicated server on loopback, `radar` Objec
 
 | Status | Scope |
 | --- | --- |
-| **PASS (automated / local)** | CTest 26/26 x64 Release; Python 72/73 with 1 known Windows environment error; generators/configuration tests; Linux TSan + ASan/LSan/UBSan CI at `8800fec`; PR #29 CI build matrix 25/25 at `92b7942` (incl. Sphinx docs, POSIX libcurl loopback + sanitizers, multi-platform builds; macOS arm64 upload flake passed on rerun); all local runtime tests referenced on this page; Web Admin TLS staging soak; PRZAC retention/fuzz; Discord loopback delivery |
-| **INCOMPLETE / NOT TESTED** | Linux/macOS gameplay runtime; external Python Discord webhook; production/long-duration Web Admin soak; upgrade/rollback matrix; authenticated protocol PRZAC fuzz; dedicated heap profiler; manual human campaign playthrough; Windows sanitizer runtime; final Stable approval |
+| **PASS (automated / local)** | CTest 26/26 x64 Release; Python 77 pass / 1 known Windows environment error (78 total); generators/configuration tests; Linux TSan + ASan/LSan/UBSan CI; PR #29 CI build matrix 25/25 at `452f40b` (and `92b7942`; incl. Sphinx docs, POSIX libcurl loopback + sanitizers, multi-platform builds/release package; macOS arm64 upload flake passed on rerun); all local runtime tests referenced on this page; 600 s Web Admin HTTPS soak; 480 s/25 s packet-fault soaks; upgrade/rollback/DB integrity matrix; PRZAC retention/fuzz + protocol-aware authenticated fuzz; Discord loopback + invalid-URL HTTPS probe |
+| **INCOMPLETE / NOT TESTED** | Linux/macOS gameplay runtime; successful external Python Discord webhook with valid credential; production deployment/long production Web Admin soak; external WAN fault testing; dedicated heap profiler; manual human campaign playthrough; Windows sanitizer runtime; final Stable approval |
 
 **Detailed records:** [README.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/README.md) · [RELEASE_NOTES_4_0_0.md](RELEASE_NOTES_4_0_0.md) · [CHANGELOG.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/CHANGELOG.md) · [KNOWN_ISSUES.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/KNOWN_ISSUES.md) · [TEST_RESULTS.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/TEST_RESULTS.md) · [RUNTIME_VALIDATION.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) · [Screenshot provenance](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/docs/images/4.0.0/screenshots/SOURCES.md).
 

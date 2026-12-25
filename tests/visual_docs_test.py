@@ -2,11 +2,13 @@
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build-tools"))
 import sync_wiki
+from stage_server_files import stage
 
 
 class VisualDocumentationTest(unittest.TestCase):
@@ -76,6 +78,23 @@ class VisualDocumentationTest(unittest.TestCase):
         self.assertIn("PARAZIT-4.0.0-Visual-Overview", notes)
         self.assertIn("raw.githubusercontent.com/gavrila/PARAZIT-Mod/" + "a" * 40 + "/docs/images/4.0.0/parazit-logo.png", notes)
         self.assertIn("docs/images/4.0.0/benchmarks/fps_frame_time.svg", notes)
+
+    def test_release_staging_includes_visual_docs_and_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            manifest = stage(dest, strict_private=True)
+            for relative in (
+                "docs/VISUAL_OVERVIEW_4_0_0.md",
+                "docs/RELEASE_NOTES_4_0_0.md",
+                "docs/images/4.0.0/benchmarks/fps_frame_time.svg",
+                "docs/images/4.0.0/benchmarks/source_data.json",
+                "docs/images/4.0.0/screenshots/04-hd-hitmarker-headshot.jpg",
+                "docs/images/4.0.0/screenshots/SOURCES.md",
+                "docs/images/4.0.0/parazit-logo.png",
+            ):
+                self.assertIn(dest / relative, manifest, relative)
+                self.assertTrue((dest / relative).is_file(), relative)
+            self.assertEqual(len(set(manifest)), len(manifest))
 
 
 if __name__ == "__main__":
