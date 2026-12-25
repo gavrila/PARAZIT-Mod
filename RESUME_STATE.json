@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-25",
   "latest_code_commit": "35708d1c53cdf5e9b47d07ba9ebb23d95ea2da9b",
-  "latest_push_status": "pending_push_of_35708d1_plus_runtime_validation_docs; remote_verified_at_e2154db_25_of_25_checks_green",
+  "latest_push_status": "pushed_35708d1_and_06e543e; ci_25_of_25_green_at_06e543e_including_tsan; documentation-only_destructible-evidence_followup_commit_pending_push_and_final_ci",
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
@@ -15,7 +15,12 @@
     "code_commit": "35708d1",
     "ci_validated_remote_commit": "e2154db",
     "draft_pr": "https://github.com/gavrila/PARAZIT-Mod/pull/29",
-    "ci_status": "passed_25_of_25_on_e2154db_after_attempt_2_reruns; pending_push_and_ci_for_35708d1_plus_runtime_docs",
+    "ci_status": "passed_25_of_25_on_06e543e_including_linux_tsan; documentation-only_followup_commit_pending_final_ci",
+    "ci_run_06e543e_multiplatform": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51820741257",
+    "ci_run_06e543e_quick_mixed": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51820741147",
+    "ci_run_06e543e_quick_linux_pr": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51820741204",
+    "ci_run_06e543e_quick_linux_push": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51820734625",
+    "ci_run_06e543e_docs": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51820741303",
     "ci_run": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51783243750",
     "ci_run_docs": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51783243704",
     "ci_run_quick_mixed": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51783243779",
@@ -29,6 +34,7 @@
     "stable_release_published": false
   },
   "completed": [
+    "Hardening commit 35708d1 + runtime-validation docs commit 06e543e pushed; PR #29 25/25 checks PASS on 06e543e, including Linux ThreadSanitizer native Discord test, Multi-Platform, Quick Mixed, Quick Linux push/PR, release package and Sphinx docs",
     "PR #29 CI validation: earlier 30 failing checks were our own cancellations; five rerun attempt-2 workflows all succeeded and PR #29 is 25/25 green at e2154db (Build Documentation 51783243704, Multi-Platform 51783243750, Quick Mixed 51783243779, Quick Linux PR 51783243692, Quick Linux push 51783236752)",
     "LMS survivor runtime PASS on isolated GT_WOLF_LMS radar with two real clients on opposing teams: kill event, audit lms_last_man [PRZ]Tester reward=5, winner centerprint LAST MAN STANDING: [PRZ]Tester (+5 XP) (client-lms3-kill.png)",
     "Separate 4.0.0 backup restore PASS: verified snapshot backup-1798194811494-0a9ff781f restored into fresh isolated home restore4; server booted on radar; restored SQLite quick_check=ok, 66 users, [PRZ]Tester, player_stats=1, match_history=4, map_rate audit row preserved",
@@ -86,7 +92,7 @@
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Push 35708d1 + runtime-validation docs to origin/parazit-3.4.0-development and confirm PR #29 checks (including new Linux ThreadSanitizer step) pass on the new head.",
+    "Push the documentation-only destructible-prop evidence follow-up commit and confirm final PR #29 checks pass on the final head (06e543e already 25/25 green including Linux TSan).",
     "Before Stable: resolve cross-platform runtime validation, profiling, moving/lean hitbox, objective-driven campaign, ET260 capability-less spawn, remaining runtime visuals/destructibles and production service validation.",
     "Stable tag/release remains withheld; prerelease v4.0.0-rc2 (NOT Stable) assets correspond to pre-hardening commit a8c4c71 and must be rebuilt for any final release from the final validated head.",
     "Never expose private webhook values; no real credential appears in Git, reports, logs or release assets."
