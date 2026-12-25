@@ -93,7 +93,7 @@ Additional NCS/XCS audit (`src/bgame/ncs_transport.h`, `tests/parazit_ncs_transp
 - Generators + `configuration_release_test.py`: PASS (453 server CVARs/401 configurable; 534 client registrations/499 names; 87 PRZAC rules; 1564 history records).
 - `build-quick-test.yml` adds Linux `parazit_roadmap_rules_test` execution and `parazit_discord_native_test` compiled with `-fsanitize=thread`; execution pending GitHub Actions run after push. Local WSL/Linux toolchain is unavailable on this host.
 
-## Not tested / remaining
+- Linux ASan/LSan/UBSan sanitizer CI step PASS at commit `8800fec` (Quick Build run `51823693197`) alongside TSan.`n`n## Not tested / remaining
 
 - Linux ThreadSanitizer execution: **PASS in CI at commit `06e543e`** (`build-quick-test.yml` -> roadmap rules and native Discord concurrency tests).
 - Linux/macOS live native libcurl HTTP runtime and `curl_global_init` failure injection; Python companion live delivery (separate authorized private config). Python companion automated tests now include retry limit, bounded queue 128 and slow-transport stop.
