@@ -1,8 +1,8 @@
 #include <bgame/impl.h>
-#include "parazit_database.h"
-#include "parazit_roadmap_rules.h"
 #undef min
 #undef max
+#include "parazit_database.h"
+#include "parazit_roadmap_rules.h"
 #include <cstring>
 #include <algorithm>
 #include <sstream>

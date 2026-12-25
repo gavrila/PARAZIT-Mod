@@ -1,5 +1,7 @@
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
+#undef min
+#undef max
 #include <game/g_local.h>
 #include <game/parazit_main_ext.h>
 #include <game/parazit_review.h>
@@ -10,8 +12,6 @@
 #include <game/Client.h>
 #include <game/UserManager.h>
 #include <game/Privilege.h>
-#undef min
-#undef max
 #include <ctime>
 #include <algorithm>
 #include <climits>

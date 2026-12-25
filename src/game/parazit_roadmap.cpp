@@ -1,4 +1,6 @@
 #include <bgame/impl.h>
+#undef min
+#undef max
 #include <game/parazit_globals.h>
 #include <game/parazit_roadmap.h>
 #include <game/parazit_roadmap_rules.h>
@@ -6,8 +8,6 @@
 #include <game/parazit_discord_rules.h>
 #include <game/parazit_sysinfo.h>
 
-#undef min
-#undef max
 #include <algorithm>
 #include <chrono>
 #include <ctime>
@@ -71,22 +71,18 @@ std::string ModDirectory() {
 }
 
 void AppendJsonLine(const std::string& filename, const std::string& line) {
-    try {
-        const std::filesystem::path dir(ModDirectory());
-        const std::filesystem::path path = dir / filename;
-        std::error_code error;
-        const auto size = std::filesystem::file_size(path, error);
-        if (!error && size > 4 * 1024 * 1024) {
-            const std::filesystem::path rotated = dir / (filename + ".1");
-            std::filesystem::remove(rotated, error);
-            std::filesystem::rename(path, rotated, error);
-        }
-        std::ofstream out(path, std::ios::binary | std::ios::app);
-        if (!out) return;
-        out << line << '\n';
-    } catch (...) {
-        // Event export must never disrupt gameplay on disk errors.
+    const std::filesystem::path dir(ModDirectory());
+    const std::filesystem::path path = dir / filename;
+    std::error_code error;
+    const auto size = std::filesystem::file_size(path, error);
+    if (!error && size > 4 * 1024 * 1024) {
+        const std::filesystem::path rotated = dir / (filename + ".1");
+        std::filesystem::remove(rotated, error);
+        std::filesystem::rename(path, rotated, error);
     }
+    std::ofstream out(path, std::ios::binary | std::ios::app);
+    if (!out) return;
+    out << line << '\n';
 }
 
 std::string JsonString(const std::string& text) {
