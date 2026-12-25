@@ -30,7 +30,7 @@ Full evidence/reports: `DISCORD_LIVE_VALIDATION.md`, `PARAZIT-3.4.0-Development-
 | --- | --- |
 | Windows x64 Release, x86 Release, x64 Debug builds | PASS (version 4.0.0, 6 modules; rebuilt after Discord/NCS audit fixes) |
 | CTest | PASS 26/26 on x64 Release (includes parazit_przac_fuzz); x86 Release and x64 Debug retain 25/25 prior PASS and the new parazit_przac_fuzz test passes individually |
-| Python unittest discovery | 73 tests, 72 pass, 1 known Windows error (`crash_supervisor_test.py`: missing `systemd-analyze`); `configuration_release_test.py` 5/5 PASS |
+| Python unittest discovery | 79 tests, 78 pass, 1 known Windows error (`crash_supervisor_test.py`: missing `systemd-analyze`); `configuration_release_test.py` 5/5 PASS |
 | Focused services tests (`roadmap_services_test.py`) | PASS 17/17: RCON UDP/injection, config validation, Discord URL/payload/Unicode/mention/retry/backoff/retry-limit/bounded-queue/stop/loopback HTTP mock/event tailer native duplicate skip/CLI `--once` drain, watchdog crash/health/rotation, WebAdmin auth/CSRF/RBAC/actions/ban/config/backup/restore/XSS/SQLi/rate-limit/secret redaction/TLS+soak |
 | Python UI/config/stability suites | PASS (ui 7/7, configuration release 5/5, production fixes 5/5, profile menu, stability 33 guards, omnibot, hotpath, combat media, debriefing) |
 | Generators | PASS: 453 server CVARs (401 configurable, 52 read-only/state/development; server.cfg 32, parazit.cfg 424, server-private.cfg 10); 534 client registrations / 499 names; 87 PRZAC rules; 1564 history records through 4.0.0 |

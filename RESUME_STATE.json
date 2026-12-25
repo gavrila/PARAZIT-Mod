@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-25",
   "latest_code_commit": "92b79421256320b7beb5614c710c5715f1960eeb",
-  "latest_push_status": "remote origin/parazit-3.4.0-development at 42a9360 (PR #29 CI 25/25 PASS); local commits 1278b05 + package checksum follow-up ahead; git push denied by tool configuration policy; manual sync required",
+  "latest_push_status": "remote origin/parazit-3.4.0-development at 42a9360 (PR #29 CI 25/25 PASS); local commits 1278b05, 38654a1 and docs test-count fix ahead; git push denied by policy; manual sync required",
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
@@ -32,7 +32,7 @@
     "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
     "prerelease_verified": true,
     "stable_release_published": false,
-    "local_commit_ahead_of_remote": "1278b05 + package checksum commit",
+    "local_commit_ahead_of_remote": "38654a1 + docs fix",
     "push_status": "local_ahead_of_remote_42a9360_blocked_by_configuration_policy",
     "latest_ci_commit": "42a9360",
     "latest_ci_status": "25/25 checks PASS at 42a9360 (Build Documentation, Quick Linux x64 TSan/ASan/LSan/UBSan/POSIX libcurl loopback, Quick Mixed, Multi-Platform, release package)",
@@ -169,8 +169,8 @@
     "wiki_sync": "build-tools/sync_wiki.py",
     "test": "tests/visual_docs_test.py",
     "sphinx_local": "PASS (-n -W -b html, 0 warnings)",
-    "tests": "tests/visual_docs_test.py 5/5 PASS; config release 5/5 PASS; full Python discovery 78 tests / 77 pass / 1 known Windows crash_supervisor error",
+    "tests": "tests/visual_docs_test.py 6/6 PASS; config release 5/5 PASS; full Python discovery 79 tests / 78 pass / 1 known Windows crash_supervisor error",
     "ci_92b7942": "25/25 checks PASS (run 51843517674 rerun passed macOS arm64; docs 51843517614; Quick Linux 51843517668; Quick Mixed 51843517737)"
   },
-  "latest_local_commit": "42a9360"
+  "latest_local_commit": "38654a1"
 }
