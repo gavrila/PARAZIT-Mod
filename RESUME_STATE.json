@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
@@ -7,7 +7,7 @@
   "pushed": false,
   "published": false,
   "stable_3_2_6_untouched": true,
-  "current_task": "3.5.0-3.7.0 implemented and 4.0.0 integrated/built/tested/packaged locally; 4.0.0 NOT Stable pending remaining blockers and in-game validation of new optional features",
+  "current_task": "3.5.0-3.7.0 implemented and 4.0.0 integrated; production fixes (commands.db shortcuts, LAST STAND newline, !help redesign) implemented, runtime validated and packaged for 3.4.0 (parazit-3.4.0-fix, v3.4.0-rc2) and 4.0.0; 4.0.0 NOT Stable pending remaining blockers",
   "running_processes": [],
   "completed": [
     "3.4.0 final blocker resolution preserved (local tag v3.4.0-rc1 at a297de3)",
@@ -18,7 +18,11 @@
     "Isolated ET:Legacy 4.0.0 x86 runtime smoke PASS: boot, legacy DB migration v2->v3 quick_check ok, configcheck, perf, destructibles, event/audit/backup, WebAdmin mute/unmute; process stopped",
     "Native Discord loopback HTTP mock test PASS (429 Retry-After then 204); WebAdmin/Discord/Watchdog/RCON automated tests PASS",
     "Generators PASS: 451 server CVARs, 534 client registrations/499 names, 87 PRZAC rules, 1560 history records through 4.0.0; original 3.2.6 UI unchanged",
-    "Local 4.0.0 RC package built in build/release-4.0.0-rc1 with checksums; companion services included in ZIP"
+    "Local 4.0.0 RC package built in build/release-4.0.0-rc1 with checksums; companion services included in ZIP",
+    "commands.db shortcut expansion fixed via shared ExpandCustomCommand/G_FillChatShortcutValues; alive/dead runtime validation against normal chat with 229 commands and playsound",
+    "LAST STAND literal newline fixed in Client.cpp cp command; source/runtime guard added",
+    "!help redesigned with Server/Admin/Funny categories, white 5-column auto-width alphabetical layout, counts, separators, totals, filters, permission-safe details, paged bounded output; 229 custom commands/322 total runtime screenshots",
+    "3.4.0 production-fix package rebuilt in build/release-3.4.0-fix (branch parazit-3.4.0-fix commit f705196, local tag v3.4.0-rc2); CTest 22/22 x64/x86; 4.0.0 package rebuilt with fixes"
   ],
   "remaining_blockers": [
     "cross-platform builds/CI (Linux x86/x64/ARM64, macOS Intel/ARM64, Android, WASM) and Linux crash supervisor",
@@ -33,15 +37,37 @@
   ],
   "package": {
     "directory": "build/release-4.0.0-rc1",
-    "pk3": {"size": 16097403, "sha256": "8f93d488c127455a8d5dc099398799aa3fb212ec761ff0986dfa57bd73314651", "files": 345},
-    "zip": {"size": 21984475, "sha256": "a62f8ba96f9636f3c82e08efe61aafcb797dc20962d67b07d6fdf892498e56dc"},
+    "pk3": {
+      "size": 16097403,
+      "sha256": "e402410965d6d1fa13514b5a335da2a928b6c77d0ea2b4680e2fc98314a0c1b0",
+      "files": 345
+    },
+    "zip": {
+      "size": 22000069,
+      "sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
+    },
     "modules": {
-      "qagame_mp_x86.dll": "11d6a13803adb38522502d37c0bc0f2c769c19e0493e5458756747e307ca5d4f",
-      "cgame_mp_x86.dll": "30e80f23b8798a52b933bae552dcacebdb9f44213f7dd0e03e2c0dfc4d7456d9",
-      "ui_mp_x86.dll": "80ddd7988a050e487f7e6a90c43cb8f481e86c79330b29c65b9c4d1f98e0b77e",
-      "qagame_mp_x64.dll": "9886a8b8e0646a41ce17e0b5458e8e363305202e48f2c6e18bf67f050dbae412",
-      "cgame_mp_x64.dll": "36edd67fc90e02ffa26568f4a9ab98a47a13f18cb599d1ab4bc0cf811ff73321",
-      "ui_mp_x64.dll": "2e2c599713fd1a5fe97cd517ab028643be9f56bdf4d91925e35d268ca60048e0"
+      "qagame_mp_x86.dll": "2552ee451c406615e68997939aff5f574f16a55e27d54882f5042e331f212b7b",
+      "cgame_mp_x86.dll": "fff456d7a61831fa61e20c453c1942c5024c22d905c6021dce2809354a3dde5f",
+      "ui_mp_x86.dll": "d521291e91ca4353b23582366d00cc6dde06c1dbdd4aee04c4f57cf8c2273283",
+      "qagame_mp_x64.dll": "55dcb3a6b12b859f3444003b696cdddb4499d29f24b3293e2b16a1926a0dbb3c",
+      "cgame_mp_x64.dll": "39d9aef5e5e3c8194d302c10d98d33e340f4ed7e1ecbb1dae1b35c9a9f90cf4d",
+      "ui_mp_x64.dll": "47aaa76b439d2387260369e7ae603138a6484ebfd8cff6f6c682e48a142c266e"
+    }
+  },
+  "production_fix_package_340": {
+    "branch": "parazit-3.4.0-fix",
+    "commit": "f705196",
+    "local_tag": "v3.4.0-rc2",
+    "directory": "build/release-3.4.0-fix",
+    "pk3": {
+      "size": 16096892,
+      "sha256": "158d2e417945158d232008018c3188fd90c4351fa65c298c8e3bf43ac49488b3",
+      "files": 345
+    },
+    "zip": {
+      "size": 21869621,
+      "sha256": "21a3af9ce97be3066c165f7f961f3c39cf0dc7a58ac3af9dc78da9bd9f6fea8f"
     }
   },
   "next_steps": [

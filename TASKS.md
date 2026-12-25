@@ -9,7 +9,7 @@ Branch: `parazit-3.4.0-development` (local only; no push/publish)
 - [x] **LAST STAND newline fix:** `src/game/Client.cpp` cp command uses actual newline escape; source guard `tests/parazit_production_fixes_test.py`.
 - [x] **!help redesign:** categories Server/Admin/Funny with exact ET titles, white 5-column auto-width alphabetical layout, counts, separators/blank lines, total, hidden empty categories, `!help server|admin|funny|commandname`, permission-safe detail, paged/bounded output via `Page::report`; verified level 0/1/2, 229 custom commands (322 total), live `!dbload` new command, screenshots `help-output-page1..4.png`; tests `parazit_help_rules_test`; report `HELP_REDESIGN_VALIDATION.md`.
 - [x] Original 3.2.6 menus/UI unchanged; production server and 3.2.6 Stable untouched.
-- [ ] 3.4.0 fix package regeneration (pending final build/package step below).
+- [x] 3.4.0 fix package regenerated locally: branch `parazit-3.4.0-fix` commit `f705196`, local tag `v3.4.0-rc2`, output `build/release-3.4.0-fix`; PK3 SHA-256 `158d2e417945158d232008018c3188fd90c4351fa65c298c8e3bf43ac49488b3`, ZIP SHA-256 `21a3af9ce97be3066c165f7f961f3c39cf0dc7a58ac3af9dc78da9bd9f6fea8f`; CTest 22/22 x64/x86, Python 54/53/1 known Windows error; UI 46/46 exact. 4.0.0 package also rebuilt with fixes (`PACKAGE_CHECKSUMS.md`). No push/publication; production and 3.2.6 Stable untouched.
 
 ## Roadmap 3.5.0-4.0.0 execution state
 

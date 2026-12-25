@@ -68,3 +68,14 @@ Command: `exec = chat ^7A=[a] D=[d] H=[h] K=[k] L=[l] N=[n] P=[p] R=[r] S=[s] T=
 - Runtime capture used loopback ET:Legacy 2.86.2; ET 2.60b client shortcut capture was not repeated for this fix (protocol/command behavior unchanged; unit tests cover expansion).
 - Live RCON invocation of a custom command with chat-only shortcuts was unit-tested for no player context; a live RCON command test was not performed.
 - Production server and 3.2.6 Stable installation were not touched.
+
+## 3.4.0 fix package
+
+Regenerated locally under `build/release-3.4.0-fix` from branch `parazit-3.4.0-fix` (commit `f705196`, local tag `v3.4.0-rc2`, based on `v3.4.0-rc1`):
+
+- `parazit-3.4.0.pk3` — 345 files, SHA-256 `158d2e417945158d232008018c3188fd90c4351fa65c298c8e3bf43ac49488b3`
+- `parazit-3.4.0.zip` — SHA-256 `21a3af9ce97be3066c165f7f961f3c39cf0dc7a58ac3af9dc78da9bd9f6fea8f`
+- `qagame_mp_x64.dll` SHA-256 `9acb6becac66ed1397c6d44338e69996af5e5bc4f831ec26ef7233a2fec7b747`
+- `qagame_mp_x86.dll` SHA-256 `aa67a7fbb4fea14b5a5ff8e3c2caa00c36e25edfd80033b4857818d732f15136`
+- Full module table: `PARAZIT-3.4.0-Development-Reports/PACKAGE_CHECKSUMS_FIX.md` on the fix branch.
+- Original 3.2.6 UI 46/46 entries verified in the PK3; x64/x86 CTest 22/22 PASS. The 4.0.0 local integration package was also rebuilt with these fixes.

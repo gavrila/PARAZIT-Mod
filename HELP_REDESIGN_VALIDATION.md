@@ -45,3 +45,7 @@ Setup: `build/runtime-mandatory-340-fix`, dedicated ET:Legacy 2.86.2 port 27991,
 
 - ET 2.60b client and ultra-wide/4:3 resolutions were not repeated for this `!help` capture (output uses existing `xpr`/`Page` path unchanged and original UI untouched); 1024x768 ET:Legacy real-client screenshots captured.
 - Console screenshots show called page content; individual `!help server/admin/funny/test4` outputs were captured in `shortcut-help-client.log` and visually inspected for layout on page1/page4.
+
+## 3.4.0 fix package
+
+Included in local package `build/release-3.4.0-fix` (branch `parazit-3.4.0-fix`, commit `f705196`, local tag `v3.4.0-rc2`); PK3 SHA-256 `158d2e417945158d232008018c3188fd90c4351fa65c298c8e3bf43ac49488b3`, ZIP SHA-256 `21a3af9ce97be3066c165f7f961f3c39cf0dc7a58ac3af9dc78da9bd9f6fea8f`; original 3.2.6 UI 46/46 unchanged; x64/x86 CTest 22/22 PASS.
