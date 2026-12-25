@@ -3,8 +3,8 @@
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
-  "pushed": false,
-  "published": false,
+  "pushed": true,
+  "published": "prerelease_only_not_stable",
   "stable_3_2_6_untouched": true,
   "current_task": "4.0.0 final validation: automated gates, authorized live Discord native delivery, real-client LAST STAND/weather/competitive commands, two-real-client human-vs-human daily/weekly reward claim success, full 3-map campaign rotation, progressive 63+client stress and lifecycle/integrity checks completed; branch pushed and draft PR #29 opened for CI; final local package rebuilt; remaining Stable gates and publication decision recorded below",
   "running_processes": [],
@@ -14,6 +14,10 @@
     "draft_pr": "https://github.com/gavrila/PARAZIT-Mod/pull/29",
     "ci_status": "passed_at_bbfe398_windows_linux_alpine_macos_android_wasm_docs_package",
     "ci_run": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51779794985",
+    "final_tag": "v4.0.0-rc2",
+    "tag_commit": "a8c4c714b673bbd43f7a63b6966429b93f03d7a1",
+    "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
+    "prerelease_verified": true,
     "stable_release_published": false
   },
   "completed": [
@@ -69,8 +73,8 @@
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Commit validated local changes as gavrila; keep work local until an explicitly validated publication step.",
-    "Before Stable: resolve cross-platform builds/CI, profiling, moving/lean hitbox, objective-driven campaign, ET260 capability-less spawn, remaining runtime visuals/claims and production service validation.",
-    "Do not push/publish until release gates and publication decision are explicit; never expose private webhook values."
+    "Before Stable: resolve cross-platform runtime validation, profiling, moving/lean hitbox, objective-driven campaign, ET260 capability-less spawn, remaining runtime visuals/LMS and production service validation.",
+    "Stable tag/release remains withheld; only prerelease v4.0.0-rc2 (NOT Stable) was published from validated commit a8c4c71.",
+    "Never expose private webhook values; no real credential appears in Git, reports, logs or release assets."
   ]
 }

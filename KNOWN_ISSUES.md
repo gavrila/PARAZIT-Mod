@@ -18,7 +18,7 @@ Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
    - Web Admin production deployment/TLS/soak remains NOT TESTED (local automated security tests PASS).
 8. **Misc runtime**: PRZAC screenshot/evidence retention, malicious-client fuzz testing, packet loss/reorder injection, full upgrade/rollback matrix from 3.2.6/3.4.0 and a separate 4.0.0 backup restore remain NOT TESTED (4.0.0 backup snapshot `quick_check=ok`; restore covered by automated tests and 3.4.0 runtime evidence). Daily/weekly reward claim success + idempotency is now PASS in a two-real-client match (see `RUNTIME_VALIDATION.md`).
 9. **Engine capacity**: 64th pure server-only Omni-Bot refused `No free slots!`; accepted capacity is 63 bots + 1 client. 4.0.0 final stress confirmed 64 connected clients = 63 bots + 1 human; no engine slot limit changes.
-10. **Stable publication status**: remaining runtime/profiling/hitbox gaps keep 4.0.0 as **NOT Stable**. Source branch `parazit-3.4.0-development` and draft PR #29 are published to GitHub for review/CI; no Stable tag or Stable release has been created. A prerelease may be published only with clear NOT Stable labeling.
+10. **Stable publication status**: remaining runtime/profiling/hitbox gaps keep 4.0.0 as **NOT Stable**. Source branch `parazit-3.4.0-development` and draft PR #29 are published to GitHub; prerelease `v4.0.0-rc2` (NOT Stable) is at https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2 with verified assets. No `v4.0.0` Stable tag or Stable release exists; `main` and 3.2.6 Stable were not modified.
 
 ## Notes / command usage
 
