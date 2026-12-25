@@ -309,12 +309,16 @@ struct Service::Impl {
                 }
                 std::string headers, diagnostic;
                 int status = 0;
+#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
+                status = transport(request.url, request.payload, timeoutMs, headers, diagnostic);
+#else
                 try {
                     status = transport(request.url, request.payload, timeoutMs, headers, diagnostic);
                 } catch (...) {
                     status = 0;
                     diagnostic = "transport exception";
                 }
+#endif
                 ++result.attempts;
                 result.httpStatus = status;
                 if (status >= 200 && status < 300) {

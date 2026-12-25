@@ -1,7 +1,12 @@
+#include <algorithm>
+#include <climits>
+#include <ctime>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
-#undef min
-#undef max
 #include <game/g_local.h>
 #include <game/parazit_main_ext.h>
 #include <game/parazit_review.h>
@@ -12,15 +17,9 @@
 #include <game/Client.h>
 #include <game/UserManager.h>
 #include <game/Privilege.h>
-#include <ctime>
-#include <algorithm>
-#include <climits>
-#include <filesystem>
-#include <fstream>
 #include <bgame/parazit_csv_rules.h>
 #include <bgame/ncs_transport.h>
 #include <sqlite3/sqlite3.h>
-#include <sstream>
 
 ///////////////////////////////////////////////////////////////////////////////
 

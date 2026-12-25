@@ -1,13 +1,3 @@
-#include <bgame/impl.h>
-#undef min
-#undef max
-#include <game/parazit_globals.h>
-#include <game/parazit_roadmap.h>
-#include <game/parazit_roadmap_rules.h>
-#include <game/parazit_discord.h>
-#include <game/parazit_discord_rules.h>
-#include <game/parazit_sysinfo.h>
-
 #include <algorithm>
 #include <chrono>
 #include <ctime>
@@ -16,6 +6,14 @@
 #include <memory>
 #include <string>
 #include <vector>
+
+#include <bgame/impl.h>
+#include <game/parazit_globals.h>
+#include <game/parazit_roadmap.h>
+#include <game/parazit_roadmap_rules.h>
+#include <game/parazit_discord.h>
+#include <game/parazit_discord_rules.h>
+#include <game/parazit_sysinfo.h>
 
 namespace parazit {
 namespace roadmap {

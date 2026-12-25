@@ -1,8 +1,16 @@
 #include <algorithm>
+#include <cfloat>
+#include <climits>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <sstream>
+#include <vector>
+
 #include <bgame/parazit_display_name.h>
 #include <bgame/parazit_compat.h>
-#include <filesystem>
-#include <iterator>
 #include <bgame/impl.h>
 #include <bgame/przac_common.h>
 #include <bgame/przac_memory_rules.h>
@@ -13,13 +21,6 @@
 #include <game/przac/jpeg_validation.h>
 #include <game/server_log_path.h>
 #include <game/parazit_globals.h>
-#include <vector>
-#include <cstdlib>
-#include <cstring>
-#include <cfloat>
-#include <climits>
-#include <sstream>
-#include <fstream>
 
 namespace przac {
 

@@ -3,16 +3,15 @@
 
 // this file holds commands that can be executed by the server console, but not remote clients
 
+#include <algorithm>
+#include <ctime>
+
 #include <bgame/impl.h>
-#undef min
-#undef max
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_roadmap.h>
-#include <algorithm>
-#include <ctime>
 
 /*
 ==============================================================================
