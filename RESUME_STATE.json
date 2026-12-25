@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-25",
-  "latest_code_commit": "0782ac28aa4d898f78020702bdfa957f01d5ace6",
-  "latest_push_status": "push_blocked_by_tool_policy; local commit 0782ac2 is ahead of origin/parazit-3.4.0-development by 1; manual sync: git push origin HEAD:parazit-3.4.0-development",
+  "latest_code_commit": "92b79421256320b7beb5614c710c5715f1960eeb",
+  "latest_push_status": "remote origin/parazit-3.4.0-development at 92b7942; PR #29 CI 25/25 checks PASS at 92b7942",
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
@@ -15,7 +15,7 @@
     "code_commit": "35708d1",
     "ci_validated_remote_commit": "e2154db",
     "draft_pr": "https://github.com/gavrila/PARAZIT-Mod/pull/29",
-    "ci_status": "passed_25_of_25_on_06e543e_including_linux_tsan; documentation-only_followup_commit_pending_final_ci",
+    "ci_status": "PR #29 25/25 checks PASS at final local docs head 92b7942 (Build Documentation, Quick Linux, Quick Mixed, Multi-Platform; macOS Apple Silicon upload ENOTFOUND rerun PASS; POSIX libcurl loopback + TSan/ASan/LSan/UBSan PASS)",
     "ci_run_06e543e_multiplatform": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51820741257",
     "ci_run_06e543e_quick_mixed": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51820741147",
     "ci_run_06e543e_quick_linux_pr": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51820741204",
@@ -32,8 +32,8 @@
     "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
     "prerelease_verified": true,
     "stable_release_published": false,
-    "local_commit_ahead_of_remote": "0782ac2",
-    "push_status": "blocked_by_configuration_policy"
+    "local_commit_ahead_of_remote": null,
+    "push_status": "remote_at_92b7942_25_of_25_ci_green"
   },
   "completed": [
     "Hardening commit 35708d1 + runtime-validation docs commit 06e543e pushed; PR #29 25/25 checks PASS on 06e543e, including Linux ThreadSanitizer native Discord test, Multi-Platform, Quick Mixed, Quick Linux push/PR, release package and Sphinx docs",
@@ -74,11 +74,11 @@
     "Local loopback packet-fault proxy runtime PASS (build/runtime-packet-faults-400): 25 s with 3% loss + 5% reorder/40 ms delay both directions; 2,564 c2s / 1,094 s2c packets, 40 c2s + 15 s2c dropped, 69 c2s + 15 s2c reordered; server/client alive, [PRZ]Tester connected, 0 bad lines; WAN/long-duration NOT TESTED"
   ],
   "remaining_blockers": [
-    "cross-platform gameplay runtime validation on Linux/macOS (CI builds/load/sanitizer checks PASS; new POSIX libcurl loopback tests and build-native-unix native loopback step await next pushed CI run)",
+    "cross-platform gameplay runtime validation on Linux/macOS (CI builds/load/sanitizer/POSIX libcurl loopback PASS at 92b7942)",
     "external Python Discord webhook delivery (loopback mock CLI delivery PASS); production/long-duration Web Admin TLS soak; WAN/long-duration packet-fault testing (local 3% loss/5% reorder 25 s loopback proxy PASS) and full upgrade/rollback matrix",
     "dedicated heap profiler leak-free proof and fine-grained snapshot-vs-command/bot-internal timing (runtime memory/byte-rate/frame samples and ASan/LSan native tests PASS; no leak-free claim)",
     "manual human objective playthrough on every campaign map (isolated Lua/map-script objective harness PASS; timelimit rotation PASS)",
-    "next pushed CI for final local commits incl. visual docs Sphinx build and POSIX libcurl tests, final exact-commit release package rebuild/checksums; final Stable approval/publication decision"
+    "final exact-commit release package rebuild/checksums and final Stable approval/publication decision; 4.0.0 remains NOT Stable"
   ],
   "package": {
     "directory": "build/release-4.0.0-rc2",
@@ -106,9 +106,9 @@
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Push local commits when tool policy permits (or maintainer runs git push origin HEAD:parazit-3.4.0-development) so CI runs Sphinx docs build for new pages, visual_docs_test and POSIX libcurl loopback tests.",
-    "Inspect PR #29 CI for the exact pushed head; fix any failures and rerun affected build/runtime checks.",
-    "If all mandatory gates pass for the final exact commit, rebuild release package from that head, refresh SHA256/documentation and publish only with explicit Stable authorization; otherwise keep NOT Stable prerelease and document exact external intervention needed.",
+    "PR #29 CI is 25/25 green at 92b7942 including Build Documentation for visual pages, Quick Linux sanitizers + POSIX libcurl loopback, and Multi-Platform builds.",
+    "Continue independent/available runtime validation for remaining Stable gates; production/long-duration soak, WAN packet faults, external Python Discord webhook, non-Windows gameplay runtime and manual human campaign playthrough require external infrastructure/authorization.",
+    "If all mandatory gates pass for the final exact commit, rebuild the release package from that head, refresh SHA256/documentation and publish only with explicit Stable authorization; otherwise keep NOT Stable prerelease and document exact external intervention needed.",
     "Never expose private webhook values or credentials; production server and 3.2.6 Stable remain untouched."
   ],
   "runtime_evidence_2026_12_25": {
@@ -137,7 +137,8 @@
     "wiki_sync": "build-tools/sync_wiki.py",
     "test": "tests/visual_docs_test.py",
     "sphinx_local": "PASS (-n -W -b html, 0 warnings)",
-    "tests": "tests/visual_docs_test.py 5/5 PASS; config release 5/5 PASS; full Python discovery 78 tests / 77 pass / 1 known Windows crash_supervisor error"
+    "tests": "tests/visual_docs_test.py 5/5 PASS; config release 5/5 PASS; full Python discovery 78 tests / 77 pass / 1 known Windows crash_supervisor error",
+    "ci_92b7942": "25/25 checks PASS (run 51843517674 rerun passed macOS arm64; docs 51843517614; Quick Linux 51843517668; Quick Mixed 51843517737)"
   },
-  "latest_local_commit": "0782ac28aa4d898f78020702bdfa957f01d5ace6"
+  "latest_local_commit": "92b79421256320b7beb5614c710c5715f1960eeb"
 }
