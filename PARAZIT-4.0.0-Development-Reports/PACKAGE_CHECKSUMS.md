@@ -7,12 +7,12 @@ Platforms packaged: windows-x64, windows-x86
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| `parazit-4.0.0/parazit-4.0.0.pk3` | 16097400 | `6ed07932eb76305f3d0d51ca532ed31144db2b085ec01c9a4a7c0ce23c8527ac` |
-| `parazit-4.0.0.zip` | 22004106 | `56577133c2aaa51600fb13aa3a519648e34a6ae014d4183a38b9a1c9d68ae6af` |
-| `qagame_mp_x64.dll` | 4139008 | `7bb41ab3e3c13e36ffd7884d3c1d7660adae588aaf3bafeee47178ff3f0e13b6` |
-| `qagame_mp_x86.dll` | 3501056 | `34fce5d6b6883ca606ecd288bb98cd3b5a4f65559bc641a0c84cb9ff2f0f2c06` |
-| `cgame_mp_x64.dll` | 1609216 | `462e0d4c844f685df8b91896a39f4142dc5adf558790fb2955ff41e92aa10d3a` |
-| `cgame_mp_x86.dll` | 1354240 | `5ee564b5e001f81d1f09ad417713c0cf08b528f6458740f2f06c2f4c1fef4c4c` |
+| `parazit-4.0.0/parazit-4.0.0.pk3` | 16097400 | `428ba24e2f754b7e60b81936371186ecac1a23d0388395b6d2957e5bc3a54f98` |
+| `parazit-4.0.0.zip` | 22004285 | `e25a321cf1b0e610c843a7c08ade3765045eeeb13975cf1f7d496bd7084b019e` |
+| `qagame_mp_x64.dll` | 4139008 | `99c9046ded1a2956adbea656243004985341fb079a94d37fd4d46f2f9a77bd71` |
+| `qagame_mp_x86.dll` | 3501056 | `0d019de5104a9e57c0499fb9dd4bb7ff1c35590b819e36fc6ef021a8da98cfb1` |
+| `cgame_mp_x64.dll` | 1609216 | `aa7cbdfd3046f4d943eb3ee36c9aa7a0dce0f73088abbae8b4e67ba3f66d3f83` |
+| `cgame_mp_x86.dll` | 1354240 | `d61de9029183bb0cc20c683caa5ee0b8e44ca65ee566fa8c66242e6151420bce` |
 | `ui_mp_x64.dll` | 547328 | `08b6c5bc76bf3a982b12a1fdb2cc944274de92275c6848a09b76a7e850624e2d` |
 | `ui_mp_x86.dll` | 451584 | `7d19f17124152c0290fa6cd6fdd817373195a3d44d7e9b218cb14961c6c84e74` |
 

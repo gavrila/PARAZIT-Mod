@@ -23,6 +23,7 @@ Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
 - **Progressive Omni-Bot stress 4.0.0**: 8/16/32/48/60/63+real-client PASS (35 s stages; `map_restart` under 32 bots; 180 s final 63+1). Exact target populations observed, zero bad/overflow lines, one 883 ms map_restart hitch; final `clients=64 humans=1 bots=63`, server avg FPS 20.1/svs 20, RSS 124.9-157.8 MB, max server CPU 37.4%; `vid_restart`, client reconnect, backup snapshot `quick_check=ok`.
 - WebAdmin local tests: login/logout session, CSRF rejection, RBAC, kick/mute RCON commands, ban/unban SQLite writes, safe config filtering/set validation, backup + restore verification with pre-restore safety backup, path traversal rejection, XSS escaping, SQLi input rejection, secret redaction, login rate limiting.
 - Watchdog tests: crash restart with exponential backoff, max-restarts rate limit, health failure recovery, log/backup rotation.
+- GitHub Actions PR #29 CI at code commit `bbfe398`: PASS for Windows x86/x64, Linux x86_64/i386/ARM64, Alpine musl x86_64, macOS Intel/Apple Silicon universal + glibc load checks, Android arm64-v8a/armeabi-v7a/x86/x86_64, WebAssembly cgame/ui/game, quick Linux, unified multiplatform package, and Sphinx docs; run https://github.com/gavrila/PARAZIT-Mod/actions/runs/51779794985. Builds/loads only; runtime validation on non-Windows remains NOT TESTED.
 
 ## NOT TESTED / limited
 
@@ -30,4 +31,4 @@ Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
 - Moving-target/lean-hit registration timing; server `g_antilag` is `CVAR_ROM` (pre-start config, not live-toggle); full client FPS/frame-time, server per-frame profiler, loopback network byte-rate, snapshot sizes and heap leak profiling.
 - Linux/macOS native libcurl Discord transport runtime (source/build defs only), Python companion real Discord delivery, production Web Admin deployment/TLS/soak.
 - Backend restore specifically in the 4.0.0 runtime (automated tests and 3.4.0 runtime restore PASS); PRZAC evidence retention/fuzzing.
-- All previously documented 3.4.0 blockers: cross-platform builds/CI, ET 2.60b capability-less in-game spawn variant, real 3.2.6 client interop (explicit version guard), final Stable approval/publication.
+- Cross-platform runtime validation beyond CI build/load checks; ET 2.60b capability-less in-game spawn variant; real 3.2.6 client interop (explicit version guard); final Stable approval/publication.

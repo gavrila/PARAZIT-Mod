@@ -10,9 +10,10 @@
   "running_processes": [],
   "github": {
     "branch_pushed": "origin/parazit-3.4.0-development",
-    "code_commit": "3f5715350486ef34d00546950fcbb64903af073d",
+    "code_commit": "bbfe398",
     "draft_pr": "https://github.com/gavrila/PARAZIT-Mod/pull/29",
-    "ci_status": "in_progress_at_checkpoint",
+    "ci_status": "passed_at_bbfe398_windows_linux_alpine_macos_android_wasm_docs_package",
+    "ci_run": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51779794985",
     "stable_release_published": false
   },
   "completed": [
@@ -28,11 +29,12 @@
     "Progressive Omni-Bot stress 4.0.0 PASS: 8/16/32/48/60/63+real-client (35s stages, 32-bot map_restart, 180s final 63+1); exact populations, zero bad/overflow, one 883ms map_restart hitch; final clients=64 humans=1 bots=63, RSS 124.9-157.8MB, max CPU 37.4%, min avg FPS 20.1; RUNTIME_VALIDATION.md",
     "Lifecycle/integrity: real-client vid_restart under 63 bots, client reconnect, map_restart, parazit_backup snapshot + quick_check ok, runtime DB quick_check ok, PRZAC/Omni-Bot init, processes stopped",
     "Final automated gates: generators 453 server CVARs (401 configurable; server.cfg 32, parazit.cfg 424, server-private.cfg 10), 534 client registrations/499 names, 87 PRZAC rules, 1564 history records; CTest 25/25 all three configs; Python 70 tests/69 pass/1 known Windows crash_supervisor error; configuration 5/5; UI 7/7; production fixes 5/5",
-    "Final local 4.0.0 package clean rebuild build/release-4.0.0-rc2: PK3 345 files SHA-256 6ed07932eb76305f3d0d51ca532ed31144db2b085ec01c9a4a7c0ce23c8527ac; ZIP 107 entries SHA-256 56577133c2aaa51600fb13aa3a519648e34a6ae014d4183a38b9a1c9d68ae6af; no real webhook pattern/private/runtime entries",
-    "CI portability fixes: guarded q_shared min/max macros before C++ standard algorithm headers on GCC/MinGW in game/cgame sources; added SERVER_MANAGEMENT/ROADMAP_FEATURES to Sphinx toctree"
+    "Final local 4.0.0 package clean rebuild build/release-4.0.0-rc2: PK3 345 files SHA-256 428ba24e2f754b7e60b81936371186ecac1a23d0388395b6d2957e5bc3a54f98; ZIP 107 entries SHA-256 e25a321cf1b0e610c843a7c08ade3765045eeeb13975cf1f7d496bd7084b019e; no real webhook pattern/private/runtime entries",
+    "CI portability fixes: guarded q_shared min/max macros before C++ standard algorithm headers on GCC/MinGW in game/cgame sources; included standard headers before ET macros in affected game/cgame translation units; guarded exception path in parazit_discord.cpp for WASM/Android; added SERVER_MANAGEMENT/ROADMAP_FEATURES to Sphinx toctree",
+    "Cross-platform GitHub Actions PR #29 CI PASS at bbfe398: Windows x86/x64, Linux x86_64/i386/ARM64, Alpine musl x86_64, macOS Intel/Apple Silicon universal + glibc load checks, Android arm64-v8a/armeabi-v7a/x86/x86_64, WebAssembly cgame/ui/game, quick Linux, unified release package, Sphinx docs (run 51779794985)"
   ],
   "remaining_blockers": [
-    "cross-platform builds/CI (Linux x86/x64/ARM64, macOS Intel/ARM64, Android, WASM) and Linux/macOS libcurl native Discord runtime",
+    "cross-platform runtime validation (CI builds/load checks PASS on Windows, Linux x86_64/i386/ARM64, Alpine musl, macOS Intel/Apple Silicon, Android, WASM; Linux/macOS libcurl native Discord runtime and cross-platform gameplay runtime NOT TESTED)",
     "full client FPS/frame-time/network/snapshot/bot-internal/heap profiling; 4.0.0 stress stages are shorter than 3.4.0 extended baseline",
     "moving-target and lean-hit registration timing; LMS runtime; full hitmarker/headshot-label/spectator-overlay visual matrix",
     "objective-capture-driven 3-map campaign playthrough (timelimit-driven rotation PASS)",
@@ -45,20 +47,20 @@
     "directory": "build/release-4.0.0-rc2",
     "pk3": {
       "size": 16097400,
-      "sha256": "6ed07932eb76305f3d0d51ca532ed31144db2b085ec01c9a4a7c0ce23c8527ac",
+      "sha256": "428ba24e2f754b7e60b81936371186ecac1a23d0388395b6d2957e5bc3a54f98",
       "files": 345
     },
     "zip": {
-      "size": 22004106,
-      "sha256": "56577133c2aaa51600fb13aa3a519648e34a6ae014d4183a38b9a1c9d68ae6af",
+      "size": 22004285,
+      "sha256": "e25a321cf1b0e610c843a7c08ade3765045eeeb13975cf1f7d496bd7084b019e",
       "entries": 107
     },
     "modules": {
-      "qagame_mp_x86.dll": "34fce5d6b6883ca606ecd288bb98cd3b5a4f65559bc641a0c84cb9ff2f0f2c06",
-      "cgame_mp_x86.dll": "5ee564b5e001f81d1f09ad417713c0cf08b528f6458740f2f06c2f4c1fef4c4c",
+      "qagame_mp_x86.dll": "0d019de5104a9e57c0499fb9dd4bb7ff1c35590b819e36fc6ef021a8da98cfb1",
+      "cgame_mp_x86.dll": "d61de9029183bb0cc20c683caa5ee0b8e44ca65ee566fa8c66242e6151420bce",
       "ui_mp_x86.dll": "7d19f17124152c0290fa6cd6fdd817373195a3d44d7e9b218cb14961c6c84e74",
-      "qagame_mp_x64.dll": "7bb41ab3e3c13e36ffd7884d3c1d7660adae588aaf3bafeee47178ff3f0e13b6",
-      "cgame_mp_x64.dll": "462e0d4c844f685df8b91896a39f4142dc5adf558790fb2955ff41e92aa10d3a",
+      "qagame_mp_x64.dll": "99c9046ded1a2956adbea656243004985341fb079a94d37fd4d46f2f9a77bd71",
+      "cgame_mp_x64.dll": "aa7cbdfd3046f4d943eb3ee36c9aa7a0dce0f73088abbae8b4e67ba3f66d3f83",
       "ui_mp_x64.dll": "08b6c5bc76bf3a982b12a1fdb2cc944274de92275c6848a09b76a7e850624e2d"
     }
   },

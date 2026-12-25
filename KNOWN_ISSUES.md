@@ -5,7 +5,7 @@ Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
 
 ## Blockers to Stable publication
 
-1. **Cross-platform builds/CI**: Linux x86/x64/ARM64, macOS Intel/Apple Silicon, Android and WASM were not built locally (no toolchains; WSL has no distro; no authorized remote CI/push yet). Linux `crash_supervisor_test.py` cannot run on Windows (`systemd-analyze` missing). The new Linux/macOS libcurl native Discord transport is implemented in source/build defs but runtime-untested.
+1. **Cross-platform runtime validation**: CI build matrix on PR #29 PASS at code commit `bbfe398` (Windows x86/x64, Linux x86_64/i386/ARM64, Alpine musl x86_64, macOS Intel/Apple Silicon universal, Android arm64-v8a/armeabi-v7a/x86/x86_64, WebAssembly cgame/ui/game, glibc load checks, release package assembly, Sphinx docs). Runtime behaviour on those platforms is NOT TESTED; Linux `crash_supervisor_test.py` still cannot run on Windows (`systemd-analyze` missing); Linux/macOS libcurl native Discord delivery is build-validated only. See PR #29 and `PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md`.
 2. **Performance profiling depth**: 4.0.0 progressive Omni-Bot stage validation PASS at 8/16/32/48/60/63+real-client (35 s stages, 32-bot `map_restart`, 180 s final 63+1; zero bad/overflow lines; one 883 ms `map_restart` hitch). Client FPS/frame time, server per-frame profiler, loopback network byte-rate, snapshot/bot-internal/reliable-command timing and heap leak profiling remain NOT TESTED. No leak-free claim is made.
 3. **Hitbox runtime gaps**: moving-target hit registration, lean-hit registration and hit-timing under antilag remain NOT TESTED (visual overlays/stances, standing/crouch/prone hits and client opt-out PASS in 3.4.0). `g_antilag` is `CVAR_ROM`, so it is configured before start rather than live-toggled; verified RCON `set` leaves it at its configured value.
 4. **Campaign**: complete `radar -> oasis -> goldrush -> radar` three-map rotation PASS in 4.0.0 gametype 4 using timelimit-driven endings; an objective-capture-driven campaign playthrough on every map is NOT TESTED.
@@ -18,7 +18,7 @@ Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
    - Web Admin production deployment/TLS/soak remains NOT TESTED (local automated security tests PASS).
 8. **Misc runtime**: PRZAC screenshot/evidence retention, malicious-client fuzz testing, packet loss/reorder injection, full upgrade/rollback matrix from 3.2.6/3.4.0 and a separate 4.0.0 backup restore remain NOT TESTED (4.0.0 backup snapshot `quick_check=ok`; restore covered by automated tests and 3.4.0 runtime evidence). Daily/weekly reward claim success + idempotency is now PASS in a two-real-client match (see `RUNTIME_VALIDATION.md`).
 9. **Engine capacity**: 64th pure server-only Omni-Bot refused `No free slots!`; accepted capacity is 63 bots + 1 client. 4.0.0 final stress confirmed 64 connected clients = 63 bots + 1 human; no engine slot limit changes.
-10. **Stable publication status**: mandatory cross-platform/profiling/hitbox gaps remain; 4.0.0 is NOT declared Stable. Local work only until an explicitly validated publication step is performed.
+10. **Stable publication status**: remaining runtime/profiling/hitbox gaps keep 4.0.0 as **NOT Stable**. Source branch `parazit-3.4.0-development` and draft PR #29 are published to GitHub for review/CI; no Stable tag or Stable release has been created. A prerelease may be published only with clear NOT Stable labeling.
 
 ## Notes / command usage
 
