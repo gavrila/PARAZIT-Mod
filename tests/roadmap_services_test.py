@@ -116,7 +116,55 @@ class DiscordTests(unittest.TestCase):
         self.assertTrue(discord.should_retry(429) and discord.should_retry(503))
         self.assertFalse(discord.should_retry(400))
         self.assertEqual(discord.parse_retry_after("1.5"), 1.5)
+        self.assertEqual(discord.parse_retry_after(" 0.2 "), 0.2)
+        self.assertEqual(discord.parse_retry_after("120"), 60.0)
         self.assertEqual(discord.parse_retry_after("bad"), 0.0)
+        self.assertEqual(discord.parse_retry_after("-1"), 0.0)
+        self.assertEqual(discord.parse_retry_after(""), 0.0)
+        long_payload = json.loads(discord.build_payload("a" * 1700 + "\u2713" * 100))
+        self.assertTrue(long_payload["content"])
+        self.assertLessEqual(len(long_payload["content"]), 1800)
+        forum_payload = json.loads(discord.build_payload("msg", thread_name="[PARAZIT]"))
+        self.assertEqual(forum_payload["thread_name"], "[PARAZIT]")
+
+    def test_notifier_retry_limit_bounded_queue_and_stop(self):
+        attempts = []
+        notifier = discord.DiscordNotifier(
+            default_url="https://discord.com/api/webhooks/1/token",
+            max_retries=2, min_interval=0.0, base_backoff=0.01,
+            transport=lambda url, body, timeout: (attempts.append(1) or (500, {}, "fail")))
+        try:
+            self.assertTrue(notifier.notify("kill", "A", "B"))
+            deadline = time.time() + 2
+            while not notifier.results() and time.time() < deadline:
+                time.sleep(0.01)
+            results = notifier.results()
+            self.assertEqual(len(results), 1)
+            self.assertFalse(results[0]["ok"])
+            self.assertEqual(results[0]["attempts"], 3)
+            self.assertEqual(len(attempts), 3)
+        finally:
+            notifier.stop()
+        release = threading.Event()
+        started = threading.Event()
+        def slow(url, body, timeout):
+            started.set()
+            release.wait(2.0)
+            return 204, {}, ""
+        notifier = discord.DiscordNotifier(
+            default_url="https://discord.com/api/webhooks/1/token",
+            max_retries=0, min_interval=0.0, transport=slow)
+        try:
+            self.assertTrue(notifier.notify("kill", "A", "B"))
+            self.assertTrue(started.wait(1.0))
+            accepted = 1
+            for i in range(140):
+                if notifier.notify("kill", f"A{i}", "B"):
+                    accepted += 1
+            self.assertEqual(accepted, 129)
+        finally:
+            release.set()
+            notifier.stop()
 
     def test_notifier_routes_retries_and_hides_urls(self):
         calls = []

@@ -95,7 +95,6 @@ Additional NCS/XCS audit (`src/bgame/ncs_transport.h`, `tests/parazit_ncs_transp
 
 ## Not tested / remaining
 
-- Linux ThreadSanitizer execution (CI step added, pending run).
-- Linux/macOS native libcurl Discord runtime and `curl_global_init` failure injection.
-- Python companion live delivery (separate authorized private config).
+- Linux ThreadSanitizer execution: **PASS in CI at commit `06e543e`** (`build-quick-test.yml` -> roadmap rules and native Discord concurrency tests).
+- Linux/macOS live native libcurl HTTP runtime and `curl_global_init` failure injection; Python companion live delivery (separate authorized private config). Python companion automated tests now include retry limit, bounded queue 128 and slow-transport stop.
 - Remaining Stable blockers listed in `KNOWN_ISSUES.md` (cross-platform runtime, profiling, moving/lean hitboxes, objective campaign, ET260 capability-less spawn, visual matrix, production Web Admin/TLS/soak, PRZAC fuzz/evidence retention, final Stable publication).
