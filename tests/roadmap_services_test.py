@@ -4,11 +4,15 @@ import http.client
 import http.server
 import json
 import os
+import shutil
 import socket
 import sqlite3
+import ssl
+import subprocess
 import sys
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 import unittest
 import urllib.parse
@@ -427,12 +431,18 @@ class FakeRcon:
 
 
 class WebClient:
-    def __init__(self, port):
+    def __init__(self, port, use_tls=False, context=None):
         self.port = port
+        self.use_tls = use_tls
+        self.context = context or ssl._create_unverified_context()
         self.cookies = {}
 
     def request(self, method, path, body=None, headers=None, content_type=None):
-        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        if self.use_tls:
+            connection = http.client.HTTPSConnection("127.0.0.1", self.port, timeout=5,
+                                                     context=self.context)
+        else:
+            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         headers = dict(headers or {})
         if self.cookies:
             headers["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
@@ -650,6 +660,89 @@ class WebAdminTests(unittest.TestCase):
         status, _, _ = owner.api("POST", "/api/action", {
             "action": "restore", "name": "../parazit.db", "confirm": "RESTORE"}, csrf=owner_session["csrf"])
         self.assertEqual(status, 400)
+
+    def test_https_tls_and_bounded_soak(self):
+        openssl = shutil.which("openssl")
+        if not openssl:
+            for candidate in (r"C:\Program Files\Git\usr\bin\openssl.exe",
+                              r"C:\Program Files\Git\mingw64\bin\openssl.exe"):
+                if os.path.isfile(candidate):
+                    openssl = candidate
+                    break
+        if not openssl:
+            self.skipTest("openssl executable is not available for self-signed test certificate")
+        cert = self.root / "test-cert.pem"
+        key = self.root / "test-key.pem"
+        result = subprocess.run(
+            [openssl, "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+             "-keyout", str(key), "-out", str(cert), "-days", "1", "-subj", "/CN=127.0.0.1"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+        self.assertEqual(result.returncode, 0)
+        tls_config = webadmin.WebAdminConfig(
+            db_path=self.db_path, backup_dir=self.root / "backups-tls", cfg_path=self.cfg,
+            rcon_host="127.0.0.1", rcon_port=27960, rcon_password="super-secret-rcon-password",
+            users=self.config.users, audit_path=self.root / "audit-tls.jsonl",
+            backup_retention=3, tls_cert=cert, tls_key=key)
+        tls_server = webadmin.create_server(tls_config, host="127.0.0.1", port=0,
+                                            rcon_factory=lambda: FakeRcon())
+        tls_server.handle_error = lambda request, client_address: None
+        tls_thread = threading.Thread(target=tls_server.serve_forever, daemon=True)
+        tls_thread.start()
+        try:
+            self.assertTrue(tls_server.tls_enabled)
+            tls_port = tls_server.server_address[1]
+            client = WebClient(tls_port, use_tls=True)
+            status, headers, _ = client.login("admin", "admin-pass")
+            self.assertEqual(status, 303)
+            self.assertIn("Secure", headers.get("Set-Cookie", ""))
+            status, _, session = client.api("GET", "/api/session")
+            self.assertEqual(status, 200)
+            self.assertEqual(session["user"], "admin")
+            status, _, overview = client.api("GET", "/api/overview")
+            self.assertEqual(status, 200)
+            self.assertNotIn("super-secret", json.dumps(overview))
+            plain = http.client.HTTPConnection("127.0.0.1", tls_port, timeout=2)
+            with self.assertRaises((OSError, http.client.HTTPException)):
+                plain.request("GET", "/healthz")
+                response = plain.getresponse()
+                response.read()
+            plain.close()
+        finally:
+            tls_server.shutdown()
+            tls_server.server_close()
+            tls_thread.join(timeout=2)
+        invalid_config = webadmin.WebAdminConfig(
+            db_path=self.db_path, backup_dir=self.root / "backups-bad", cfg_path=self.cfg,
+            users=self.config.users, tls_cert=cert, tls_key=None)
+        with self.assertRaises(ValueError):
+            webadmin.create_server(invalid_config, host="127.0.0.1", port=0)
+        missing_config = webadmin.WebAdminConfig(
+            db_path=self.db_path, backup_dir=self.root / "backups-missing", cfg_path=self.cfg,
+            users=self.config.users, tls_cert=self.root / "missing.pem", tls_key=key)
+        with self.assertRaises(FileNotFoundError):
+            webadmin.create_server(missing_config, host="127.0.0.1", port=0)
+
+        def health_request(_):
+            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+            try:
+                connection.request("GET", "/healthz")
+                response = connection.getresponse()
+                response.read()
+                return response.status
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            statuses = list(pool.map(health_request, range(120)))
+        self.assertTrue(all(status == 200 for status in statuses),
+                        str({status: statuses.count(status) for status in set(statuses)}))
+        client = WebClient(self.port)
+        client.login("owner", "owner-pass")
+        _, _, session = client.api("GET", "/api/session")
+        for _ in range(25):
+            status, _, overview = client.api("GET", "/api/overview")
+            self.assertEqual(status, 200)
+            self.assertEqual(overview["bot_count"], 3)
 
     def test_xss_escaping_and_player_data(self):
         client = WebClient(self.port)

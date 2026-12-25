@@ -20,6 +20,9 @@ Local integration of the 3.5.0, 3.6.0 and 3.7.0 roadmap on top of the 3.4.0 cand
 - Discord native transport hardening: all worker reads of retry limit, timeout and rate interval now take locked snapshots; retry backoff uses an absolute deadline so submit notifications or spurious wakeups cannot shorten it; Windows WinHTTP response headers are converted with explicit length and return-value checks; native requests are cancelled on `stop()` (WinHTTP request handle cancellation, libcurl progress callback); `curl_global_init` result and header-list allocation failures are checked; JSON escaping and message/prefix/thread truncation are UTF-8 safe.
 - NCS/XCS reliable-value validation now rejects all control bytes and DEL in addition to quotes/newlines, with explicit 1021/1022/1023-byte command boundary regression tests.
 
+- Live Web Admin optional HTTPS/TLS support via `PARAZIT_WEBADMIN_TLS_CERT`/`PARAZIT_WEBADMIN_TLS_KEY` or `--tls-cert`/`--tls-key` (TLS 1.2+, Secure cookies, certificate validation), plus expanded automated TLS and bounded soak tests.`n- PRZAC JPEG structural validator deterministic fuzz/malformed-input regression test.
+- ASan/LSan/UBSan CI sanitizer step added alongside Linux ThreadSanitizer verification.
+
 ### Fixed / validation
 
 - Fixed unsynchronized Discord transport configuration reads, Windows `WideCharToMultiByte` header buffer sizing/null handling, unbounded shutdown of active native HTTP requests, ignored `curl_global_init` result and UTF-8 truncation splitting multibyte characters. Added regression coverage for concurrent reconfiguration, HTTP 429 actual elapsed retry times (fractional/missing/malformed/oversized `Retry-After`), retry limits, slow endpoints, bounded cancellation, repeated `stop()` and in-flight worker joining; added a Linux ThreadSanitizer CI step (`build-quick-test.yml`). Local MSVC x64 Release/x86 Release/x64 Debug CTest 25/25 PASS; TSan execution pending CI.

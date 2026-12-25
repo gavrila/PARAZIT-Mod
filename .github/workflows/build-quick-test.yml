@@ -74,6 +74,24 @@ jobs:
             tests/parazit_discord_native_test.cpp src/game/parazit_discord.cpp -lcurl \
             -o "$RUNNER_TEMP/parazit_discord_native_tsan"
           "$RUNNER_TEMP/parazit_discord_native_tsan"
+
+      - name: Native sanitizer tests (ASan/LSan/UBSan)
+        run: |
+          set -e
+          SAN="-std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -pthread -Isrc"
+          g++ $SAN tests/parazit_ncs_transport_test.cpp -o "$RUNNER_TEMP/parazit_ncs_transport_asan"
+          g++ $SAN tests/parazit_roadmap_rules_test.cpp -o "$RUNNER_TEMP/parazit_roadmap_rules_asan"
+          g++ $SAN tests/parazit_stability_rules_test.cpp -o "$RUNNER_TEMP/parazit_stability_rules_asan"
+          g++ $SAN tests/parazit_bleeding_rules_test.cpp -o "$RUNNER_TEMP/parazit_bleeding_rules_asan"
+          g++ $SAN tests/parazit_przac_fuzz_test.cpp -o "$RUNNER_TEMP/parazit_przac_fuzz_asan"
+          g++ $SAN tests/parazit_discord_native_test.cpp src/game/parazit_discord.cpp -lcurl \
+            -o "$RUNNER_TEMP/parazit_discord_native_asan"
+          for test_bin in parazit_ncs_transport_asan parazit_roadmap_rules_asan \
+            parazit_stability_rules_asan parazit_bleeding_rules_asan \
+            parazit_przac_fuzz_asan parazit_discord_native_asan; do
+            ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
+              "$RUNNER_TEMP/$test_bin"
+          done
       - name: Test private player report storage and limits
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -I src tests/parazit_reports_test.cpp build.linux64-release/sqlite3/libsqlite3.a -ldl -lpthread -lm -o "$RUNNER_TEMP/parazit_reports_test"

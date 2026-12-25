@@ -19,6 +19,7 @@ import re
 import secrets
 import shutil
 import sqlite3
+import ssl
 import threading
 import time
 import urllib.parse
@@ -66,7 +67,8 @@ class WebAdminConfig:
                  rcon_password: str = "", bind_host: str = "127.0.0.1",
                  bind_port: int = 8080, users: dict | None = None,
                  audit_path: Path | None = None, backup_retention: int = 10,
-                 session_ttl: int = 1800):
+                 session_ttl: int = 1800, tls_cert: Path | None = None,
+                 tls_key: Path | None = None):
         self.db_path = Path(db_path)
         self.backup_dir = Path(backup_dir)
         self.cfg_path = Path(cfg_path)
@@ -79,6 +81,8 @@ class WebAdminConfig:
         self.audit_path = Path(audit_path) if audit_path else self.db_path.parent / "webadmin-audit.jsonl"
         self.backup_retention = max(1, min(int(backup_retention), 100))
         self.session_ttl = max(60, int(session_ttl))
+        self.tls_cert = Path(tls_cert) if tls_cert else None
+        self.tls_key = Path(tls_key) if tls_key else None
 
     @classmethod
     def from_env(cls, environ=None, base_dir: Path | None = None):
@@ -118,7 +122,9 @@ class WebAdminConfig:
                    users=users,
                    audit_path=Path(env.get("PARAZIT_WEBADMIN_AUDIT",
                                            base / "webadmin-audit.jsonl")),
-                   backup_retention=int(env.get("PARAZIT_BACKUP_RETENTION", "10") or 10))
+                   backup_retention=int(env.get("PARAZIT_BACKUP_RETENTION", "10") or 10),
+                   tls_cert=Path(env["PARAZIT_WEBADMIN_TLS_CERT"]) if env.get("PARAZIT_WEBADMIN_TLS_CERT") else None,
+                   tls_key=Path(env["PARAZIT_WEBADMIN_TLS_KEY"]) if env.get("PARAZIT_WEBADMIN_TLS_KEY") else None)
 
 
 class AdminStore:
@@ -925,8 +931,9 @@ class WebAdminHandler(BaseHTTPRequestHandler):
                 return
             self.send_response(303)
             self.send_header("Location", "/")
+            secure = "; Secure" if getattr(self.server, "tls_enabled", False) else ""
             self.send_header("Set-Cookie",
-                             f"parazit_admin_session={token}; HttpOnly; SameSite=Strict; Path=/")
+                             f"parazit_admin_session={token}; HttpOnly; SameSite=Strict; Path=/{secure}")
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
@@ -940,8 +947,9 @@ class WebAdminHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/logout":
             self.app.logout(session["token"])
+            secure = "; Secure" if getattr(self.server, "tls_enabled", False) else ""
             self._json(200, {"ok": True},
-                       {"Set-Cookie": "parazit_admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"})
+                       {"Set-Cookie": f"parazit_admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0{secure}"})
             return
         if path in ("/api/action", "/api/config/set", "/api/backup", "/api/restore"):
             try:
@@ -971,13 +979,29 @@ class WebAdminServer(ThreadingHTTPServer):
     def __init__(self, address, app: AdminApp):
         super().__init__(address, WebAdminHandler)
         self.app = app
+        self.tls_enabled = False
 
 
 def create_server(config: WebAdminConfig, host: str | None = None, port: int | None = None,
                   rcon_factory=None):
+    if (config.tls_cert is None) != (config.tls_key is None):
+        raise ValueError("TLS requires both PARAZIT_WEBADMIN_TLS_CERT and PARAZIT_WEBADMIN_TLS_KEY")
     app = AdminApp(config, rcon_factory=rcon_factory)
     server = WebAdminServer((host if host is not None else config.bind_host,
                              port if port is not None else config.bind_port), app)
+    if config.tls_cert is not None:
+        try:
+            if not config.tls_cert.is_file() or not config.tls_key.is_file():
+                raise FileNotFoundError("TLS certificate or key file is missing")
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            if hasattr(ssl, "TLSVersion"):
+                context.minimum_version = ssl.TLSVersion.TLSv1_2
+            context.load_cert_chain(str(config.tls_cert), str(config.tls_key))
+            server.socket = context.wrap_socket(server.socket, server_side=True)
+            server.tls_enabled = True
+        except Exception:
+            server.server_close()
+            raise
     return server
 
 
@@ -987,15 +1011,21 @@ def main(argv=None):
                         help="Validate parazit.cfg and exit without starting HTTP")
     parser.add_argument("--port", type=int)
     parser.add_argument("--host")
+    parser.add_argument("--tls-cert", help="PEM certificate chain for HTTPS")
+    parser.add_argument("--tls-key", help="PEM private key for HTTPS")
     args = parser.parse_args(argv)
     config = WebAdminConfig.from_env()
+    if args.tls_cert or args.tls_key:
+        config.tls_cert = Path(args.tls_cert) if args.tls_cert else None
+        config.tls_key = Path(args.tls_key) if args.tls_key else None
     if args.check_config:
         issues = validate_cfg_text(config.cfg_path.read_text(encoding="utf-8-sig")) \
             if config.cfg_path.is_file() else ["configuration file unavailable"]
         print(json.dumps({"ok": not issues, "issues": issues}))
         return 0 if not issues else 1
     server = create_server(config, host=args.host, port=args.port)
-    print(json.dumps({"service": "webadmin", "listen": server.server_address[:2],
+    print(json.dumps({"service": "webadmin", "scheme": "https" if server.tls_enabled else "http",
+                      "listen": server.server_address[:2],
                       "users": len(config.users)}), flush=True)
     try:
         server.serve_forever()
