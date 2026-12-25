@@ -1,18 +1,27 @@
-# Security / PRZAC audit summary - PARAZIT-Mod 3.4.0 RC
+# Security / PRZAC audit summary — PARAZIT-Mod 4.0.0 local candidate
 
-Date: 2026-12-24
+Updated: 2026-12-24
 
-## Verified / preserved
+## Verified / implemented in 3.5.0–3.7.0
 
-- SQLite schema creation/migration transactions and backup verification (`quick_check=ok`, `user_version=2`); verified backup snapshot + rotation + restore drill PASS in isolated test DB.
-- Private backup directory ACL handling retained; backup files excluded from release packages.
-- PRZAC log retention validated: old timestamped lines pruned, recent and unparseable lines retained; `przac_logRetentionDays` default 30.
-- Private CSV report export limited to authenticated reviewer (level > 0 + `reportReview` privilege); level-0 live request denied (`Report review permission required for export.`); exported CSV uses sanitized fields with CSV escaping; file written under server mod `przac/reports/`, not sent to clients.
-- Client-command flood fix (`src/cgame/cg_consolecmds.cpp`) queues admin/report client commands until the 1 s reliable quiet window, preventing silent drops under ET:Legacy `sv_floodProtect 1` while PRZAC scans are active; verified live export with default `sv_floodProtect 1`.
-- Release package verification: no production databases, credentials, server-private configs, runtime logs/screenshots or removed redesign files in PK3; ZIP includes only blank `server-private.cfg` template; 3.2.6 UI exact; private files excluded.
-- No production server, unrelated process or 3.2.6 Stable installation was modified.
+- **Live Web Admin** (`services/parazit_services/webadmin.py`): localhost bind default; PBKDF2-HMAC-SHA256 password hashes (plaintext startup values converted and discarded); server-side sessions with HttpOnly/SameSite=Strict cookies and expiry; per-session CSRF tokens on all state-changing POSTs; RBAC (`viewer`/`moderator`/`admin`/`owner`) enforced for actions and audit/bans views; per-IP login/GET/POST/action rate limiting; parameterized SQLite access; read-only connection for dashboards; strict allowlists for map names, slots, settings and backup names; HTML escaping (`html.escape`) for dynamic server-rendered values and JSON content-type for APIs; `nosniff`, `X-Frame-Options: DENY`, CSP and no-referrer headers; private settings (`rconpassword`, webhook URLs, passwords, API keys) filtered from public config and rejected for editing; backups verified with `PRAGMA quick_check`, retention pruned, restore validates name/integrity, creates safety backup and atomically replaces DB; structured audit JSONL; tests cover login/CSRF/RBAC/SQLi/XSS/rate-limit/secret redaction/backup-restore.
+- **RCON client** (`rcon.py`): UDP command length/control-character validation, redacted `__repr__`, bounded packets/response size, timeout errors.
+- **Discord integration**: native webhook queue (`parazit_discord.cpp`) validates HTTPS Discord webhook URLs or explicit loopback mock URLs, rejects arbitrary hosts/redirects, suppresses mentions (`allowed_mentions.parse=[]`), caps payload/content, applies request spacing and retries/backoff with `Retry-After`; private URL stored in `server-private.cfg` and excluded from public templates/PK3; failures logged without URL/secrets. Python companion mirrors validation/routing and logs no URLs/tokens. Tests use only local loopback mock endpoints.
+- **Game-side RCON helpers**: validate slot bounds/connection state, sanitize reasons/messages, reuse existing mute/mute-metadata and SetTeam paths, audit every action.
+- **Configuration validation**: shared C++/Python ranges; rejects `sv_maxclients > 64`, invalid webhook URLs, duplicate active settings and non-blank private values in the public template.
+- **Structured logs**: event/audit/perf JSONL with bounded fields; audit also in SQLite; rotation when oversized.
+- **Watchdog**: validates command line, no credential logging, structured logs, bounded restarts/backoff.
+
+## Preserved from 3.4.0
+
+- SQLite transactional schema creation/migrations and verified backups; schema version 3 remains additive and preserves existing player data (`user_version` 2->3 migration tested in unit and runtime smoke).
+- PRZAC log retention, private CSV report export with permission checks, client-command flood queue fix, package excluding private/runtime data, original 3.2.6 UI unchanged.
+- No production server, unrelated process or 3.2.6 Stable installation modified. No push/publication.
 
 ## Limits / remaining
 
-- PRZAC screenshot/evidence retention beyond log retention, fault-injection invalid DB indexes, wire packet loss/reorder injection and malicious client fuzz testing were NOT TESTED in this session.
-- 3.4.0 is a local release candidate; no push, remote tag or publication. Security sign-off for production publication remains with maintainer after remaining blockers.
+- Web Admin was not deployed behind a production TLS reverse proxy or subjected to long-running soak/penetration testing; local automated security tests PASS.
+- Real external Discord calls were not made; local HTTP mock endpoint validated.
+- Native Discord transport is Windows WinHTTP only; non-Windows hosts should use the Python companion service.
+- PRZAC screenshot/evidence retention beyond logs, malicious-client fuzzing, wire packet-loss/reorder injection and fault-injected DB corruption beyond `quick_check`/backup tests remain NOT TESTED.
+- Maintainer/security sign-off for production publication remains pending; 4.0.0 is NOT Stable.

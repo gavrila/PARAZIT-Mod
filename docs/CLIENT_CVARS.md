@@ -147,6 +147,8 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_hitmarkerElimination` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | Confirmed elimination marker. |
 | `cg_hitmarkerEliminationSound` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | Independent elimination sound. |
 | `cg_hitmarkerPalette` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Hitmarker palette (0 or 1). |
+| `cg_hitmarkerSize` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Hitmarker overall size percent (50-200). |
+| `cg_hitmarkerThickness` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Hitmarker line thickness percent (50-300). |
 | `cg_hitmode` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_hitsounds` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_hudAlpha` | `1.0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
@@ -208,6 +210,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitDisguiseStatus` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Own disguise active/lost label. |
 | `cg_parazitDynamiteVariant` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | 0 stock, 1 brown bundle, 2 red-brown bundle; unarmed only. |
 | `cg_parazitExplosionDetail` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra explosion detail. |
+| `cg_parazitHeadshotLabel` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show a text label on headshot hit markers (0 off, 1 on). |
 | `cg_parazitHeadshotSound` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Headshot sound preference. |
 | `cg_parazitHelmetPhysics` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Optional cosmetic helmet tumble and damped bounce (0: stock, 1: enhanced). |
 | `cg_parazitImpactEffects` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra bullet impact detail. |
@@ -227,6 +230,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitScoreboardRoles` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Scoreboard role display. |
 | `cg_parazitSmokeDetail` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra smoke density. |
 | `cg_parazitSniperBreath` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitSpectatorInfo` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show followed-player information overlay while spectating (0 off, 1 on). |
 | `cg_parazitSupportCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Support request inset. |
 | `cg_parazitSuppression` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Visual suppression from nearby hostile impacts. |
 | `cg_parazitTacticalPing` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Display authorized friendly tactical ping markers and their chat notices (0: off, 1: on). |

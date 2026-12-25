@@ -297,6 +297,10 @@ vmCvar_t cg_hitmarkerDuration;
 vmCvar_t cg_hitmarkerPalette;
 vmCvar_t cg_hitmarkerElimination;
 vmCvar_t cg_hitmarkerEliminationSound;
+vmCvar_t cg_hitmarkerSize;
+vmCvar_t cg_hitmarkerThickness;
+vmCvar_t cg_parazitHeadshotLabel;
+vmCvar_t cg_parazitSpectatorInfo;
 vmCvar_t cg_damageIndicator;
 vmCvar_t cg_damageIndicatorPalette;
 vmCvar_t cg_damageIndicatorOpacity;
@@ -630,6 +634,10 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_hitmarkerPalette, "cg_hitmarkerPalette", "0", CVAR_ARCHIVE },
 	{ &cg_hitmarkerElimination, "cg_hitmarkerElimination", "0", CVAR_ARCHIVE },
 	{ &cg_hitmarkerEliminationSound, "cg_hitmarkerEliminationSound", "0", CVAR_ARCHIVE },
+	{ &cg_hitmarkerSize, "cg_hitmarkerSize", "100", CVAR_ARCHIVE },
+	{ &cg_hitmarkerThickness, "cg_hitmarkerThickness", "100", CVAR_ARCHIVE },
+	{ &cg_parazitHeadshotLabel, "cg_parazitHeadshotLabel", "0", CVAR_ARCHIVE },
+	{ &cg_parazitSpectatorInfo, "cg_parazitSpectatorInfo", "0", CVAR_ARCHIVE },
 	{ &cg_damageIndicator, "cg_damageIndicator", "0", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorPalette, "cg_damageIndicatorPalette", "0", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorOpacity, "cg_damageIndicatorOpacity", "80", CVAR_ARCHIVE },

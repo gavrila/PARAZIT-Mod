@@ -1,5 +1,30 @@
 # PARAZIT-Mod changelog
 
+## 4.0.0 (Local integration release candidate — NOT Stable)
+
+Local integration of the 3.5.0, 3.6.0 and 3.7.0 roadmap on top of the 3.4.0 candidate. Not published as Stable; original 3.2.6 Stable UI/assets remain unchanged. See `ROADMAP.md`, `KNOWN_ISSUES.md`, `TEST_RESULTS.md`, `docs/ROADMAP_FEATURES.md`, `docs/SERVER_MANAGEMENT.md` and `PARAZIT-4.0.0-Development-Reports/IMPLEMENTATION_REPORT.md`.
+
+### Added
+
+- 3.5.0 gameplay/performance: hitmarker size/thickness and optional headshot label; spectator info overlay; configurable assist XP; killstreak bonus XP; squad proximity bonus; server-broadcast dynamic rain/snow weather reusing the existing atmospheric renderer; Last Man Standing survivor announcement/reward; destructible prop enable/repair; smart balance minimum-player and optional ELO weighting; rotation rating weight; per-player map ratings (`rate`/`maprating`); process RSS/CPU/frame instrumentation and `parazit_perf`; `parazit_configcheck`.
+- 3.6.0 competitive/progression (SQLite schema v3 additive): map ratings; seasonal stats/leaderboard (`season`/`seasonlb`); ELO/ranked with K-factor and ranks (`elo`/`ranked`); clan statistics (`clan`); weapon mastery (`mastery`); career profile summary (`career`); idempotent daily/weekly reward claims (`claim daily|weekly`); structured admin audit. Existing users/stats/profiles/achievements/history/bans/reports preserved; legacy v2 migration verified.
+- 3.7.0 management/online services: native asynchronous Discord webhook queue with event bitmask, strict URL allowlist, mention suppression, rate limit, retries/backoff and `Retry-After`; private webhook template setting; structured JSONL event/audit/perf logs; RCON helpers (`parazit_web_kick`, `parazit_web_mute`, `parazit_web_unmute`, `parazit_web_team`, `parazit_web_say`); Python stdlib companion services for Live Web Admin (RBAC, sessions, CSRF, XSS/SQLi/rate-limit protections, players/profiles/stats/history/bans/audit, performance, safe config, actions, backups/restore, charts), Discord channel routing/tailing, RCON, watchdog crash/health recovery and shared config validation.
+
+### Modified
+
+- Version metadata and generated package references advanced to 4.0.0; server template now has 451 registered CVARs (399 configurable), client reference 534 registrations/499 names, 87 PRZAC rules, 1560 CVAR history records.
+- Local release packager includes companion services and new management documentation.
+- New optional gameplay commands report status in the existing chat/console interface; no 3.2.6 menu or UI asset was modified.
+
+### Fixed / validation
+
+- Fixed `commands.db` custom command shortcut expansion: custom commands now use the shared player-chat expansion (`ExpandCustomCommand` + `G_FillChatShortcutValues`) with the invoking player's live context, supporting all eleven shortcuts (`[a]`, `[d]`, `[h]`, `[k]`, `[l]`, `[n]`, `[p]`, `[r]`, `[s]`, `[t]`, `[w]`), ET color preservation/restoration, existing `[n]`/`[d]`/`[1]`..`[9]` placeholders, `[d]` target-vs-last-killer conflict handling, RCON context safety, sanitized non-recursive bounded expansion, and preserved semicolon/playsound commands. Runtime verified alive/dead against normal chat; evidence in `SHORTCUT_VALIDATION.md`.
+- Fixed the LAST STAND notification displaying a literal `\n`: `src/game/Client.cpp` now sends an actual newline escape in the `cp` command.
+- Redesigned `!help`: grouped authorized commands into `^1PA^3RAZ^4IT^2 Server Commands`, `Admin Commands` and `Funny Commands` (dynamic `commands.db` custom commands), white five-column auto-width alphabetical layout, category counts, separators/blank lines, total count, hidden empty categories, `!help server|admin|funny|commandname`, unauthorized detail denial, and paged bounded output via `Page::report`; verified with 229 custom commands (322 total at admin level) on real ET:Legacy client with screenshots; evidence in `HELP_REDESIGN_VALIDATION.md`.
+- Isolated ET:Legacy 4.0.0 server smoke verified boot, legacy DB v2->v3 migration with `quick_check=ok`, config validation, perf output, destructible init, event/audit export, verified backup and WebAdmin mute/unmute; test process stopped afterwards.
+- Windows x64/x86 Release and x64 Debug builds PASS; CTest 23/23 on all three; Python discovery 65 tests / 64 pass / 1 known Windows `crash_supervisor_test` error (`systemd-analyze` missing); local mock Discord 429->204 native transport PASS; WebAdmin/Discord/Watchdog/RCON tests PASS.
+- 4.0.0 remains **NOT Stable**: cross-platform CI/builds, full profiling, moving/lean hitbox, full campaign cycle, ET260 capability-less spawn variant, in-game real-client validation of new optional features, production Web Admin/external Discord validation and maintainer approval remain pending.
+
 ## 3.4.0 (Development candidate)
 
 Development candidate built on the 3.2.6 Stable baseline. Not published as Stable; see `PARAZIT-3.4.0-Development-Reports` for validation status.

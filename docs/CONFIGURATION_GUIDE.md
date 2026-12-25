@@ -147,7 +147,12 @@ resplits color pairs or UTF-8 characters and never recursively expands text
 introduced by a shortcut. Stored player references are connection-scoped and
 reset to `nobody` after disconnect or slot reuse; `[p]` never discloses enemy
 or spectator names. Disable with `set g_shortcuts "0"` if a server prefers
-pure literal chat.
+pure literal chat. The same shared expansion is used inside `commands.db` custom
+commands invoked by a player while `g_shortcuts 1`, including `[n]` color
+restoration and the legacy `[1]`..`[9]` argument placeholders. A valid
+first-argument player keeps the legacy `[d]` target semantics; otherwise `[d]`
+is the "last killer" chat shortcut. RCON/server-console invocation has no player
+context and leaves chat-only shortcuts literal.
 
 ### Engineer sandbags (3.1.9)
 

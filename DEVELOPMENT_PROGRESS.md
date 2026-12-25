@@ -1,4 +1,20 @@
-# PARAZIT-Mod 3.4.0 Development Progress
+# PARAZIT-Mod Development Progress
+
+## Checkpoint 12 — 3.5.0/3.6.0/3.7.0 implemented and 4.0.0 integrated locally (2026-12-24)
+
+- Implemented 3.5.0 features in `parazit_roadmap.cpp/.h` + `parazit_roadmap_rules.h`, cgame hitmarker/spectator/weather hooks; all optional disabled by default.
+- Implemented 3.6.0 competitive progression in SQLite schema v3 (`parazit_database.cpp/.h`) and commands; legacy v2 DB migration verified in unit test and isolated runtime copy.
+- Implemented 3.7.0 native Discord queue (`parazit_discord.cpp/.h` + rules), JSONL event/audit/perf logs, WebAdmin RCON helper commands, Python services in `services/parazit_services/` (webadmin, discord, rcon, watchdog, config_validation) and tests.
+- Added docs `docs/SERVER_MANAGEMENT.md`, `docs/ROADMAP_FEATURES.md`, `PARAZIT-4.0.0-Development-Reports/IMPLEMENTATION_REPORT.md` and `PACKAGE_CHECKSUMS.md`.
+- Version 4.0.0 metadata; generators PASS (451 server CVARs, 534 client registrations, 87 PRZAC rules, 1560 history records). Original 3.2.6 `pak/ui` and `ui_main.cpp` untouched.
+- Builds: Windows x64 Release, x86 Release, x64 Debug PASS; CTest 23/23 all three; Python discovery 65 tests / 64 pass / 1 known Windows `crash_supervisor_test` error.
+- Runtime smoke (`build/runtime-mandatory-400`, ET:Legacy x86 x86 4.0.0 modules): boot on radar, DB migrated user_version 3 + quick_check ok, configcheck OK, perf output, match_start event log, destructibles enabled 4 objects, backup verified, WebAdmin mute/unmute commands; process stopped; no production/unrelated process touched.
+- Local package `build/release-4.0.0-rc1`: PK3 345 files SHA-256 `8f93d488c127455a8d5dc099398799aa3fb212ec761ff0986dfa57bd73314651`; ZIP SHA-256 `a62f8ba96f9636f3c82e08efe61aafcb797dc20962d67b07d6fdf892498e56dc`; 6 modules; 7 service files in ZIP; original UI unchanged.
+- Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE — NOT STABLE**. Remaining blockers in `KNOWN_ISSUES.md`. Not pushed/published; `TASK.txt`/`prz_logo.webp` untouched.
+
+---
+
+# PARAZIT-Mod 3.4.0 Development Progress (historical checkpoints)
 
 ## Active branch and baseline
 

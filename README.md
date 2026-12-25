@@ -331,11 +331,13 @@ levels  = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 999
 **Variable Substitutions:**
 | Variable | Description |
 |----------|-------------|
-| `[n]` | Name of the player executing the command |
-| `[d]` | Name of the first argument if it's a valid player |
-| `[1]` | First command argument |
+| `[n]` | Name of the player executing the command (colored; surrounding template color restored when `g_shortcuts 1`) |
+| `[d]` | Name of the first argument if it is a valid player; otherwise, when `g_shortcuts 1` and invoked by a player, the chat "last killer" shortcut (`nobody` if unknown). RCON has no player context and keeps legacy behavior. |
+| `[1]` | First command argument (sanitized; `;`, quotes, backslashes and control characters cannot inject commands) |
 | `[2]` | Second command argument |
 | `[3]-[9]` | Additional command arguments |
+
+When `g_shortcuts 1` (default), all player chat shortcuts are also available inside `exec` and use the invoking player's live context: `[a]` last ammo giver, `[d]` last killer (unless the legacy target-argument conflict above applies), `[h]` last health giver, `[k]` last victim, `[l]` location, `[n]` own colored nickname, `[p]` same-team player under cursor, `[r]` last reviver, `[s]` health, `[t]` ammo and `[w]` weapon. Expansion is single-pass (inserted values are not recursively expanded), bounded and preserves ET color codes while restoring the surrounding template color after player-name shortcuts. With `g_shortcuts 0`, only the legacy `[n]`/`[d]`/`[1]..[9]` placeholders expand and chat shortcuts stay literal. Existing `commands.db` files need no changes.
 
 **Example Commands:**
 ```

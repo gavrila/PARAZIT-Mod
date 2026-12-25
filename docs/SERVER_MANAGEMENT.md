@@ -1,0 +1,63 @@
+# Server management and companion services (3.7.0)
+
+PARAZIT-Mod 3.7.0 adds native server-side event/audit export, Discord webhook delivery, and Python 3 companion services for Live Web Admin and crash recovery. All services use only the Python standard library and bind to localhost by default. No production deployment, external Discord call or GitHub publication is performed automatically.
+
+## Native server features
+
+| Setting / command | Purpose |
+| --- | --- |
+| `g_parazitEventLog` | Append structured JSONL events (join/leave/kill/match/chat/audit) to `parazit-events.jsonl` beside the mod database. Off by default. |
+| `g_parazitAuditLog` | Append structured audit records to `parazit-audit.jsonl` and the SQLite `admin_audit_log` table. Off by default. |
+| `g_parazitPerfStats` | Append periodic process/server samples to `parazit-perf.jsonl` every 60 seconds. |
+| `g_parazitDiscordEvents` | Event bitmask for direct native Discord delivery: 1 kill, 2 join, 4 leave, 8 match start, 16 match end, 32 chat, 64 audit. 0 disables all Discord traffic. |
+| `g_parazitDiscordWebhook` | Private webhook URL. Stored only in `server-private.cfg`; blank in the public template. HTTPS Discord webhook URLs or explicit loopback mock URLs are accepted. |
+| `g_parazitDiscordMaxRetries` | Retry count for HTTP 429, 5xx and transport failures (0-10). |
+| `g_parazitDiscordRateLimitMs` | Minimum interval between requests (250-60000 ms). |
+| `parazit_perf` (console/RCON) | Prints map, uptime, frame rate, clients/humans/bots, entities, RSS, CPU and server FPS. Used by Live Web Admin to show bot count via existing server output. |
+| `parazit_configcheck` (console/RCON) | Validates new gameplay/competitive/service CVAR ranges, `sv_maxclients` up to 64, and Discord URL. |
+| `parazit_web_kick <slot> [reason]` | Validated slot kick using the existing drop-client path with an audit record. |
+| `parazit_web_mute <slot> <minutes> [reason]` / `parazit_web_unmute <slot>` | Uses existing mute metadata/session helpers; never affects invalid slots. |
+| `parazit_web_team <slot> <axis|allies|spectator>` | Moves a validated connected slot using the existing team change path. |
+| `parazit_web_say <message>` | Broadcasts a sanitized administrator chat line and records an audit entry. |
+
+Native Discord delivery uses a bounded asynchronous worker queue (`parazit_discord.cpp`), exponential backoff, `Retry-After` support, strict URL validation (no arbitrary hosts, no redirects), mention suppression (`allowed_mentions.parse = []`), and a 1800-byte content cap. Credentials and URLs are never written to logs. On non-Windows platforms the native transport is unavailable and the JSONL event export plus Python service can be used instead.
+
+## Companion services (`services/parazit_services`)
+
+Run from the `services` directory or add it to `PYTHONPATH`:
+
+```text
+python -m parazit_services.webadmin --help
+python -m parazit_services.discord --help
+python -m parazit_services.watchdog --help
+```
+
+### Live Web Admin
+
+The server is bound to `127.0.0.1:8080` by default and uses RCON for live changes and a read-only SQLite connection for dashboards/profile views.
+
+Environment configuration (do not commit real values):
+
+- `PARAZIT_DB_PATH` (default `parazit.db` in `PARAZIT_MOD_DIR`)
+- `PARAZIT_CFG_PATH` (default `parazit.cfg`; private keys are always filtered from responses)
+- `PARAZIT_BACKUP_DIR`, `PARAZIT_BACKUP_RETENTION`
+- `PARAZIT_RCON_HOST`, `PARAZIT_RCON_PORT`, `PARAZIT_RCON_PASSWORD`
+- `PARAZIT_WEBADMIN_HOST`, `PARAZIT_WEBADMIN_PORT`
+- `PARAZIT_WEBADMIN_USERS`: JSON map of username to `{ "role": "...", "password": "..." }` or `{ "role": "...", "hash": "...", "salt": "...", "iterations": N }`. Plaintext values supplied at startup are immediately converted to PBKDF2-SHA256 hashes and discarded.
+- `PARAZIT_WEBADMIN_AUDIT` (structured JSONL audit path)
+
+Roles: `viewer` (read dashboards/profiles/history/leaderboards), `moderator` (kick/mute/unmute/team/say + audit view), `admin` (ban/unban/map/restart/config/backup), `owner` (database restore). Every state-changing POST requires the session CSRF token. Sessions use HttpOnly/SameSite=Strict cookies; login attempts, API reads and actions are rate limited. Responses include `nosniff`, `X-Frame-Options: DENY`, CSP and no-referrer headers. SQLite queries are parameterized; HTML rendering escapes all dynamic text. Backups use SQLite's online backup API with `PRAGMA quick_check` verification and retention; restore validates the backup name (no path traversal), verifies integrity, creates a pre-restore safety backup and atomically replaces the database.
+
+The dashboard and `/app.js` show live overview, bot count from `parazit_perf`, players, profiles, history, bans, audit, leaderboards, configuration and charts. Configuration writes are limited to an explicit safe-name allowlist and are validated before RCON. Private values (`rconpassword`, webhook URLs, API keys, passwords) are never returned or accepted for editing.
+
+### Discord companion
+
+`discord.py` reads `PARAZIT_DISCORD_WEBHOOK`, optional `PARAZIT_DISCORD_CHANNELS` (JSON mapping event kind to webhook URL), `PARAZIT_DISCORD_EVENTS` bitmask, `PARAZIT_DISCORD_MAX_RETRIES` and `PARAZIT_DISCORD_RATE_LIMIT_MS`, and tails `parazit-events.jsonl` (or `--events PATH`). It applies the same URL validation, mention suppression, channel routing, rate limiting, `429 Retry-After` and exponential backoff rules as the native queue. Tests use only a local loopback HTTP mock endpoint; no external Discord request is made.
+
+### Watchdog and crash recovery
+
+`watchdog.py` supervises a configured server command, rotates structured JSONL logs, performs optional RCON `status` health checks, restarts crashed or unhealthy processes with exponential backoff, enforces max restarts per rolling window, and records structured events. `rotate_backups` prunes old `backup-*` files. The existing Linux systemd unit and crash recovery documentation remain available.
+
+## Configuration validation and PRZAC
+
+`parazit_configcheck` and `config_validation.py` share the same documented CVAR ranges. Validation rejects out-of-range values (including `sv_maxclients > 64`), invalid Discord URLs, duplicate active settings and non-blank private template values. Existing PRZAC scanning, configurable rules, retention and reporting remain enabled; the new audit/event logs complement them for false-positive review. PRZAC screenshot/evidence retention and malicious-client fuzz testing remain NOT TESTED in this local candidate.

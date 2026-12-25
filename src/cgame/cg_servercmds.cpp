@@ -3328,6 +3328,15 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	// parazitWeather: dynamic weather for compatible maps (0 off, 1 rain, 2 snow).
+	if( !Q_stricmp( cmd, "parazitWeather" )) {
+		if( trap_Argc() >= 2 ) {
+			const int type = atoi( CG_Argv(1) );
+			if( type >= 0 && type <= 2 ) CG_ParazitSetWeather( type );
+		}
+		return;
+	}
+
 	if( !Q_stricmp( cmd, "reqforcespawn" ) ) {
 		if( cg_instanttapout.integer ) {
 			CG_ForceTapOut_f();

@@ -1,5 +1,6 @@
 #include <bgame/impl.h>
 #include "parazit_database.h"
+#include "parazit_roadmap_rules.h"
 #include <cstring>
 #include <algorithm>
 #include <sstream>
@@ -471,6 +472,329 @@ bool Database::readAchievements(int userId, std::vector<std::pair<std::string, i
     return step == SQLITE_DONE;
 }
 
+int Database::schemaVersion() const {
+    if (!isOpen || !db) return 0;
+    sqlite3_stmt* stmt = nullptr;
+    int version = 0;
+    if (sqlite3_prepare_v2(db, "PRAGMA user_version;", -1, &stmt, nullptr) == SQLITE_OK) {
+        if (sqlite3_step(stmt) == SQLITE_ROW) version = sqlite3_column_int(stmt, 0);
+    }
+    sqlite3_finalize(stmt);
+    return version;
+}
+
+bool Database::rateMap(int userId, const std::string& map, int rating, int64_t now) {
+    if (!isOpen || !db || userId <= 0 || map.empty() || map.size() > 64 ||
+        rating < 1 || rating > 5) return false;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "INSERT INTO map_ratings(user_id,map,rating,updated_at) VALUES(?,?,?,?) "
+                      "ON CONFLICT(user_id,map) DO UPDATE SET rating=excluded.rating,"
+                      "updated_at=excluded.updated_at;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, userId);
+    sqlite3_bind_text(stmt, 2, map.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 3, rating);
+    sqlite3_bind_int64(stmt, 4, now);
+    const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
+    sqlite3_finalize(stmt);
+    return ok;
+}
+
+bool Database::readMapRating(const std::string& map, double& average, int& votes) {
+    average = 0.0;
+    votes = 0;
+    if (!isOpen || !db || map.empty()) return false;
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT AVG(rating), COUNT(*) FROM map_ratings WHERE map=?;",
+                           -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_text(stmt, 1, map.c_str(), -1, SQLITE_TRANSIENT);
+    const int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) {
+        average = sqlite3_column_double(stmt, 0);
+        votes = sqlite3_column_int(stmt, 1);
+    }
+    sqlite3_finalize(stmt);
+    return rc == SQLITE_ROW;
+}
+
+bool Database::readTopRatedMaps(std::vector<MapRatingRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen || !db) return false;
+    limit = std::clamp(limit, 1, 100);
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT map, AVG(rating) AS avg_rating, COUNT(*) AS count "
+                           "FROM map_ratings GROUP BY map HAVING count > 0 "
+                           "ORDER BY avg_rating DESC, count DESC, map LIMIT ?;",
+                           -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, limit);
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        MapRatingRow row;
+        const char* map = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+        row.map = map ? map : "";
+        row.average = sqlite3_column_double(stmt, 1);
+        row.votes = sqlite3_column_int(stmt, 2);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(stmt);
+    return true;
+}
+
+bool Database::recordSeasonMatch(int userId, const std::string& seasonId, bool won,
+                                 int kills, int deaths, int xp, int64_t now) {
+    if (!isOpen || !db || userId <= 0 || seasonId.empty() || seasonId.size() > 32) return false;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "INSERT INTO season_stats(user_id,season,kills,deaths,wins,xp,updated_at) "
+                      "VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,season) DO UPDATE SET "
+                      "kills=kills+excluded.kills,deaths=deaths+excluded.deaths,"
+                      "wins=wins+excluded.wins,xp=xp+excluded.xp,updated_at=excluded.updated_at;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, userId);
+    sqlite3_bind_text(stmt, 2, seasonId.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 3, std::clamp(kills, 0, 1000000000));
+    sqlite3_bind_int(stmt, 4, std::clamp(deaths, 0, 1000000000));
+    sqlite3_bind_int(stmt, 5, won ? 1 : 0);
+    sqlite3_bind_int(stmt, 6, std::clamp(xp, 0, 1000000000));
+    sqlite3_bind_int64(stmt, 7, now);
+    const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
+    sqlite3_finalize(stmt);
+    return ok;
+}
+
+bool Database::readSeasonLeaderboard(const std::string& seasonId, std::vector<SeasonPlayerRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen || !db || seasonId.empty()) return false;
+    limit = std::clamp(limit, 1, 100);
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "SELECT s.user_id, COALESCE(u.name,''), s.kills, s.deaths, s.wins, s.xp "
+                      "FROM season_stats s JOIN users u ON u.id=s.user_id "
+                      "LEFT JOIN player_meta m ON m.user_id=s.user_id "
+                      "WHERE s.season=? AND (COALESCE(m.privacy_mask,0) & 1)=0 "
+                      "ORDER BY s.xp DESC, s.kills DESC, s.deaths ASC, s.user_id LIMIT ?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_text(stmt, 1, seasonId.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 2, limit);
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        SeasonPlayerRow row;
+        row.userId = sqlite3_column_int(stmt, 0);
+        const char* name = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+        row.name = name ? name : "";
+        row.kills = sqlite3_column_int64(stmt, 2);
+        row.deaths = sqlite3_column_int64(stmt, 3);
+        row.wins = sqlite3_column_int64(stmt, 4);
+        row.xp = sqlite3_column_int64(stmt, 5);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(stmt);
+    return true;
+}
+
+bool Database::readSeasonPlayer(int userId, const std::string& seasonId, SeasonPlayerRow& row) {
+    row = {};
+    row.userId = userId;
+    if (!isOpen || !db || userId <= 0 || seasonId.empty()) return false;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "SELECT kills,deaths,wins,xp FROM season_stats WHERE user_id=? AND season=?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, userId);
+    sqlite3_bind_text(stmt, 2, seasonId.c_str(), -1, SQLITE_TRANSIENT);
+    const int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) {
+        row.kills = sqlite3_column_int64(stmt, 0);
+        row.deaths = sqlite3_column_int64(stmt, 1);
+        row.wins = sqlite3_column_int64(stmt, 2);
+        row.xp = sqlite3_column_int64(stmt, 3);
+    }
+    sqlite3_finalize(stmt);
+    return rc == SQLITE_ROW || rc == SQLITE_DONE;
+}
+
+bool Database::readPlayerElo(int userId, int& elo, int& matches) {
+    elo = 1000;
+    matches = 0;
+    if (!isOpen || !db || userId <= 0) return false;
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT elo,matches FROM player_elo WHERE user_id=?;",
+                           -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, userId);
+    const int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) {
+        elo = sqlite3_column_int(stmt, 0);
+        matches = sqlite3_column_int(stmt, 1);
+    }
+    sqlite3_finalize(stmt);
+    return rc == SQLITE_ROW || rc == SQLITE_DONE;
+}
+
+bool Database::updatePlayerElo(int userId, int opponentElo, bool won, int kFactor, int& newElo) {
+    if (!isOpen || !db || userId <= 0) return false;
+    int current = 1000, matches = 0;
+    if (!readPlayerElo(userId, current, matches)) return false;
+    newElo = parazit::roadmap::UpdatedElo(current, opponentElo, won, kFactor);
+    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "INSERT INTO player_elo(user_id,elo,matches,updated_at) VALUES(?,?,?,?) "
+                      "ON CONFLICT(user_id) DO UPDATE SET elo=excluded.elo,"
+                      "matches=player_elo.matches+1,updated_at=excluded.updated_at;";
+    bool ok = sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) == SQLITE_OK;
+    if (ok) {
+        sqlite3_bind_int(stmt, 1, userId);
+        sqlite3_bind_int(stmt, 2, newElo);
+        sqlite3_bind_int(stmt, 3, std::clamp(matches + 1, 1, 1000000000));
+        sqlite3_bind_int64(stmt, 4, static_cast<int64_t>(time(nullptr)));
+        ok = sqlite3_step(stmt) == SQLITE_DONE;
+    }
+    sqlite3_finalize(stmt);
+    if (ok && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::readEloLeaderboard(std::vector<EloRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen || !db) return false;
+    limit = std::clamp(limit, 1, 100);
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "SELECT e.user_id, COALESCE(u.name,''), e.elo, e.matches "
+                      "FROM player_elo e JOIN users u ON u.id=e.user_id "
+                      "LEFT JOIN player_meta m ON m.user_id=e.user_id "
+                      "WHERE (COALESCE(m.privacy_mask,0) & 1)=0 "
+                      "ORDER BY e.elo DESC, e.matches DESC, e.user_id LIMIT ?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, limit);
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        EloRow row;
+        row.userId = sqlite3_column_int(stmt, 0);
+        const char* name = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+        row.name = name ? name : "";
+        row.elo = sqlite3_column_int(stmt, 2);
+        row.matches = sqlite3_column_int(stmt, 3);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(stmt);
+    return true;
+}
+
+bool Database::recordClanMatch(const std::string& clan, bool won, int kills, int deaths) {
+    if (!isOpen || !db || clan.empty() || clan.size() > 16) return false;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "INSERT INTO clan_stats(clan,wins,losses,kills,deaths,updated_at) "
+                      "VALUES(?,?,?,?,?,?) ON CONFLICT(clan) DO UPDATE SET "
+                      "wins=wins+excluded.wins,losses=losses+excluded.losses,"
+                      "kills=kills+excluded.kills,deaths=deaths+excluded.deaths,"
+                      "updated_at=excluded.updated_at;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_text(stmt, 1, clan.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 2, won ? 1 : 0);
+    sqlite3_bind_int(stmt, 3, won ? 0 : 1);
+    sqlite3_bind_int(stmt, 4, std::clamp(kills, 0, 1000000000));
+    sqlite3_bind_int(stmt, 5, std::clamp(deaths, 0, 1000000000));
+    sqlite3_bind_int64(stmt, 6, static_cast<int64_t>(time(nullptr)));
+    const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
+    sqlite3_finalize(stmt);
+    return ok;
+}
+
+bool Database::readClanStats(const std::string& clan, ClanRow& row) {
+    row = {};
+    row.clan = clan;
+    if (!isOpen || !db || clan.empty()) return false;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "SELECT clan,wins,losses,kills,deaths FROM clan_stats WHERE clan=?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_text(stmt, 1, clan.c_str(), -1, SQLITE_TRANSIENT);
+    const int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) {
+        const char* name = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+        row.clan = name ? name : clan;
+        row.wins = sqlite3_column_int64(stmt, 1);
+        row.losses = sqlite3_column_int64(stmt, 2);
+        row.kills = sqlite3_column_int64(stmt, 3);
+        row.deaths = sqlite3_column_int64(stmt, 4);
+    }
+    sqlite3_finalize(stmt);
+    return rc == SQLITE_ROW;
+}
+
+bool Database::readTopClans(std::vector<ClanRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen || !db) return false;
+    limit = std::clamp(limit, 1, 100);
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "SELECT clan,wins,losses,kills,deaths FROM clan_stats "
+                      "ORDER BY wins DESC, kills DESC, deaths ASC, clan LIMIT ?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, limit);
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        ClanRow row;
+        const char* name = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+        row.clan = name ? name : "";
+        row.wins = sqlite3_column_int64(stmt, 1);
+        row.losses = sqlite3_column_int64(stmt, 2);
+        row.kills = sqlite3_column_int64(stmt, 3);
+        row.deaths = sqlite3_column_int64(stmt, 4);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(stmt);
+    return true;
+}
+
+bool Database::claimChallenge(int userId, const std::string& periodKey, const std::string& challenge, int64_t now) {
+    if (!isOpen || !db || userId <= 0 || periodKey.empty() || periodKey.size() > 32 ||
+        challenge.empty() || challenge.size() > 24) return false;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "INSERT OR IGNORE INTO challenge_claims(user_id,period_key,challenge,claimed_at) "
+                      "VALUES(?,?,?,?);";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, userId);
+    sqlite3_bind_text(stmt, 2, periodKey.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, challenge.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int64(stmt, 4, now);
+    const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
+    const bool claimed = ok && sqlite3_changes(db) == 1;
+    sqlite3_finalize(stmt);
+    return claimed;
+}
+
+bool Database::readChallengeClaims(int userId, std::vector<ChallengeClaimRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen || !db || userId <= 0) return false;
+    limit = std::clamp(limit, 1, 100);
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "SELECT period_key,challenge,claimed_at FROM challenge_claims "
+                      "WHERE user_id=? ORDER BY claimed_at DESC LIMIT ?;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(stmt, 1, userId);
+    sqlite3_bind_int(stmt, 2, limit);
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        ChallengeClaimRow row;
+        const char* key = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+        const char* challenge = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+        row.periodKey = key ? key : "";
+        row.challenge = challenge ? challenge : "";
+        row.claimedAt = sqlite3_column_int64(stmt, 2);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(stmt);
+    return true;
+}
+
+bool Database::recordAdminAudit(const std::string& actor, const std::string& action,
+                                const std::string& target, const std::string& detail, int64_t now) {
+    if (!isOpen || !db || actor.empty() || action.empty()) return false;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql = "INSERT INTO admin_audit_log(actor,action,target,detail,created_at) "
+                      "VALUES(?,?,?,?,?);";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_text(stmt, 1, actor.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, action.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, target.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 4, detail.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int64(stmt, 5, now);
+    const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
+    sqlite3_finalize(stmt);
+    return ok;
+}
+
 bool Database::quickCheck(std::string* detail) {
     if (!isOpen || !db) return false;
     sqlite3_stmt* statement = nullptr;
@@ -707,7 +1031,39 @@ bool Database::createTables() {
                       "DELETE FROM player_weapon_stats WHERE user_id=OLD.id;"
                       "DELETE FROM match_history WHERE user_id=OLD.id;"
                       "DELETE FROM player_achievements WHERE user_id=OLD.id; END;");
-    
+    // Roadmap 3.5.0-3.6.0 tables are purely additive so existing players and
+    // statistics remain readable after upgrading an older database.
+    if (result) result = executeSQL(
+        "CREATE TABLE IF NOT EXISTS map_ratings ("
+        "user_id INTEGER NOT NULL, map TEXT NOT NULL COLLATE NOCASE,"
+        "rating INTEGER NOT NULL, updated_at INTEGER NOT NULL,"
+        "PRIMARY KEY(user_id, map));"
+        "CREATE TABLE IF NOT EXISTS season_stats ("
+        "user_id INTEGER NOT NULL, season TEXT NOT NULL,"
+        "kills INTEGER NOT NULL DEFAULT 0, deaths INTEGER NOT NULL DEFAULT 0,"
+        "wins INTEGER NOT NULL DEFAULT 0, xp INTEGER NOT NULL DEFAULT 0,"
+        "updated_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_id, season));"
+        "CREATE TABLE IF NOT EXISTS player_elo ("
+        "user_id INTEGER PRIMARY KEY, elo INTEGER NOT NULL DEFAULT 1000,"
+        "matches INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);"
+        "CREATE TABLE IF NOT EXISTS clan_stats ("
+        "clan TEXT PRIMARY KEY COLLATE NOCASE, wins INTEGER NOT NULL DEFAULT 0,"
+        "losses INTEGER NOT NULL DEFAULT 0, kills INTEGER NOT NULL DEFAULT 0,"
+        "deaths INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);"
+        "CREATE TABLE IF NOT EXISTS challenge_claims ("
+        "user_id INTEGER NOT NULL, period_key TEXT NOT NULL, challenge TEXT NOT NULL,"
+        "claimed_at INTEGER NOT NULL, PRIMARY KEY(user_id, period_key, challenge));"
+        "CREATE INDEX IF NOT EXISTS idx_map_ratings_map ON map_ratings(map);"
+        "CREATE INDEX IF NOT EXISTS idx_season_stats_season ON season_stats(season, xp DESC, kills DESC);"
+        "CREATE INDEX IF NOT EXISTS idx_player_elo_elo ON player_elo(elo DESC, user_id);"
+        "CREATE INDEX IF NOT EXISTS idx_clan_stats_wins ON clan_stats(wins DESC, clan);"
+        "CREATE INDEX IF NOT EXISTS idx_challenge_claims_user ON challenge_claims(user_id, claimed_at DESC);"
+        "CREATE TRIGGER IF NOT EXISTS clear_roadmap_progress AFTER DELETE ON users BEGIN "
+        "DELETE FROM map_ratings WHERE user_id=OLD.id;"
+        "DELETE FROM season_stats WHERE user_id=OLD.id;"
+        "DELETE FROM player_elo WHERE user_id=OLD.id;"
+        "DELETE FROM challenge_claims WHERE user_id=OLD.id; END;");
+
     if (result) result = executeSQL(ReportSchema);
     // Keep reports distinct from legacy data; prune only the new report table.
     if (result) ReportPrune(db, static_cast<int64_t>(time(nullptr)));
@@ -731,7 +1087,7 @@ bool Database::createTables() {
         result = executeSQL("SELECT nospam_expiry, nospam_last_chat FROM users LIMIT 0;") &&
                  executeSQL("SELECT frag_record, frag_player, frag_date FROM maps LIMIT 0;");
     }
-    if (result) result = executeSQL("PRAGMA user_version = 2;");
+    if (result) result = executeSQL("PRAGMA user_version = 3;");
 
     if (result && executeSQL("COMMIT;")) return true;
     executeSQL("ROLLBACK;");

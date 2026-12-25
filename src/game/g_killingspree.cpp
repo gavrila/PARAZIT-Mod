@@ -2,6 +2,7 @@
 #include <game/parazit_globals.h>
 #include "parazit_combat_rewards.h"
 #include "parazit_best_kill_rules.h"
+#include "parazit_roadmap_rules.h"
 
 static void ParazitFormatCombatName(char *output, size_t outputSize, const char *input) {
 	Q_strncpyz(output, input ? input : "", outputSize);
@@ -518,12 +519,10 @@ void G_ProcessKillAssistance( gentity_t *victim, gentity_t *killer, int meansOfD
 		if (!isTeamKill && !isSuicide && OnSameTeam(victim, assistant))
 			continue;
 
-		// Calculate XP award: +1 for <50 damage, +2 for >=50 damage
-		if (damage < 50) {
-			xpAward = 1.0f;
-		} else {
-			xpAward = 2.0f;
-		}
+		// Configurable assist XP: 0 keeps legacy +1 (<50 damage) / +2 (>=50);
+		// a positive g_parazitAssistXP configures a fixed 1-50 reward.
+		const int configuredAssistXp = trap_Cvar_VariableIntegerValue("g_parazitAssistXP");
+		xpAward = static_cast<float>(parazit::roadmap::AssistXp(damage, configuredAssistXp));
 
 		// For teamkill assistances, XP is lost instead of gained
 		if (isTeamKill) {

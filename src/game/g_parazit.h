@@ -364,6 +364,8 @@ enum ChatShortcutReferenceType {
 
 void     G_RecordChatShortcutReference( gclient_t* owner, int kind, gentity_t* source );
 const char* G_ResolveChatShortcutReference( gclient_t* owner, int kind );
+namespace parazit { struct ChatShortcutValues; }
+void     G_FillChatShortcutValues( gentity_t*, parazit::ChatShortcutValues& );
 void     G_ChatShortcuts         ( gentity_t* , string&, char initialColor = COLOR_WHITE );
 void     G_FallDamage            ( gentity_t*, int );
 void     G_InitCustomLevels      ( );

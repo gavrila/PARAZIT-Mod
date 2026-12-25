@@ -12,6 +12,7 @@
 #include <game/parazit_globals.h>
 #include <game/parazit_main_ext.h>
 #include <game/parazit_camera_rules.h>
+#include <game/parazit_roadmap.h>
 
 void BotDebug(int clientNum);
 void GetBotAutonomies(int clientNum, int *weapAutonomy, int *moveAutonomy);	
@@ -1748,6 +1749,7 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 	const char initialColor = (mode == SAY_TEAM || mode == SAY_TEAMNL) ? COLOR_CYAN :
 		(mode == SAY_BUDDY ? COLOR_YELLOW : COLOR_GREEN);
 	G_ChatShortcuts(ent, text, initialColor);
+	parazit::roadmap::onChat(ent, text);
 
 	switch (mode) {
 	default:
@@ -4090,6 +4092,10 @@ void ClientCommand( int clientNum ) {
 
 	if ( !ent->client ) {
 		return;		// not fully in game yet
+	}
+
+	if (parazit::roadmap::onClientCommand(ent, cmd)) {
+		return;
 	}
 
 	if (antirush::clientCommand(ent)) {

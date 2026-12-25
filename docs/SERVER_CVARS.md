@@ -186,6 +186,10 @@ Latched settings take effect after a restart.
 | `g_parazitAmmoDropLifetime` | `15` | `20` | Lifetime of a dropped player magazine in seconds (3-30). |
 | `g_parazitArmInjury` | `0` | `1` | Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
 | `g_parazitArmSpreadPenalty` | `15` | `15` | Percent increase to bullet spread per arm-injury severity level (clamped to 0-50; total spread capped at 250%). |
+| `g_parazitAssistXP` | `0` | `0` | Fixed assist XP reward (1-50); 0 keeps the historical +1/+2 damage-based reward. |
+| `g_parazitAuditLog` | `0` | `0` | Append structured audit records to parazit-audit.jsonl and SQLite (0 off, 1 on). |
+| `g_parazitBalanceMinPlayers` | `2` | `2` | Minimum human players before smart team balance acts (2-64). |
+| `g_parazitBalanceUseElo` | `0` | `0` | Use ranked ELO instead of session K/D for warmup skill balance (0 off, 1 on). |
 | `g_parazitBestKill` | `0` | `1` | Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay. |
 | `g_parazitBestKillCriteria` | `3` | `3` | Best Kill score: 1 distance in approximate metres, 2 confirmed headshot (100 points), 3 both. Other values select no winner. Changing settings resets the highlight. |
 | `g_parazitBleedDamage` | `2` | `2` | Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer. |
@@ -197,8 +201,17 @@ Latched settings take effect after a restart.
 | `g_parazitBounty` | `0` | `1` | Optional live human kill-streak bounty announcements and rewards (0: off, 1: on). |
 | `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
 | `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |
+| `g_parazitClans` | `0` | `0` | Record clan tag match statistics for authenticated players (0 off, 1 on). |
 | `g_parazitCPR` | `0` | `1` | Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on). |
+| `g_parazitDailyReward` | `0` | `0` | Battle Sense XP reward for claiming a completed daily challenge (0-100). |
+| `g_parazitDestructibles` | `0` | `0` | Enable/repair damage handling for compatible destructible map props (0 off, 1 on). |
+| `g_parazitDiscordEvents` | `0` | `0` | Bitmask of events sent to the Discord webhook (1 kill, 2 join, 4 leave, 8 match start, 16 match end, 32 chat, 64 audit). |
+| `g_parazitDiscordMaxRetries` | `3` | `3` | Maximum Discord webhook retries for rate limits and transient failures (0-10). |
+| `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
+| `g_parazitDiscordWebhook` | `empty` | `server-private.cfg` | Private Discord webhook URL. Leave empty in the public template; set only in server-private.cfg. |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
+| `g_parazitEloK` | `32` | `32` | ELO K-factor (1-128). |
+| `g_parazitEventLog` | `0` | `0` | Append structured event records to parazit-events.jsonl (0 off, 1 on). |
 | `g_parazitEvidenceDashboard` | `0` | `1` | Enable on-demand private moderator evidence dashboard (0: off, 1: on). Requires B/evidenceReview; report counts additionally require B/reportReview. |
 | `g_parazitExplosionSlowdown` | `0` | `1` | Enable optional temporary movement slowdown after qualifying enemy explosion damage (0: off, 1: on). Off by default. |
 | `g_parazitExplosionSlowDuration` | `4000` | `4000` | Mobility-penalty duration in milliseconds after a qualifying explosion (clamped to 1000-15000). |
@@ -213,10 +226,15 @@ Latched settings take effect after a restart.
 | `g_parazitInjuryMaxDuration` | `30000` | `30000` | Per-injury maximum duration despite repeated hits (clamped to 1000-60000 and never below g_parazitInjuryDuration). |
 | `g_parazitInjuryMinDamage` | `20` | `20` | Minimum post-mitigation direct arm/leg hit damage that can cause an injury (clamped to 1-100). |
 | `g_parazitKillCam` | `1` | `1` | Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent. |
+| `g_parazitKillstreakEvery` | `5` | `5` | Killstreak interval for configured bonus XP (1-100). |
+| `g_parazitKillstreakXP` | `0` | `0` | Bonus Battle Sense XP at each killstreak interval; 0 disables. |
 | `g_parazitLastStand` | `0` | `1` | Optional once-per-spawn survival at 1 HP after an eligible lethal firearm body hit (0: off, 1: on). No invulnerability. |
 | `g_parazitLastStandDuration` | `4000` | `4000` | Last Stand movement penalty in milliseconds (1000-10000); healing above 1 HP ends it early. |
 | `g_parazitLegInjury` | `0` | `1` | Enable bounded leg-mobility penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
 | `g_parazitLegSpeedPenalty` | `15` | `15` | Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%). |
+| `g_parazitLMSAnnounce` | `0` | `0` | Announce the Last Man Standing survivor and optionally reward XP (0 off, 1 on). |
+| `g_parazitLMSRewardXP` | `5` | `5` | Battle Sense XP reward for surviving as Last Man Standing (0-100). |
+| `g_parazitMapRating` | `0` | `0` | Enable per-player map ratings via rate/maprating commands (0 off, 1 on). |
 | `g_parazitMatchHistoryLimit` | `200` | `200` | Maximum latest finished matches retained per authenticated account; nonpositive uses 200, clamped to 10-2000. |
 | `g_parazitMultiView` | `0` | `1` | Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31. |
 | `g_parazitMultiViewAuto` | `0` | `1` | Automatically maintain up to four private cameras for each authorized human free spectator (0: manual, 1: persistent automatic). Requires g_parazitMultiView 1. Refills vacant views once per second; global maximum 32; manual removal refills while enabled. |
@@ -229,22 +247,31 @@ Latched settings take effect after a restart.
 | `g_parazitNotifyMultikill` | `1` | `1` | Show existing multikill announcements/stats while retaining tracking (1: on, 0: announcement off). |
 | `g_parazitNotifyStreak` | `1` | `1` | Show existing kill-streak announcements while retaining streak tracking and map records (1: on, 0: announcement off). |
 | `g_parazitObjectiveCam` | `1` | `1` | Enable the native Limbo objective camera (0: off, 1: on). Clients also control this view with cg_parazitObjectiveCam. |
+| `g_parazitPerfStats` | `0` | `0` | Write periodic process/server performance samples to parazit-perf.jsonl (0 off, 1 on). |
 | `g_parazitPlayerReports` | `0` | `1` | Enable authenticated player reports with private review, persistent rate limits and 90-day history (0: off, 1: on). Grant B/reportReview only to trusted moderators. |
 | `g_parazitRandomEventDuration` | `30` | `30` | Duration of each random event in seconds, clamped to 5-300. |
 | `g_parazitRandomEventInterval` | `180` | `180` | Seconds between random events, clamped to 60-3600. |
 | `g_parazitRandomEvents` | `0` | `0` | Enable timed random events; 0 disables and 1 enables. |
 | `g_parazitRandomEventTypes` | `1023` | `0` | Bitmask 1-1023: 1 low gravity, 2 speed, 4 combined, 8 knife party, 16 sniper war, 32 panzer madness, 64 unlimited ammo, 128 headshot only, 256 random weapon, 512 double XP; default 1023 enables all. |
+| `g_parazitRanked` | `0` | `0` | Record ELO changes from completed matches for authenticated players (0 off, 1 on). |
 | `g_parazitRevengeXP` | `1` | `1` | Battle Sense points for a revenge kill (0-100). |
+| `g_parazitRotationUseRating` | `0` | `0` | Include player map ratings in weighted automatic rotation (0 off, 1 on). |
 | `g_parazitSandbags` | `0` | `1` | Allow living Engineers to deploy limited temporary destructible sandbags on open ground (0: off, 1: on). |
+| `g_parazitSeasonDays` | `30` | `30` | Competitive season length in days (1-3650). |
 | `g_parazitShellShock` | `0` | `1` | Enable optional server-authoritative shell shock after qualifying enemy explosion damage (0: off, 1: on). Off by default; clients choose optional screen, camera and audio effects with cg_shellShockEffects. |
 | `g_parazitShellShockDuration` | `3000` | `3000` | Shell-shock duration in milliseconds after a qualifying explosion (clamped to 1000-15000). |
 | `g_parazitShellShockIntensity` | `100` | `100` | Client effect intensity percent supplied to opted-in clients (clamped to 0-200). |
 | `g_parazitShellShockMaxDuration` | `9000` | `9000` | Per-shell-shock maximum duration despite repeated explosions (clamped to 1000-30000 and never below g_parazitShellShockDuration). |
 | `g_parazitShellShockMinDamage` | `20` | `20` | Minimum post-mitigation explosion damage that can trigger or refresh shell shock (clamped to 1-100). |
 | `g_parazitSniperBreath` | `0` | `1` | Enable optional stationary scoped breath control using Sprint and the existing stamina reservoir (0: off, 1: on). Faster stock spread recovery; no extra input binding. |
+| `g_parazitSquadBonus` | `0` | `0` | Reward living nearby teammates when a player scores an enemy kill (0 off, 1 on). |
+| `g_parazitSquadRadius` | `512` | `512` | Squad bonus proximity radius in game units (64-4096). |
+| `g_parazitSquadXP` | `2` | `2` | Battle Sense XP awarded to nearby squadmates (0-100). |
 | `g_parazitSuspiciousStats` | `0` | `1` | Enable private, non-punitive classic SMG review statistics (0: off, 1: on). Grant B/evidenceReview to trusted moderators; no automatic actions. |
 | `g_parazitTacticalPing` | `0` | `1` | Enable team-only tactical pings from server-traced map surfaces using the voice chat system (0: off, 1: on). |
 | `g_parazitWeaponMelee` | `0` | `1` | Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics. |
+| `g_parazitWeather` | `0` | `0` | Broadcast dynamic weather to compatible maps (0 off, 1 rain, 2 snow). |
+| `g_parazitWeeklyReward` | `0` | `0` | Battle Sense XP reward for claiming a completed weekly challenge (0-100). |
 | `g_password` | `none` | `server-private.cfg` | set password for connecting clients. |
 | `g_pickAnyWeapon` | `0` | `1` | allow players to pick up any weapon regardless of class. |
 | `g_playDead` | `0` | `1` | enables players to play dead. |

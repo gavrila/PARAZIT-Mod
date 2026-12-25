@@ -1,4 +1,27 @@
-# PARAZIT-Mod 3.4.0 persistent task checklist
+# PARAZIT-Mod 4.0.0 persistent task checklist (local integration candidate)
+
+Last updated: 2026-12-25
+Branch: `parazit-3.4.0-development` (local only; no push/publish)
+
+## Production fixes requested for 3.4.0 development (2026-12-24/25)
+
+- [x] **commands.db shortcut expansion fix:** shared `parazit::ExpandCustomCommand` / `G_FillChatShortcutValues` in `src/bgame/parazit_chat_shortcuts.h`, `src/game/g_parazit.cpp/.h`, `src/game/cmd/CustomCommand.cpp`; all 11 shortcuts + legacy `[n]`/`[d]`/`[1..9]`; `[d]` target-vs-last-killer conflict resolved; player context, color restore, RCON safety, injection sanitization, non-recursion, bounded output; semicolon/playsound preserved; existing commands.db compatible. Runtime PASS on isolated ET:Legacy 2.86.2 + real client + Omni-Bot 0.93 with 229 commands alive/dead, combined + individual + sound; unit tests `parazit_custom_command_rules_test`; report `SHORTCUT_VALIDATION.md`.
+- [x] **LAST STAND newline fix:** `src/game/Client.cpp` cp command uses actual newline escape; source guard `tests/parazit_production_fixes_test.py`.
+- [x] **!help redesign:** categories Server/Admin/Funny with exact ET titles, white 5-column auto-width alphabetical layout, counts, separators/blank lines, total, hidden empty categories, `!help server|admin|funny|commandname`, permission-safe detail, paged/bounded output via `Page::report`; verified level 0/1/2, 229 custom commands (322 total), live `!dbload` new command, screenshots `help-output-page1..4.png`; tests `parazit_help_rules_test`; report `HELP_REDESIGN_VALIDATION.md`.
+- [x] Original 3.2.6 menus/UI unchanged; production server and 3.2.6 Stable untouched.
+- [ ] 3.4.0 fix package regeneration (pending final build/package step below).
+
+## Roadmap 3.5.0-4.0.0 execution state
+
+- [x] 3.5.0 gameplay/performance sources, CVARs, tests (rules + DB), server runtime smoke (configcheck/perf/destructibles/weather event/logs), build.
+- [x] 3.6.0 schema v3 migration and competitive methods/commands, unit tests (legacy migration/privacy/ELO/seasons/clans/claims), runtime migration smoke.
+- [x] 3.7.0 native Discord queue + loopback mock test; JSONL events/audit/perf; WebAdmin RCON helpers runtime smoke; Python WebAdmin/Discord/RCON/Watchdog/config validation + 14 tests.
+- [x] 4.0.0 integration: version/config/reference regeneration, x64/x86 Release + x64 Debug builds, CTest 23/23 all three, Python 64/65 (1 known Windows error), UI unchanged, local package `build/release-4.0.0-rc1` + checksums.
+- [ ] Stable gates: cross-platform CI/builds, full profiling, moving/lean hitbox, full campaign cycle, ET260 capability-less spawn, real-client validation of new optional features/player commands, production Web Admin/TLS/soak, external Discord validation (not performed), PRZAC evidence/fuzz, maintainer approval. **4.0.0 NOT Stable.**
+
+---
+
+# PARAZIT-Mod 3.4.0 persistent task checklist (historical)
 
 Last updated: 2026-12-24
 Branch: `parazit-3.4.0-development`

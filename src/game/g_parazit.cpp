@@ -1130,15 +1130,16 @@ const char* G_ResolveChatShortcutReference(gclient_t* owner, int kind) {
 
 /*
 ====================
-G_ChatShortcuts
+G_FillChatShortcutValues
+Collects the live invoking-player context shared by normal chat, voice chat and
+commands.db custom command expansion.
 ====================
 */
-void G_ChatShortcuts(gentity_t *ent, string &buf, char initialColor) {
-
-    if (!g_shortcuts.integer || !ent || !ent->client)
+void G_FillChatShortcutValues(gentity_t *ent, parazit::ChatShortcutValues &values) {
+    values = parazit::ChatShortcutValues();
+    if (!ent || !ent->client)
         return;
 
-    parazit::ChatShortcutValues values;
     values.lastAmmo = G_ResolveChatShortcutReference(ent->client, CHAT_REF_AMMO);
     values.lastKilled = G_ResolveChatShortcutReference(ent->client, CHAT_REF_KILLED);
     values.lastHealth = G_ResolveChatShortcutReference(ent->client, CHAT_REF_HEALTH);
@@ -1184,7 +1185,20 @@ void G_ChatShortcuts(gentity_t *ent, string &buf, char initialColor) {
             }
         }
     }
+}
 
+/*
+====================
+G_ChatShortcuts
+====================
+*/
+void G_ChatShortcuts(gentity_t *ent, string &buf, char initialColor) {
+
+    if (!g_shortcuts.integer || !ent || !ent->client)
+        return;
+
+    parazit::ChatShortcutValues values;
+    G_FillChatShortcutValues(ent, values);
     buf = parazit::ExpandChatShortcuts(buf, initialColor, values, 1000);
 }
 

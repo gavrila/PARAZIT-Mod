@@ -1,4 +1,6 @@
 #include <bgame/impl.h>
+#include <bgame/parazit_chat_shortcuts.h>
+#include <game/g_parazit.h>
 
 namespace cmd {
 
@@ -90,71 +92,33 @@ CustomCommand::doExecute( Context& txt )
 string
 CustomCommand::substituteVariables( const string& str, Context& txt )
 {
-    string result = str;
-    
-    // [n] - Executing player's name (colored)
+    parazit::CustomCommandExpansion values;
+    values.hasPlayer = txt._client != NULL;
+    values.shortcutsEnabled = values.hasPlayer && g_shortcuts.integer != 0;
+    values.initialColor = '7'; // commands.db text controls its own ET colors
     if ( txt._client ) {
-        string namex = txt._client->gclient.pers.netname;
-        size_t pos = 0;
-        while ( (pos = result.find( "[n]", pos )) != string::npos ) {
-            result.replace( pos, 3, namex );
-            pos += namex.length();
-        }
-    }
-    else {
-        // Replace [n] with "Server" for console commands
-        size_t pos = 0;
-        while ( (pos = result.find( "[n]", pos )) != string::npos ) {
-            result.replace( pos, 3, "Server" );
-            pos += 6;
-        }
-    }
-    
-    // [d] - Target player (from first argument if it's a player reference)
-    if ( txt._args.size() > 1 ) {
-        Client* target = NULL;
-        Buffer dummy;
-        if ( !matchClient( txt._args[1], target, dummy ) && target ) {
-            string targetName = target->gclient.pers.netname;
-            size_t pos = 0;
-            while ( (pos = result.find( "[d]", pos )) != string::npos ) {
-                result.replace( pos, 3, targetName );
-                pos += targetName.length();
+        values.legacyName = txt._client->gclient.pers.netname;
+        if ( values.shortcutsEnabled )
+            G_FillChatShortcutValues( &txt._client->gentity, values.chat );
+        // Legacy [d] target placeholder: valid first-argument player wins the
+        // placeholder conflict; otherwise [d] is the chat last-killer shortcut.
+        if ( txt._args.size() > 1 ) {
+            Client* target = NULL;
+            Buffer dummy;
+            if ( !matchClient( txt._args[1], target, dummy ) && target ) {
+                values.hasLegacyTarget = true;
+                values.legacyTarget = target->gclient.pers.netname;
             }
         }
     }
-    // If no valid target, replace [d] with empty string
-    {
-        size_t pos = 0;
-        while ( (pos = result.find( "[d]", pos )) != string::npos ) {
-            result.erase( pos, 3 );
-            // Don't increment pos - next search starts at same position after string shrinks
-        }
+    else {
+        // RCON/server console has no player context: leave chat-only shortcuts
+        // literal and keep the historical [n] = Server placeholder.
+        values.legacyName = "Server";
     }
-    
-    // [1], [2], [3] etc. - Command arguments
-    for ( size_t i = 1; i < txt._args.size() && i <= 9; i++ ) {
-        char placeholder[4];
-        snprintf( placeholder, sizeof(placeholder), "[%d]", static_cast<int>(i) );
-        size_t pos = 0;
-        while ( (pos = result.find( placeholder, pos )) != string::npos ) {
-            result.replace( pos, 3, txt._args[i] );
-            pos += txt._args[i].length();
-        }
-    }
-    
-    // Remove any remaining unused argument placeholders
-    for ( int i = 1; i <= 9; i++ ) {
-        char placeholder[4];
-        snprintf( placeholder, sizeof(placeholder), "[%d]", i );
-        size_t pos = 0;
-        while ( (pos = result.find( placeholder, pos )) != string::npos ) {
-            result.erase( pos, 3 );
-            // Don't increment pos - next search starts at same position after string shrinks
-        }
-    }
-    
-    return result;
+    for ( size_t i = 1; i < txt._args.size() && i <= 9; ++i )
+        values.args.push_back( txt._args[i] );
+    return parazit::ExpandCustomCommand( str, values, 1000 );
 }
 
 ///////////////////////////////////////////////////////////////////////////////

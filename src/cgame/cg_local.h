@@ -2618,6 +2618,10 @@ extern vmCvar_t cg_hitmarkerDuration;
 extern vmCvar_t cg_hitmarkerPalette;
 extern vmCvar_t cg_hitmarkerElimination;
 extern vmCvar_t cg_hitmarkerEliminationSound;
+extern vmCvar_t cg_hitmarkerSize;
+extern vmCvar_t cg_hitmarkerThickness;
+extern vmCvar_t cg_parazitHeadshotLabel;
+extern vmCvar_t cg_parazitSpectatorInfo;
 extern vmCvar_t cg_damageIndicator;
 extern vmCvar_t cg_damageIndicatorPalette;
 extern vmCvar_t cg_damageIndicatorOpacity;
@@ -3350,6 +3354,7 @@ void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops );
 void CG_GenerateTracemap( void );
 void CG_EffectParse( const char *effectstr );
 void CG_AddAtmosphericEffects();
+void CG_ParazitSetWeather( int type );
 
 //===============================================
 

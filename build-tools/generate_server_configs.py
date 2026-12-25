@@ -20,7 +20,7 @@ HOST_CVARS = {"sv_maxclients", "sv_fps", "sv_maxrate", "url"} | {
 PRIVATE_CVARS = {
     "rconpassword", "g_password", "refereepassword", "sv_privatepassword",
     "g_shoutcastpassword", "g_vpnblockerapikey1", "g_vpnblockerapikey2",
-    "g_autoshoutcaster", "g_autoreferee",
+    "g_autoshoutcaster", "g_autoreferee", "g_parazitdiscordwebhook",
 }
 # Preserve the previous starter's practical choices in the file owning each
 # setting. Any difference from the registered default is explicitly annotated.
@@ -270,6 +270,33 @@ NATIVE_NOTES = {
     'g_parazitBackupInterval': 'Automatic private server backups (0 off; 5-1440 minutes).',
     'g_parazitBackupRetention': 'Number of completed backups to retain (1-100).',
     'lua_modules': 'Space-separated Lua scripts. Native Antirush runs independently of Lua.',
+    'g_parazitAssistXP': 'Fixed assist XP reward (1-50); 0 keeps the historical +1/+2 damage-based reward.',
+    'g_parazitKillstreakXP': 'Bonus Battle Sense XP at each killstreak interval; 0 disables.',
+    'g_parazitKillstreakEvery': 'Killstreak interval for configured bonus XP (1-100).',
+    'g_parazitSquadBonus': 'Reward living nearby teammates when a player scores an enemy kill (0 off, 1 on).',
+    'g_parazitSquadRadius': 'Squad bonus proximity radius in game units (64-4096).',
+    'g_parazitSquadXP': 'Battle Sense XP awarded to nearby squadmates (0-100).',
+    'g_parazitWeather': 'Broadcast dynamic weather to compatible maps (0 off, 1 rain, 2 snow).',
+    'g_parazitLMSAnnounce': 'Announce the Last Man Standing survivor and optionally reward XP (0 off, 1 on).',
+    'g_parazitLMSRewardXP': 'Battle Sense XP reward for surviving as Last Man Standing (0-100).',
+    'g_parazitDestructibles': 'Enable/repair damage handling for compatible destructible map props (0 off, 1 on).',
+    'g_parazitBalanceMinPlayers': 'Minimum human players before smart team balance acts (2-64).',
+    'g_parazitBalanceUseElo': 'Use ranked ELO instead of session K/D for warmup skill balance (0 off, 1 on).',
+    'g_parazitRotationUseRating': 'Include player map ratings in weighted automatic rotation (0 off, 1 on).',
+    'g_parazitMapRating': 'Enable per-player map ratings via rate/maprating commands (0 off, 1 on).',
+    'g_parazitPerfStats': 'Write periodic process/server performance samples to parazit-perf.jsonl (0 off, 1 on).',
+    'g_parazitSeasonDays': 'Competitive season length in days (1-3650).',
+    'g_parazitRanked': 'Record ELO changes from completed matches for authenticated players (0 off, 1 on).',
+    'g_parazitEloK': 'ELO K-factor (1-128).',
+    'g_parazitClans': 'Record clan tag match statistics for authenticated players (0 off, 1 on).',
+    'g_parazitDailyReward': 'Battle Sense XP reward for claiming a completed daily challenge (0-100).',
+    'g_parazitWeeklyReward': 'Battle Sense XP reward for claiming a completed weekly challenge (0-100).',
+    'g_parazitEventLog': 'Append structured event records to parazit-events.jsonl (0 off, 1 on).',
+    'g_parazitAuditLog': 'Append structured audit records to parazit-audit.jsonl and SQLite (0 off, 1 on).',
+    'g_parazitDiscordEvents': 'Bitmask of events sent to the Discord webhook (1 kill, 2 join, 4 leave, 8 match start, 16 match end, 32 chat, 64 audit).',
+    'g_parazitDiscordMaxRetries': 'Maximum Discord webhook retries for rate limits and transient failures (0-10).',
+    'g_parazitDiscordRateLimitMs': 'Minimum milliseconds between Discord webhook requests (250-60000).',
+    'g_parazitDiscordWebhook': 'Private Discord webhook URL. Leave empty in the public template; set only in server-private.cfg.',
     'lua_allowedModules': 'Optional module-signature allow-list. Leave empty to permit configured modules.',
 }
 

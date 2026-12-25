@@ -17,6 +17,7 @@
 #include <game/parazit_geoip_names.h>
 #include <game/przac/przac_server.h>
 #include <game/vpn_globals.h>
+#include <game/parazit_roadmap.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -2721,6 +2722,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 
 	przac::Server::clientConnect(clientNum);
 	vpnblocker::clientConnect(clientNum, userinfo, isBot != qfalse);
+	parazit::roadmap::onClientConnect(ent, isBot != qfalse);
 	return false;
 }
 
@@ -3491,6 +3493,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	// Call Lua et_ClientSpawn callback
 	// Note: teamChange and restoreHealth are set to qfalse for now
 	G_LuaHook_ClientSpawn(ent - g_entities, revived, qfalse, qfalse);
+	parazit::roadmap::onClientSpawn(ent);
 }
 
 
@@ -3553,6 +3556,7 @@ void ClientDisconnect( int clientNum ) {
 	ent->client->medicRequestTarget = -1;
 	ent->client->medicRequestConnectTime = 0;
 	ent->client->medicRequestUntil = 0;
+	parazit::roadmap::onClientDisconnect(ent);
 	parazit::rememberPlayerDisconnect(clientNum);
 
 	//////////////////////////////////////////////////////////////////////////

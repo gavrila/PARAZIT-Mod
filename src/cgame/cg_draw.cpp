@@ -6331,9 +6331,11 @@ static void CG_DrawHitmarker() {
     else if (head) Vector4Set(color, 1.f, .73f, .22f, alpha);
     const float cx = .5f * Ccg_WideX(SCREEN_WIDTH);
     const float cy = .5f * SCREEN_HEIGHT;
-    const float gap = elimination ? 11.f : head ? 9.f : 7.f;
-    const float arm = elimination ? 8.f : head ? 7.f : 5.f;
-    const float thickness = elimination ? 2.f : 1.5f;
+    const float sizeScale = Com_Clamp(50, 200, cg_hitmarkerSize.integer) / 100.f;
+    const float thicknessScale = Com_Clamp(50, 300, cg_hitmarkerThickness.integer) / 100.f;
+    const float gap = (elimination ? 11.f : head ? 9.f : 7.f) * sizeScale;
+    const float arm = (elimination ? 8.f : head ? 7.f : 5.f) * sizeScale;
+    const float thickness = (elimination ? 2.f : 1.5f) * thicknessScale;
     // The confirmed-elimination cue has four extra corner dots and a larger
     // shape. It takes precedence over simultaneous hit notices without color alone.
     for (int sx : {-1, 1}) for (int sy : {-1, 1}) {
@@ -6343,6 +6345,13 @@ static void CG_DrawHitmarker() {
         CG_FillRect(sx < 0 ? x - thickness : x, sy < 0 ? y - arm : y, thickness, arm, color);
         if (elimination) CG_FillRect(cx + sx * (gap + arm + 1.f) - 1.5f,
             cy + sy * (gap + arm + 1.f) - 1.5f, 3.f, 3.f, color);
+    }
+    if (head && cg_parazitHeadshotLabel.integer) {
+        const char *label = CG_TranslateString("HEADSHOT");
+        const int width = CG_DrawStrlen(label) * SMALLCHAR_WIDTH;
+        vec4_t labelColor = {1.f, .73f, .22f, alpha};
+        CG_DrawSmallStringColor(static_cast<int>(cx - width * .5f),
+            static_cast<int>(cy - gap - arm - SMALLCHAR_HEIGHT - 4.f), label, labelColor);
     }
 }
 
@@ -6482,6 +6491,37 @@ static void CG_DrawSuppression() {
         CG_FillRect(width - inset - thickness, inset + thickness, thickness,
             SCREEN_HEIGHT - 2.f * (inset + thickness), color);
     }
+}
+
+// Advanced Spectator overlay (3.5.0): read-only information for the currently
+// followed player. Uses only existing snapshot/clientinfo data; drawing is
+// opt-in so classic spectator HUD stays unchanged when cg_parazitSpectatorInfo=0.
+static void CG_DrawSpectatorInfo( void ) {
+	if (!cg_parazitSpectatorInfo.integer || !cg.snap || cg.demoPlayback ||
+	    cg.mvTotalClients > 0 || cg.showGameView) return;
+	const auto &ps = cg.snap->ps;
+	if (ps.persistant[PERS_TEAM] != TEAM_SPECTATOR &&
+	    !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO))) return;
+	const int target = ps.clientNum;
+	if (target < 0 || target >= MAX_CLIENTS) return;
+	const auto &ci = cgs.clientinfo[target];
+	const char *teamName = ci.team == TEAM_AXIS ? "Axis" :
+	                       ci.team == TEAM_ALLIES ? "Allies" : "Spectator";
+	char line[192];
+	if (ci.infoValid && target != cg.clientNum) {
+		Com_sprintf(line, sizeof(line), "%s^7  %s  %d HP  /follownext /followprev",
+		            ci.name, teamName, ps.stats[STAT_HEALTH]);
+	} else {
+		Com_sprintf(line, sizeof(line), "Spectator  %s  /follownext /followprev", teamName);
+	}
+	const int width = CG_DrawStrlen(line) * SMALLCHAR_WIDTH;
+	const int x = 12;
+	const int y = 44;
+	vec4_t background = {0.04f, 0.06f, 0.08f, 0.78f};
+	vec4_t accent = {0.85f, 0.88f, 0.92f, 1.f};
+	CG_FillRect(x - 4, y - 3, width + 8, SMALLCHAR_HEIGHT + 6, background);
+	CG_FillRect(x - 4, y - 3, 2, SMALLCHAR_HEIGHT + 6, accent);
+	CG_DrawSmallStringColor(x, y, line, accent);
 }
 
 static void CG_Draw2D( void ) {
@@ -6626,6 +6666,8 @@ static void CG_Draw2D( void ) {
 		CG_DrawSpectatorMessage();
 
 		CG_DrawLimboMessage();
+
+		CG_DrawSpectatorInfo();
 	} else {
 		if(cgs.eventHandling != (qboolean)CGAME_EVENT_NONE) {
 //			qboolean old = cg.showGameView;

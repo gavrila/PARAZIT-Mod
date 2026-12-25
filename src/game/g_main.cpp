@@ -12,6 +12,7 @@
 #include <game/g_geoip.h>
 #include <game/g_weaponscripts.h>
 #include <game/vpn_globals.h>
+#include <game/parazit_roadmap.h>
 
 // Forward declaration for Bot_Event_EntityCreated (defined in g_etbot_interface.cpp)
 void Bot_Event_EntityCreated(gentity_t *pEnt);
@@ -502,6 +503,39 @@ vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weap
 // OS/Architecture support
 vmCvar_t        g_oss;               // Supported OS/architecture bitflags for server browser
 
+// PARAZIT 3.5.0 gameplay & performance settings
+vmCvar_t        g_parazitAssistXP;
+vmCvar_t        g_parazitKillstreakXP;
+vmCvar_t        g_parazitKillstreakEvery;
+vmCvar_t        g_parazitSquadBonus;
+vmCvar_t        g_parazitSquadRadius;
+vmCvar_t        g_parazitSquadXP;
+vmCvar_t        g_parazitWeather;
+vmCvar_t        g_parazitLMSAnnounce;
+vmCvar_t        g_parazitLMSRewardXP;
+vmCvar_t        g_parazitDestructibles;
+vmCvar_t        g_parazitBalanceMinPlayers;
+vmCvar_t        g_parazitBalanceUseElo;
+vmCvar_t        g_parazitRotationUseRating;
+vmCvar_t        g_parazitMapRating;
+vmCvar_t        g_parazitPerfStats;
+
+// PARAZIT 3.6.0 competitive & progression settings
+vmCvar_t        g_parazitSeasonDays;
+vmCvar_t        g_parazitRanked;
+vmCvar_t        g_parazitEloK;
+vmCvar_t        g_parazitClans;
+vmCvar_t        g_parazitDailyReward;
+vmCvar_t        g_parazitWeeklyReward;
+
+// PARAZIT 3.7.0 server management & online services settings
+vmCvar_t        g_parazitEventLog;
+vmCvar_t        g_parazitAuditLog;
+vmCvar_t        g_parazitDiscordEvents;
+vmCvar_t        g_parazitDiscordMaxRetries;
+vmCvar_t        g_parazitDiscordRateLimitMs;
+vmCvar_t        g_parazitDiscordWebhook;
+
 /*********************
 * End Parazit Cvars   *
 *********************/
@@ -688,6 +722,39 @@ cvarTable_t		gameCvarTable[] = {
     { &g_allowShareClip,    "g_allowShareClip",     "1",        CVAR_ARCHIVE },
     { &g_parazitAmmoDrop, "g_parazitAmmoDrop", "0", CVAR_ARCHIVE },
     { &g_parazitAmmoDropLifetime, "g_parazitAmmoDropLifetime", "15", CVAR_ARCHIVE },
+
+    // PARAZIT 3.5.0 gameplay and performance (all disabled by default)
+    { &g_parazitAssistXP, "g_parazitAssistXP", "0", CVAR_ARCHIVE },
+    { &g_parazitKillstreakXP, "g_parazitKillstreakXP", "0", CVAR_ARCHIVE },
+    { &g_parazitKillstreakEvery, "g_parazitKillstreakEvery", "5", CVAR_ARCHIVE },
+    { &g_parazitSquadBonus, "g_parazitSquadBonus", "0", CVAR_ARCHIVE },
+    { &g_parazitSquadRadius, "g_parazitSquadRadius", "512", CVAR_ARCHIVE },
+    { &g_parazitSquadXP, "g_parazitSquadXP", "2", CVAR_ARCHIVE },
+    { &g_parazitWeather, "g_parazitWeather", "0", CVAR_ARCHIVE },
+    { &g_parazitLMSAnnounce, "g_parazitLMSAnnounce", "0", CVAR_ARCHIVE },
+    { &g_parazitLMSRewardXP, "g_parazitLMSRewardXP", "5", CVAR_ARCHIVE },
+    { &g_parazitDestructibles, "g_parazitDestructibles", "0", CVAR_ARCHIVE },
+    { &g_parazitBalanceMinPlayers, "g_parazitBalanceMinPlayers", "2", CVAR_ARCHIVE },
+    { &g_parazitBalanceUseElo, "g_parazitBalanceUseElo", "0", CVAR_ARCHIVE },
+    { &g_parazitRotationUseRating, "g_parazitRotationUseRating", "0", CVAR_ARCHIVE },
+    { &g_parazitMapRating, "g_parazitMapRating", "0", CVAR_ARCHIVE },
+    { &g_parazitPerfStats, "g_parazitPerfStats", "0", CVAR_ARCHIVE },
+
+    // PARAZIT 3.6.0 competitive and progression (progression storage remains opt-in via g_parazitPersistentStats)
+    { &g_parazitSeasonDays, "g_parazitSeasonDays", "30", CVAR_ARCHIVE },
+    { &g_parazitRanked, "g_parazitRanked", "0", CVAR_ARCHIVE },
+    { &g_parazitEloK, "g_parazitEloK", "32", CVAR_ARCHIVE },
+    { &g_parazitClans, "g_parazitClans", "0", CVAR_ARCHIVE },
+    { &g_parazitDailyReward, "g_parazitDailyReward", "0", CVAR_ARCHIVE },
+    { &g_parazitWeeklyReward, "g_parazitWeeklyReward", "0", CVAR_ARCHIVE },
+
+    // PARAZIT 3.7.0 online services (event and Discord export disabled by default)
+    { &g_parazitEventLog, "g_parazitEventLog", "0", CVAR_ARCHIVE },
+    { &g_parazitAuditLog, "g_parazitAuditLog", "0", CVAR_ARCHIVE },
+    { &g_parazitDiscordEvents, "g_parazitDiscordEvents", "0", CVAR_ARCHIVE },
+    { &g_parazitDiscordMaxRetries, "g_parazitDiscordMaxRetries", "3", CVAR_ARCHIVE },
+    { &g_parazitDiscordRateLimitMs, "g_parazitDiscordRateLimitMs", "1200", CVAR_ARCHIVE },
+    { &g_parazitDiscordWebhook, "g_parazitDiscordWebhook", "", CVAR_ARCHIVE },
 
     // Some useful mod-info cvars.
     { NULL, "mod_binary",  PARAZIT_buildTarget, CVAR_SERVERINFO | CVAR_ROM },
@@ -2693,6 +2760,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	parazit::initParazit();
     G_InitMapRecords();
     antirush::init();
+    parazit::roadmap::onGameInit();
 
 	// Clear NCS dirty flags from init-time model/sound/shader registration.
 	// Each connecting client receives full NCS data via deferred G_ProcessPendingCommands.
@@ -2718,6 +2786,7 @@ G_ShutdownGame
 */
 void G_ShutdownGame( int restart ) {
 	G_ParazitEndRandomEvent();
+    parazit::roadmap::onGameShutdown();
 
     antirush::shutdown();
 
@@ -3430,6 +3499,9 @@ void PRZRosterFrame() {
     const int* population = countBots ? playing : humans;
     const int threshold = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBalanceThreshold"), 2, MAX_CLIENTS);
     const int skillThreshold = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBalanceSkill"), 0, 100);
+    const int minPlayers = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBalanceMinPlayers"), 2, MAX_CLIENTS);
+    if (humans[TEAM_AXIS] + humans[TEAM_ALLIES] < minPlayers) return;
+    const bool useEloBalance = trap_Cvar_VariableIntegerValue("g_parazitBalanceUseElo") != 0;
     const team_t larger = population[TEAM_AXIS] >= population[TEAM_ALLIES] ? TEAM_AXIS : TEAM_ALLIES;
     const team_t smaller = larger == TEAM_AXIS ? TEAM_ALLIES : TEAM_AXIS;
     const auto canMove = [&](int slot) {
@@ -3463,7 +3535,13 @@ void PRZRosterFrame() {
             }
             kills = std::clamp<int64_t>(kills, 0, 1000000000);
             deaths = std::clamp<int64_t>(deaths, 0, 1000000000);
-            skill[i] = static_cast<int>(100 * (kills + 2) / (kills + deaths + 4));
+            int computedSkill = static_cast<int>(100 * (kills + 2) / (kills + deaths + 4));
+            if (useEloBalance && user && parazit::g_database) {
+                int elo = 1000, eloMatches = 0;
+                if (parazit::g_database->readPlayerElo(user, elo, eloMatches) && eloMatches > 0)
+                    computedSkill = std::clamp((elo - 500) / 20, 0, 100);
+            }
+            skill[i] = computedSkill;
             teamSkill[session.sessionTeam] += skill[i];
         }
         const int difference = teamSkill[TEAM_AXIS] - teamSkill[TEAM_ALLIES];
@@ -3675,7 +3753,8 @@ bool PRZRotationExit() {
     const int minimumAge = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitRotationMinAge"), 0, 12);
     const int historyCutoff = minimumAge + (MVContains(history, level.rawmapname) ? 1 : 0);
     const bool popularity = trap_Cvar_VariableIntegerValue("g_parazitRotationPopularity") != 0;
-    const bool weighted = *weights || popularity;
+    const bool ratingWeight = trap_Cvar_VariableIntegerValue("g_parazitRotationUseRating") != 0;
+    const bool weighted = *weights || popularity || ratingWeight;
     char first[MAX_QPATH]={}, next[MAX_QPATH]={};
     int cumulative = 0;
     std::set<std::string> weightedMaps;
@@ -3715,6 +3794,12 @@ bool PRZRotationExit() {
             }
             if (popularity && parazit::g_database)
                 weight += std::clamp(parazit::g_database->mapPopularity(name), 0, 100);
+            if (trap_Cvar_VariableIntegerValue("g_parazitRotationUseRating") && parazit::g_database) {
+                double average = 0.0;
+                int votes = 0;
+                if (parazit::g_database->readMapRating(name, average, votes) && votes > 0)
+                    weight += std::clamp(static_cast<int>(average * 10.0 + 0.5), 0, 50);
+            }
             cumulative += weight;
             if (double(rand()) * cumulative < double(weight) * (RAND_MAX + 1.0))
                 Q_strncpyz(first,name,sizeof(first));
@@ -3784,8 +3869,10 @@ void BeginIntermission( void ) {
 	char winnerInfo[MAX_STRING_CHARS];
 	trap_GetConfigstring(CS_MULTI_MAPWINNER, winnerInfo, sizeof(winnerInfo));
 	const char* winner = Info_ValueForKey(winnerInfo, "winner");
-	parazit::finishPlayerStatistics(!strcmp(winner, "0") ? TEAM_AXIS :
-	                            !strcmp(winner, "1") ? TEAM_ALLIES : TEAM_FREE);
+	const int winningTeam = !strcmp(winner, "0") ? TEAM_AXIS :
+	                        !strcmp(winner, "1") ? TEAM_ALLIES : TEAM_FREE;
+	parazit::finishPlayerStatistics(winningTeam);
+	parazit::roadmap::onMatchFinished(winningTeam);
     cvars::gameState.set( GS_INTERMISSION );
 
 	FindIntermissionPoint();
@@ -5047,6 +5134,7 @@ static void G_ParazitRandomEventsFrame( void ) {
 
 void G_RunFrame( int levelTime ) {
     stats::frame.sample( 1 );
+    parazit::roadmap::onFrame();
 
     if (process.pendingReload) {
         // clear
