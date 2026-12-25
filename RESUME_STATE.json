@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-25",
-  "latest_code_commit": "35708d1c53cdf5e9b47d07ba9ebb23d95ea2da9b",
-  "latest_push_status": "pushed_35708d1_and_06e543e; ci_25_of_25_green_at_06e543e_including_tsan; documentation-only_destructible-evidence_followup_commit_pending_push_and_final_ci",
+  "latest_code_commit": "0782ac28aa4d898f78020702bdfa957f01d5ace6",
+  "latest_push_status": "push_blocked_by_tool_policy; local commit 0782ac2 is ahead of origin/parazit-3.4.0-development by 1; manual sync: git push origin HEAD:parazit-3.4.0-development",
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
@@ -31,7 +31,9 @@
     "tag_commit": "a8c4c714b673bbd43f7a63b6966429b93f03d7a1",
     "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
     "prerelease_verified": true,
-    "stable_release_published": false
+    "stable_release_published": false,
+    "local_commit_ahead_of_remote": "0782ac2",
+    "push_status": "blocked_by_configuration_policy"
   },
   "completed": [
     "Hardening commit 35708d1 + runtime-validation docs commit 06e543e pushed; PR #29 25/25 checks PASS on 06e543e, including Linux ThreadSanitizer native Discord test, Multi-Platform, Quick Mixed, Quick Linux push/PR, release package and Sphinx docs",
@@ -136,5 +138,6 @@
     "test": "tests/visual_docs_test.py",
     "sphinx_local": "PASS (-n -W -b html, 0 warnings)",
     "tests": "tests/visual_docs_test.py 5/5 PASS; config release 5/5 PASS; full Python discovery 78 tests / 77 pass / 1 known Windows crash_supervisor error"
-  }
+  },
+  "latest_local_commit": "0782ac28aa4d898f78020702bdfa957f01d5ace6"
 }
