@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-25",
   "latest_code_commit": "92b79421256320b7beb5614c710c5715f1960eeb",
-  "latest_push_status": "local extended-validation commit 42a9360 + package checksum commit; git push denied by tool configuration policy; remote origin/parazit-3.4.0-development currently at 452f40b; manual sync required: git push origin HEAD:parazit-3.4.0-development; PR #29 CI 25/25 PASS at 452f40b",
+  "latest_push_status": "remote origin/parazit-3.4.0-development at 42a9360 (PR #29 CI 25/25 PASS); local commits 1278b05 + package checksum follow-up ahead; git push denied by tool configuration policy; manual sync required",
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
@@ -32,12 +32,14 @@
     "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
     "prerelease_verified": true,
     "stable_release_published": false,
-    "local_commit_ahead_of_remote": "42a9360",
-    "push_status": "blocked_by_configuration_policy",
-    "latest_ci_commit": "452f40b",
-    "latest_ci_status": "25/25 checks PASS at 452f40b",
+    "local_commit_ahead_of_remote": "1278b05 + package checksum commit",
+    "push_status": "local_ahead_of_remote_42a9360_blocked_by_configuration_policy",
+    "latest_ci_commit": "42a9360",
+    "latest_ci_status": "25/25 checks PASS at 42a9360 (Build Documentation, Quick Linux x64 TSan/ASan/LSan/UBSan/POSIX libcurl loopback, Quick Mixed, Multi-Platform, release package)",
     "ci_452f40b_multiplatform_run": "51846931231",
-    "ci_452f40b_docs_run": "51846931187"
+    "ci_452f40b_docs_run": "51846931187",
+    "latest_ci_multiplatform_run": "51852511772",
+    "latest_ci_docs_run": "51852511604"
   },
   "completed": [
     "Hardening commit 35708d1 + runtime-validation docs commit 06e543e pushed; PR #29 25/25 checks PASS on 06e543e, including Linux ThreadSanitizer native Discord test, Multi-Platform, Quick Mixed, Quick Linux push/PR, release package and Sphinx docs",
@@ -81,16 +83,16 @@
     "Upgrade/rollback/DB integrity matrix PASS (build/runtime-upgrade-rollback-400/evidence/result.json): official 3.2.6 server+client seed DB v0 (12 tables); 4.0.0 upgrade to v3 (23 tables, user preserved, quick_check=ok, verified backup snapshot COMPLETE + v3 quick_check ok); v2 legacy DB with 69 users/1 stats/1 cosmetics/2 history -> v3 preserving all user IDs and byte-equal stats/cosmetics/history (expected reconnect name/lastSeen update only); rollback official 3.2.6 server on original v0 DB and on migrated v3 DB boots; 4.0.0 backup snapshot restored to fresh home boots v3 with quick_check=ok",
     "PRZAC protocol-aware authenticated fuzz PASS (build/runtime-przac-protocol-fuzz-400/evidence/result.json): real client GUID handshake + 10 protocol scenarios (valid ACK 05000000, invalid magic, truncated/fragmented/concatenated frames, unknown types, screenshot frames without pending request, max 16-bit dataLen truncated/body, 30 concurrent authenticated malformed connections); server/client alive, human connected, getstatus PARAZIT-Mod 4.0.0, 0 bad lines",
     "Discord external HTTPS reachability probe PASS using non-secret invalid URL: HTTP 404 attempts=1 (no retry on 404), URL absent from logs (build/runtime-discord-python-400/evidence/external-probe.json); successful external Python webhook still credential-gated; native Windows live delivery PASS",
-    "Docs packaging readiness: docs/_ext/parazit_reference.py build-finished hook copies docs/images into Sphinx output images/; stage_server_files.py stages VISUAL_OVERVIEW_4_0_0.md, RELEASE_NOTES_4_0_0.md and docs/images/4.0.0; package_ci.py Documentation.zip includes .md/.txt/.svg/.png/.jpg/.json; local Sphinx -n -W PASS 0 warnings, configuration_release_test/visual_docs_test PASS; changes after 452f40b need next CI run",
-    "PR #29 CI at published head 452f40b: 25/25 checks PASS (Build Documentation, Quick Linux x64 TSan/ASan/LSan/UBSan/POSIX libcurl loopback, Quick Mixed, Multi-Platform, glibc load checks, release package); downloaded artifacts build/ci-452f40b-release verified (20 files SHA256SUMS match, 18 zips testzip OK, PK3 363 entries/22 client modules/46 UI normalized match/0 forbidden/0 private)"
+    "Docs packaging readiness: docs/_ext/parazit_reference.py build-finished hook copies docs/images into Sphinx output images/; stage_server_files.py stages VISUAL_OVERVIEW_4_0_0.md, RELEASE_NOTES_4_0_0.md and docs/images/4.0.0; package_ci.py Documentation.zip includes .md/.txt/.svg/.png/.jpg/.json; local Sphinx -n -W PASS 0 warnings, configuration_release_test/visual_docs_test PASS; validated in CI at 42a9360 (25/25 PASS)",
+    "PR #29 CI at published head 452f40b and 42a9360: 25/25 checks PASS (Build Documentation, Quick Linux x64 TSan/ASan/LSan/UBSan/POSIX libcurl loopback, Quick Mixed, Multi-Platform, glibc load checks, release package); downloaded artifacts build/ci-452f40b-release verified (20 files SHA256SUMS match, 18 zips testzip OK, PK3 363 entries/22 client modules/46 UI normalized match/0 forbidden/0 private)"
   ],
   "remaining_blockers": [
-    "non-Windows gameplay runtime (no local Linux/macOS/WSL distro/VM; CI builds/load/sanitizers/POSIX libcurl loops PASS at 452f40b)",
+    "non-Windows gameplay runtime (no local Linux/macOS/WSL distro/VM; CI builds/load/sanitizers/POSIX libcurl loops PASS at 42a9360)",
     "successful external Python companion Discord webhook delivery (loopback full delivery + native Windows live delivery + invalid-URL external HTTPS probe PASS; valid credential unavailable)",
     "manual human objective playthrough on every campaign map (automated objective-driven real-client/Lua/map-script harness PASS; timelimit rotation PASS)",
     "dedicated heap profiler leak-free proof and fine-grained snapshot-vs-command/bot-internal timing (ASan/LSan CI and process memory stability PASS; no leak-free claim)",
     "production deployment/long production Web Admin soak and external WAN fault testing (forbidden/unavailable; isolated 600 s Web Admin HTTPS and 480 s/25 s packet-fault soaks PASS); Windows sanitizer runtime NOT TESTED (Linux sanitizers PASS)",
-    "docs-packaging changes after 452f40b need next CI run; final Stable metadata/release decision pending"
+    "final Stable metadata/release decision pending"
   ],
   "package": {
     "directory": "build/release-4.0.0-rc2",
@@ -112,26 +114,26 @@
       "cgame_mp_x64.dll": "aa7cbdfd3046f4d943eb3ee36c9aa7a0dce0f73088abbae8b4e67ba3f66d3f83",
       "ui_mp_x64.dll": "08b6c5bc76bf3a982b12a1fdb2cc944274de92275c6848a09b76a7e850624e2d"
     },
-    "latest_ci_artifact_dir": "build/ci-452f40b-release",
-    "latest_ci_pk3_sha256": "a52148f2c6daf577a8eb3a0b2d3926d84e893861986a78fbcdadf088b1b3e56f",
-    "latest_ci_pk3_size": 27361238,
+    "latest_ci_artifact_dir": "build/ci-42a9360-release",
+    "latest_ci_pk3_sha256": "0add1d029ef39b9f871ede2d90a5829938ea8f9485f862baf86ea59a96d70f8a",
+    "latest_ci_pk3_size": 27361108,
     "latest_ci_pk3_files": 363,
     "final_staging_dir": "build/release-4.0.0-final/release",
     "final_staging_files": 20,
-    "final_staging_notes": "All-platform staging packages built from 452f40b CI modules + current docs/tree with updated visual docs Sphinx HTML; local SHA256SUMS verified; not Stable channel binaries",
-    "final_staging_pk3_sha256": "cb5932645877023e0ee52afc91e5e1a1999df553407d7026676eef6a11cbb87e",
-    "final_staging_full_sha256": "d5564d2d95f2df98aa750d289a6c1ab09f13e2aa84803819f07be3756ad0cbbe",
-    "final_staging_docs_sha256": "1ec854b6a3237d6bc930ea20bd5d714f60bb9b2e15d60a3b861469cbe2fef84c"
+    "final_staging_notes": "All-platform staging packages from CI 42a9360 artifacts (20 files; SHA256SUMS verified; 18 zips testzip OK; Sphinx Documentation.zip replaced with CI HTML incl visual docs/images); recorded in PACKAGE_CHECKSUMS.md; not Stable channel binaries",
+    "final_staging_pk3_sha256": "0add1d029ef39b9f871ede2d90a5829938ea8f9485f862baf86ea59a96d70f8a",
+    "final_staging_full_sha256": "22ac2055717b6bf03d4c356c33fd4fc2f2486e86fd4b336bd2fe7f445b292318",
+    "final_staging_docs_sha256": "f287546eb4dd3962c7f14f186c6c7fe883b97ea7ce3eacd860e34e7134d0b8c7"
   },
   "previous_4_0_0_package_rc1": {
     "pk3_sha256": "e402410965d6d1fa13514b5a335da2a928b6c77d0ea2b4680e2fc98314a0c1b0",
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Sync local commits 42a9360 (+ package checksum commit) to origin/parazit-3.4.0-development; PR #29 CI must pass 25/25 again because docs packaging scripts changed after 452f40b.",
-    "Resolve or explicitly accept residual external/manual gates: Linux/macOS gameplay runtime on real hosts, successful external Python Discord webhook with a valid credential, human campaign playthrough, dedicated heap profiler, production/WAN soak, Windows sanitizer runtime.",
-    "If those gates are cleared, make final Stable metadata commit (project/info.db releaseChannel=stable, CHANGELOG '## 4.0.0 (Stable'), rebuild exact-commit CI packages/Documentation.zip, merge PR #29 into main, tag v4.0.0 and run build-release workflow publish=true; otherwise keep NOT Stable prerelease and report exact blockers.",
-    "Never expose private webhook values/credentials; production server and 3.2.6 Stable remain untouched."
+    "Sync local commits 1278b05 + package checksum commit to origin/parazit-3.4.0-development (remote currently at 42a9360 with CI 25/25 PASS).",
+    "Obtain/accept remaining external/manual gates: Linux/macOS gameplay runtime on real hosts, successful external Python Discord webhook with valid credential, human campaign playthrough, dedicated heap profiler, production/WAN soak, Windows sanitizer runtime.",
+    "If all mandatory gates are cleared, update project/info.db releaseChannel=stable + CHANGELOG Stable heading, rebuild exact-commit CI packages/Sphinx docs, merge PR #29 into main, tag v4.0.0 and publish via build-release workflow; otherwise keep NOT Stable prerelease with exact external intervention list.",
+    "Never expose credentials; production server and 3.2.6 Stable remain untouched."
   ],
   "runtime_evidence_2026_12_25": {
     "przac_retention_fuzz": "build/runtime-przac-400/evidence/result.json",
