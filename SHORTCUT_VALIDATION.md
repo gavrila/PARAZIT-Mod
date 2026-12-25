@@ -56,7 +56,8 @@ Command: `exec = chat ^7A=[a] D=[d] H=[h] K=[k] L=[l] N=[n] P=[p] R=[r] S=[s] T=
 
 - Normal chat: `A=nobody^2 D=^1PRZ^3Tester^2 H=nobody^2 K=^1PRZ^3Tester^2 L=H,1 N=^1PRZ^3Tester^2 P=nobody^2 R=nobody^2 S=100 T=60 W=thompson`
 - `!test4` / `!test4s`: same values with `^7` restoration; `D` and `K` both expanded to `^1PRZ^3Tester^7`. **PASS**
-- Genuinely dead window immediately after `/kill` (fast helper): normal chat `S=0 T=0 W=nothing`; `!test4` and `!test4s` produced the same `S=0 T=0 W=nothing` values plus refreshed `D`/`K`; individual dead-window checks for A/D/H/K/L/P/R/S/T/W matched between normal chat and custom command (`N=R` etc. covered in combined); one timing loop had some `/kill` attempts ignored while already dead, so only the completed pairs are counted above. **PASS for combined and sampled individual pairs; full 11x11 dead-window matrix not exhaustively repeated.**
+- Genuinely dead window immediately after `/kill` (fast helper): normal chat `S=0 T=0 W=nothing`; `!test4` and `!test4s` produced the same `S=0 T=0 W=nothing` values plus refreshed `D`/`K`. **PASS**
+- Dead-window individual pairs, final repeat loop (`evidence/shortcut-dead-individual-server.log`): all 11 shortcuts tested one-by-one in normal chat and custom `!t_<letter>` with matching values: A=nobody, D=^1PRZ^3Tester, H=nobody, K=^1PRZ^3Tester, L=H,1, N=^1PRZ^3Tester, P=nobody, R=nobody, S=0, T=0, W=nothing (custom restores `^7`; normal chat restores `^2`). **PASS all 11 dead-state pairs.**
 
 ### Notes on context values
 
