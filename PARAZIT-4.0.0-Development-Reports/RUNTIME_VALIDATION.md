@@ -19,7 +19,7 @@ Evidence root: `build/runtime-mandatory-400-final/evidence/` (not committed; loc
 | Clan statistics | PASS | `/clan PRZ` returned `No statistics recorded...` before data; after `[PRZ]Tester` completed matches it returned `Clan [PRZ] Wins 0 Losses 4 Kills 1 Deaths 0`, matching `clan_stats`. |
 | Weapon mastery | PASS | `/mastery` returned `Weapon mastery`, `THOMPSON Kills 1 HS 4 Mastery Recruit (0)` and `MP40 Kills 1 HS 0 Mastery Recruit (0)`. |
 | Career profile | PASS | `/career` returned kills/deaths/headshots/assists/objectives, streak, best match, achievements, prestige, daily/weekly, ELO and season; values matched SQLite and later stress-session counts. |
-| Daily/weekly claim commands | PARTIAL | Commands return `Challenge not complete yet: 0 / 1` for a bot-only match because persistent progression deliberately ignores unauthenticated/bot victims; success/idempotency path is covered by `parazit_roadmap_db_test` unit tests, not by a real human-vs-human match here. |
+| Daily/weekly claim commands | PASS | Bot-victim run returned honest `Challenge not complete yet: 0 / 1` (bots excluded). A two-real-client human-vs-human follow-up recorded `progression_pairs` and `player_progress` (daily=1, weekly=1); after match completion client1 received `Weekly challenge reward claimed: +25 XP` and `Daily challenge reward claimed: +10 XP`; repeat claims returned `Reward already claimed for this period.` SQLite `challenge_claims` stored `W2973/weekly` and `D20812/daily`; `admin_audit_log` recorded `player claim_challenge` entries; `quick_check=ok`. Screenshot `client-claims400.png`; logs `*-session5-claims.log`. |
 | Hitmarker size/thickness, headshot label, spectator overlay | NOT TESTED visually | Client accepted `cg_hitmarker*`, `cg_parazitHeadshotLabel=1`, `cg_parazitSpectatorInfo=1` and loaded without error; actual hitmarker/headshot/overlay rendering was not captured or verified in this run (rules/registration tests PASS). |
 | LMS announcement/reward runtime | NOT TESTED | Rules/tests PASS; no real GT_WOLF_LMS match with human survivor was run. |
 | Antilag live toggle | NOT APPLICABLE as live CVAR | `g_antilag` is registered `CVAR_ROM | CVAR_SERVERINFO` (read-only at runtime, configured before start); RCON `set` left it at 1 by design. Client antilag opt-out tests remain from 3.4.0; moving/lean hit registration timing remains NOT TESTED. |
@@ -73,6 +73,5 @@ Notes:
 
 - Objective-driven 3-map campaign playthrough (timelimit-driven rotation PASS above).
 - Moving-target and lean-hit registration timing; server antilag live toggle is not applicable because `g_antilag` is `CVAR_ROM`.
-- Real-human daily/weekly challenge completion + reward claim (bot kills intentionally excluded; command failure path and DB idempotency tests PASS).
 - LMS survivor announcement/reward runtime; snow/rain particle rendering was verified, but full HUD/hitmarker/headshot-label/spectator-overlay visual matrix is not exhausted.
 - Full client FPS/frame-time/network/snapshot/heap profiling; production Web Admin/TLS/soak; PRZAC evidence retention/fuzzing; cross-platform builds/runtime.

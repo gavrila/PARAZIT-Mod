@@ -9,6 +9,8 @@
 #include <game/g_lua.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_roadmap.h>
+#undef min
+#undef max
 #include <algorithm>
 #include <ctime>
 

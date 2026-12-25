@@ -10,6 +10,8 @@
 #include <game/Client.h>
 #include <game/UserManager.h>
 #include <game/Privilege.h>
+#undef min
+#undef max
 #include <ctime>
 #include <algorithm>
 #include <climits>

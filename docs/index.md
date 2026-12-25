@@ -44,6 +44,8 @@ ANTIRUSH
 
 VPN_BLOCKER
 PRZAC
+SERVER_MANAGEMENT
+ROADMAP_FEATURES
 _generated/commands
 _generated/cvars
 _generated/registered-cvars

@@ -1,6 +1,8 @@
 // cg_draw.c -- draw all of the graphical elements during
 // active (after loading) gameplay
 
+#include <algorithm>
+#include <vector>
 #include "parazit_hud_values.h"
 #include "parazit_objective_rules.h"
 #include "parazit_suppression_rules.h"
@@ -11,8 +13,6 @@
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
 #include <bgame/parazit_arsenal.h>
-#include <algorithm>
-#include <vector>
 
 #define STATUSBARHEIGHT 452
 char* BindingFromName(const char *cvar);

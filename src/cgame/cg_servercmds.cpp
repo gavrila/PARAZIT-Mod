@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <climits>
+#include <ctime>
 #include <bgame/parazit_display_name.h>
 #include <bgame/parazit_report_rules.h>
 #include <bgame/parazit_tactical_ping_rules.h>
@@ -13,9 +16,6 @@
 #include <cgame/parazit_client_auth.h>
 #include <bgame/parazit_auth_shared.h>
 #include <cgame/parazit_server_commands_handler.h>
-#include <algorithm>
-#include <climits>
-#include <ctime>
 
 #define SCOREPARSE_COUNT	9
 

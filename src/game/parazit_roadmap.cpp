@@ -6,6 +6,8 @@
 #include <game/parazit_discord_rules.h>
 #include <game/parazit_sysinfo.h>
 
+#undef min
+#undef max
 #include <algorithm>
 #include <chrono>
 #include <ctime>
