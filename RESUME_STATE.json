@@ -8,7 +8,7 @@
   "pushed": true,
   "published": "prerelease_only_not_stable",
   "stable_3_2_6_untouched": true,
-  "current_task": "4.0.0 final validation: automated gates, authorized live Discord native delivery, real-client LAST STAND/weather/competitive commands, two-real-client human-vs-human daily/weekly reward claim success, full 3-map campaign rotation, progressive 63+client stress and lifecycle/integrity checks completed; branch pushed and draft PR #29 opened for CI; final local package rebuilt; remaining Stable gates and publication decision recorded below",
+  "current_task": "4.0.0 hardening runtime validation completed locally: PRZAC evidence retention + network fuzz, Web Admin TLS extended staging soak, Discord Python CLI delivery fix, moving/lean hitbox modes 4-6, manual weapon-fire destructible prop, ET 2.60b capability-less spawn, objective-driven campaign loop, hitmarker/headshot/spectator visual matrix, client/server/network profiling; remaining external/CI gates documented in KNOWN_ISSUES.md",
   "running_processes": [],
   "github": {
     "branch_pushed": "origin/parazit-3.4.0-development",
@@ -55,17 +55,25 @@
     "Final automated gates: generators 453 server CVARs (401 configurable; server.cfg 32, parazit.cfg 424, server-private.cfg 10), 534 client registrations/499 names, 87 PRZAC rules, 1564 history records; CTest 26/26 x64 Release (x86 Release and x64 Debug retain 25/25 with new PRZAC fuzz test PASS individually); Python 72 tests/71 pass/1 known Windows crash_supervisor error; configuration 5/5; UI 7/7; production fixes 5/5",
     "Final local 4.0.0 package clean rebuild build/release-4.0.0-rc2: PK3 345 files SHA-256 428ba24e2f754b7e60b81936371186ecac1a23d0388395b6d2957e5bc3a54f98; ZIP 107 entries SHA-256 e25a321cf1b0e610c843a7c08ade3765045eeeb13975cf1f7d496bd7084b019e; no real webhook pattern/private/runtime entries",
     "CI portability fixes: guarded q_shared min/max macros before C++ standard algorithm headers on GCC/MinGW in game/cgame sources; included standard headers before ET macros in affected game/cgame translation units; guarded exception path in parazit_discord.cpp for WASM/Android; added SERVER_MANAGEMENT/ROADMAP_FEATURES to Sphinx toctree",
-    "Cross-platform GitHub Actions PR #29 CI PASS at bbfe398: Windows x86/x64, Linux x86_64/i386/ARM64, Alpine musl x86_64, macOS Intel/Apple Silicon universal + glibc load checks, Android arm64-v8a/armeabi-v7a/x86/x86_64, WebAssembly cgame/ui/game, quick Linux, unified release package, Sphinx docs (run 51779794985)"
+    "Cross-platform GitHub Actions PR #29 CI PASS at bbfe398: Windows x86/x64, Linux x86_64/i386/ARM64, Alpine musl x86_64, macOS Intel/Apple Silicon universal + glibc load checks, Android arm64-v8a/armeabi-v7a/x86/x86_64, WebAssembly cgame/ui/game, quick Linux, unified release package, Sphinx docs (run 51779794985)",
+    "PRZAC runtime evidence: real client admin !ss 0 85 saved valid JPEG+metadata retained across server restart; log retention pruned 2020 row; 150 malformed/random/oversized/partial TCP payloads + 30 concurrent malformed connections left isolated server alive and getstatus reporting PARAZIT-Mod 4.0.0 (build/runtime-przac-400, build/runtime-przac-evidence-400)",
+    "Web Admin TLS staging soak PASS: 60 s HTTPS against isolated SQLite + live RCON, 2,402/2,402 HTTP 200 responses (1,824 healthz + 289 API + 289 dashboard), 0 errors, RSS 26.8->28.4MB, backup quick_check ok (68 users), live cvar set verified, audit/backup/config persisted across restart (build/runtime-webadmin-400); production long-duration soak NOT TESTED",
+    "Discord Python companion CLI delivery PASS + bug fix: --once/shutdown no longer drops queued events (wait_idle tracks in-flight); real CLI delivered 7 event kinds to loopback mock (8 HTTP requests incl 429 Retry-After retry), forum thread_name, allowed_mentions.parse=[], native event skipped, log secret redacted; regression test added, roadmap services 17/17 PASS (build/runtime-discord-python-400)",
+    "Hitbox moving target + lean hit registration PASS for modes 4/5/6: real client + Omni-Bot moving ~120 u/s and lean leanf=+/-23.3, hits in HEAD/TORSO/TORSO_LEFT/ARM_*/HAND_* with ALIGNED/ORIENTED_CUBOID and antilag snap.lerp delta 9-61 ms (build/runtime-hitbox-400)",
+    "Manual player weapon-fire destructible prop destruction PASS: real client 20 lclick shots destroyed moved prop 274 (inuse=false, health/eType nil), no Lua G_Damage used for weapon path (build/runtime-destructible-weapon-400)",
+    "ET 2.60b capability-less in-game spawn PASS: real ET 2.60b client with test-only 4.0.0 capability-less cgame variant (parazit_tinfo=0/parazit_dropack=0/ncsproto=0) spawned Allies health 100 team 2 weapon 8, HUD screenshot; map_restart re-authenticated existing SQLite user and respawned; variant NOT shipped (build/runtime-et260-nocap-spawn-400)",
+    "Objective-driven campaign PASS: radar->oasis->goldrush->radar loop via actual map-script objectives (radar doors + 2 truck_exitpoint deliveries; oasis pak75_clip_1/2 destroyed; goldrush 2 goldbar deliveries + truck_enabler/truck escape path allies_win), cmap 0->1->2->0, Exit: Wolf EndRound. each map, no Timelimit hit (build/runtime-campaign-objective-400)",
+    "Visual matrix PASS: hitmarker-head.png enlarged pink corner marker + HEADSHOT label, hitmarker-body.png enlarged cyan corner marker, spectator-overlay.png testbot Axis 3000 HP + Following Schutze testbot [Soldier], FPS 121-125; isolated visual test used empty forcecvar policy because shipped template pins cg_hitmarker 0 (build/runtime-visual-400)",
+    "Profiling measured axes PASS: client 121-125 FPS; server Lua frame callback 439 samples/20s avg 50.00ms p50 48 p95 56 p99 60 max 75ms at sv_fps 20; UDP proxy c2s 2.90KB/s 125pkt/s, s2c 1.14KB/s 20pkt/s avg 57.0B max 303B; server private 242.3->242.1MB and 242.23/242.45/242.46MB across 3 map_restart cycles; client private 542.8->542.7MB (build/runtime-perf-400); dedicated heap profiler NOT TESTED",
+    "Local regression after Discord/visual work: native Windows Discord test PASS; CTest x64 Release 26/26 PASS; Python discovery 73 tests/72 pass/1 known Windows crash_supervisor error; roadmap_services_test 17/17 PASS",
+    "POSIX loopback libcurl Discord test + native Unix workflow step added in local commit; CI run for these additions pending next push; prior Linux TSan + ASan/LSan/UBSan CI steps PASS at 8800fec (Quick Linux run 51823693197)"
   ],
   "remaining_blockers": [
-    "cross-platform runtime validation (CI builds/load checks PASS on Windows, Linux x86_64/i386/ARM64, Alpine musl, macOS Intel/Apple Silicon, Android, WASM; Linux/macOS libcurl native Discord runtime and cross-platform gameplay runtime NOT TESTED)",
-    "full client FPS/frame-time/network/snapshot/bot-internal/heap profiling; 4.0.0 stress stages are shorter than 3.4.0 extended baseline",
-    "moving-target and lean-hit registration timing; full hitmarker/headshot-label/spectator-overlay visual matrix; manual weapon-fire destructible prop destruction (scripted engine-damage destruction PASS; LMS runtime PASS)",
-    "objective-capture-driven 3-map campaign playthrough (timelimit-driven rotation PASS)",
-    "capability-less ET 2.60b in-game spawn variant",
-    "production Web Admin deployment/TLS/soak; Python companion real Discord delivery",
-    "PRZAC screenshot/evidence retention, malicious-client fuzz, packet loss/reorder injection (separate 4.0.0 restore PASS)",
-    "mandatory gates incomplete -> 4.0.0 NOT declared Stable; publication decision remains pending"
+    "cross-platform gameplay runtime validation on Linux/macOS (CI builds/load/sanitizer checks PASS; new POSIX libcurl loopback tests and build-native-unix native loopback step await next pushed CI run)",
+    "external Python Discord webhook delivery (loopback mock CLI delivery PASS); production/long-duration Web Admin TLS soak; packet loss/reorder injection and full upgrade/rollback matrix",
+    "dedicated heap profiler leak-free proof and fine-grained snapshot-vs-command/bot-internal timing (runtime memory/byte-rate/frame samples and ASan/LSan native tests PASS; no leak-free claim)",
+    "manual human objective playthrough on every campaign map (isolated Lua/map-script objective harness PASS; timelimit rotation PASS)",
+    "next pushed CI for final local commits and final exact-commit release package rebuild/checksums; final Stable approval/publication decision"
   ],
   "package": {
     "directory": "build/release-4.0.0-rc2",
@@ -93,9 +101,21 @@
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Push the documentation-only destructible-prop evidence follow-up commit and confirm final PR #29 checks pass on the final head (06e543e already 25/25 green including Linux TSan).",
-    "Before Stable: resolve cross-platform runtime validation, profiling, moving/lean hitbox, objective-driven campaign, ET260 capability-less spawn, remaining runtime visuals/destructibles and production service validation.",
-    "Stable tag/release remains withheld; prerelease v4.0.0-rc2 (NOT Stable) assets correspond to pre-hardening commit a8c4c71 and must be rebuilt for any final release from the final validated head.",
-    "Never expose private webhook values; no real credential appears in Git, reports, logs or release assets."
-  ]
+    "Commit local hardening/runtime evidence and documentation; push if permissions allow, otherwise keep local commits and report manual sync command.",
+    "Run next CI for exact head including new POSIX libcurl loopback tests and build-native-unix native loopback step; inspect Linux/macOS results.",
+    "Rebuild final release package from validated head and refresh checksums if all mandatory gates pass; otherwise keep NOT Stable and prerelease, reporting exact external intervention needed.",
+    "Never expose private webhook values or credentials; production server and 3.2.6 Stable remain untouched."
+  ],
+  "runtime_evidence_2026_12_25": {
+    "przac_retention_fuzz": "build/runtime-przac-400/evidence/result.json",
+    "przac_screenshot_evidence": "build/runtime-przac-evidence-400/evidence/result.json",
+    "webadmin_tls_staging_soak": "build/runtime-webadmin-400/evidence/result.json",
+    "discord_python_cli": "build/runtime-discord-python-400/evidence/result.json",
+    "hitbox_moving_lean": "build/runtime-hitbox-400/evidence/result.json",
+    "destructible_weapon_fire": "build/runtime-destructible-weapon-400/evidence/result.json",
+    "et260_capabilityless_spawn": "build/runtime-et260-nocap-spawn-400/evidence/result.json",
+    "campaign_objective": "build/runtime-campaign-objective-400/evidence/result.json",
+    "visual_matrix": "build/runtime-visual-400/evidence/result.json",
+    "perf_runtime": "build/runtime-perf-400/evidence/result.json"
+  }
 }

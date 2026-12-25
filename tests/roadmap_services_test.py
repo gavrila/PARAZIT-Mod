@@ -271,6 +271,62 @@ class DiscordTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_cli_once_drains_queued_delivery(self):
+        received = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                body = self.rfile.read(length).decode()
+                received.append((self.path, json.loads(body)))
+                if len(received) == 1:
+                    self.send_response(429)
+                    self.send_header("Retry-After", "0.05")
+                else:
+                    self.send_response(204)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            with tempfile.TemporaryDirectory() as temp:
+                events = Path(temp) / "parazit-events.jsonl"
+                events.write_text(
+                    json.dumps({"kind": "kill", "actor": "A", "detail": "B"}) + "\n" +
+                    json.dumps({"kind": "join", "actor": "C", "detail": "Allies"}) + "\n" +
+                    json.dumps({"kind": "kill", "actor": "Native", "detail": "Skipped",
+                                "nativeDiscord": True}) + "\n",
+                    encoding="utf-8")
+                env = dict(os.environ)
+                env.update({
+                    "PYTHONPATH": str(ROOT),
+                    "PARAZIT_DISCORD_WEBHOOK": f"http://127.0.0.1:{port}/webhook-secret-token",
+                    "PARAZIT_DISCORD_RATE_LIMIT_MS": "10",
+                    "PARAZIT_DISCORD_MAX_RETRIES": "2",
+                })
+                proc = subprocess.run(
+                    [sys.executable, "-m", "services.parazit_services.discord",
+                     "--events", str(events), "--once", "--poll", "0.1"],
+                    cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=20)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertNotIn("webhook-secret-token", proc.stdout + proc.stderr)
+            self.assertEqual(len(received), 3)
+            contents = [payload.get("content") for _, payload in received]
+            self.assertIn("**Kill** A -> B", contents)
+            self.assertIn("**Player joined** C Allies", contents)
+            self.assertFalse(any("Skipped" in str(content) for content in contents))
+            self.assertTrue(all(payload.get("allowed_mentions") == {"parse": []}
+                                for _, payload in received))
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 class FakeProcess:
     def __init__(self, exit_on_poll=None):

@@ -159,6 +159,7 @@ class DiscordNotifier:
         self.log = log or (lambda level, message: None)
         self._queue: "queue.Queue[dict]" = queue.Queue(maxsize=128)
         self._results = []
+        self._inflight = 0
         self._lock = threading.Lock()
         self._last_send = 0.0
         self._stop = threading.Event()
@@ -216,11 +217,20 @@ class DiscordNotifier:
                 continue
             if item is None:
                 break
-            result = self._deliver(item)
             with self._lock:
-                self._results.append(result)
-                if len(self._results) > 256:
-                    self._results = self._results[-256:]
+                self._inflight += 1
+            result = {"kind": item["kind"], "ok": False, "status": 0, "attempts": 0,
+                      "diagnostic": "unexpected delivery error"}
+            try:
+                result = self._deliver(item)
+            except Exception:
+                self.log("warning", f"discord delivery crashed kind={item['kind']}")
+            finally:
+                with self._lock:
+                    self._results.append(result)
+                    if len(self._results) > 256:
+                        self._results = self._results[-256:]
+                    self._inflight -= 1
 
     def _deliver(self, item):
         payload = build_payload(item["content"], thread_name=self.thread_name)
@@ -256,7 +266,9 @@ class DiscordNotifier:
     def wait_idle(self, timeout: float = 5.0) -> bool:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            if self._queue.empty():
+            with self._lock:
+                busy = self._inflight > 0 or not self._queue.empty()
+            if not busy:
                 return True
             time.sleep(0.01)
         return False
@@ -337,11 +349,13 @@ def main(argv=None):
         while True:
             tailer.poll_once()
             if args.once:
+                notifier.wait_idle(15.0)
                 break
             time.sleep(max(0.1, args.poll))
     except KeyboardInterrupt:
         pass
     finally:
+        notifier.wait_idle(10.0)
         notifier.stop()
     return 0
 

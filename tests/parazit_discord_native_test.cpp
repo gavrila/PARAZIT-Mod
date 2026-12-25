@@ -19,6 +19,12 @@
 #endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#elif !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <poll.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #endif
 
 static void check(bool condition, const char* message) {
@@ -45,7 +51,6 @@ static std::vector<parazit::discord::SendResult> waitResults(parazit::discord::S
     return all;
 }
 
-#if defined(_WIN32)
 static std::string HttpReply(int status, const std::string& extraHeaders = std::string()) {
     std::string response = "HTTP/1.1 " + std::to_string(status) + " Status\r\n";
     response += extraHeaders;
@@ -53,6 +58,7 @@ static std::string HttpReply(int status, const std::string& extraHeaders = std::
     return response;
 }
 
+#if defined(_WIN32)
 struct ScriptedHttpServer {
     SOCKET listener = INVALID_SOCKET;
     unsigned short port = 0;
@@ -204,6 +210,179 @@ struct SlowHttpServer {
             listener = INVALID_SOCKET;
         }
         WSACleanup();
+    }
+    ~SlowHttpServer() { stop(); }
+};
+#elif !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+static void ClosePosixSocket(int& socketFd) {
+    if (socketFd >= 0) {
+        ::shutdown(socketFd, SHUT_RDWR);
+        ::close(socketFd);
+        socketFd = -1;
+    }
+}
+
+static int CreateLoopbackListener(unsigned short& port) {
+    int listener = ::socket(AF_INET, SOCK_STREAM, 0);
+    if (listener < 0) return -1;
+    int reuse = 1;
+    ::setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    address.sin_port = 0;
+    if (::bind(listener, reinterpret_cast<sockaddr*>(&address), sizeof(address)) != 0 ||
+        ::listen(listener, 8) != 0) {
+        ::close(listener);
+        return -1;
+    }
+    sockaddr_in bound{};
+    socklen_t length = sizeof(bound);
+    if (::getsockname(listener, reinterpret_cast<sockaddr*>(&bound), &length) != 0) {
+        ::close(listener);
+        return -1;
+    }
+    port = ntohs(bound.sin_port);
+    return listener;
+}
+
+static bool ReadPosixHttpRequest(int client, std::string& body) {
+    std::string data;
+    char buffer[4096];
+    size_t headerEnd = std::string::npos;
+    size_t contentLength = 0;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (std::chrono::steady_clock::now() < deadline) {
+        if (headerEnd == std::string::npos) {
+            headerEnd = data.find("\r\n\r\n");
+            if (headerEnd != std::string::npos) {
+                std::string headers = data.substr(0, headerEnd);
+                for (char& c : headers) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+                const auto pos = headers.find("content-length:");
+                if (pos != std::string::npos) {
+                    contentLength = static_cast<size_t>(std::strtoul(headers.c_str() + pos + 15, nullptr, 10));
+                }
+            }
+        }
+        if (headerEnd != std::string::npos && data.size() >= headerEnd + 4 + contentLength) {
+            body = data.substr(headerEnd + 4, contentLength);
+            return true;
+        }
+        const ssize_t read = ::recv(client, buffer, sizeof(buffer), 0);
+        if (read <= 0) return false;
+        data.append(buffer, static_cast<size_t>(read));
+        if (data.size() > 65536) return false;
+    }
+    return false;
+}
+
+struct ScriptedHttpServer {
+    int listener = -1;
+    unsigned short port = 0;
+    std::vector<std::string> responses;
+    std::vector<std::string> bodies;
+    std::vector<long long> acceptMs;
+    std::mutex mutex;
+    std::thread thread;
+
+    explicit ScriptedHttpServer(std::vector<std::string> scripted) : responses(std::move(scripted)) {}
+
+    bool start() {
+        listener = CreateLoopbackListener(port);
+        if (listener < 0) return false;
+        thread = std::thread(&ScriptedHttpServer::run, this);
+        return true;
+    }
+
+    void run() {
+        for (size_t i = 0; i < responses.size(); ++i) {
+            pollfd entry{};
+            entry.fd = listener;
+            entry.events = POLLIN;
+            const int ready = ::poll(&entry, 1, 5000);
+            if (ready <= 0) break;
+            const long long at = NowMs();
+            int client = ::accept(listener, nullptr, nullptr);
+            if (client < 0) break;
+            std::string body;
+            ReadPosixHttpRequest(client, body);
+            {
+                std::lock_guard<std::mutex> lock(mutex);
+                bodies.push_back(body);
+                acceptMs.push_back(at);
+            }
+            const std::string& response = responses[i];
+            size_t sent = 0;
+            while (sent < response.size()) {
+                const ssize_t written = ::send(client, response.data() + sent,
+                                                response.size() - sent, MSG_NOSIGNAL);
+                if (written <= 0) break;
+                sent += static_cast<size_t>(written);
+            }
+            ::close(client);
+        }
+    }
+
+    std::string url() const { return "http://127.0.0.1:" + std::to_string(port) + "/webhook"; }
+
+    long long elapsedMs() {
+        std::lock_guard<std::mutex> lock(mutex);
+        if (acceptMs.size() < 2) return -1;
+        return acceptMs[1] - acceptMs[0];
+    }
+
+    void stop() {
+        ClosePosixSocket(listener);
+        if (thread.joinable()) thread.join();
+    }
+    ~ScriptedHttpServer() { stop(); }
+};
+
+struct SlowHttpServer {
+    int listener = -1;
+    int client = -1;
+    unsigned short port = 0;
+    std::atomic<bool> accepted{false};
+    std::mutex mutex;
+    std::condition_variable cv;
+    bool stopRequested = false;
+    std::thread thread;
+
+    bool start() {
+        listener = CreateLoopbackListener(port);
+        if (listener < 0) return false;
+        thread = std::thread(&SlowHttpServer::run, this);
+        return true;
+    }
+
+    void run() {
+        pollfd entry{};
+        entry.fd = listener;
+        entry.events = POLLIN;
+        if (::poll(&entry, 1, 5000) <= 0) return;
+        client = ::accept(listener, nullptr, nullptr);
+        accepted.store(client >= 0);
+        if (client < 0) return;
+        {
+            std::unique_lock<std::mutex> lock(mutex);
+            cv.wait_for(lock, std::chrono::seconds(6), [this] { return stopRequested; });
+        }
+        if (client >= 0) {
+            ::close(client);
+            client = -1;
+        }
+    }
+
+    std::string url() const { return "http://127.0.0.1:" + std::to_string(port) + "/slow"; }
+
+    void stop() {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            stopRequested = true;
+        }
+        cv.notify_all();
+        if (thread.joinable()) thread.join();
+        ClosePosixSocket(listener);
     }
     ~SlowHttpServer() { stop(); }
 };
@@ -571,6 +750,88 @@ int main() {
         service.stop();
         const long long elapsed = NowMs() - started;
         check(elapsed < 1500, "stop cancels active native HTTP request promptly");
+        server.stop();
+    }
+#elif !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+    {
+        ScriptedHttpServer server({HttpReply(429, "Retry-After: 0.85\r\n"), HttpReply(204)});
+        check(server.start(), "start local mock Discord HTTP server (POSIX)");
+        Service service;
+        service.configure(2, 250, 3000);
+        check(service.supported(), "native libcurl transport supported");
+        uint64_t id = 0;
+        check(service.submit(server.url(), "hello native curl", &id), "submit to local mock endpoint");
+        const auto results = waitResults(service, 1, 8000);
+        check(results.size() == 1 && results[0].ok && results[0].attempts == 2 &&
+              results[0].httpStatus == 204, "libcurl transport honored 429 retry then 204");
+        const long long elapsed = server.elapsedMs();
+        size_t bodyCount = 0;
+        std::string firstBody;
+        {
+            std::lock_guard<std::mutex> lock(server.mutex);
+            bodyCount = server.bodies.size();
+            if (!server.bodies.empty()) firstBody = server.bodies[0];
+        }
+        check(elapsed >= 700, "libcurl transport honored fractional Retry-After elapsed delay");
+        check(bodyCount == 2 &&
+              firstBody.find("\"content\":\"hello native curl\"") != std::string::npos &&
+              firstBody.find("allowed_mentions") != std::string::npos,
+              "libcurl request contained JSON payload");
+        service.stop();
+        server.stop();
+    }
+    {
+        const std::vector<std::pair<std::string, std::string>> cases = {
+            {"missing", std::string()},
+            {"malformed", "Retry-After: soon\r\n"},
+            {"oversized", "Retry-After: " + std::string(40, '9') + "\r\n"}
+        };
+        for (const auto& item : cases) {
+            ScriptedHttpServer server({HttpReply(429, item.second), HttpReply(204)});
+            check(server.start(), "start libcurl Retry-After test server");
+            Service service;
+            service.configure(1, 250, 3000);
+            check(service.submit(server.url(), "curl retry-after " + item.first, nullptr),
+                  "submit libcurl retry-after case");
+            const auto results = waitResults(service, 1, 8000);
+            check(results.size() == 1 && results[0].ok && results[0].attempts == 2,
+                  "libcurl Retry-After case retried and succeeded");
+            const long long elapsed = server.elapsedMs();
+            check(elapsed >= 400 && elapsed < 2000,
+                  "libcurl missing/malformed/oversized Retry-After uses bounded fallback");
+            service.stop();
+            server.stop();
+        }
+    }
+    {
+        SlowHttpServer server;
+        check(server.start(), "start slow HTTP server for libcurl timeout");
+        {
+            Service service;
+            service.configure(0, 250, 500);
+            check(service.submit(server.url(), "slow timeout", nullptr), "submit libcurl slow timeout");
+            const auto results = waitResults(service, 1, 5000);
+            check(results.size() == 1 && !results[0].ok && results[0].attempts == 1,
+                  "libcurl slow endpoint times out with bounded attempts");
+            service.stop();
+        }
+        server.stop();
+    }
+    {
+        SlowHttpServer server;
+        check(server.start(), "start slow HTTP server for libcurl cancellation");
+        Service service;
+        service.configure(0, 250, 5000);
+        check(service.submit(server.url(), "slow cancel", nullptr), "submit libcurl slow cancellation");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+        while (!server.accepted.load() && std::chrono::steady_clock::now() < deadline) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        check(server.accepted.load(), "slow server accepted libcurl request");
+        const long long started = NowMs();
+        service.stop();
+        const long long elapsed = NowMs() - started;
+        check(elapsed < 1500, "stop cancels active libcurl HTTP request promptly");
         server.stop();
     }
 #endif

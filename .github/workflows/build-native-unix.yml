@@ -195,6 +195,18 @@ jobs:
         if: matrix.platform == 'linux64'
         run: bash tests/run_parazit_keys.sh
 
+      - name: Test native Discord libcurl transport against loopback mock
+        if: ${{ !(runner.os == 'macOS' && matrix.arch == 'arm64') }}
+        env:
+          PROBE_CXX: ${{ matrix.compiler }}
+          PROBE_FLAGS: ${{ matrix.flags }}
+        run: |
+          mkdir -p build/discord-ci
+          "$PROBE_CXX" $PROBE_FLAGS -std=c++17 -O1 -pthread -Isrc \
+            tests/parazit_discord_native_test.cpp src/game/parazit_discord.cpp \
+            -lcurl -o build/discord-ci/parazit_discord_native_test
+          build/discord-ci/parazit_discord_native_test
+
       - name: Check VPN worker and load server module
         timeout-minutes: 2
         env:

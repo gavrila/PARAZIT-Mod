@@ -1,6 +1,6 @@
 # Roadmap features 3.5.0 – 4.0.0 (local integration)
 
-Status: **implemented in local source and automated tests; 4.0.0 NOT declared Stable.** Runtime smoke tests cover the server-side console/RCON, SQLite migration, event/audit export, backup and Web Admin logic. Full in-game client visual/network validation of every new gameplay feature (hitmarker/headshot label, weather particles, spectator overlay, destructive props) on all clients/maps is NOT TESTED.
+Status: **implemented in local source and automated tests; 4.0.0 NOT declared Stable.** Runtime validation now includes isolated real-client checks for the hitmarker size/thickness/headshot label, spectator overlay, weather particles, destructible prop weapon-fire destruction, objective-driven campaign loop, moving/lean hit registration and ET 2.60b capability-less spawn; see `PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md` and `build/runtime-*` local evidence. Non-Windows gameplay runtime, external Python Discord webhook delivery, production Web Admin soak and packet-fault injection remain NOT TESTED.
 
 ## 3.5.0 Gameplay and performance
 

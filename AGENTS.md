@@ -240,3 +240,13 @@ The following policy is in effect (from user directive) and must be followed:
 - Communicate with the maintainer exclusively in Romanian for all messages, explanations, progress reports and test reports.
 - Keep source code, code comments, Git commit messages and public repository documentation in English.
 - This rule persists across restarts, model changes and session resumes. Do not delete or overwrite existing instructions.
+
+## PARAZIT-Mod 4.0.0 Stable autonomous completion mandate (permanent)
+
+- Single objective: complete, validate and publish PARAZIT-Mod 4.0.0 Stable from branch `parazit-3.4.0-development` / PR #29, preserving 3.2.6 Stable and never modifying the production server.
+- Work continuously through TASKS.md, KNOWN_ISSUES.md and RESUME_STATE.json without routine confirmations, intermediate stops or waiting for the maintainer between phases.
+- Use local isolated servers/clients and staging infrastructure for runtime validation; use GitHub Actions for Linux/macOS/sanitizer validation when local infrastructure is unavailable.
+- Never claim PASS without real evidence; record blockers and continue independent work.
+- Commits use authorized identity `gavrila`. If git push is denied by tool policy, keep local commits and continue; never bypass permissions or expose credentials.
+- Publish Stable only after every mandatory gate passes for the exact commit; otherwise keep prerelease and document the exact external intervention required.
+- Communicate with the maintainer exclusively in Romanian; keep code, comments, commits and public documentation in English.
