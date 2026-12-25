@@ -22,6 +22,7 @@
 #endif
 #endif
 
+#include <algorithm>
 #include <sstream>
 #include <fstream>
 #include <cstdio>

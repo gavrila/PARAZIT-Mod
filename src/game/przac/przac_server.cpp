@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <bgame/parazit_display_name.h>
 #include <bgame/parazit_compat.h>
 #include <filesystem>
