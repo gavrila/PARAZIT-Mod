@@ -1,14 +1,14 @@
 {
   "updated": "2026-12-25",
   "latest_code_commit": "92b79421256320b7beb5614c710c5715f1960eeb",
-  "latest_push_status": "remote origin/parazit-3.4.0-development at 92b7942; PR #29 CI 25/25 checks PASS at 92b7942",
+  "latest_push_status": "local extended-validation commit 42a9360 + package checksum commit; git push denied by tool configuration policy; remote origin/parazit-3.4.0-development currently at 452f40b; manual sync required: git push origin HEAD:parazit-3.4.0-development; PR #29 CI 25/25 PASS at 452f40b",
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
   "pushed": true,
   "published": "prerelease_only_not_stable",
   "stable_3_2_6_untouched": true,
-  "current_task": "4.0.0 extended validation completed: clean 480 s/30-bot+fault soak, 600 s Web Admin HTTPS soak, 3.2.6/v2 upgrade-rollback-DB integrity matrix, PRZAC authenticated protocol fuzz, Discord invalid-URL HTTPS probe, docs image/package readiness, PR #29 CI 25/25 at 452f40b; remaining external/manual gates documented",
+  "current_task": "4.0.0 extended validation completed and documented; all-platform staging packages + visual Sphinx documentation + SHA256 prepared; local commits ahead of remote (push blocked by policy); Stable withheld because external/manual residual gates remain (non-Windows gameplay runtime, external Python Discord credential, manual campaign playthrough, heap profiler, production/WAN soak, Windows sanitizer)",
   "running_processes": [],
   "github": {
     "branch_pushed": "origin/parazit-3.4.0-development",
@@ -32,10 +32,10 @@
     "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
     "prerelease_verified": true,
     "stable_release_published": false,
-    "local_commit_ahead_of_remote": null,
-    "push_status": "remote_at_92b7942_25_of_25_ci_green",
+    "local_commit_ahead_of_remote": "42a9360",
+    "push_status": "blocked_by_configuration_policy",
     "latest_ci_commit": "452f40b",
-    "latest_ci_status": "25/25 checks PASS at 452f40b (Build Documentation, Quick Linux x64, Quick Mixed, Multi-Platform)",
+    "latest_ci_status": "25/25 checks PASS at 452f40b",
     "ci_452f40b_multiplatform_run": "51846931231",
     "ci_452f40b_docs_run": "51846931187"
   },
@@ -115,16 +115,22 @@
     "latest_ci_artifact_dir": "build/ci-452f40b-release",
     "latest_ci_pk3_sha256": "a52148f2c6daf577a8eb3a0b2d3926d84e893861986a78fbcdadf088b1b3e56f",
     "latest_ci_pk3_size": 27361238,
-    "latest_ci_pk3_files": 363
+    "latest_ci_pk3_files": 363,
+    "final_staging_dir": "build/release-4.0.0-final/release",
+    "final_staging_files": 20,
+    "final_staging_notes": "All-platform staging packages built from 452f40b CI modules + current docs/tree with updated visual docs Sphinx HTML; local SHA256SUMS verified; not Stable channel binaries",
+    "final_staging_pk3_sha256": "cb5932645877023e0ee52afc91e5e1a1999df553407d7026676eef6a11cbb87e",
+    "final_staging_full_sha256": "d5564d2d95f2df98aa750d289a6c1ab09f13e2aa84803819f07be3756ad0cbbe",
+    "final_staging_docs_sha256": "1ec854b6a3237d6bc930ea20bd5d714f60bb9b2e15d60a3b861469cbe2fef84c"
   },
   "previous_4_0_0_package_rc1": {
     "pk3_sha256": "e402410965d6d1fa13514b5a335da2a928b6c77d0ea2b4680e2fc98314a0c1b0",
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Push local docs/validation commit (or maintainer sync) and verify PR #29 CI 25/25 including new image-copy claim/package docs changes.",
-    "Decide/obtain external interventions for residual gates: real external Python Discord credential test, Linux/macOS gameplay machine, human campaign playthrough, dedicated heap profiler, production/WAN testing, Windows sanitizer runtime.",
-    "If all mandatory gates are approved for the exact final commit, update releaseChannel=stable + CHANGELOG Stable heading, rebuild/verify all-platform package + Sphinx Documentation.zip, merge PR #29 into main, tag v4.0.0 and publish via build-release workflow with explicit authorization; otherwise keep NOT Stable prerelease and report exact blockers.",
+    "Sync local commits 42a9360 (+ package checksum commit) to origin/parazit-3.4.0-development; PR #29 CI must pass 25/25 again because docs packaging scripts changed after 452f40b.",
+    "Resolve or explicitly accept residual external/manual gates: Linux/macOS gameplay runtime on real hosts, successful external Python Discord webhook with a valid credential, human campaign playthrough, dedicated heap profiler, production/WAN soak, Windows sanitizer runtime.",
+    "If those gates are cleared, make final Stable metadata commit (project/info.db releaseChannel=stable, CHANGELOG '## 4.0.0 (Stable'), rebuild exact-commit CI packages/Documentation.zip, merge PR #29 into main, tag v4.0.0 and run build-release workflow publish=true; otherwise keep NOT Stable prerelease and report exact blockers.",
     "Never expose private webhook values/credentials; production server and 3.2.6 Stable remain untouched."
   ],
   "runtime_evidence_2026_12_25": {
@@ -164,5 +170,5 @@
     "tests": "tests/visual_docs_test.py 5/5 PASS; config release 5/5 PASS; full Python discovery 78 tests / 77 pass / 1 known Windows crash_supervisor error",
     "ci_92b7942": "25/25 checks PASS (run 51843517674 rerun passed macOS arm64; docs 51843517614; Quick Linux 51843517668; Quick Mixed 51843517737)"
   },
-  "latest_local_commit": "92b79421256320b7beb5614c710c5715f1960eeb"
+  "latest_local_commit": "42a9360"
 }
