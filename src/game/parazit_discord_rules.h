@@ -51,9 +51,17 @@ inline std::string JsonEscape(const std::string& input, size_t maxBytes = 1800) 
     return out;
 }
 
-inline std::string BuildPayload(const std::string& content, const std::string& username = "PARAZIT-Mod") {
-    return "{\"username\":\"" + JsonEscape(username, 80) + "\",\"content\":\"" +
-           JsonEscape(content) + "\",\"allowed_mentions\":{\"parse\":[]}}";
+inline std::string BuildPayload(const std::string& content, const std::string& username = "PARAZIT-Mod",
+                                const std::string& threadName = std::string()) {
+    std::string payload = "{\"username\":\"" + JsonEscape(username, 80) + "\",\"content\":\"" +
+           JsonEscape(content) + "\",\"allowed_mentions\":{\"parse\":[]}";
+    if (!threadName.empty()) {
+        // Forum-channel webhooks require thread_name (creates a forum post) or
+        // thread_id. Configurable so normal text-channel webhooks stay unchanged.
+        payload += ",\"thread_name\":\"" + JsonEscape(threadName, 100) + "\"";
+    }
+    payload += "}";
+    return payload;
 }
 
 inline bool HostIsLocal(const std::string& host) {

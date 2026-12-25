@@ -183,6 +183,10 @@ class DiscordTests(unittest.TestCase):
             url = f"http://127.0.0.1:{port}/webhook"
             notifier = discord.DiscordNotifier(default_url=url, max_retries=2,
                                                min_interval=0.0, base_backoff=0.01, timeout=2.0)
+            unicode_payload = discord.build_payload("^1PA^3RAZ^4IT^2 știință ✓ @everyone")
+            self.assertEqual(json.loads(unicode_payload)["allowed_mentions"], {"parse": []})
+            self.assertIn("știință ✓", json.loads(unicode_payload)["content"])
+            self.assertIn("^1PA^3RAZ^4IT^2", json.loads(unicode_payload)["content"])
             with tempfile.TemporaryDirectory() as temp:
                 events = Path(temp) / "events.jsonl"
                 events.write_text(json.dumps({"kind": "kill", "actor": "A", "detail": "B"}) + "\n" +
@@ -192,6 +196,9 @@ class DiscordTests(unittest.TestCase):
                 self.assertEqual(tailer.poll_once(), 1)
                 with events.open("a", encoding="utf-8") as handle:
                     handle.write('chat", "actor": "A", "detail": "tail"}\n')
+                    # Native integration already queued this line: companion must skip it.
+                    handle.write(json.dumps({"kind": "kill", "actor": "Native", "detail": "Queued",
+                                             "nativeDiscord": True}) + "\n")
                 self.assertEqual(tailer.poll_once(), 1)
                 self.assertTrue(notifier.wait_idle(3.0))
                 deadline = time.time() + 3

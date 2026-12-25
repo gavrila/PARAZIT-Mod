@@ -79,9 +79,12 @@ def _escape_json(value: str, limit: int = 1800) -> str:
     return "".join(out)
 
 
-def build_payload(content: str, username: str = "PARAZIT-Mod") -> str:
-    return ('{"username":"' + _escape_json(username, 80) + '","content":"' +
-            _escape_json(content) + '","allowed_mentions":{"parse":[]}}')
+def build_payload(content: str, username: str = "PARAZIT-Mod", thread_name: str = "") -> str:
+    payload = ('{"username":"' + _escape_json(username, 80) + '","content":"' +
+               _escape_json(content) + '","allowed_mentions":{"parse":[]}')
+    if thread_name:
+        payload += ',"thread_name":"' + _escape_json(thread_name, 100) + '"'
+    return payload + "}"
 
 
 def build_message(kind: str, actor: str = "", detail: str = "") -> str:
@@ -140,7 +143,7 @@ class DiscordNotifier:
     def __init__(self, default_url: str = "", channels: dict | None = None,
                  event_mask: int = 127, max_retries: int = 3,
                  min_interval: float = 1.2, timeout: float = 4.0,
-                 base_backoff: float = 0.5, transport=None, log=None):
+                 base_backoff: float = 0.5, transport=None, log=None, thread_name: str = ""):
         self._default_url = default_url if validate_webhook_url(default_url) else ""
         self._channels = {}
         for kind, url in (channels or {}).items():
@@ -151,6 +154,7 @@ class DiscordNotifier:
         self.min_interval = max(0.0, min(float(min_interval), 60.0))
         self.timeout = max(0.5, min(float(timeout), 15.0))
         self.base_backoff = max(0.01, float(base_backoff))
+        self.thread_name = str(thread_name or "")[:100]
         self.transport = transport or _default_transport
         self.log = log or (lambda level, message: None)
         self._queue: "queue.Queue[dict]" = queue.Queue(maxsize=128)
@@ -178,6 +182,7 @@ class DiscordNotifier:
                    event_mask=int(env.get("PARAZIT_DISCORD_EVENTS", "127") or 0),
                    max_retries=int(env.get("PARAZIT_DISCORD_MAX_RETRIES", "3") or 0),
                    min_interval=float(env.get("PARAZIT_DISCORD_RATE_LIMIT_MS", "1200") or 0) / 1000.0,
+                   thread_name=env.get("PARAZIT_DISCORD_THREAD_NAME", ""),
                    **kwargs)
 
     def url_for(self, kind: str) -> str:
@@ -218,7 +223,7 @@ class DiscordNotifier:
                     self._results = self._results[-256:]
 
     def _deliver(self, item):
-        payload = build_payload(item["content"])
+        payload = build_payload(item["content"], thread_name=self.thread_name)
         attempts = 0
         status = 0
         diagnostic = ""
@@ -273,9 +278,10 @@ class DiscordNotifier:
 class EventTailer:
     """Incrementally reads JSONL event files and forwards events to a notifier."""
 
-    def __init__(self, path, notifier: DiscordNotifier):
+    def __init__(self, path, notifier: DiscordNotifier, skip_native_delivered: bool = True):
         self.path = Path(path)
         self.notifier = notifier
+        self.skip_native_delivered = skip_native_delivered
         self.offset = 0
         self._buffer = ""
 
@@ -306,6 +312,10 @@ class EventTailer:
                 continue
             if not isinstance(event, dict):
                 continue
+            # Native integration already queued this event: skip it so enabling
+            # both native webhook and the Python companion never double-posts.
+            if self.skip_native_delivered and event.get("nativeDiscord") is True:
+                continue
             kind = str(event.get("kind", "")).lower()
             if self.notifier.notify(kind, str(event.get("actor", "")), str(event.get("detail", ""))):
                 sent += 1
@@ -321,7 +331,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     notifier = DiscordNotifier.from_env(log=lambda level, msg: print(json.dumps({
         "service": "discord", "level": level, "message": msg}), flush=True))
-    tailer = EventTailer(args.events, notifier)
+    allow_duplicates = os.environ.get("PARAZIT_DISCORD_ALLOW_NATIVE_DUPLICATES", "0") in ("1", "true", "yes")
+    tailer = EventTailer(args.events, notifier, skip_native_delivered=not allow_duplicates)
     try:
         while True:
             tailer.poll_once()

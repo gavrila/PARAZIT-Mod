@@ -19,7 +19,7 @@ All features remain disabled by default unless noted; classic behaviour is prese
 | Advanced spectator | Followed-player name/team/HP overlay using existing clientinfo/snapshot only | `cg_parazitSpectatorInfo`; existing `/follownext`, `/followprev`, multiview |
 | Smart team balance | Minimum human count gate and optional ELO-weighted warmup skill balance | `g_parazitBalanceMinPlayers`, `g_parazitBalanceUseElo` (+ existing balance settings) |
 | Automatic map rotation | Existing population/weight/hours rotation extended with map rating weight | `g_parazitRotationUseRating` (+ existing rotation settings) |
-| Map rating | Per-user 1–5 map ratings in SQLite; average/top list; optional rotation weighting | `rate <1-5> [map]`, `maprating [map]`, `g_parazitMapRating` |
+| Map rating | Per-user 1-5 map ratings in SQLite; average/top list; optional rotation weighting | `maprate <1-5> [map]` (console/bind alias; `rate` collides with the ET client network cvar), `maprating [map]`, `g_parazitMapRating` |
 | Performance/leak instrumentation | Process RSS/CPU sampling, periodic JSONL samples, RCON/console report | `g_parazitPerfStats`, `perf`, `parazit_perf` |
 | Slot capacity | Config validation accepts `sv_maxclients` up to 64; engine remains authoritative (accepted 63 Omni-Bot + 1 client from 3.4.0 validation) | `sv_maxclients` 1-64 |
 
@@ -36,7 +36,7 @@ Additive SQLite schema version 3 (existing users, stats, profiles, achievements,
 | ELO / ranked | `player_elo` table, K-factor update for authenticated humans on completed matches, rank tiers | `g_parazitRanked`, `g_parazitEloK` (1-128), `elo`, `ranked` |
 | Clan statistics | Leading `[TAG]`/`{TAG}`/`(TAG)` extraction with stats per match | `g_parazitClans`, `clan [tag]` |
 | Advanced player statistics | `career` combines totals, records, assists, achievements, prestige, daily/weekly, ELO and season | `g_parazitPersistentStats` (existing opt-in) |
-| Daily/weekly challenges | Existing daily/weekly progress plus one-time periodic reward claims | `g_parazitDailyReward`, `g_parazitWeeklyReward`, `claim daily|weekly` |
+| Daily/weekly challenges | Existing daily/weekly progress plus one-time periodic reward claims; progress counts authenticated human opponent kills only (bots excluded) | `g_parazitDailyReward`, `g_parazitWeeklyReward`, `claim daily|weekly` |
 | XP abuse protection | Existing per-victim daily/cooldown pair limits, bot exclusion, authenticated-only persistent writes; schema operations parameterized | Existing progression guards |
 | Separate bot/player stats | Persistent/competitive writes require authenticated human sessions; bots are excluded | n/a |
 

@@ -296,6 +296,8 @@ NATIVE_NOTES = {
     'g_parazitDiscordEvents': 'Bitmask of events sent to the Discord webhook (1 kill, 2 join, 4 leave, 8 match start, 16 match end, 32 chat, 64 audit).',
     'g_parazitDiscordMaxRetries': 'Maximum Discord webhook retries for rate limits and transient failures (0-10).',
     'g_parazitDiscordRateLimitMs': 'Minimum milliseconds between Discord webhook requests (250-60000).',
+    'g_parazitDiscordPrefix': 'Optional text prefix prepended to Discord notification content (max 80 characters).',
+    'g_parazitDiscordThreadName': 'Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters).',
     'g_parazitDiscordWebhook': 'Private Discord webhook URL. Leave empty in the public template; set only in server-private.cfg.',
     'lua_allowedModules': 'Optional module-signature allow-list. Leave empty to permit configured modules.',
 }

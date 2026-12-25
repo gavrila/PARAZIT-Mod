@@ -3,75 +3,65 @@
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
-  "previous_rc_tag": "v3.4.0-rc1",
   "pushed": false,
   "published": false,
   "stable_3_2_6_untouched": true,
-  "current_task": "3.5.0-3.7.0 implemented and 4.0.0 integrated; production fixes (commands.db shortcuts, LAST STAND newline, !help redesign) implemented, runtime validated and packaged for 3.4.0 (parazit-3.4.0-fix, v3.4.0-rc2) and 4.0.0; 4.0.0 NOT Stable pending remaining blockers",
+  "current_task": "4.0.0 final validation: automated gates, authorized live Discord native delivery, real-client LAST STAND/weather/competitive commands, full 3-map campaign rotation, progressive 63+client stress and lifecycle/integrity checks completed; final local package rebuilt; remaining Stable gates and publication decision recorded below",
   "running_processes": [],
   "completed": [
-    "3.4.0 final blocker resolution preserved (local tag v3.4.0-rc1 at a297de3)",
-    "3.5.0 hitmarker scaling/headshot label, spectator overlay, configurable assist XP, killstreak rewards, squad bonus, dynamic weather, LMS events, destructible props, smart balance, rotation rating, map ratings, perf instrumentation, config validation",
-    "3.6.0 SQLite schema v3 additive migration, seasons/leaderboards, ELO/ranked, clans, weapon mastery, career, idempotent daily/weekly reward claims, privacy/anti-abuse preserved",
-    "3.7.0 native async Discord webhook queue + private credential handling, JSONL event/audit/perf logs, WebAdmin RCON helpers, stdlib Live Web Admin (RBAC/session/CSRF/XSS/SQLi/rate-limit/backup/restore/audit/charts), Python Discord/Rcon/Watchdog/config-validation services",
-    "Windows x64 Release + x86 Release + x64 Debug builds PASS; CTest 23/23 all three; Python discovery 65 tests / 64 pass / 1 known Windows crash_supervisor error",
-    "Isolated ET:Legacy 4.0.0 x86 runtime smoke PASS: boot, legacy DB migration v2->v3 quick_check ok, configcheck, perf, destructibles, event/audit/backup, WebAdmin mute/unmute; process stopped",
-    "Native Discord loopback HTTP mock test PASS (429 Retry-After then 204); WebAdmin/Discord/Watchdog/RCON automated tests PASS",
-    "Generators PASS: 451 server CVARs, 534 client registrations/499 names, 87 PRZAC rules, 1560 history records through 4.0.0; original 3.2.6 UI unchanged",
-    "Local 4.0.0 RC package built in build/release-4.0.0-rc1 with checksums; companion services included in ZIP",
-    "commands.db shortcut expansion fixed via shared ExpandCustomCommand/G_FillChatShortcutValues; alive/dead runtime validation against normal chat with 229 commands and playsound",
-    "LAST STAND literal newline fixed in Client.cpp cp command; source/runtime guard added",
-    "!help redesigned with Server/Admin/Funny categories, white 5-column auto-width alphabetical layout, counts, separators, totals, filters, permission-safe details, paged bounded output; 229 custom commands/322 total runtime screenshots",
-    "3.4.0 production-fix package rebuilt in build/release-3.4.0-fix (branch parazit-3.4.0-fix commit f705196, local tag v3.4.0-rc2); CTest 22/22 x64/x86; 4.0.0 package rebuilt with fixes"
+    "3.4.0 final blocker resolution preserved (local tag v3.4.0-rc1 at a297de3; production-fix branch parazit-3.4.0-fix commit f705196, tag v3.4.0-rc2)",
+    "3.5.0 hitmarker scaling/headshot label, spectator overlay, configurable assist XP, killstreak rewards, squad bonus, live weather, LMS events, destructible props, smart balance, rotation rating, map ratings, perf instrumentation",
+    "3.6.0 SQLite schema v3 additive migration, seasons/leaderboards, ELO/ranked, clans, weapon mastery, career, idempotent reward claims",
+    "3.7.0 native async Discord queue + private credential handling, JSONL event/audit/perf logs, WebAdmin RCON helpers, stdlib Live Web Admin, Python Discord/Rcon/Watchdog/config-validation services",
+    "Discord Phase 1: bitmask 0..127 exhaustive tests, all 7 event hooks, Unicode/ET color/mention/JSON/forum thread_name payload tests, bounded queue 128, rate-limit spacing, status-0 retry, Linux/macOS libcurl link path, Python EventTailer nativeDiscord skip/opt-in; CTest 25/25 x64 Release/x86 Release/x64 Debug",
+    "Discord live native delivery (authorized Windows WinHTTP): real forum-channel webhook delivered all 7 event kinds; 10 messages total, all HTTP 204 attempts=1, prefix [PARAZIT 4.0.0 TEST], allowed_mentions.parse=[]; first HTTP 400/220001 fixed by g_parazitDiscordThreadName/g_parazitDiscordPrefix and retested; notifications disabled, runtime removed, credentials never committed/logged; DISCORD_LIVE_VALIDATION.md",
+    "Roadmap output bug found/fixed: parazit_roadmap.cpp Print and LMS cp double-escaped newline showed literal \\n; fixed and source-guarded; maprate console alias added because rate collides with ET client network cvar",
+    "Real-client 4.0.0 runtime: LAST STAND direct notification screenshot; rain + live snow CVAR switch; destructible init 4 objects; maprate rating/audit; season/ELO/clan/mastery/career responses with matching SQLite v3 rows; claim failure path 0/1 (bots excluded from progression; DB success/idempotency tests PASS)",
+    "Full campaign rotation PASS in isolated GT_WOLF_CAMPAIGN: radar -> oasis -> goldrush -> radar, map index 0->1->2->0, event log + client reconnects (timelimit-driven)",
+    "Progressive Omni-Bot stress 4.0.0 PASS: 8/16/32/48/60/63+real-client (35s stages, 32-bot map_restart, 180s final 63+1); exact populations, zero bad/overflow, one 883ms map_restart hitch; final clients=64 humans=1 bots=63, RSS 124.9-157.8MB, max CPU 37.4%, min avg FPS 20.1; RUNTIME_VALIDATION.md",
+    "Lifecycle/integrity: real-client vid_restart under 63 bots, client reconnect, map_restart, parazit_backup snapshot + quick_check ok, runtime DB quick_check ok, PRZAC/Omni-Bot init, processes stopped",
+    "Final automated gates: generators 453 server CVARs (401 configurable; server.cfg 32, parazit.cfg 424, server-private.cfg 10), 534 client registrations/499 names, 87 PRZAC rules, 1564 history records; CTest 25/25 all three configs; Python 70 tests/69 pass/1 known Windows crash_supervisor error; configuration 5/5; UI 7/7; production fixes 5/5",
+    "Final local 4.0.0 package clean rebuild build/release-4.0.0-rc2: PK3 345 files SHA-256 a5140b34321e5761225de0510f8ab303d50f6c228510ae6e613692e0c58b867a; ZIP 107 entries SHA-256 09d311fb4b6b0ef2a1aa7a182e6ddc98a195c548d532781f58e97e9cc8c29596; no real webhook pattern/private/runtime entries"
   ],
   "remaining_blockers": [
-    "cross-platform builds/CI (Linux x86/x64/ARM64, macOS Intel/ARM64, Android, WASM) and Linux crash supervisor",
-    "full client FPS/frame-time/network/snapshot/bot-internal/heap-leak profiling",
-    "moving-target and lean-hit hitbox registration",
-    "full multi-map campaign objective cycle",
-    "capability-less ET 2.60b in-game spawn variant check",
-    "in-game real-client validation of new 3.5.0/3.6.0 optional features and player commands across maps/resolutions",
-    "production Web Admin deployment/TLS/soak and real external Discord webhook call (intentionally not performed locally)",
-    "PRZAC screenshot/evidence retention, malicious-client fuzz and wire fault injection not tested",
-    "maintainer approval for push/tag/public Stable release"
+    "cross-platform builds/CI (Linux x86/x64/ARM64, macOS Intel/ARM64, Android, WASM) and Linux/macOS libcurl native Discord runtime",
+    "full client FPS/frame-time/network/snapshot/bot-internal/heap profiling; 4.0.0 stress stages are shorter than 3.4.0 extended baseline",
+    "moving-target and lean-hit registration timing; LMS runtime; full hitmarker/headshot-label/spectator-overlay visual matrix",
+    "objective-capture-driven 3-map campaign playthrough (timelimit-driven rotation PASS)",
+    "real-human daily/weekly reward claim success (bot kills excluded; failure path and DB tests PASS)",
+    "capability-less ET 2.60b in-game spawn variant",
+    "production Web Admin deployment/TLS/soak; Python companion real Discord delivery",
+    "PRZAC screenshot/evidence retention, malicious-client fuzz, packet loss/reorder injection, separate 4.0.0 restore (backup snapshot PASS)",
+    "mandatory gates incomplete -> 4.0.0 NOT declared Stable; publication decision remains pending"
   ],
   "package": {
-    "directory": "build/release-4.0.0-rc1",
+    "directory": "build/release-4.0.0-rc2",
     "pk3": {
-      "size": 16097403,
-      "sha256": "e402410965d6d1fa13514b5a335da2a928b6c77d0ea2b4680e2fc98314a0c1b0",
+      "size": 16097402,
+      "sha256": "a5140b34321e5761225de0510f8ab303d50f6c228510ae6e613692e0c58b867a",
       "files": 345
     },
     "zip": {
-      "size": 22000069,
-      "sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
+      "size": 22004185,
+      "sha256": "09d311fb4b6b0ef2a1aa7a182e6ddc98a195c548d532781f58e97e9cc8c29596",
+      "entries": 107
     },
     "modules": {
-      "qagame_mp_x86.dll": "2552ee451c406615e68997939aff5f574f16a55e27d54882f5042e331f212b7b",
-      "cgame_mp_x86.dll": "fff456d7a61831fa61e20c453c1942c5024c22d905c6021dce2809354a3dde5f",
-      "ui_mp_x86.dll": "d521291e91ca4353b23582366d00cc6dde06c1dbdd4aee04c4f57cf8c2273283",
-      "qagame_mp_x64.dll": "55dcb3a6b12b859f3444003b696cdddb4499d29f24b3293e2b16a1926a0dbb3c",
-      "cgame_mp_x64.dll": "39d9aef5e5e3c8194d302c10d98d33e340f4ed7e1ecbb1dae1b35c9a9f90cf4d",
-      "ui_mp_x64.dll": "47aaa76b439d2387260369e7ae603138a6484ebfd8cff6f6c682e48a142c266e"
+      "qagame_mp_x86.dll": "5706577e46833b5cf08f262c570ce95524a2a40c04fda9ef49ca155e521eb691",
+      "cgame_mp_x86.dll": "e8df7c0f19d2330810b6046a0f5e2fa30b4b32fa4fb7daab9504c231d6cc2609",
+      "ui_mp_x86.dll": "7d19f17124152c0290fa6cd6fdd817373195a3d44d7e9b218cb14961c6c84e74",
+      "qagame_mp_x64.dll": "9e95e8c9340dd203aa1756470a0188c52e3b5d3d83647deee0be454286a79eb8",
+      "cgame_mp_x64.dll": "efbe3f98e8e6a6b7b4448bb83cd9612582cba8f8e5f0707db785d6c31480a9b7",
+      "ui_mp_x64.dll": "08b6c5bc76bf3a982b12a1fdb2cc944274de92275c6848a09b76a7e850624e2d"
     }
   },
-  "production_fix_package_340": {
-    "branch": "parazit-3.4.0-fix",
-    "commit": "f705196",
-    "local_tag": "v3.4.0-rc2",
-    "directory": "build/release-3.4.0-fix",
-    "pk3": {
-      "size": 16096892,
-      "sha256": "158d2e417945158d232008018c3188fd90c4351fa65c298c8e3bf43ac49488b3",
-      "files": 345
-    },
-    "zip": {
-      "size": 21869621,
-      "sha256": "21a3af9ce97be3066c165f7f961f3c39cf0dc7a58ac3af9dc78da9bd9f6fea8f"
-    }
+  "previous_4_0_0_package_rc1": {
+    "pk3_sha256": "e402410965d6d1fa13514b5a335da2a928b6c77d0ea2b4680e2fc98314a0c1b0",
+    "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Commit validated local changes as gavrila; keep work local (no push/publish).",
-    "Before any Stable declaration: resolve cross-platform CI/builds, full profiling, moving/lean hitbox, full campaign, ET260 capability-less spawn, real-client validation of new features, and obtain maintainer authorization."
+    "Commit validated local changes as gavrila; keep work local until an explicitly validated publication step.",
+    "Before Stable: resolve cross-platform builds/CI, profiling, moving/lean hitbox, objective-driven campaign, ET260 capability-less spawn, remaining runtime visuals/claims and production service validation.",
+    "Do not push/publish until release gates and publication decision are explicit; never expose private webhook values."
   ]
 }

@@ -18,6 +18,8 @@
 #endif
 #include <windows.h>
 #include <winhttp.h>
+#elif !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+#include <curl/curl.h>
 #endif
 
 namespace parazit {
@@ -183,9 +185,66 @@ int DefaultTransport(const std::string& url, const std::string& payload, int tim
     }
     diagnostic = status >= 200 && status < 300 ? "ok" : "webhook rejected the request";
     return static_cast<int>(status);
+#elif !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+    if (!ValidWebhookUrl(url)) {
+        diagnostic = "invalid webhook URL";
+        return 0;
+    }
+    static std::once_flag curlOnce;
+    std::call_once(curlOnce, [] { curl_global_init(CURL_GLOBAL_DEFAULT); });
+    CURL* curl = curl_easy_init();
+    if (!curl) {
+        diagnostic = "libcurl initialization failed";
+        return 0;
+    }
+    struct curl_slist* headers = nullptr;
+    headers = curl_slist_append(headers, "Content-Type: application/json");
+    headers = curl_slist_append(headers, "Accept: application/json");
+    timeoutMs = std::clamp(timeoutMs, 500, 15000);
+    responseHeaders.clear();
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_POST, 1L);
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, payload.data());
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(payload.size()));
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "Parazit/4.0 Discord Webhook");
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, static_cast<long>(timeoutMs));
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, static_cast<long>(timeoutMs));
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L);
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L);
+    curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION,
+        +[](char* data, size_t size, size_t count, void* context) -> size_t {
+            if (size && count > (static_cast<size_t>(-1)) / size) return 0;
+            const size_t bytes = size * count;
+            auto* out = static_cast<std::string*>(context);
+            if (out->size() < 16384) {
+                const size_t room = 16384 - out->size();
+                out->append(data, bytes < room ? bytes : room);
+            }
+            return bytes;
+        });
+    curl_easy_setopt(curl, CURLOPT_HEADERDATA, &responseHeaders);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION,
+        +[](char*, size_t size, size_t count, void*) -> size_t {
+            if (size && count > (static_cast<size_t>(-1)) / size) return 0;
+            return size * count;
+        });
+    const CURLcode result = curl_easy_perform(curl);
+    long code = 0;
+    if (result == CURLE_OK) curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code);
+    curl_slist_free_all(headers);
+    curl_easy_cleanup(curl);
+    if (result != CURLE_OK) {
+        diagnostic = curl_easy_strerror(result);
+        return 0;
+    }
+    diagnostic = code >= 200 && code < 300 ? "ok" : "webhook rejected the request";
+    return static_cast<int>(code);
 #else
     (void)url; (void)payload; (void)timeoutMs;
-    diagnostic = "native WinHTTP transport unavailable on this platform; use the Python companion service";
+    diagnostic = "native transport unavailable on this platform; use the Python companion service";
     return 0;
 #endif
 }
@@ -300,14 +359,15 @@ void Service::configure(int maxRetries, int minimumIntervalMs, int timeoutMs) {
     impl_->timeoutMs = std::clamp(timeoutMs, 500, 15000);
 }
 
-bool Service::submit(const std::string& url, const std::string& content, uint64_t* outId) {
-    if (!ValidWebhookUrl(url) || content.empty() || content.size() > 1800) return false;
+bool Service::submit(const std::string& url, const std::string& content, uint64_t* outId,
+                     const std::string& threadName) {
+    if (!ValidWebhookUrl(url) || content.empty() || content.size() > 1800 || threadName.size() > 100) return false;
     std::lock_guard<std::mutex> lock(impl_->mutex);
     if (impl_->stopping || impl_->requests.size() >= 128) return false;
     Impl::Request request;
     request.id = impl_->nextId++;
     request.url = url;
-    request.payload = BuildPayload(content);
+    request.payload = BuildPayload(content, "PARAZIT-Mod", threadName);
     if (outId) *outId = request.id;
     impl_->requests.push_back(std::move(request));
     impl_->changed.notify_all();
@@ -334,6 +394,8 @@ void Service::stop() {
 
 bool Service::supported() const {
 #if defined(_WIN32)
+    return true;
+#elif !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     return true;
 #else
     return false;

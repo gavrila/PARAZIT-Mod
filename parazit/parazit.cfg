@@ -453,3 +453,9 @@ set g_parazitSquadRadius "512"
 set g_parazitSquadXP "2"
 set g_parazitWeather "0"
 set g_parazitWeeklyReward "0"
+
+// New server settings
+set g_parazitDiscordPrefix ""
+
+// New server settings
+set g_parazitDiscordThreadName ""

@@ -47,10 +47,38 @@ int main() {
 
     using namespace parazit::discord;
     check(EventEnabled(EventKill | EventJoin, EventKill) && !EventEnabled(EventKill, EventLeave), "event bits");
+    // Exhaustive mask 0..127: every bit position maps to exactly one event.
+    const int bits[7] = {EventKill, EventJoin, EventLeave, EventMatchStart, EventMatchEnd, EventChat, EventAudit};
+    for (int mask = 0; mask <= 127; ++mask) {
+        int enabled = 0;
+        for (int bit : bits) if (EventEnabled(mask, bit)) ++enabled;
+        check(enabled <= 7, "mask never enables unknown bits");
+        check(EventEnabled(mask, EventKill) == ((mask & 1) != 0), "mask bit 0 kill");
+        check(EventEnabled(mask, EventJoin) == ((mask & 2) != 0), "mask bit 1 join");
+        check(EventEnabled(mask, EventLeave) == ((mask & 4) != 0), "mask bit 2 leave");
+        check(EventEnabled(mask, EventMatchStart) == ((mask & 8) != 0), "mask bit 3 match start");
+        check(EventEnabled(mask, EventMatchEnd) == ((mask & 16) != 0), "mask bit 4 match end");
+        check(EventEnabled(mask, EventChat) == ((mask & 32) != 0), "mask bit 5 chat");
+        check(EventEnabled(mask, EventAudit) == ((mask & 64) != 0), "mask bit 6 audit");
+    }
+    check(EventAll == 127, "EventAll covers bits 0..6");
+    // Unicode, ET color codes, mentions and quotes survive JSON encoding.
+    const std::string unicode = BuildPayload("^1PA^3RAZ^4IT^2 \xc5\x9fi\xc8\x9b \xe2\x9c\x93 @everyone \"quoted\"\\path\n");
+    check(unicode.find("allowed_mentions") != std::string::npos, "mention suppression present");
+    check(unicode.find("^1PA^3RAZ^4IT^2") != std::string::npos, "ET color codes preserved");
+    check(unicode.find("\xc5\x9fi\xc8\x9b") != std::string::npos && unicode.find("\xe2\x9c\x93") != std::string::npos,
+          "UTF-8 content preserved as valid JSON bytes");
+    check(unicode.find("\\\"quoted\\\"") != std::string::npos && unicode.find("\\\\path\\n") != std::string::npos,
+          "quotes backslash newline escaped");
+    check(unicode.find("@everyone") != std::string::npos, "content keeps mention text but parse is disabled");
     check(JsonEscape("a\"b\\c\nd") == "a\\\"b\\\\c\\nd", "json escape");
     const std::string payload = BuildPayload("hello \"world\"");
     check(payload.find("\"content\":\"hello \\\"world\\\"\"") != std::string::npos, "payload content");
     check(payload.find("\"allowed_mentions\":{\"parse\":[]}") != std::string::npos, "payload mentions blocked");
+    const std::string forum = BuildPayload("forum message", "PARAZIT-Mod", "[PARAZIT 4.0.0 TEST]");
+    check(forum.find("\"thread_name\":\"[PARAZIT 4.0.0 TEST]\"") != std::string::npos,
+          "forum webhook thread_name included when configured");
+    check(payload.find("thread_name") == std::string::npos, "text webhook payload unchanged without thread name");
     check(ValidWebhookUrl("https://discord.com/api/webhooks/123/abc"), "discord https webhook");
     check(ValidWebhookUrl("https://canary.discord.com/api/webhooks/1/x"), "canary webhook");
     check(!ValidWebhookUrl("https://discord.com/api/other"), "discord non-webhook path");

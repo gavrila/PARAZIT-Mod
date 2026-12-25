@@ -2,6 +2,7 @@
 #include <game/parazit_discord_rules.h>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -158,6 +159,87 @@ int main() {
               "payload escaped and delivered");
         service.stop();
         service.stop();
+    }
+    {
+        // Network failure recovery: status 0 twice then success, plus bounded queue.
+        std::atomic<int> calls{0};
+        Service service([&](const std::string&, const std::string&, int, std::string& headers,
+                            std::string&) {
+            headers.clear();
+            const int call = ++calls;
+            return call <= 2 ? 0 : 204;
+        });
+        service.configure(3, 250, 500);
+        check(service.submit("https://discord.com/api/webhooks/1/recover", "recover after network failure", nullptr),
+              "network failure recovery queued");
+        const auto results = waitResults(service, 1, 5000);
+        check(results.size() == 1 && results[0].ok && results[0].attempts == 3 && calls.load() == 3,
+              "status 0 transport failures retry and recover");
+        service.stop();
+    }
+    {
+        // Rate limiter: successive sends are spaced by at least the configured interval.
+        std::vector<long long> sendTimes;
+        std::mutex timesMutex;
+        Service service([&](const std::string&, const std::string&, int, std::string& headers,
+                            std::string&) {
+            headers.clear();
+            std::lock_guard<std::mutex> lock(timesMutex);
+            sendTimes.push_back(std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now().time_since_epoch()).count());
+            return 204;
+        });
+        service.configure(0, 250, 500);
+        check(service.submit("https://discord.com/api/webhooks/1/rate", "one", nullptr), "rate msg 1");
+        check(service.submit("https://discord.com/api/webhooks/1/rate", "two", nullptr), "rate msg 2");
+        const auto results = waitResults(service, 2, 4000);
+        check(results.size() == 2 && sendTimes.size() == 2, "rate messages delivered");
+        if (sendTimes.size() == 2) check(sendTimes[1] - sendTimes[0] >= 220, "minimum send interval honored");
+        service.stop();
+    }
+    {
+        // Bounded queue: block the worker on first request, then fill 128 pending slots.
+        std::atomic<bool> release{false};
+        std::atomic<int> calls{0};
+        std::mutex blockMutex;
+        std::condition_variable blockCv;
+        Service service([&](const std::string&, const std::string&, int, std::string& headers,
+                            std::string&) {
+            headers.clear();
+            ++calls;
+            std::unique_lock<std::mutex> lock(blockMutex);
+            blockCv.wait(lock, [&] { return release.load(); });
+            return 204;
+        });
+        service.configure(1, 250, 500);
+        check(service.submit("https://discord.com/api/webhooks/1/queue", "first", nullptr), "first queued");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        while (calls.load() == 0 && std::chrono::steady_clock::now() < deadline) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        check(calls.load() == 1, "worker started blocked request");
+        int accepted = 1;
+        for (int i = 0; i < 140; ++i) {
+            if (service.submit("https://discord.com/api/webhooks/1/queue", "burst " + std::to_string(i), nullptr))
+                ++accepted;
+        }
+        check(accepted == 129, "queue accepts exactly 128 pending entries and rejects overflow");
+        release.store(true);
+        blockCv.notify_all();
+        const auto results = waitResults(service, 2, 4000);
+        check(results.size() == 2 && results[0].ok && results[1].ok, "worker drains queued messages after unblock");
+        service.stop();
+    }
+    {
+        Service service([](const std::string&, const std::string&, int, std::string&, std::string&) {
+            return 204;
+        });
+        service.configure(0, 250, 500);
+        check(service.submit("https://discord.com/api/webhooks/1/final", "shutdown pending", nullptr),
+              "queued before stop");
+        service.stop();
+        check(!service.submit("https://discord.com/api/webhooks/1/final", "after stop", nullptr),
+              "stopped service rejects new work");
     }
 #if defined(_WIN32)
     {

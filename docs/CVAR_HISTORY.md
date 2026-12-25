@@ -835,7 +835,9 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitdestructibles` | — | — | — | — | — | — | — | `0` |
 | `g_parazitdiscordevents` | — | — | — | — | — | — | — | `0` |
 | `g_parazitdiscordmaxretries` | — | — | — | — | — | — | — | `3` |
+| `g_parazitdiscordprefix` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitdiscordratelimitms` | — | — | — | — | — | — | — | `1200` |
+| `g_parazitdiscordthreadname` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitelok` | — | — | — | — | — | — | — | `32` |
 | `g_paraziteventlog` | — | — | — | — | — | — | — | `0` |
@@ -1306,7 +1308,9 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitdestructibles` | — | — | — | — | — | — | — | `0` |
 | `g_parazitdiscordevents` | — | — | — | — | — | — | — | `0` |
 | `g_parazitdiscordmaxretries` | — | — | — | — | — | — | — | `3` |
+| `g_parazitdiscordprefix` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitdiscordratelimitms` | — | — | — | — | — | — | — | `1200` |
+| `g_parazitdiscordthreadname` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitelok` | — | — | — | — | — | — | — | `32` |
 | `g_paraziteventlog` | — | — | — | — | — | — | — | `0` |

@@ -13,6 +13,8 @@ PARAZIT-Mod 3.7.0 adds native server-side event/audit export, Discord webhook de
 | `g_parazitDiscordWebhook` | Private webhook URL. Stored only in `server-private.cfg`; blank in the public template. HTTPS Discord webhook URLs or explicit loopback mock URLs are accepted. |
 | `g_parazitDiscordMaxRetries` | Retry count for HTTP 429, 5xx and transport failures (0-10). |
 | `g_parazitDiscordRateLimitMs` | Minimum interval between requests (250-60000 ms). |
+| `g_parazitDiscordPrefix` | Optional notification text prefix (max 80 characters); useful for test labels such as `[PARAZIT 4.0.0 TEST]`. |
+| `g_parazitDiscordThreadName` | Optional forum-channel thread name (max 100 characters). When non-empty, native payloads include `thread_name` (required for forum-channel webhooks); text-channel webhooks leave it empty. |
 | `parazit_perf` (console/RCON) | Prints map, uptime, frame rate, clients/humans/bots, entities, RSS, CPU and server FPS. Used by Live Web Admin to show bot count via existing server output. |
 | `parazit_configcheck` (console/RCON) | Validates new gameplay/competitive/service CVAR ranges, `sv_maxclients` up to 64, and Discord URL. |
 | `parazit_web_kick <slot> [reason]` | Validated slot kick using the existing drop-client path with an audit record. |
@@ -20,7 +22,9 @@ PARAZIT-Mod 3.7.0 adds native server-side event/audit export, Discord webhook de
 | `parazit_web_team <slot> <axis|allies|spectator>` | Moves a validated connected slot using the existing team change path. |
 | `parazit_web_say <message>` | Broadcasts a sanitized administrator chat line and records an audit entry. |
 
-Native Discord delivery uses a bounded asynchronous worker queue (`parazit_discord.cpp`), exponential backoff, `Retry-After` support, strict URL validation (no arbitrary hosts, no redirects), mention suppression (`allowed_mentions.parse = []`), and a 1800-byte content cap. Credentials and URLs are never written to logs. On non-Windows platforms the native transport is unavailable and the JSONL event export plus Python service can be used instead.
+Native Discord delivery uses a bounded asynchronous worker queue (`parazit_discord.cpp`), exponential backoff, `Retry-After` support, strict URL validation (no arbitrary hosts, no redirects), mention suppression (`allowed_mentions.parse = []`), and a 1800-byte content cap. Credentials and URLs are never written to logs. Windows uses WinHTTP; Linux and macOS builds use libcurl via the existing `VPNHTTP.l` link definition, and the Python companion remains the fallback for platforms/runtimes where native transport is unavailable or not tested. Native server-side real delivery was validated on Windows for all seven event types; see `DISCORD_LIVE_VALIDATION.md`.
+
+When both native delivery and the Python companion are enabled, each event written to `parazit-events.jsonl` after native queue acceptance carries `"nativeDiscord":true`. `EventTailer` skips those lines by default so the two transports do not double-post; set `PARAZIT_DISCORD_ALLOW_NATIVE_DUPLICATES=1` only for deliberate duplication tests. Events rejected by a full native queue are not marked and can still be delivered by the companion. A forum-channel webhook requires `g_parazitDiscordThreadName` (or Python `PARAZIT_DISCORD_THREAD_NAME`) because Discord rejects forum webhooks without `thread_name`/`thread_id` (`220001`).
 
 ## Companion services (`services/parazit_services`)
 
@@ -52,7 +56,7 @@ The dashboard and `/app.js` show live overview, bot count from `parazit_perf`, p
 
 ### Discord companion
 
-`discord.py` reads `PARAZIT_DISCORD_WEBHOOK`, optional `PARAZIT_DISCORD_CHANNELS` (JSON mapping event kind to webhook URL), `PARAZIT_DISCORD_EVENTS` bitmask, `PARAZIT_DISCORD_MAX_RETRIES` and `PARAZIT_DISCORD_RATE_LIMIT_MS`, and tails `parazit-events.jsonl` (or `--events PATH`). It applies the same URL validation, mention suppression, channel routing, rate limiting, `429 Retry-After` and exponential backoff rules as the native queue. Tests use only a local loopback HTTP mock endpoint; no external Discord request is made.
+`discord.py` reads `PARAZIT_DISCORD_WEBHOOK`, optional `PARAZIT_DISCORD_CHANNELS` (JSON mapping event kind to webhook URL), `PARAZIT_DISCORD_EVENTS` bitmask, `PARAZIT_DISCORD_MAX_RETRIES`, `PARAZIT_DISCORD_RATE_LIMIT_MS` and optional `PARAZIT_DISCORD_THREAD_NAME`, and tails `parazit-events.jsonl` (or `--events PATH`). It applies the same URL validation, mention suppression, channel routing, rate limiting, `429 Retry-After` and exponential backoff rules as the native queue, and skips lines already marked `"nativeDiscord":true` unless `PARAZIT_DISCORD_ALLOW_NATIVE_DUPLICATES=1`. Automated tests use only a local loopback HTTP mock endpoint; the separately authorized live native test is recorded in `DISCORD_LIVE_VALIDATION.md`.
 
 ### Watchdog and crash recovery
 

@@ -534,6 +534,8 @@ vmCvar_t        g_parazitAuditLog;
 vmCvar_t        g_parazitDiscordEvents;
 vmCvar_t        g_parazitDiscordMaxRetries;
 vmCvar_t        g_parazitDiscordRateLimitMs;
+vmCvar_t        g_parazitDiscordPrefix;
+vmCvar_t        g_parazitDiscordThreadName;
 vmCvar_t        g_parazitDiscordWebhook;
 
 /*********************
@@ -754,6 +756,8 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitDiscordEvents, "g_parazitDiscordEvents", "0", CVAR_ARCHIVE },
     { &g_parazitDiscordMaxRetries, "g_parazitDiscordMaxRetries", "3", CVAR_ARCHIVE },
     { &g_parazitDiscordRateLimitMs, "g_parazitDiscordRateLimitMs", "1200", CVAR_ARCHIVE },
+    { &g_parazitDiscordPrefix, "g_parazitDiscordPrefix", "", CVAR_ARCHIVE },
+    { &g_parazitDiscordThreadName, "g_parazitDiscordThreadName", "", CVAR_ARCHIVE },
     { &g_parazitDiscordWebhook, "g_parazitDiscordWebhook", "", CVAR_ARCHIVE },
 
     // Some useful mod-info cvars.

@@ -13,6 +13,22 @@ class ProductionFixGuards(unittest.TestCase):
         self.assertIn('Get to cover!\\n', line)
         self.assertNotIn('Get to cover!\\\\n', line)
 
+    def test_roadmap_notifications_use_real_command_newlines(self):
+        text = (ROOT / "src/game/parazit_roadmap.cpp").read_text(encoding="utf-8")
+        print_line = next(line for line in text.splitlines() if 'trap_SendServerCommand(slot, va("print' in line)
+        self.assertIn('%s\\n', print_line)
+        self.assertNotIn('%s\\\\n', print_line)
+        lms_line = next(line for line in text.splitlines() if "LAST MAN STANDING:" in line)
+        self.assertIn('XP)\\n', lms_line)
+        self.assertNotIn('XP)\\\\n', lms_line)
+
+    def test_map_rating_has_console_reachable_alias(self):
+        # rate is a client network cvar in the ET console, so maprate provides a
+        # server-command alias that players can invoke from the console/binds.
+        text = (ROOT / "src/game/parazit_roadmap.cpp").read_text(encoding="utf-8")
+        self.assertIn('!Q_stricmp(cmd, "maprate")', text)
+        self.assertIn('Usage: maprate <1-5> [map]', text)
+
     def test_custom_commands_use_shared_shortcut_expansion(self):
         custom = (ROOT / "src/game/cmd/CustomCommand.cpp").read_text(encoding="utf-8")
         self.assertIn("parazit_chat_shortcuts.h", custom)

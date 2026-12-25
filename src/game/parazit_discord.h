@@ -37,7 +37,8 @@ public:
 
     void configure(int maxRetries, int minimumIntervalMs, int timeoutMs);
     // Never blocks on HTTP. Returns false for invalid URLs, empty content or a full queue.
-    bool submit(const std::string& url, const std::string& content, uint64_t* outId = nullptr);
+    bool submit(const std::string& url, const std::string& content, uint64_t* outId = nullptr,
+                const std::string& threadName = std::string());
     std::vector<SendResult> poll();
     // Cancel pending work and join the worker; safe to call more than once.
     void stop();

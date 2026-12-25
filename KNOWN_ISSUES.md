@@ -1,27 +1,28 @@
-# Known issues / release blockers — PARAZIT-Mod 4.0.0 local integration candidate
+# Known issues / release blockers - PARAZIT-Mod 4.0.0 local integration candidate
 
-Updated: 2026-12-24
-Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE — NOT STABLE**
+Updated: 2026-12-25
+Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
 
 ## Blockers to Stable publication
 
-1. **Cross-platform builds/CI**: Linux x86/x64/ARM64, macOS Intel/Apple Silicon, Android and WASM were not built locally (no toolchains; WSL has no distro; no authorized remote CI/push). Linux `crash_supervisor_test.py` cannot run on Windows (`systemd-analyze` missing).
-2. **Performance profiling depth**: real server CPU/RAM/status comparison at 16/32/48/63 bots and new process RSS/CPU sampler PASS; client FPS/frame time, server per-frame profiler, loopback network byte-rate, snapshot/bot-internal/reliable-command timing and heap leak profiling remain NOT TESTED. No leak-free claim is made.
-3. **Hitbox runtime gaps**: moving-target hit registration, lean-hit registration and live server `g_antilag 0` toggle remain NOT TESTED (visual overlays/stances, standing/crouch/prone hits and client opt-out PASS).
-4. **Campaign**: full 3-map objective-driven campaign cycle NOT TESTED (one timelimit campaign transition + repeated map changes/restarts PASS).
+1. **Cross-platform builds/CI**: Linux x86/x64/ARM64, macOS Intel/Apple Silicon, Android and WASM were not built locally (no toolchains; WSL has no distro; no authorized remote CI/push yet). Linux `crash_supervisor_test.py` cannot run on Windows (`systemd-analyze` missing). The new Linux/macOS libcurl native Discord transport is implemented in source/build defs but runtime-untested.
+2. **Performance profiling depth**: 4.0.0 progressive Omni-Bot stage validation PASS at 8/16/32/48/60/63+real-client (35 s stages, 32-bot `map_restart`, 180 s final 63+1; zero bad/overflow lines; one 883 ms `map_restart` hitch). Client FPS/frame time, server per-frame profiler, loopback network byte-rate, snapshot/bot-internal/reliable-command timing and heap leak profiling remain NOT TESTED. No leak-free claim is made.
+3. **Hitbox runtime gaps**: moving-target hit registration, lean-hit registration and hit-timing under antilag remain NOT TESTED (visual overlays/stances, standing/crouch/prone hits and client opt-out PASS in 3.4.0). `g_antilag` is `CVAR_ROM`, so it is configured before start rather than live-toggled; verified RCON `set` leaves it at its configured value.
+4. **Campaign**: complete `radar -> oasis -> goldrush -> radar` three-map rotation PASS in 4.0.0 gametype 4 using timelimit-driven endings; an objective-capture-driven campaign playthrough on every map is NOT TESTED.
 5. **ET 2.60b capability-less variant**: connect/auth/join/limbo + 8 bots + map_restart PASS; in-game spawn in that exact variant NOT TESTED (modern ET260 spawn/HUD PASS).
 6. **Real 3.2.6 Stable client interop**: 3.2.6 cgame/UI disconnects itself via explicit Version Mismatch guard against 4.0.0/3.4.0 servers (FAIL by design); capability-less fallback harness validated with test-only cgame.
-7. **New 3.5.0–3.7.0 features — real-client runtime coverage**: server/RCON smoke and automated tests PASS, but full in-game client validation across maps/resolutions for hitmarker scaling/headshot label, weather particles, spectator overlay, destructible props, LMS events and player commands (`rate`, `season`, `elo`, `clan`, `mastery`, `career`, `claim`) is NOT TESTED. No real external Discord webhook call was made (intentional); local mock endpoints PASS. Web Admin production deployment/TLS/soak NOT TESTED.
-8. **Misc runtime**: PRZAC screenshot/evidence retention, malicious-client fuzz testing, packet loss/reorder injection and full upgrade/rollback matrix from 3.2.6/3.4.0 remain NOT TESTED.
-9. **Engine capacity**: 64th pure server-only Omni-Bot refused `No free slots!`; accepted capacity 63 bots + 1 client; configuration validation accepts `sv_maxclients` up to 64 where supported; no engine slot limit changes.
-10. **Maintainer approval**: no push, remote tag or publication; 4.0.0 NOT declared Stable.
+7. **New 3.5.0-3.7.0 features - runtime coverage**:
+   - Real native Discord delivery on Windows PASS for all seven event types (10 live messages, HTTP 204, prefix `[PARAZIT 4.0.0 TEST]`, mentions disabled, forum `thread_name` fix); credentials removed after test. Linux/macOS libcurl transport and real Python-companion delivery are NOT TESTED. Details: `DISCORD_LIVE_VALIDATION.md`.
+   - Real-client PASS: LAST STAND direct notification, rain/snow weather and live weather CVAR change, destructible init (4 objects), `maprate`/`maprating` rating + audit, `/season`, `/elo`, `/clan`, `/mastery`, `/career`; claim command failure path returns honest `0 / 1` because bot kills are excluded from persistent progression, while success/idempotency is covered by SQLite tests only (no human-vs-human match here).
+   - NOT exhaustively runtime-tested: hitmarker size/thickness/headshot-label visuals, spectator overlay, LMS announcement/reward in a real LMS match, actual destructible prop destruction, objective-driven campaign. Snow and rain particles were visually confirmed.
+   - Web Admin production deployment/TLS/soak remains NOT TESTED (local automated security tests PASS).
+8. **Misc runtime**: PRZAC screenshot/evidence retention, malicious-client fuzz testing, packet loss/reorder injection, full upgrade/rollback matrix from 3.2.6/3.4.0 and a separate 4.0.0 backup restore remain NOT TESTED (4.0.0 backup snapshot `quick_check=ok`; restore covered by automated tests and 3.4.0 runtime evidence).
+9. **Engine capacity**: 64th pure server-only Omni-Bot refused `No free slots!`; accepted capacity is 63 bots + 1 client. 4.0.0 final stress confirmed 64 connected clients = 63 bots + 1 human; no engine slot limit changes.
+10. **Stable publication status**: mandatory cross-platform/profiling/hitbox gaps remain; 4.0.0 is NOT declared Stable. Local work only until an explicitly validated publication step is performed.
 
-## Explicitly waived
-
-- Exhaustive menu navigation, full click-through and 4:3/16:9/ultrawide/fullscreen resolution matrix: **WAIVED BY PROJECT OWNER** (basic UI loading smoke and unchanged 3.2.6 UI hash tests PASS; not counted as exhaustive PASS).
-
-## Notes
+## Notes / command usage
 
 - Original 3.2.6 Stable menus/assets (`pak/ui/*`, `src/ui/ui_main.cpp`) remain unchanged and verified by `ui_redesign_test.py`.
+- Roadmap status/competitive commands (`/season`, `/elo`, `/clan`, `/mastery`, `/career`, `/claim daily|weekly`, `/maprate 5 [map]`, `/maprating [map]`, `/perf`, `/configcheck`) are client console/keybind commands handled server-side by `parazit_roadmap.cpp`; use a leading `/` in the ET console or a key bind. `maprate` is the console-safe rating alias because `rate` collides with the ET client network cvar. In-game `!` chat routing is reserved for the approved builtin/custom command system.
 - All new gameplay/competitive/service switches default off and classic gameplay is preserved when disabled.
-- See `docs/ROADMAP_FEATURES.md`, `docs/SERVER_MANAGEMENT.md`, `PARAZIT-4.0.0-Development-Reports/IMPLEMENTATION_REPORT.md` and `RESUME_STATE.json`.
+- See `DISCORD_LIVE_VALIDATION.md`, `PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md`, `docs/ROADMAP_FEATURES.md`, `docs/SERVER_MANAGEMENT.md`, `PARAZIT-4.0.0-Development-Reports/IMPLEMENTATION_REPORT.md` and `RESUME_STATE.json`.

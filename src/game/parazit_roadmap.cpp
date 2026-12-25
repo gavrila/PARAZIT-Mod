@@ -93,7 +93,7 @@ std::string JsonString(const std::string& text) {
 
 void Print(int slot, const std::string& text) {
     const std::string safe = SafeText(text, 220);
-    if (!safe.empty()) trap_SendServerCommand(slot, va("print \"%s\\n\"", safe.c_str()));
+    if (!safe.empty()) trap_SendServerCommand(slot, va("print \"%s\n\"", safe.c_str()));
 }
 
 void PrintHeader(int slot, const char* text) {
@@ -105,19 +105,29 @@ discord::Service* Discord() {
     return discordService.get();
 }
 
-void ForwardDiscord(int bit, const std::string& kind, const std::string& actor, const std::string& detail) {
+bool ForwardDiscord(int bit, const std::string& kind, const std::string& actor, const std::string& detail) {
     const int mask = CvarInt("g_parazitDiscordEvents");
-    if (!discord::EventEnabled(mask, bit)) return;
+    if (!discord::EventEnabled(mask, bit)) return false;
     const std::string url = CvarString("g_parazitDiscordWebhook");
-    if (!discord::ValidWebhookUrl(url)) return;
+    if (!discord::ValidWebhookUrl(url)) return false;
     discord::Service* service = Discord();
     service->configure(CvarInt("g_parazitDiscordMaxRetries", 3),
                        CvarInt("g_parazitDiscordRateLimitMs", 1200), 4000);
-    const std::string message = discord::BuildEventMessage(kind, actor, detail);
+    std::string message = CvarString("g_parazitDiscordPrefix");
+    if (message.size() > 80) message.resize(80);
+    for (char& c : message) if (static_cast<unsigned char>(c) < 32) c = ' ';
+    if (!message.empty()) message += " ";
+    message += discord::BuildEventMessage(kind, actor, detail);
+    if (message.size() > 1800) message.resize(1800);
+    std::string threadName = CvarString("g_parazitDiscordThreadName");
+    if (threadName.size() > 100) threadName.resize(100);
+    for (char& c : threadName) if (static_cast<unsigned char>(c) < 32) c = ' ';
     uint64_t id = 0;
-    if (!service->submit(url, message, &id)) {
+    if (!service->submit(url, message, &id, threadName)) {
         G_Printf("PARAZIT Discord: event queue rejected %s notification\n", kind.c_str());
+        return false;
     }
+    return true;
 }
 
 bool HumanClient(const gentity_t* ent) {
@@ -146,6 +156,7 @@ void emitEvent(const std::string& kind, const std::string& actor,
     const bool logEnabled = CvarInt("g_parazitEventLog") != 0;
     const bool discordMaybe = discordBit > 0 && discord::EventEnabled(CvarInt("g_parazitDiscordEvents"), discordBit);
     if (!logEnabled && !discordMaybe) return;
+    const bool nativeQueued = discordBit > 0 ? ForwardDiscord(discordBit, kind, actor, detail) : false;
     if (logEnabled) {
         const int64_t now = static_cast<int64_t>(std::time(nullptr));
         const std::string line = "{\"ts\":" + std::to_string(now) +
@@ -154,10 +165,10 @@ void emitEvent(const std::string& kind, const std::string& actor,
             ",\"detail\":" + JsonString(detail) +
             ",\"map\":" + JsonString(level.rawmapname ? level.rawmapname : "") +
             ",\"gametype\":" + std::to_string(g_gametype.integer) +
-            ",\"levelTime\":" + std::to_string(level.time) + "}";
+            ",\"levelTime\":" + std::to_string(level.time) +
+            (nativeQueued ? ",\"nativeDiscord\":true" : "") + "}";
         AppendJsonLine("parazit-events.jsonl", line);
     }
-    if (discordBit > 0) ForwardDiscord(discordBit, kind, actor, detail);
 }
 
 void audit(const std::string& actor, const std::string& action,
@@ -226,9 +237,13 @@ void onFrame() {
     }
     if (discordService) {
         for (const auto& result : discordService->poll()) {
-            if (!result.ok) {
-                G_Printf("PARAZIT Discord: delivery failed (status=%d attempts=%d): %s\n",
-                         result.httpStatus, result.attempts, result.diagnostic.c_str());
+            if (result.ok) {
+                G_Printf("PARAZIT Discord: delivery ok id=%llu status=%d attempts=%d\n",
+                         static_cast<unsigned long long>(result.id), result.httpStatus, result.attempts);
+            } else {
+                G_Printf("PARAZIT Discord: delivery failed id=%llu status=%d attempts=%d: %s\n",
+                         static_cast<unsigned long long>(result.id), result.httpStatus,
+                         result.attempts, result.diagnostic.c_str());
             }
         }
     }
@@ -299,7 +314,7 @@ void onPlayerKilled(gentity_t* attacker, gentity_t* victim, int mod) {
             const char* name = winner->client->pers.netname;
             const int reward = std::clamp(CvarInt("g_parazitLMSRewardXP"), 0, 100);
             if (reward > 0) G_AddSkillPoints(winner, SK_BATTLE_SENSE, static_cast<float>(reward));
-            AP(va("cp \"^3LAST MAN STANDING: ^7%s ^3(+%d XP)\\n\" 2", SafeText(name, 32).c_str(), reward));
+            AP(va("cp \"^3LAST MAN STANDING: ^7%s ^3(+%d XP)\n\" 2", SafeText(name, 32).c_str(), reward));
             audit("server", "lms_last_man", SafeText(name, 64), "reward=" + std::to_string(reward));
         }
         lastLmsAlive = alive;
@@ -410,11 +425,11 @@ bool onClientCommand(gentity_t* ent, const char* cmd) {
     const bool persistent = PersistentStatsEnabled();
     const int user = authenticatedPlayerId(slot);
 
-    if (!Q_stricmp(cmd, "rate") || !Q_stricmp(cmd, "maprating")) {
+    if (!Q_stricmp(cmd, "rate") || !Q_stricmp(cmd, "maprate") || !Q_stricmp(cmd, "maprating")) {
         if (CvarInt("g_parazitMapRating") == 0) return false;
         if (!persistent) { Print(slot, "^1Map rating requires persistent statistics."); return true; }
-        if (!Q_stricmp(cmd, "rate")) {
-            if (trap_Argc() < 2) { Print(slot, "Usage: rate <1-5> [map]"); return true; }
+        if (!Q_stricmp(cmd, "rate") || !Q_stricmp(cmd, "maprate")) {
+            if (trap_Argc() < 2) { Print(slot, "Usage: maprate <1-5> [map]"); return true; }
             char ratingArg[16] = {};
             trap_Argv(1, ratingArg, sizeof(ratingArg));
             const int rating = atoi(ratingArg);

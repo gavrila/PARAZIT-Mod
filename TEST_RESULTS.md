@@ -1,8 +1,8 @@
 # PARAZIT-Mod test results summary
 
-Updated: 2026-12-24
-Current local candidate: **4.0.0 integration release candidate — NOT Stable**
-Full evidence/reports: `PARAZIT-3.4.0-Development-Reports/`, `PARAZIT-4.0.0-Development-Reports/`, `build/runtime-mandatory-340/`, `build/runtime-mandatory-400/`.
+Updated: 2026-12-25
+Current local candidate: **4.0.0 integration release candidate - NOT Stable**
+Full evidence/reports: `DISCORD_LIVE_VALIDATION.md`, `PARAZIT-3.4.0-Development-Reports/`, `PARAZIT-4.0.0-Development-Reports/` (including `RUNTIME_VALIDATION.md`), `build/runtime-mandatory-340/`, `build/runtime-mandatory-340-fix/`, `build/runtime-mandatory-400-final/`.
 
 ## 3.4.0 baseline results (preserved)
 
@@ -29,22 +29,34 @@ Full evidence/reports: `PARAZIT-3.4.0-Development-Reports/`, `PARAZIT-4.0.0-Deve
 | Area | Result |
 | --- | --- |
 | Windows x64 Release, x86 Release, x64 Debug builds | PASS (version 4.0.0, 6 modules) |
-| CTest x64 Release / x86 Release / x64 Debug | PASS 23/23 each (new roadmap rules, roadmap DB migration/operations, native Discord mock test) |
-| Python unittest discovery | 65 tests, 64 pass, 1 known Windows error (`crash_supervisor_test.py`: missing `systemd-analyze`) |
-| Focused services tests (`roadmap_services_test.py`) | PASS 14/14: RCON UDP/injection, config validation, Discord URL/payload/retry/backoff/loopback HTTP mock/event tailer, watchdog crash/health/rotation, WebAdmin auth/CSRF/RBAC/actions/ban/config/backup/restore/XSS/SQLi/rate-limit/secret redaction |
-| Python UI/config/stability suites | PASS (ui 7/7, configuration release 5/5, profile menu, stability 33 guards, omnibot, hotpath, combat media, debriefing) |
-| Generators | PASS: 451 server CVARs (399 configurable, 52 read-only/state/development; server.cfg 32, parazit.cfg 422, server-private.cfg 10); 534 client registrations / 499 names; 87 PRZAC rules; 1560 history records through 4.0.0 |
+| CTest x64 Release / x86 Release / x64 Debug | PASS 25/25 each (roadmap rules incl. masks 0..127/Unicode/forum payload, roadmap DB migration/operations, native Discord mock/queue/rate/network tests, help rules, custom command rules) |
+| Python unittest discovery | 70 tests, 69 pass, 1 known Windows error (`crash_supervisor_test.py`: missing `systemd-analyze`); `configuration_release_test.py` 5/5 PASS |
+| Focused services tests (`roadmap_services_test.py`) | PASS 14/14: RCON UDP/injection, config validation, Discord URL/payload/Unicode/mention/retry/backoff/loopback HTTP mock/event tailer native duplicate skip, watchdog crash/health/rotation, WebAdmin auth/CSRF/RBAC/actions/ban/config/backup/restore/XSS/SQLi/rate-limit/secret redaction |
+| Python UI/config/stability suites | PASS (ui 7/7, configuration release 5/5, production fixes 5/5, profile menu, stability 33 guards, omnibot, hotpath, combat media, debriefing) |
+| Generators | PASS: 453 server CVARs (401 configurable, 52 read-only/state/development; server.cfg 32, parazit.cfg 424, server-private.cfg 10); 534 client registrations / 499 names; 87 PRZAC rules; 1564 history records through 4.0.0 |
 | Isolated ET:Legacy 4.0.0 x86 runtime smoke | PASS boot on radar; legacy DB upgraded user_version 2->3 with `quick_check=ok`; `parazit_configcheck` OK; `parazit_perf` output/RSS/CPU; match_start event; destructibles init (4 objects); `parazit_backup` verified snapshot; WebAdmin mute/unmute RCON helper commands; process stopped |
-| Native Discord local mock endpoint | PASS HTTP 429 Retry-After -> 204 success, payload/channel/mention checks, no external network call |
+| Native Discord local mock endpoint | PASS HTTP 429 Retry-After -> 204 success, bounded queue (128 pending), rate-limit interval, status-0 transport retry, payload/channel/mention checks, no external network call |
+| Discord live native validation (authorized) | PASS Windows WinHTTP real forum-channel webhook: all 7 event kinds delivered, 10 messages total, all HTTP 204 attempts=1, prefix `[PARAZIT 4.0.0 TEST]`, mentions disabled (`allowed_mentions.parse=[]`), rate spacing honored, no duplicated events; initial HTTP 400/220001 fixed via forum `thread_name` + prefix CVARs; private config removed and secret scans clean; `DISCORD_LIVE_VALIDATION.md` |
+| Discord duplicate prevention (native + Python) | PASS automated: native marks JSONL lines `"nativeDiscord":true`; Python `EventTailer` skips by default; explicit opt-in env for duplicate tests; live native-only run exactly one delivery per event |
 | WebAdmin/RCON/Watchdog automated tests | PASS local only; production deployment/TLS/soak NOT TESTED |
-| In-game validation of new 3.5.0 optional gameplay features | NOT TESTED through real client (server smoke only; rules/unit tests PASS) |
-| In-game validation of new 3.6.0 player commands | NOT TESTED through real client session (database/rule tests PASS) |
-| Real external Discord webhook | NOT TESTED (deliberately no unauthorized call; local mock PASS) |
-| 4.0.0 package (includes production fixes) | PASS local build: PK3 345 files SHA-256 `e402410965d6d1fa13514b5a335da2a928b6c77d0ea2b4680e2fc98314a0c1b0`; ZIP SHA-256 `739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40`; original 3.2.6 UI 46/46 exact (working tree); 6 modules; 7 service files in ZIP; no removed redesign/private/runtime entries |
+| LAST STAND direct notification | PASS real client with Omni-Bot MP40 fire: in-game `LAST STAND - Get to cover!` displayed without literal `\n` (`client-laststand-alive-2.png`); source guard PASS |
+| Weather broadcast + live CVAR change | PASS rain (`g_parazitWeather 1`) and live-switched snow (`2`) visibly rendered on real client; returned to `0`; screenshots `client-restart.png`, `client-snow400.png` |
+| Destructible objects | PASS server init (4 objects enabled on `radar`); individual prop destruction NOT TESTED |
+| Map rating + audit | PASS `/maprate 5` -> `Rated radar 5/5. Average 5.00 (1 votes)`; SQLite `map_ratings` row + `admin_audit_log` `player map_rate radar rating=5`; `maprating` view PASS; `rate` client-cvar collision resolved by `maprate` console alias |
+| Competitive commands via real client | PASS `/season`, `/elo`, `/clan PRZ`, `/mastery`, `/career` real responses and matching SQLite v3 writes (season win/XP 300, ELO 1000->984->940 across matches, clan `[PRZ]` stats, THOMPSON/MP40 mastery, career totals); `claim daily/weekly` returns honest `Challenge not complete yet: 0 / 1` because bot victims are excluded from progression; success/idempotency covered by `parazit_roadmap_db_test` only |
+| Full three-map campaign rotation | PASS isolated `radar -> oasis -> goldrush -> radar` in `GT_WOLF_CAMPAIGN` (gametype 4), `g_currentCampaignMap 0->1->2->0`, match_start/end events and client reconnect on each map; timelimit-driven endings (objective-capture playthrough NOT TESTED) |
+| Progressive Omni-Bot stress 4.0.0 | PASS 8/16/32/48/60/63+real-client (35 s stages; 32 s stage with `map_restart`; 180 s final 63+1): observed exact target populations, 0 bad/overflow lines, one 883 ms `map_restart` hitch, final `clients=64 humans=1 bots=63 entities=581 server_fps=20`, RSS 124.9-157.8 MB, max server CPU 37.4%, min avg game FPS 20.1; `RUNTIME_VALIDATION.md` |
+| Lifecycle: vid_restart / reconnect / map_restart | PASS real client `vid_restart` while 63 bots connected (game reload returned to view), client reconnect (`ClientDisconnect/Connect/Begin`), `map_restart` under 32 bots with population restored; no bad/overflow lines |
+| SQLite integrity / backup | PASS `PRAGMA quick_check=ok` runtime and snapshot; `parazit_backup` verified `backup-1798194811494-0a9ff781f` with `COMPLETE` and `players.sqlite quick_check=ok`; separate 4.0.0 restore not repeated (automated + 3.4.0 runtime evidence) |
+| Hitmarker size/thickness, headshot label, spectator overlay visuals | NOT TESTED visually in this run (client accepted CVARs and ran; rules/registration tests PASS) |
+| LMS announcement/reward runtime | NOT TESTED (rules/unit tests PASS) |
+| Daily/weekly claim success runtime | NOT TESTED with human opponent (bot kills intentionally excluded; failure path + DB idempotency tests PASS) |
+| Native Discord Linux/macOS libcurl transport | IMPLEMENTED in build defs, NOT RUNTIME TESTED (no Linux/macOS toolchain/runtime); Windows native PASS |
+| 4.0.0 package | PASS local clean rebuild `build/release-4.0.0-rc2`: PK3 345 files size 16,097,402 SHA-256 `a5140b34321e5761225de0510f8ab303d50f6c228510ae6e613692e0c58b867a`; ZIP 107 entries size 22,004,185 SHA-256 `09d311fb4b6b0ef2a1aa7a182e6ddc98a195c548d532781f58e97e9cc8c29596`; original 3.2.6 UI 46/46 exact; 6 modules; 7 service files; blank private template; no real webhook pattern/private/runtime entries |
 | 3.4.0 production-fix package (`build/release-3.4.0-fix`, branch `parazit-3.4.0-fix`, commit `f705196`, tag `v3.4.0-rc2`) | PASS local build: PK3 345 files SHA-256 `158d2e417945158d232008018c3188fd90c4351fa65c298c8e3bf43ac49488b3`; ZIP SHA-256 `21a3af9ce97be3066c165f7f961f3c39cf0dc7a58ac3af9dc78da9bd9f6fea8f`; CTest 22/22 x64/x86 Release; Python 54 tests/53 pass/1 known Windows error; original UI 46/46 exact |
 | commands.db shortcut fix | PASS runtime isolated ET:Legacy 2.86.2 + real client + Omni-Bot 0.93: all 11 shortcuts combined/individual, alive/dead, with/without playsound, normal chat vs custom command matched values and color restoration; `[d]` conflict/RCON/injection/non-recursion unit tests PASS; `SHORTCUT_VALIDATION.md` |
-| LAST STAND newline fix | PASS source/runtime guard (`parazit_production_fixes_test.py`); client cp command uses real newline escape |
+| LAST STAND newline fix | PASS real screenshot and source / runtime guards (`parazit_production_fixes_test.py`) |
 | `!help` redesign | PASS runtime 229 custom commands/322 total at admin level, level 0/1/2 permission visibility, filters, detail, live `!dbload` new entry, 4-page bounded output, screenshots `help-output-page1..4.png`; `HELP_REDESIGN_VALIDATION.md` |
-| Cross-platform builds/CI | BLOCKED/NOT TESTED locally (no Linux/macOS/Android/WASM toolchains; WSL no distro; no authorized remote CI) |
-| Remaining 3.4.0 runtime/profiling items | NOT TESTED (moving/lean hitbox, full campaign cycle, ET260 capability-less spawn variant, full client/frame/network/heap profiling) |
-| 4.0.0 Stable verdict | **NOT STABLE** — local integration RC only |
+| Cross-platform builds/CI | BLOCKED/NOT TESTED locally (no Linux/macOS/Android/WASM toolchains; WSL no distro; no authorized remote CI yet) |
+| Remaining runtime/profiling items | NOT TESTED (moving/lean hitbox registration, ET260 capability-less spawn variant, objective-capture campaign, full client/frame/network/snapshot/heap profiling, PRZAC evidence retention/fuzz, production WebAdmin/TLS/soak) |
+| 4.0.0 Stable verdict | **NOT STABLE** - local integration RC only |

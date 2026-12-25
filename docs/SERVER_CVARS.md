@@ -207,7 +207,9 @@ Latched settings take effect after a restart.
 | `g_parazitDestructibles` | `0` | `0` | Enable/repair damage handling for compatible destructible map props (0 off, 1 on). |
 | `g_parazitDiscordEvents` | `0` | `0` | Bitmask of events sent to the Discord webhook (1 kill, 2 join, 4 leave, 8 match start, 16 match end, 32 chat, 64 audit). |
 | `g_parazitDiscordMaxRetries` | `3` | `3` | Maximum Discord webhook retries for rate limits and transient failures (0-10). |
+| `g_parazitDiscordPrefix` | `empty` | `empty` | Optional text prefix prepended to Discord notification content (max 80 characters). |
 | `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
+| `g_parazitDiscordThreadName` | `empty` | `empty` | Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters). |
 | `g_parazitDiscordWebhook` | `empty` | `server-private.cfg` | Private Discord webhook URL. Leave empty in the public template; set only in server-private.cfg. |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
 | `g_parazitEloK` | `32` | `32` | ELO K-factor (1-128). |
