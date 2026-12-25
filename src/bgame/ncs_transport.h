@@ -15,7 +15,8 @@ inline bool ParazitNcsValueFits(int index, const char* value) {
     // One pass validates quoting/control characters and measures the value.
     size_t length = 0;
     for (const char* p = value; *p; ++p, ++length) {
-        if (*p == '"' || *p == '\r' || *p == '\n') return false;
+        const unsigned char c = static_cast<unsigned char>(*p);
+        if (c == '"' || c < 0x20 || c == 0x7f) return false;
     }
     // Printed length of "ncs <index> \"" without formatting a prefix on every
     // entry during a full NCS resync.
@@ -25,10 +26,17 @@ inline bool ParazitNcsValueFits(int index, const char* value) {
 }
 
 // Validate a quoted XCS value for a given command prefix (e.g. "xcs 1 \"").
-// Values containing quotes or line breaks could inject reliable commands.
+// Values containing quotes, control bytes or line breaks could inject reliable commands.
 inline bool ParazitReliableValueFits(const char* prefix, const char* value) {
-    if (!prefix || !value || std::strpbrk(value, "\"\r\n")) return false;
-    const size_t total = std::strlen(prefix) + std::strlen(value) + 1u;
+    if (!prefix || !value) return false;
+    for (const char* p = value; *p; ++p) {
+        const unsigned char c = static_cast<unsigned char>(*p);
+        if (c == '"' || c < 0x20 || c == 0x7f) return false;
+    }
+    const size_t prefixLength = std::strlen(prefix);
+    const size_t valueLength = std::strlen(value);
+    if (prefixLength > 1022u || valueLength > 1022u) return false;
+    const size_t total = prefixLength + valueLength + 1u;
     return total <= 1022u;
 }
 

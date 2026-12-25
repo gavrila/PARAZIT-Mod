@@ -21,6 +21,7 @@
     "stable_release_published": false
   },
   "completed": [
+    "Discord/network audit fixes: Discord worker thread-safe configuration snapshots and absolute retry deadlines; Windows WinHTTP response header conversion fixed; WinHTTP/libcurl active request cancellation with joined worker shutdown; curl_global_init/header allocation error handling; UTF-8-safe JSON/escape/truncation; NCS/XCS 1021/1022/1023 command boundaries and control-byte rejection tests; Linux TSan CI step added; MSVC x64/x86 Release + x64 Debug CTest 25/25 PASS",
     "3.4.0 final blocker resolution preserved (local tag v3.4.0-rc1 at a297de3; production-fix branch parazit-3.4.0-fix commit f705196, tag v3.4.0-rc2)",
     "3.5.0 hitmarker scaling/headshot label, spectator overlay, configurable assist XP, killstreak rewards, squad bonus, live weather, LMS events, destructible props, smart balance, rotation rating, map ratings, perf instrumentation",
     "3.6.0 SQLite schema v3 additive migration, seasons/leaderboards, ELO/ranked, clans, weapon mastery, career, idempotent reward claims",

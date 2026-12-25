@@ -234,3 +234,9 @@ The following policy is in effect (from user directive) and must be followed:
 - Loop: **AUDIT -> IMPLEMENT -> COMPILE -> TEST -> FIX -> VALIDATE -> DOCUMENT -> COMMIT -> PUSH -> CONTINUE** while actionable approved tasks remain. Do not voluntarily stop with remaining actionable work; do not return only a plan—perform development.
 
 **Start now:** synchronize/audit the active branch, fix compilation/CI failures, maintain `DEVELOPMENT_STATUS.md` as source of truth for resume, and continue until all active PR #26 work is complete and validated.
+
+## Maintainer communication language (permanent)
+
+- Communicate with the maintainer exclusively in Romanian for all messages, explanations, progress reports and test reports.
+- Keep source code, code comments, Git commit messages and public repository documentation in English.
+- This rule persists across restarts, model changes and session resumes. Do not delete or overwrite existing instructions.

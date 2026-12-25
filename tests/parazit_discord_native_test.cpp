@@ -1,5 +1,6 @@
 #include <game/parazit_discord.h>
 #include <game/parazit_discord_rules.h>
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -9,6 +10,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #if defined(_WIN32)
@@ -26,6 +28,11 @@ static void check(bool condition, const char* message) {
     }
 }
 
+static long long NowMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
 static std::vector<parazit::discord::SendResult> waitResults(parazit::discord::Service& service,
                                                               size_t count, int timeoutMs) {
     std::vector<parazit::discord::SendResult> all;
@@ -39,13 +46,23 @@ static std::vector<parazit::discord::SendResult> waitResults(parazit::discord::S
 }
 
 #if defined(_WIN32)
-struct MockDiscordServer {
+static std::string HttpReply(int status, const std::string& extraHeaders = std::string()) {
+    std::string response = "HTTP/1.1 " + std::to_string(status) + " Status\r\n";
+    response += extraHeaders;
+    response += "Content-Length: 0\r\nConnection: close\r\n\r\n";
+    return response;
+}
+
+struct ScriptedHttpServer {
     SOCKET listener = INVALID_SOCKET;
     unsigned short port = 0;
-    std::atomic<bool> ready{false};
-    std::atomic<int> requests{0};
+    std::vector<std::string> responses;
     std::vector<std::string> bodies;
+    std::vector<long long> acceptMs;
+    std::mutex mutex;
     std::thread thread;
+
+    explicit ScriptedHttpServer(std::vector<std::string> scripted) : responses(std::move(scripted)) {}
 
     bool start() {
         WSADATA data{};
@@ -57,13 +74,12 @@ struct MockDiscordServer {
         address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         address.sin_port = 0;
         if (bind(listener, reinterpret_cast<sockaddr*>(&address), sizeof(address)) != 0) return false;
-        if (listen(listener, 4) != 0) return false;
+        if (listen(listener, 8) != 0) return false;
         sockaddr_in bound{};
         int length = sizeof(bound);
         if (getsockname(listener, reinterpret_cast<sockaddr*>(&bound), &length) != 0) return false;
         port = ntohs(bound.sin_port);
-        ready.store(true);
-        thread = std::thread(&MockDiscordServer::run, this);
+        thread = std::thread(&ScriptedHttpServer::run, this);
         return true;
     }
 
@@ -98,25 +114,30 @@ struct MockDiscordServer {
     }
 
     void run() {
-        for (int i = 0; i < 2; ++i) {
+        for (size_t i = 0; i < responses.size(); ++i) {
             SOCKET client = accept(listener, nullptr, nullptr);
-            if (client == INVALID_SOCKET) return;
+            if (client == INVALID_SOCKET) break;
+            const long long at = NowMs();
             std::string body;
             readRequest(client, body);
             {
                 std::lock_guard<std::mutex> lock(mutex);
                 bodies.push_back(body);
+                acceptMs.push_back(at);
             }
-            ++requests;
-            const char* response = i == 0
-                ? "HTTP/1.1 429 Too Many Requests\r\nRetry-After: 0.2\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-                : "HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
-            send(client, response, static_cast<int>(std::strlen(response)), 0);
+            const std::string& response = responses[i];
+            send(client, response.data(), static_cast<int>(response.size()), 0);
             closesocket(client);
         }
     }
 
-    std::mutex mutex;
+    std::string url() const { return "http://127.0.0.1:" + std::to_string(port) + "/webhook"; }
+
+    long long elapsedMs() {
+        std::lock_guard<std::mutex> lock(mutex);
+        if (acceptMs.size() < 2) return -1;
+        return acceptMs[1] - acceptMs[0];
+    }
 
     void stop() {
         if (listener != INVALID_SOCKET) {
@@ -126,6 +147,65 @@ struct MockDiscordServer {
         if (thread.joinable()) thread.join();
         WSACleanup();
     }
+    ~ScriptedHttpServer() { stop(); }
+};
+
+struct SlowHttpServer {
+    SOCKET listener = INVALID_SOCKET;
+    SOCKET client = INVALID_SOCKET;
+    unsigned short port = 0;
+    std::atomic<bool> accepted{false};
+    std::mutex mutex;
+    std::condition_variable cv;
+    bool stopRequested = false;
+    std::thread thread;
+
+    bool start() {
+        WSADATA data{};
+        if (WSAStartup(MAKEWORD(2, 2), &data) != 0) return false;
+        listener = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        if (listener == INVALID_SOCKET) return false;
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        address.sin_port = 0;
+        if (bind(listener, reinterpret_cast<sockaddr*>(&address), sizeof(address)) != 0) return false;
+        if (listen(listener, 4) != 0) return false;
+        sockaddr_in bound{};
+        int length = sizeof(bound);
+        if (getsockname(listener, reinterpret_cast<sockaddr*>(&bound), &length) != 0) return false;
+        port = ntohs(bound.sin_port);
+        thread = std::thread(&SlowHttpServer::run, this);
+        return true;
+    }
+
+    void run() {
+        client = accept(listener, nullptr, nullptr);
+        accepted.store(client != INVALID_SOCKET);
+        std::unique_lock<std::mutex> lock(mutex);
+        cv.wait_for(lock, std::chrono::seconds(6), [this] { return stopRequested; });
+        if (client != INVALID_SOCKET) {
+            closesocket(client);
+            client = INVALID_SOCKET;
+        }
+    }
+
+    std::string url() const { return "http://127.0.0.1:" + std::to_string(port) + "/slow"; }
+
+    void stop() {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            stopRequested = true;
+        }
+        cv.notify_all();
+        if (thread.joinable()) thread.join();
+        if (listener != INVALID_SOCKET) {
+            closesocket(listener);
+            listener = INVALID_SOCKET;
+        }
+        WSACleanup();
+    }
+    ~SlowHttpServer() { stop(); }
 };
 #endif
 
@@ -161,7 +241,24 @@ int main() {
         service.stop();
     }
     {
-        // Network failure recovery: status 0 twice then success, plus bounded queue.
+        // Retry limit is honored.
+        std::atomic<int> calls{0};
+        Service service([&](const std::string&, const std::string&, int, std::string& headers,
+                            std::string&) {
+            headers.clear();
+            ++calls;
+            return 500;
+        });
+        service.configure(2, 250, 500);
+        check(service.submit("https://discord.com/api/webhooks/1/fail", "always 500", nullptr),
+              "retry limit queued");
+        const auto results = waitResults(service, 1, 5000);
+        check(results.size() == 1 && !results[0].ok && results[0].attempts == 3 && calls.load() == 3,
+              "max retries bounds attempts");
+        service.stop();
+    }
+    {
+        // Network failure recovery: status 0 twice then success.
         std::atomic<int> calls{0};
         Service service([&](const std::string&, const std::string&, int, std::string& headers,
                             std::string&) {
@@ -185,8 +282,7 @@ int main() {
                             std::string&) {
             headers.clear();
             std::lock_guard<std::mutex> lock(timesMutex);
-            sendTimes.push_back(std::chrono::duration_cast<std::chrono::milliseconds>(
-                std::chrono::steady_clock::now().time_since_epoch()).count());
+            sendTimes.push_back(NowMs());
             return 204;
         });
         service.configure(0, 250, 500);
@@ -231,6 +327,153 @@ int main() {
         service.stop();
     }
     {
+        // Retry delay is not shortened when another submit wakes the worker.
+        std::mutex timesMutex;
+        std::vector<long long> callTimes;
+        Service service([&](const std::string&, const std::string&, int, std::string& headers,
+                            std::string&) {
+            headers.clear();
+            int call = 0;
+            {
+                std::lock_guard<std::mutex> lock(timesMutex);
+                callTimes.push_back(NowMs());
+                call = static_cast<int>(callTimes.size());
+            }
+            return call == 1 ? 500 : 204;
+        });
+        service.configure(1, 250, 500);
+        check(service.submit("https://discord.com/api/webhooks/1/backoff", "first backoff", nullptr),
+              "first backoff request queued");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        while (std::chrono::steady_clock::now() < deadline) {
+            std::lock_guard<std::mutex> lock(timesMutex);
+            if (!callTimes.empty()) break;
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(60));
+        check(service.submit("https://discord.com/api/webhooks/1/backoff", "second queued", nullptr),
+              "second request wakes worker during backoff");
+        const auto results = waitResults(service, 2, 5000);
+        check(results.size() == 2 && results[0].ok && results[1].ok, "backoff requests delivered");
+        long long elapsedBackoff = 0;
+        {
+            std::lock_guard<std::mutex> lock(timesMutex);
+            check(callTimes.size() >= 2, "backoff attempts recorded");
+            if (callTimes.size() >= 2) elapsedBackoff = callTimes[1] - callTimes[0];
+        }
+        check(elapsedBackoff >= 400, "submit notification does not shorten retry backoff");
+        service.stop();
+    }
+    {
+        // Concurrent reconfiguration, submission and polling stay race-free.
+        std::atomic<int> delivered{0};
+        Service service([&](const std::string&, const std::string&, int, std::string& headers,
+                            std::string&) {
+            headers.clear();
+            ++delivered;
+            return 204;
+        });
+        service.configure(1, 250, 500);
+        std::thread configurer([&] {
+            for (int i = 0; i < 600; ++i) {
+                service.configure(i % 5, 250 + (i % 3) * 10, 500 + (i % 4) * 100);
+            }
+        });
+        std::vector<SendResult> results;
+        std::mutex resultsMutex;
+        std::condition_variable resultsCv;
+        std::thread poller([&] {
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(6);
+            while (std::chrono::steady_clock::now() < deadline) {
+                auto batch = service.poll();
+                {
+                    std::lock_guard<std::mutex> lock(resultsMutex);
+                    for (auto& result : batch) results.push_back(std::move(result));
+                }
+                if (!batch.empty()) resultsCv.notify_all();
+                {
+                    std::lock_guard<std::mutex> lock(resultsMutex);
+                    if (results.size() >= 4) break;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+        });
+        for (int i = 0; i < 4; ++i) {
+            check(service.submit("https://discord.com/api/webhooks/1/reconfig",
+                                 "reconfig " + std::to_string(i), nullptr), "reconfig submit");
+        }
+        configurer.join();
+        {
+            std::unique_lock<std::mutex> lock(resultsMutex);
+            resultsCv.wait_for(lock, std::chrono::seconds(5), [&] { return results.size() >= 4; });
+        }
+        poller.join();
+        {
+            std::lock_guard<std::mutex> lock(resultsMutex);
+            check(results.size() == 4, "concurrent reconfiguration delivered all messages");
+            for (const auto& result : results) check(result.ok, "concurrent reconfiguration result ok");
+        }
+        service.stop();
+    }
+    {
+        // Stop wakes promptly from retry delay and discards pending results.
+        std::atomic<int> calls{0};
+        Service service([&](const std::string&, const std::string&, int, std::string& headers,
+                            std::string&) {
+            headers.clear();
+            ++calls;
+            return 500;
+        });
+        service.configure(5, 250, 500);
+        check(service.submit("https://discord.com/api/webhooks/1/stop", "stop during retry", nullptr),
+              "queued stop during retry");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        while (calls.load() == 0 && std::chrono::steady_clock::now() < deadline) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        const long long started = NowMs();
+        service.stop();
+        const long long elapsed = NowMs() - started;
+        check(calls.load() == 1 && elapsed < 450, "stop interrupts retry backoff promptly");
+        service.stop();
+        check(service.poll().empty(), "stop discards pending results");
+    }
+    {
+        // Stop joins an in-flight transport without detaching the worker.
+        std::mutex mutex;
+        std::condition_variable cv;
+        bool started = false;
+        bool release = false;
+        std::atomic<bool> stopReturned{false};
+        Service service([&](const std::string&, const std::string&, int, std::string& headers,
+                            std::string&) {
+            headers.clear();
+            std::unique_lock<std::mutex> lock(mutex);
+            started = true;
+            cv.notify_all();
+            cv.wait(lock, [&] { return release; });
+            return 204;
+        });
+        service.configure(0, 250, 500);
+        check(service.submit("https://discord.com/api/webhooks/1/join", "joined stop", nullptr),
+              "queued joined stop");
+        {
+            std::unique_lock<std::mutex> lock(mutex);
+            cv.wait_for(lock, std::chrono::seconds(2), [&] { return started; });
+            check(started, "worker entered transport");
+        }
+        std::thread stopper([&] { service.stop(); stopReturned.store(true); });
+        std::this_thread::sleep_for(std::chrono::milliseconds(120));
+        check(!stopReturned.load(), "stop waits for in-flight transport instead of detaching");
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            release = true;
+        }
+        cv.notify_all();
+        stopper.join();
+        check(stopReturned.load(), "stop returned after transport finished");
+    }
+    {
         Service service([](const std::string&, const std::string&, int, std::string&, std::string&) {
             return 204;
         });
@@ -243,29 +486,94 @@ int main() {
     }
 #if defined(_WIN32)
     {
-        MockDiscordServer server;
+        ScriptedHttpServer server({HttpReply(429, "Retry-After: 0.85\r\n"), HttpReply(204)});
         check(server.start(), "start local mock Discord HTTP server");
-        const std::string url = "http://127.0.0.1:" + std::to_string(server.port) + "/webhook";
         Service service;
         service.configure(2, 250, 3000);
         check(service.supported(), "native WinHTTP transport supported");
         uint64_t id = 0;
-        check(service.submit(url, "hello native", &id), "submit to local mock endpoint");
+        check(service.submit(server.url(), "hello native", &id), "submit to local mock endpoint");
         const auto results = waitResults(service, 1, 8000);
         check(results.size() == 1 && results[0].ok && results[0].attempts == 2 &&
               results[0].httpStatus == 204, "native transport honored 429 retry then 204");
-        check(server.requests.load() == 2, "mock server received two attempts");
+        const long long elapsed = server.elapsedMs();
+        size_t bodyCount = 0;
+        std::string firstBody;
         {
             std::lock_guard<std::mutex> lock(server.mutex);
-            check(server.bodies.size() == 2 &&
-                  server.bodies[0].find("\"content\":\"hello native\"") != std::string::npos &&
-                  server.bodies[0].find("allowed_mentions") != std::string::npos,
-                  "native request contained JSON payload");
+            bodyCount = server.bodies.size();
+            if (!server.bodies.empty()) firstBody = server.bodies[0];
         }
+        check(elapsed >= 700, "native transport honored fractional Retry-After elapsed delay");
+        check(bodyCount == 2 &&
+              firstBody.find("\"content\":\"hello native\"") != std::string::npos &&
+              firstBody.find("allowed_mentions") != std::string::npos,
+              "native request contained JSON payload");
         service.stop();
         server.stop();
     }
+    {
+        // Malformed, missing and oversized Retry-After values fall back to bounded backoff.
+        const std::vector<std::pair<std::string, std::string>> cases = {
+            {"missing", std::string()},
+            {"malformed", "Retry-After: soon\r\n"},
+            {"fractional", "Retry-After: 1.05\r\n"},
+            {"oversized", "Retry-After: " + std::string(40, '9') + "\r\n"}
+        };
+        for (const auto& item : cases) {
+            ScriptedHttpServer server({HttpReply(429, item.second), HttpReply(204)});
+            check(server.start(), "start Retry-After test server");
+            Service service;
+            service.configure(1, 250, 3000);
+            check(service.submit(server.url(), "retry-after " + item.first, nullptr), "submit retry-after case");
+            const auto results = waitResults(service, 1, 8000);
+            check(results.size() == 1 && results[0].ok && results[0].attempts == 2,
+                  "Retry-After case retried and succeeded");
+            const long long elapsed = server.elapsedMs();
+            if (item.first == "fractional") {
+                check(elapsed >= 900, "fractional Retry-After 1.05s honored");
+            } else if (item.first == "oversized") {
+                check(elapsed >= 400 && elapsed < 2000, "oversized Retry-After ignored with bounded fallback");
+            } else {
+                check(elapsed >= 400 && elapsed < 2000, "missing/malformed Retry-After uses bounded fallback");
+            }
+            service.stop();
+            server.stop();
+        }
+    }
+    {
+        // Slow endpoint: normal request timeout is bounded and stop cancels an active WinHTTP request.
+        SlowHttpServer server;
+        check(server.start(), "start slow HTTP server");
+        {
+            Service service;
+            service.configure(0, 250, 500);
+            check(service.submit(server.url(), "slow timeout", nullptr), "submit slow timeout");
+            const auto results = waitResults(service, 1, 5000);
+            check(results.size() == 1 && !results[0].ok && results[0].attempts == 1,
+                  "slow endpoint times out with bounded attempts");
+            service.stop();
+        }
+        server.stop();
+    }
+    {
+        SlowHttpServer server;
+        check(server.start(), "start slow HTTP server for cancellation");
+        Service service;
+        service.configure(0, 250, 5000);
+        check(service.submit(server.url(), "slow cancel", nullptr), "submit slow cancellation");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+        while (!server.accepted.load() && std::chrono::steady_clock::now() < deadline) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        check(server.accepted.load(), "slow server accepted request");
+        const long long started = NowMs();
+        service.stop();
+        const long long elapsed = NowMs() - started;
+        check(elapsed < 1500, "stop cancels active native HTTP request promptly");
+        server.stop();
+    }
 #endif
-    std::printf("PASS: native discord webhook queue and local mock endpoint\n");
+    std::printf("PASS: native discord webhook queue, reconfiguration, cancellation and local mock endpoint\n");
     return 0;
 }

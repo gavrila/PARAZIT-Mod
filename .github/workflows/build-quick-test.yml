@@ -65,7 +65,15 @@ jobs:
           "$RUNNER_TEMP/parazit_ncs_transport_test"
           g++ -std=c++17 -Wall -Wextra -Werror -Isrc tests/parazit_stability_rules_test.cpp -o "$RUNNER_TEMP/parazit_stability_rules_test"
           "$RUNNER_TEMP/parazit_stability_rules_test"
-      
+
+      - name: Native Discord rules and ThreadSanitizer concurrency tests
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Isrc tests/parazit_roadmap_rules_test.cpp -o "$RUNNER_TEMP/parazit_roadmap_rules_test"
+          "$RUNNER_TEMP/parazit_roadmap_rules_test"
+          g++ -std=c++17 -O1 -g -fsanitize=thread -fno-omit-frame-pointer -pthread -Isrc \
+            tests/parazit_discord_native_test.cpp src/game/parazit_discord.cpp -lcurl \
+            -o "$RUNNER_TEMP/parazit_discord_native_tsan"
+          "$RUNNER_TEMP/parazit_discord_native_tsan"
       - name: Test private player report storage and limits
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -I src tests/parazit_reports_test.cpp build.linux64-release/sqlite3/libsqlite3.a -ldl -lpthread -lm -o "$RUNNER_TEMP/parazit_reports_test"

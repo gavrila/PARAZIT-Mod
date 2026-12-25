@@ -28,8 +28,8 @@ Full evidence/reports: `DISCORD_LIVE_VALIDATION.md`, `PARAZIT-3.4.0-Development-
 
 | Area | Result |
 | --- | --- |
-| Windows x64 Release, x86 Release, x64 Debug builds | PASS (version 4.0.0, 6 modules) |
-| CTest x64 Release / x86 Release / x64 Debug | PASS 25/25 each (roadmap rules incl. masks 0..127/Unicode/forum payload, roadmap DB migration/operations, native Discord mock/queue/rate/network tests, help rules, custom command rules) |
+| Windows x64 Release, x86 Release, x64 Debug builds | PASS (version 4.0.0, 6 modules; rebuilt after Discord/NCS audit fixes) |
+| CTest x64 Release / x86 Release / x64 Debug | PASS 25/25 each (includes expanded parazit_discord_native and NCS 1021/1022/1023 boundary tests) |
 | Python unittest discovery | 70 tests, 69 pass, 1 known Windows error (`crash_supervisor_test.py`: missing `systemd-analyze`); `configuration_release_test.py` 5/5 PASS |
 | Focused services tests (`roadmap_services_test.py`) | PASS 14/14: RCON UDP/injection, config validation, Discord URL/payload/Unicode/mention/retry/backoff/loopback HTTP mock/event tailer native duplicate skip, watchdog crash/health/rotation, WebAdmin auth/CSRF/RBAC/actions/ban/config/backup/restore/XSS/SQLi/rate-limit/secret redaction |
 | Python UI/config/stability suites | PASS (ui 7/7, configuration release 5/5, production fixes 5/5, profile menu, stability 33 guards, omnibot, hotpath, combat media, debriefing) |
@@ -51,7 +51,9 @@ Full evidence/reports: `DISCORD_LIVE_VALIDATION.md`, `PARAZIT-3.4.0-Development-
 | Hitmarker size/thickness, headshot label, spectator overlay visuals | NOT TESTED visually in this run (client accepted CVARs and ran; rules/registration tests PASS) |
 | LMS announcement/reward runtime | NOT TESTED (rules/unit tests PASS) |
 | Daily/weekly claim success runtime | PASS with two real clients on opposite teams (human-vs-human kill recorded progress daily=1/weekly=1; weekly +25 XP and daily +10 XP claimed; repeats rejected; DB/audit persisted) |
-| Native Discord Linux/macOS libcurl transport | IMPLEMENTED in build defs, NOT RUNTIME TESTED (no Linux/macOS toolchain/runtime); Windows native PASS |
+| Native Discord Linux/macOS libcurl transport | IMPLEMENTED with cancellation/progress callback and init failure handling; NOT RUNTIME TESTED (no Linux/macOS toolchain/runtime locally); Windows native PASS |
+| Discord audit fixes (FIX-001..005) | PASS automated Windows native tests: synchronized configuration, actual Retry-After elapsed time plus malformed/missing/fractional/oversized headers, retry limits, concurrent reconfiguration, slow endpoint timeout/cancellation, repeated stop/join, UTF-8-safe JSON/truncation. Linux TSan CI step added; TSan run NOT TESTED locally |
+| NCS/XCS reliable command boundaries | PASS explicit 1021/1022/1023 command tests and control-byte/DEL rejection; no protocol change |
 | 4.0.0 package | PASS local clean rebuild `build/release-4.0.0-rc2`: PK3 345 files size 16,097,400 SHA-256 `428ba24e2f754b7e60b81936371186ecac1a23d0388395b6d2957e5bc3a54f98`; ZIP 107 entries size 22,004,285 SHA-256 `e25a321cf1b0e610c843a7c08ade3765045eeeb13975cf1f7d496bd7084b019e`; original 3.2.6 UI 46/46 exact; 6 modules; 7 service files; blank private template; no real webhook pattern/private/runtime entries |
 | 3.4.0 production-fix package (`build/release-3.4.0-fix`, branch `parazit-3.4.0-fix`, commit `f705196`, tag `v3.4.0-rc2`) | PASS local build: PK3 345 files SHA-256 `158d2e417945158d232008018c3188fd90c4351fa65c298c8e3bf43ac49488b3`; ZIP SHA-256 `21a3af9ce97be3066c165f7f961f3c39cf0dc7a58ac3af9dc78da9bd9f6fea8f`; CTest 22/22 x64/x86 Release; Python 54 tests/53 pass/1 known Windows error; original UI 46/46 exact |
 | commands.db shortcut fix | PASS runtime isolated ET:Legacy 2.86.2 + real client + Omni-Bot 0.93: all 11 shortcuts combined/individual, alive/dead, with/without playsound, normal chat vs custom command matched values and color restoration; `[d]` conflict/RCON/injection/non-recursion unit tests PASS; `SHORTCUT_VALIDATION.md` |

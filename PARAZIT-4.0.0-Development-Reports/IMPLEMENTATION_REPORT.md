@@ -13,7 +13,8 @@ Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
 
 ## Automated validation performed
 
-- CTest: 25/25 PASS on Windows x64 Release, x86 Release and x64 Debug (roadmap rules incl. event masks 0..127/Unicode/forum payload, database migration, native Discord mock/queue/rate/retry tests, help rules, custom command rules).
+- CTest: 25/25 PASS on Windows x64 Release, x86 Release and x64 Debug (roadmap rules incl. event masks 0..127/Unicode/forum payload, database migration, native Discord mock/queue/rate/retry/actual Retry-After elapsed time/cancellation/concurrent reconfiguration, NCS 1021/1022/1023 boundaries, help rules, custom command rules).
+- Discord native audit fixes (FIX-001..005): synchronized configuration snapshots, absolute backoff deadline, fixed WinHTTP header conversion, WinHTTP/libcurl active request cancellation with joined stop, checked libcurl init/header allocation, UTF-8-safe escaping/truncation, plus added Linux ThreadSanitizer CI step (not run locally on Windows). See `DISCORD_NETWORK_AUDIT.md`.
 - Python unittest discovery: 70 tests, 69 pass, 1 known Windows error (`crash_supervisor_test.py`: `systemd-analyze` missing); `roadmap_services_test.py` all 14 tests PASS; `configuration_release_test.py` 5/5 PASS.
 - Generators: 453 server CVARs (401 configurable; server.cfg 32, parazit.cfg 424, server-private.cfg 10); 534 client registrations (499 names), 87 PRZAC rules; 1564 history records through 4.0.0; configuration release tests PASS.
 - Runtime smoke (isolated ET:Legacy, x86): 4.0.0 server boot on radar, legacy DB upgraded to user_version 3 and `PRAGMA quick_check=ok`, `parazit_configcheck` OK, `parazit_perf` output (bots parsing), match_start event log, destructibles init, WebAdmin mute/unmute via RCON, verified backup snapshot; test process stopped.

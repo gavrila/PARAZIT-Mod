@@ -91,8 +91,26 @@ int main() {
     check(BackoffMs(0, 500, 30000) == 500 && BackoffMs(1, 500, 30000) == 1000 &&
           BackoffMs(10, 500, 30000) == 30000, "backoff");
     check(ShouldRetry(429) && ShouldRetry(500) && ShouldRetry(0) && !ShouldRetry(204) && !ShouldRetry(400), "retry policy");
-    check(RetryAfterMs("1.5") == 1500 && RetryAfterMs("120") == 60000 && RetryAfterMs("bad") == 0 &&
-          RetryAfterMs("-1") == 0, "retry-after parse");
+    check(RetryAfterMs("1.5") == 1500 && RetryAfterMs("0.2") == 200 && RetryAfterMs("120") == 60000 &&
+          RetryAfterMs(" 1.25 ") == 1250 && RetryAfterMs("61") == 60000 &&
+          RetryAfterMs("bad") == 0 && RetryAfterMs("-1") == 0 && RetryAfterMs("1.5.2") == 0 &&
+          RetryAfterMs("+5") == 0 && RetryAfterMs("") == 0 &&
+          RetryAfterMs(std::string(33, '1')) == 0, "retry-after parse");
+    // Unicode truncation never splits a UTF-8 code point.
+    const std::string utf8 = "a\xF0\x9F\x98\x80" "b"; // 'a' + 4-byte emoji + 'b'
+    check(TruncateUtf8(utf8, 1) == "a", "utf8 truncate complete prefix");
+    check(TruncateUtf8(utf8, 4) == "a", "utf8 truncate does not split 4-byte sequence");
+    check(TruncateUtf8(utf8, 5) == "a\xF0\x9F\x98\x80", "utf8 truncate keeps whole emoji");
+    check(JsonEscape(utf8, 4) == "a", "json escape truncates before partial emoji");
+    check(JsonEscape(utf8, 5) == "a\xF0\x9F\x98\x80", "json escape keeps complete emoji");
+    check(JsonEscape("\"\"\"", 2) == "\\\"", "json escape respects byte budget for escapes");
+    check(JsonEscape(std::string("\xFF", 1), 6) == "\\ufffd", "invalid UTF-8 replaced in JSON");
+    const std::string longUtf8 = std::string(1800, 'a') + std::string(200, 'b');
+    const std::string truncatedPayload = BuildPayload(longUtf8);
+    check(truncatedPayload.find(std::string(200, 'b')) == std::string::npos, "content bounded in payload");
+    check(CurlGlobalInitOk(0) && !CurlGlobalInitOk(5) &&
+          CurlGlobalInitFailureDiagnostic(5).find("code 5") != std::string::npos,
+          "curl global init result handling");
     check(NextSendTime(1000, 1500, 1200) == 2200 && NextSendTime(1000, 2500, 1200) == 0 &&
           NextSendTime(0, 2500, 1200) == 0, "rate limiter timing");
     std::printf("PASS: roadmap rules and discord rules\n");

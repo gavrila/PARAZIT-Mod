@@ -14,6 +14,7 @@ static void check(bool condition, const char *message)
 int main()
 {
     check(ParazitReliableCommandFits(""), "empty reliable command fits");
+    check(ParazitReliableCommandFits(std::string(1021, 'a').c_str()), "1021-byte command fits");
     check(ParazitReliableCommandFits(std::string(1022, 'a').c_str()), "1022-byte command fits");
     check(!ParazitReliableCommandFits(std::string(1023, 'a').c_str()), "1023-byte command rejected");
     check(!ParazitReliableCommandFits(nullptr), "null command rejected");
@@ -24,7 +25,18 @@ int main()
     check(!ParazitNcsValueFits(0, "bad\"quote"), "NCS quote rejected");
     check(!ParazitNcsValueFits(0, "bad\rline"), "NCS CR rejected");
     check(!ParazitNcsValueFits(0, "bad\nline"), "NCS LF rejected");
+    check(!ParazitNcsValueFits(0, "bad\x01" "control"), "NCS control byte rejected");
+    check(!ParazitNcsValueFits(0, "bad\x7f" "del"), "NCS DEL byte rejected");
     check(!ParazitNcsValueFits(0, nullptr), "null NCS value rejected");
+
+    // Exact byte boundaries for the complete reliable command (1021/1022 ok, 1023 rejected).
+    {
+        const std::string ncsPrefix = "ncs 123 \"";
+        const size_t maxValue = 1022u - ncsPrefix.size() - 1u;
+        check(ParazitNcsValueFits(123, std::string(maxValue, 'a').c_str()), "1022-byte NCS command accepted");
+        check(ParazitNcsValueFits(123, std::string(maxValue - 1u, 'a').c_str()), "1021-byte NCS command accepted");
+        check(!ParazitNcsValueFits(123, std::string(maxValue + 1u, 'a').c_str()), "1023-byte NCS command rejected");
+    }
 
     // Exact byte boundary depends on the decimal index width.
     char prefix[32];
@@ -39,6 +51,18 @@ int main()
     check(ParazitReliableValueFits("xcs 1 \"", "abc"), "XCS value fits");
     check(!ParazitReliableValueFits("xcs 1 \"", "bad\"quote"), "XCS quote rejected");
     check(!ParazitReliableValueFits("xcs 1 \"", "bad\nline"), "XCS newline rejected");
+    check(!ParazitReliableValueFits("xcs 1 \"", "bad\rline"), "XCS carriage return rejected");
+    check(!ParazitReliableValueFits("xcs 1 \"", "bad\tline"), "XCS tab rejected");
+    check(!ParazitReliableValueFits("xcs 1 \"", "bad\x01" "line"), "XCS control byte rejected");
+    check(!ParazitReliableValueFits(nullptr, "abc"), "XCS null prefix rejected");
+    check(!ParazitReliableValueFits("xcs 1 \"", nullptr), "XCS null value rejected");
+    {
+        const std::string xcsPrefix = "xcs e \"";
+        const size_t xcsMax = 1022u - xcsPrefix.size() - 1u;
+        check(ParazitReliableValueFits(xcsPrefix.c_str(), std::string(xcsMax, 'a').c_str()), "1022-byte XCS command accepted");
+        check(ParazitReliableValueFits(xcsPrefix.c_str(), std::string(xcsMax - 1u, 'a').c_str()), "1021-byte XCS command accepted");
+        check(!ParazitReliableValueFits(xcsPrefix.c_str(), std::string(xcsMax + 1u, 'a').c_str()), "1023-byte XCS command rejected");
+    }
     const size_t xcsMax = 1022u - std::strlen("xcs e \"") - 1u;
     check(ParazitReliableValueFits("xcs e \"", std::string(xcsMax, 'a').c_str()), "XCS exact boundary accepted");
     check(!ParazitReliableValueFits("xcs e \"", std::string(xcsMax + 1, 'a').c_str()), "XCS boundary + 1 rejected");

@@ -25,30 +25,69 @@ inline bool EventEnabled(int mask, int bit) {
     return bit > 0 && (mask & bit) != 0;
 }
 
+// Truncates to at most maxBytes without leaving a partial UTF-8 sequence.
+inline std::string TruncateUtf8(const std::string& input, size_t maxBytes) {
+    if (input.size() <= maxBytes) return input;
+    size_t length = maxBytes;
+    while (length > 0 && (static_cast<unsigned char>(input[length]) & 0xC0) == 0x80) --length;
+    return input.substr(0, length);
+}
+
 inline std::string JsonEscape(const std::string& input, size_t maxBytes = 1800) {
     std::string out;
     out.reserve((std::min)(maxBytes, input.size()) + 16);
-    for (size_t i = 0; i < input.size() && out.size() < maxBytes; ++i) {
+    const char hex[] = "0123456789abcdef";
+    for (size_t i = 0; i < input.size() && out.size() < maxBytes;) {
         const unsigned char c = static_cast<unsigned char>(input[i]);
-        switch (c) {
-            case '"': out += "\\\""; break;
-            case '\\': out += "\\\\"; break;
-            case '\n': out += "\\n"; break;
-            case '\r': out += "\\r"; break;
-            case '\t': out += "\\t"; break;
-            default:
-                if (c < 0x20 || c == 0x7f) {
-                    static const char hex[] = "0123456789abcdef";
-                    out += "\\u00";
-                    out.push_back(hex[c >> 4]);
-                    out.push_back(hex[c & 15]);
-                } else {
-                    out.push_back(static_cast<char>(c));
-                }
+        if (c < 0x80) {
+            std::string piece;
+            switch (c) {
+                case '"': piece = "\\\""; break;
+                case '\\': piece = "\\\\"; break;
+                case '\n': piece = "\\n"; break;
+                case '\r': piece = "\\r"; break;
+                case '\t': piece = "\\t"; break;
+                default:
+                    if (c < 0x20 || c == 0x7f) {
+                        piece = "\\u00";
+                        piece.push_back(hex[c >> 4]);
+                        piece.push_back(hex[c & 15]);
+                    } else {
+                        piece.push_back(static_cast<char>(c));
+                    }
+                    break;
+            }
+            if (out.size() + piece.size() > maxBytes) break;
+            out += piece;
+            ++i;
+            continue;
         }
-        if (out.size() > maxBytes) break;
+        size_t sequence = 0;
+        if ((c & 0xE0) == 0xC0) sequence = 2;
+        else if ((c & 0xF0) == 0xE0) sequence = 3;
+        else if ((c & 0xF8) == 0xF0) sequence = 4;
+        bool valid = sequence > 0 && i + sequence <= input.size();
+        for (size_t j = 1; valid && j < sequence; ++j) {
+            if ((static_cast<unsigned char>(input[i + j]) & 0xC0) != 0x80) valid = false;
+        }
+        if (valid) {
+            if (out.size() + sequence > maxBytes) break;
+            out.append(input, i, sequence);
+            i += sequence;
+        } else {
+            const std::string replacement = "\\ufffd";
+            if (out.size() + replacement.size() > maxBytes) break;
+            out += replacement;
+            ++i;
+        }
     }
     return out;
+}
+
+// libcurl global initialization returns 0 (CURLE_OK) on success.
+inline bool CurlGlobalInitOk(int result) { return result == 0; }
+inline std::string CurlGlobalInitFailureDiagnostic(int result) {
+    return "libcurl initialization failed (code " + std::to_string(result) + ")";
 }
 
 inline std::string BuildPayload(const std::string& content, const std::string& username = "PARAZIT-Mod",

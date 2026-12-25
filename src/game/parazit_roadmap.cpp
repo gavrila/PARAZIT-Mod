@@ -67,13 +67,12 @@ int CvarInt(const char* name, int fallback = 0) {
 
 std::string SafeText(const std::string& input, size_t limit = 160) {
     std::string out;
-    out.reserve((std::min)(limit, input.size()));
+    out.reserve(input.size());
     for (unsigned char c : input) {
-        if (out.size() >= limit) break;
         if (c < 32 || c == 127 || c == '"' || c == '\\' || c == ';') out.push_back(' ');
         else out.push_back(static_cast<char>(c));
     }
-    return out;
+    return discord::TruncateUtf8(out, limit);
 }
 
 std::string ModDirectory() {
@@ -130,14 +129,14 @@ bool ForwardDiscord(int bit, const std::string& kind, const std::string& actor, 
     service->configure(CvarInt("g_parazitDiscordMaxRetries", 3),
                        CvarInt("g_parazitDiscordRateLimitMs", 1200), 4000);
     std::string message = CvarString("g_parazitDiscordPrefix");
-    if (message.size() > 80) message.resize(80);
     for (char& c : message) if (static_cast<unsigned char>(c) < 32) c = ' ';
+    message = discord::TruncateUtf8(message, 80);
     if (!message.empty()) message += " ";
     message += discord::BuildEventMessage(kind, actor, detail);
-    if (message.size() > 1800) message.resize(1800);
+    message = discord::TruncateUtf8(message, 1800);
     std::string threadName = CvarString("g_parazitDiscordThreadName");
-    if (threadName.size() > 100) threadName.resize(100);
     for (char& c : threadName) if (static_cast<unsigned char>(c) < 32) c = ' ';
+    threadName = discord::TruncateUtf8(threadName, 100);
     uint64_t id = 0;
     if (!service->submit(url, message, &id, threadName)) {
         G_Printf("PARAZIT Discord: event queue rejected %s notification\n", kind.c_str());
