@@ -28,7 +28,7 @@
     "Progressive Omni-Bot stress 4.0.0 PASS: 8/16/32/48/60/63+real-client (35s stages, 32-bot map_restart, 180s final 63+1); exact populations, zero bad/overflow, one 883ms map_restart hitch; final clients=64 humans=1 bots=63, RSS 124.9-157.8MB, max CPU 37.4%, min avg FPS 20.1; RUNTIME_VALIDATION.md",
     "Lifecycle/integrity: real-client vid_restart under 63 bots, client reconnect, map_restart, parazit_backup snapshot + quick_check ok, runtime DB quick_check ok, PRZAC/Omni-Bot init, processes stopped",
     "Final automated gates: generators 453 server CVARs (401 configurable; server.cfg 32, parazit.cfg 424, server-private.cfg 10), 534 client registrations/499 names, 87 PRZAC rules, 1564 history records; CTest 25/25 all three configs; Python 70 tests/69 pass/1 known Windows crash_supervisor error; configuration 5/5; UI 7/7; production fixes 5/5",
-    "Final local 4.0.0 package clean rebuild build/release-4.0.0-rc2: PK3 345 files SHA-256 2a028c40455fe2d96bd17718e872ccbee14f02e703547aaa56d3491747089b4c; ZIP 107 entries SHA-256 12bd519c7a28f92ef846a8e568554f9fd4dba39e2f31199adbd6f0e8551facbc; no real webhook pattern/private/runtime entries",
+    "Final local 4.0.0 package clean rebuild build/release-4.0.0-rc2: PK3 345 files SHA-256 6ed07932eb76305f3d0d51ca532ed31144db2b085ec01c9a4a7c0ce23c8527ac; ZIP 107 entries SHA-256 56577133c2aaa51600fb13aa3a519648e34a6ae014d4183a38b9a1c9d68ae6af; no real webhook pattern/private/runtime entries",
     "CI portability fixes: guarded q_shared min/max macros before C++ standard algorithm headers on GCC/MinGW in game/cgame sources; added SERVER_MANAGEMENT/ROADMAP_FEATURES to Sphinx toctree"
   ],
   "remaining_blockers": [
@@ -45,19 +45,19 @@
     "directory": "build/release-4.0.0-rc2",
     "pk3": {
       "size": 16097400,
-      "sha256": "2a028c40455fe2d96bd17718e872ccbee14f02e703547aaa56d3491747089b4c",
+      "sha256": "6ed07932eb76305f3d0d51ca532ed31144db2b085ec01c9a4a7c0ce23c8527ac",
       "files": 345
     },
     "zip": {
-      "size": 22004280,
-      "sha256": "12bd519c7a28f92ef846a8e568554f9fd4dba39e2f31199adbd6f0e8551facbc",
+      "size": 22004106,
+      "sha256": "56577133c2aaa51600fb13aa3a519648e34a6ae014d4183a38b9a1c9d68ae6af",
       "entries": 107
     },
     "modules": {
-      "qagame_mp_x86.dll": "2a918dacadad36864039886f96b66fd979e5100b4440482fd3525ff8820791bf",
+      "qagame_mp_x86.dll": "34fce5d6b6883ca606ecd288bb98cd3b5a4f65559bc641a0c84cb9ff2f0f2c06",
       "cgame_mp_x86.dll": "5ee564b5e001f81d1f09ad417713c0cf08b528f6458740f2f06c2f4c1fef4c4c",
       "ui_mp_x86.dll": "7d19f17124152c0290fa6cd6fdd817373195a3d44d7e9b218cb14961c6c84e74",
-      "qagame_mp_x64.dll": "9b8b6beab53924c18dddc5cb9adab6f4cd3b92d632a38a51f7df66558bf60b88",
+      "qagame_mp_x64.dll": "7bb41ab3e3c13e36ffd7884d3c1d7660adae588aaf3bafeee47178ff3f0e13b6",
       "cgame_mp_x64.dll": "462e0d4c844f685df8b91896a39f4142dc5adf558790fb2955ff41e92aa10d3a",
       "ui_mp_x64.dll": "08b6c5bc76bf3a982b12a1fdb2cc944274de92275c6848a09b76a7e850624e2d"
     }
