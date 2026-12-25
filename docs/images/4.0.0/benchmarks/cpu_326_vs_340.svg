@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="PARAZIT 3.2.6 vs 3.4.0 baseline server CPU">
+<style>text{font-family:Segoe UI,Helvetica,Arial,sans-serif} .mono{font-family:Consolas,Menlo,monospace}</style>
+<rect width="960" height="540" fill="#0b1118"/>
+<text x="36" y="42" fill="#e6edf3" font-size="24" font-weight="700">Server CPU: 3.2.6 Stable vs 3.4.0 baseline</text>
+<text x="36" y="66" fill="#9fb0c0" font-size="12">Measured server-only steady-state CPU (% of 8 logical cores) · 60 s per population · lower is better</text>
+<rect x="36" y="80" width="948" height="1" fill="#243242"/>
+<rect x="36" y="100" width="888" height="330" rx="10" fill="#111a22" stroke="#243242"/>
+<line x1="96" y1="370.0" x2="856" y2="370.0" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="374.0" fill="#9fb0c0" font-size="10" text-anchor="end">0</text>
+<line x1="96" y1="338.6" x2="856" y2="338.6" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="342.6" fill="#9fb0c0" font-size="10" text-anchor="end">0.5%</text>
+<line x1="96" y1="307.1" x2="856" y2="307.1" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="311.1" fill="#9fb0c0" font-size="10" text-anchor="end">1.0%</text>
+<line x1="96" y1="275.7" x2="856" y2="275.7" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="279.7" fill="#9fb0c0" font-size="10" text-anchor="end">1.5%</text>
+<line x1="96" y1="244.3" x2="856" y2="244.3" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="248.3" fill="#9fb0c0" font-size="10" text-anchor="end">2.0%</text>
+<line x1="96" y1="212.9" x2="856" y2="212.9" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="216.9" fill="#9fb0c0" font-size="10" text-anchor="end">2.5%</text>
+<line x1="96" y1="181.4" x2="856" y2="181.4" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="185.4" fill="#9fb0c0" font-size="10" text-anchor="end">3.0%</text>
+<line x1="96" y1="150.0" x2="856" y2="150.0" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="154.0" fill="#9fb0c0" font-size="10" text-anchor="end">3.5%</text>
+<text x="191.0" y="398" fill="#9fb0c0" font-size="12" text-anchor="middle">16 bots</text>
+<text x="381.0" y="398" fill="#9fb0c0" font-size="12" text-anchor="middle">32 bots</text>
+<text x="571.0" y="398" fill="#9fb0c0" font-size="12" text-anchor="middle">48 bots</text>
+<text x="761.0" y="398" fill="#9fb0c0" font-size="12" text-anchor="middle">63 bots</text>
+<path d="M191.0,360.4 L381.0,323.6 L571.0,274.1 L761.0,179.5" fill="none" stroke="#ffc857" stroke-width="3"  stroke-linejoin="round"/>
+<circle cx="191.0" cy="360.4" r="5" fill="#0b1118" stroke="#ffc857" stroke-width="3"/>
+<text x="191.0" y="380.4" fill="#ffc857" font-size="11" font-weight="600" text-anchor="middle">0.153%</text>
+<circle cx="381.0" cy="323.6" r="5" fill="#0b1118" stroke="#ffc857" stroke-width="3"/>
+<text x="381.0" y="343.6" fill="#ffc857" font-size="11" font-weight="600" text-anchor="middle">0.738%</text>
+<circle cx="571.0" cy="274.1" r="5" fill="#0b1118" stroke="#ffc857" stroke-width="3"/>
+<text x="571.0" y="294.1" fill="#ffc857" font-size="11" font-weight="600" text-anchor="middle">1.525%</text>
+<circle cx="761.0" cy="179.5" r="5" fill="#0b1118" stroke="#ffc857" stroke-width="3"/>
+<text x="761.0" y="199.5" fill="#ffc857" font-size="11" font-weight="600" text-anchor="middle">3.031%</text>
+<path d="M191.0,357.7 L381.0,331.0 L571.0,283.6 L761.0,193.9" fill="none" stroke="#4de2e6" stroke-width="3"  stroke-linejoin="round"/>
+<circle cx="191.0" cy="357.7" r="5" fill="#0b1118" stroke="#4de2e6" stroke-width="3"/>
+<text x="191.0" y="345.7" fill="#4de2e6" font-size="11" font-weight="600" text-anchor="middle">0.195%</text>
+<circle cx="381.0" cy="331.0" r="5" fill="#0b1118" stroke="#4de2e6" stroke-width="3"/>
+<text x="381.0" y="319.0" fill="#4de2e6" font-size="11" font-weight="600" text-anchor="middle">0.621%</text>
+<circle cx="571.0" cy="283.6" r="5" fill="#0b1118" stroke="#4de2e6" stroke-width="3"/>
+<text x="571.0" y="271.6" fill="#4de2e6" font-size="11" font-weight="600" text-anchor="middle">1.375%</text>
+<circle cx="761.0" cy="193.9" r="5" fill="#0b1118" stroke="#4de2e6" stroke-width="3"/>
+<text x="761.0" y="181.9" fill="#4de2e6" font-size="11" font-weight="600" text-anchor="middle">2.801%</text>
+<rect x="70" y="122" width="14" height="4" rx="2" fill="#ffc857"/><text x="92" y="127" fill="#9fb0c0" font-size="11">3.2.6 Stable</text>
+<rect x="196" y="122" width="14" height="4" rx="2" fill="#4de2e6"/><text x="218" y="127" fill="#9fb0c0" font-size="11">3.4.0 baseline (same server code family)</text>
+<text x="896" y="406" fill="#57d68d" font-size="11" text-anchor="end">Lower 3.4.0 CPU at 32/48/63 bots: -15.8% / -9.8% / -7.6%</text>
+<rect x="36" y="454" width="888" height="1" fill="#243242"/>
+<text x="36" y="472" fill="#9fb0c0" font-size="10.5">Conditions: Same Windows host (8 logical CPUs), ET:Legacy 2.86.2 etlded.exe win-x86, radar Objective, 60 s steady-state sample per</text>
+<text x="36" y="486" fill="#9fb0c0" font-size="10.5">population, no client, PRZAC enabled, identical Omni-Bot 0.93 files and bot commands. 3.4.0 baseline vs 3.2.6 Stable (source:</text>
+<text x="36" y="500" fill="#9fb0c0" font-size="10.5">PARAZIT-3.4.0-Development-Reports/PERFORMANCE_COMPARISON_326_340.md).</text>
+<text x="36" y="516" fill="#7f93a6" font-size="10">Source: PARAZIT-3.4.0-Development-Reports/PERFORMANCE_COMPARISON_326_340.md</text>
+<text x="924" y="530" fill="#7f93a6" font-size="10" text-anchor="end">PARAZIT-Mod 4.0.0 · measured data only</text>
+</svg>

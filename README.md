@@ -1,646 +1,353 @@
-# PARAZIT-Mod
+<p align="center">
+  <img src="docs/images/4.0.0/parazit-logo.png" width="230" alt="PARAZIT-Clan original emblem">
+</p>
 
-A **Wolfenstein: Enemy Territory** mod with Engineer equipment, spectator cameras, persistent player profiles and server administration tools.
+<h1 align="center">PARAZIT-Mod</h1>
 
-**[Download 3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/download/v3.2.6/PARAZIT-Mod-3.2.6-Full.zip)** · [All platforms and checksums](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) · [Configuration guide](docs/CONFIGURATION_GUIDE.md) · [Changelog](CHANGELOG.md)
+<p align="center">
+  <strong>Wolfenstein: Enemy Territory mod · PARAZIT-Clan identity · built for 64-player servers</strong><br>
+  <sub>Original 3.2.6 Stable menus and interface preserved · gameplay, competitive, security and server-management systems extended through 4.0.0</sub>
+</p>
 
-## 4.0.0 Local integration candidate (unpublished - NOT Stable)
+<p align="center">
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases"><img src="https://img.shields.io/github/v/release/gavrila/PARAZIT-Mod?include_prereleases&label=version&color=ffc857" alt="Latest version badge"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/actions/workflows/build-multiplatform.yml"><img src="https://img.shields.io/github/actions/workflow/status/gavrila/PARAZIT-Mod/build-multiplatform.yml?branch=parazit-3.4.0-development&label=build&color=57d68d" alt="Build status badge"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/badge/download-latest%20release-orange" alt="Download badge"></a>
+  <img src="https://img.shields.io/badge/license-Apache%202.0%20%2F%20CC%20BY%204.0-blue" alt="License badge">
+</p>
 
-The 4.0.0 tree integrates the 3.5.0 gameplay/performance options, 3.6.0 SQLite schema-v3 competitive/progression commands and 3.7.0 native Discord/Web Admin/RCON/watchdog services on top of the 3.4.0 fixes. It is a **local integration release candidate, not a Stable release**: real external Discord delivery was validated on Windows with an owner-supplied private webhook (`DISCORD_LIVE_VALIDATION.md`), LAST STAND/weather/competitive commands and a three-map campaign rotation were exercised on an isolated real ET:Legacy client/server, and progressive Omni-Bot stress evidence is in `PARAZIT-4.0.0-Development-Reports/`. Cross-platform CI builds passed on draft PR #29 (Windows, Linux x86_64/i386/ARM64, Alpine musl, macOS Intel/Apple Silicon, Android, WebAssembly); cross-platform runtime validation, full profiling, moving/lean hitbox registration, ET 2.60b capability-less in-game spawn and production Web Admin/TLS soak remain pending. A clearly labeled NOT Stable prerelease is available at [v4.0.0-rc2](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2); see `KNOWN_ISSUES.md`, `TEST_RESULTS.md` and [changelog](CHANGELOG.md).
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows%20x86%20%7C%20x64-0078d4" alt="Windows platforms">
+  <img src="https://img.shields.io/badge/platform-Linux%20x86%20%7C%20x64%20%7C%20ARM64-f6c343" alt="Linux platforms">
+  <img src="https://img.shields.io/badge/platform-macOS%20Intel%20%7C%20Apple%20Silicon-lightgrey" alt="macOS platforms">
+  <img src="https://img.shields.io/badge/platform-Android%20arm64%20%7C%20x86%20%7C%20x64-3ddc84" alt="Android platforms">
+  <img src="https://img.shields.io/badge/platform-WebAssembly%20cgame%20%7C%20ui%20%7C%20game-654ff0" alt="WebAssembly platforms">
+</p>
 
-## 3.4.0 Development candidate (unpublished)
+> **Release status (2026-12-25):** `v4.0.0-rc2` is a **prerelease — NOT Stable**. The stable production code line remains **3.2.6 Stable**. The 4.0.0 integration candidate is validated by the evidence below, while the remaining Stable gates in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [TASKS.md](TASKS.md) and [TEST_RESULTS.md](TEST_RESULTS.md) stay open until all mandatory checks pass for the exact release commit.
 
-The original PARAZIT-Mod 3.2.6 Stable menus and visual interface (main menu, Limbo, vote, controls/binds, graphics, HUD options, fonts, colors, backgrounds, textures, layout and PARAZIT-Clan branding) are restored exactly from the 3.2.6 source/PK3 assets; the new 3.4.0 UI redesign screens and theme were removed. All 3.4.0 backend improvements remain: server stability, client-server NCS/RPCS/XCS transport and `tinfo2` chunking with legacy fallback, reliable command overflow protection, hitbox/antilag fixes, Omni-Bot fixes, SQLite optimizations, Profile 2.0 persistence backend (weapon statistics, match history, records, assists, achievements, prestige, privacy), PRZAC security improvements and CSV reports, configurable notification switches, and performance optimizations. Keep the released 3.2.6 package for production until the 3.4.0 validation and publication gates are approved. See [development reports](PARAZIT-3.4.0-Development-Reports/README.md) and [changelog](CHANGELOG.md).
+**Quick links:** [What's New](#whats-new-in-parazit-mod-400) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
 
-## 3.2.6 Stable
+---
 
-Chat shortcuts are enabled by default and grouped into three Key Bindings pages, spectator feeds show player slots, and normal death animations finish cleanly on corpses. The Molotov now has a cloth wick, animated flame and smoke, and PRZAC clients report advisory SHA-256 digests and Windows Authenticode status without overriding server rules. See the [configuration guide](docs/CONFIGURATION_GUIDE.md).
+## What's New in PARAZIT-Mod 4.0.0
 
-## 3.2.5 Stable
+PARAZIT-Mod 4.0.0 integrates the **3.5.0 gameplay and performance options**, **3.6.0 SQLite schema-v3 competitive/progression systems** and **3.7.0 management services** (native Discord, Python companion, Live Web Admin, RCON helpers, watchdog and structured logs) on top of the 3.4.0 fixes. The original **3.2.6 Stable menus, HUD, Limbo, vote screens, binds, fonts, colors, textures and PARAZIT-Clan branding** remain unchanged.
 
-See [player controls](docs/CONFIGURATION_GUIDE.md) for the Key Bindings menu, Space camera rotation and personal timer controls. Use the same version on clients and server.
+| Area | Highlights in 4.0.0 |
+| --- | --- |
+| **Gameplay & HUD** | Configurable HD hitmarker size/thickness and optional headshot label, spectator info overlay, server-broadcast dynamic rain/snow weather, LAST STAND notification fix, Last Man Standing survivor reward, destructible props, smart balance, map ratings, `parazit_perf`, `parazit_configcheck` |
+| **Competitive & progression** | SQLite schema v3 additive migration, seasons and season leaderboard, ELO/ranked with K-factor and ranks, clans, weapon mastery, career profile, idempotent daily/weekly reward claims, structured admin audit |
+| **Transport & stability** | NCS/XCS opt-in acknowledged transport, `tinfo2` chunking with legacy fallback, reliable-command overflow protection, hitbox/antilag fixes, Omni-Bot lifecycle hardening, SQLite indexes and transaction optimisations |
+| **Squads & communication** | `commands.db` shortcut expansion with player context, redesigned categorized `!help`, configurable notifications, Discord native queue with allowlist/rate-limit/retry/`Retry-After`, Python companion CLI delivery |
+| **Security & administration** | PRZAC rule/evidence retention, malformed-network resilience, JPEG structural fuzzing, Live Web Admin with HTTPS/TLS, RBAC, sessions, CSRF, backup/verify and audit, RCON helpers, watchdog recovery, JSONL logs |
 
-## PARAZIT-Clan configuration
+Detailed engineering records: [IMPLEMENTATION_REPORT.md](PARAZIT-4.0.0-Development-Reports/IMPLEMENTATION_REPORT.md) · [RUNTIME_VALIDATION.md](PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) · [CHANGELOG.md](CHANGELOG.md) · [ROADMAP_FEATURES.md](docs/ROADMAP_FEATURES.md) · [SERVER_MANAGEMENT.md](docs/SERVER_MANAGEMENT.md).
 
-[Server settings](parazit/parazit.cfg) · [PRZAC rules](parazit/przac/przac_forcecvar.cfg) · [Optional player binds](parazit/parazit-bind.cfg)
+---
 
-These files are the current profile for new builds. For 3.2.4 Stable, use the [supplementary clan archive](https://github.com/gavrila/PARAZIT-Mod/raw/refs/heads/main/.github/downloads/PARAZIT-Clan-3.2.4-Config.zip). Keep the folder layout. Review the Linux Omni-bot path, campaign settings and PRZAC policy before deploying. Back up existing files and keep credentials in `server-private.cfg`.
+## Performance & Stability
 
-Players can put `parazit-bind.cfg` in the local `parazit/` directory, save their bindings with `/writeconfig backup_parazit-bind.cfg` and run `/exec parazit-bind.cfg`. This replaces 36 bindings including NumPad 1–6. MultiView can switch you to spectator. Select the target slot in Key Bindings.
+These charts use **only measured data** captured on an isolated local ET:Legacy 2.86.2 win-x86 dedicated server on loopback. No production server or external clients were used. The complete source numbers and exact test conditions are in [`docs/images/4.0.0/benchmarks/source_data.json`](docs/images/4.0.0/benchmarks/source_data.json), and the generator is [`build-tools/generate_40_benchmark_charts.py`](build-tools/generate_40_benchmark_charts.py).
 
-## Get started
+<br>
+<p align="center">
+  <img src="docs/images/4.0.0/benchmarks/fps_frame_time.svg" width="100%" alt="PARAZIT-Mod 4.0.0 client FPS and server frame timing chart">
+</p>
 
-1. Back up your SQLite database and private configuration. Install the matching server module and `parazit-3.2.6.pk3`. Move old PK3s and local Bomb test overrides outside the active mod folder.
-2. Merge the [server settings](docs/SERVER_SETUP.md) into your configuration. Keep existing private files and map rotations.
-3. Start with `+set fs_game parazit +exec server.cfg`. To enable Engineer barricades, set `g_parazitSandbags "1"` in `parazit.cfg` and use `/sandbags` on clear, level ground.
+**Measured 4.0.0 conditions:** ET:Legacy 2.86.2 win-x86, `radar` Objective, real ET:Legacy client at 1024×768 windowed, 7 Omni-Bot 0.93 players on loopback. Client HUD capture read **121 FPS** at match HUD and **125 FPS** at peak (`com_maxfps 125`). Server Lua `et_RunFrame` callback collected **439 samples over 20 s**: average **50.00 ms**, min **30 ms**, p50 **48 ms**, p95 **56 ms**, p99 **60 ms**, max **75 ms** at `sv_fps 20` (average game FPS 21.0–21.5/s). **PASS** for this measured local window; no steady-state stall observed. A deliberate `map_restart` under 32 bots produced the expected **883 ms** world-load hitch; no steady gameplay hitch was observed. Dedicated heap profiling and production long-duration soaks remain **NOT TESTED**.
 
-## Engineer equipment
+<br>
+<p align="center">
+  <img src="docs/images/4.0.0/benchmarks/stress_400_scaling.svg" width="100%" alt="PARAZIT-Mod 4.0.0 progressive Omni-Bot stress CPU and RSS chart">
+</p>
+
+**Progressive stress conditions:** isolated `radar` Objective server, stages at **8 / 16 / 32 / 48 / 60 / 63 bots + 1 real client** (35 s per stage; 32-bot stage 45 s including deliberate `map_restart`; final 63 bots + real client 180 s). **PASS:** exact target populations observed, **0 reliable-command overflows**, **0 bad log lines**, max server CPU **37.4%**, server RSS **124.9–157.8 MB**, minimum average game FPS **20.1/s** at `sv_fps 20`; all 64 slots were occupied in the final stage (server appends `No free slots!` for a 64th pure server-only bot request — accepted capacity is 63 Omni-Bots + 1 human, with no engine limit changes).
+
+### 3.2.6 Stable comparison (measured baseline)
+
+The following two charts compare **3.2.6 Stable** with the **3.4.0 baseline** on identical 60 s server-only steady-state runs (same 8-logical-CPU Windows host, `radar` Objective, `sv_maxclients 64`, PRZAC enabled, identical Omni-Bot files and bot commands, no client). They are the comparable 3.2.6 baseline measurements; 4.0.0 adds the 3.5.0–3.7.0 feature set and was measured separately in the charts above. No end-to-end 4.0.0-vs-3.2.6 claim is made where a matching measurement does not exist.
+
+<br>
+<p align="center">
+  <img src="docs/images/4.0.0/benchmarks/cpu_326_vs_340.svg" width="100%" alt="Server CPU comparison: 3.2.6 Stable versus 3.4.0 baseline">
+</p>
+
+<br>
+<p align="center">
+  <img src="docs/images/4.0.0/benchmarks/memory_326_vs_340.svg" width="100%" alt="Server private memory comparison: 3.2.6 Stable versus 3.4.0 baseline">
+</p>
+
+**Baseline comparison reading:** at 16 bots the 3.4.0 baseline CPU sample was 0.195% vs 0.153% for 3.2.6; at 32/48/63 bots it was lower by **15.8% / 9.8% / 7.6%** (0.621 vs 0.738, 1.375 vs 1.525, 2.801 vs 3.031 CPU-percent of 8 logical cores). Private committed memory was effectively identical within **0.6 MB** at every population (257.1–274.4 MB for 3.4.0 baseline vs 257.2–274.5 MB for 3.2.6). These are measured 3.2.6-vs-3.4.0 comparisons only.
+
+### Validation status — PASS vs incomplete
+
+| Status | Evidence at the recorded local head |
+| --- | --- |
+| **PASS** | Windows MSVC x64 Release **CTest 26/26**; Python discovery **72 pass / 1 known Windows environment error** (`crash_supervisor_test.py`: `systemd-analyze` missing); generators (453 server CVARs / 401 configurable, 534 client registrations, 87 PRZAC rules, 1564 history records); UI 7/7; package checksums and PK3 integrity; Linux **TSan** and **ASan/LSan/UBSan** CI steps at `8800fec`; PR #29 multi-platform CI builds at `e2154db`/`06e543e` (25/25 checks) |
+| **PASS (local runtime 2026-12-25)** | Client 121–125 FPS; server frame p95 56 ms / p99 60 ms; progressive stress 64/64 clients; UDP loopback traffic profile; memory stability across 3 `map_restart` cycles; hitbox moving/lean modes 4/5/6; manual weapon-fire destructible prop; ET 2.60b capability-less spawn; objective-driven campaign `radar→oasis→goldrush→radar`; hitmarker/headshot/spectator visuals; PRZAC retention + malformed network fuzz; PRZAC screenshot evidence retention; Web Admin TLS 60 s staging soak; Discord Python CLI loopback delivery; packet-fault proxy run (3% loss, 5% reorder, 25 s) |
+| **INCOMPLETE / NOT TESTED** | CI run for the latest local hardening commits and new POSIX libcurl loopback tests; Linux/macOS **gameplay runtime** (builds/load/sanitizer checks only, no local non-Windows runtime); external Python Discord webhook delivery (loopback PASS; native Windows live Discord was verified separately); production/long-duration Web Admin soak; full upgrade/rollback matrix; protocol-aware authenticated PRZAC fuzz; dedicated heap profiler / leak-free proof; fine-grained snapshot-vs-command and bot-internal timing; manual human objective playthrough on every campaign map; Windows sanitizer runtime; final Stable approval/publication |
+
+See [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [TEST_RESULTS.md](TEST_RESULTS.md) and [RUNTIME_VALIDATION.md](PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) for the complete PASS/BLOCKED registry.
+
+---
+
+## Network Optimization
+
+<p align="center">
+  <img src="docs/images/4.0.0/benchmarks/network_traffic.svg" width="100%" alt="PARAZIT-Mod 4.0.0 loopback network traffic profile chart">
+</p>
+
+**Measured conditions:** loopback UDP proxy between one real ET:Legacy client and the 4.0.0 server with 7 Omni-Bot players on `radar`; 20 s profile window (21.65 s wall time). **Measured PASS:** client→server **2,899.4 B/s / 125 pkt/s**; server→client **1,140.8 B/s / 20 pkt/s**; total **4,040.2 B/s (~3.95 KB/s)**; average server→client datagram **57.0 B**, max **303 B** over 451 server→client and 2,816 client→server packets. The server→client aggregate combines snapshot and reliable command traffic and is **not** broken down by packet type; no packet loss was injected in this sample.
+
+**4.0.0 network changes:** opt-in `ncsproto` acknowledged NCS/XCS windows (at most four data commands + marker per window, legacy fallback without capability), `tinfo2` chunking for team info with legacy fallback, reliable command overflow protection at 1021/1022/1023-byte boundaries, hardened quote/control-byte validation, and `parazit_dropack` queued disconnect delivery.
+
+**Fault-injection runtime PASS:** separate 25 s local proxy run injected **3% loss + 5% reorder (40 ms delay)** in both directions: server and client stayed alive, `[PRZ]Tester` remained connected, **0 bad/error lines**, server `parazit_perf` reported map `radar`, 1 human, 0 bots (`build/runtime-packet-faults-400/evidence/result.json`). WAN/jitter/bandwidth shaping and real internet packet-fault testing remain **NOT TESTED**.
+
+---
+
+## Server Memory Stability
+
+<p align="center">
+  <img src="docs/images/4.0.0/benchmarks/memory_stability.svg" width="100%" alt="PARAZIT-Mod 4.0.0 server memory stability across map restarts chart">
+</p>
+
+**Measured conditions:** isolated 4.0.0 server + real ET:Legacy client + 7 Omni-Bots on `radar`; 20 s profiling window followed by three `map_restart` cycles with 10 s settle each (Windows process private bytes and working set). **Measured PASS:** server private memory `242.31 → 242.10 MB` during the 20 s profile; after restarts `242.23 / 242.45 / 242.46 MB` (net +0.15 MB across profile + 3 restarts); server working set `101.28 → 102.10 MB`; real client private memory `542.77 → 542.74 MB`. These are process-memory stability observations, **not** a dedicated heap-profiler proof and **not** a leak-free claim; production long-duration soak remains **NOT TESTED**.
+
+---
+
+## Security & PRZAC Protection
+
+| Protection | Implemented / verified |
+| --- | --- |
+| **PRZAC rules** | 87 generated rules; ForceCvar template pins `cg_hitmarker 0` (operators may relax that rule for the optional hitmarker); rule precedence and range parsing retained; authenticated admin actions and bounded CSV report export |
+| **Evidence retention** | Isolated real-client `!ss 0 85` saved a valid **112,828-byte JPEG** + metadata; evidence persisted after server restart; `przac_logRetentionDays` pruned an old 2020 log row while keeping recent/manual rows |
+| **Fuzz / malformed input** | PRZAC JPEG structural validator fuzz test: **5,000** deterministic malformed/SOI-prefixed streams + full **0..631-byte truncation sweep**; network fuzz: **150** malformed/random/oversized/partial TCP payloads + **30** concurrent malformed connections left the server alive and `getstatus` reporting `PARAZIT-Mod 4.0.0` |
+| **Sanitizers / hardening** | Linux **TSan** and **ASan/LSan/UBSan** CI steps PASS at `8800fec`; safe validation/truncation across NCS/XCS/JSON payloads; Live Web Admin HTTPS/TLS ≥1.2, Secure cookies, plaintext rejection, PBKDF2, sessions, CSRF, RBAC, XSS/SQLi/rate-limit protections, secret redaction, verified backups and audit persistence |
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/23-przac-admin-screenshot-evidence.jpg"><img src="docs/images/4.0.0/screenshots/23-przac-admin-screenshot-evidence.jpg" width="100%" alt="PRZAC admin screenshot evidence in-game"></a><br><sub><strong>PRZAC evidence retention — PASS.</strong> Real client admin `!ss 0 85`; the valid JPEG + metadata persisted across server restart (isolated runtime, 2026-12-25).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/21-live-web-admin-login.png"><img src="docs/images/4.0.0/screenshots/21-live-web-admin-login.png" width="100%" alt="Live Web Admin login page"></a><br><sub><strong>Live Web Admin authentication — PASS.</strong> HTTPS/TLS listener with Secure cookies, session login and plaintext rejection validated in the isolated staging run.</sub></td>
+  </tr>
+</table>
+
+**Incomplete / NOT TESTED:** protocol-aware authenticated PRZAC fuzzing, full upgrade/rollback matrix, production long-duration Web Admin soak and external internet exposure remain open gates. No production server or 3.2.6 Stable installation was modified.
+
+---
+
+## Gameplay Features
+
+All new gameplay/competitive/service switches default **off**; classic Enemy Territory gameplay is preserved when disabled. The original 3.2.6 Stable menus and assets are unchanged. The hitmarker visual test used an isolated empty ForceCvar policy because the shipped `przac_forcecvar.cfg` template pins `cg_hitmarker 0`; server operators must relax that policy rule to let players enable the optional hitmarker.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/02-dynamic-weather-snow.jpg"><img src="docs/images/4.0.0/screenshots/02-dynamic-weather-snow.jpg" width="100%" alt="Dynamic snow weather in game"></a><br><sub><strong>Dynamic weather — snow.</strong> Server-broadcast snow captured on a real ET:Legacy client during the isolated 4.0.0 runtime test. <strong>PASS</strong> (visual + live CVAR switch); rain/snow share the existing atmospheric renderer.</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/03-dynamic-weather-rain-spectator.jpg"><img src="docs/images/4.0.0/screenshots/03-dynamic-weather-rain-spectator.jpg" width="100%" alt="Dynamic rain weather and spectator view"></a><br><sub><strong>Dynamic weather — rain.</strong> Real client rain particles and restored 3.2.6 spectator feed. <strong>PASS</strong> in the isolated runtime visual matrix.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/04-hd-hitmarker-headshot.jpg"><img src="docs/images/4.0.0/screenshots/04-hd-hitmarker-headshot.jpg" width="100%" alt="HD hitmarker with headshot label"></a><br><sub><strong>HD hitmarker — headshot.</strong> Enlarged pink corner marker + `HEADSHOT` label. <strong>PASS</strong> (isolated empty ForceCvar policy; 1024×768 evidence capture).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/05-hd-hitmarker-body.jpg"><img src="docs/images/4.0.0/screenshots/05-hd-hitmarker-body.jpg" width="100%" alt="HD hitmarker body hit"></a><br><sub><strong>HD hitmarker — body hit.</strong> Enlarged cyan corner marker without headshot label. <strong>PASS</strong>; hitmarker size/thickness and optional headshot label are configurable.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/06-spectator-info-overlay.jpg"><img src="docs/images/4.0.0/screenshots/06-spectator-info-overlay.jpg" width="100%" alt="Spectator info overlay"></a><br><sub><strong>Spectator info overlay.</strong> Watched player/HP/class and follow commands displayed; 121 FPS in the same capture. <strong>PASS</strong>.</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/07-moving-lean-hitboxes.jpg"><img src="docs/images/4.0.0/screenshots/07-moving-lean-hitboxes.jpg" width="100%" alt="Moving lean hitbox registration"></a><br><sub><strong>Moving/lean hitboxes.</strong> Mode 5 lean-right hit trace with rendered verification zones; moving ~120 u/s and lean ±23.3° tested for modes 4/5/6, including antilag `snap.lerp` delta 9–61 ms. <strong>PASS</strong>.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/08-last-stand.jpg"><img src="docs/images/4.0.0/screenshots/08-last-stand.jpg" width="100%" alt="LAST STAND notification"></a><br><sub><strong>LAST STAND notification.</strong> Real client receives `LAST STAND - Get to cover!` with an actual newline (no literal `\n` escape). <strong>PASS</strong>.</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/09-last-man-standing.jpg"><img src="docs/images/4.0.0/screenshots/09-last-man-standing.jpg" width="100%" alt="LAST MAN STANDING reward announcement"></a><br><sub><strong>Last Man Standing.</strong> Real-client 1v1 `GT_WOLF_LMS` on `radar`: survivor receives `LAST MAN STANDING: ... (+5 XP)`, audit row recorded. <strong>PASS</strong> (bots excluded from reward claims).</sub></td>
+  </tr>
+</table>
+
+**Baseline Engineer kit (original shipped models — reference renders, not in-game captures):**
 
 | Burlap barricade | PARAZIT Bomb |
 | --- | --- |
-| ![Seven muddy burlap bags in two staggered rows](.github/previews/sandbags.jpg) | ![Dark metal Bomb with the PARAZIT crest](.github/previews/bomb.jpg) |
-| The temporary barricade lasts up to 30 seconds. | Level 5 Engineers receive it when the 512 bit of `g_weapons` is enabled. |
+| <img src=".github/previews/sandbags.jpg" width="100%" alt="Seven muddy burlap sandbags in two staggered rows"> | <img src=".github/previews/bomb.jpg" width="100%" alt="Dark metal PARAZIT Engineer Bomb with crest"> |
+| Temporary Engineer barricade (original 3.2.4/3.2.6 shipped model). | Level 5 Engineer Bomb with the PARAZIT crest. |
 
-Both previews are Blender renders of the shipped 3.2.4 models. In-game lighting varies by map.
+Other verified 4.0.0 gameplay systems include destructible props (Lua engine-damage **PASS** and manual real-client weapon-fire **PASS**: 20 `lclick` shots destroyed prop 274), configurable assist/killstreak/squad XP, smart balance, and `parazit_configcheck` / `parazit_perf`.
 
-## Resources
+---
+
+## Player Progression & Competitive Systems
+
+SQLite schema v3 is **additive**: existing users, stats, profiles, achievements, history and bans are preserved; legacy v2 migration was verified with `PRAGMA quick_check=ok`. New commands: `/season`, `/seasonlb`, `/elo`, `/clan`, `/mastery`, `/career`, `/claim daily|weekly`, `/maprate 5 [map]`, `/maprating [map]`, `/perf`, `/configcheck` (use a leading `/` in the ET console or a key bind).
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/10-preserved-classic-main-menu.jpg"><img src="docs/images/4.0.0/screenshots/10-preserved-classic-main-menu.jpg" width="100%" alt="Preserved classic main menu"></a><br><sub><strong>Classic 3.2.6 main menu preserved.</strong> Original PARAZIT-Clan branding and menu layout remain untouched in 4.0.0.</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/11-preserved-classic-limbo.jpg"><img src="docs/images/4.0.0/screenshots/11-preserved-classic-limbo.jpg" width="100%" alt="Preserved classic Limbo team selection"></a><br><sub><strong>Classic 3.2.6 Limbo screen preserved.</strong> Team/class selection, map objectives and original layout remain unchanged.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/12-player-profile.jpg"><img src="docs/images/4.0.0/screenshots/12-player-profile.jpg" width="100%" alt="Player Profile UI"></a><br><sub><strong>Player Profile.</strong> Lifetime statistics, rank points, daily/weekly progress, ranks/challenges/medals/stats navigation; legacy profile protocol compatibility preserved.</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/13-competitive-progression-commands.jpg"><img src="docs/images/4.0.0/screenshots/13-competitive-progression-commands.jpg" width="100%" alt="Competitive progression console commands"></a><br><sub><strong>Competitive commands — PASS.</strong> Real client `/maprating`, `/season`, `/elo`, `/clan`, `/mastery`, `/career`, `/claim daily` responses; matching SQLite v3 rows and bot-excluded claim guard.</sub></td>
+  </tr>
+</table>
+
+**Verified progression results:** two-real-client human-vs-human follow-up claimed weekly (+25 XP) and daily (+10 XP), stored `challenge_claims` rows/audit entries and rejected repeat claims with `Reward already claimed for this period.` Bot-only claim attempts return honest `0 / 1` and never grant rewards. Manual human campaign playthrough on every map remains **NOT TESTED**; an objective-driven isolated campaign harness passed `radar → oasis → goldrush → radar`.
+
+---
+
+## Discord Integration
+
+Native asynchronous Discord delivery uses **WinHTTP on Windows** and **libcurl on Linux/macOS**. Events are selected by bitmask (`0..127` tested exhaustively), limited to 7 event kinds, sent with strict webhook URL allowlist, suppressed mentions (`allowed_mentions.parse=[]`), rate-limit spacing, bounded pending queue (128), retry/backoff with `Retry-After` handling, forum `thread_name` support, configurable prefix, secret redaction and structured JSONL logs. The Python stdlib companion (`python -m services.parazit_services.discord`) tails event JSONL, skips `"nativeDiscord": true` entries by default to prevent duplicate posts, supports opt-in duplicate mode, and drains queued deliveries on `--once`/shutdown.
+
+<p align="center">
+  <img src="docs/images/4.0.0/screenshots/22-discord-companion-delivery.png" width="100%" alt="Discord companion loopback delivery evidence panel">
+</p>
+
+<sub><strong>Evidence (2026-12-25):</strong> sanitized panel rendered from the authentic Python companion loopback runtime result. Seven event kinds were delivered via **8 HTTP requests** (one intentional `429 Retry-After` retry then `204`), with `thread_name=[PARAZIT 4.0.0 TEST]`, `allowed_mentions.parse=[]`, native event skipped and no secret in logs. A separate authorized native Windows WinHTTP live forum-webhook validation delivered all 7 event kinds (10 messages, all HTTP 204 attempts=1; see [DISCORD_LIVE_VALIDATION.md](DISCORD_LIVE_VALIDATION.md)). **External Python webhook delivery is NOT TESTED**; Linux/macOS libcurl loopback tests and CI execution pending the next push.</sub>
+
+---
+
+## Live Web Admin
+
+A Python stdlib HTTP server and RCON/SQLite control panel for local or audited remote administration: optional HTTPS/TLS ≥1.2 (`PARAZIT_WEBADMIN_TLS_CERT`/`PARAZIT_WEBADMIN_TLS_KEY` or `--tls-cert`/`--tls-key`), Secure cookies on HTTPS, plaintext rejection, server-side sessions, per-session CSRF, PBKDF2 passwords, RBAC (`viewer`, `moderator`, `admin`, `owner`), rate limiting, strict input validation, parameterized SQLite, HTML escaping, secret redaction, live server overview/RCON perf, players table, kick/mute/unmute/say actions, safe config view/set, verified backups/restore and JSONL audit.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/20-live-web-admin-dashboard.png"><img src="docs/images/4.0.0/screenshots/20-live-web-admin-dashboard.png" width="100%" alt="Live Web Admin dashboard"></a><br><sub><strong>Live Web Admin dashboard — authentic isolated staging capture.</strong> Real server overview/RCON perf, SQLite players, live actions and config panel rendered in headless Edge from the isolated 4.0.0 instance (`build/runtime-webadmin-screenshot-400`).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/21-live-web-admin-login.png"><img src="docs/images/4.0.0/screenshots/21-live-web-admin-login.png" width="100%" alt="Live Web Admin login page"></a><br><sub><strong>Login page.</strong> HTTPS/TLS staging run validated login/logout, Secure cookie flags, CSRF rejection, RBAC, rate limiting and plaintext rejection (self-signed test cert).</sub></td>
+  </tr>
+</table>
+
+**Measured TLS staging soak — PASS (local):** 60 s over HTTPS against an isolated SQLite DB and live RCON game server: **2,402 / 2,402 HTTP 200** responses (1,824 `/healthz` + 289 authenticated API GET + 289 dashboard), **0 errors**, RSS **26.8 → 28.4 MB**, backup `PRAGMA quick_check=ok` (68 users), live server CVAR `g_parazitSeasonDays=31` verified via RCON, audit/backup/config persisted after Web Admin restart. **Incomplete / NOT TESTED:** production deployment and long-duration soak.
+
+---
+
+## In-game Screenshot Gallery
+
+Authentic in-game and runtime screenshots from the isolated 4.0.0/3.4.0 ET:Legacy tests on 2026-12-25. In-game captures are cropped only to remove blank right-side capture bands and recompressed for the web; HUD, console and game content are unmodified. Provenance for every image is recorded in [`docs/images/4.0.0/screenshots/SOURCES.md`](docs/images/4.0.0/screenshots/SOURCES.md). No private IPs, credentials, webhook tokens or personal desktop content are included.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/01-in-game-performance-fps.jpg"><img src="docs/images/4.0.0/screenshots/01-in-game-performance-fps.jpg" width="100%" alt="In-game HUD at 121 FPS"></a><br><sub><strong>In-game performance capture.</strong> Real ET:Legacy client HUD at 121 FPS under 7 Omni-Bot players, 1024×768 windowed; server frame timing and client profile evidence in `build/runtime-perf-400`.</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/07-moving-lean-hitboxes.jpg"><img src="docs/images/4.0.0/screenshots/07-moving-lean-hitboxes.jpg" width="100%" alt="Moving lean hitboxes"></a><br><sub><strong>Hitbox verification overlay.</strong> Mode 5 lean-right test with swept hit zones; moving and lean hits registered for modes 4/5/6 with antilag snapshots (<strong>PASS</strong>).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/04-hd-hitmarker-headshot.jpg"><img src="docs/images/4.0.0/screenshots/04-hd-hitmarker-headshot.jpg" width="100%" alt="HD hitmarker headshot"></a><br><sub><strong>HD hitmarker — headshot.</strong> Pink enlarged corner marker + `HEADSHOT` label, captured on a real client at 125 FPS (<strong>PASS</strong>, isolated empty ForceCvar policy).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/05-hd-hitmarker-body.jpg"><img src="docs/images/4.0.0/screenshots/05-hd-hitmarker-body.jpg" width="100%" alt="HD hitmarker body hit"></a><br><sub><strong>HD hitmarker — body hit.</strong> Cyan enlarged corner marker without headshot label (<strong>PASS</strong>).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/06-spectator-info-overlay.jpg"><img src="docs/images/4.0.0/screenshots/06-spectator-info-overlay.jpg" width="100%" alt="Spectator info overlay"></a><br><sub><strong>Spectator info overlay.</strong> Watched player/HP/class/follow keys; 121 FPS; captured during the isolated visual matrix (<strong>PASS</strong>).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/03-dynamic-weather-rain-spectator.jpg"><img src="docs/images/4.0.0/screenshots/03-dynamic-weather-rain-spectator.jpg" width="100%" alt="Rain weather and spectator view"></a><br><sub><strong>Rain weather + classic spectator view.</strong> Live rain particles and restored 3.2.6 spectator HUD (<strong>PASS</strong>, isolated 4.0.0 runtime).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/02-dynamic-weather-snow.jpg"><img src="docs/images/4.0.0/screenshots/02-dynamic-weather-snow.jpg" width="100%" alt="Snow weather during stress test"></a><br><sub><strong>Snow weather under load.</strong> Server-broadcast snow captured with 63 Omni-Bots connected; live weather CVAR switch verified (<strong>PASS</strong>).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/19-64-slot-stress.jpg"><img src="docs/images/4.0.0/screenshots/19-64-slot-stress.jpg" width="100%" alt="64-slot Omni-Bot stress client view"></a><br><sub><strong>64-slot stress client view.</strong> 63 Omni-Bot 0.93 players + 1 real ET:Legacy client; final 180 s stage at 64/64 slots, 0 bad/overflow lines (<strong>PASS</strong>).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/08-last-stand.jpg"><img src="docs/images/4.0.0/screenshots/08-last-stand.jpg" width="100%" alt="LAST STAND notification"></a><br><sub><strong>LAST STAND.</strong> Direct in-game notification with actual newline formatting; captured on a real client (<strong>PASS</strong>).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/09-last-man-standing.jpg"><img src="docs/images/4.0.0/screenshots/09-last-man-standing.jpg" width="100%" alt="LAST MAN STANDING reward"></a><br><sub><strong>LAST MAN STANDING.</strong> Isolated 1v1 real-client `GT_WOLF_LMS` match: survivor centerprint `LAST MAN STANDING: [PRZ]Tester (+5 XP)`; audit row recorded (<strong>PASS</strong>).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/10-preserved-classic-main-menu.jpg"><img src="docs/images/4.0.0/screenshots/10-preserved-classic-main-menu.jpg" width="100%" alt="Preserved classic main menu"></a><br><sub><strong>Original 3.2.6 main menu preserved.</strong> PARAZIT-Clan logo, colors, layout and original menu entries remain unchanged in 4.0.0.</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/11-preserved-classic-limbo.jpg"><img src="docs/images/4.0.0/screenshots/11-preserved-classic-limbo.jpg" width="100%" alt="Preserved classic Limbo"></a><br><sub><strong>Original 3.2.6 Limbo preserved.</strong> Team/class selection and objective map panel unchanged; source/PK3 UI assets verified by UI regression tests.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/12-player-profile.jpg"><img src="docs/images/4.0.0/screenshots/12-player-profile.jpg" width="100%" alt="Player Profile UI"></a><br><sub><strong>Player Profile.</strong> Lifetime stats, rank progress, daily/weekly progress and profile navigation; real client + SQLite persistence (<strong>PASS</strong>).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/13-competitive-progression-commands.jpg"><img src="docs/images/4.0.0/screenshots/13-competitive-progression-commands.jpg" width="100%" alt="Competitive progression commands"></a><br><sub><strong>Competitive progression commands.</strong> Real client console output for map rating, season, ELO, clan, mastery, career and daily claim guard (<strong>PASS</strong>).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/14-redesigned-help-commands.jpg"><img src="docs/images/4.0.0/screenshots/14-redesigned-help-commands.jpg" width="100%" alt="Redesigned categorized help output"></a><br><sub><strong>Redesigned `!help`.</strong> Categorized Server/Admin/Funny commands in a white five-column alphabetical layout with counts and bounded paging; verified on a real client with 229 custom commands (<strong>PASS</strong>).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/23-przac-admin-screenshot-evidence.jpg"><img src="docs/images/4.0.0/screenshots/23-przac-admin-screenshot-evidence.jpg" width="100%" alt="PRZAC admin screenshot evidence"></a><br><sub><strong>PRZAC evidence request.</strong> Real client admin `!ss 0 85`; valid JPEG + metadata stored and retained across server restart (<strong>PASS</strong>).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/15-campaign-radar-objectives.jpg"><img src="docs/images/4.0.0/screenshots/15-campaign-radar-objectives.jpg" width="100%" alt="Campaign radar objective progress"></a><br><sub><strong>Objective-driven campaign — radar.</strong> Actual map-script objective events: Main and Side Entrance breached; then two flag deliveries to `truck_exitpoint` (<strong>PASS</strong>, isolated campaign harness).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/16-campaign-oasis-objectives.jpg"><img src="docs/images/4.0.0/screenshots/16-campaign-oasis-objectives.jpg" width="100%" alt="Campaign oasis objective progress"></a><br><sub><strong>Objective-driven campaign — oasis.</strong> Both North and South Anti-Tank Guns destroyed through map-script objective events; no timelimit hit (<strong>PASS</strong>).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/17-campaign-goldrush-objectives.jpg"><img src="docs/images/4.0.0/screenshots/17-campaign-goldrush-objectives.jpg" width="100%" alt="Campaign goldrush objective progress"></a><br><sub><strong>Objective-driven campaign — goldrush.</strong> First and second Gold Crates secured, truck escape objective active; `allies_win` end-round transition (<strong>PASS</strong>).</sub></td>
+    <td width="50%" align="center"><a href="docs/images/4.0.0/screenshots/18-et260-compatibility.jpg"><img src="docs/images/4.0.0/screenshots/18-et260-compatibility.jpg" width="100%" alt="ET 2.60b capability-less client spawn"></a><br><sub><strong>ET 2.60b compatibility.</strong> Real ET 2.60b client spawned with test-only capability-less 4.0.0 cgame variant (`parazit_tinfo=0`, `parazit_dropack=0`, `ncsproto=0`); variant is <strong>not shipped</strong> (<strong>PASS</strong>).</sub></td>
+  </tr>
+</table>
+
+*Some images intentionally repeat across focused sections and the complete gallery for quick scanning. The Web Admin and Discord evidence visuals live in their dedicated sections above and under [`docs/images/4.0.0/screenshots/`](docs/images/4.0.0/screenshots/SOURCES.md). If you need the original PNG captures, the ignored local `build/runtime-*` directories hold the raw evidence; compiled documentation uses optimized JPEG/PNG copies.*
+
+---
+
+## Multi-Platform Compatibility
+
+GitHub Actions CI build matrix passed **25/25 checks** on PR #29 for the recorded code commit (`e2154db` / `06e543e`), covering Windows x86/x64, Linux x86_64/i386/ARM64, Alpine musl x86_64, macOS Intel/Apple Silicon universal, Android arm64-v8a/armeabi-v7a/x86/x86_64, WebAssembly cgame/ui/game, glibc load checks, release package assembly and Sphinx docs. New POSIX libcurl loopback tests and the native Unix loopback step added after that run require the next pushed CI run.
+
+| Platform | Architecture | Build output | Status |
+| --- | --- | --- | --- |
+| Windows | x86 (32-bit), x64 | `qagame_mp_x86.dll` / `qagame_mp_x64.dll` + cgame/ui | **Build PASS** (MSVC); local ET:Legacy runtime **PASS**; Windows sanitizer runtime NOT TESTED |
+| Linux | i386, x86_64, ARM64 | `*.mp.i386.so`, `*.mp.x86_64.so`, ARM64 modules | **Build/load PASS**; Linux TSan + ASan/LSan/UBSan CI **PASS**; native gameplay runtime **NOT TESTED** |
+| Alpine/musl | x86_64 | matching musl modules | **Build PASS**; runtime NOT TESTED |
+| macOS | Intel + Apple Silicon universal | universal modules + glibc load checks | **Build PASS**; runtime NOT TESTED |
+| Android | arm64-v8a, armeabi-v7a, x86, x86_64 | Android modules | **Build PASS**; runtime NOT TESTED |
+| WebAssembly | wasm32 (Emscripten SIDE_MODULE) | cgame/ui/qagame `.wasm32.so` | **Build PASS**; runtime NOT TESTED |
+| Enemy Territory | ET:Legacy 2.86.2; ET 2.60b | existing engine/base assets | ET:Legacy runtime **PASS**; ET 2.60b capability-less spawn **PASS** with test-only cgame variant |
+
+All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay uses the capability-less fallback; the real 3.2.6 cgame/UI client explicitly disconnects itself via the Version Mismatch guard against 4.0.0/3.4.0 servers (by design). See [docs/VPN_BLOCKER.md](docs/VPN_BLOCKER.md), [docs/BUILD_CURRENT.md](docs/BUILD_CURRENT.md), [docs/BUILD_ANDROID.md](docs/BUILD_ANDROID.md) and [docs/BUILD_MACOS.md](docs/BUILD_MACOS.md).
+
+---
+
+## Downloads & Documentation
+
+<p align="center">
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2"><img src="https://img.shields.io/badge/download-v4.0.0--rc2%20prerelease-orange" alt="Download 4.0.0 rc2 prerelease"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6"><img src="https://img.shields.io/badge/download-3.2.6%20Stable-brightgreen" alt="Download 3.2.6 Stable"></a>
+  <a href="docs/images/4.0.0/benchmarks/source_data.json"><img src="https://img.shields.io/badge/data-benchmark%20source%20JSON-blue" alt="Benchmark source data"></a>
+  <a href="docs/VISUAL_OVERVIEW_4_0_0.md"><img src="https://img.shields.io/badge/docs-4.0.0%20visual%20overview-informational" alt="4.0.0 visual overview"></a>
+</p>
 
 | Task | Links |
 | --- | --- |
-| Configure a server | [Configuration](docs/CONFIGURATION_GUIDE.md) · [Server CVARs](docs/SERVER_CVARS.md) · [Client CVARs](docs/CLIENT_CVARS.md) · [PRZAC](docs/PRZAC.md) |
-| Find a command | [Player commands](#commands) · [Admin commands](#admin-commands) · [Game modes](docs/GAME_MODES.md) |
-| Build or contribute | [Build instructions](docs/BUILD_CURRENT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) |
-| Older downloads | [2.5.2](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v2.5.2) · [2.4.5](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v2.4.5) |
-
-[English](docs/en/index.md) · [Română](docs/ro/index.md) · [Deutsch](docs/de/index.md) · [Magyar](docs/hu/index.md) · [Polski](docs/pl/index.md) · [Français](docs/fr/index.md) · [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki)
-
-Maintained by **{PRZ}Gavrila** · [parazit.ro](https://www.parazit.ro)
-
-## Table of Contents
-
-- [Features](#features)
-  - [Gameplay Features](#gameplay-features)
-  - [Admin System](#admin-system)
-  - [Lua Scripting](#lua-scripting)
-  - [Bot Support](#bot-support)
-- [Installation](#installation)
-- [Server Configuration](#server-configuration)
-  - [Key CVARs](#key-cvars)
-  - [Game Modes](#game-modes)
-- [Admin Commands](#admin-commands)
-- [Building from Source](#building-from-source)
-- [Platform Support](#platform-support)
-- [License](#license)
-
----
-
-## Commands
-
-- Use `/inspect` with a supported weapon. Use `/tacticalping` on a visible surface when the server enables team pings.
-- For automatic spectator views, enable both `g_parazitMultiView` and `g_parazitMultiViewAuto` on the server. Spectator permissions still apply.
-
-- Use `/scorePage` to cycle overflow rows with the scoreboard open. Each team column cycles independently.
-- Set `cg_liveStats 1` for personal score updates every five seconds during play. Use `/hitregions` for enemy hit counts and `/smgranks` for the top five active players by combined classic SMG kills (MP40, Thompson and Sten; the reserved former PPSh statistics slot remains for compatibility).
-- Enable `cg_compactSelector 1` for a short bank display, `cg_drawFireteamOverlay 2` for health gauges and `cg_obituaryLocation 2` for graphical death notifications.
-- Development option: `g_parazitEvidenceDashboard 1` enables PARAZIT Options > Evidence Review for authenticated positive-level moderators with `B/evidenceReview`. Select a connected player and refresh for a private 30-second snapshot; report counts additionally require `B/reportReview` and enabled reporting. PRZAC status, allegations and statistical hints remain separate, not a verdict.
-- Development option: `g_parazitSuspiciousStats 1` enables private match-local SMG review statistics. Authenticated positive-level administrators with `B/evidenceReview` can use `/reviewstats SLOT` to see per-weapon shot/human-hit/head-hit counts and minimum-sample review hints. These are descriptive statistics, never automatic sanctions or cheat verdicts.
-- Development option: `g_parazitPlayerReports 1` enables PARAZIT Options > Report Player. Players confirm the connected target before submitting; `/myreports [beforeID]` lists only their own reports. Authenticated administrators with `B/reportReview` (and positive admin level) use `/reports [beforeID]` and `/reportstatus ID 0|1|2|3` (open/reviewing/resolved/dismissed). No automatic sanctions. See [report operation and privacy](docs/development/post-3.0-roadmap.md#player-report-system-205).
-- PARAZIT Options > Welcome opens the introductory guide. Show next time opts in to showing it once on the next in-game menu opening; Do not show again keeps it disabled. It never forces a popup into active play.
-- Development option: `cg_parazitObjectiveProgress 1` (Display) shows the local team's numbered map-script objectives: + complete, - open, X failed and ? not reported. Uses existing objective-mode, Stopwatch and Campaign metadata.
-- Development option: `g_parazitBestKill 1` adds a round-end human-versus-human firearm highlight to Roll of Honor > Performance; criteria 1 = distance, 2 = confirmed headshot, 3 = both (`g_parazitBestKillCriteria 3`). No replay.
-- Development option: `g_parazitMultiView 1` enables up to four free-spectator insets for authorized players in client slots 0–31. Use `/mvactivate`, `/mvadd ID`, `/mvdel ID`, `/mvnone`; both teams must be viewable.
-- Development option: `cg_parazitCinematicDeathCam 1` adds optional styling to the existing server-authorized kill camera in Cameras; no replay or extended feed.
-- Development option: `g_parazitSniperBreath 1` enables stationary scoped breath control with the existing Sprint key and stamina meter. Release to recover stamina.
-- Development option: `g_parazitWeaponMelee 1` enables an optional unbound `weaponmelee` control in Misc; only eligible classic primary weapons, with an enemy-only server trace and local swing. Knife statistics are shared.
-- Development option: `cg_parazitDisguiseStatus 1` adds own disguise active/lost labels beside the existing uniform icon in Display.
-- Development option: `cg_parazitArtilleryAlert 1` replaces the existing friendly artillery hint with a high-contrast banner (Display), respecting `cg_artilleryHints`.
-- Development option: `cg_parazitSuppression 1` enables subtle fading screen edges on nearby visible enemy wall impacts (Display), without audio or gameplay penalties.
-- Development option: `cg_parazitKillFeedAnim 1` animates the existing obituary popup feed (Display); `cg_parazitKillFeedAnimTime` controls the 80–600 ms entrance duration, default 200 ms.
-- Optional Lua modules can call `et.GetHitRegions(slot)` for a snapshot with head, body, arms and legs counters. Disconnected slots return nil.
-- Administrators can list trusted preset names in `g_customVotes`. For example, `set g_customVotes "practice"` permits `/callvote custom practice` if the server provides `votes/practice.cfg`. Keep the list empty to disable presets. Review all commands in the file and ensure supplemental packages cannot override it.
-
-## Package and gameplay features
-
-The Full package includes the client PK3, matching server modules, public
-configuration, and installation documentation. Upgrade the server and clients
-together. Back up player databases and PRZAC files before any migration.
-
-- Use time windows, weights, persistent history, and MapVote popularity to configure objective rotation.
-- Manage Omni-Bot population, difficulty, and classes per map, with population and skill-based balancing.
-- Save lifetime player stats, enforce temporary punishments, and retain eligible reconnect cooldowns and round XP.
-- View the authenticated Player Profile from the main menu or bind `parazitprofile` to a key. Enable lifetime statistics for permanent ranks and UTC challenges.
-- Browse permanent ranks, UTC challenges, and five lifetime progression medals from the Player Profile. Medal unlocks use credited kills against authenticated human opponents and survive reconnects.
-- View the authenticated lifetime kill leaderboard from the Player Profile or `!stats --top`.
-- Configure server-authorized Panzer, mortar, rifle-grenade, hand-grenade, artillery, Limbo objective, and optional post-death camera views in **PARAZIT Options → Cameras**.
-- Configure kill notifications, optional scoreboard details, and private SQLite snapshots.
-
-[Installation and migration](docs/SERVER_SETUP.md) · [Changelog](CHANGELOG.md)
-
-## Features
-
-### Gameplay Features
-
-| Feature | Description | CVAR |
-|---------|-------------|------|
-| **XP Save** | Saves player XP across map changes and reconnects | `g_xpSave` |
-| **Killing Spree** | Announces killing sprees and tracks records | `g_killingSpree` |
-| **Goomba Kills** | Damage from landing on other players (Mario-style) | `g_goomba` |
-| **Player Shove** | Push teammates out of your way | `g_shove` |
-| **Corpse Dragging** | Drag dead bodies to safety for revival | `g_dragCorpse` |
-| **Play Dead** | Fake death to surprise enemies | `g_playDead` |
-| **Poison Syringes** | Medics can poison enemies with special syringes | `g_poisonSyringes` |
-| **Anti-Warp** | Prevents warping exploits from laggy players | `g_antiwarp` |
-| **Private Messages** | Send private messages between players | `g_privateMessages` |
-| **Banners** | Rotating server messages | `g_banners` |
-| **Watermark** | Display server watermark on screen | `g_watermark` |
-| **Trip Mines** | Engineers (skill lvl 3+) can place laser-triggered tripmine explosives | `g_weapons` (8192) |
-
-### Fun Game Modes
-
-| Mode | Description | CVAR |
-|------|-------------|------|
-| **Panzer War** | All players spawn with Panzerfausts, infinite ammo, reduced damage | `g_panzerWar` |
-| **Sniper War** | All players spawn as Covert Ops with sniper rifles, instant headshot kills | `g_sniperWar` |
-| **Knife Only** | Melee-only combat | `g_knifeonly` |
-
-### Admin System
-
-PARAZIT-Mod includes a powerful admin system with multi-level permissions:
-
-- **Level-based administration** - Assign different permission levels to admins
-- **User database** - Persistent storage of admin accounts and bans
-- **Ban system** - IP and GUID-based banning with duration support
-- **Admin logging** - Track all admin actions
-- **Custom Commands** - Define your own admin commands via `commands.db`
-
-Enable with: `g_admin 1`
-
-### Lua Scripting
-
-Lua 5.4.7 is fully integrated for server-side scripting:
-
-- Create custom game logic
-- Extend admin commands
-- Add new gameplay features
-- Supports up to 64 Lua VMs simultaneously
-
-**Supported Platforms:**
-- Linux 32-bit (i386)
-- Linux 64-bit (x86_64)
-- Windows 32-bit (x86)
-- Windows 64-bit (x64)
-
-Lua is compiled as a static library—no external installation required.
-
-### Bot Support
-
-Full **Omnibot** integration for AI-controlled players:
-
-- Enable with: `omnibot_enable 1`
-- Requires Omnibot library files (not included)
-
----
-
-## Installation
-
-1. Download the latest release from the [Releases](../../releases) page
-2. Extract files to your ET server's mod folder:
-   ```
-   /path/to/enemy-territory/parazit/
-   ```
-3. Start your server with `+set fs_game parazit`
-
-### Required Files
-
-```
-parazit/
-├── parazit-<version>.pk3  # Client-side assets (cgame, ui)
-├── qagame.mp.*.so      # Linux server module
-├── qagame_mp_*.dll     # Windows server module
-├── parazit.cfg            # Mod configuration
-└── server.cfg          # Server configuration
-```
-
----
-
-## Server Configuration
-
-### Key CVARs
-
-#### Gameplay Settings
-
-| CVAR | Default | Description |
-|------|---------|-------------|
-| `g_xpSave` | 0 | XP save mode (0=off, 1=on, 2=reset on campaign) |
-| `g_xpSaveTimeout` | 0 | Time in seconds before saved XP expires |
-| `g_xpMax` | 0 | Maximum XP a player can earn (0=unlimited) |
-| `g_killingSpree` | 0 | Killing spree announcements (0=off, 1=on, 2=record) |
-| `g_goomba` | 0 | Goomba damage multiplier (0=disabled) |
-| `g_shove` | 0 | Shove distance (0=disabled, try 100) |
-| `g_dragCorpse` | 0 | Enable corpse dragging |
-| `g_playDead` | 0 | Enable play dead feature |
-| `g_poisonSyringes` | 0 | Enable poison syringes |
-| `g_antiwarp` | 1 | Anti-warp protection flags |
-
-#### Team Settings
-
-| CVAR | Default | Description |
-|------|---------|-------------|
-| `team_maxMedics` | -1 | Max medics per team (-1=unlimited) |
-| `team_maxEngineers` | -1 | Max engineers per team |
-| `team_maxFieldOps` | -1 | Max field ops per team |
-| `team_maxCovertOps` | -1 | Max covert ops per team |
-| `team_maxPanzers` | -1 | Max players with Panzerfaust |
-| `team_maxMortars` | -1 | Max players with mortar |
-
-#### Admin Settings
-
-| CVAR | Default | Description |
-|------|---------|-------------|
-| `g_admin` | 0 | Enable admin system |
-| `g_adminLog` | "" | Admin action log file |
-| `g_kickTime` | 120 | Default kick duration (seconds) |
-| `g_muteTime` | 60 | Default mute duration (seconds) |
-
----
-
-## Admin Commands
-
-Admin commands use the `!` prefix (e.g., `!kick player`).
-
-### Player Management
-
-| Command | Description | Usage |
-|---------|-------------|-------|
-| `!kick` | Kick a player | `!kick <player> [reason]` |
-| `!ban` | Ban a player | `!ban <player> [duration] [reason]` |
-| `!unban` | Remove a ban | `!unban <ban#>` |
-| `!mute` | Mute a player | `!mute <player> [duration]` |
-| `!unmute` | Unmute a player | `!unmute <player>` |
-| `!putteam` | Move player to team | `!putteam <player> <r/b/s>` |
-| `!spec` | Move player to spectator | `!spec <player>` |
-| `!rename` | Rename a player | `!rename <player> <newname>` |
-
-### Fun Commands
-
-| Command | Description | Usage |
-|---------|-------------|-------|
-| `!slap` | Slap a player (damage + knockback) | `!slap <player>` |
-| `!smite` | Kill a player with lightning | `!smite <player>` |
-| `!fling` | Launch a player into the air | `!fling <player>` |
-| `!throw` | Throw a player in view direction | `!throw <player>` |
-| `!splat` | Flatten a player | `!splat <player>` |
-| `!shake` | Shake a player's screen | `!shake <player>` |
-| `!disorient` | Disorient a player's controls | `!disorient <player>` |
-| `!glow` | Make a player glow | `!glow <player> <color>` |
-| `!pants` | Remove a player's pants | `!pants <player>` |
-| `!chicken` | Turn player into a chicken | `!chicken <player>` |
-| `!crybaby` | Make player cry | `!crybaby <player>` |
-
-### Server Management
-
-| Command | Description | Usage |
-|---------|-------------|-------|
-| `!nextmap` | Skip to next map | `!nextmap` |
-| `!restart` | Restart current map | `!restart` |
-| `!reset` | Reset match | `!reset` |
-| `!pause` | Pause the game | `!pause` |
-| `!unpause` | Unpause the game | `!unpause` |
-| `!lock` | Lock a team | `!lock <r/b>` |
-| `!unlock` | Unlock a team | `!unlock <r/b>` |
-| `!shuffle` | Shuffle teams by XP | `!shuffle` |
-| `!swap` | Swap teams | `!swap` |
-
-### Level Management
-
-| Command | Description | Usage |
-|---------|-------------|-------|
-| `!setlevel` | Set player's admin level | `!setlevel <player> <level>` |
-| `!listplayers` | List all players | `!listplayers` |
-| `!levlist` | List admin levels | `!levlist` |
-| `!levinfo` | Show level details | `!levinfo <level>` |
-| `!levadd` | Add admin level | `!levadd <level> <name>` |
-| `!levdelete` | Delete admin level | `!levdelete <level>` |
-
-### Information Commands
-
-| Command | Description | Usage |
-|---------|-------------|-------|
-| `!help` | Show command help | `!help [command]` |
-| `!about` | Show mod information | `!about` |
-| `!status` | Show server status | `!status` |
-| `!time` | Show server time | `!time` |
-| `!uptime` | Show server uptime | `!uptime` |
-| `!finger` | Show player info | `!finger <player>` |
-| `!seen` | When player was last seen | `!seen <name>` |
-
-### Custom Commands
-
-PARAZIT-Mod supports user-defined admin commands via a `commands.db` file. This allows server administrators to create custom commands without modifying the mod code.
-
-**Setup:**
-1. Create a `commands.db` file in your parazit folder (e.g., `etmain/parazit/commands.db`)
-2. See `pkg/commands.db.sample` for format and examples
-
-**File Format:**
-```
-**********
-
-name    = beer
-exec    = qsay [n] ^7gives everyone a cold ^3Beer!!!
-desc    = Announce beer time
-levels  = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 999
-```
-
-**Variable Substitutions:**
-| Variable | Description |
-|----------|-------------|
-| `[n]` | Name of the player executing the command (colored; surrounding template color restored when `g_shortcuts 1`) |
-| `[d]` | Name of the first argument if it is a valid player; otherwise, when `g_shortcuts 1` and invoked by a player, the chat "last killer" shortcut (`nobody` if unknown). RCON has no player context and keeps legacy behavior. |
-| `[1]` | First command argument (sanitized; `;`, quotes, backslashes and control characters cannot inject commands) |
-| `[2]` | Second command argument |
-| `[3]-[9]` | Additional command arguments |
-
-When `g_shortcuts 1` (default), all player chat shortcuts are also available inside `exec` and use the invoking player's live context: `[a]` last ammo giver, `[d]` last killer (unless the legacy target-argument conflict above applies), `[h]` last health giver, `[k]` last victim, `[l]` location, `[n]` own colored nickname, `[p]` same-team player under cursor, `[r]` last reviver, `[s]` health, `[t]` ammo and `[w]` weapon. Expansion is single-pass (inserted values are not recursively expanded), bounded and preserves ET color codes while restoring the surrounding template color after player-name shortcuts. With `g_shortcuts 0`, only the legacy `[n]`/`[d]`/`[1]..[9]` placeholders expand and chat shortcuts stay literal. Existing `commands.db` files need no changes.
-
-**Example Commands:**
-```
-# AFK command - puts yourself in spectator
-**********
-name    = afk
-exec    = chat "^1[n] ^7is going AFK!";!putteam [n] s
-desc    = Puts yourself in spectator with AFK message
-levels  = 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 999
-
-# Screenshot command - take screenshot of a player
-**********
-name    = ss
-exec    = getss [1]
-desc    = Takes screenshot from selected player
-levels  = 8, 9, 10, 11, 999
-```
-
----
-
-## Building from Source
-
-### Quick Start Options
-
-**Option 1: Visual Studio 2022 (Windows)**
-
-Install the C++ desktop workload, CMake and Python 3. The Windows server module
-must use MSVC to match the Omni-Bot DLL's C++ ABI. The **Build and Release** and
-**Build Multi-Platform** GitHub Actions workflows run these builds automatically;
-Linux continues to use GNU Make.
-
-```powershell
-cmake -S . -B build/msvc-x86 -G "Visual Studio 17 2022" -A Win32
-cmake --build build/msvc-x86 --config Release --parallel
-ctest --test-dir build/msvc-x86 -C Release --output-on-failure
-
-cmake -S . -B build/msvc-x64 -G "Visual Studio 17 2022" -A x64
-cmake --build build/msvc-x64 --config Release --parallel
-ctest --test-dir build/msvc-x64 -C Release --output-on-failure
-```
-
-The DLLs are under `build/msvc-<arch>/<game|cgame|ui>/Release/`.
-Use `omnibot_et.dll` with x86 and `omnibot_et_x64.dll` with x64, and set
-`omnibot_path` to the directory containing the matching Omni-Bot installation.
-
-**Option 2: GNU Make (Linux/MinGW) - Build Single Platform**
-```bash
-# Linux 64-bit
-PLATFORM=linux64 make release
-
-# Linux 32-bit (requires gcc-multilib g++-multilib)
-PLATFORM=linux make release
-
-# Windows 32-bit (MinGW; not compatible with MSVC Omni-Bot DLLs)
-PLATFORM=mingw make release
-
-# Windows 64-bit (MinGW; not compatible with MSVC Omni-Bot DLLs)
-PLATFORM=mingw64 make release
-```
-
-**Option 3: Android NDK (Linux) - Build Android Libraries**
-```bash
-# Android ARM64 (requires Android NDK)
-PLATFORM=android-arm64 make release
-
-# Android x86_64
-PLATFORM=android-x86_64 make release
-
-# Android x86 (32-bit)
-PLATFORM=android-x86 make release
-```
-See [docs/BUILD_ANDROID.md](docs/BUILD_ANDROID.md) for detailed instructions.
-
-**Option 4: Emscripten (Linux) - Build WebAssembly Modules**
-```bash
-# Activate the Emscripten SDK first (provides em++/emar):
-#   git clone https://github.com/emscripten-core/emsdk
-#   ./emsdk/emsdk install latest && ./emsdk/emsdk activate latest
-#   source ./emsdk/emsdk_env.sh
-
-# WebAssembly (wasm32) - builds cgame, ui and qagame as Emscripten SIDE_MODULEs
-PLATFORM=wasm make release
-```
-The modules (`cgame.mp.wasm32.so`, `ui.mp.wasm32.so`, `qagame.mp.wasm32.so`) are
-WebAssembly binaries linked as Emscripten `SIDE_MODULE`s and export the standard
-`dllEntry`/`vmMain` entry points, so a `MAIN_MODULE` (Emscripten) build of the ET
-engine can load them at runtime via `dlopen`, exactly like the native `.so`/`.dll`
-modules. This mirrors the ET:Legacy in-browser (Emscripten/WASM) approach.
-
-### Visual Studio 2022 Build System
-
-Linux 32/64-bit modules can also be compiled directly on Windows without WSL:
-
-```powershell
-./build-tools/build-linux32-local.ps1
-./build-tools/build-linux64-local.ps1
-```
-
-These use MSYS2 tools and Windows-hosted Clang with separate Linux sysroots.
-See [VPN server platforms and runtime requirements](docs/VPN_BLOCKER.md)
-for native Windows, Linux, macOS and Alpine/musl compatibility. The release
-workflows build and check the Unix targets through `build-native-unix.yml`.
-
-**New!** Complete cross-platform build system for Windows developers:
-
-- **Visual Studio 2022** - Build Windows 32-bit and 64-bit natively using MSVC
-- **WSL2 Integration** - Build Linux 32-bit and 64-bit from Windows
-- **One-Click Release** - Creates complete release package matching GitHub workflow output
-
-**Prerequisites:**
-- Visual Studio 2022 with "Desktop development with C++" workload
-- WSL2 with Ubuntu (optional, for Linux builds)
-
-**Quick Build:**
-```powershell
-.\build-all.ps1
-```
-
-**Output:** `release/parazit-<version>.zip` with all platform binaries, pk3 file, and configs.
-
-📖 **Full Documentation:** [docs/BUILD_VS2022.md](docs/BUILD_VS2022.md)
-
-### GNU Make Build System
-
-**Prerequisites:**
-- GCC/G++ (Linux) or MinGW-w64 (Windows cross-compile)
-- GNU Make 3.80+
-- Python 3.x
-- GNU M4
-
-**Build Targets:**
-
-| Target | Description |
-|--------|-------------|
-| `make` | Build default variant |
-| `make release` | Build release variant |
-| `make debug` | Build debug variant |
-| `make clean` | Clean build output |
-| `make pkg` | Build and package |
-
-📖 **Full Documentation:** [BUILD.md](BUILD.md) | [notes/BuildSystem.txt](notes/BuildSystem.txt)
-
-### GitHub Actions - Automated Builds
-
-**Don't want to build locally?** Use GitHub Actions to build automatically on every pull request!
-
-**Quick Build (3-5 minutes):**
-- Automatically builds on every PR push
-- Linux 64-bit binaries only
-- Download artifacts from Actions tab
-- Perfect for rapid testing
-
-**Build Multi-Platform (15-30 minutes):**
-- Builds all platforms (Linux, Windows, macOS, Android)
-- Available via manual trigger or automatic on main/develop
-- Complete release package
-
-**How to use:**
-1. Push to your PR branch
-2. Go to [Actions tab](../../actions)
-3. Download artifacts when build completes
-
-**You never need to close the PR to get builds!**
-
-📖 **Full Documentation:** [.github/USING_GITHUB_ACTIONS.md](.github/USING_GITHUB_ACTIONS.md)
-
----
-
-## Platform Support
-
-| Platform | Architecture | Build Command | Output |
-|----------|--------------|---------------|--------|
-| Linux | i386 (32-bit) | `PLATFORM=linux make` | `qagame.mp.i386.so` |
-| Linux | x86_64 (64-bit) | `PLATFORM=linux64 make` | `qagame.mp.x86_64.so` |
-| Windows | x86 (32-bit) | MSVC/CMake, `-A Win32` (see above) | `qagame_mp_x86.dll` |
-| Windows | x64 (64-bit) | MSVC/CMake, `-A x64` (see above) | `qagame_mp_x64.dll` |
-| Android | ARM64-v8a | `PLATFORM=android-arm64 make` | `libqagame.mp.android.arm64-v8a.so` |
-| Android | x86_64 (64-bit) | `PLATFORM=android-x86_64 make` | `libqagame.mp.android.x86_64.so` |
-| Android | x86 (32-bit) | `PLATFORM=android-x86 make` | `libqagame.mp.android.i386.so` |
-| WebAssembly | wasm32 (Emscripten) | `PLATFORM=wasm make` | `qagame.mp.wasm32.so` |
-
-All platforms include full Lua 5.4.7 integration.
-
-📖 **Android Build Guide:** [docs/BUILD_ANDROID.md](docs/BUILD_ANDROID.md)
-
----
-
-## License
-
-Applicable PARAZIT/ETBub-derived source code is released under the **Apache 2.0 License** (see `LICENSE`), subject to notices preserved in the relevant files.
-
-Previously CC BY 4.0-licensed original PARAZIT-Mod media remains under **CC BY 4.0**. [Asset rights and reuse policy](ASSET_LICENSE.txt) sets out the official identity notice and written-permission requirements for individually designated, rights-verified future PARAZIT Reserved Material. It does not revoke existing open licenses or prevent GitHub public-repository forks. Stock Panzerfaust uses resources from the lawful ET installation. The replacement media and other withdrawn arsenal assets are no longer shipped.
-
----
-
-## Credits
-
-- **Original Parazit** - Jaybird
-- **Current Maintainer** - jay1110
-- **Anti-Warp Code** - Zinx (June 2007)
-- **Lua Integration** - Based on ET Legacy implementation
-
-## Links
-
-- [Documentation and server setup](docs/index.md)
-- [Build the searchable documentation locally](docs/README.md)
-- [Native Antirush setup and commands](docs/ANTIRUSH.md)
-- [PARAZIT-Mod source and issues](https://github.com/gavrila/PARAZIT-Mod)
-- [Wolfenstein: Enemy Territory](https://www.splashdamage.com/games/wolfenstein-enemy-territory/)
-
+| **Release notes** | [4.0.0 release notes](docs/RELEASE_NOTES_4_0_0.md) · [4.0.0 visual overview](docs/VISUAL_OVERVIEW_4_0_0.md) · [CHANGELOG.md](CHANGELOG.md) · [v4.0.0-rc2 prerelease](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2) · [3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) |
+| **Benchmarks & evidence** | [Benchmark source data](docs/images/4.0.0/benchmarks/source_data.json) · [Screenshot provenance](docs/images/4.0.0/screenshots/SOURCES.md) · [Package checksums](PARAZIT-4.0.0-Development-Reports/PACKAGE_CHECKSUMS.md) · [Runtime validation](PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) · [TEST_RESULTS.md](TEST_RESULTS.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
+| **Configure a server** | [Configuration guide](docs/CONFIGURATION_GUIDE.md) · [Server setup](docs/SERVER_SETUP.md) · [Server CVARs](docs/SERVER_CVARS.md) · [Client CVARs](docs/CLIENT_CVARS.md) · [PRZAC](docs/PRZAC.md) · [Server management](docs/SERVER_MANAGEMENT.md) |
+| **Gameplay & commands** | [Game modes](docs/GAME_MODES.md) · [Roadmap features](docs/ROADMAP_FEATURES.md) · [Commands in-game](docs/CONFIGURATION_GUIDE.md) · [Manual playtest checklist](docs/MANUAL_GAMEPLAY_TESTS.md) |
+| **Build & contribute** | [Build current](docs/BUILD_CURRENT.md) · [Visual Studio 2022](docs/BUILD_VS2022.md) · [Android](docs/BUILD_ANDROID.md) · [macOS](docs/BUILD_MACOS.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) |
+| **Wiki & languages** | [GitHub Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) · [English](docs/en/index.md) · [Română](docs/ro/index.md) · [Deutsch](docs/de/index.md) · [Magyar](docs/hu/index.md) · [Polski](docs/pl/index.md) · [Français](docs/fr/index.md) |
+| **Older downloads** | [v2.5.2](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v2.5.2) · [v2.4.5](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v2.4.5) |
+
+### Get started
+
+1. Back up your SQLite database and private configuration (`server-private.cfg`, PRZAC files and custom map rotation).
+2. Download the matching **server module** and **client PK3** from the same release. Use the **3.2.6 Stable** package for production until 4.0.0 passes all Stable gates.
+3. Move old PK3s and test overrides outside the active mod folder. Merge new settings from `parazit/parazit.cfg` and `przac/przac_forcecvar.cfg` without overwriting private values.
+4. Start with `+set fs_game parazit +exec server.cfg`. On an existing server, the first 4.0.0 start upgrades the database additively to schema v3 and keeps a backup snapshot; verify with `PRAGMA quick_check` before opening the server.
+5. Player personal binds remain optional: place `parazit-bind.cfg` in the local `parazit/` folder, save with `/writeconfig backup_parazit-bind.cfg`, and load with `/exec parazit-bind.cfg`. Never auto-execute player binds.
+
+**PARAZIT-Clan configuration templates:** [parazit.cfg](parazit/parazit.cfg) · [przac_forcecvar.cfg](parazit/przac/przac_forcecvar.cfg) · [optional player binds](parazit/parazit-bind.cfg). Keep credentials only in local private configuration; never commit webhook tokens, passwords, personal paths or runtime databases.
+
+### License & credits
+
+Applicable PARAZIT/ETBub-derived source code is released under the **Apache 2.0 License** (`LICENSE`), subject to notices preserved in the relevant files. Previously CC BY 4.0-licensed original PARAZIT-Mod media remains under **CC BY 4.0**. [Asset rights and reuse policy](ASSET_LICENSE.txt) sets out the official identity notice and written-permission requirements for individually designated, rights-verified future PARAZIT Reserved Material; it does not revoke existing open licenses or prevent public GitHub forks. Stock Panzerfaust uses resources from the lawful ET installation; withdrawn arsenal assets are no longer shipped.
+
+- **Original Parazit** — Jaybird
+- **Current Maintainer** — `{PRZ}Gavrila` · [parazit.ro](https://www.parazit.ro)
+- **Anti-Warp Code** — Zinx (June 2007)
+- **Lua Integration** — based on ET:Legacy implementation
+- **Wolfenstein: Enemy Territory** — [Splash Damage](https://www.splashdamage.com/games/wolfenstein-enemy-territory/)
 
 <details>
-<summary>Archived 2.x development notes</summary>
+<summary>Archived 2.x development notes and upstream credits</summary>
 
-## 2.5.2 game modes (development)
+## 2.5.2 game modes (historical)
 
-The 2.5.2 development branch retains Objective and Last Man Standing and
-provides nine configurable random events. Random events are off by default. Its distributed server template enables all six server-authorized
-projectile camera feeds and the private post-death camera; administrators can
-disable feeds through `g_missileCams`, the kill camera through
-`g_parazitKillCam`, and the Limbo objective camera through
-`g_parazitObjectiveCam`. See the [game modes guide](docs/GAME_MODES.md) and the
-[manual graphical test checklist](docs/MANUAL_GAMEPLAY_TESTS.md). These
-features are not part of a stable release until their automated and manual
-validation is complete.
+The 2.5.2 development branch retains Objective and Last Man Standing and provides nine configurable random events (off by default). The distributed server template enables all six server-authorized projectile camera feeds and the private post-death camera; administrators can disable feeds through `g_missileCams`, the kill camera through `g_parazitKillCam`, and Limbo objective camera through `g_parazitObjectiveCam`. See [game modes](docs/GAME_MODES.md) and [manual graphical test checklist](docs/MANUAL_GAMEPLAY_TESTS.md).
 
-PRZAC loaded-module reporting remains independently configurable. The Windows
-process-memory fingerprint scanner is a separate opt-in (`przac_memoryScan`,
-default `0`) and does not transmit memory contents. See the [PRZAC guide](docs/PRZAC.md).
+PRZAC loaded-module reporting remains independently configurable. The Windows process-memory fingerprint scanner is a separate opt-in (`przac_memoryScan`, default `0`) and does not transmit memory contents. See [PRZAC guide](docs/PRZAC.md).
 
-## What's new in 2.4.4 (development)
+## Historical release notes
 
-Players can add headshot, streak, and multikill details to kill notifications and
-enable optional scoreboard ranks and status indicators. See the [client setup
-options](docs/SERVER_SETUP.md#client-hud-and-scoreboard).
+- **2.4.4** — optional headshot/streak/multikill kill-notification details, scoreboard ranks and status indicators ([client setup](docs/SERVER_SETUP.md#client-hud-and-scoreboard)).
+- **2.4.3** — authenticated SQLite player statistics and team-switch cooldowns across reconnects ([server setup](docs/SERVER_SETUP.md)).
+- **2.4.2** — PRZAC module-report counts and `!adminaudit` command permission decisions.
+- **2.4.1** — managed Omni-Bot target population and human team balancing ([map rotation](docs/MAP_ROTATION_2.3.7.md)).
+- **2.4.0** — per-map human limits and objective map-vote pool filtering.
+- **2.3.8** — Auto Shoutcaster / Auto Referee roles, `g_autoShoutcaster` / `g_autoReferee`, `commands.db` custom commands with `[n]`/`[d]`/`[1]..[9]` expansion and `pkg/commands.db.sample`.
+- **2.3.7** — opt-in objective population-aware fallback rotation.
+- **2.3.6** — objective-mode map voting, map previews, vote persistence and branded maintainer `{PRZ}Gavrila`.
 
-## What's new in 2.4.3 (development)
-
-Servers can persist authenticated player statistics in SQLite and keep team-switch
-cooldowns across reconnects. See the [server setup guide](docs/SERVER_SETUP.md).
-
-## What's new in 2.4.2 (development)
-
-PRZAC status reports how many module reports the server received for the last scan.
-Authorized administrators can review recent command permission decisions with `!adminaudit`.
-
-## What's new in 2.4.1 (development)
-
-Servers can set a target population for managed Omni-Bot players and enable automatic
-human team balancing during warmup or limbo. See the [map rotation guide](docs/MAP_ROTATION_2.3.7.md).
-
-## What's new in 2.4.0 (development)
-
-Objective rotation can apply per-map limits to the number of human players.
-Servers can also use those limits and the selected rotation pool to filter objective
-map votes. See the [map rotation guide](docs/MAP_ROTATION_2.3.7.md).
-
-## What's new in 2.3.8 (development)
-
-Auto Shoutcaster and Auto Referee assign the existing in-game roles on connection without Lua.
-The new client PK3 responds to the server's one-time challenge after PARAZIT GUID authentication.
-Password logins and console role commands remain available.
-
-1. In `server-private.cfg`, set `g_autoShoutcaster` or `g_autoReferee` to a space-separated list of `GUID:KEY` pairs. Use the player's 40-character PARAZIT GUID from `!userinfo` and a unique, randomly generated 32-character hexadecimal key. Each setting supports up to three pairs.
-2. Share the key privately with the player. On the client, set `cg_parazitAutoRoleKey` to that key before connecting. If one player has both roles, use the same key in both lists.
-3. Keep both settings empty to disable automatic grants. Configuration changes apply on the next connection. To remove an active grant, use the existing server console role-removal command or have the player disconnect.
-
-### Upgrading an existing server
-
-Stop the server before deploying the new build and keep its existing mod homepath.
-The first startup creates `parazit.db` from an earlier default database and retains
-both the original and a backup snapshot. Custom database filenames configured through
-`g_userConfig` stay in use. Player GUIDs, including those in role allowlists, keep their values.
-
-The server imports previous integrity rules, logs, and screenshots into `przac/`.
-See the [PRZAC migration guide](docs/PRZAC.md).
-
-## What's new in 2.3.7 (development)
-
-V1 adds opt-in objective-mode population-aware fallback rotation. At match exit,
-it counts human Axis and Allies players and selects the next valid map from the
-small or large rotation pool. It preserves a valid vote winner and uses the
-original next-map command when no eligible map exists.
-
-See the [Advanced Map Rotation guide](docs/MAP_ROTATION_2.3.7.md).
-
-## What's new in 2.3.6
-
-- Objective-mode, opt-in map voting with administrator allowlist, exclusions, BSP validation and duplicate/current-map filtering.
-- Recent-map history across map changes, minimum map age and oldest-map tie breaking.
-- Human Axis/Allies ballots, replaceable votes, rate limiting, and original rotation fallback.
-- Graphical intermission menu with map previews, mouse and 1–9 keyboard voting, countdown and live counts.
-- V4: green winner highlight, vote percentages, voter total, frozen final counts, voting lock and configurable result display.
-- V5: optional randomized candidate sampling across the full eligible allowlist, without duplicates.
-- V6: optional disk-backed recent-map history (up to 13 distinct maps), restored after restart; incomplete writes are ignored.
-- Generated configuration includes result time, random selection and persistent history; voting remains opt-in.
-- Maintainer branding updated to `{PRZ}Gavrila`; upstream copyright and credits retained.
-
-See the [Map Voting guide](docs/MAP_VOTING_2.3.6.md) and [changelog](CHANGELOG.md).
-
+See [CHANGELOG.md](CHANGELOG.md), [docs/WIKI_NAVIGATION.md](docs/WIKI_NAVIGATION.md) and the [GitHub Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) for complete history.
 
 </details>
+
+---
+
+<p align="center"><sub>Maintained by <strong>{PRZ}Gavrila</strong> · <a href="https://www.parazit.ro">parazit.ro</a> · PARAZIT-Mod 4.0.0 integration candidate — NOT Stable · 3.2.6 Stable untouched</sub></p>

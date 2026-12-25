@@ -13,6 +13,8 @@ links to managed language pages and common technical reference pages.
 
 [Configuration guide](CONFIGURATION_GUIDE.md) · [Server CVARs](SERVER_CVARS.md) · [Client CVARs](CLIENT_CVARS.md) · [CVAR history](CVAR_HISTORY.md) · [Downloads](https://github.com/gavrila/PARAZIT-Mod/releases)
 
+4.0.0 visual documentation: [benchmark charts and screenshot gallery](VISUAL_OVERVIEW_4_0_0.md) · [release notes](RELEASE_NOTES_4_0_0.md) · [release status](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/KNOWN_ISSUES.md)
+
 The Wiki workflow preserves unmanaged pages and the existing Home content.
 It verifies the generated pages in a fresh checkout after pushing to the actual
 Wiki repository. A successful preview or local Markdown render alone does not

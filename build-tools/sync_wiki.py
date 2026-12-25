@@ -16,9 +16,14 @@ MANAGED = "<!-- Managed by PARAZIT Wiki Auto Sync -->"
 START = "<!-- PARAZIT managed help center start -->"
 END = "<!-- PARAZIT managed help center end -->"
 LINK = re.compile(r'(?<!!)\[([^\]\n]+)\]\(([^)\s]+)\)')
+IMAGE_MD = re.compile(r'!\[([^\]\n]*)\]\(([^)\s]+)\)')
+IMAGE_HTML = re.compile(r'(<img\b[^>]*\bsrc=")([^"]+)(")', re.IGNORECASE)
+RAW = "https://raw.githubusercontent.com/gavrila/PARAZIT-Mod"
 SOURCES = {
     **{f"PARAZIT-{lang.upper()}": f"docs/{lang}/index.md" for lang in LANGUAGES},
     "PARAZIT-Changelog": "CHANGELOG.md",
+    "PARAZIT-Release-Notes-4.0.0": "docs/RELEASE_NOTES_4_0_0.md",
+    "PARAZIT-4.0.0-Visual-Overview": "docs/VISUAL_OVERVIEW_4_0_0.md",
     "PARAZIT-Installation": "docs/SERVER_SETUP.md",
     "PARAZIT-Server-CVARs": "docs/SERVER_CVARS.md",
     "PARAZIT-Client-CVARs": "docs/CLIENT_CVARS.md",
@@ -36,19 +41,43 @@ REPO = "https://github.com/gavrila/PARAZIT-Mod"
 
 def rewrite_links(content, source, sha):
     inverse = {path: title for title, path in SOURCES.items()}
-    def replace(match):
-        label, target = match.groups()
-        if target.startswith(("#", "https://", "http://", "mailto:")):
-            return match.group()
+    def normalize(target):
+        if target.startswith(("#", "https://", "http://", "mailto:", "data:")):
+            return None
         path, sep, fragment = target.partition("#")
         normalized = posixpath.normpath(posixpath.join(str(PurePosixPath(source).parent), path))
         if normalized.startswith("../") or normalized.startswith("/"):
             raise ValueError(f"Unresolved wiki source link: {source}: {target}")
-        if normalized in inverse:
-            url = WIKI + inverse[normalized]
+        return normalized, sep, fragment
+    def replace(match):
+        label, target = match.groups()
+        normalized = normalize(target)
+        if normalized is None:
+            return match.group()
+        path, sep, fragment = normalized
+        if path in inverse:
+            url = WIKI + inverse[path]
         else:
-            url = f"{REPO}/blob/{sha}/{normalized}"
+            url = f"{REPO}/blob/{sha}/{path}"
         return f"[{label}]({url}{sep}{fragment})"
+    def replace_image(match):
+        label, target = match.groups()
+        normalized = normalize(target)
+        if normalized is None:
+            return match.group()
+        path, _, _ = normalized
+        return f"![{label}]({RAW}/{sha}/{path})"
+    def replace_html_image(match):
+        prefix, target, suffix = match.groups()
+        normalized = normalize(target)
+        if normalized is None:
+            return match.group()
+        path, _, _ = normalized
+        return f"{prefix}{RAW}/{sha}/{path}{suffix}"
+    def render_part(part):
+        part = IMAGE_MD.sub(replace_image, part)
+        part = IMAGE_HTML.sub(replace_html_image, part)
+        return LINK.sub(replace, part)
     # Preserve code examples, which can include literal Markdown syntax.
     parts = re.split(r"(^\s*```[^\n]*\n)", content, flags=re.M)
     fenced = False
@@ -56,7 +85,7 @@ def rewrite_links(content, source, sha):
         if i % 2:
             fenced = not fenced
         elif not fenced:
-            parts[i] = LINK.sub(replace, part)
+            parts[i] = render_part(part)
     return "".join(parts)
 
 

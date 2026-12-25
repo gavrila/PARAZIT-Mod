@@ -8,7 +8,7 @@
   "pushed": true,
   "published": "prerelease_only_not_stable",
   "stable_3_2_6_untouched": true,
-  "current_task": "4.0.0 hardening runtime validation completed locally: PRZAC evidence retention + network fuzz, Web Admin TLS extended staging soak, Discord Python CLI delivery fix, moving/lean hitbox modes 4-6, manual weapon-fire destructible prop, ET 2.60b capability-less spawn, objective-driven campaign loop, hitmarker/headshot/spectator visual matrix, client/server/network profiling; remaining external/CI gates documented in KNOWN_ISSUES.md",
+  "current_task": "4.0.0 local integration candidate: README/GitHub visual documentation redesign completed (12 required sections, 7 measured SVG charts + source_data.json, 23 authentic runtime/evidence images + SOURCES.md, two-column galleries, badges, release notes, wiki visual overview and image-link sync, visual_docs_test 5/5 PASS); Web Admin dashboard/login captured from isolated staging; local loopback packet-fault injection PASS (3% loss, 5% reorder, 25 s); remaining Stable blockers documented in KNOWN_ISSUES.md",
   "running_processes": [],
   "github": {
     "branch_pushed": "origin/parazit-3.4.0-development",
@@ -66,14 +66,17 @@
     "Visual matrix PASS: hitmarker-head.png enlarged pink corner marker + HEADSHOT label, hitmarker-body.png enlarged cyan corner marker, spectator-overlay.png testbot Axis 3000 HP + Following Schutze testbot [Soldier], FPS 121-125; isolated visual test used empty forcecvar policy because shipped template pins cg_hitmarker 0 (build/runtime-visual-400)",
     "Profiling measured axes PASS: client 121-125 FPS; server Lua frame callback 439 samples/20s avg 50.00ms p50 48 p95 56 p99 60 max 75ms at sv_fps 20; UDP proxy c2s 2.90KB/s 125pkt/s, s2c 1.14KB/s 20pkt/s avg 57.0B max 303B; server private 242.3->242.1MB and 242.23/242.45/242.46MB across 3 map_restart cycles; client private 542.8->542.7MB (build/runtime-perf-400); dedicated heap profiler NOT TESTED",
     "Local regression after Discord/visual work: native Windows Discord test PASS; CTest x64 Release 26/26 PASS; Python discovery 73 tests/72 pass/1 known Windows crash_supervisor error; roadmap_services_test 17/17 PASS",
-    "POSIX loopback libcurl Discord test + native Unix workflow step added in local commit; CI run for these additions pending next push; prior Linux TSan + ASan/LSan/UBSan CI steps PASS at 8800fec (Quick Linux run 51823693197)"
+    "POSIX loopback libcurl Discord test + native Unix workflow step added in local commit; CI run for these additions pending next push; prior Linux TSan + ASan/LSan/UBSan CI steps PASS at 8800fec (Quick Linux run 51823693197)",
+    "Public 4.0.0 documentation redesign PASS: README.md with 12 required sections/badges/two-column galleries, real 7-chart SVG benchmark suite from docs/images/4.0.0/benchmarks/source_data.json, 23 provenance-documented authentic runtime/evidence images under docs/images/4.0.0/screenshots/, docs/VISUAL_OVERVIEW_4_0_0.md, docs/RELEASE_NOTES_4_0_0.md, CHANGELOG/wiki/toctree updates; tests/visual_docs_test.py 5/5 PASS; sync_wiki rewrites relative Markdown/HTML images to exact-commit raw URLs; no fake data/secrets/private desktop content; game UI and production untouched",
+    "Authentic Live Web Admin dashboard/login screenshots captured via headless Edge against isolated 4.0.0 staging instance (build/runtime-webadmin-screenshot-400) and sanitized Discord companion loopback evidence panel rendered from real result (build/runtime-discord-python-400)",
+    "Local loopback packet-fault proxy runtime PASS (build/runtime-packet-faults-400): 25 s with 3% loss + 5% reorder/40 ms delay both directions; 2,564 c2s / 1,094 s2c packets, 40 c2s + 15 s2c dropped, 69 c2s + 15 s2c reordered; server/client alive, [PRZ]Tester connected, 0 bad lines; WAN/long-duration NOT TESTED"
   ],
   "remaining_blockers": [
     "cross-platform gameplay runtime validation on Linux/macOS (CI builds/load/sanitizer checks PASS; new POSIX libcurl loopback tests and build-native-unix native loopback step await next pushed CI run)",
-    "external Python Discord webhook delivery (loopback mock CLI delivery PASS); production/long-duration Web Admin TLS soak; packet loss/reorder injection and full upgrade/rollback matrix",
+    "external Python Discord webhook delivery (loopback mock CLI delivery PASS); production/long-duration Web Admin TLS soak; WAN/long-duration packet-fault testing (local 3% loss/5% reorder 25 s loopback proxy PASS) and full upgrade/rollback matrix",
     "dedicated heap profiler leak-free proof and fine-grained snapshot-vs-command/bot-internal timing (runtime memory/byte-rate/frame samples and ASan/LSan native tests PASS; no leak-free claim)",
     "manual human objective playthrough on every campaign map (isolated Lua/map-script objective harness PASS; timelimit rotation PASS)",
-    "next pushed CI for final local commits and final exact-commit release package rebuild/checksums; final Stable approval/publication decision"
+    "next pushed CI for final local commits incl. visual docs Sphinx build and POSIX libcurl tests, final exact-commit release package rebuild/checksums; final Stable approval/publication decision"
   ],
   "package": {
     "directory": "build/release-4.0.0-rc2",
@@ -101,9 +104,9 @@
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Commit local hardening/runtime evidence and documentation; push if permissions allow, otherwise keep local commits and report manual sync command.",
-    "Run next CI for exact head including new POSIX libcurl loopback tests and build-native-unix native loopback step; inspect Linux/macOS results.",
-    "Rebuild final release package from validated head and refresh checksums if all mandatory gates pass; otherwise keep NOT Stable and prerelease, reporting exact external intervention needed.",
+    "Push local commits when tool policy permits (or maintainer runs git push origin HEAD:parazit-3.4.0-development) so CI runs Sphinx docs build for new pages, visual_docs_test and POSIX libcurl loopback tests.",
+    "Inspect PR #29 CI for the exact pushed head; fix any failures and rerun affected build/runtime checks.",
+    "If all mandatory gates pass for the final exact commit, rebuild release package from that head, refresh SHA256/documentation and publish only with explicit Stable authorization; otherwise keep NOT Stable prerelease and document exact external intervention needed.",
     "Never expose private webhook values or credentials; production server and 3.2.6 Stable remain untouched."
   ],
   "runtime_evidence_2026_12_25": {
@@ -116,6 +119,22 @@
     "et260_capabilityless_spawn": "build/runtime-et260-nocap-spawn-400/evidence/result.json",
     "campaign_objective": "build/runtime-campaign-objective-400/evidence/result.json",
     "visual_matrix": "build/runtime-visual-400/evidence/result.json",
-    "perf_runtime": "build/runtime-perf-400/evidence/result.json"
+    "perf_runtime": "build/runtime-perf-400/evidence/result.json",
+    "packet_faults": "build/runtime-packet-faults-400/evidence/result.json",
+    "webadmin_screenshot": "build/runtime-webadmin-screenshot-400/evidence/result.json",
+    "visual_docs_test": "tests/visual_docs_test.py (5/5 PASS)"
+  },
+  "visual_documentation": {
+    "readme": "README.md",
+    "charts_dir": "docs/images/4.0.0/benchmarks/",
+    "screenshots_dir": "docs/images/4.0.0/screenshots/",
+    "source_data": "docs/images/4.0.0/benchmarks/source_data.json",
+    "provenance": "docs/images/4.0.0/screenshots/SOURCES.md",
+    "release_notes": "docs/RELEASE_NOTES_4_0_0.md",
+    "wiki_overview": "docs/VISUAL_OVERVIEW_4_0_0.md",
+    "wiki_sync": "build-tools/sync_wiki.py",
+    "test": "tests/visual_docs_test.py",
+    "sphinx_local": "PASS (-n -W -b html, 0 warnings)",
+    "tests": "tests/visual_docs_test.py 5/5 PASS; config release 5/5 PASS; full Python discovery 78 tests / 77 pass / 1 known Windows crash_supervisor error"
   }
 }

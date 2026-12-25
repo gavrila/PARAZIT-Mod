@@ -81,4 +81,6 @@ __pycache__/
 **/server-private.cfg
 docs/_build/
 docs/_generated/
+!docs/images/4.0.0/screenshots/
+!docs/images/4.0.0/screenshots/**
 .aider*

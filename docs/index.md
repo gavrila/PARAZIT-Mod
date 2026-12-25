@@ -55,6 +55,8 @@ _generated/registered-cvars
 :maxdepth: 1
 :caption: Release history
 
+RELEASE_NOTES_4_0_0
+VISUAL_OVERVIEW_4_0_0
 _generated/changelog
 ```
 
