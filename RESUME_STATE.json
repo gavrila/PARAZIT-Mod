@@ -32,6 +32,7 @@
     "PR #29 CI validation: earlier 30 failing checks were our own cancellations; five rerun attempt-2 workflows all succeeded and PR #29 is 25/25 green at e2154db (Build Documentation 51783243704, Multi-Platform 51783243750, Quick Mixed 51783243779, Quick Linux PR 51783243692, Quick Linux push 51783236752)",
     "LMS survivor runtime PASS on isolated GT_WOLF_LMS radar with two real clients on opposing teams: kill event, audit lms_last_man [PRZ]Tester reward=5, winner centerprint LAST MAN STANDING: [PRZ]Tester (+5 XP) (client-lms3-kill.png)",
     "Separate 4.0.0 backup restore PASS: verified snapshot backup-1798194811494-0a9ff781f restored into fresh isolated home restore4; server booted on radar; restored SQLite quick_check=ok, 66 users, [PRZ]Tester, player_stats=1, match_history=4, map_rate audit row preserved",
+    "Destructible prop destruction PASS (engine-damage runtime path): with real client connected on radar and g_parazitDestructibles 1, Lua G_Damage(100) destroyed all four props_chair_hiback entities 274/275/299/300 (health 10->0, s.eType 4->0), no Lua/server errors; manual player weapon-fire destruction not separately exercised",
     "Discord/network audit fixes: Discord worker thread-safe configuration snapshots and absolute retry deadlines; Windows WinHTTP response header conversion fixed; WinHTTP/libcurl active request cancellation with joined worker shutdown; curl_global_init/header allocation error handling; UTF-8-safe JSON/escape/truncation; NCS/XCS 1021/1022/1023 command boundaries and control-byte rejection tests; Linux TSan CI step added; MSVC x64/x86 Release + x64 Debug CTest 25/25 PASS",
     "3.4.0 final blocker resolution preserved (local tag v3.4.0-rc1 at a297de3; production-fix branch parazit-3.4.0-fix commit f705196, tag v3.4.0-rc2)",
     "3.5.0 hitmarker scaling/headshot label, spectator overlay, configurable assist XP, killstreak rewards, squad bonus, live weather, LMS events, destructible props, smart balance, rotation rating, map ratings, perf instrumentation",
@@ -52,7 +53,7 @@
   "remaining_blockers": [
     "cross-platform runtime validation (CI builds/load checks PASS on Windows, Linux x86_64/i386/ARM64, Alpine musl, macOS Intel/Apple Silicon, Android, WASM; Linux/macOS libcurl native Discord runtime and cross-platform gameplay runtime NOT TESTED)",
     "full client FPS/frame-time/network/snapshot/bot-internal/heap profiling; 4.0.0 stress stages are shorter than 3.4.0 extended baseline",
-    "moving-target and lean-hit registration timing; full hitmarker/headshot-label/spectator-overlay visual matrix; actual destructible prop destruction (LMS runtime PASS)",
+    "moving-target and lean-hit registration timing; full hitmarker/headshot-label/spectator-overlay visual matrix; manual weapon-fire destructible prop destruction (scripted engine-damage destruction PASS; LMS runtime PASS)",
     "objective-capture-driven 3-map campaign playthrough (timelimit-driven rotation PASS)",
     "capability-less ET 2.60b in-game spawn variant",
     "production Web Admin deployment/TLS/soak; Python companion real Discord delivery",
