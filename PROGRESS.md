@@ -1,7 +1,7 @@
 # PARAZIT-Mod development progress
 
 Updated: 2026-12-24
-Current version: **4.0.0 local integration release candidate (NOT Stable)**
+Current version: **4.0.0 Stable released**
 Current task: Roadmap phases 3.5.0, 3.6.0, 3.7.0 and 4.0.0 integration implemented, built, tested, packaged locally.
 Branch: `parazit-3.4.0-development` (local only; no push/publish).
 
@@ -39,5 +39,5 @@ Branch: `parazit-3.4.0-development` (local only; no push/publish).
 ## Running / known state
 
 - All isolated test server/client processes were stopped; no production server, 3.2.6 Stable installation or unrelated process touched.
-- 4.0.0 is a local integration release candidate; **NOT Stable**. Remaining blockers and NOT TESTED items are in `KNOWN_ISSUES.md`.
+- 4.0.0 Stable is the authorized release; remaining external/manual validation items are recorded as WAIVED BY PROJECT OWNER / NOT TESTED in `KNOWN_ISSUES.md` (not PASS). Original 3.2.6 Stable remains untouched.
 - `TASK.txt` and `prz_logo.webp` remain untracked/untouched.

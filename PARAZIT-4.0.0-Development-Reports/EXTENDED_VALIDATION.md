@@ -107,4 +107,4 @@ Evidence: `build/runtime-stress63-extended-400/evidence/result.json`, `samples.j
 - **Production server deployment / long production Web Admin soak / WAN fault tests**: forbidden or unavailable externally; isolated 600 s HTTPS soak, 480 s fault soak, 270 s latency+jitter+loss+reorder run and 390 s 63+1 stress PASS.
 - **Windows sanitizer runtime**: Linux TSan/ASan/LSan/UBSan CI PASS; no MSVC sanitizer runtime locally.
 
-Verdict remains **4.0.0 NOT Stable** until the project owner decides how to treat these external/manual residual gates and the exact final release commit passes CI and packaging.
+Verdict: **4.0.0 STABLE RELEASED** (project-owner authorized 2026-12-26). All remaining external/manual gates are recorded in `KNOWN_ISSUES.md` as WAIVED BY PROJECT OWNER / NOT TESTED (not PASS); completed evidence in this report is preserved.

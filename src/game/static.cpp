@@ -342,3 +342,9 @@ namespace builtins {
 ///////////////////////////////////////////////////////////////////////////////
 
 } // namespace cmd
+
+///////////////////////////////////////////////////////////////////////////////
+
+// Constructed after cmd::registry in this translation unit so the destructor
+// runs before the registry map is destroyed during static destruction.
+CustomCommandDB customCommandDB;

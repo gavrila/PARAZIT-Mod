@@ -10,7 +10,7 @@
 - Builds: Windows x64 Release, x86 Release, x64 Debug PASS; CTest 23/23 all three; Python discovery 65 tests / 64 pass / 1 known Windows `crash_supervisor_test` error.
 - Runtime smoke (`build/runtime-mandatory-400`, ET:Legacy x86 x86 4.0.0 modules): boot on radar, DB migrated user_version 3 + quick_check ok, configcheck OK, perf output, match_start event log, destructibles enabled 4 objects, backup verified, WebAdmin mute/unmute commands; process stopped; no production/unrelated process touched.
 - Local package `build/release-4.0.0-rc1`: PK3 345 files SHA-256 `8f93d488c127455a8d5dc099398799aa3fb212ec761ff0986dfa57bd73314651`; ZIP SHA-256 `a62f8ba96f9636f3c82e08efe61aafcb797dc20962d67b07d6fdf892498e56dc`; 6 modules; 7 service files in ZIP; original UI unchanged.
-- Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE — NOT STABLE**. Remaining blockers in `KNOWN_ISSUES.md`. Not pushed/published; `TASK.txt`/`prz_logo.webp` untouched.
+- Verdict: **4.0.0 STABLE RELEASE** (project-owner authorized 2026-12-26; previous checkpoint evidence preserved; remaining external/manual items are WAIVED BY PROJECT OWNER / NOT TESTED in `KNOWN_ISSUES.md`).
 
 ---
 

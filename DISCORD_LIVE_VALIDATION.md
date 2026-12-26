@@ -1,7 +1,7 @@
 # PARAZIT-Mod 4.0.0 - Live Discord Validation
 
 Date: 2026-12-25
-Candidate: 4.0.0 local integration RC (branch `parazit-3.4.0-development`)
+Release: 4.0.0 Stable (project-owner authorized 2026-12-26)
 Server: isolated ET:Legacy 2.86.2 dedicated, loopback `127.0.0.1:27995`, real ET:Legacy client, Omni-Bot 0.93
 Authorization: project owner explicitly authorized real Discord webhook testing and supplied the destination privately.
 Transport tested: **native server-side Discord webhook queue** (Windows WinHTTP), real `https://discord.com/api/webhooks/...` endpoint. No mock endpoint was used for this live test.

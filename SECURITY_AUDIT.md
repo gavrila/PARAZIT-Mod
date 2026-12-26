@@ -1,4 +1,4 @@
-# Security / PRZAC audit summary — PARAZIT-Mod 4.0.0 local candidate
+# Security / PRZAC audit summary - PARAZIT-Mod 4.0.0 Stable
 
 Updated: 2026-12-24
 
@@ -24,4 +24,4 @@ Updated: 2026-12-24
 - Real external Discord delivery was validated only for the authorized Windows native test; Linux/macOS libcurl native transport was not runtime-tested, and the Python companion real-delivery path was not exercised against Discord. Local HTTP mock endpoint tests validate retry/backoff/queue/routing.
 - Native Discord transport uses WinHTTP on Windows and libcurl link definitions on Linux/macOS; non-Windows hosts can also use the Python companion service.
 - PRZAC screenshot/evidence retention beyond logs, malicious-client fuzzing, wire packet-loss/reorder injection and fault-injected DB corruption beyond `quick_check`/backup tests remain NOT TESTED.
-- Maintainer/security sign-off for production publication remains pending; 4.0.0 is NOT Stable.
+- Project owner authorized the 4.0.0 Stable release; remaining production/long-soak/external-runtime items are WAIVED BY PROJECT OWNER / NOT TESTED (never marked PASS).

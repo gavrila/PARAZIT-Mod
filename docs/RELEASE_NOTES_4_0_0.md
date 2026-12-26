@@ -1,10 +1,10 @@
-# PARAZIT-Mod 4.0.0 — Release Notes (v4.0.0-rc2 prerelease, NOT Stable)
+# PARAZIT-Mod 4.0.0 - Release Notes (Stable)
 
 <p align="center"><img src="images/4.0.0/parazit-logo.png" width="190" alt="PARAZIT-Clan original emblem"></p>
 
-> **Publication status:** `v4.0.0-rc2` is a **prerelease — NOT Stable**. 3.2.6 Stable remains the production-stable line and was not modified. 4.0.0 will be marked Stable only after every mandatory gate passes for the exact release commit: see [KNOWN_ISSUES.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/KNOWN_ISSUES.md), [TASKS.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/TASKS.md) and [TEST_RESULTS.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/TEST_RESULTS.md).
+> **Publication status:** PARAZIT-Mod **4.0.0 Stable** is the stable release; original **3.2.6 Stable** remains preserved and untouched. The historical `v4.0.0-rc2` prerelease is preserved in GitHub Releases. Project-owner-authorized waivers are recorded in [KNOWN_ISSUES.md](https://github.com/gavrila/PARAZIT-Mod/blob/main/KNOWN_ISSUES.md) as **WAIVED BY PROJECT OWNER / NOT TESTED** (never marked as PASS).
 
-**Downloads:** [v4.0.0-rc2 prerelease assets](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2) · [3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) · [Package checksums](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/PARAZIT-4.0.0-Development-Reports/PACKAGE_CHECKSUMS.md) · [Full visual overview](VISUAL_OVERVIEW_4_0_0.md) · [README](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/README.md) · [CHANGELOG](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/CHANGELOG.md)
+**Downloads:** [v4.0.0 Stable assets](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0) · [3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) · [Package checksums](https://github.com/gavrila/PARAZIT-Mod/blob/main/PARAZIT-4.0.0-Development-Reports/PACKAGE_CHECKSUMS.md) · [Full visual overview](VISUAL_OVERVIEW_4_0_0.md) · [README](https://github.com/gavrila/PARAZIT-Mod/blob/main/README.md) · [CHANGELOG](https://github.com/gavrila/PARAZIT-Mod/blob/main/CHANGELOG.md) · historical [v4.0.0-rc2 prerelease](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2)
 
 ## What's new
 
@@ -54,15 +54,16 @@
   </tr>
 </table>
 
-Complete gallery: [README In-game Screenshot Gallery](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/README.md#in-game-screenshot-gallery) · [Visual overview](VISUAL_OVERVIEW_4_0_0.md) · [Screenshot provenance](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/docs/images/4.0.0/screenshots/SOURCES.md).
+Complete gallery: [README In-game Screenshot Gallery](https://github.com/gavrila/PARAZIT-Mod/blob/main/README.md#in-game-screenshot-gallery) · [Visual overview](VISUAL_OVERVIEW_4_0_0.md) · [Screenshot provenance](https://github.com/gavrila/PARAZIT-Mod/blob/main/docs/images/4.0.0/screenshots/SOURCES.md).
 
 ## Validation status — PASS vs incomplete
 
 | Status | Scope |
 | --- | --- |
-| **PASS** | GitHub Actions PR #29 at `42a9360` (and prior `452f40b`/`92b7942`): 25/25 checks PASS (Sphinx docs, Quick Linux + TSan + ASan/LSan/UBSan + POSIX libcurl loopback, Multi-Platform builds, release package); Windows MSVC x64 Release CTest 26/26; Python 78 pass / 1 known Windows environment error; configuration generators and release checks; UI 7/7 preserved; PK3/ZIP integrity and secret scan; Linux TSan and ASan/LSan/UBSan CI; 600 s Web Admin HTTPS soak; 480 s packet-fault soak; upgrade/rollback/DB matrix; PRZAC protocol-aware authenticated fuzz; local runtime evidence in the report |
-| **PASS (authorized live validation)** | Native Windows Discord delivery to a real forum-channel webhook: all 7 event kinds, 10 messages, HTTP 204 attempts=1, mentions disabled, prefix `[PARAZIT 4.0.0 TEST]`, credentials removed ([DISCORD_LIVE_VALIDATION.md](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-3.4.0-development/DISCORD_LIVE_VALIDATION.md)) |
-| **INCOMPLETE / NOT TESTED** | Linux/macOS gameplay runtime; successful external Python companion Discord webhook with a valid credential (loopback + invalid-URL HTTPS probe PASS); production deployment/long production Web Admin soak; external WAN fault testing; dedicated heap profiler; snapshot-vs-command and bot-internal fine timing; manual human objective playthrough on every campaign map; Windows sanitizer runtime; final Stable approval/publication |
+| **PASS** | GitHub Actions PR #29 CI matrix (25/25 checks at prior validated head `f0879e3`; Sphinx docs, Quick Linux + TSan + ASan/LSan/UBSan + POSIX libcurl loopback, Quick Mixed, Multi-Platform builds, release package); Windows MSVC x64 Release CTest 26/26; Python discovery 78 pass / 1 known Windows environment error; configuration generators and release checks; UI 7/7 preserved; PK3/ZIP integrity and secret scan; Linux TSan and ASan/LSan/UBSan CI; 600 s Web Admin HTTPS soak; 480 s packet-fault soak; upgrade/rollback/DB matrix; PRZAC protocol-aware authenticated fuzz; campaign XP/statistics/restart; network impairment and 63+1 extended stress; local runtime evidence in the reports |
+| **PASS (authorized live validation)** | Native Windows Discord delivery to a real forum-channel webhook: all 7 event kinds, 10 messages, HTTP 204 attempts=1, mentions disabled, prefix `[PARAZIT 4.0.0 TEST]`, credentials removed ([DISCORD_LIVE_VALIDATION.md](https://github.com/gavrila/PARAZIT-Mod/blob/main/DISCORD_LIVE_VALIDATION.md)) |
+| **PARTIAL / WAIVED BY PROJECT OWNER (Windows MSVC ASan runtime)** | Pre-fix isolated MSVC AddressSanitizer run exposed a heap-use-after-free in `CustomCommandDB::~CustomCommandDB()` (`cmd::registry` destroyed before `customCommandDB`); fixed in `src/game/static.cpp`/`src/game/CustomCommandDB.cpp`; post-fix isolated ET:Legacy runtime with real client, 8 Omni-Bots, combat, `map_restart`, `oasis`/`goldrush` map changes, reconnect, clean RCON shutdown and restart with existing DB produced 0 AddressSanitizer findings in captured logs (`build/runtime-asan-runtime-400/evidence/result.json`). Harness aggregate evidence check remained incomplete (module enumeration empty), so full formal sanitizer coverage is waived by the project owner, not marked PASS. Sanitizer binaries excluded from release packages. |
+| **WAIVED BY PROJECT OWNER / NOT TESTED** | Linux/macOS gameplay runtime; successful external Python companion Discord webhook with a valid credential (loopback HTTP/HTTPS + native live + invalid-URL HTTPS probe PASS); production deployment/long production Web Admin soak; external WAN fault testing; dedicated heap profiler / leak-free proof; snapshot-vs-command and bot-internal fine timing; manual human objective playthrough on every campaign map; full formal Windows runtime sanitizer coverage; any remaining incomplete runtime tests. Not reported as PASS. |
 
 ## Upgrade / install notes
 
@@ -70,6 +71,6 @@ Complete gallery: [README In-game Screenshot Gallery](https://github.com/gavrila
 2. Keep private settings local; the release packages include blank credential templates only and no webhook tokens or passwords.
 3. First 4.0.0 start migrates the database additively to schema v3 and keeps a verified backup snapshot; confirm `PRAGMA quick_check` afterward.
 4. Use the same version on server and clients. The original 3.2.6 Stable client explicitly disconnects from 3.4.0/4.0.0 servers via the Version Mismatch guard; ET 2.60b uses the capability-less fallback, validated with a test-only cgame variant (not shipped).
-5. Do not deploy 4.0.0 to production as Stable until all open gates are cleared and the maintainer authorizes publication.
+5. 4.0.0 Stable is authorized; back up production data, verify the published `SHA256SUMS.txt`, keep private credentials local and preserve 3.2.6 Stable if you need the previous line.
 
-<sub>Maintained by {PRZ}Gavrila · [parazit.ro](https://www.parazit.ro) · 4.0.0 is NOT Stable; 3.2.6 Stable remains untouched.</sub>
+<sub>Maintained by {PRZ}Gavrila · [parazit.ro](https://www.parazit.ro) · 4.0.0 Stable released; 3.2.6 Stable remains preserved and untouched.</sub>

@@ -1,8 +1,8 @@
 # PARAZIT-Mod 3.5.0 – 4.0.0 implementation report
 
 Date: 2026-12-25
-Branch: `parazit-3.4.0-development` (local only)
-Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
+Branch: `parazit-3.4.0-development` -> `main` (4.0.0 Stable tag `v4.0.0`)
+Verdict: **4.0.0 STABLE RELEASE** (project-owner authorized 2026-12-26; incomplete external/manual items WAIVED BY PROJECT OWNER / NOT TESTED)
 
 ## Implemented source
 
@@ -38,3 +38,10 @@ Verdict: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE - NOT STABLE**
 - Dedicated heap profiler leak-free claim (runtime RSS/private memory stability and ASan/LSan native tests PASS); fine-grained snapshot-vs-command/bot-internal timing.
 - Manual human objective playthrough on every campaign map (isolated Lua/map-script objective harness PASS; timelimit rotation PASS).
 - Server `g_antilag` live toggle (`CVAR_ROM`, pre-start config); real 3.2.6 client interop (explicit version guard); final Stable approval/publication.
+
+## Final Stable release note (2026-12-26)
+
+- Project owner authorized immediate publication of PARAZIT-Mod 4.0.0 Stable and waived all remaining incomplete runtime/external validation items (documented as WAIVED BY PROJECT OWNER / NOT TESTED).
+- Release metadata finalized: `releaseChannel = stable`, version 4.0.0, Stable CHANGELOG/README/release notes, original 3.2.6 UI/assets/branding, 7 benchmark charts and 23 authentic screenshots preserved.
+- Windows MSVC AddressSanitizer x86 runtime validation found a heap-use-after-free in `CustomCommandDB` static destruction; fixed in `src/game/static.cpp` and `src/game/CustomCommandDB.cpp`. Post-fix isolated runtime run produced 0 ASan findings in captured logs; full formal sanitizer evidence completion is waived by the project owner. Sanitizer binaries are excluded from production packages.
+- Official `Build and Release` workflow on tag `v4.0.0` builds all supported platform packages, verifies `SHA256SUMS.txt`, publishes Stable as Latest with Draft=false/Prerelease=false and synchronizes the Wiki.

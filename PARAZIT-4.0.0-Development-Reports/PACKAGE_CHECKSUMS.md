@@ -1,11 +1,22 @@
-# Package checksums - PARAZIT-Mod 4.0.0
+# Package checksums - PARAZIT-Mod 4.0.0 Stable
 
-Date: 2026-12-25
-Source tree: branch `parazit-3.4.0-development` at CI-validated commit `42a9360` (PR #29 25/25 checks PASS; modules and all-platform package from GitHub Actions run `51852511772`; Sphinx HTML documentation from run `51852511604` packaged as `Documentation.zip` exactly as the release workflow does)
-Output directory: `build/release-4.0.0-final/release`
-Platforms packaged: Windows x86/x64, Linux x86/x64/ARM64, Alpine musl x64, macOS universal, Android arm64-v8a/armeabi-v7a/x86/x86_64, WebAssembly wasm32 (12 platform targets)
+Date: 2026-12-26
+Release: **PARAZIT-Mod 4.0.0 Stable** (`releaseChannel = stable`, tag `v4.0.0`)
 
-> **Status:** all-platform staging packages prepared and verified; **NOT Stable**. CI at published head `42a9360` passed 25/25 checks including the new Sphinx image-copy hook and `stage_server_files.py`/`package_ci.py` docs-packaging changes. A final Stable release requires a new exact-commit build after changing `project/info.db` to `releaseChannel = stable` and the CHANGELOG Stable heading, plus resolution/acceptance of the residual external gates in `KNOWN_ISSUES.md`.
+## Final production packages and SHA-256 checksums
+
+The final production packages are built, verified and published by the official `Build and Release` GitHub Actions workflow from the exact Stable tag `v4.0.0` (after synchronization of the final release commit to the release branch and merge into `main`). The workflow:
+
+- builds clean optimized release modules for Windows x86/x64, Linux x86/x64/ARM64/musl, macOS Intel/Apple Silicon universal, Android arm64-v8a/armeabi-v7a/x86/x86_64 and WebAssembly;
+- assembles the unified `parazit-4.0.0.pk3`, Full multiplatform package, Server-Configs ZIP and Sphinx Documentation ZIP;
+- verifies package media/licensing restrictions and excludes private configuration, credentials, webhook URLs, runtime databases, temporary files and sanitizer-instrumented binaries/PDBs;
+- publishes the verified `SHA256SUMS.txt` and all platform assets on https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0 with Latest=true, Draft=false and Prerelease=false.
+
+Final published checksums are authoritative in the release asset `SHA256SUMS.txt`. The release workflow runs `sha256sum --check SHA256SUMS.txt` on the published downloads and verifies the exact asset set. Local Windows production builds with `releaseChannel = stable` were compiled from the final source tree containing the Windows ASan static-destruction fix; they are not redistributed separately from the official tag workflow packages.
+
+## Historical intermediate staging packages (2026-12-25, superseded)
+
+The following checksums record intermediate all-platform staging packages assembled from CI run `51852511772` for commit `42a9360` before the final Stable metadata (`releaseChannel = stable`, stable build stability strings) and before the final Windows ASan static-destruction fix. They are retained only as local validation evidence and are **not** the final Stable release assets; use the published `SHA256SUMS.txt` from the `v4.0.0` workflow.
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
@@ -31,15 +42,9 @@ Platforms packaged: Windows x86/x64, Linux x86/x64/ARM64, Alpine musl x64, macOS
 | `PARAZIT-Mod-4.0.0-Documentation.zip` | 14037425 | `f287546eb4dd3962c7f14f186c6c7fe883b97ea7ce3eacd860e34e7134d0b8c7` |
 | `SHA256SUMS.txt` | 1976 | `fe6dac0376c144a4535f1ef8a34b0e6e98fe48021460ba71883f0ea7a39225eb` |
 
-## Verification
+### Historical staging verification notes
 
-- `SHA256SUMS.txt`: all 20 release archive/PK3 hashes match their files (verified after replacing `Documentation.zip` with the CI Sphinx HTML package, as the Stable release workflow does).
-- All 18 ZIP archives pass `zipfile.testzip()`; `PARAZIT-Mod-4.0.0-Linux.tar.gz` integrity verified by `package_ci.py` in CI; CI package step itself ran `sha256sum --check SHA256SUMS.txt`.
-- `parazit-4.0.0.pk3`: 363 entries, 22 client modules (11 platforms × cgame/ui), 0 server modules embedded; 46/46 `ui/*` files match the original 3.2.6 tree; 0 retired/forbidden/NoQuarter paths; no private/runtime files; generated combat media verification PASS in CI.
-- `Full.zip`: 179 entries across windows/linux/macos/android/wasm + `parazit/` server files and docs; includes `parazit/docs/VISUAL_OVERVIEW_4_0_0.md` and `parazit/docs/images/4.0.0/*`; blank `server-private.cfg` (`set g_parazitDiscordWebhook ""`).
-- `Server-Configs.zip`: 131 entries; includes server config templates, PRZAC rules, Antirush presets, visual docs and `docs/images/4.0.0/*`.
-- `Documentation.zip` (1,038 files, from CI Sphinx `-n -W` 0-warning HTML build): includes `VISUAL_OVERVIEW_4_0_0.html`, `RELEASE_NOTES_4_0_0.html`, `images/4.0.0/benchmarks/*.svg`, screenshots and `parazit-logo.png`.
-- Secret scan: no real Discord webhook tokens, GitHub tokens, private LAN IPs or private credential values in archives/docs.
-- Earlier local staging package (`build/release-4.0.0-final` before CI artifact refresh) is superseded by the `42a9360` CI-built artifacts above; previous windows-only rc2 package is superseded.
-- Original 3.2.6 Stable installation, production data and unrelated processes were untouched. No Stable tag/release was created; 4.0.0 remains **NOT Stable** pending the external/manual residual gates in `KNOWN_ISSUES.md` and `EXTENDED_VALIDATION.md`.
-- Separate 3.4.0 production-fix package (`build/release-3.4.0-fix`, branch `parazit-3.4.0-fix`, commit `f705196`, local tag `v3.4.0-rc2`): PK3 SHA-256 `158d2e417945158d232008018c3188fd90c4351fa65c298c8e3bf43ac49488b3`, ZIP SHA-256 `21a3af9ce97be3066c165f7f961f3c39cf0dc7a58ac3af9dc78da9bd9f6fea8f`.
+- All 20 staging files matched their `SHA256SUMS.txt`; all 18 ZIP archives passed `zipfile.testzip()`; `PARAZIT-Mod-4.0.0-Linux.tar.gz` was verified by CI packaging.
+- `parazit-4.0.0.pk3` had 363 entries, 22 client modules (11 platforms x cgame/ui), 0 embedded server modules; all 46 original 3.2.6 `ui/*` files matched; no retired, forbidden, NoQuarter, private or runtime files.
+- These intermediate artifacts predate the final Stable build and are not Stable release downloads.
+- Original 3.2.6 Stable installation, production data and unrelated processes were untouched.

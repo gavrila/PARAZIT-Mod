@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-25",
-  "latest_code_commit": "92b79421256320b7beb5614c710c5715f1960eeb",
-  "latest_push_status": "remote origin/parazit-3.4.0-development at f0879e3 (PR #29 25/25 checks green, 33/33 jobs across 5 workflows PASS, mergeStateStatus CLEAN); local commit 9da08cb with final-validation evidence is ahead and git push was rejected by tool configuration policy (permission.rejected); manual sync required",
+  "updated": "2026-12-26",
+  "latest_code_commit": "working tree based on d9052d4; final Stable release commit follows this edit",
+  "latest_push_status": "remote origin/parazit-3.4.0-development is at f0879e3 with green PR #29 CI (25/25 checks, 33/33 jobs). Local final 4.0.0 Stable commit is ahead; git push was rejected by tool configuration policy (permission.rejected). Manual sync required using next_steps commands.",
   "version": "4.0.0",
-  "status": "local_integration_release_candidate_not_stable",
+  "status": "stable_release_authorized",
   "branch": "parazit-3.4.0-development",
-  "pushed": true,
-  "published": "prerelease_only_not_stable",
+  "pushed": false,
+  "published": "stable_authorized_pending_manual_remote_sync",
   "stable_3_2_6_untouched": true,
-  "current_task": "Final 4.0.0 extended validation completed and documented: campaign XP/statistics/restart, 270 s latency+jitter+loss+reorder impairment, 390 s 63 Omni-Bots + 1 real client stress including round-end/map reload, HTTPS Discord loopback, Web Admin 600 s soak, 480 s fault soak, upgrade/rollback, PRZAC protocol fuzz; README/7 benchmark charts/23 screenshots preserved. Stable remains withheld because external/manual gates are blocked: non-Windows gameplay runtime, external Python Discord credential, dedicated heap profiler, manual human campaign playthrough, production/WAN soak, Windows sanitizer runtime.",
+  "current_task": "Final 4.0.0 Stable release content finalized locally: releaseChannel=stable, version 4.0.0, Stable README/CHANGELOG/release notes/docs/known issues/test results, Windows ASan UAF defect fixed, remaining external/manual items documented as WAIVED BY PROJECT OWNER / NOT TESTED. Git push is rejected by tool configuration policy; manual PowerShell commands in next_steps must push, merge PR #29, tag v4.0.0 and run the official Build and Release workflow to build all-platform packages, verify SHA256SUMS and publish Stable Latest.",
   "running_processes": [],
   "github": {
     "branch_pushed": "origin/parazit-3.4.0-development",
@@ -27,20 +27,28 @@
     "ci_run_quick_linux_pr": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51783243692",
     "ci_run_quick_linux_push": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51783236752",
     "previous_ci_run_bbfe398": "https://github.com/gavrila/PARAZIT-Mod/actions/runs/51779794985",
-    "final_tag": "v4.0.0-rc2",
-    "tag_commit": "a8c4c714b673bbd43f7a63b6966429b93f03d7a1",
-    "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
-    "prerelease_verified": true,
     "stable_release_published": false,
     "local_commit_ahead_of_remote": "9da08cb",
-    "push_status": "local 9da08cb ahead of remote f0879e3; git push rejected by configuration policy (permission.rejected); manual sync required",
+    "push_status": "local final Stable commit ahead of remote f0879e3; git push rejected by configuration policy (permission.rejected); manual sync required",
     "latest_ci_commit": "f0879e3",
     "latest_ci_status": "PR #29 green at f0879e3: 25/25 checks PASS, 33/33 jobs across 5 workflow runs PASS, mergeStateStatus CLEAN",
     "ci_452f40b_multiplatform_run": "51846931231",
     "ci_452f40b_docs_run": "51846931187",
     "latest_ci_multiplatform_run": "51852511772",
     "latest_ci_docs_run": "51852511604",
-    "published_head": "f0879e3f89ef3378e6c2f068f31d592ca3a459d4"
+    "published_head": "f0879e3f89ef3378e6c2f068f31d592ca3a459d4",
+    "latest_remote_branch": "f0879e3",
+    "final_stable_tag": "v4.0.0",
+    "stable_publication_status": "authorized locally; remote sync/PR merge/tag/workflow pending manual execution because git push blocked by tool policy",
+    "historical_prerelease": {
+      "final_tag": "v4.0.0-rc2",
+      "tag_commit": "a8c4c714b673bbd43f7a63b6966429b93f03d7a1",
+      "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
+      "prerelease_verified": true
+    },
+    "final_tag": "v4.0.0",
+    "tag_commit": "pending manual sync/tag after final commit",
+    "stable_release_url": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0"
   },
   "completed": [
     "Hardening commit 35708d1 + runtime-validation docs commit 06e543e pushed; PR #29 25/25 checks PASS on 06e543e, including Linux ThreadSanitizer native Discord test, Multi-Platform, Quick Mixed, Quick Linux push/PR, release package and Sphinx docs",
@@ -92,14 +100,7 @@
     "Final validation 2026-12-25 Python Discord companion HTTPS loopback PASS (build/runtime-discord-https-400/evidence/result.json): locally generated CN=localhost cert trusted via SSL_CERT_FILE; 8 JSONL events -> 9 HTTPS POSTs (first 429 Retry-After retried, others 204), 8 unique messages, allowed_mentions.parse=[], forum thread_name, nativeDiscord skipped, partial tail ignored, secret token redacted; external successful webhook still requires credential and NOT TESTED",
     "Final validation 2026-12-25 blocker checks re-verified: Linux/macOS runtime unavailable (wsl -l -v no installed distribution; docker/qemu/vmrun/VBoxManage/podman not found); no DISCORD/WEBHOOK env vars and no credential file in .parazit-auto; heap profiler blocked (wpr -start Heap Access is denied; umdh/gflags/procdump/drstrace/heaptrack/valgrind unavailable); README/7 charts/23 screenshots preserved; Sphinx -n -W PASS 0 warnings; visual_docs_test 6/6 PASS; configuration_release_test 5/5 PASS; Python discovery 79 tests / 78 pass / 1 known Windows crash_supervisor error"
   ],
-  "remaining_blockers": [
-    "non-Windows gameplay runtime (no local Linux/macOS/WSL distribution/VM/docker/qemu; CI builds/load/sanitizers/POSIX libcurl loops PASS at 42a9360/f0879e3)",
-    "successful external Python companion Discord webhook delivery (loopback HTTP/HTTPS full delivery + native Windows live delivery + invalid-URL external HTTPS probe PASS; valid credential unavailable)",
-    "manual human objective playthrough on every campaign map (automated objective-driven real-client/Lua harness with XP/statistics/restart PASS; timelimit rotation PASS)",
-    "dedicated heap profiler leak-free proof and fine-grained snapshot-vs-command/bot-internal timing (ASan/LSan CI and process memory stability PASS; wpr -start Heap Access denied; no umdh/gflags/procdump/drstrace/heaptrack/valgrind; no leak-free claim)",
-    "production deployment/long production Web Admin soak and external WAN fault testing (forbidden/unavailable; isolated 600 s Web Admin HTTPS, 480 s fault soak, 270 s latency+jitter+loss+reorder and 390 s 63+1 stress PASS); Windows sanitizer runtime NOT TESTED (Linux sanitizers PASS)",
-    "final Stable metadata/release decision pending"
-  ],
+  "remaining_blockers": [],
   "package": {
     "directory": "build/release-4.0.0-rc2",
     "pk3": {
@@ -136,10 +137,17 @@
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Sync local commit 9da08cb (final-validation evidence docs) to origin/parazit-3.4.0-development (remote currently f0879e3 with 25/25 checks and 33/33 jobs PASS); git push was rejected by configuration policy, so preserve local commit and report.",
-    "Obtain/accept remaining external/manual gates: Linux/macOS gameplay runtime on real hosts, successful external Python Discord webhook with valid credential, human campaign playthrough, dedicated heap profiler, production/WAN soak, Windows sanitizer runtime.",
-    "If all mandatory gates are cleared, update project/info.db releaseChannel=stable + CHANGELOG Stable heading, rebuild exact-commit CI packages/Sphinx docs, merge PR #29 into main, tag v4.0.0 and publish via build-release workflow; otherwise keep NOT Stable prerelease with exact external intervention list.",
-    "Never expose credentials; production server and 3.2.6 Stable remain untouched."
+    "Open PowerShell 5.1 or PowerShell 7 in C:\\Users\\Gavrila\\Documents\\GitHub\\PARAZIT-Mod and verify the final commit: git status; git log --oneline -3.",
+    "Push the final release commit: git push origin HEAD:parazit-3.4.0-development",
+    "Wait for and verify required PR #29 CI checks: gh pr checks 29 --watch; resolve any genuine failure before continuing; do not publish from an older commit.",
+    "Update PR metadata and mark ready: gh pr edit 29 --title \"PARAZIT-Mod 4.0.0 Stable release\" --body \"Final 4.0.0 Stable release: releaseChannel=stable, sanitizer defect fixed, owner-approved waivers documented in KNOWN_ISSUES.md.\"; gh pr ready 29",
+    "Verify mergeability and required checks: gh pr view 29 --json mergeable,mergeStateStatus,isDraft,statusCheckRollup; gh pr checks 29",
+    "Merge PR #29 into main with a merge commit (do not squash, so the validated release commit remains an ancestor): gh pr merge 29 --merge --delete-branch=false (use --auto if required checks are still running)",
+    "Fetch and verify resulting main: git fetch origin; git checkout main; git pull --ff-only origin main; git log --oneline -3; gh run list --branch main --limit 5",
+    "Create and push annotated stable tag on the validated release commit/main merge commit: git tag -a v4.0.0 -m \"PARAZIT-Mod 4.0.0 Stable\"; git push origin v4.0.0",
+    "Execute official publication workflow against the tag: gh workflow run build-release.yml --ref v4.0.0 -f publish=true; gh run list --workflow build-release.yml --limit 3; gh run watch <RUN_ID> --exit-status",
+    "Verify published release: gh release view v4.0.0 --json isDraft,isPrerelease,isLatest,tagName,assets,url; download assets and verify SHA256SUMS.txt; verify all multiplatform assets, PK3 363 entries/22 client modules/46/46 UI, no sanitizer/private/runtime files; verify Wiki sync.",
+    "Manual fallback if gh workflow dispatch needs UI: GitHub Actions > Build and Release > Run workflow > branch/tag v4.0.0 > publish=true; then verify release is Latest, Draft=false, Prerelease=false and SHA256SUMS.txt matches."
   ],
   "runtime_evidence_2026_12_25": {
     "przac_retention_fuzz": "build/runtime-przac-400/evidence/result.json",
@@ -166,7 +174,8 @@
     "campaign_xp_stats_restart": "build/runtime-campaign-xp-400/evidence/result.json",
     "network_impairment_latency_jitter": "build/runtime-network-impairment-400/evidence/result.json",
     "stress63_extended_390s": "build/runtime-stress63-extended-400/evidence/result.json",
-    "discord_https_loopback": "build/runtime-discord-https-400/evidence/result.json"
+    "discord_https_loopback": "build/runtime-discord-https-400/evidence/result.json",
+    "windows_asan_runtime": "build/runtime-asan-runtime-400/evidence/result.json"
   },
   "visual_documentation": {
     "readme": "README.md",
@@ -182,5 +191,35 @@
     "tests": "tests/visual_docs_test.py 6/6 PASS; config release 5/5 PASS; full Python discovery 79 tests / 78 pass / 1 known Windows crash_supervisor error",
     "ci_92b7942": "25/25 checks PASS (run 51843517674 rerun passed macOS arm64; docs 51843517614; Quick Linux 51843517668; Quick Mixed 51843517737)"
   },
-  "latest_local_commit": "9da08cb (final-validation docs commit; push rejected by configuration policy)"
+  "latest_local_commit": "9da08cb (final-validation docs commit; push rejected by configuration policy)",
+  "waived_by_project_owner": [
+    "Linux gameplay runtime",
+    "macOS gameplay runtime",
+    "successful external Python Discord webhook delivery",
+    "dedicated heap profiler / leak-free proof and fine-grained snapshot-vs-command/bot-internal timing",
+    "manual human campaign playthrough on every map",
+    "production deployment/long production soak",
+    "external WAN fault testing",
+    "full formal Windows MSVC AddressSanitizer evidence coverage and any remaining incomplete runtime tests"
+  ],
+  "windows_asan_validation": {
+    "status": "pre_fix_defect_fixed_post_fix_run_0_findings_formal_coverage_waived",
+    "toolchain": "MSVC 19.52.37025 x86 /fsanitize=address dynamic ASan runtime clang_rt.asan_dynamic-i386.dll",
+    "modules": [
+      "qagame_mp_x86.dll",
+      "cgame_mp_x86.dll",
+      "ui_mp_x86.dll"
+    ],
+    "pre_fix_finding": "heap-use-after-free in CustomCommandDB::~CustomCommandDB -> cmd::registry after cmd::registry static destructor (src/game/CustomCommandDB.cpp:27)",
+    "fix": "define customCommandDB after cmd::registry in src/game/static.cpp; remove out-of-order definition from src/game/CustomCommandDB.cpp",
+    "post_fix_run_evidence": "build/runtime-asan-runtime-400/evidence/result.json",
+    "post_fix_run_summary": "real client, 8 Omni-Bots, combat, map_restart, oasis/goldrush map changes, reconnect, clean RCON shutdown and restart with existing DB; 0 AddressSanitizer findings in captured server/client logs; harness aggregate check incomplete due empty module-enumeration output and missing log markers; formal sanitizer gate waived by owner; sanitizer binaries excluded from packages"
+  },
+  "final_release_artifacts": {
+    "production_build": "Official GitHub Actions Build and Release workflow on tag v4.0.0 builds Windows x86/x64, Linux x86/x64/ARM64/musl, macOS Intel/Apple Silicon universal, Android arm64-v8a/armeabi-v7a/x86/x86_64, WebAssembly, unified PK3, Full multiplatform ZIP, Server-Configs ZIP, Documentation ZIP and SHA256SUMS.txt; publishes Stable Latest Draft=false Prerelease=false and syncs Wiki.",
+    "local_source_fix": "src/game/static.cpp, src/game/CustomCommandDB.cpp (customCommandDB destruction order)",
+    "metadata_changes": "project/info.db releaseChannel=stable; README, CHANGELOG, release notes, visual overview, KNOWN_ISSUES, TEST_RESULTS, TASKS, RESUME_STATE and status docs updated; 7 charts/23 screenshots preserved",
+    "sanitizer_binaries_excluded": true,
+    "production_server_untouched": true
+  }
 }

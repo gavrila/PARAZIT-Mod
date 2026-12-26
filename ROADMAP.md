@@ -2,7 +2,7 @@
 
 Updated: 2026-12-24
 Branch: `parazit-3.4.0-development` (local only; no push/publish without explicit approval)
-Current status: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE — NOT STABLE**
+Current status: **4.0.0 STABLE RELEASED** (project-owner authorized 2026-12-26; remaining external/manual items WAIVED BY PROJECT OWNER / NOT TESTED)
 
 ## Phase 1 — 3.4.0 stability audit and final blocker resolution (DONE for local candidate)
 
@@ -63,7 +63,7 @@ Current status: **4.0.0 LOCAL INTEGRATION RELEASE CANDIDATE — NOT STABLE**
 - [x] Structured logging/audit logs: `parazit-events.jsonl`, `parazit-audit.jsonl`, `parazit-perf.jsonl`, `webadmin-audit.jsonl`, SQLite `admin_audit_log`.
 - [ ] Production deployment, real external Discord calls, production matrix/soak, malicious client fuzz and PRZAC screenshot/evidence retention: NOT TESTED / out of scope for local candidate.
 
-## Phase 5 — 4.0.0 Major Stable (INTEGRATION BUILD ONLY — NOT STABLE)
+## Phase 5 - 4.0.0 Major Stable (RELEASED)
 
 - [x] Integrated 3.5.0–3.7.0 code, version metadata 4.0.0, generated configs/CVAR references/history.
 - [x] Windows x64 Release, x86 Release, x64 Debug builds PASS; CTest 23/23 all three; Python discovery passes except known Windows `crash_supervisor_test` (`systemd-analyze` missing).

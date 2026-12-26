@@ -55,4 +55,4 @@ See [SERVER_MANAGEMENT.md](SERVER_MANAGEMENT.md) for full details and environmen
 - Version metadata, config templates, generated references and documentation advanced to 4.0.0.
 - Original 3.2.6 `pak/ui` assets and `ui_main.cpp` remain byte-for-byte untouched (verified by `ui_redesign_test.py`).
 - Windows x64/x86 Release and x64 Debug builds pass; CTest 23/23 on all three; Python discovery includes new service/C++/database tests.
-- 4.0.0 package built locally as a release candidate/integration build only. **Not Stable:** remaining 3.4.0 blockers (cross-platform CI/builds, full client/frame/network/heap profiling, moving/lean hitbox registration, full campaign cycle, ET 2.60b capability-less spawn variant, maintainer approval/push) and in-game client validation of new optional features remain NOT TESTED/BLOCKED.
+- 4.0.0 Stable released (project-owner authorized); original 3.2.6 Stable UI/assets preserved. Remaining external/manual runtime items are WAIVED BY PROJECT OWNER / NOT TESTED (see KNOWN_ISSUES.md).

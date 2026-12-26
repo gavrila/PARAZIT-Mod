@@ -3,7 +3,7 @@
 Date: 2026-12-25
 Branch: `parazit-3.4.0-development` (PR #29)
 Scope: Discord native transport, companion duplicate contract, NCS/XCS reliable-command boundaries.
-Verdict for 4.0.0: **still NOT Stable**; this report covers the audit fixes and validated tests, not the remaining runtime/platform gates.
+Verdict for 4.0.0: **STABLE RELEASED**; remaining external Python credential delivery is WAIVED BY PROJECT OWNER / NOT TESTED (not PASS). Audit fixes and completed local/CI validation remain preserved.
 
 ## FIX-001 - Discord thread safety
 

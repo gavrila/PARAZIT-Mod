@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gavrila/PARAZIT-Mod/releases"><img src="https://img.shields.io/github/v/release/gavrila/PARAZIT-Mod?include_prereleases&label=version&color=ffc857" alt="Latest version badge"></a>
-  <a href="https://github.com/gavrila/PARAZIT-Mod/actions/workflows/build-multiplatform.yml"><img src="https://img.shields.io/github/actions/workflow/status/gavrila/PARAZIT-Mod/build-multiplatform.yml?branch=parazit-3.4.0-development&label=build&color=57d68d" alt="Build status badge"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases"><img src="https://img.shields.io/github/v/release/gavrila/PARAZIT-Mod?label=version&color=ffc857" alt="Latest version badge"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/actions/workflows/build-multiplatform.yml"><img src="https://img.shields.io/github/actions/workflow/status/gavrila/PARAZIT-Mod/build-multiplatform.yml?branch=main&label=build&color=57d68d" alt="Build status badge"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/badge/download-latest%20release-orange" alt="Download badge"></a>
   <img src="https://img.shields.io/badge/license-Apache%202.0%20%2F%20CC%20BY%204.0-blue" alt="License badge">
 </p>
@@ -24,7 +24,7 @@
   <img src="https://img.shields.io/badge/platform-WebAssembly%20cgame%20%7C%20ui%20%7C%20game-654ff0" alt="WebAssembly platforms">
 </p>
 
-> **Release status (2026-12-25):** `v4.0.0-rc2` is a **prerelease — NOT Stable**. The stable production code line remains **3.2.6 Stable**. The 4.0.0 integration candidate is validated by the evidence below, while the remaining Stable gates in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [TASKS.md](TASKS.md) and [TEST_RESULTS.md](TEST_RESULTS.md) stay open until all mandatory checks pass for the exact release commit.
+> **Release status (2026-12-26):** PARAZIT-Mod **4.0.0 Stable** is the authorized stable release (`releaseChannel = stable`, tag `v4.0.0`). The original **3.2.6 Stable** release, original 3.2.6 menus/UI/assets and the production server remain untouched. Project-owner-authorized validation waivers are documented in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) as **WAIVED BY PROJECT OWNER / NOT TESTED** (never marked as PASS).
 
 **Quick links:** [What's New](#whats-new-in-parazit-mod-400) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
 
@@ -84,9 +84,10 @@ The following two charts compare **3.2.6 Stable** with the **3.4.0 baseline** on
 
 | Status | Evidence at the recorded local head |
 | --- | --- |
-| **PASS** | GitHub Actions PR #29 at latest published head `42a9360`: **25/25 checks PASS** (Build Documentation with warnings-as-errors, Quick Linux 64-bit with TSan + ASan/LSan/UBSan + native POSIX libcurl loopback, Quick Mixed Platforms, Multi-Platform Windows/Linux/i386/ARM64/musl/macOS universal/Android/WASM, glibc load checks, current release package; prior `452f40b` and `92b7942` also 25/25). Windows MSVC x64 Release **CTest 26/26**; Python discovery **78 pass / 1 known Windows environment error** (79 total; `crash_supervisor_test.py`: `systemd-analyze` missing); generators (453 server CVARs / 401 configurable, 534 client registrations, 87 PRZAC rules, 1564 history records); UI 7/7; package checksums and PK3 integrity; Linux **TSan** and **ASan/LSan/UBSan** CI steps |
-| **PASS (local runtime 2026-12-25)** | Client 121–125 FPS; server frame p95 56 ms / p99 60 ms; progressive stress 64/64 clients; UDP loopback traffic profile; memory stability across 3 `map_restart` cycles; **480 s clean soak** with 30 Omni-Bots + 1 real client through 3% loss / 5% reorder / 40 ms faults, round end + map reload under faults, 0 bad lines; hitbox moving/lean modes 4/5/6; manual weapon-fire destructible prop; ET 2.60b capability-less spawn; objective-driven campaign `radar→oasis→goldrush→radar`; hitmarker/headshot/spectator visuals; PRZAC retention + malformed network fuzz + **protocol-aware authenticated PRZAC fuzz**; PRZAC screenshot evidence retention; **Live Web Admin 600 s HTTPS soak** (23,929/23,929 HTTP 200, 0 errors); Discord Python CLI loopback delivery + invalid-URL external HTTPS probe; **upgrade/rollback/DB integrity matrix** (official 3.2.6 v0→v3, v2→v3 with 69 users preserved, rollback and backup restore, all `quick_check=ok`) |
-| **INCOMPLETE / NOT TESTED** | Linux/macOS **gameplay runtime** (CI builds/load/sanitizer/POSIX libcurl checks only; no local Linux/macOS/WSL/VM); successful external Python Discord webhook delivery (loopback + native live + invalid-URL HTTPS probe PASS; valid credential unavailable); production deployment/long production Web Admin soak; external WAN fault testing; dedicated heap profiler / leak-free proof; fine-grained snapshot-vs-command and bot-internal timing; manual human objective playthrough on every campaign map; Windows sanitizer runtime; final Stable approval/publication |
+| **PASS** | GitHub Actions PR #29 CI matrix (25/25 checks at the prior validated head `f0879e3`: Build Documentation with warnings-as-errors, Quick Linux 64-bit with TSan + ASan/LSan/UBSan + native POSIX libcurl loopback, Quick Mixed Platforms, Multi-Platform Windows/Linux/i386/ARM64/musl/macOS universal/Android/WASM, glibc load checks, release package); Windows MSVC x64 Release CTest 26/26; Python discovery 78 pass / 1 known Windows environment error (79 total; `crash_supervisor_test.py`: `systemd-analyze` missing); generators (453 server CVARs / 401 configurable, 534 client registrations, 87 PRZAC rules, 1564 history records); UI 7/7; PK3/ZIP integrity; Linux TSan + ASan/LSan/UBSan CI; final `v4.0.0` release packages and checksums are built and verified by the official Build and Release workflow |
+| **PASS (local runtime evidence, 2026-12-25/26)** | Client 121-125 FPS; server frame p95 56 ms / p99 60 ms; progressive stress 64/64 clients; UDP loopback traffic profile; memory stability across 3 `map_restart` cycles; 480 s clean soak with 30 Omni-Bots + 1 real client through 3% loss / 5% reorder / 40 ms faults, round end + map reload under faults, 0 bad lines; hitbox moving/lean modes 4/5/6; manual weapon-fire destructible prop; ET 2.60b capability-less spawn; objective-driven campaign `radar -> oasis -> goldrush -> radar`; hitmarker/headshot/spectator visuals; PRZAC retention + malformed network fuzz + protocol-aware authenticated PRZAC fuzz; PRZAC screenshot evidence retention; Live Web Admin 600 s HTTPS soak (23,929/23,929 HTTP 200, 0 errors); Discord Python CLI loopback HTTP/HTTPS delivery + invalid-URL external HTTPS probe; upgrade/rollback/DB integrity matrix; campaign XP/statistics/restart persistence; latency+jitter+loss+reorder impairment; 390 s 63 Omni-Bots + 1 real client stress |
+| **PARTIAL / WAIVED BY PROJECT OWNER** | Windows MSVC AddressSanitizer isolated runtime: pre-fix run found a heap-use-after-free in `CustomCommandDB` static destruction (`cmd::registry` destroyed before `customCommandDB`); fixed in `src/game/static.cpp` and `src/game/CustomCommandDB.cpp`; post-fix isolated runtime (real client, 8 Omni-Bots, combat, `map_restart`, `oasis`/`goldrush` map changes, reconnect, clean RCON shutdown/restart with existing DB) produced 0 AddressSanitizer findings in captured logs (`build/runtime-asan-runtime-400/evidence/result.json`). Harness aggregate evidence check remained incomplete (module enumeration output empty; missing log markers), so full formal sanitizer coverage is waived by the project owner and not claimed as PASS. Sanitizer binaries/PDBs excluded from release packages. |
+| **WAIVED BY PROJECT OWNER / NOT TESTED** | Linux/macOS gameplay runtime; successful external Python Discord webhook delivery with a real credential (loopback + native live + invalid-URL HTTPS probe PASS); production deployment/long production Web Admin soak; external WAN fault testing; dedicated heap profiler / leak-free proof; fine-grained snapshot-vs-command and bot-internal timing; manual human objective playthrough on every campaign map; full formal Windows runtime sanitizer coverage; any remaining incomplete runtime tests. These are waived by the project owner and are not reported as PASS. |
 
 See [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [TEST_RESULTS.md](TEST_RESULTS.md) and [RUNTIME_VALIDATION.md](PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) for the complete PASS/BLOCKED registry.
 
@@ -132,7 +133,7 @@ See [KNOWN_ISSUES.md](KNOWN_ISSUES.md), [TEST_RESULTS.md](TEST_RESULTS.md) and [
   </tr>
 </table>
 
-**Incomplete / NOT TESTED:** production deployment/production long soak, external WAN exposure/fault testing, successful external Python Discord webhook with a real credential, and Windows sanitizer runtime remain open; on non-Windows platforms CI build/load/sanitizer/POSIX libcurl checks PASS but full gameplay runtime was not executed. No production server or 3.2.6 Stable installation was modified.
+**Waived by project owner / NOT TESTED:** production deployment/production long soak, external WAN exposure/fault testing, successful external Python Discord webhook with a real credential, full formal Windows sanitizer runtime coverage, manual human campaign playthrough, dedicated heap profiling and non-Windows gameplay runtime remain waived by the project owner and are not marked PASS. No production server or 3.2.6 Stable installation was modified.
 
 ---
 
@@ -288,7 +289,7 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 ## Downloads & Documentation
 
 <p align="center">
-  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2"><img src="https://img.shields.io/badge/download-v4.0.0--rc2%20prerelease-orange" alt="Download 4.0.0 rc2 prerelease"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0"><img src="https://img.shields.io/badge/download-v4.0.0%20Stable-brightgreen" alt="Download 4.0.0 Stable"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6"><img src="https://img.shields.io/badge/download-3.2.6%20Stable-brightgreen" alt="Download 3.2.6 Stable"></a>
   <a href="docs/images/4.0.0/benchmarks/source_data.json"><img src="https://img.shields.io/badge/data-benchmark%20source%20JSON-blue" alt="Benchmark source data"></a>
   <a href="docs/VISUAL_OVERVIEW_4_0_0.md"><img src="https://img.shields.io/badge/docs-4.0.0%20visual%20overview-informational" alt="4.0.0 visual overview"></a>
@@ -296,7 +297,7 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 
 | Task | Links |
 | --- | --- |
-| **Release notes** | [4.0.0 release notes](docs/RELEASE_NOTES_4_0_0.md) · [4.0.0 visual overview](docs/VISUAL_OVERVIEW_4_0_0.md) · [CHANGELOG.md](CHANGELOG.md) · [v4.0.0-rc2 prerelease](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2) · [3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) |
+| **Release notes** | [4.0.0 release notes](docs/RELEASE_NOTES_4_0_0.md) · [4.0.0 visual overview](docs/VISUAL_OVERVIEW_4_0_0.md) · [CHANGELOG.md](CHANGELOG.md) · [v4.0.0 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0) · [3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) (historical v4.0.0-rc2 prerelease preserved) |
 | **Benchmarks & evidence** | [Benchmark source data](docs/images/4.0.0/benchmarks/source_data.json) · [Screenshot provenance](docs/images/4.0.0/screenshots/SOURCES.md) · [Package checksums](PARAZIT-4.0.0-Development-Reports/PACKAGE_CHECKSUMS.md) · [Runtime validation](PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) · [TEST_RESULTS.md](TEST_RESULTS.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
 | **Configure a server** | [Configuration guide](docs/CONFIGURATION_GUIDE.md) · [Server setup](docs/SERVER_SETUP.md) · [Server CVARs](docs/SERVER_CVARS.md) · [Client CVARs](docs/CLIENT_CVARS.md) · [PRZAC](docs/PRZAC.md) · [Server management](docs/SERVER_MANAGEMENT.md) |
 | **Gameplay & commands** | [Game modes](docs/GAME_MODES.md) · [Roadmap features](docs/ROADMAP_FEATURES.md) · [Commands in-game](docs/CONFIGURATION_GUIDE.md) · [Manual playtest checklist](docs/MANUAL_GAMEPLAY_TESTS.md) |
@@ -307,7 +308,7 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 ### Get started
 
 1. Back up your SQLite database and private configuration (`server-private.cfg`, PRZAC files and custom map rotation).
-2. Download the matching **server module** and **client PK3** from the same release. Use the **3.2.6 Stable** package for production until 4.0.0 passes all Stable gates.
+2. Download the matching **server module** and **client PK3** from the same **v4.0.0 Stable** release. Keep the original **3.2.6 Stable** release untouched if you still need that previous stable line.
 3. Move old PK3s and test overrides outside the active mod folder. Merge new settings from `parazit/parazit.cfg` and `przac/przac_forcecvar.cfg` without overwriting private values.
 4. Start with `+set fs_game parazit +exec server.cfg`. On an existing server, the first 4.0.0 start upgrades the database additively to schema v3 and keeps a backup snapshot; verify with `PRAGMA quick_check` before opening the server.
 5. Player personal binds remain optional: place `parazit-bind.cfg` in the local `parazit/` folder, save with `/writeconfig backup_parazit-bind.cfg`, and load with `/exec parazit-bind.cfg`. Never auto-execute player binds.
@@ -350,4 +351,4 @@ See [CHANGELOG.md](CHANGELOG.md), [docs/WIKI_NAVIGATION.md](docs/WIKI_NAVIGATION
 
 ---
 
-<p align="center"><sub>Maintained by <strong>{PRZ}Gavrila</strong> · <a href="https://www.parazit.ro">parazit.ro</a> · PARAZIT-Mod 4.0.0 integration candidate — NOT Stable · 3.2.6 Stable untouched</sub></p>
+<p align="center"><sub>Maintained by <strong>{PRZ}Gavrila</strong> · <a href="https://www.parazit.ro">parazit.ro</a> · PARAZIT-Mod 4.0.0 Stable · 3.2.6 Stable preserved untouched</sub></p>
