@@ -348,7 +348,7 @@ bool Database::savePlayerStatisticsBatch(const std::map<int, PlayerTotals>& tota
 bool Database::readWeaponStats(int userId, std::vector<WeaponStatRow>& rows, int limit) {
     if (!isOpen) return false;
     rows.clear();
-    limit = std::clamp(limit, 1, 10);
+    limit = std::clamp(limit, 1, 64);
     sqlite3_stmt* statement = nullptr;
     const char* sql = "SELECT weapon,kills,headshots,hits,shots FROM player_weapon_stats "
                       "WHERE user_id=? ORDER BY kills DESC,headshots DESC,weapon ASC LIMIT ?;";

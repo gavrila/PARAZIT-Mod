@@ -563,7 +563,7 @@ Latched settings take effect after a restart.
 | `g_parazitBalanceThreshold` | `2` | Minimum difference in team counts that triggers movement; clamped to 2–MAX_CLIENTS. |
 | `g_parazitBalanceSkill` | `1` | Optional warmup skill-balance difference threshold (0 off; 1–100). |
 | `g_parazitReconnectWindow` | `120` | Preserve team-change cooldown after reconnect for this many seconds (0-300). |
-| `g_parazitBackupInterval` | `60` | Automatic private server backups (0 off; 5-1440 minutes). |
+| `g_parazitBackupInterval` | `0` | Retired compatibility setting; automatic game-thread backups are removed. Keep 0. Use manual backup. |
 | `g_parazitBackupRetention` | `7` | Number of completed backups to retain (1-100). |
 | `lua_modules` | `empty` | Space-separated Lua scripts. Native Antirush runs independently of Lua. |
 | `lua_allowedModules` | `empty` | Optional module-signature allow-list. Leave empty to permit configured modules. |
@@ -573,7 +573,7 @@ Latched settings take effect after a restart.
 | `g_banner4` | `^1CHEATS & SCRIPTS STRICTLY FORBIDDEN ^0\| ^7FAIR PLAY ONLY` |  |
 | `g_banner5` | `^7JOIN OUR COMMUNITY & DOWNLOADS AT ^3WWW.PARAZIT.RO` |  |
 | `g_banner6` | `^2USE ^3/VOTE ^2OR PRESS ^3ESC ^2FOR ^1PA^3RAZ^4IT ^7OPTIONS & RULES` |  |
-| `g_parazitPersistentStats` | `1` | Save authenticated human player totals in SQLite (0 off, 1 on). |
+| `g_parazitPersistentStats` | `1` | Save authenticated human player totals in SQLite (0 off, 1 on); hourly during play and at round/shutdown boundaries. |
 | `g_parazitRankStep` | `100` | Eligible enemy kills per permanent rank. |
 | `g_parazitDailyGoal` | `10` | Eligible kills required for the daily challenge; nonpositive values use 10, capped at 1000. |
 | `g_parazitWeeklyGoal` | `40` | Eligible kills required for the weekly challenge; nonpositive values use 40, capped at 10000. |

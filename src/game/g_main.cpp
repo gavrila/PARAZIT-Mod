@@ -5475,10 +5475,6 @@ void G_RunFrame( int levelTime ) {
         parazit::perf::Scope timing(parazit::perf::Statistics);
         parazit::samplePlayerStatistics();
     }
-    {
-        parazit::perf::Scope timing(parazit::perf::Backup);
-        parazit::runScheduledBackup();
-    }
 
 	// cancel vote if timed out
 	CheckVote();

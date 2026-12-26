@@ -697,14 +697,13 @@ static bool HandleAdminPanel(int slot, const char* cmd) {
     }
     char nextMap[64] = "rotation";
     trap_Cvar_VariableStringBuffer("nextmap", nextMap, sizeof(nextMap));
-    const int backupInterval = (std::max)(0, trap_Cvar_VariableIntegerValue("g_parazitBackupInterval"));
     const int backupRetention = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBackupRetention"), 1, 100);
     const int users = g_database && g_database->isOpened() ? g_database->getUserCount() : -1;
     const std::string role = va("Admin level %d", adminLevel);
     const std::string summary = va("Players: %d humans (%d Axis, %d Allies, %d spec) | map: %s | next: %s",
         humans, axis, allies, spectators, level.rawmapname ? level.rawmapname : "unknown", nextMap);
-    const std::string status = va("Database: %s (%d accounts) | backup interval %d min | retention %d | prompt server-authoritative",
-        users >= 0 ? "open" : "unavailable", users >= 0 ? users : 0, backupInterval, backupRetention);
+    const std::string status = va("Database: %s (%d accounts) | manual backup only | retention %d | prompt server-authoritative",
+        users >= 0 ? "open" : "unavailable", users >= 0 ? users : 0, backupRetention);
     trap_SendServerCommand(slot, va("xadminpanel %lld \"%s\" \"%s\" \"%s\"",
         static_cast<long long>(request), ReportClean(role.c_str(), 64).c_str(),
         ReportClean(summary.c_str(), 220).c_str(), ReportClean(status.c_str(), 220).c_str()));
@@ -743,7 +742,11 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 		if (clientNum >= 0 && clientNum < level.maxclients &&
 		    level.clients[clientNum].pers.connected == CON_CONNECTED) {
 			int& previous = level.clients[clientNum].pers.lastProfileRequestTime;
-			if (previous && level.time >= previous && level.time - previous < 250) return qtrue;
+			// A full profile response can contain over twenty reliable commands.
+			// Repeated reads must not congest the game command channel; keep
+			// the existing short guard for explicit save/prestige actions.
+			const int minInterval = profileRequest ? 2000 : 250;
+			if (previous && level.time >= previous && level.time - previous < minInterval) return qtrue;
 			previous = level.time;
 			const int user = authenticatedPlayerId(clientNum);
 			if (user && profileSave && g_database && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats") &&

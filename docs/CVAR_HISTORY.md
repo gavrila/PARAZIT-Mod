@@ -1428,7 +1428,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitarmspreadpenalty` | — | — | — | — | — | — | `15` | `15` |
 | `g_parazitassistxp` | — | — | — | — | — | — | — | `0` |
 | `g_parazitauditlog` | — | — | — | — | — | — | — | `0` |
-| `g_parazitbackupinterval` | — | `0` | `0` | `0` | `0` | `0` | `0` | `60` |
+| `g_parazitbackupinterval` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitbackupretention` | — | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
 | `g_parazitbalancecountbots` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitbalanceminplayers` | — | — | — | — | — | — | — | `2` |

@@ -1,4 +1,5 @@
 #include <game/parazit_roadmap_rules.h>
+#include <game/parazit_stats_schedule.h>
 #include <game/parazit_discord_rules.h>
 #include <cstdio>
 #include <cstdlib>
@@ -13,6 +14,19 @@ static void check(bool condition, const char* message) {
 
 int main() {
     using namespace parazit::roadmap;
+    parazit::StatisticsFlushSchedule schedule;
+    check(!schedule.due(500), "first frame must not flush");
+    check(!schedule.due(500 + 3599999u), "no periodic write before one hour");
+    check(schedule.due(500 + 3600000u), "periodic write at one hour");
+    schedule.complete(500 + 3600000u, false);
+    check(!schedule.due(500 + 3659999u), "lock retry backoff");
+    check(schedule.due(500 + 3660000u), "retry after one minute");
+    schedule.complete(UINT32_MAX - 100, true);
+    check(!schedule.due(100), "clock wrap does not trigger a write");
+    check(schedule.due(3600000u), "clock wrap still permits hourly flush");
+    check(parazit::addPendingStatistic(8, 4) == 12, "profile includes pending totals");
+    check(parazit::addPendingStatistic(INT64_MAX - 2, 4) == INT64_MAX, "saturating counter");
+    check(parazit::addPendingStatistic(5, -1) == 5, "invalid negative pending counter");
     check(ClampInt(-5, 0, 10) == 0 && ClampInt(50, 0, 10) == 10 && ClampInt(4, 0, 10) == 4, "clamp");
     check(AssistXp(0, 0) == 0, "no assist without damage");
     check(AssistXp(49, 0) == 1 && AssistXp(50, 0) == 2, "legacy assist thresholds");

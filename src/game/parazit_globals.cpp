@@ -1,4 +1,5 @@
 #include <bgame/parazit_display_name.h>
+#include <game/parazit_stats_schedule.h>
 #include <algorithm>
 #include <filesystem>
 #include <chrono>
@@ -223,7 +224,7 @@ std::map<int, std::array<WeaponCounters, WS_MAX>> pendingWeapons;
 std::map<int, int64_t> pendingAssists;
 std::map<int, ReconnectState> recentDisconnects;
 int nextStatisticsSample;
-int nextStatisticsFlush;
+StatisticsFlushSchedule statisticsFlushSchedule;
 int lastFinishedMatchAt = -1;
 
 bool statisticsEnabled() {
@@ -322,6 +323,8 @@ void sendPlayerProfile(int slot) {
         trap_SendServerCommand(slot, "parazitleaderboard unavailable");
         return;
     }
+    // Profile views must not force a global disk commit during combat.
+    samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
     PlayerTotals totals;
     PlayerProgress progress;
     if (!g_database->readPlayerTotals(user, totals) ||
@@ -329,6 +332,11 @@ void sendPlayerProfile(int slot) {
         trap_SendServerCommand(slot, "parazitprofile unavailable");
         trap_SendServerCommand(slot, "parazitleaderboard unavailable");
         return;
+    }
+    const auto pending = pendingTotals.find(user);
+    if (pending != pendingTotals.end()) {
+        for (size_t field = 0; field < totals.values.size(); ++field)
+            totals.values[field] = addPendingStatistic(totals.values[field], pending->second.values[field]);
     }
     const auto setting = [](const char* name, int fallback, int maximum) {
         const int value = trap_Cvar_VariableIntegerValue(name);
@@ -352,14 +360,46 @@ void sendPlayerProfile(int slot) {
     command += " \"" + progress.title + "\"";
     trap_SendServerCommand(slot, command.c_str());
 
-    flushPlayerStatistics();
     PlayerMeta meta;
     PlayerRecords records;
     std::vector<WeaponStatRow> weapons;
     std::vector<MatchHistoryRow> matches;
     g_database->readPlayerMeta(user, meta);
     g_database->readPlayerRecords(user, records);
-    g_database->readWeaponStats(user, weapons, 5);
+    const auto assists = pendingAssists.find(user);
+    if (assists != pendingAssists.end())
+        records.assists = static_cast<int>((std::min)(int64_t(INT32_MAX),
+            addPendingStatistic(records.assists, assists->second)));
+    // Include every known weapon before ranking; an uncommitted weapon can
+    // enter the visible top five without forcing a database write.
+    g_database->readWeaponStats(user, weapons, 64);
+    const auto weaponPending = pendingWeapons.find(user);
+    if (weaponPending != pendingWeapons.end()) {
+        for (int weapon = 0; weapon < WS_MAX; ++weapon) {
+            const auto& delta = weaponPending->second[weapon];
+            if (!delta.kills && !delta.headshots && !delta.hits && !delta.shots) continue;
+            const std::string id = weaponStatIds[weapon];
+            auto row = std::find_if(weapons.begin(), weapons.end(), [&](const WeaponStatRow& candidate) {
+                return candidate.weapon == id;
+            });
+            if (row == weapons.end()) {
+                WeaponStatRow created;
+                created.weapon = id;
+                weapons.push_back(created);
+                row = weapons.end() - 1;
+            }
+            row->kills = addPendingStatistic(row->kills, delta.kills);
+            row->headshots = addPendingStatistic(row->headshots, delta.headshots);
+            row->hits = addPendingStatistic(row->hits, delta.hits);
+            row->shots = addPendingStatistic(row->shots, delta.shots);
+        }
+    }
+    std::sort(weapons.begin(), weapons.end(), [](const WeaponStatRow& a, const WeaponStatRow& b) {
+        if (a.kills != b.kills) return a.kills > b.kills;
+        if (a.headshots != b.headshots) return a.headshots > b.headshots;
+        return a.weapon < b.weapon;
+    });
+    if (weapons.size() > 5) weapons.resize(5);
     g_database->readMatchHistory(user, matches, 5);
     const auto achievementSetting = [](const char* name, int fallback, int maximum) {
         const int value = trap_Cvar_VariableIntegerValue(name);
@@ -395,7 +435,15 @@ void sendPlayerProfile(int slot) {
     ach(6, records.bestKillstreak >= achStreak, "killstreak");
     ach(7, playMs >= int64_t(achHours) * 3600 * 1000, "veteran");
     ach(8, meta.prestige >= achPrestige, "prestige");
-    g_database->unlockAchievements(user, unlocked, std::time(nullptr));
+    // Do not open a write transaction on every refresh of existing medals.
+    std::vector<std::pair<std::string, int64_t>> existingAchievements;
+    if (g_database->readAchievements(user, existingAchievements)) {
+        unlocked.erase(std::remove_if(unlocked.begin(), unlocked.end(), [&](const std::string& id) {
+            return std::any_of(existingAchievements.begin(), existingAchievements.end(),
+                [&](const auto& entry) { return entry.first == id; });
+        }), unlocked.end());
+    }
+    if (!unlocked.empty()) g_database->unlockAchievements(user, unlocked, std::time(nullptr));
     const int earnedPrestige = pointsPerPrestige > 0 ? static_cast<int>((std::min)(int64_t(99), progress.kills / pointsPerPrestige)) : 0;
     trap_SendServerCommand(slot, va("parazitprofilemeta %d %d %d %d %d %d %u %d",
         meta.prestige, meta.privacyMask, records.assists, records.bestKillstreak,
@@ -434,7 +482,12 @@ void sendPlayerProfile(int slot) {
 }
 
 bool flushPlayerStatistics() {
-    if (!g_database) return pendingTotals.empty() && pendingWeapons.empty() && pendingAssists.empty();
+    const auto finish = [](bool success) {
+        statisticsFlushSchedule.complete(static_cast<uint32_t>(trap_Milliseconds()), success);
+        return success;
+    };
+    if (pendingTotals.empty() && pendingWeapons.empty() && pendingAssists.empty()) return finish(true);
+    if (!g_database) return finish(false);
     std::map<int, std::vector<WeaponStatDelta>> weapons;
     for (const auto& entry : pendingWeapons) {
         std::vector<WeaponStatDelta> deltas;
@@ -454,11 +507,11 @@ bool flushPlayerStatistics() {
     }
     // A single commit replaces one totals commit plus per-player weapon and
     // assist commits. Keep every pending delta intact if the batch fails.
-    if (!g_database->savePlayerStatisticsBatch(pendingTotals, weapons, pendingAssists)) return false;
+    if (!g_database->savePlayerStatisticsBatch(pendingTotals, weapons, pendingAssists)) return finish(false);
     pendingTotals.clear();
     pendingWeapons.clear();
     pendingAssists.clear();
-    return true;
+    return finish(true);
 }
 
 void createServerBackup() {
@@ -518,26 +571,6 @@ void createServerBackup() {
     G_Printf("PARAZIT Backup: verified snapshot %s saved.\n", name.c_str());
 }
 
-void runScheduledBackup() {
-    static int64_t nextCheck = 0;
-    static int64_t nextBackup = 0;
-    const auto now = std::chrono::duration_cast<std::chrono::seconds>(
-        std::chrono::steady_clock::now().time_since_epoch()).count();
-    if (now < nextCheck) return;
-    nextCheck = now + 5;
-
-    const int interval = trap_Cvar_VariableIntegerValue("g_parazitBackupInterval");
-    if (interval <= 0) {
-        nextBackup = 0;
-        return;
-    }
-    const int seconds = std::clamp(interval, 5, 1440) * 60;
-    if (!nextBackup) nextBackup = now + seconds;
-    if (now < nextBackup) return;
-    nextBackup = now + seconds;
-    createServerBackup();
-}
-
 bool resetPlayerStatistics(int slot) {
     const int user = authenticatedPlayerId(slot);
     if (!user || !g_database) return false;
@@ -554,10 +587,11 @@ void samplePlayerStatistics() {
     nextStatisticsSample = level.time + 1000;
     const bool playing = statisticsEnabled() && cvars::gameState.ivalue == GS_PLAYING;
     for (int slot = 0; slot < level.maxclients; ++slot) samplePlayer(slot, playing);
-    if (level.time >= nextStatisticsFlush) {
-        nextStatisticsFlush = level.time + 10000;
+    // Keep counters in memory during combat; persist once an hour or at
+    // explicit round/shutdown/manual-backup boundaries. Retry a failed batch
+    // after one minute without dropping counters.
+    if (statisticsFlushSchedule.due(static_cast<uint32_t>(trap_Milliseconds())))
         flushPlayerStatistics();
-    }
 }
 
 void finishPlayerStatistics(int winningTeam) {
@@ -610,7 +644,7 @@ void resetPlayerReconnects(bool restart) {
     if (!restart) recentDisconnects.clear();
     else for (auto& entry : recentDisconnects) entry.second.hasRoundXp = false;
     for (auto& sample : samples) sample = {};
-    nextStatisticsSample = nextStatisticsFlush = 0;
+    nextStatisticsSample = 0;
 }
 
 void rememberPlayerDisconnect(int slot) {

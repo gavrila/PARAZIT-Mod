@@ -716,7 +716,9 @@ qboolean CG_PredictionOk( playerState_t *ps1, playerState_t *ps2 ) {
 	}
 
 	for ( i = 0; i < MAX_STATS; i++ ) {
-		if ( ps2->stats[i] != ps1->stats[i] ) {
+		// Antiwarp delay is lagometer display information, not movement state.
+		// A changed display counter must not invalidate optimized prediction.
+		if ( i != STAT_ANTIWARP_DELAY && ps2->stats[i] != ps1->stats[i] ) {
 			return qfalse;
 		}
 	}

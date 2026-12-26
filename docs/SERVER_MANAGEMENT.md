@@ -67,3 +67,7 @@ The dashboard and `/app.js` show live overview, bot count from `parazit_perf`, p
 ## Configuration validation and PRZAC
 
 `parazit_configcheck` and `config_validation.py` share the same documented CVAR ranges. Validation rejects out-of-range values (including `sv_maxclients > 64`), invalid Discord URLs, duplicate active settings and non-blank private template values. Existing PRZAC scanning, configurable rules, retention and reporting remain enabled; the new audit/event logs complement them for false-positive review. PRZAC screenshot/evidence retention and malicious-client fuzz testing remain NOT TESTED in this local candidate.
+
+## Database maintenance
+
+Automatic in-game backups are removed. A legacy positive `g_parazitBackupInterval` value is ignored; the shipped profile uses zero. Verified `parazit_backup` (server console/RCON) and authenticated Web Admin backup/restore remain available. Schedule maintenance copies outside active play. Persistent aggregate statistics are committed hourly, at round end, on clean shutdown and before manual backups; failed writes are retried without dropping pending counters. An unexpected process crash can lose uncommitted aggregate data.

@@ -3,6 +3,10 @@
 ## 4.0.2 (Experimental)
 
 ### Fixed
+- Avoid full client prediction when only the AntiWarp display delay changed (ET: Legacy behavior).
+- Batch persistent player totals, weapon counters and assists hourly during play instead of every ten seconds; retain round-end/shutdown/manual-backup flushes and retry failed transactions after one minute. Profiles display pending counters without forcing a global write.
+- Rate-limit repeated read-only profile requests to one every two seconds and avoid redundant achievement writes; keep explicit profile edits and prestige actions on their existing guard.
+- Remove scheduled game-thread database backups, including for old configurations with a positive interval. Retain manual verified backups and recovery operations.
 - Keep PARAZIT-only CVAR metadata out of game, client and UI registration syscalls to avoid collisions with stock engine flags while preserving local callbacks and synchronization.
 - Schedule PRZAC heartbeat sends from local elapsed time before TCP, screenshot and scanner work; incoming status no longer postpones an unsent heartbeat.
 - Keep routine Authenticode verification, unsigned/unavailable module diagnostics and successful non-evidence screenshots out of the PRZAC security log. Preserve suspicious invalid-signature diagnostics, independent deny rules, violations, sanctions and evidence.
