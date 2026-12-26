@@ -1,5 +1,7 @@
 #include <game/parazit_roadmap_rules.h>
 #include <game/parazit_stats_schedule.h>
+#include <game/parazit_antiwarp_rules.h>
+#include <list>
 #include <game/parazit_discord_rules.h>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +16,15 @@ static void check(bool condition, const char* message) {
 
 int main() {
     using namespace parazit::roadmap;
+    std::list<int> commands;
+    for (int i = 0; i < 10000; ++i) parazit::antiwarp::PushBounded(commands, i, 512);
+    check(commands.size() == 512 && commands.front() == 9488 && commands.back() == 9999,
+          "antiwarp queue remains bounded and preserves newest input");
+    check(parazit::antiwarp::AccountForVelocity(0, 81*81) == 1, "account for inertial movement");
+    check(parazit::antiwarp::AccountForVelocity(0, 80*80) == 0, "stationary velocity threshold");
+    check(parazit::antiwarp::AccountForVelocity(.5f, 100000) == .5f, "preserve real input scale");
+    check(!parazit::antiwarp::CanSplit(0, 20) && !parazit::antiwarp::CanSplit(1, 0) &&
+          parazit::antiwarp::CanSplit(1, 10), "safe antiwarp split budget");
     parazit::StatisticsFlushSchedule schedule;
     check(!schedule.due(500), "first frame must not flush");
     check(!schedule.due(500 + 3599999u), "no periodic write before one hour");

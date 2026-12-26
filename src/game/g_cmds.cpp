@@ -27,6 +27,9 @@ Sends current scoreboard information
 ==================
 */
 void G_SendScore( gentity_t *ent ) {
+    // Bots do not render the scoreboard. Keep them in the rows sent to
+    // real clients, but do not build/send human HUD packets to bot slots.
+    if (!ent || !ent->client || (ent->r.svFlags & SVF_BOT)) return;
 	char		entry[128];
 	int			i;
 	gclient_t	*cl;

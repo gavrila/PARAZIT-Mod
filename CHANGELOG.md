@@ -3,6 +3,8 @@
 ## 4.0.2 (Experimental)
 
 ### Fixed
+- Bound AntiWarp input to the existing 512-command capacity, limit catch-up work per invocation, count inertial movement and guard zero-speed splits. Discard stale input on eligibility transitions and avoid a queue pointer surviving a client reset.
+- Skip scoreboard generation and periodic spectator score requests for Omni-Bot slots, retaining all bot scoreboard rows for real clients.
 - Avoid full client prediction when only the AntiWarp display delay changed (ET: Legacy behavior).
 - Batch persistent player totals, weapon counters and assists hourly during play instead of every ten seconds; retain round-end/shutdown/manual-backup flushes and retry failed transactions after one minute. Profiles display pending counters without forcing a global write.
 - Rate-limit repeated read-only profile requests to one every two seconds and avoid redundant achievement writes; keep explicit profile edits and prestige actions on their existing guard.

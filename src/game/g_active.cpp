@@ -1,3 +1,4 @@
+#include <game/parazit_antiwarp_rules.h>
 #include <bgame/impl.h>
 #include <game/g_antirush.h>
 #include <bgame/parazit_auth_shared.h>
@@ -20,8 +21,18 @@ void G_AddUsercmd( int clientNum, usercmd_t *cmd )
 {
     Client& client = g_clientObjects[clientNum];
 
-    client.cmdQueue.push_back(*cmd);
-	client.cmdCount++;
+    parazit::antiwarp::PushBounded(client.cmdQueue, *cmd, LAG_MAX_COMMANDS);
+    client.cmdCount = static_cast<int>(client.cmdQueue.size());
+}
+
+static void G_ClearAntiwarpQueue(gentity_t* ent)
+{
+    Client& client = g_clientObjects[ent->s.number];
+    client.cmdQueue.clear();
+    client.cmdCount = 0;
+    client.cmdDelta = 0;
+    client.cmdLastRealTime = 0;
+    if (ent->client) ent->client->ps.stats[STAT_ANTIWARP_DELAY] = 0;
 }
 
 static float G_CmdScale( gentity_t *ent, usercmd_t *cmd )
@@ -49,11 +60,15 @@ static void G_ProcessAntiwarpQueue( gentity_t *ent )
     int lastTime;
 	int latestTime;
 	int drop_threshold = LAG_MAX_DROP_THRESHOLD;
+    if (!ent->client) return;
+    client.cmdCount = static_cast<int>(client.cmdQueue.size());
 	int startPackets = client.cmdCount;
 
-    // Nothing to do
-	if ( client.cmdCount <= 0 )
-		return;
+    // No pending commands means there is no antiwarp-induced display delay.
+	if ( client.cmdCount <= 0 ) {
+        ent->client->ps.stats[STAT_ANTIWARP_DELAY] = 0;
+        return;
+    }
 
 	// allow some more movement if time has passed
 	latestTime = trap_Milliseconds();
@@ -73,10 +88,13 @@ static void G_ProcessAntiwarpQueue( gentity_t *ent )
 	lastTime = ent->client->ps.commandTime;
 	latestTime = lastCmd.serverTime;
 
-	while ( client.cmdCount > 0 ) {
+    // Bound a single catch-up invocation, including split commands whose
+    // original queue entry must be retained for later frames.
+    int steps = 0;
+	while ( client.cmdCount > 0 && steps++ < 64 ) {
 		usercmd_t *cmd = &client.cmdQueue.front();
+        usercmd_t processed;
 		float speed, delta, scale;
-		int savedTime;
 		qboolean deltahax = qfalse;
 
 		int serverTime = cmd->serverTime;
@@ -109,6 +127,11 @@ static void G_ProcessAntiwarpQueue( gentity_t *ent )
 		scale = 1.f / LAG_DECAY;
 
 		speed = G_CmdScale( ent, cmd );
+        if (speed == 0.0f) {
+            const auto& velocity = ent->client->ps.velocity;
+            speed = parazit::antiwarp::AccountForVelocity(speed,
+                velocity[0]*velocity[0] + velocity[1]*velocity[1] + velocity[2]*velocity[2]);
+        }
 		delta = (speed * (float)timeDelta);
 		delta *= scale;
 
@@ -130,6 +153,9 @@ static void G_ProcessAntiwarpQueue( gentity_t *ent )
 			// try to split it up in to smaller commands
 
 			delta = ((float)LAG_MAX_DELTA - client.cmdDelta);
+            // Stationary commands or exhausted budgets must never divide by
+            // zero or convert an infinite timeDelta to an integer.
+            if (!parazit::antiwarp::CanSplit(speed, delta)) break;
 			timeDelta = (int)ceilf(delta / speed); // prefer speedup
 			delta = (float)timeDelta * speed;
 
@@ -142,21 +168,18 @@ static void G_ProcessAntiwarpQueue( gentity_t *ent )
 
 		client.cmdDelta += delta;
 
+        // Work on a copy: ClientThink can disconnect/reset the client and
+        // invalidate the queue front. Preserve the authored command time.
+        processed = *cmd;
+        if (deltahax) processed.serverTime = lastTime + timeDelta;
+
+        ent->client->ps.commandTime = lastTime;
+        ClientThink_cmd(ent - g_entities, &processed, true);
+        if (!ent->client || ent->client->pers.connected != CON_CONNECTED ||
+            client.cmdQueue.empty() || client.cmdCount <= 0) return;
+        lastTime = ent->client->ps.commandTime;
+
 		if ( deltahax ) {
-			savedTime = cmd->serverTime;
-			cmd->serverTime = lastTime + timeDelta;
-		} else {
-			savedTime = 0;	// zinx - shut up compiler
-		}
-
-		// zinx - erh.  hack, really. make it run for the proper amount of time.
-		ent->client->ps.commandTime = lastTime;
-		ClientThink_cmd( ent - g_entities, cmd, true );
-		lastTime = ent->client->ps.commandTime;
-
-		if ( deltahax ) {
-			cmd->serverTime = savedTime;
-
 			if ( delta <= 0.1f )
 				break;
 
@@ -1856,6 +1879,9 @@ bool G_AllowAntiwarp( int clientNum )
 {
     gentity_t* ent = &g_entities[clientNum];
 
+    // Only fully connected clients can own an active command backlog.
+    if (!ent->client || ent->client->pers.connected != CON_CONNECTED) return false;
+
     // First check if antiwarp is even enabled
     if (!g_antiwarp.integer)
         return false;
@@ -1899,12 +1925,15 @@ A new command has arrived from the client
 void ClientThink( int clientNum )
 {
 	gentity_t *ent = g_entities + clientNum;
+    if (!ent->client) return;
 
     // Get the command
     usercmd_t cmd;
     trap_GetUsercmd(clientNum, &cmd);
 
     if (!G_AllowAntiwarp(clientNum)) {
+        // Never replay movement from a previous team/limbo/intermission.
+        G_ClearAntiwarpQueue(ent);
         // If we're not using antiwarp, just run the command now
         // Allow ClientThink_real to adjust serverTime
 	    ClientThink_cmd( clientNum, &cmd, false );
@@ -1957,9 +1986,12 @@ void G_RunClient( gentity_t *ent ) {
 		}
 	}
 
-    // Run the antiwarp queue
-    if (g_antiwarp.integer)
+    // Observe the same eligibility rules as ClientThink. Discard old input
+    // when the player transitions to spectator/limbo or antiwarp is disabled.
+    if (G_AllowAntiwarp(ent->s.number))
         G_ProcessAntiwarpQueue(ent);
+    else
+        G_ClearAntiwarpQueue(ent);
 }
 
 /*
@@ -1971,7 +2003,8 @@ SpectatorClientEndFrame
 void SpectatorClientEndFrame( gentity_t *ent )
 {
 	// OSP - specs periodically get score updates for useful demo playback info
-	if(/*ent->client->pers.mvCount > 0 &&*/ ent->client->pers.mvScoreUpdate < level.time) {
+	if (!(ent->r.svFlags & SVF_BOT) &&
+        ent->client->pers.mvScoreUpdate < level.time) {
 		ent->client->pers.mvScoreUpdate = level.time + MV_SCOREUPDATE_INTERVAL;
 		ent->client->wantsscore = qtrue;
 //		G_SendScore(ent);

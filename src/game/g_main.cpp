@@ -3356,9 +3356,9 @@ void SendScoreboardMessageToAllClients( void ) {
 	int		i;
 
 	for(i=0; i<level.numConnectedClients; i++) {
-		if(level.clients[level.sortedClients[i]].pers.connected == CON_CONNECTED) {
+		if(level.clients[level.sortedClients[i]].pers.connected == CON_CONNECTED &&
+            !(g_entities[level.sortedClients[i]].r.svFlags & SVF_BOT)) {
 			level.clients[level.sortedClients[i]].wantsscore = qtrue;
-//			G_SendScore(g_entities + level.sortedClients[i]);
 		}
 	}
 }
