@@ -75,6 +75,13 @@ jobs:
             -o "$RUNNER_TEMP/parazit_discord_native_tsan"
           "$RUNNER_TEMP/parazit_discord_native_tsan"
 
+      - name: Test PRZAC advisory log and profiler
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pthread -Isrc tests/przac_advisory_log_test.cpp -o "$RUNNER_TEMP/przac_advisory_log"
+          "$RUNNER_TEMP/przac_advisory_log"
+          g++ -std=c++17 -pthread -Isrc tests/parazit_perf_rules_test.cpp src/game/parazit_sysinfo.cpp -o "$RUNNER_TEMP/parazit_perf_rules"
+          "$RUNNER_TEMP/parazit_perf_rules"
+
       - name: Native sanitizer tests (ASan/LSan/UBSan)
         run: |
           set -e
