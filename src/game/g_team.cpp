@@ -1,4 +1,5 @@
 #include <bgame/impl.h>
+#include <bgame/parazit_tinfo_rules.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -865,64 +866,111 @@ void TeamplayInfoMessage( team_t team ) {
 if (cvars::g_test.ivalue & G_TEST_SKIP_TINFO)
     return;
 
-	char		entry[1024];
-	char		string[1400];
+	// The engine rejects reliable commands longer than 1022 bytes. A full
+	// 64-slot team exceeds that limit, so legacy clients receive a bounded
+	// prefix and clients advertising parazit_tinfo=1 receive ordered chunks.
+	char		entries[MAX_CLIENTS][64];
+	char		string[4096];
+	char		full[4096];
+	char		legacy[1024];
+	char		legacyBody[1000];
 	int			stringlength;
 	int			i, j;
 	gentity_t	*player;
 	int			cnt;
 	int			h;
 	char*		bufferedData;
-	char*		tinfo;
 
-	// send the latest information on all clients
 	string[0] = 0;
 	stringlength = 0;
+	cnt = 0;
 
-	for (i = 0, cnt = 0; i < level.numConnectedClients; i++) {
+	for (i = 0; i < level.numConnectedClients && cnt < MAX_CLIENTS; i++) {
 		player = g_entities + level.sortedClients[i];
-		if (player->inuse && player->client->sess.sessionTeam == team) {
-
-			// DHM - Nerve :: If in LIMBO, don't show followee's health
-			if( player->client->ps.pm_flags & PMF_LIMBO ) {
-				h = -1;
-			} else {
-				h = player->client->ps.stats[STAT_HEALTH];
-				if( h < 0 ) {
-					h = 0;
-				}
-			} 
-
-			if(player->r.svFlags & SVF_POW) {
-				continue;
-			}
-			Com_sprintf( entry, sizeof(entry), " %i %i %i %i %i %i", level.sortedClients[i], player->client->pers.teamState.location[0] / 64, player->client->pers.teamState.location[1] / 64, player->client->pers.teamState.location[2] / 64, h, player->s.powerups );
-
-			j = strlen(entry);
-			if ( (stringlength + j) > int(sizeof(string)) ) {
-				break;
-			}
-			strcpy (string + stringlength, entry);
-			stringlength += j;
-			cnt++;
+		if (!player->inuse || !player->client || player->client->sess.sessionTeam != team) {
+			continue;
 		}
+
+		// DHM - Nerve :: If in LIMBO, don't show followee's health
+		if( player->client->ps.pm_flags & PMF_LIMBO ) {
+			h = -1;
+		} else {
+			h = player->client->ps.stats[STAT_HEALTH];
+			if( h < 0 ) {
+				h = 0;
+			}
+		} 
+
+		if(player->r.svFlags & SVF_POW) {
+			continue;
+		}
+		Com_sprintf( entries[cnt], sizeof(entries[cnt]), " %i %i %i %i %i %i", level.sortedClients[i], player->client->pers.teamState.location[0] / 64, player->client->pers.teamState.location[1] / 64, player->client->pers.teamState.location[2] / 64, h, player->s.powerups );
+
+		j = (int)strlen(entries[cnt]);
+		if ( (stringlength + j + 1) > int(sizeof(string)) ) {
+			break;
+		}
+		memcpy( string + stringlength, entries[cnt], j + 1 );
+		stringlength += j;
+		cnt++;
 	}
 
 	bufferedData = team == TEAM_AXIS ? level.tinfoAxis : level.tinfoAllies;
-
-	tinfo = va("tinfo %i%s", cnt, string);
-	if(!Q_stricmp(bufferedData, tinfo)) { // Gordon: no change so just return
+	Com_sprintf( full, sizeof(full), "tinfo %i%s", cnt, string );
+	if(!Q_stricmp(bufferedData, full)) { // Gordon: no change so just return
 		return;
 	}
+	Q_strncpyz(bufferedData, full, sizeof(level.tinfoAxis));
 
-	Q_strncpyz(bufferedData, tinfo, 1400);
+	int entryLengths[MAX_CLIENTS];
+	for (i = 0; i < cnt; i++) {
+		entryLengths[i] = (int)strlen(entries[i]);
+	}
+
+	// Legacy single-command payload, truncated to the reliable command budget.
+	const int legacyCount = ParazitTinfoLegacyCount(entryLengths, cnt, (int)sizeof(legacyBody) - 1);
+	int legacyLength = 0;
+	legacyBody[0] = 0;
+	for (i = 0; i < legacyCount; i++) {
+		j = entryLengths[i];
+		memcpy(legacyBody + legacyLength, entries[i], j + 1);
+		legacyLength += j;
+	}
+	Com_sprintf( legacy, sizeof(legacy), "tinfo %i%s", legacyCount, legacyBody );
+
+	// Precompute chunk boundaries once; each chunk stays well below 1022 bytes.
+	int chunkStart[MAX_CLIENTS];
+	int chunkItems[MAX_CLIENTS];
+	const int numChunks = ParazitTinfoChunks(entryLengths, cnt, chunkStart, chunkItems, MAX_CLIENTS, 976);
 
 	for(i = 0; i < level.numConnectedClients; i++) {
 		player = g_entities + level.sortedClients[i];
-		if (player->inuse) {
-			if( player->client->pers.connected == CON_CONNECTED ) {
-				trap_SendServerCommand( player-g_entities, tinfo);
+		if (!player->inuse || !player->client || player->client->pers.connected != CON_CONNECTED) {
+			continue;
+		}
+		// Omni-Bot clients do not render the team HUD overlay.
+		if (player->r.svFlags & SVF_BOT) {
+			continue;
+		}
+		char userinfo[MAX_INFO_STRING];
+		trap_GetUserinfo(player - g_entities, userinfo, sizeof(userinfo));
+		if (Q_stricmp(Info_ValueForKey(userinfo, "parazit_tinfo"), "1")) {
+			trap_SendServerCommand( player - g_entities, legacy );
+			continue;
+		}
+		for (int chunk = 0; chunk < numChunks; ++chunk) {
+			char command[1024];
+			Com_sprintf( command, sizeof(command), "tinfo2 %i %i %i", chunk, numChunks, cnt );
+			int length = (int)strlen(command);
+			for (int e = 0; e < chunkItems[chunk]; ++e) {
+				j = (int)strlen(entries[chunkStart[chunk] + e]);
+				if (length + j + 1 > (int)sizeof(command)) {
+					break;
+				}
+				memcpy( command + length, entries[chunkStart[chunk] + e], j + 1 );
+				length += j;
 			}
+			trap_SendServerCommand( player - g_entities, command );
 		}
 	}
 }

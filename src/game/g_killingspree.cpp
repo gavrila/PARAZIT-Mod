@@ -1,6 +1,8 @@
 #include <bgame/impl.h>
+#include <game/parazit_globals.h>
 #include "parazit_combat_rewards.h"
 #include "parazit_best_kill_rules.h"
+#include "parazit_roadmap_rules.h"
 
 static void ParazitFormatCombatName(char *output, size_t outputSize, const char *input) {
 	Q_strncpyz(output, input ? input : "", outputSize);
@@ -135,6 +137,8 @@ void G_FirstBlood( gentity_t *ent ) {
 		return;
 
 	Q_strncpyz(level.firstBloodPlayer,ent->client->pers.netname, sizeof(level.firstBloodPlayer));
+	if (trap_Cvar_VariableIntegerValue("g_parazitNotifyFirstBlood") == 0)
+		return;
 
 	AP(va("cp \"%s ^fhad ^ffirst ^fblood!\n\" 2", ent->client->pers.netname));
 
@@ -390,6 +394,8 @@ void G_AddKillSpree(gentity_t *ent) {
 	// Not in use
 	if( !g_killingSpree.integer )
 		return;
+	if (trap_Cvar_VariableIntegerValue("g_parazitNotifyStreak") == 0)
+		return;
 
 	// See if an announcement needs to be made
 	for (i = 0; i < KS_NUMLEVELS; i++) {
@@ -423,6 +429,8 @@ void G_AddMultiKill( gentity_t *ent ) {
 	ent->client->pers.multikilltime = level.time;
 
 	if (ent->client->pers.multikills > MK_NUMLEVELS + 1 || ent->client->pers.multikills < 2)
+		return;
+	if (trap_Cvar_VariableIntegerValue("g_parazitNotifyMultikill") == 0)
 		return;
 
 	tent = G_TempEntity( vec3_origin, EV_MULTIKILL );
@@ -511,12 +519,10 @@ void G_ProcessKillAssistance( gentity_t *victim, gentity_t *killer, int meansOfD
 		if (!isTeamKill && !isSuicide && OnSameTeam(victim, assistant))
 			continue;
 
-		// Calculate XP award: +1 for <50 damage, +2 for >=50 damage
-		if (damage < 50) {
-			xpAward = 1.0f;
-		} else {
-			xpAward = 2.0f;
-		}
+		// Configurable assist XP: 0 keeps legacy +1 (<50 damage) / +2 (>=50);
+		// a positive g_parazitAssistXP configures a fixed 1-50 reward.
+		const int configuredAssistXp = trap_Cvar_VariableIntegerValue("g_parazitAssistXP");
+		xpAward = static_cast<float>(parazit::roadmap::AssistXp(damage, configuredAssistXp));
 
 		// For teamkill assistances, XP is lost instead of gained
 		if (isTeamKill) {
@@ -531,7 +537,14 @@ void G_ProcessKillAssistance( gentity_t *victim, gentity_t *killer, int meansOfD
 		// Award XP (use battle sense skill)
 		G_AddSkillPoints(assistant, SK_BATTLE_SENSE, xpAward);
 
+		if (xpAward > 0) {
+			parazit::recordPlayerAssist(i);
+		}
+
 		// Send notification to the assistant (using xassist command for top notification area)
+		if (trap_Cvar_VariableIntegerValue("g_parazitNotifyAssist") == 0) {
+			continue;
+		}
 		if (xpAward > 0) {
 			trap_SendServerCommand(i, va("xassist \"^2Kill Assist! ^7(+%.0fXP)\"", xpAward));
 		} else {

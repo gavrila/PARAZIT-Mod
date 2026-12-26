@@ -134,6 +134,23 @@ namespace objects {
     Cvar g_przacCheatCvarFile      ( "przac_cheatCvarFile",      "przac/przac_cvarscan.cfg",  CVAR_ARCHIVE );
     Cvar g_przacCheatDbFile        ( "przac_cheatDbFile",        "przac/przac_cheats.cfg",    CVAR_ARCHIVE );
     Cvar g_przacMd5File            ( "przac_md5File",            "przac/przac_md5.cfg",       CVAR_ARCHIVE );
+    Cvar g_przacLogRetentionDays   ( "przac_logRetentionDays",   "30",                        CVAR_ARCHIVE );
+    Cvar g_parazitNotifyAssist     ( "g_parazitNotifyAssist",     "1",                         CVAR_ARCHIVE );
+    Cvar g_parazitNotifyMultikill  ( "g_parazitNotifyMultikill",  "1",                         CVAR_ARCHIVE );
+    Cvar g_parazitNotifyStreak     ( "g_parazitNotifyStreak",     "1",                         CVAR_ARCHIVE );
+    Cvar g_parazitNotifyFirstBlood ( "g_parazitNotifyFirstBlood", "1",                         CVAR_ARCHIVE );
+
+    // Profile 2.0 persistent-statistics extensions (disabled unless g_parazitPersistentStats is enabled).
+    Cvar g_parazitMatchHistoryLimit( "g_parazitMatchHistoryLimit", "200",                        CVAR_ARCHIVE );
+    Cvar g_parazitAchKills1        ( "g_parazitAchKills1",         "100",                        CVAR_ARCHIVE );
+    Cvar g_parazitAchKills2        ( "g_parazitAchKills2",         "500",                        CVAR_ARCHIVE );
+    Cvar g_parazitAchKills3        ( "g_parazitAchKills3",         "1000",                       CVAR_ARCHIVE );
+    Cvar g_parazitAchHeadshots     ( "g_parazitAchHeadshots",      "50",                         CVAR_ARCHIVE );
+    Cvar g_parazitAchAssists       ( "g_parazitAchAssists",        "25",                         CVAR_ARCHIVE );
+    Cvar g_parazitAchWins          ( "g_parazitAchWins",           "25",                         CVAR_ARCHIVE );
+    Cvar g_parazitAchKillstreak    ( "g_parazitAchKillstreak",     "5",                          CVAR_ARCHIVE );
+    Cvar g_parazitAchPlaytimeHours ( "g_parazitAchPlaytimeHours",  "10",                         CVAR_ARCHIVE );
+    Cvar g_parazitAchPrestige      ( "g_parazitAchPrestige",       "1",                          CVAR_ARCHIVE );
 
     Cvar g_maxLandmines ( "team_maxLandmines", "10" );
     Cvar g_maxTripmines ( "team_maxTripmines", "3" );
@@ -325,3 +342,9 @@ namespace builtins {
 ///////////////////////////////////////////////////////////////////////////////
 
 } // namespace cmd
+
+///////////////////////////////////////////////////////////////////////////////
+
+// Constructed after cmd::registry in this translation unit so the destructor
+// runs before the registry map is destroyed during static destruction.
+CustomCommandDB customCommandDB;

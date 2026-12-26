@@ -862,6 +862,20 @@ void CG_EffectParse( const char *effectstr )
 	CG_EffectGust();
 }
 
+// PARAZIT 3.5.0 Dynamic Weather: server broadcasts parazitWeather <0|1|2>.
+// The effect reuses the existing atmospheric particle system and map trace
+// data; incompatible maps without a sky/tracemap remain unaffected.
+void CG_ParazitSetWeather( int type ) {
+	if( type == 1 ) {
+		CG_EffectParse( "T=RAIN,B=5 10,C=0.5,G=0.5 2,BV=50 50,GV=200 200,W=1 2,D=1000" );
+	} else if( type == 2 ) {
+		CG_EffectParse( "T=SNOW,B=5 10,C=0.5,G=0.3 2,BV=20 30,GV=25 40,W=3 5,D=2000" );
+	} else {
+		cg_atmFx.numDrops = 0;
+		cg_atmFx.numEffectShaders = 0;
+	}
+}
+
 /*
 ** Main render loop
 */

@@ -1,0 +1,20 @@
+{
+  "scope": "Synthetic offline CPU microbenchmark of server hot-path loop patterns; not full game frame time",
+  "entities": 1024,
+  "clients": 64,
+  "artillery_threats": 11,
+  "explosive_counter": {
+    "legacy_four_scans_us_per_frame": 6.700000,
+    "single_pass_us_per_frame": 1.800000,
+    "speedup_x": 3.722222,
+    "iterations": 4000
+  },
+  "artillery_hint": {
+    "legacy_per_client_scan_us_per_frame": 14.200000,
+    "cached_threats_us_per_frame": 2.300000,
+    "speedup_x": 6.173913,
+    "iterations": 2000
+  },
+  "ncs_value_validation_ns_per_call": 55.620000,
+  "generated_by": "tests/parazit_hotpath_benchmark.cpp"
+}

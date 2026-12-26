@@ -289,3 +289,7 @@ Setze beide Einstellungen in der Serverkonfiguration auf 1, um bis zu vier priva
 - Die Molotow-Flasche nutzt nun einen eigenen Stoffdocht mit Wickelung, eine animierte Flamme in 1,75-facher Groesse der Bomber-Zuenderflamme und dezenten Rauch in Ego-, Verfolger- und Flugansicht.
 - Normale Todesanimationen laufen vollstaendig ab, bevor die passende Endpose einfriert; Leichen setzen unvollstaendige Animationen ohne ploetzliches Neigen oder Drehen fort.
 - Aktualisierte PRZAC-Clients melden SHA-256-Pruefsummen und Hinweise zum Windows-Authenticode-Status. Vom Client gemeldetes Vertrauen hebelt keine Server-Sperr- oder Freigaberegeln aus.
+
+## 3.4.0 Entwicklungs-Kandidat (nicht veroffentlicht)
+
+Der 3.4.0-Kandidat stellt die ursprunglichen Menus, Schriften, Farben, Hintergrunde, Texturen, das Layout und das PARAZIT-Clan-Branding aus PARAZIT-Mod 3.2.6 Stable exakt wieder her (aus den 3.2.6-Quell- und PK3-Dateien); die neuen 3.4.0-UI-Designs und -Themes wurden entfernt. Alle 3.4.0-Backend-Verbesserungen bleiben erhalten: Serverstabilitat, NCS/RPCS/XCS-Transport und `tinfo2`-Chunking mit Legacy-Fallback, Schutz vor Reliable-Command-Uberlauf, Hitbox-/Antilag-Korrekturen, Omni-Bot-Stabilitat, SQLite-Optimierungen, Profil-2.0-Persistenz-Backend (Waffen, Matchverlauf, Rekorde, Assists, Erfolge, Prestige, Datenschutz), PRZAC-Sicherheitsverbesserungen/CSV-Berichte, Benachrichtigungsschalter und Performance-Optimierungen. Dies ist keine veroffentlichte Stable-Version; siehe Entwicklungsberichte fur Validierungsstatus und ausstehende Laufzeittests.

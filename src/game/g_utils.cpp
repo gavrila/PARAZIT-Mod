@@ -7,6 +7,8 @@
 
 #include <game/parazit_equipment_rules.h>
 #include <bgame/impl.h>
+#include <bgame/ncs_transport.h>
+#include <bgame/parazit_stability_rules.h>
 #include <omnibot/et/g_etbot_interface.h>
 
 namespace {
@@ -126,6 +128,12 @@ void G_NcsSetConfigstring( int ncsIndex, const char *value ) {
 	if ( !value ) {
 		value = "";
 	}
+
+    // Reject invalid transport data before replacing the last usable value.
+    if (!ParazitNcsValueFits(ncsIndex, value)) {
+        G_Printf("^3NCS entry %d rejected: invalid quoting or command exceeds 1022 bytes.\n", ncsIndex);
+        return;
+    }
 
 	// Only update if the value changed
 	if ( strcmp( level.ncs[ncsIndex], value ) == 0 ) {
@@ -662,16 +670,57 @@ void G_InitGentity( gentity_t *e ) {
  * We now use a linked-list and avoid re-using an entity as long as possible
  * since we add free entities to back of list, and pull from front.
  */
+int G_AvailableEntitySlots() {
+    return static_cast<int>(__entitiesFreeSize) + ENTITYNUM_MAX_NORMAL - level.num_entities;
+}
+
 bool G_CanSpawnOptionalEntity() {
     // Leave slots for map scripts, projectiles, and their events.
-    const int available = static_cast<int>(__entitiesFreeSize) + ENTITYNUM_MAX_NORMAL - level.num_entities;
-    return ParazitHasOptionalEntityCapacity( available );
+    return ParazitHasOptionalEntityCapacity( G_AvailableEntitySlots() );
+}
+
+namespace {
+void ReclaimExpiredEvents() {
+    static bool reclaiming = false;
+    if (reclaiming) return;
+    reclaiming = true;
+    // These events are already invalid for snapshots. Never evict a live
+    // projectile, objective, dropped weapon, or an event from this frame.
+    for (int i = MAX_CLIENTS; i < level.num_entities; ++i) {
+        gentity_t* ent = &g_entities[i];
+        if (ent->inuse && ent->s.eType >= ET_EVENTS && !ent->free &&
+            ent->freeAfterEvent && !ent->neverFree &&
+            ent->eventTime < level.time && level.time - ent->eventTime > EVENT_VALID_MSEC)
+            G_FreeEntity(ent);
+    }
+    reclaiming = false;
+}
+} // namespace
+
+bool G_ReserveEntitySlots(int reserve, const char* purpose) {
+    if (G_AvailableEntitySlots() <= reserve) ReclaimExpiredEvents();
+    if (G_AvailableEntitySlots() > reserve) return true;
+    static int nextNotice = 0;
+    if (g_debugAlloc.integer && (level.time >= nextNotice || nextNotice > level.time + 5000)) {
+        G_LogPrintf("Entity budget: suppressing %s, %d free slots (reserve %d)\n",
+            purpose, G_AvailableEntitySlots(), reserve);
+        nextNotice = level.time + 5000;
+    }
+    return false;
+}
+
+gentity_t* G_TryTempEntity(const vec3_t origin, int event) {
+    // Keep room for a full client frame of gameplay and critical events.
+    if (!G_ReserveEntitySlots(MAX_CLIENTS * 2, "impact effect")) return NULL;
+    return G_TempEntity(origin, event);
 }
 
 gentity_t*
 G_Spawn()
 {
     stats::entitySpawn.sample( 1 );
+
+    if (G_AvailableEntitySlots() == 0) ReclaimExpiredEvents();
 
     gentity_t* e;
 
@@ -1284,7 +1333,7 @@ static qboolean G_LoadCampaignsFromFile( const char *filename ) {
 				trap_PC_FreeSource( handle );
 				return qfalse;
 			} else {
-				Q_strncpyz( g_campaigns[level.campaignCount].shortname, s, sizeof(g_campaigns[level.campaignCount].next) );
+				Q_strncpyz( g_campaigns[level.campaignCount].next, s, sizeof(g_campaigns[level.campaignCount].next) );
 			}
 		} else if( !Q_stricmp( token.string, "type" ) ) {
 			if( !trap_PC_ReadToken( handle, &token ) ) {
@@ -1309,7 +1358,7 @@ static qboolean G_LoadCampaignsFromFile( const char *filename ) {
 				g_campaigns[level.campaignCount].typeBits |= (1 << GT_WOLF_LMS);
 			}
 		} else if( !Q_stricmp( token.string, "maps" ) ) {
-			char *ptr, mapname[128], *mapnamePtr;
+			char *ptr, *mapname;
 
 			if( !trap_PC_ReadToken( handle, &token ) ) {
 				G_Printf( S_COLOR_RED "unexpected end of file inside: %s\n", filename );
@@ -1319,13 +1368,11 @@ static qboolean G_LoadCampaignsFromFile( const char *filename ) {
 
 			ptr = token.string;
 			while( *ptr ) {
-				mapnamePtr = mapname;
-				while( *ptr && *ptr != ';' ) {
-					*mapnamePtr++ = *ptr++;
-				}
-				if( *ptr )
+				mapname = ptr;
+				while( *ptr && *ptr != ';' )
 					ptr++;
-				*mapnamePtr = '\0';
+				if( *ptr )
+					*ptr++ = '\0';
 
 				if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
 					if( !mapFound &&
@@ -1387,7 +1434,7 @@ qboolean G_MapIsValidCampaignStartMap( void ) {
 extern char bigTextBuffer[100000];
 void G_ParseCampaigns( void ) {
 	int			numdirs;
-	char		filename[128];
+	char		filename[MAX_STRING_CHARS];
 	//char		dirlist[1024];
 	char*		dirptr;
 	int			i;
@@ -1400,8 +1447,7 @@ void G_ParseCampaigns( void ) {
 
 	if( g_campaignFile.string[0] ) {
 		// Jaybird - find the campaign file they specified.
-		strcpy(filename, "scripts/");
-		strcat(filename, g_campaignFile.string);
+		Com_sprintf( filename, sizeof(filename), "scripts/%s", g_campaignFile.string );
 		if( G_LoadCampaignsFromFile(filename) ) {
 			mapFound = qtrue;
 		}
@@ -1417,8 +1463,8 @@ void G_ParseCampaigns( void ) {
 				break; 
 			} 
 			dirlen = strlen(dirptr);
-			strcpy(filename, "scripts/");
-			strcat(filename, dirptr);
+			if (level.campaignCount && !Q_stricmp(dirptr, g_campaignFile.string)) continue;
+			Com_sprintf(filename, sizeof(filename), "scripts/%s", dirptr);
 			
 			if( G_LoadCampaignsFromFile(filename) ) {
 				mapFound = qtrue;
@@ -1441,7 +1487,7 @@ void G_ParseCampaigns( void ) {
 
 				level.newCampaign = qtrue;
 
-				g_campaigns[level.campaignCount].current = 0;
+				g_campaigns[i].current = 0;
 				level.currentCampaign = i;
 
 				break;

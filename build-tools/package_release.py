@@ -48,6 +48,25 @@ def main():
         target = folder / name
         shutil.copyfile(source, target)
         files.append(target)
+    # 3.7.0 companion services (Discord webhook, Live Web Admin, watchdog, RCON).
+    services_root = ROOT / "services" / "parazit_services"
+    if services_root.is_dir():
+        for source in sorted(services_root.glob("*.py")):
+            target = folder / "services" / "parazit_services" / source.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            files.append(target)
+        readme = folder / "services" / "README.md"
+        readme.parent.mkdir(parents=True, exist_ok=True)
+        readme.write_text(
+            "PARAZIT-Mod companion services (Python 3 standard library only):\n"
+            "  python -m parazit_services.webadmin --help\n"
+            "  python -m parazit_services.discord --help\n"
+            "  python -m parazit_services.watchdog --help\n"
+            "Run from this services/ directory or add it to PYTHONPATH. Configure\n"
+            "credentials through environment variables or private files, never in\n"
+            "shared configuration. See docs/SERVER_MANAGEMENT.md.\n", encoding="utf-8")
+        files.append(readme)
     blank_private = private_template().encode("utf-8")
     for source in modules:
         target = folder / source.name
@@ -98,7 +117,8 @@ def main():
         "server.cfg owns host/engine settings, parazit.cfg owns mod settings, and server-private.cfg owns passwords/API keys. "
         "Each setting is assigned once. The private file is loaded automatically after parazit.cfg and before map startup. "
         "The shipped private file is always blank; preserve your existing credentials during updates. "
-        "See SERVER_SETUP.md, ANTIRUSH.md, VPN_BLOCKER.md and PRZAC.md.\n\n"
+        "See SERVER_SETUP.md, ANTIRUSH.md, VPN_BLOCKER.md, PRZAC.md and SERVER_MANAGEMENT.md.\n"
+        "Optional 3.7.0 companion services are in services/parazit_services (Live Web Admin, Discord, watchdog).\n\n"
         "Platforms: " + ", ".join(args.platforms) + ".\n"
         "Linux glibc modules require matching libcurl.so.4 and CA certificates. WASM server builds do not perform VPN lookups. "
         "Optional linux-musl-x64 modules are separate replacements for a matching musl engine. "

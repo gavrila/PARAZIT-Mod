@@ -26,6 +26,17 @@ bool IsBot(gentity_t *e)
 	return e->r.svFlags & SVF_BOT ? true : false;
 }
 
+static bool ValidEntityIndex(int index)
+{
+	return index >= 0 && index < MAX_GENTITIES;
+}
+
+static bool ValidBotClient(int index)
+{
+	return index >= 0 && index < MAX_CLIENTS &&
+		g_entities[index].client && IsBot(&g_entities[index]);
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 const int		MAX_SMOKEGREN_CACHE = 32;
@@ -75,6 +86,8 @@ int ENTINDEX(gentity_t *_ent)
 gentity_t *EntityFromHandle(GameEntity _ent)
 {
 	obint16 index = _ent.GetIndex();
+	if(!ValidEntityIndex(index))
+		return NULL;
 	if(m_EntityHandles[index].m_HandleSerial == _ent.GetSerial() && g_entities[index].inuse)
 		return &g_entities[index];
 	if(index == ENTITYNUM_WORLD)
@@ -84,7 +97,7 @@ gentity_t *EntityFromHandle(GameEntity _ent)
 
 GameEntity HandleFromEntity(gentity_t *_ent)
 {
-	if(_ent)
+	if(_ent && _ent >= g_entities && _ent < g_entities + MAX_GENTITIES)
 		return GameEntity(_ent-g_entities, m_EntityHandles[_ent-g_entities].m_HandleSerial);
 	else
 		return GameEntity();
@@ -98,43 +111,39 @@ bool g_GoalSubmitReady = false;
 
 void AddDeferredGoal(gentity_t *ent)
 {
-	if(g_NumDeferredGoals >= MaxDeferredGoals - 1)
+	if(!ent || ent->s.eType != ET_MG42_BARREL)
+		return;
+	if(g_NumDeferredGoals > MaxDeferredGoals - 2)
 	{
-		G_Error("Deferred Goal Buffer Full!");
+		static bool warned = false;
+		if(!warned)
+		{
+			warned = true;
+			G_Printf("^3Omni-bot deferred goal buffer full; extra map goals were skipped.^7\n");
+		}
 		return;
 	}
 
 	MapGoalDef &goaldef = g_DeferredGoals[g_NumDeferredGoals++];
 	MapGoalDef &goaldef2 = g_DeferredGoals[g_NumDeferredGoals++];
 
-	switch(ent->s.eType)
-	{
-	case ET_MG42_BARREL:
-		{
-			goaldef.Props.SetString("Type","mountmg42");
-			goaldef.Props.SetEntity("Entity",HandleFromEntity(ent));
-			goaldef.Props.SetInt("Team",(1 << ET_TEAM_ALLIES)|(1 << ET_TEAM_AXIS));
-			goaldef.Props.SetString("TagName",_GetEntityName(ent));
-			goaldef.Props.SetInt("InterfaceGoal",1);
+	goaldef.Props.SetString("Type","mountmg42");
+	goaldef.Props.SetEntity("Entity",HandleFromEntity(ent));
+	goaldef.Props.SetInt("Team",(1 << ET_TEAM_ALLIES)|(1 << ET_TEAM_AXIS));
+	goaldef.Props.SetString("TagName",_GetEntityName(ent));
+	goaldef.Props.SetInt("InterfaceGoal",1);
 
-			// cs: this was done in et_goalmanager before
-			goaldef2.Props.SetString("Type","repairmg42");
-			goaldef2.Props.SetEntity("Entity",HandleFromEntity(ent));
-			goaldef2.Props.SetInt("Team",(1 << ET_TEAM_ALLIES)|(1 << ET_TEAM_AXIS));
-			goaldef2.Props.SetString("TagName",_GetEntityName(ent));
-			goaldef2.Props.SetInt("InterfaceGoal",1);
-			break;
-		}
-	default:
-		{
-			break;
-		}
-	}
+	// cs: this was done in et_goalmanager before
+	goaldef2.Props.SetString("Type","repairmg42");
+	goaldef2.Props.SetEntity("Entity",HandleFromEntity(ent));
+	goaldef2.Props.SetInt("Team",(1 << ET_TEAM_ALLIES)|(1 << ET_TEAM_AXIS));
+	goaldef2.Props.SetString("TagName",_GetEntityName(ent));
+	goaldef2.Props.SetInt("InterfaceGoal",1);
 }
 
 void SendDeferredGoals()
 {
-	if(g_GoalSubmitReady)
+	if(IsOmnibotLoaded() && g_GoalSubmitReady)
 	{
 		for(int i = 0; i < g_NumDeferredGoals; ++i)
 		{
@@ -146,7 +155,7 @@ void SendDeferredGoals()
 
 void UpdateGoalEntity( gentity_t *oldent, gentity_t *newent )
 {
-	if(g_GoalSubmitReady)
+	if(IsOmnibotLoaded() && g_GoalSubmitReady)
 	{
 		g_BotFunctions.pfnUpdateEntity( HandleFromEntity( oldent ), HandleFromEntity( newent ) );
 	}
@@ -154,7 +163,8 @@ void UpdateGoalEntity( gentity_t *oldent, gentity_t *newent )
 
 void DeleteMapGoal( char *name )
 {
-	g_BotFunctions.pfnDeleteGoal( name );
+	if(IsOmnibotLoaded() && name)
+		g_BotFunctions.pfnDeleteGoal( name );
 }
 
 struct mg42s_t {
@@ -176,18 +186,19 @@ void GetMG42s()
 		gentity_t *trav = NULL;
 		char *name;
 
-		while ((trav = G_Find(trav, FOFS(classname), "misc_mg42")))
+		while ((trav = G_Find(trav, FOFS(classname), "misc_mg42")) && numofmg42s < 64)
 		{
 			name = (char *)_GetEntityName( trav );
 			mg42s[ numofmg42s ].ent = trav;
 			GetEntityCenter( trav, mg42s[ numofmg42s ].position );
 
 			if ( name )
-				strcpy(mg42s[ numofmg42s ].name, name);
+				Q_strncpyz(mg42s[ numofmg42s ].name, name, sizeof(mg42s[ numofmg42s ].name));
 			else
 				mg42s[ numofmg42s ].name[ 0 ] = '\0';
 
 			mg42s[ numofmg42s ].buildable = false;
+			mg42s[ numofmg42s ].newname[ 0 ] = '\0';
 			numofmg42s++;
 		}
 	}
@@ -227,7 +238,7 @@ void CheckForMG42( gentity_t *ent, const char *newname )
 			( fabs( mg42s[ i ].position[ 1 ] - entpos[ 1 ] ) < 100.0 ) )
 		{
 			mg42s[ i ].buildable = true;
-			strcpy( mg42s[ i ].newname, newname );
+			Q_strncpyz( mg42s[ i ].newname, newname ? newname : "", sizeof(mg42s[ i ].newname) );
 		}
 	}
 
@@ -1113,7 +1124,7 @@ gentity_t *Bot_EntInvisibleBySmokeBomb(vec3_t start, vec3_t end)
 	for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)
 	{
 		ent = g_SmokeGrenadeCache[i];
-		if(!ent)
+		if(!ent || !ent->inuse)
 			continue;
 
 		if (ent->s.effect1Time == 16)
@@ -3839,7 +3850,7 @@ public:
 								}
 								else
 								{
-									if(pEnt->mg42BaseEnt>0)
+									if(pEnt->mg42BaseEnt>0 && pEnt->mg42BaseEnt<MAX_GENTITIES)
 									{
 										gentity_t *pBase = &g_entities[pEnt->mg42BaseEnt];
 										pMsg->m_CurrentHealth = pBase->health;
@@ -4192,7 +4203,7 @@ public:
 					if (pGunEntity && pGunEntity->inuse && pGunEntity->r.linked &&
 						pGunEntity->entstate == STATE_DEFAULT)
 					{
-						if(pGunEntity->mg42BaseEnt != -1)
+						if(pGunEntity->mg42BaseEnt >= 0 && pGunEntity->mg42BaseEnt < MAX_GENTITIES)
 							pMsg->m_Health = g_entities[pGunEntity->mg42BaseEnt].health;
 						else
 							pMsg->m_Health = pGunEntity->health;
@@ -4991,12 +5002,22 @@ void Bot_Interface_InitHandles()
 		m_EntityHandles[i].m_NewEntity = false;
 		m_EntityHandles[i].m_Used = false;
 	}
+	for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)
+		g_SmokeGrenadeCache[i] = NULL;
+	numofmg42s = 0;
+	havemg42s = true;
+	g_NumDeferredGoals = 0;
+	g_GoalSubmitReady = false;
 }
 
 int Bot_Interface_Init()
 {
+	if(IsOmnibotLoaded())
+		return true;
 	if(g_OmniBotEnable.integer == 0)
 	{
+		g_GoalSubmitReady = false;
+		trap_Cvar_Set("omnibot_playing", "0");
 		G_Printf("%s%s\n", S_COLOR_GREEN,
 			"Omni-bot is currently disabled with \"omnibot_enable 0\"");
 		return 1;
@@ -5012,16 +5033,28 @@ int Bot_Interface_Init()
 		omnibotLib, Omnibot_FixPath(g_OmniBotPath.string));
 	if(err == BOT_ERROR_NONE)
 		return true;
+	if(g_InterfaceFunctions)
+	{
+		delete g_InterfaceFunctions;
+		g_InterfaceFunctions = 0;
+	}
 	return false;
 }
 
 int Bot_Interface_Shutdown()
 {
-	if(IsOmnibotLoaded())
+	g_GoalSubmitReady = false;
+	g_NumDeferredGoals = 0;
+	for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)
+		g_SmokeGrenadeCache[i] = NULL;
+	numofmg42s = 0;
+	havemg42s = true;
+	if(IsOmnibotLoaded() && g_BotFunctions.pfnShutdown)
 	{
 		g_BotFunctions.pfnShutdown();
 	}
 	Omnibot_FreeLibrary();
+	trap_Cvar_Set("omnibot_playing", "0");
 	return 1;
 }
 
@@ -5049,7 +5082,7 @@ void Bot_Interface_ConsoleCommand()
 		}
 
 		Arguments args;
-		for(int i = 0; i < trap_Argc(); ++i)
+		for(int i = 0; i < trap_Argc() && args.m_NumArgs < Arguments::MaxArgs; ++i)
 		{
 			trap_Argv(i, args.m_Args[args.m_NumArgs++], Arguments::MaxArgLength);
 		}
@@ -5073,7 +5106,7 @@ void Bot_Interface_ConsoleCommand()
 
 bool Bot_Interface_AddManagedBot(team_t team, int playerClass, const char* name)
 {
-	if (!IsOmnibotLoaded()) return false;
+	if (!IsOmnibotLoaded() || !name) return false;
 	Arguments args = {};
 	char teamId[8], classId[8];
 	Com_sprintf(teamId, sizeof(teamId), "%d", Bot_TeamGameToBot(team));
@@ -5147,7 +5180,8 @@ void Bot_Interface_Update()
 		}
 
 		int iNumBots = 0;
-		for( int i = 0; i < g_maxclients.integer; ++i )
+		const int maxClients = g_maxclients.integer < MAX_CLIENTS ? g_maxclients.integer : MAX_CLIENTS;
+		for( int i = 0; i < maxClients; ++i )
 		{
 			if(!g_entities[i].inuse)
 				continue;
@@ -5261,13 +5295,13 @@ const char *_GetEntityName(gentity_t *_ent)
 		}
 
 		if(_ent->track)
-			strcpy( newentname, _ent->track );
+			Q_strncpyz( newentname, _ent->track, sizeof(newentname) );
 		else if(_ent->scriptName)
-			strcpy( newentname, _ent->scriptName );
+			Q_strncpyz( newentname, _ent->scriptName, sizeof(newentname) );
 		else if(_ent->targetname)
-			strcpy( newentname, _ent->targetname );
+			Q_strncpyz( newentname, _ent->targetname, sizeof(newentname) );
 		else if(_ent->message)
-			strcpy( newentname, _ent->message );
+			Q_strncpyz( newentname, _ent->message, sizeof(newentname) );
 
 		name = newentname;
 
@@ -5331,7 +5365,8 @@ qboolean Bot_Util_CheckForSuicide(gentity_t *ent)
 		{
 			if(ent->client->sess.sessionTeam == TEAM_AXIS)
 			{
-				if ( (g_redlimbotime.integer - ((level.dwRedReinfOffset + level.timeCurrent - level.startTime) % g_redlimbotime.integer)) < 2000 )
+				if ( g_redlimbotime.integer > 0 &&
+					(g_redlimbotime.integer - ((level.dwRedReinfOffset + level.timeCurrent - level.startTime) % g_redlimbotime.integer)) < 2000 )
 				{
 					Cmd_Kill_f(ent);
 					ent->client->sess.botSuicide = qfalse;
@@ -5340,7 +5375,8 @@ qboolean Bot_Util_CheckForSuicide(gentity_t *ent)
 			}
 			else if(ent->client->sess.sessionTeam == TEAM_ALLIES)
 			{
-				if ( (g_bluelimbotime.integer - ((level.dwBlueReinfOffset + level.timeCurrent - level.startTime) % g_bluelimbotime.integer)) < 2000 )
+				if ( g_bluelimbotime.integer > 0 &&
+					(g_bluelimbotime.integer - ((level.dwBlueReinfOffset + level.timeCurrent - level.startTime) % g_bluelimbotime.integer)) < 2000 )
 				{
 					Cmd_Kill_f(ent);
 					ent->client->sess.botSuicide = qfalse;
@@ -5378,7 +5414,7 @@ void Bot_Event_ResetWeapons(int _client)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(MESSAGE_RESETWEAPONS));
 	}
 }
@@ -5387,7 +5423,7 @@ void Bot_Event_AddWeapon(int _client, int _weaponId)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			//////////////////////////////////////////////////////////////////////////
 			int AddWeapon = _weaponId;
@@ -5466,7 +5502,7 @@ void Bot_Event_RemoveWeapon(int _client, int _weaponId)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_RemoveWeapon d = { _weaponId };
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(MESSAGE_REMOVEWEAPON, &d, sizeof(d)));
@@ -5478,7 +5514,7 @@ void Bot_Event_TakeDamage(int _client, gentity_t *_ent)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_TakeDamage d = { HandleFromEntity(_ent) };
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(PERCEPT_FEEL_PAIN, &d, sizeof(d)));
@@ -5490,7 +5526,7 @@ void Bot_Event_Death(int _client, gentity_t *_killer, const char *_meansofdeath)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_Death d;
 			d.m_WhoKilledMe = HandleFromEntity(_killer);
@@ -5505,7 +5541,7 @@ void Bot_Event_Healed(int _client, gentity_t *_whodoneit)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_Healed d = { HandleFromEntity(_whodoneit) };
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(MESSAGE_HEALED, &d, sizeof(d)));
@@ -5517,7 +5553,7 @@ void Bot_Event_RecievedAmmo(int _client, gentity_t *_whodoneit)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_Ammo d = { HandleFromEntity(_whodoneit) };
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_RECIEVEDAMMO, &d, sizeof(d)));
@@ -5529,7 +5565,7 @@ void Bot_Event_Revived(int _client, gentity_t *_whodoneit)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_Revived d = { HandleFromEntity(_whodoneit) };
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(MESSAGE_REVIVED, &d, sizeof(d)));
@@ -5541,7 +5577,7 @@ void Bot_Event_KilledSomeone(int _client, gentity_t *_victim, const char *_means
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_KilledSomeone d;
 			d.m_WhoIKilled = HandleFromEntity(_victim);
@@ -5557,7 +5593,7 @@ void Bot_Event_FireWeapon(int _client, int _weaponId, gentity_t *_projectile)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_WeaponFire d = {_weaponId, Primary, HandleFromEntity(_projectile)};
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ACTION_WEAPON_FIRE, &d, sizeof(d)));
@@ -5569,7 +5605,7 @@ void Bot_Event_PreTriggerMine(int _client, gentity_t *_mine)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_TriggerMine_ET d = { HandleFromEntity(_mine) };
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_PRETRIGGER_MINE, &d, sizeof(d)));
@@ -5581,7 +5617,7 @@ void Bot_Event_PostTriggerMine(int _client, gentity_t *_mine)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_TriggerMine_ET d = { HandleFromEntity(_mine) };
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_POSTTRIGGER_MINE, &d, sizeof(d)));
@@ -5593,7 +5629,7 @@ void Bot_Event_MortarImpact(int _client, vec3_t _pos)
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_MortarImpact_ET d = {{_pos[0],_pos[1],_pos[2]}};
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_MORTAR_IMPACT, &d, sizeof(d)));
@@ -5625,7 +5661,7 @@ void Bot_Event_ChatMessage(int _to, gentity_t *_source, int _type, const char *_
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_to]) )
+		if ( ValidBotClient(_to) )
 		{
 			int iMsg = PERCEPT_HEAR_GLOBALCHATMSG;
 			switch(_type)
@@ -5655,7 +5691,7 @@ void Bot_Event_VoiceMacro(int _client, gentity_t *_source, int _type, const char
 {
 	if(IsOmnibotLoaded())
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			int iMessageId = PERCEPT_HEAR_GLOBALVOICEMACRO;
 			if(_type == SAY_TEAM)
@@ -5687,9 +5723,9 @@ void Bot_Event_Sound(gentity_t *_source, int _sndtype, const char *_name)
 
 void Bot_Event_FireTeamCreated(int _client, int _fireteamnum)
 {
-	if (IsOmnibotLoaded() && IsBot(&g_entities[_client]))
+	if (IsOmnibotLoaded() && ValidBotClient(_client))
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_FireTeamCreated d = {_fireteamnum};
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_FIRETEAM_CREATED, &d, sizeof(d)));
@@ -5699,9 +5735,9 @@ void Bot_Event_FireTeamCreated(int _client, int _fireteamnum)
 
 void Bot_Event_FireTeamDestroyed(int _client)
 {
-	if (IsOmnibotLoaded() && IsBot(&g_entities[_client]))
+	if (IsOmnibotLoaded() && ValidBotClient(_client))
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_FireTeamDisbanded d;
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_FIRETEAM_DISBANDED, &d, sizeof(d)));
@@ -5711,9 +5747,9 @@ void Bot_Event_FireTeamDestroyed(int _client)
 
 void Bot_Event_JoinedFireTeam(int _client, gentity_t *leader)
 {
-	if (IsOmnibotLoaded() && IsBot(&g_entities[_client]))
+	if (IsOmnibotLoaded() && ValidBotClient(_client))
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_FireTeamJoined d = {HandleFromEntity(leader)};
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_FIRETEAM_JOINED, &d, sizeof(d)));
@@ -5723,9 +5759,9 @@ void Bot_Event_JoinedFireTeam(int _client, gentity_t *leader)
 
 void Bot_Event_LeftFireTeam(int _client)
 {
-	if (IsOmnibotLoaded() && IsBot(&g_entities[_client]))
+	if (IsOmnibotLoaded() && ValidBotClient(_client))
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_FireTeamLeft d;
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_FIRETEAM_LEFT, &d, sizeof(d)));
@@ -5735,9 +5771,9 @@ void Bot_Event_LeftFireTeam(int _client)
 
 void Bot_Event_InviteFireTeam(int _inviter, int _invitee)
 {
-	if (IsOmnibotLoaded() && IsBot(&g_entities[_invitee]))
+	if (IsOmnibotLoaded() && ValidBotClient(_invitee))
 	{
-		if ( IsBot(&g_entities[_invitee]) )
+		if ( ValidBotClient(_invitee) )
 		{
 			Event_FireTeamInvited d = { HandleFromEntity(&g_entities[_inviter]) };
 			g_BotFunctions.pfnSendEvent(_invitee, MessageHelper(ET_EVENT_FIRETEAM_INVITED, &d, sizeof(d)));
@@ -5747,9 +5783,9 @@ void Bot_Event_InviteFireTeam(int _inviter, int _invitee)
 
 void Bot_Event_FireTeam_Proposal(int _client, int _proposed)
 {
-	if (IsOmnibotLoaded() && IsBot(&g_entities[_client]))
+	if (IsOmnibotLoaded() && ValidBotClient(_client))
 	{
-		if ( IsBot(&g_entities[_client]) )
+		if ( ValidBotClient(_client) )
 		{
 			Event_FireTeamProposal d = { HandleFromEntity(&g_entities[_proposed]) };
 			g_BotFunctions.pfnSendEvent(_client, MessageHelper(ET_EVENT_FIRETEAM_PROPOSAL, &d, sizeof(d)));
@@ -5759,49 +5795,51 @@ void Bot_Event_FireTeam_Proposal(int _client, int _proposed)
 
 void Bot_Event_FireTeam_Warn(int _client, int _warned)
 {
-	if (IsOmnibotLoaded() && IsBot(&g_entities[_client]))
+	if (IsOmnibotLoaded() && ValidBotClient(_warned))
 	{
-		if ( IsBot(&g_entities[_client]) )
-		{
-			Event_FireTeamWarning d = { HandleFromEntity(&g_entities[_client]) };
-			g_BotFunctions.pfnSendEvent(_warned, MessageHelper(ET_EVENT_FIRETEAM_WARNED, &d, sizeof(d)));
-		}
+		Event_FireTeamWarning d = { HandleFromEntity(ValidEntityIndex(_client) ? &g_entities[_client] : NULL) };
+		g_BotFunctions.pfnSendEvent(_warned, MessageHelper(ET_EVENT_FIRETEAM_WARNED, &d, sizeof(d)));
 	}
 }
 
 void Bot_Event_EntityCreated(gentity_t *pEnt)
 {
-	if(pEnt && IsOmnibotLoaded())
+	if(pEnt)
 	{
-		// Get common properties.
-		const int iEntNum = pEnt-g_entities;
-		GameEntity ent = HandleFromEntity(pEnt);
-		int iClass = g_InterfaceFunctions->GetEntityClass(ent);
-
-		if(iClass)
+		const int iEntNum = (int)(pEnt - g_entities);
+		if(!ValidEntityIndex(iEntNum))
+			return;
+		if(IsOmnibotLoaded())
 		{
-			Event_EntityCreated d;
-			d.m_Entity = GameEntity(iEntNum, m_EntityHandles[iEntNum].m_HandleSerial);
+			// Get common properties.
+			GameEntity ent = HandleFromEntity(pEnt);
+			int iClass = g_InterfaceFunctions->GetEntityClass(ent);
 
-			d.m_EntityClass = iClass;
-			g_InterfaceFunctions->GetEntityCategory(ent, d.m_EntityCategory);
-			g_BotFunctions.pfnSendGlobalEvent(MessageHelper(GAME_ENTITYCREATED, &d, sizeof(d)));
-			m_EntityHandles[iEntNum].m_Used = true;
+			if(iClass)
+			{
+				Event_EntityCreated d;
+				d.m_Entity = GameEntity(iEntNum, m_EntityHandles[iEntNum].m_HandleSerial);
+
+				d.m_EntityClass = iClass;
+				g_InterfaceFunctions->GetEntityCategory(ent, d.m_EntityCategory);
+				g_BotFunctions.pfnSendGlobalEvent(MessageHelper(GAME_ENTITYCREATED, &d, sizeof(d)));
+				m_EntityHandles[iEntNum].m_Used = true;
+			}
+
+			Bot_Util_CheckForGoalEntity(ent);
 		}
 
-		Bot_Util_CheckForGoalEntity(ent);
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// Cache smoke bombs
-	if( pEnt->s.eType == ET_MISSILE && pEnt->s.weapon == WP_SMOKE_BOMB )
-	{
-		for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)
+		//////////////////////////////////////////////////////////////////////////
+		// Cache smoke bombs
+		if( pEnt->s.eType == ET_MISSILE && pEnt->s.weapon == WP_SMOKE_BOMB )
 		{
-			if(!g_SmokeGrenadeCache[i])
+			for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)
 			{
-				g_SmokeGrenadeCache[i] = pEnt;
-				break;
+				if(!g_SmokeGrenadeCache[i])
+				{
+					g_SmokeGrenadeCache[i] = pEnt;
+					break;
+				}
 			}
 		}
 	}
@@ -5810,7 +5848,11 @@ void Bot_Event_EntityCreated(gentity_t *pEnt)
 void Bot_Queue_EntityCreated(gentity_t *pEnt)
 {
 	if(pEnt)
-		m_EntityHandles[pEnt - g_entities].m_NewEntity = true;
+	{
+		const int iEntNum = (int)(pEnt - g_entities);
+		if(ValidEntityIndex(iEntNum))
+			m_EntityHandles[iEntNum].m_NewEntity = true;
+	}
 }
 
 void Bot_ClearPendingEntityCreation(gentity_t *pEnt)
@@ -5827,21 +5869,24 @@ void Bot_Event_EntityDeleted(gentity_t *pEnt)
 {
 	if(pEnt)
 	{
-		const int iEntNum = pEnt-g_entities;
-		if(IsOmnibotLoaded())
+		const int iEntNum = (int)(pEnt - g_entities);
+		if(ValidEntityIndex(iEntNum))
 		{
-			Event_EntityDeleted d = { GameEntity(iEntNum, m_EntityHandles[iEntNum].m_HandleSerial) };
-			g_BotFunctions.pfnSendGlobalEvent(MessageHelper(GAME_ENTITYDELETED, &d, sizeof(d)));
+			if(IsOmnibotLoaded())
+			{
+				Event_EntityDeleted d = { GameEntity(iEntNum, m_EntityHandles[iEntNum].m_HandleSerial) };
+				g_BotFunctions.pfnSendGlobalEvent(MessageHelper(GAME_ENTITYDELETED, &d, sizeof(d)));
+			}
+			m_EntityHandles[iEntNum].m_Used = false;
+			m_EntityHandles[iEntNum].m_NewEntity = false;
+			while(++m_EntityHandles[iEntNum].m_HandleSerial==0) {}
 		}
-		m_EntityHandles[iEntNum].m_Used = false;
-		m_EntityHandles[iEntNum].m_NewEntity = false;
-		while(++m_EntityHandles[iEntNum].m_HandleSerial==0) {}
-	}
-	for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)
-	{
-		if(g_SmokeGrenadeCache[i]==pEnt)
+		for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)
 		{
-			g_SmokeGrenadeCache[i] = NULL;
+			if(g_SmokeGrenadeCache[i]==pEnt)
+			{
+				g_SmokeGrenadeCache[i] = NULL;
+			}
 		}
 	}
 }

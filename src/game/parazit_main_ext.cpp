@@ -1,3 +1,31 @@
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <climits>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <deque>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <limits>
+#include <list>
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
 #include <game/g_local.h>
@@ -10,10 +38,9 @@
 #include <game/Client.h>
 #include <game/UserManager.h>
 #include <game/Privilege.h>
-#include <ctime>
-#include <climits>
+#include <bgame/parazit_csv_rules.h>
+#include <bgame/ncs_transport.h>
 #include <sqlite3/sqlite3.h>
-#include <sstream>
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -512,12 +539,207 @@ static bool HandlePlayerReport(int slot, const char* cmd) {
     return true;
 }
 
+static int lastSecurityPanelRequest[MAX_CLIENTS];
+static int lastAdminPanelRequest[MAX_CLIENTS];
+static int lastReportExportRequest[MAX_CLIENTS];
+
+// Private moderator export of recent sanitized report history. The CSV is
+// written inside the server mod folder; no personal paths or credentials are
+// returned to the client, and only a relative path is reported.
+static bool HandleReportExport(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "reportexport")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int& last = lastReportExportRequest[slot];
+    if (last && level.time >= last && level.time - last < 5000) return true;
+    last = level.time;
+    if (!CanReviewReports(slot)) {
+        ReportReply(slot, "Report review permission required for export.");
+        return true;
+    }
+    if (!g_database || !g_database->isOpened()) {
+        ReportReply(slot, "Report export unavailable: database is not open.");
+        return true;
+    }
+    const int64_t now = static_cast<int64_t>(time(nullptr));
+    std::vector<PlayerReport> rows;
+    if (!g_database->readReportsForExport(now - 90LL * 86400, rows, 1000)) {
+        ReportReply(slot, "Report export failed while reading private reports.");
+        return true;
+    }
+    namespace fs = std::filesystem;
+    char home[512] = {}, game[64] = {};
+    trap_Cvar_VariableStringBuffer("fs_homepath", home, sizeof(home));
+    trap_Cvar_VariableStringBuffer("fs_game", game, sizeof(game));
+    for (char* p = game; *p; ++p) {
+        const bool safe = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
+                          (*p >= '0' && *p <= '9') || *p == '_' || *p == '-';
+        if (!safe) *p = '_';
+    }
+    if (!*home || !*game) {
+        ReportReply(slot, "Report export failed: server mod path is unavailable.");
+        return true;
+    }
+    const fs::path directory = fs::path(home) / game / "przac" / "reports";
+    std::error_code error;
+    fs::create_directories(directory, error);
+    if (error) {
+        ReportReply(slot, "Report export failed: cannot create private reports directory.");
+        return true;
+    }
+    const std::string filename = "reports-" + std::to_string(static_cast<long long>(now)) + ".csv";
+    const fs::path target = directory / filename;
+    {
+        std::ofstream out(target, std::ios::out | std::ios::binary | std::ios::trunc);
+        if (!out.good()) {
+            ReportReply(slot, "Report export failed: cannot write CSV file.");
+            return true;
+        }
+        out << parazit::CsvReportHeader();
+        for (const auto& row : rows) out << parazit::CsvReportRow(row);
+        out.flush();
+        if (!out.good()) {
+            out.close();
+            fs::remove(target, error);
+            ReportReply(slot, "Report export failed while writing CSV file.");
+            return true;
+        }
+    }
+    ReportReply(slot, va("Exported %d private report rows to przac/reports/%s (review permission only).",
+        int(rows.size()), filename.c_str()));
+    return true;
+}
+
+static bool PanelRequestArg(int64_t& request) {
+    if (trap_Argc() != 2) return false;
+    char buffer[24];
+    trap_Argv(1, buffer, sizeof(buffer));
+    request = 0;
+    if (!*buffer || strlen(buffer) > 10) return false;
+    for (const char* p = buffer; *p; ++p) {
+        if (*p < '0' || *p > '9') return false;
+        request = request * 10 + (*p - '0');
+    }
+    return request > 0 && request <= 2147483647;
+}
+
+// Read-only PRZAC security panel. Regular players only receive their own
+// protection state; aggregate rule/event details require evidenceReview.
+static bool HandleSecurityPanel(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "securitypanel")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int64_t request = 0;
+    if (!PanelRequestArg(request)) return true;
+    int& last = lastSecurityPanelRequest[slot];
+    if (last && level.time >= last && level.time - last < 1000) return true;
+    last = level.time;
+    const bool enabled = trap_Cvar_VariableIntegerValue("przac_enable") != 0;
+    const bool reviewer = CanReviewEvidence(slot);
+    int connected = 0, reporting = 0, flagged = 0, totalViolations = 0;
+    for (int i = 0; i < level.maxclients; ++i) {
+        if (level.clients[i].pers.connected != CON_CONNECTED || (g_entities[i].r.svFlags & SVF_BOT)) continue;
+        ++connected;
+        const char* state = przac::Server::getStatusString(i);
+        if (state && Q_stricmp(state, "UNKNOWN") && Q_stricmp(state, "DISABLED") && Q_stricmp(state, "CONNECTED"))
+            ++reporting;
+        const auto* data = przac::Server::getPlayerData(i);
+        if (data && data->violations > 0) {
+            ++flagged;
+            totalViolations += (std::max)(0, data->violations);
+        }
+    }
+    const int retention = std::clamp(trap_Cvar_VariableIntegerValue("przac_logRetentionDays"), 1, 3650);
+    const char* ownState = przac::Server::getStatusString(slot);
+    const std::string summary = enabled
+        ? va("PRZAC protection: ENABLED | connected humans %d | reporting %d", connected, reporting)
+        : "PRZAC protection: DISABLED by server policy";
+    const std::string status = ReportClean(va("Your client status: %s%s", ownState ? ownState : "UNKNOWN",
+        enabled ? "" : " | protection disabled"), 180);
+    std::string history;
+    if (reviewer) {
+        history = va("Moderator view: flagged clients %d | recorded events %d | MD5 rules %d | log retention %d days",
+            flagged, totalViolations, przac::Server::getMd5RuleCount(), retention);
+    } else {
+        history = va("Detection history is private. EvidenceReview permission required. Log retention %d days.", retention);
+    }
+    trap_SendServerCommand(slot, va("xsecuritypanel %lld \"%s\" \"%s\" \"%s\"",
+        static_cast<long long>(request), ReportClean(summary.c_str(), 180).c_str(),
+        status.c_str(), ReportClean(history.c_str(), 180).c_str()));
+    return true;
+}
+
+// Read-only administration dashboard. Sensitive server configuration,
+// credentials and raw logs are never returned to the client.
+static bool HandleAdminPanel(int slot, const char* cmd) {
+    if (Q_stricmp(cmd, "adminpanel")) return false;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients ||
+        level.clients[slot].pers.connected != CON_CONNECTED) return true;
+    int64_t request = 0;
+    if (!PanelRequestArg(request)) return true;
+    int& last = lastAdminPanelRequest[slot];
+    if (last && level.time >= last && level.time - last < 1000) return true;
+    last = level.time;
+    const int adminLevel = getClientLevel(slot);
+    if (adminLevel <= 0) {
+        trap_SendServerCommand(slot, va("xadminpanel %lld \"Player\" \"Authentication required.\" \"Administration panel requires an authenticated server role.\"",
+            static_cast<long long>(request)));
+        return true;
+    }
+    int humans = 0, spectators = 0, axis = 0, allies = 0;
+    for (int i = 0; i < level.maxclients; ++i) {
+        if (level.clients[i].pers.connected != CON_CONNECTED || (g_entities[i].r.svFlags & SVF_BOT)) continue;
+        ++humans;
+        const int team = level.clients[i].sess.sessionTeam;
+        if (team == TEAM_SPECTATOR) ++spectators;
+        else if (team == TEAM_AXIS) ++axis;
+        else if (team == TEAM_ALLIES) ++allies;
+    }
+    char nextMap[64] = "rotation";
+    trap_Cvar_VariableStringBuffer("nextmap", nextMap, sizeof(nextMap));
+    const int backupInterval = (std::max)(0, trap_Cvar_VariableIntegerValue("g_parazitBackupInterval"));
+    const int backupRetention = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBackupRetention"), 1, 100);
+    const int users = g_database && g_database->isOpened() ? g_database->getUserCount() : -1;
+    const std::string role = va("Admin level %d", adminLevel);
+    const std::string summary = va("Players: %d humans (%d Axis, %d Allies, %d spec) | map: %s | next: %s",
+        humans, axis, allies, spectators, level.rawmapname ? level.rawmapname : "unknown", nextMap);
+    const std::string status = va("Database: %s (%d accounts) | backup interval %d min | retention %d | prompt server-authoritative",
+        users >= 0 ? "open" : "unavailable", users >= 0 ? users : 0, backupInterval, backupRetention);
+    trap_SendServerCommand(slot, va("xadminpanel %lld \"%s\" \"%s\" \"%s\"",
+        static_cast<long long>(request), ReportClean(role.c_str(), 64).c_str(),
+        ReportClean(summary.c_str(), 220).c_str(), ReportClean(status.c_str(), 220).c_str()));
+    return true;
+}
+
 qboolean OnClientCommand(int clientNum, const char* cmd) {
+    // Bounded NCS/XCS acknowledgement. Only clients that advertised
+    // ncsproto=1 enter the acknowledged transport, so legacy clients never
+    // change behaviour.
+    if (!Q_stricmp(cmd, "ncsack")) {
+        if (clientNum >= 0 && clientNum < MAX_CLIENTS && clientNum < level.maxclients &&
+            trap_Argc() == 3) {
+            char epochText[24], sequenceText[24];
+            trap_Argv(1, epochText, sizeof(epochText));
+            trap_Argv(2, sequenceText, sizeof(sequenceText));
+            auto& sync = level.ncsClient[clientNum];
+            const int epoch = ParazitNcsParseRequest(epochText);
+            const int sequence = ParazitNcsParseRequest(sequenceText);
+            if (sync.supportsAck && sync.awaiting > 0 &&
+                epoch == level.startTime && sequence == sync.awaiting) {
+                sync.awaiting = 0;
+            }
+        }
+        return qtrue;
+    }
+
 	if (HandleReviewStats(clientNum, cmd) || HandleEvidenceDashboard(clientNum, cmd)) return qtrue;
+	if (HandleSecurityPanel(clientNum, cmd) || HandleAdminPanel(clientNum, cmd)) return qtrue;
+	if (HandleReportExport(clientNum, cmd)) return qtrue;
 	if (HandlePlayerReport(clientNum, cmd)) return qtrue;
 	const bool profileRequest = !Q_stricmp(cmd, "parazit_profile_request");
 	const bool profileSave = !Q_stricmp(cmd, "parazit_profile_save");
-	if (profileRequest || profileSave) {
+	const bool profilePrestige = !Q_stricmp(cmd, "parazit_profile_prestige");
+	if (profileRequest || profileSave || profilePrestige) {
 		if (clientNum >= 0 && clientNum < level.maxclients &&
 		    level.clients[clientNum].pers.connected == CON_CONNECTED) {
 			int& previous = level.clients[clientNum].pers.lastProfileRequestTime;
@@ -525,16 +747,29 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			previous = level.time;
 			const int user = authenticatedPlayerId(clientNum);
 			if (user && profileSave && g_database && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats") &&
-			    trap_Argc() == 3) {
-				char avatar[4], title[33];
+			    (trap_Argc() == 3 || trap_Argc() == 4)) {
+				char avatar[4], title[33], privacy[4] = {};
 				trap_Argv(1, avatar, sizeof(avatar));
 				trap_Argv(2, title, sizeof(title));
+				if (trap_Argc() == 4) trap_Argv(3, privacy, sizeof(privacy));
 				for (char* ch = title; *ch; ++ch) {
 					if (*ch < 32 || *ch > 126 || *ch == '^' || *ch == '"' || *ch == '\\') *ch = ' ';
 				}
+				int privacyMask = -1;
+				if (privacy[0] >= '0' && privacy[0] <= '3' && !privacy[1]) privacyMask = privacy[0] - '0';
 				if (avatar[0] >= '0' && avatar[0] <= '2' && !avatar[1]) {
-					g_database->setPlayerProfile(user, avatar[0] - '0', title);
+					g_database->setPlayerProfile(user, avatar[0] - '0', title, privacyMask);
 				}
+			}
+			if (user && profilePrestige && g_database && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats")) {
+				int step = trap_Cvar_VariableIntegerValue("g_parazitRankStep");
+				if (step <= 0) step = 100;
+				step = (std::min)(step, 100000);
+				int prestige = 0;
+				const bool claimed = g_database->claimPrestige(user, int64_t(step) * 12, prestige, std::time(nullptr));
+				trap_SendServerCommand(clientNum, claimed
+					? va("print \"Prestige %d unlocked. Your permanent service record was updated.\\n\"", prestige)
+					: "print \"Prestige requires another completed rank cycle.\\n\"");
 			}
 			sendPlayerProfile(clientNum);
 		}
@@ -573,6 +808,16 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 
 		// Validate GUID and HWID format (SHA1 hex = 40 chars)
 		if (isValidHexString(guid, parazit_auth::GUID_LENGTH) && isValidHexString(hwid, parazit_auth::HWID_LENGTH)) {
+            const bool enforceLives = g_gametype.integer != GT_WOLF_LMS &&
+                g_enforcemaxlives.integer &&
+                (g_maxlives.integer > 0 || g_axismaxlives.integer > 0 || g_alliedmaxlives.integer > 0);
+            // A fresh authenticated identity is checked here; unauthenticated
+            // placeholder GUIDs never match a real Max-Lives entry.
+            if (enforceLives && !g_clientObjects[clientNum].authenticated &&
+                G_FilterMaxLivesPacket(guid)) {
+                trap_DropClient(clientNum, "Max Lives Enforcement Temp Ban. You will be able to reconnect when the next round starts.", 0);
+                return qtrue;
+            }
 			// Check for duplicate parazitguid - reject if another client already authenticated with the same GUID
 			for (int i = 0; i < level.numConnectedClients; i++) {
 				int otherNum = level.sortedClients[i];
@@ -609,6 +854,8 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 			clientObject.authHwid = hwid;
 			clientObject.authenticated = true;
 			clientObject.authWarningShown = false;
+            if (enforceLives && ent->client && ent->client->pers.connected == CON_CONNECTED)
+                AddMaxLivesGUID(guid);
 			restorePlayerReconnect(clientNum);
 
 			G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticated successfully (GUID: %.8s..., level: %d)\n",
@@ -793,10 +1040,37 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
 	// This is needed after vid_restart: the cgame module is reloaded and all
 	// NCS/XCS data is lost, but the server doesn't call ClientBegin again.
 	if (Q_stricmp(cmd, PARAZIT_WIRE_STATE_REQUEST) == 0) {
-		if (clientNum >= 0 && clientNum < MAX_CLIENTS) {
-			// The renderer reloads cgame without a new engine ClientBegin.
-			przac::Server::clientBegin(clientNum, true);
-			G_SendParazitCS( clientNum );
+		if (clientNum >= 0 && clientNum < MAX_CLIENTS && clientNum < level.maxclients) {
+            const int argc = trap_Argc();
+            int requestId = 0;
+            if (argc == 2) {
+                char value[24];
+                trap_Argv(1, value, sizeof(value));
+                requestId = ParazitNcsParseRequest(value);
+                if (requestId < 0) return qtrue;
+            } else if (argc != 1) {
+                return qtrue;
+            }
+            auto& sync = level.ncsClient[clientNum];
+            const bool fresh = ParazitNcsNewRequest(requestId, sync.requestId);
+            const bool legacy = requestId == 0 && !sync.requestId &&
+                level.time >= sync.legacyRequestTime;
+            if (fresh || legacy) {
+                // The renderer reloads cgame without a new engine ClientBegin.
+                przac::Server::clientBegin(clientNum, true);
+                G_SendParazitCS( clientNum );
+                sync.requestId = requestId;
+                sync.legacyRequestTime = level.time + 2000;
+                // A renderer reload may have discarded the previous ACK marker.
+                sync.markerRetries = 0;
+                sync.nextSendTime = level.time;
+                sync.requestReplyTime = 0;
+            }
+            if (requestId > 0 && requestId == sync.requestId &&
+                level.time >= sync.requestReplyTime) {
+                sync.requestReplyTime = level.time + 1000;
+                trap_SendServerCommand(clientNum, va("parazit_sync_started %d", requestId));
+            }
 		}
 		return qtrue;
 	}

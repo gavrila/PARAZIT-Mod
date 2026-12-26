@@ -13,6 +13,7 @@
 #include "parazit_shell_shock_rules.h"
 #include "parazit_dynamic_death_rules.h"
 #include "parazit_combat_rewards.h"
+#include "parazit_roadmap.h"
 #include <omnibot/et/g_etbot_interface.h>
 
 extern void BotRecordKill( int client, int enemy );
@@ -975,6 +976,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			limbo( self, qtrue );
 		}
 	}
+
+	parazit::roadmap::onPlayerKilled( attacker, self, meansOfDeath );
 }
 
 qboolean IsHeadShotWeapon (int mod) {
@@ -1945,7 +1948,8 @@ explosions and melee attacks.
 */
 
 void G_RailTrail( vec_t* start, vec_t* end ) {
-	gentity_t* temp = G_TempEntity( start, EV_RAILTRAIL );
+	gentity_t* temp = G_TryTempEntity( start, EV_RAILTRAIL );
+    if (!temp) return;
 	VectorCopy( end, temp->s.origin2 );
 	temp->s.dmgFlags = 0;
 }

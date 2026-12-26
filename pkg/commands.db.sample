@@ -23,6 +23,18 @@
 ##   [2] = Second argument
 ##   [3] = Third argument (and so on up to [9])
 ##
+## PLAYER CHAT SHORTCUTS in exec (shared with normal chat when g_shortcuts 1):
+##   [a] last ammo giver, [d] last killer, [h] last health giver,
+##   [k] last victim, [l] current location, [n] own nickname,
+##   [p] same-team player under cursor, [r] last reviver,
+##   [s] current health, [t] current ammo, [w] current weapon.
+##   [n] keeps its colored player name; [d] is the first-argument player
+##   name when a valid player is supplied, otherwise [d] is the last killer
+##   chat shortcut. [1]..[9] arguments are sanitized (no quotes, backslashes,
+##   control characters or ';' command separators) and never re-expanded.
+##   RCON/server-console execution has no player context: [n] is "Server",
+##   chat-only shortcuts stay literal, legacy [d] target/empty behavior stays.
+##
 ###############################################################################
 
 **********

@@ -3,11 +3,39 @@
 
 // this file holds commands that can be executed by the server console, but not remote clients
 
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <climits>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <deque>
+#include <fstream>
+#include <functional>
+#include <limits>
+#include <list>
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
 #include <bgame/impl.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
 #include <game/parazit_globals.h>
+#include <game/parazit_roadmap.h>
 
 /*
 ==============================================================================
@@ -47,7 +75,7 @@ still, you should rely on PB for banning instead
 
 typedef struct ipGUID_s
 {
-	char		compare[33];
+	char		compare[41];
 } ipGUID_t;
 
 #define	MAX_IPFILTERS	1024
@@ -275,11 +303,13 @@ that prevents them from quitting and reconnecting
 */
 void AddMaxLivesGUID( const char *str )
 {
+    if (!str || (strlen(str) != 32 && strlen(str) != 40) || G_FilterMaxLivesPacket(str)) return;
 	if( numMaxLivesFilters == MAX_IPFILTERS ) {
 		G_Printf( "MaxLives GUID filter list is full\n" );
 		return;
 	}
-	Q_strncpyz( guidMaxLivesFilters[numMaxLivesFilters].compare, str, 33 );
+	Q_strncpyz( guidMaxLivesFilters[numMaxLivesFilters].compare, str,
+        sizeof(guidMaxLivesFilters[numMaxLivesFilters].compare));
 	numMaxLivesFilters++;
 }
 
@@ -1009,6 +1039,111 @@ qboolean	ConsoleCommand( void ) {
 	if (!Q_stricmp(cmd, "parazit_backup")) {
 		if (trap_Argc() == 1) parazit::createServerBackup();
 		else G_Printf("Usage: parazit_backup\n");
+		return qtrue;
+	}
+
+	// 3.7.0 Live Web Admin / RCON helper commands. They only affect validated
+	// client slots and reuse existing mute/session data and performance metrics.
+	if (!Q_stricmp(cmd, "parazit_perf")) {
+		G_Printf("%s\n", parazit::roadmap::buildPerfReport().c_str());
+		return qtrue;
+	}
+	if (!Q_stricmp(cmd, "parazit_configcheck")) {
+		const auto issues = parazit::roadmap::validateConfiguration();
+		if (issues.empty()) G_Printf("PARAZIT Config check OK: no out-of-range settings\n");
+		for (const auto& issue : issues) G_Printf("PARAZIT Config issue: %s\n", issue.c_str());
+		return qtrue;
+	}
+	if (!Q_stricmp(cmd, "parazit_web_kick") || !Q_stricmp(cmd, "parazit_web_team") ||
+	    !Q_stricmp(cmd, "parazit_web_say")) {
+		if (!Q_stricmp(cmd, "parazit_web_say")) {
+			char msg[256] = {};
+			for (int i = 1; i < trap_Argc(); ++i) {
+				char arg[128] = {};
+				trap_Argv(i, arg, sizeof(arg));
+				if (msg[0] && strlen(msg) + 1 < sizeof(msg)) strcat(msg, " ");
+				if (strlen(msg) + strlen(arg) < sizeof(msg) - 1) strcat(msg, arg);
+			}
+			for (char* c = msg; *c; ++c)
+				if (*c < 32 || *c == '"' || *c == '\\' || *c == ';') *c = ' ';
+			if (msg[0]) trap_SendServerCommand(-1, va("chat \"^3[WebAdmin] ^7%s\"", msg));
+			parazit::roadmap::audit("WebAdmin", "say", "", msg);
+			return qtrue;
+		}
+		char slotArg[16] = {};
+		if (trap_Argc() < 2) return qtrue;
+		trap_Argv(1, slotArg, sizeof(slotArg));
+		const int slot = atoi(slotArg);
+		if (slot < 0 || slot >= level.maxclients || !g_entities[slot].client ||
+		    g_entities[slot].client->pers.connected != CON_CONNECTED) {
+			G_Printf("PARAZIT WebAdmin: invalid client slot\n");
+			return qtrue;
+		}
+		if (!Q_stricmp(cmd, "parazit_web_kick")) {
+			if (g_entities[slot].client->pers.localClient) {
+				G_Printf("PARAZIT WebAdmin: cannot kick host player\n");
+				return qtrue;
+			}
+			char reason[128] = "Kicked by WebAdmin";
+			if (trap_Argc() >= 3) trap_Argv(2, reason, sizeof(reason));
+			for (char* c = reason; *c; ++c) if (*c < 32) *c = ' ';
+			trap_DropClient(slot, reason, 0);
+			G_Printf("PARAZIT WebAdmin: kicked slot %d (%s)\n", slot, reason);
+			parazit::roadmap::audit("WebAdmin", "kick", va("slot=%d", slot), reason);
+			return qtrue;
+		}
+		char teamArg[24] = {};
+		if (trap_Argc() >= 3) trap_Argv(2, teamArg, sizeof(teamArg));
+		if (!Q_stricmpn(teamArg, "axis", 4)) strcpy(teamArg, "axis");
+		else if (!Q_stricmpn(teamArg, "allie", 5)) strcpy(teamArg, "allies");
+		else if (!Q_stricmpn(teamArg, "spec", 4)) strcpy(teamArg, "spectator");
+		else { G_Printf("PARAZIT WebAdmin: team must be axis, allies or spectator\n"); return qtrue; }
+		SetTeam(&g_entities[slot], teamArg, qfalse, (weapon_t)g_entities[slot].client->sess.playerWeapon,
+		        (weapon_t)g_entities[slot].client->sess.playerWeapon2, qtrue);
+		G_Printf("PARAZIT WebAdmin: moved slot %d to %s\n", slot, teamArg);
+		parazit::roadmap::audit("WebAdmin", "team", va("slot=%d", slot), teamArg);
+		return qtrue;
+	}
+	if (!Q_stricmp(cmd, "parazit_web_mute") || !Q_stricmp(cmd, "parazit_web_unmute")) {
+		char slotArg[16] = {}, minutesArg[16] = "10";
+		if (trap_Argc() < 2) {
+			G_Printf("Usage: %s <slot> [minutes] [reason]\n", cmd);
+			return qtrue;
+		}
+		trap_Argv(1, slotArg, sizeof(slotArg));
+		const int slot = atoi(slotArg);
+		if (slot < 0 || slot >= level.maxclients || !g_entities[slot].client) {
+			G_Printf("PARAZIT WebAdmin: invalid client slot\n");
+			return qtrue;
+		}
+		if (!Q_stricmp(cmd, "parazit_web_unmute")) {
+			parazit::setClientMuted(slot, false);
+			parazit::clearClientMuteData(slot);
+			trap_SendServerCommand(slot, "print \"You have been unmuted by an administrator.\\n\"");
+			G_Printf("PARAZIT WebAdmin: unmuted slot %d\n", slot);
+			parazit::roadmap::audit("WebAdmin", "unmute", va("slot=%d", slot), "");
+			return qtrue;
+		}
+		if (trap_Argc() >= 3) trap_Argv(2, minutesArg, sizeof(minutesArg));
+		const int minutes = std::clamp(atoi(minutesArg), 1, 10080);
+		std::string reason;
+		for (int i = 3; i < trap_Argc(); ++i) {
+			char arg[256] = {};
+			trap_Argv(i, arg, sizeof(arg));
+			if (!reason.empty()) reason += ' ';
+			reason += arg;
+		}
+		if (reason.empty()) reason = "Muted by WebAdmin";
+		reason = reason.substr(0, 120);
+		for (char& c : reason) if (c < 32 || c == '"' || c == '\\' || c == ';') c = ' ';
+		const time_t now = std::time(nullptr);
+		const time_t expiry = now + time_t(minutes) * 60;
+		parazit::setClientMuteData(slot, now, reason, "WebAdmin", "WebAdmin", expiry);
+		parazit::setClientMuted(slot, true);
+		trap_SendServerCommand(slot, va("print \"You have been muted for %d minute(s): %s\\n\"", minutes, reason.c_str()));
+		G_Printf("PARAZIT WebAdmin: muted slot %d for %d minutes\n", slot, minutes);
+		parazit::roadmap::audit("WebAdmin", "mute", va("slot=%d", slot),
+			"minutes=" + std::to_string(minutes) + " reason=" + reason);
 		return qtrue;
 	}
 

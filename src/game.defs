@@ -21,7 +21,9 @@ MODULE.GAME.srcs.nch = \
     $(PROJECT/)src/game/vpn_globals.cpp \
     $(PROJECT/)src/game/vpn_service.cpp \
     $(PROJECT/)src/game/vpn_http.cpp \
-    $(PROJECT/)src/game/vpn_policy.cpp
+    $(PROJECT/)src/game/vpn_policy.cpp \
+    $(PROJECT/)src/game/parazit_discord.cpp \
+    $(PROJECT/)src/game/parazit_sysinfo.cpp
 MODULE.GAME.objs.nch = $(MODULE.GAME.srcs.nch:$(PROJECT/)src/%.cpp=$(BUILD/)game/%.o)
 MODULE.GAME.objs.pch = $(MODULE.GAME.srcs.pch:$(PROJECT/)src/%.cpp=$(BUILD/)game/%.o)
 MODULE.GAME.pchs     = $(foreach i,$(CXX.pch.arch),$(BUILD/)game/bgame/impl.h.$(CXX.pch.ext)/$(i))

@@ -1,7 +1,34 @@
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <climits>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <deque>
+#include <fstream>
+#include <functional>
+#include <limits>
+#include <list>
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
 #include <bgame/parazit_display_name.h>
 #include <bgame/parazit_report_rules.h>
 #include <bgame/parazit_tactical_ping_rules.h>
 #include <bgame/parazit_compat.h>
+#include <bgame/ncs_transport.h>
 // cg_servercmds.c -- reliably sequenced text commands sent by the server
 // these are processed at snapshot transition time, so there will definately
 // be a valid snapshot this frame
@@ -12,7 +39,6 @@
 #include <cgame/parazit_client_auth.h>
 #include <bgame/parazit_auth_shared.h>
 #include <cgame/parazit_server_commands_handler.h>
-#include <climits>
 
 #define SCOREPARSE_COUNT	9
 
@@ -136,6 +162,44 @@ static void CG_ParseTeamInfo( void ) {
 		const int team = cgs.clientinfo[i].team;
 		if ((team == TEAM_AXIS || team == TEAM_ALLIES) && reportedTeam[team] && !present[i])
 			cgs.clientinfo[i].teamHealthKnown = false;
+	}
+}
+
+// Ordered chunks for full 64-slot teams: tinfo2 <chunk> <chunks> <total> <entries...>
+static void CG_ParseTeamInfoChunk( void ) {
+	const int chunk = atoi( CG_Argv( 1 ) );
+	const int chunks = atoi( CG_Argv( 2 ) );
+	const int total = atoi( CG_Argv( 3 ) );
+	if (chunk < 0 || chunks < 1 || chunks > MAX_CLIENTS || chunk >= chunks ||
+	    total < 0 || total > MAX_CLIENTS) return;
+	static bool present[MAX_CLIENTS];
+	static bool reportedTeam[TEAM_NUM_TEAMS];
+	if (chunk == 0) {
+		memset( present, 0, sizeof(present) );
+		memset( reportedTeam, 0, sizeof(reportedTeam) );
+	}
+	const int argc = trap_Argc();
+	for (int pos = 4; pos + NUMARGS <= argc; pos += NUMARGS) {
+		const int client = atoi( CG_Argv( pos ) );
+		if (client < 0 || client >= MAX_CLIENTS) continue;
+		const int team = cgs.clientinfo[client].team;
+		if (team == TEAM_ALLIES || team == TEAM_AXIS) {
+			present[client] = true;
+			reportedTeam[team] = true;
+		}
+		cgs.clientinfo[client].location[0] = atoi( CG_Argv( pos + 1 ) ) * 64;
+		cgs.clientinfo[client].location[1] = atoi( CG_Argv( pos + 2 ) ) * 64;
+		cgs.clientinfo[client].location[2] = atoi( CG_Argv( pos + 3 ) ) * 64;
+		cgs.clientinfo[client].health = atoi( CG_Argv( pos + 4 ) );
+		cgs.clientinfo[client].powerups = atoi( CG_Argv( pos + 5 ) );
+		cgs.clientinfo[client].teamHealthKnown = present[client];
+	}
+	if (chunk == chunks - 1) {
+		for (int i = 0; i < MAX_CLIENTS; ++i) {
+			const int team = cgs.clientinfo[i].team;
+			if ((team == TEAM_AXIS || team == TEAM_ALLIES) && reportedTeam[team] && !present[i])
+				cgs.clientinfo[i].teamHealthKnown = false;
+		}
 	}
 }
 
@@ -2571,6 +2635,105 @@ static void CG_PlayerProfile() {
     trap_Cvar_Set("ui_parazitRankList2", "Sergeant  |  Lieutenant  |  Captain");
     trap_Cvar_Set("ui_parazitRankList3", "Major  |  Colonel  |  General");
     trap_Cvar_Set("ui_parazitRankList4", "PARAZIT Elite  |  Master  |  Legend");
+    // Profile 2.0 rows are sent separately after the legacy fields. Keep them
+    // empty until the newer snapshot arrives so old servers stay compatible.
+    trap_Cvar_Set("ui_parazitProfilePrestige", "Prestige 0");
+    trap_Cvar_Set("ui_parazitProfilePrivacy", "0");
+    trap_Cvar_Set("ui_parazitProfileRecords", "Awaiting service record...");
+    trap_Cvar_Set("ui_parazitProfileAchievements", "Achievements unavailable");
+    for (int i = 1; i <= 5; ++i) {
+        trap_Cvar_Set(va("ui_parazitWeaponRow%d", i), "");
+        trap_Cvar_Set(va("ui_parazitMatchRow%d", i), "");
+    }
+}
+
+static void CG_ParazitProfileMetaCommand() {
+    if (trap_Argc() != 9) return;
+    long long value[8] = {};
+    for (int i = 0; i < 8; ++i) {
+        value[i] = strtoll(CG_Argv(i + 1), nullptr, 10);
+        if (value[i] < 0) return;
+    }
+    const int prestige = int(std::min<long long>(value[0], 99));
+    const int privacy = int(value[1] & 3);
+    const int assists = int(std::min<long long>(value[2], 1000000000));
+    const int bestStreak = int(std::min<long long>(value[3], 1000000));
+    const int bestMatchKills = int(std::min<long long>(value[4], 1000000));
+    const int bestKdX100 = int(std::min<long long>(value[5], 1000000));
+    const unsigned int bits = static_cast<unsigned int>(value[6] & 0x1ff);
+    const int earned = int(std::min<long long>(value[7], 99));
+    int unlocked = 0;
+    for (unsigned int mask = bits; mask; mask &= mask - 1) ++unlocked;
+    trap_Cvar_Set("ui_parazitProfilePrestige", earned > prestige
+        ? va("^3Prestige %d   |   %d PRESTIGE READY TO CLAIM", prestige, earned - prestige)
+        : va("Prestige %d   |   Cycle progress %d/%d", prestige, prestige, earned));
+    trap_Cvar_Set("ui_parazitProfilePrivacy", va("%d", privacy));
+    trap_Cvar_Set("ui_parazitProfileRecords",
+        va("Assists %d   |   Best killstreak %d   |   Best match %d kills   |   Best K/D %.2f",
+           assists, bestStreak, bestMatchKills, bestKdX100 / 100.0));
+    trap_Cvar_Set("ui_parazitProfileAchievements",
+        va("Achievements unlocked %d / 9   |   Shareable profile: %s", unlocked,
+           (privacy & 1) ? "hidden from leaderboard" : "leaderboard visible"));
+}
+
+static void CG_ParazitWeaponRowCommand() {
+    if (trap_Argc() != 7) return;
+    const int rank = atoi(CG_Argv(1));
+    if (rank < 1 || rank > 5) return;
+    long long value[4] = {};
+    for (int i = 0; i < 4; ++i) {
+        value[i] = strtoll(CG_Argv(i + 2), nullptr, 10);
+        if (value[i] < 0) return;
+    }
+    const long long kills = value[0], headshots = value[1], hits = value[2], shots = value[3];
+    const auto name = parazit::DisplayName(CG_Argv(6), 18);
+    trap_Cvar_Set(va("ui_parazitWeaponRow%d", rank),
+        va("^7%d. %-16s  Kills %lld  HS %lld  Acc %.1f%%", rank, name.c_str(), kills, headshots,
+           shots > 0 ? 100.0 * hits / shots : 0.0));
+}
+
+static void CG_ParazitSecurityPanelCommand() {
+    if (trap_Argc() != 5) return;
+    const auto summary = parazit::ReportClean(CG_Argv(2), 180);
+    const auto status = parazit::ReportClean(CG_Argv(3), 180);
+    const auto history = parazit::ReportClean(CG_Argv(4), 180);
+    trap_Cvar_Set("ui_parazitSecuritySummary", summary.c_str());
+    trap_Cvar_Set("ui_parazitSecurityStatus", status.c_str());
+    trap_Cvar_Set("ui_parazitSecurityHistory", history.c_str());
+}
+
+static void CG_ParazitAdminPanelCommand() {
+    if (trap_Argc() != 5) return;
+    const auto role = parazit::ReportClean(CG_Argv(2), 64);
+    const auto summary = parazit::ReportClean(CG_Argv(3), 220);
+    const auto status = parazit::ReportClean(CG_Argv(4), 220);
+    trap_Cvar_Set("ui_parazitAdminRole", role.c_str());
+    trap_Cvar_Set("ui_parazitAdminSummary", summary.c_str());
+    trap_Cvar_Set("ui_parazitAdminStatus", status.c_str());
+}
+
+static void CG_ParazitMatchRowCommand() {
+    if (trap_Argc() != 10) return;
+    const int rank = atoi(CG_Argv(1));
+    if (rank < 1 || rank > 5) return;
+    const int winner = atoi(CG_Argv(2));
+    const int team = atoi(CG_Argv(3));
+    long long value[5] = {};
+    for (int i = 0; i < 5; ++i) {
+        value[i] = strtoll(CG_Argv(i + 4), nullptr, 10);
+        if (value[i] < 0) return;
+    }
+    const long long ended = value[4];
+    const char* result = (winner != TEAM_AXIS && winner != TEAM_ALLIES) ? "DRAW" :
+                         (winner == team ? "WIN" : "LOSS");
+    const auto map = parazit::DisplayName(CG_Argv(9), 16);
+    char when[32] = "";
+    const time_t stamp = static_cast<time_t>(ended);
+    const struct tm* utc = gmtime(&stamp);
+    if (utc) strftime(when, sizeof(when), "%Y-%m-%d", utc);
+    trap_Cvar_Set(va("ui_parazitMatchRow%d", rank),
+        va("^7%d. %s  %-16s  %s  K %lld  D %lld  HS %lld  XP %lld", rank, when, map.c_str(),
+           result, value[0], value[1], value[2], value[3]));
 }
 
 static void CG_ParazitLeaderboardCommand() {
@@ -2607,6 +2770,55 @@ static void CG_ParazitLeaderboardCommand() {
                   va("%d.  %s^7  -  %lld kills", place, name.c_str(), kills));
 }
 
+static bool parazitDisconnectQueued;
+void CG_ResetParazitDropNotice() {
+    parazitDisconnectQueued = false;
+}
+
+// Rebuild the compact NCS string buffer with one entry replaced. The new
+// layout is prepared before touching cgs so an overflow leaves the previous
+// usable resource table intact.
+static void CG_ApplyNcsEntry(int ncsIndex, const char *data) {
+	if ( ncsIndex < 0 || ncsIndex >= NCS_MAX ) {
+		CG_Printf( "^3WARNING: ncs index %d out of range\n", ncsIndex );
+		return;
+	}
+	if ( !data ) data = "";
+	if ( strlen(data) >= NCS_STRING_SIZE ) {
+		CG_Printf( "^1ERROR: NCS entry %d rejected (too long)\n", ncsIndex );
+		return;
+	}
+	const char *oldData = CG_NcsConfigString( ncsIndex );
+	if ( strcmp( oldData, data ) == 0 ) return;
+
+	static char rebuilt[sizeof(cgs.ncsStringData)];
+	int newOffsets[NCS_MAX];
+	for ( int i = 0; i < NCS_MAX; ++i ) newOffsets[i] = -1;
+	size_t used = 0;
+	for ( int i = 0; i < NCS_MAX; ++i ) {
+		const char *src = NULL;
+		if ( i == ncsIndex ) {
+			src = data;
+		} else if ( cgs.ncsStringOffsets[i] >= 0 &&
+		            cgs.ncsStringOffsets[i] < (int)sizeof(cgs.ncsStringData) ) {
+			src = cgs.ncsStringData + cgs.ncsStringOffsets[i];
+		}
+		if ( !src || !src[0] ) continue;
+		const size_t len = strlen(src) + 1;
+		if ( used + len > sizeof(rebuilt) ) {
+			CG_Printf( "^1ERROR: NCS string data overflow\n" );
+			return;
+		}
+		newOffsets[i] = (int)used;
+		memcpy( rebuilt + used, src, len );
+		used += len;
+	}
+	memcpy( cgs.ncsStringData, rebuilt, used );
+	memcpy( cgs.ncsStringOffsets, newOffsets, sizeof(newOffsets) );
+	cgs.ncsDataUsed = (int)used;
+	CG_NcsResourceRegister( ncsIndex );
+}
+
 static void CG_ServerCommand( void ) {
 	const char	*cmd;
 	char		text[MAX_STRING_CHARS];
@@ -2618,7 +2830,55 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+    if (!Q_stricmp(cmd, "xmod_drop")) {
+        // Leave the callback normally: some engines unload this DLL while
+        // unwinding trap_GetServerCommand. Never execute server text as a command.
+        if (!cg.demoPlayback && !cgs.localServer && !parazitDisconnectQueued) {
+            const bool acknowledged = trap_Argc() == 3;
+            char token[16];
+            Q_strncpyz(token, CG_Argv(1), sizeof(token));
+            if (acknowledged) {
+                for (const char* p = token; *p; ++p) if (*p < '0' || *p > '9') return;
+                if (!token[0]) return;
+            }
+            Com_sprintf(text, sizeof(text), "Server Disconnected - %s",
+                CG_Argv(acknowledged ? 2 : 1));
+            trap_Cvar_Set("com_errorMessage", text);
+            CG_Printf("%s\n", text);
+            parazitDisconnectQueued = true;
+            if (acknowledged) trap_SendClientCommand(va("xmod_dropack %s", token));
+            trap_SendConsoleCommand("disconnect\n");
+        }
+        return;
+    }
+    if (!Q_stricmp(cmd, "parazit_sync_started")) {
+        if (trap_Argc() == 2) {
+            const int request = ParazitNcsParseRequest(CG_Argv(1));
+            if (request > 0 && request == cgs.syncRequestId) cgs.syncRequestId = 0;
+        }
+        return;
+    }
+    if (!Q_stricmp(cmd, "ncsblock")) {
+        if (trap_Argc() == 3) {
+            const int epoch = ParazitNcsParseRequest(CG_Argv(1));
+            const int sequence = ParazitNcsParseRequest(CG_Argv(2));
+            if (epoch > 0 && sequence > 0) {
+                cgs.ncsAckEpoch = epoch;
+                cgs.ncsAckSequence = sequence;
+                cgs.ncsAckTime = trap_Milliseconds();
+                cgs.ncsAckRetries = 0;
+                trap_SendClientCommand(va("ncsack %d %d", epoch, sequence));
+            }
+        }
+        return;
+    }
+
     if (!strcmp(cmd, "parazitprofile")) { CG_PlayerProfile(); return; }
+    if (!strcmp(cmd, "parazitprofilemeta")) { CG_ParazitProfileMetaCommand(); return; }
+    if (!strcmp(cmd, "parazitweapon")) { CG_ParazitWeaponRowCommand(); return; }
+    if (!strcmp(cmd, "parazitmatch")) { CG_ParazitMatchRowCommand(); return; }
+    if (!strcmp(cmd, "xsecuritypanel")) { CG_ParazitSecurityPanelCommand(); return; }
+    if (!strcmp(cmd, "xadminpanel")) { CG_ParazitAdminPanelCommand(); return; }
     if (!strcmp(cmd, "przmvrotate")) { cg.mvRotate = true; return; }
     if (!strcmp(cmd, "parazitleaderboard")) { CG_ParazitLeaderboardCommand(); return; }
     if (!strcmp(cmd, "parazitmv")) { CG_ParazitMapVoteState(); return; }
@@ -2706,6 +2966,11 @@ static void CG_ServerCommand( void ) {
 
 	if ( !strcmp( cmd, "tinfo" ) ) {
 		CG_ParseTeamInfo();
+		return;
+	}
+
+	if ( !strcmp( cmd, "tinfo2" ) ) {
+		CG_ParseTeamInfoChunk();
 		return;
 	}
 
@@ -3086,6 +3351,15 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	// parazitWeather: dynamic weather for compatible maps (0 off, 1 rain, 2 snow).
+	if( !Q_stricmp( cmd, "parazitWeather" )) {
+		if( trap_Argc() >= 2 ) {
+			const int type = atoi( CG_Argv(1) );
+			if( type >= 0 && type <= 2 ) CG_ParazitSetWeather( type );
+		}
+		return;
+	}
+
 	if( !Q_stricmp( cmd, "reqforcespawn" ) ) {
 		if( cg_instanttapout.integer ) {
 			CG_ForceTapOut_f();
@@ -3164,53 +3438,13 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
-	// NCS (NitMod ConfigStrings): handle model/sound/shader/skin/character data
-	// Format: "ncs <ncsIndex> "<data>""
+	// Each pair carries one NCS resource. Original servers send one pair;
+	// newer servers may batch several pairs per reliable command.
 	if ( !Q_stricmp( cmd, "ncs" ) ) {
-		int ncsIndex = atoi( CG_Argv(1) );
-		const char *data = CG_Argv(2);
-
-		if ( ncsIndex < 0 || ncsIndex >= NCS_MAX ) {
-			CG_Printf( "^3WARNING: ncs index %d out of range\n", ncsIndex );
-			return;
-		}
-
-		// Store in NCS buffer (rebuild like NitMod does)
-		const char *oldData = CG_NcsConfigString( ncsIndex );
-		if ( strcmp( oldData, data ) != 0 ) {
-			// Rebuild NCS string data (like NitMod's nitrox_ConfigStringModified)
-			int oldOffsets[NCS_MAX];
-			memcpy( oldOffsets, cgs.ncsStringOffsets, sizeof(oldOffsets) );
-			char oldStringData[32000];
-			memcpy( oldStringData, cgs.ncsStringData, sizeof(oldStringData) );
-
-			memset( cgs.ncsStringOffsets, -1, sizeof(cgs.ncsStringOffsets) );
-			cgs.ncsDataUsed = 0;
-
-			for ( int i = 0; i < NCS_MAX; i++ ) {
-				const char *src;
-				if ( i == ncsIndex ) {
-					src = data;
-				} else if ( oldOffsets[i] >= 0 ) {
-					src = oldStringData + oldOffsets[i];
-				} else {
-					continue;
-				}
-				if ( !src[0] ) {
-					continue;
-				}
-				int len = strlen( src ) + 1;
-				if ( cgs.ncsDataUsed + len > (int)sizeof(cgs.ncsStringData) ) {
-					CG_Printf( "^1ERROR: NCS string data overflow\n" );
-					break;
-				}
-				cgs.ncsStringOffsets[i] = cgs.ncsDataUsed;
-				memcpy( cgs.ncsStringData + cgs.ncsDataUsed, src, len );
-				cgs.ncsDataUsed += len;
-			}
-
-			// Register the resource
-			CG_NcsResourceRegister( ncsIndex );
+		const int argc = trap_Argc();
+		for ( int arg = 1; arg + 1 < argc; arg += 2 ) {
+			const int ncsIndex = atoi( CG_Argv(arg) );
+			CG_ApplyNcsEntry( ncsIndex, CG_Argv(arg + 1) );
 		}
 		return;
 	}

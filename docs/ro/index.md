@@ -289,3 +289,7 @@ Setează ambele comenzi la 1 în configurația serverului pentru a menține auto
 - Molotov-ul foloseste acum un fitil si o infasurare din material textil, o flacara animata de 1,75 ori flacara fitilului bombei de geniu si fum discret in perspectiva proprie, la persoana a treia si in zbor.
 - Animatiile normale de moarte ruleaza complet inainte de inghetarea pozitiei finale; cadavrele continua animatiile neterminate fara o rotire sau inclinare brusca.
 - Clientii PRZAC actualizati raporteaza sume SHA-256 si starea Windows Authenticode cu rol consultativ. Increderea raportata de client nu anuleaza regulile de blocare sau permitere ale serverului.
+
+## 3.4.0 - Candidat de dezvoltare (nepublicat)
+
+Candidatul 3.4.0 restaureaza exact meniurile, fonturile, culorile, fundalurile, texturile, aspectul si brandingul PARAZIT-Clan din PARAZIT-Mod 3.2.6 Stable (din sursa si PK3-ul 3.2.6); noile ecrane si tema UI 3.4.0 au fost eliminate. Toate imbunatatirile backend 3.4.0 raman: stabilitatea serverului, transportul NCS/RPCS/XCS si chunking-ul `tinfo2` cu fallback legacy, protectia impotriva depasirii comenzilor reliable, corectiile hitbox/antilag, stabilitatea Omni-Bot, optimizarile SQLite, backend-ul Persistenta Profil 2.0 (arme, istoric meciuri, recorduri, asistenta, realizari, prestigiu, confidentialitate), imbunatatirile de securitate PRZAC si rapoartele CSV, comutatoarele pentru notificari si optimizarile de performanta. Aceasta nu este o versiune Stable publicata; consultati rapoartele de dezvoltare pentru starea validarii si testele runtime ramase.

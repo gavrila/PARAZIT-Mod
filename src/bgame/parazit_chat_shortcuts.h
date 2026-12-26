@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <string>
+#include <vector>
 
 namespace parazit {
 
@@ -182,6 +183,128 @@ inline std::string ExpandChatShortcuts(const std::string& input, char initialCol
                 position += 3;
                 continue;
             }
+        }
+        if (IsEtColorStart(input, position)) {
+            if (output.size() + 2 > limit) break;
+            output.push_back('^');
+            output.push_back(input[position + 1]);
+            chatColor = input[position + 1];
+            position += 2;
+            continue;
+        }
+        if (!AppendChatLiteral(output, input, position, limit, false)) break;
+    }
+    return output;
+}
+
+// Inserted custom-command values retain ET color codes but never control
+// characters, quotes, backslashes or command separators. Command substitution
+// therefore cannot inject extra console commands or break quoting.
+inline bool AppendCustomCommandValue(std::string& output, const std::string& value,
+                                     size_t limit) {
+    size_t position = 0;
+    while (position < value.size()) {
+        if (IsEtColorStart(value, position)) {
+            if (output.size() + 2 > limit) return false;
+            output.push_back('^');
+            output.push_back(value[position + 1]);
+            position += 2;
+            continue;
+        }
+        const size_t length = Utf8SequenceLength(value, position);
+        if (output.size() + length > limit) return false;
+        if (length == 1) {
+            const unsigned char c = static_cast<unsigned char>(value[position]);
+            if (c < 32 || c == 127 || c == ';') output.push_back(' ');
+            else if (c == '"') output.push_back('\'');
+            else if (c == '\\') output.push_back('/');
+            else output.push_back(value[position]);
+        } else {
+            output.append(value, position, length);
+        }
+        position += length;
+    }
+    return true;
+}
+
+// Shared custom-command expansion context. Existing commands.db placeholders
+// [1]..[9], [n] and [d] remain supported. When g_shortcuts is enabled and the
+// command is invoked by a connected player, every player chat shortcut uses
+// that player's live context. [d] conflict rule: a valid first-argument player
+// keeps the legacy target semantics; otherwise [d] is the chat "last killer"
+// shortcut. Without player context (RCON/server console), chat-only shortcuts
+// remain literal and legacy [n]/[d]/numeric placeholders keep legacy behavior.
+struct CustomCommandExpansion {
+    bool hasPlayer = false;
+    bool shortcutsEnabled = false;
+    bool hasLegacyTarget = false;
+    char initialColor = '7';
+    std::string legacyName = "Server";
+    std::string legacyTarget;
+    ChatShortcutValues chat;
+    std::vector<std::string> args; // index 0 -> [1], index 8 -> [9]
+};
+
+inline std::string ExpandCustomCommand(const std::string& input,
+                                       const CustomCommandExpansion& values,
+                                       size_t limit = 1000) {
+    if (limit == 0) return std::string();
+    char chatColor = (values.initialColor == '^' || values.initialColor == '\0') ? '7' : values.initialColor;
+    std::string output;
+    output.reserve(input.size() < limit ? input.size() : limit);
+    size_t position = 0;
+    while (position < input.size() && output.size() < limit) {
+        if (input[position] == '[' && position + 2 < input.size() &&
+            input[position + 2] == ']') {
+            const char letter = input[position + 1];
+            if (letter >= '1' && letter <= '9') {
+                const size_t index = static_cast<size_t>(letter - '1');
+                if (index < values.args.size()) {
+                    if (!AppendCustomCommandValue(output, values.args[index], limit)) break;
+                }
+                position += 3;
+                continue;
+            }
+            if (letter == 'n' || letter == 'N') {
+                if (values.shortcutsEnabled && values.hasPlayer) {
+                    const std::string value = ChatShortcutField(values.chat, CHAT_SHORTCUT_NAME);
+                    if (!AppendCustomCommandValue(output, value, limit)) break;
+                    if (output.size() + 2 > limit) break;
+                    output.push_back('^');
+                    output.push_back(chatColor);
+                } else if (!AppendCustomCommandValue(output, values.legacyName, limit)) {
+                    break;
+                }
+                position += 3;
+                continue;
+            }
+            if (letter == 'd' || letter == 'D') {
+                if (values.hasLegacyTarget) {
+                    if (!AppendCustomCommandValue(output, values.legacyTarget, limit)) break;
+                } else if (values.shortcutsEnabled && values.hasPlayer) {
+                    const std::string value = ChatShortcutField(values.chat, CHAT_SHORTCUT_KILLED);
+                    if (!AppendCustomCommandValue(output, value, limit)) break;
+                    if (output.size() + 2 > limit) break;
+                    output.push_back('^');
+                    output.push_back(chatColor);
+                }
+                // Legacy fallback: no target -> empty replacement.
+                position += 3;
+                continue;
+            }
+            const ChatShortcutKind kind = ChatShortcutKindFor(letter);
+            if (kind != CHAT_SHORTCUT_NONE && values.shortcutsEnabled && values.hasPlayer) {
+                const std::string value = ChatShortcutField(values.chat, kind);
+                if (!AppendCustomCommandValue(output, value, limit)) break;
+                if (IsPlayerNameShortcut(kind)) {
+                    if (output.size() + 2 > limit) break;
+                    output.push_back('^');
+                    output.push_back(chatColor);
+                }
+                position += 3;
+                continue;
+            }
+            // Disabled chat shortcut or unknown placeholder: preserve literal.
         }
         if (IsEtColorStart(input, position)) {
             if (output.size() + 2 > limit) break;

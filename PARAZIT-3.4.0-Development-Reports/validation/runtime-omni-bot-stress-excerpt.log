@@ -1,0 +1,27 @@
+# Sanitized excerpt from isolated ET:Legacy dedicated server runtime validation
+# Engine: ET:Legacy 2.86.2 win-x86 etlded.exe; isolated fs_homepath build/runtime-3.4.0-full/server-home
+# Local loopback 127.0.0.1:28153; Omni-bot 0.93 runtime copied from installed ET:Legacy legacy/omni-bot
+# Final local package build/release-3.4.0-final (SHA-256 4ca9beb3d3299ff447f110f3bbd546a5344daea9fb9ec40ef101e9c3f0cca1dd)
+# Stress: 60 Omni-bot clients (sv_maxclients 64) across map_restart and map change
+
+       0 Omni-bot: ^2Looking for .\omni-bot\omnibot_et.dll, found.
+       0 ^2Omni-bot 0.93 initialized in 2.81 seconds.
+    9400 ClientBegin: 1
+   14400 ClientBegin: 2
+   19400 ClientBegin: 3
+   24400 ClientBegin: 4
+   25200 Rcon from 127.0.0.1:65111: omnibot_playing
+   25500 Rcon from 127.0.0.1:65112: map_restart
+   25600 Omni-bot: ^2Looking for .\omni-bot\omnibot_et.dll, found.
+   25600 ^2Omni-bot 0.93 initialized in 0.19 seconds.
+   25600 ClientBegin: 1
+   25600 ClientBegin: 2
+   25600 ClientBegin: 3
+   25600 ClientBegin: 4
+   35000 ClientBegin: 5
+   39500 Rcon from 127.0.0.1:59883: map_restart
+   52300 Rcon from 127.0.0.1:55045: omnibot_playing
+   53600 Rcon from 127.0.0.1:55048: map_restart
+   96250 Rcon from 127.0.0.1:56114: omnibot_playing
+   96550 Rcon from 127.0.0.1:56115: map_restart
+  127200 Rcon from 127.0.0.1:57025: quit

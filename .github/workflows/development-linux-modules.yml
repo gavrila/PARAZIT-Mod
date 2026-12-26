@@ -50,6 +50,13 @@ jobs:
           "$RUNNER_TEMP/rules"
           g++ -std=c++17 -Isrc tests/forced_cvars_test.cpp -o "$RUNNER_TEMP/forced-cvars"
           "$RUNNER_TEMP/forced-cvars"
+          g++ -std=c++17 -Isrc tests/parazit_ncs_transport_test.cpp -o "$RUNNER_TEMP/parazit-ncs-transport"
+          "$RUNNER_TEMP/parazit-ncs-transport"
+          g++ -std=c++17 -Isrc tests/parazit_stability_rules_test.cpp -o "$RUNNER_TEMP/parazit-stability-rules"
+          "$RUNNER_TEMP/parazit-stability-rules"
+          python3 tests/stability_audit_test.py
+          python3 tests/omnibot_stability_test.py
+          python3 tests/hotpath_regression_test.py
       - uses: actions/upload-artifact@v7
         with:
           name: development-linux64-modules

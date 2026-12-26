@@ -289,3 +289,7 @@ Ustaw obie opcje na 1 w konfiguracji serwera, aby automatycznie uzupełniać mak
 - Molotow ma teraz oryginalny materialowy knot i owijke, animowany plomien 1,75 razy wiekszy od plomienia zapalnika bomby inzyniera oraz subtelny dym w widoku pierwszej osoby, trzeciej osoby i w locie.
 - Normalne animacje smierci odtwarzaja sie w calosci, a nastepnie zatrzymuja na pasujacej pozycji koncowej; zwloki kontynuuja przerwana animacje bez naglowego przechylenia lub obrotu.
 - Zaktualizowani klienci PRZAC raportuja skroty SHA-256 i doradczy status Windows Authenticode. Zaufanie zgloszone przez klienta nigdy nie omija regul blokujacych ani zezwalajacych serwera.
+
+## 3.4.0 Kandydat rozwojowy (niepublikowany)
+
+Kandydat 3.4.0 przywraca dokladnie oryginalne menu, czcionki, kolory, tla, tekstury, uklad i branding PARAZIT-Clan z PARAZIT-Mod 3.2.6 Stable (ze zrodel i PK3 3.2.6); nowe ekrany i motyw UI 3.4.0 zostaly usuniete. Wszystkie ulepszenia backendu 3.4.0 pozostaja: stabilnosc serwera, transport NCS/RPCS/XCS i dzielenie `tinfo2` z fallbackiem legacy, ochrona przed przekroczeniem polecen reliable, poprawki hitbox/antylag, stabilnosc Omni-Bot, optymalizacje SQLite, backend trwalego Profilu 2.0 (bronie, historia meczow, rekordy, asysty, osiagniecia, prestiz, prywatnosc), ulepszenia bezpieczenstwa PRZAC i raporty CSV, przelaczniki powiadomien oraz optymalizacje wydajnosci. To nie jest opublikowane wydanie Stable; szczegoly walidacji i pozostale testy runtime znajduja sie w raportach rozwojowych.

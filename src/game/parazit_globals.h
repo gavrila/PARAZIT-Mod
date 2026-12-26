@@ -43,6 +43,7 @@ void restorePlayerReconnect(int slot);
 void resetPlayerReconnects(bool restart);
 int authenticatedPlayerId(int slot);
 void recordProgressKill(int attacker, int victim);
+void recordPlayerAssist(int slot);
 void sendPlayerProfile(int slot);
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <bgame/impl.h>
+#include <bgame/parazit_stability_rules.h>
 #include <game/parazit_review.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
@@ -11,6 +12,7 @@
 #include <game/g_geoip.h>
 #include <game/g_weaponscripts.h>
 #include <game/vpn_globals.h>
+#include <game/parazit_roadmap.h>
 
 // Forward declaration for Bot_Event_EntityCreated (defined in g_etbot_interface.cpp)
 void Bot_Event_EntityCreated(gentity_t *pEnt);
@@ -501,6 +503,41 @@ vmCvar_t        g_allowDropWeapon;   // Allow players to drop their primary weap
 // OS/Architecture support
 vmCvar_t        g_oss;               // Supported OS/architecture bitflags for server browser
 
+// PARAZIT 3.5.0 gameplay & performance settings
+vmCvar_t        g_parazitAssistXP;
+vmCvar_t        g_parazitKillstreakXP;
+vmCvar_t        g_parazitKillstreakEvery;
+vmCvar_t        g_parazitSquadBonus;
+vmCvar_t        g_parazitSquadRadius;
+vmCvar_t        g_parazitSquadXP;
+vmCvar_t        g_parazitWeather;
+vmCvar_t        g_parazitLMSAnnounce;
+vmCvar_t        g_parazitLMSRewardXP;
+vmCvar_t        g_parazitDestructibles;
+vmCvar_t        g_parazitBalanceMinPlayers;
+vmCvar_t        g_parazitBalanceUseElo;
+vmCvar_t        g_parazitRotationUseRating;
+vmCvar_t        g_parazitMapRating;
+vmCvar_t        g_parazitPerfStats;
+
+// PARAZIT 3.6.0 competitive & progression settings
+vmCvar_t        g_parazitSeasonDays;
+vmCvar_t        g_parazitRanked;
+vmCvar_t        g_parazitEloK;
+vmCvar_t        g_parazitClans;
+vmCvar_t        g_parazitDailyReward;
+vmCvar_t        g_parazitWeeklyReward;
+
+// PARAZIT 3.7.0 server management & online services settings
+vmCvar_t        g_parazitEventLog;
+vmCvar_t        g_parazitAuditLog;
+vmCvar_t        g_parazitDiscordEvents;
+vmCvar_t        g_parazitDiscordMaxRetries;
+vmCvar_t        g_parazitDiscordRateLimitMs;
+vmCvar_t        g_parazitDiscordPrefix;
+vmCvar_t        g_parazitDiscordThreadName;
+vmCvar_t        g_parazitDiscordWebhook;
+
 /*********************
 * End Parazit Cvars   *
 *********************/
@@ -688,10 +725,46 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitAmmoDrop, "g_parazitAmmoDrop", "0", CVAR_ARCHIVE },
     { &g_parazitAmmoDropLifetime, "g_parazitAmmoDropLifetime", "15", CVAR_ARCHIVE },
 
+    // PARAZIT 3.5.0 gameplay and performance (all disabled by default)
+    { &g_parazitAssistXP, "g_parazitAssistXP", "0", CVAR_ARCHIVE },
+    { &g_parazitKillstreakXP, "g_parazitKillstreakXP", "0", CVAR_ARCHIVE },
+    { &g_parazitKillstreakEvery, "g_parazitKillstreakEvery", "5", CVAR_ARCHIVE },
+    { &g_parazitSquadBonus, "g_parazitSquadBonus", "0", CVAR_ARCHIVE },
+    { &g_parazitSquadRadius, "g_parazitSquadRadius", "512", CVAR_ARCHIVE },
+    { &g_parazitSquadXP, "g_parazitSquadXP", "2", CVAR_ARCHIVE },
+    { &g_parazitWeather, "g_parazitWeather", "0", CVAR_ARCHIVE },
+    { &g_parazitLMSAnnounce, "g_parazitLMSAnnounce", "0", CVAR_ARCHIVE },
+    { &g_parazitLMSRewardXP, "g_parazitLMSRewardXP", "5", CVAR_ARCHIVE },
+    { &g_parazitDestructibles, "g_parazitDestructibles", "0", CVAR_ARCHIVE },
+    { &g_parazitBalanceMinPlayers, "g_parazitBalanceMinPlayers", "2", CVAR_ARCHIVE },
+    { &g_parazitBalanceUseElo, "g_parazitBalanceUseElo", "0", CVAR_ARCHIVE },
+    { &g_parazitRotationUseRating, "g_parazitRotationUseRating", "0", CVAR_ARCHIVE },
+    { &g_parazitMapRating, "g_parazitMapRating", "0", CVAR_ARCHIVE },
+    { &g_parazitPerfStats, "g_parazitPerfStats", "0", CVAR_ARCHIVE },
+
+    // PARAZIT 3.6.0 competitive and progression (progression storage remains opt-in via g_parazitPersistentStats)
+    { &g_parazitSeasonDays, "g_parazitSeasonDays", "30", CVAR_ARCHIVE },
+    { &g_parazitRanked, "g_parazitRanked", "0", CVAR_ARCHIVE },
+    { &g_parazitEloK, "g_parazitEloK", "32", CVAR_ARCHIVE },
+    { &g_parazitClans, "g_parazitClans", "0", CVAR_ARCHIVE },
+    { &g_parazitDailyReward, "g_parazitDailyReward", "0", CVAR_ARCHIVE },
+    { &g_parazitWeeklyReward, "g_parazitWeeklyReward", "0", CVAR_ARCHIVE },
+
+    // PARAZIT 3.7.0 online services (event and Discord export disabled by default)
+    { &g_parazitEventLog, "g_parazitEventLog", "0", CVAR_ARCHIVE },
+    { &g_parazitAuditLog, "g_parazitAuditLog", "0", CVAR_ARCHIVE },
+    { &g_parazitDiscordEvents, "g_parazitDiscordEvents", "0", CVAR_ARCHIVE },
+    { &g_parazitDiscordMaxRetries, "g_parazitDiscordMaxRetries", "3", CVAR_ARCHIVE },
+    { &g_parazitDiscordRateLimitMs, "g_parazitDiscordRateLimitMs", "1200", CVAR_ARCHIVE },
+    { &g_parazitDiscordPrefix, "g_parazitDiscordPrefix", "", CVAR_ARCHIVE },
+    { &g_parazitDiscordThreadName, "g_parazitDiscordThreadName", "", CVAR_ARCHIVE },
+    { &g_parazitDiscordWebhook, "g_parazitDiscordWebhook", "", CVAR_ARCHIVE },
+
     // Some useful mod-info cvars.
     { NULL, "mod_binary",  PARAZIT_buildTarget, CVAR_SERVERINFO | CVAR_ROM },
     { NULL, "mod_url",     PARAZIT_website,     CVAR_SERVERINFO | CVAR_ROM },
     { NULL, "mod_version", PARAZIT_version,     CVAR_SERVERINFO | CVAR_ROM },
+    { NULL, "parazit_syncAck", "1",              CVAR_SERVERINFO | CVAR_ROM },
 
     // OS/Architecture support for server browser
     { &g_oss, "g_oss", PARAZIT_OSS_DEFAULT, CVAR_SERVERINFO },
@@ -2104,13 +2177,29 @@ char *strcut( char *dest, char *src, int num ) {
 	return src;
 }
 
-//g_{axies,allies}mapxp overflows and crashes the server
+// Keep both legacy ROM cvars within the VM buffer. The numbered chunks
+// remain authoritative. Drop whole maps in pairs, never individual skills.
+static void publishMapXP( void ) {
+	char axis[MAX_STRING_CHARS];
+	char allies[MAX_STRING_CHARS];
+	ParazitTrimMapXpHistory( level.axisMapsXP, axis, sizeof(axis), SK_NUM_SKILLS,
+		MAX_CVAR_VALUE_STRING - 1 );
+	ParazitTrimMapXpHistory( level.alliedMapsXP, allies, sizeof(allies), SK_NUM_SKILLS,
+		MAX_CVAR_VALUE_STRING - 1 );
+	trap_Cvar_Set( "g_axismapxp", axis[0] ? axis : "0" );
+	trap_Cvar_Set( "g_alliedmapxp", allies[0] ? allies : "0" );
+}
+
+// g_{axies,allies}mapxp overflows and crashes the server
 void bani_clearmapxp( void ) {
 	level.axisMapsXP[0] = '\0';
 	level.alliedMapsXP[0] = '\0';
+	publishMapXP();
 
-	trap_Cvar_Set( va( "%s_axismapxp0", GAMEVERSION ), "" );
-	trap_Cvar_Set( va( "%s_alliedmapxp0", GAMEVERSION ), "" );
+	for ( int index = 0; index <= (int)((sizeof(level.axisMapsXP) - 1) / SNIPSIZE); ++index ) {
+		trap_Cvar_Set( va( "%s_axismapxp%i", GAMEVERSION, index ), "" );
+		trap_Cvar_Set( va( "%s_alliedmapxp%i", GAMEVERSION, index ), "" );
+	}
 
 	// Only broadcast if we're past init (clients get XCS data via deferred sends during init)
 	if ( level.numConnectedClients > 0 ) {
@@ -2122,12 +2211,17 @@ void bani_clearmapxp( void ) {
 void bani_storemapxp( void ) {
 	char u[MAX_STRING_CHARS];
 	char *k;
+	char token[SK_NUM_SKILLS][16];
+	const char *tokens[SK_NUM_SKILLS];
 	int i, j;
 
 	//axis
 	for( i = 0; i < SK_NUM_SKILLS; i++ ) {
-		Q_strcat( level.axisMapsXP, sizeof( level.axisMapsXP ), va( " %i", (int)level.teamXP[ i ][ 0 ] ) );
+		Com_sprintf( token[i], sizeof(token[i]), "%i", (int)level.teamXP[ i ][ 0 ] );
+		tokens[i] = token[i];
 	}
+	ParazitAppendMapXpHistory( level.axisMapsXP, tokens, SK_NUM_SKILLS,
+		level.axisMapsXP, sizeof(level.axisMapsXP), MAX_STRING_CHARS - 24 );
 	// Broadcast axis XP data to all clients
 	trap_SendServerCommand( -1, va("xcs a \"%s\"", level.axisMapsXP) );
 
@@ -2135,8 +2229,8 @@ void bani_storemapxp( void ) {
 	k = strcut( u, level.axisMapsXP, SNIPSIZE );
 	while( strlen( u ) ) {
 		//"to be continued..."
-		if( strlen( u ) == SNIPSIZE ) {
-			strcat( u, "+" );
+		if( *k ) {
+			Q_strcat( u, sizeof(u), "+" );
 		}
 		trap_Cvar_Set( va( "%s_axismapxp%i", GAMEVERSION, j ), u );
 		j++;
@@ -2145,8 +2239,11 @@ void bani_storemapxp( void ) {
 
 	//allies
 	for( i = 0; i < SK_NUM_SKILLS; i++ ) {
-		Q_strcat( level.alliedMapsXP, sizeof( level.alliedMapsXP ), va( " %i", (int)level.teamXP[ i ][ 1 ] ) );
+		Com_sprintf( token[i], sizeof(token[i]), "%i", (int)level.teamXP[ i ][ 1 ] );
+		tokens[i] = token[i];
 	}
+	ParazitAppendMapXpHistory( level.alliedMapsXP, tokens, SK_NUM_SKILLS,
+		level.alliedMapsXP, sizeof(level.alliedMapsXP), MAX_STRING_CHARS - 24 );
 	// Broadcast allied XP data to all clients
 	trap_SendServerCommand( -1, va("xcs b \"%s\"", level.alliedMapsXP) );
 
@@ -2154,41 +2251,49 @@ void bani_storemapxp( void ) {
 	k = strcut( u, level.alliedMapsXP, SNIPSIZE );
 	while( strlen( u ) ) {
 		//"to be continued..."
-		if( strlen( u ) == SNIPSIZE ) {
-			strcat( u, "+" );
+		if( *k ) {
+			Q_strcat( u, sizeof(u), "+" );
 		}
 		trap_Cvar_Set( va( "%s_alliedmapxp%i", GAMEVERSION, j ), u );
 		j++;
 		k = strcut( u, k, SNIPSIZE );
 	}
+	publishMapXP();
+}
+
+static void readMapXP( const char *team, char *dest, size_t capacity ) {
+	size_t used = 0;
+	dest[0] = '\0';
+	for ( int index = 0; index <= (int)((capacity - 1) / SNIPSIZE); ++index ) {
+		char chunk[MAX_STRING_CHARS];
+		trap_Cvar_VariableStringBuffer( va("%s_%smapxp%i", GAMEVERSION, team, index),
+			chunk, sizeof(chunk) );
+		size_t length = strlen( chunk );
+		bool more = length == SNIPSIZE + 1 && chunk[SNIPSIZE] == '+';
+		if ( more ) length--;
+		if ( length > SNIPSIZE || length >= capacity - used ) {
+			G_Printf("Invalid campaign XP history for %s\n", team);
+			dest[0] = '\0';
+			return;
+		}
+		memcpy( dest + used, chunk, length );
+		used += length;
+		dest[used] = '\0';
+		if ( !more ) return;
+	}
 }
 
 void bani_getmapxp( void ) {
-	int j;
-	char s[MAX_STRING_CHARS];
-	char t[MAX_STRING_CHARS];
-
-	j = 0;
-	trap_Cvar_VariableStringBuffer( va( "%s_axismapxp%i", GAMEVERSION, j ), s, sizeof(s) );
-	//reassemble string...
-	while( strrchr( s, '+' ) ) {
-		j++;
-		*strrchr( s, '+' ) = (char)0;
-		trap_Cvar_VariableStringBuffer( va( "%s_axismapxp%i", GAMEVERSION, j ), t, sizeof(t) );
-		strcat( s, t );
-	}
-	Q_strncpyz( level.axisMapsXP, s, sizeof(level.axisMapsXP) );
-
-	j = 0;
-	trap_Cvar_VariableStringBuffer( va( "%s_alliedmapxp%i", GAMEVERSION, j ), s, sizeof(s) );
-	//reassemble string...
-	while( strrchr( s, '+' ) ) {
-		j++;
-		*strrchr( s, '+' ) = (char)0;
-		trap_Cvar_VariableStringBuffer( va( "%s_alliedmapxp%i", GAMEVERSION, j ), t, sizeof(t) );
-		strcat( s, t );
-	}
-	Q_strncpyz( level.alliedMapsXP, s, sizeof(level.alliedMapsXP) );
+	char trimmed[MAX_STRING_CHARS];
+	readMapXP( "axis", level.axisMapsXP, sizeof(level.axisMapsXP) );
+	readMapXP( "allied", level.alliedMapsXP, sizeof(level.alliedMapsXP) );
+	ParazitTrimMapXpHistory( level.axisMapsXP, trimmed, sizeof(trimmed), SK_NUM_SKILLS,
+		MAX_STRING_CHARS - 24 );
+	Q_strncpyz( level.axisMapsXP, trimmed, sizeof(level.axisMapsXP) );
+	ParazitTrimMapXpHistory( level.alliedMapsXP, trimmed, sizeof(trimmed), SK_NUM_SKILLS,
+		MAX_STRING_CHARS - 24 );
+	Q_strncpyz( level.alliedMapsXP, trimmed, sizeof(level.alliedMapsXP) );
+	publishMapXP();
 }
 
 /*
@@ -2316,9 +2421,11 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
     przac::Server::init();  // Timers use this map's initialized server time.
     vpnblocker::init();
 
-	// Initialize per-client NCS pending state (no pending sends)
+	// Initialize per-client NCS/XCS pending state (no pending sends)
 	for ( i = 0; i < MAX_CLIENTS; i++ ) {
-		level.ncsPendingNext[i] = -1;
+		memset(&level.ncsClient[i], 0, sizeof(level.ncsClient[i]));
+		level.xcsPendingPhase[i] = -1;
+        SEngine::clearClientDrop(i);
 	}
 
 	for( i =0; i < level.numConnectedClients; i++ ) {
@@ -2407,7 +2514,12 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	G_ParseCampaigns();
 	if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
-		if( g_campaigns[level.currentCampaign].current == 0 || level.newCampaign ) {
+        if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
+            level.currentCampaign >= MAX_CAMPAIGNS) {
+            G_Printf("^3Campaign data unavailable for '%s'; waiting for gametype fallback.\n",
+                level.rawmapname);
+            level.currentCampaign = -1;
+        } else if( g_campaigns[level.currentCampaign].current == 0 || level.newCampaign ) {
 			trap_Cvar_Set( "g_axiswins", "0" );
 			trap_Cvar_Set( "g_alliedwins", "0" );
 
@@ -2652,6 +2764,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	parazit::initParazit();
     G_InitMapRecords();
     antirush::init();
+    parazit::roadmap::onGameInit();
 
 	// Clear NCS dirty flags from init-time model/sound/shader registration.
 	// Each connecting client receives full NCS data via deferred G_ProcessPendingCommands.
@@ -2677,6 +2790,7 @@ G_ShutdownGame
 */
 void G_ShutdownGame( int restart ) {
 	G_ParazitEndRandomEvent();
+    parazit::roadmap::onGameShutdown();
 
     antirush::shutdown();
 
@@ -3340,7 +3454,15 @@ void PRZRosterFrame() {
     }
 
     const int total = playing[TEAM_AXIS] + playing[TEAM_ALLIES];
-    if ((botTarget > 0 || mapTarget) && g_OmniBotEnable.integer) {
+    if (!g_OmniBotEnable.integer || !IsOmnibotLoaded()) {
+        // Drop any managed fill bots if Omni-bot was disabled or unloaded
+        // during the map; carried bots are also rejected in ClientConnect.
+        for (int team = 0; team < TEAM_NUM_TEAMS; ++team) {
+            if (fillBot[team] >= 0)
+                trap_DropClient(fillBot[team], "Omni-bot disabled", 0);
+        }
+        level.parazitRosterDifficulty = 0;
+    } else if (botTarget > 0 || mapTarget) {
         if (difficulty >= 1 && difficulty <= 6 && difficulty != level.parazitRosterDifficulty &&
             Bot_Interface_SetManagedDifficulty(difficulty)) level.parazitRosterDifficulty = difficulty;
         int reserve = trap_Cvar_VariableIntegerValue("g_parazitBotReserve");
@@ -3381,6 +3503,9 @@ void PRZRosterFrame() {
     const int* population = countBots ? playing : humans;
     const int threshold = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBalanceThreshold"), 2, MAX_CLIENTS);
     const int skillThreshold = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBalanceSkill"), 0, 100);
+    const int minPlayers = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitBalanceMinPlayers"), 2, MAX_CLIENTS);
+    if (humans[TEAM_AXIS] + humans[TEAM_ALLIES] < minPlayers) return;
+    const bool useEloBalance = trap_Cvar_VariableIntegerValue("g_parazitBalanceUseElo") != 0;
     const team_t larger = population[TEAM_AXIS] >= population[TEAM_ALLIES] ? TEAM_AXIS : TEAM_ALLIES;
     const team_t smaller = larger == TEAM_AXIS ? TEAM_ALLIES : TEAM_AXIS;
     const auto canMove = [&](int slot) {
@@ -3414,7 +3539,13 @@ void PRZRosterFrame() {
             }
             kills = std::clamp<int64_t>(kills, 0, 1000000000);
             deaths = std::clamp<int64_t>(deaths, 0, 1000000000);
-            skill[i] = static_cast<int>(100 * (kills + 2) / (kills + deaths + 4));
+            int computedSkill = static_cast<int>(100 * (kills + 2) / (kills + deaths + 4));
+            if (useEloBalance && user && parazit::g_database) {
+                int elo = 1000, eloMatches = 0;
+                if (parazit::g_database->readPlayerElo(user, elo, eloMatches) && eloMatches > 0)
+                    computedSkill = std::clamp((elo - 500) / 20, 0, 100);
+            }
+            skill[i] = computedSkill;
             teamSkill[session.sessionTeam] += skill[i];
         }
         const int difference = teamSkill[TEAM_AXIS] - teamSkill[TEAM_ALLIES];
@@ -3626,7 +3757,8 @@ bool PRZRotationExit() {
     const int minimumAge = std::clamp(trap_Cvar_VariableIntegerValue("g_parazitRotationMinAge"), 0, 12);
     const int historyCutoff = minimumAge + (MVContains(history, level.rawmapname) ? 1 : 0);
     const bool popularity = trap_Cvar_VariableIntegerValue("g_parazitRotationPopularity") != 0;
-    const bool weighted = *weights || popularity;
+    const bool ratingWeight = trap_Cvar_VariableIntegerValue("g_parazitRotationUseRating") != 0;
+    const bool weighted = *weights || popularity || ratingWeight;
     char first[MAX_QPATH]={}, next[MAX_QPATH]={};
     int cumulative = 0;
     std::set<std::string> weightedMaps;
@@ -3666,6 +3798,12 @@ bool PRZRotationExit() {
             }
             if (popularity && parazit::g_database)
                 weight += std::clamp(parazit::g_database->mapPopularity(name), 0, 100);
+            if (trap_Cvar_VariableIntegerValue("g_parazitRotationUseRating") && parazit::g_database) {
+                double average = 0.0;
+                int votes = 0;
+                if (parazit::g_database->readMapRating(name, average, votes) && votes > 0)
+                    weight += std::clamp(static_cast<int>(average * 10.0 + 0.5), 0, 50);
+            }
             cumulative += weight;
             if (double(rand()) * cumulative < double(weight) * (RAND_MAX + 1.0))
                 Q_strncpyz(first,name,sizeof(first));
@@ -3735,8 +3873,10 @@ void BeginIntermission( void ) {
 	char winnerInfo[MAX_STRING_CHARS];
 	trap_GetConfigstring(CS_MULTI_MAPWINNER, winnerInfo, sizeof(winnerInfo));
 	const char* winner = Info_ValueForKey(winnerInfo, "winner");
-	parazit::finishPlayerStatistics(!strcmp(winner, "0") ? TEAM_AXIS :
-	                            !strcmp(winner, "1") ? TEAM_ALLIES : TEAM_FREE);
+	const int winningTeam = !strcmp(winner, "0") ? TEAM_AXIS :
+	                        !strcmp(winner, "1") ? TEAM_ALLIES : TEAM_FREE;
+	parazit::finishPlayerStatistics(winningTeam);
+	parazit::roadmap::onMatchFinished(winningTeam);
     cvars::gameState.set( GS_INTERMISSION );
 
 	FindIntermissionPoint();
@@ -3776,6 +3916,13 @@ void ExitLevel (void) {
 	if (MVExit()) { /* winning map queued */ }
 	else if (PRZRotationExit()) { /* population-aware map queued */ }
 	else if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
+        if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
+            level.currentCampaign >= MAX_CAMPAIGNS) {
+            trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
+            level.changemap = NULL;
+            level.intermissiontime = 0;
+            return;
+        }
 		g_campaignInfo_t *campaign = &g_campaigns[level.currentCampaign];
 
 		if( campaign->current + 1 < campaign->mapCount ) {
@@ -3966,7 +4113,9 @@ void LogExit( const char *string ) {
 		if ( !g_currentRound.integer ) {
 			if ( winner == defender ) {
 				// if the defenders won, use default timelimit
-				trap_Cvar_Set( "g_nextTimeLimit", va( "%f", g_timelimit.value ) );
+				char limit[MAX_CVAR_VALUE_STRING];
+				trap_Cvar_VariableStringBuffer( "timelimit", limit, sizeof(limit) );
+				trap_Cvar_Set( "g_nextTimeLimit", limit );
 			}
 			else {
 				// use remaining time as next timer
@@ -3994,11 +4143,14 @@ void LogExit( const char *string ) {
 		trap_GetConfigstring( CS_MULTI_MAPWINNER, cs, sizeof(cs) );
 		winner = atoi( Info_ValueForKey( cs, "winner" ) );
 
-		if( winner == 0 ) {
+        const bool validCampaign = level.currentCampaign >= 0 &&
+            level.currentCampaign < level.campaignCount &&
+            level.currentCampaign < MAX_CAMPAIGNS;
+		if( validCampaign && winner == 0 ) {
 			g_axiswins.integer |= (1 << g_campaigns[level.currentCampaign].current);
 			trap_Cvar_Set( "g_axiswins", va( "%i", g_axiswins.integer ) );
 			trap_Cvar_Update( &g_axiswins );
-		} else if( winner == 1 ) {
+		} else if( validCampaign && winner == 1 ) {
 			g_alliedwins.integer |= (1 << g_campaigns[level.currentCampaign].current);
 			trap_Cvar_Set( "g_alliedwins", va( "%i", g_alliedwins.integer ) );
 			trap_Cvar_Update( &g_alliedwins );
@@ -4986,6 +5138,7 @@ static void G_ParazitRandomEventsFrame( void ) {
 
 void G_RunFrame( int levelTime ) {
     stats::frame.sample( 1 );
+    parazit::roadmap::onFrame();
 
     if (process.pendingReload) {
         // clear
@@ -5091,6 +5244,9 @@ void G_RunFrame( int levelTime ) {
 		G_RunEntity( &g_entities[ i ], msec );
 	}
 
+    // Deliver queued client disconnects after reliable acknowledgement.
+    SEngine::processClientDrops();
+
     // prune global ghosts.
     AbstractHitModel::ghostPrune();
 
@@ -5123,10 +5279,12 @@ void G_RunFrame( int levelTime ) {
 	G_UpdateTeamMapData();
 
 	if(level.gameManager) {
-		level.gameManager->s.otherEntityNum = MAX_TEAM_LANDMINES - G_CountTeamLandmines(TEAM_AXIS);
-		level.gameManager->s.otherEntityNum2 = MAX_TEAM_LANDMINES - G_CountTeamLandmines(TEAM_ALLIES);
-		level.gameManager->s.effect1Time = MAX_TEAM_TRIPMINES - G_CountTeamTripmines(TEAM_AXIS);
-		level.gameManager->s.effect2Time = MAX_TEAM_TRIPMINES - G_CountTeamTripmines(TEAM_ALLIES);
+		int landmines[4], tripmines[4];
+		G_CountTeamExplosives(landmines, tripmines);
+		level.gameManager->s.otherEntityNum = MAX_TEAM_LANDMINES - landmines[TEAM_AXIS];
+		level.gameManager->s.otherEntityNum2 = MAX_TEAM_LANDMINES - landmines[TEAM_ALLIES];
+		level.gameManager->s.effect1Time = MAX_TEAM_TRIPMINES - tripmines[TEAM_AXIS];
+		level.gameManager->s.effect2Time = MAX_TEAM_TRIPMINES - tripmines[TEAM_ALLIES];
 	}
 
 	// Jaybird - Parazit per-server-frame stuff.

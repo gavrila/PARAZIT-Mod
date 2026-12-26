@@ -147,7 +147,12 @@ resplits color pairs or UTF-8 characters and never recursively expands text
 introduced by a shortcut. Stored player references are connection-scoped and
 reset to `nobody` after disconnect or slot reuse; `[p]` never discloses enemy
 or spectator names. Disable with `set g_shortcuts "0"` if a server prefers
-pure literal chat.
+pure literal chat. The same shared expansion is used inside `commands.db` custom
+commands invoked by a player while `g_shortcuts 1`, including `[n]` color
+restoration and the legacy `[1]`..`[9]` argument placeholders. A valid
+first-argument player keeps the legacy `[d]` target semantics; otherwise `[d]`
+is the "last killer" chat shortcut. RCON/server-console invocation has no player
+context and leaves chat-only shortcuts literal.
 
 ### Engineer sandbags (3.1.9)
 
@@ -160,3 +165,37 @@ Client: `/seta cg_parazitTracerHD 1` for the optional original gradient on exist
 ### Tactical Ping (3.2.0)
 
 Enable `set g_parazitTacticalPing "1"` on the test server. Players can use `/vsay_team TacticalPing` or `/tacticalping`, or bind a preferred key to `vsay_team TacticalPing`. This is a fixed map-surface ping, not a player tracking marker. The sender and live teammates receive one five-second marker and a team chat notice; ignored senders, spectators and enemies receive nothing. Client `cg_parazitTacticalPing 1` controls presentation. No new voice audio.
+
+## 3.4.0 Development candidate - restored 3.2.6 interface, Profile 2.0 backend and operations
+
+The 3.4.0 candidate keeps the 3.2.6 gameplay baseline and the original 3.2.6 Stable menus and visual interface. It is not published as Stable; see `PARAZIT-3.4.0-Development-Reports/README.md` for what was compiled, tested and left for runtime validation.
+
+### Interface and menus
+
+- The main menu, in-game menu, Limbo menu, vote menu, key bindings, graphics/display settings, HUD options, general options, controls, fonts, colors, backgrounds, textures, layout and PARAZIT-Clan branding are restored directly from PARAZIT-Mod 3.2.6 Stable (`pak/ui` and `src/ui/ui_main.cpp` match the 3.2.6 Stable source/PK3 assets exactly).
+- The 3.4.0 redesign theme (`ui/prz340/`), unified hub (`parazit_hub.menu`), HUD editor widgets, crosshair selector, client CVAR configurator and graphics profile presets were removed; 3.4.0 keeps the original 3.2.6 menus unchanged.
+- All 3.4.0 server/client backend improvements remain: stability fixes, NCS/XCS/RPCS transport and `tinfo2` chunking/legacy fallback, reliable command overflow protection, hitbox and antilag improvements, Omni-Bot lifecycle fixes, SQLite optimizations, Profile 2.0 data backend and PRZAC security/CSV reports.
+
+### Player Profile 2.0 backend
+
+- Existing `parazit.db` data is preserved; additive tables are created with `PRAGMA user_version = 2`: `player_meta`, `player_records`, `player_weapon_stats`, `match_history` and `player_achievements`.
+- Eligible persisted matches record per-weapon kills/headshots/hits/shots, newest-first match history (default 200 rows per account, `g_parazitMatchHistoryLimit` clamped 10-2000), personal records and assists. Lifetime totals and progression logic remain in the existing tables and are saved in transactions.
+- Achievements unlock with configurable thresholds: `g_parazitAchKills1` (100), `g_parazitAchKills2` (500), `g_parazitAchKills3` (1000), `g_parazitAchHeadshots` (50), `g_parazitAchAssists` (25), `g_parazitAchWins` (25), `g_parazitAchKillstreak` (5), `g_parazitAchPlaytimeHours` (10), `g_parazitAchPrestige` (1). Achievement unlocks are idempotent.
+- The Player Profile customize/settings page exposes the original 3.2.6 profile controls. The 3.4.0 backend additionally supports `parazit_profile_prestige`: each prestige requires one completed 12-rank cycle (`g_parazitRankStep * 12` eligible kills); the server validates the claim and prestige is permanent without resetting lifetime statistics.
+- Privacy is stored in `player_meta.privacy_mask`: 0 public, 1 hide from leaderboards, 2 reserved for history privacy, 3 both. The leaderboard query excludes mask bit 0; profile save accepts the optional fourth privacy argument while older three-argument clients keep their existing value.
+- Database integrity is checked with `PRAGMA quick_check` on open; scheduled/verified backups remain unchanged. To migrate, back up `parazit.db`, install the 3.4.0 modules/PK3 and start the server once (the schema is additive). Rollback: stop, restore the backed-up 3.2.6 database/modules/PK3; the added tables can be left in the backup copy, and no existing columns are dropped by this migration.
+
+### PRZAC 2.0 backend and operations
+
+- `przac_logRetentionDays` (default 30; 0 disables pruning; positive values clamped 1-3650) prunes timestamped lines from the configured PRZAC log at PRZAC initialization. Lines without a valid `[YYYY-MM-DD HH:MM:SS]` timestamp are preserved. ForceCvar behavior is independent of PRZAC scanning.
+- The server-authoritative `securitypanel` command (and its client-side response handler) remains implemented: regular players see only their own protection state and retention; evidence/review permission is required for aggregate flagged-client counts, recorded events and loaded MD5 rule count. No server credentials, raw logs or private report data are returned. The original 3.2.6 evidence/report menus remain in use.
+- Authorized report reviewers can use client command `reportexport` to write a bounded, sanitized 90-day CSV history to `przac/reports/reports-<epoch>.csv`. CSV fields strip quotes/control/color codes, are uniformly quoted, and formula-leading characters are prefixed with an apostrophe. The command is rate-limited (5 seconds per slot) and reports only the relative file path.
+- The server-authoritative `adminpanel` command and client handler remain implemented (requires authenticated admin level) and expose read-only player/map/database/backup summary plus existing role-validated actions (mute/unmute/kick/spectate/putteam/slap) by player slot. Server commands retain all existing permission checks and audit logging; the original 3.2.6 administration/chat menus are used for UI access.
+
+### Gameplay notification switches
+
+`g_parazitNotifyAssist`, `g_parazitNotifyMultikill`, `g_parazitNotifyStreak` and `g_parazitNotifyFirstBlood` (all default 1) allow the server to silence the corresponding announcements while keeping XP, streaks, records and first-blood state. Existing kill assists, assisted XP, hitmarkers, directional damage indicators, team balancing and reconnect behavior are unchanged.
+
+### Performance notes
+
+The additive indexes for leaderboard, XP ordering, match history, weapon stats, achievements and admin audit improve query plans. The SQLite benchmark script `build-tools/benchmark_sqlite.py` measured the leaderboard top-10 query improving from about 2.98 ms median without the new index to 0.12 ms with it on a synthetic 5000-user/20000-match dataset. This is a database microbenchmark, not a full-frame gameplay benchmark.

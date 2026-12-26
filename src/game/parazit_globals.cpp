@@ -185,10 +185,31 @@ Database* g_database = nullptr;
 Session* g_sessions[MAX_CLIENTS] = { nullptr };
 
 namespace {
+struct WeaponSample {
+    uint32_t kills = 0;
+    uint32_t headshots = 0;
+    uint32_t hits = 0;
+    uint32_t shots = 0;
+};
+struct WeaponCounters {
+    int64_t kills = 0;
+    int64_t headshots = 0;
+    int64_t hits = 0;
+    int64_t shots = 0;
+};
+const char* const weaponStatIds[WS_MAX] = {
+    "KNIFE", "LUGER", "COLT", "MP40", "THOMPSON", "STEN", "FG42", "PANZERFAUST",
+    "FLAMETHROWER", "GRENADE", "MORTAR", "DYNAMITE", "AIRSTRIKE", "ARTILLERY",
+    "SYRINGE", "SMOKE", "SATCHEL", "GRENADELAUNCHER", "LANDMINE", "MG42", "GARAND",
+    "K43", "POISON_SYRINGE", "THROWING_KNIFE", "M97", "POISON_GAS", "GOOMBA",
+    "MOLOTOV", "BOMB", "PPSH", "PARAZIT_RIFLE"
+};
+static_assert(sizeof(weaponStatIds) / sizeof(weaponStatIds[0]) == WS_MAX, "weapon stat table must match WS_MAX");
 struct PlayerSample {
     int userId = 0;
     int at = 0;
     PlayerTotals totals;
+    std::array<WeaponSample, WS_MAX> weapons{};
 };
 struct ReconnectState {
     int joinedTeamTime;
@@ -198,9 +219,12 @@ struct ReconnectState {
 };
 PlayerSample samples[MAX_CLIENTS];
 std::map<int, PlayerTotals> pendingTotals;
+std::map<int, std::array<WeaponCounters, WS_MAX>> pendingWeapons;
+std::map<int, int64_t> pendingAssists;
 std::map<int, ReconnectState> recentDisconnects;
 int nextStatisticsSample;
 int nextStatisticsFlush;
+int lastFinishedMatchAt = -1;
 
 bool statisticsEnabled() {
     return trap_Cvar_VariableIntegerValue("g_parazitPersistentStats") != 0;
@@ -232,6 +256,14 @@ void samplePlayer(int slot, bool playing) {
     for (const auto points : client.sess.skillpoints) {
         value[PlayerTotals::Xp] += static_cast<int64_t>(points * 100);
     }
+    std::array<WeaponSample, WS_MAX> weaponSample{};
+    for (int weapon = 0; weapon < WS_MAX; ++weapon) {
+        const auto& stats = client.sess.aWeaponStats[weapon];
+        weaponSample[weapon].kills = stats.kills;
+        weaponSample[weapon].headshots = stats.headshots;
+        weaponSample[weapon].hits = stats.hits;
+        weaponSample[weapon].shots = stats.subshots ? stats.subshots : stats.atts;
+    }
 
     if (previous.userId == user) {
         auto& pending = pendingTotals[user].values;
@@ -239,10 +271,19 @@ void samplePlayer(int slot, bool playing) {
             const auto older = previous.totals.values[field];
             if (value[field] > older) pending[field] += value[field] - older;
         }
+        auto& pendingWeapon = pendingWeapons[user];
+        for (int weapon = 0; weapon < WS_MAX; ++weapon) {
+            const auto& older = previous.weapons[weapon];
+            const auto& current = weaponSample[weapon];
+            if (current.kills > older.kills) pendingWeapon[weapon].kills += current.kills - older.kills;
+            if (current.headshots > older.headshots) pendingWeapon[weapon].headshots += current.headshots - older.headshots;
+            if (current.hits > older.hits) pendingWeapon[weapon].hits += current.hits - older.hits;
+            if (current.shots > older.shots) pendingWeapon[weapon].shots += current.shots - older.shots;
+        }
         const int elapsed = level.timeCurrent - previous.at;
         if (elapsed > 0) pending[PlayerTotals::PlayMs] += elapsed;
     }
-    previous = {user, level.timeCurrent, current};
+    previous = {user, level.timeCurrent, current, weaponSample};
 }
 }
 
@@ -264,6 +305,14 @@ void recordProgressKill(int attacker, int victim) {
     if (!onPlayingTeam(killer) || !onPlayingTeam(target) ||
         killer.sess.sessionTeam == target.sess.sessionTeam) return;
     g_database->recordProgressKill(user, opponent, std::time(nullptr));
+}
+
+void recordPlayerAssist(int slot) {
+    if (!statisticsEnabled() || !g_database) return;
+    const int user = authenticatedPlayerId(slot);
+    if (!user) return;
+    auto& pending = pendingAssists[user];
+    if (pending < 1000000000) ++pending;
 }
 
 void sendPlayerProfile(int slot) {
@@ -304,6 +353,67 @@ void sendPlayerProfile(int slot) {
     trap_SendServerCommand(slot, command.c_str());
 
     flushPlayerStatistics();
+    PlayerMeta meta;
+    PlayerRecords records;
+    std::vector<WeaponStatRow> weapons;
+    std::vector<MatchHistoryRow> matches;
+    g_database->readPlayerMeta(user, meta);
+    g_database->readPlayerRecords(user, records);
+    g_database->readWeaponStats(user, weapons, 5);
+    g_database->readMatchHistory(user, matches, 5);
+    const auto achievementSetting = [](const char* name, int fallback, int maximum) {
+        const int value = trap_Cvar_VariableIntegerValue(name);
+        return value > 0 ? (std::min)(value, maximum) : fallback;
+    };
+    const int achKills1 = achievementSetting("g_parazitAchKills1", 100, 1000000);
+    const int achKills2 = achievementSetting("g_parazitAchKills2", 500, 1000000);
+    const int achKills3 = achievementSetting("g_parazitAchKills3", 1000, 1000000);
+    const int achHeadshots = achievementSetting("g_parazitAchHeadshots", 50, 1000000);
+    const int achAssists = achievementSetting("g_parazitAchAssists", 25, 1000000);
+    const int achWins = achievementSetting("g_parazitAchWins", 25, 1000000);
+    const int achStreak = achievementSetting("g_parazitAchKillstreak", 5, 1000);
+    const int achHours = achievementSetting("g_parazitAchPlaytimeHours", 10, 100000);
+    const int achPrestige = achievementSetting("g_parazitAchPrestige", 1, 100);
+    const int64_t playMs = totals.values[PlayerTotals::PlayMs];
+    const int64_t killsTotal = totals.values[PlayerTotals::Kills];
+    const int64_t headshotTotal = totals.values[PlayerTotals::Headshots];
+    const int64_t winsTotal = totals.values[PlayerTotals::Wins];
+    const int64_t pointsPerPrestige = static_cast<int64_t>(step) * 12;
+    unsigned int achievementBits = 0;
+    std::vector<std::string> unlocked;
+    auto ach = [&](int index, bool ok, const char* id) {
+        if (!ok) return;
+        achievementBits |= (1u << index);
+        unlocked.emplace_back(id);
+    };
+    ach(0, killsTotal >= achKills1, "kills_bronze");
+    ach(1, killsTotal >= achKills2, "kills_silver");
+    ach(2, killsTotal >= achKills3, "kills_gold");
+    ach(3, headshotTotal >= achHeadshots, "headshots");
+    ach(4, records.assists >= achAssists, "assists");
+    ach(5, winsTotal >= achWins, "wins");
+    ach(6, records.bestKillstreak >= achStreak, "killstreak");
+    ach(7, playMs >= int64_t(achHours) * 3600 * 1000, "veteran");
+    ach(8, meta.prestige >= achPrestige, "prestige");
+    g_database->unlockAchievements(user, unlocked, std::time(nullptr));
+    const int earnedPrestige = pointsPerPrestige > 0 ? static_cast<int>((std::min)(int64_t(99), progress.kills / pointsPerPrestige)) : 0;
+    trap_SendServerCommand(slot, va("parazitprofilemeta %d %d %d %d %d %d %u %d",
+        meta.prestige, meta.privacyMask, records.assists, records.bestKillstreak,
+        records.bestMatchKills, records.bestMatchKdX100, achievementBits, earnedPrestige));
+    for (size_t i = 0; i < weapons.size(); ++i) {
+        const auto& row = weapons[i];
+        const auto name = parazit::DisplayName(row.weapon.c_str(), 24);
+        trap_SendServerCommand(slot, va("parazitweapon %d %lld %lld %lld %lld \"%s\"",
+            int(i + 1), static_cast<long long>(row.kills), static_cast<long long>(row.headshots),
+            static_cast<long long>(row.hits), static_cast<long long>(row.shots), name.c_str()));
+    }
+    for (size_t i = 0; i < matches.size(); ++i) {
+        const auto& row = matches[i].match;
+        const auto map = parazit::DisplayName(row.map.c_str(), 24);
+        trap_SendServerCommand(slot, va("parazitmatch %d %d %d %d %d %d %d %lld \"%s\"",
+            int(i + 1), row.winningTeam, row.playerTeam, row.kills, row.deaths,
+            row.headshots, row.xp / 100, static_cast<long long>(row.endedAt), map.c_str()));
+    }
     std::vector<std::pair<std::string, int64_t>> leaders;
     std::vector<int64_t> points;
     if (!g_database->readPlayerLeaders(leaders, &points)) {
@@ -324,9 +434,32 @@ void sendPlayerProfile(int slot) {
 }
 
 bool flushPlayerStatistics() {
-    if (pendingTotals.empty()) return true;
-    if (!g_database || !g_database->savePlayerTotals(pendingTotals)) return false;
-    pendingTotals.clear();
+    if (!g_database) return pendingTotals.empty() && pendingWeapons.empty() && pendingAssists.empty();
+    if (!pendingTotals.empty()) {
+        if (!g_database->savePlayerTotals(pendingTotals)) return false;
+        pendingTotals.clear();
+    }
+    for (auto it = pendingWeapons.begin(); it != pendingWeapons.end();) {
+        std::vector<WeaponStatDelta> deltas;
+        deltas.reserve(WS_MAX);
+        for (int weapon = 0; weapon < WS_MAX; ++weapon) {
+            const auto& counters = it->second[weapon];
+            if (!counters.kills && !counters.headshots && !counters.hits && !counters.shots) continue;
+            WeaponStatDelta delta;
+            delta.weapon = weaponStatIds[weapon];
+            delta.kills = static_cast<int>((std::min)(counters.kills, int64_t(1000000000)));
+            delta.headshots = static_cast<int>((std::min)(counters.headshots, int64_t(1000000000)));
+            delta.hits = static_cast<int>((std::min)(counters.hits, int64_t(1000000000)));
+            delta.shots = static_cast<int>((std::min)(counters.shots, int64_t(1000000000)));
+            deltas.push_back(delta);
+        }
+        if (!deltas.empty() && !g_database->recordWeaponStats(it->first, deltas)) return false;
+        it = pendingWeapons.erase(it);
+    }
+    for (auto it = pendingAssists.begin(); it != pendingAssists.end();) {
+        if (it->second > 0 && !g_database->addPlayerAssists(it->first, it->second)) return false;
+        it = pendingAssists.erase(it);
+    }
     return true;
 }
 
@@ -413,6 +546,8 @@ bool resetPlayerStatistics(int slot) {
     if (statisticsEnabled()) samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
     if (!g_database->resetPlayerTotals(user)) return false;
     pendingTotals.erase(user);
+    pendingWeapons.erase(user);
+    pendingAssists.erase(user);
     return true;
 }
 
@@ -429,18 +564,48 @@ void samplePlayerStatistics() {
 
 void finishPlayerStatistics(int winningTeam) {
     if (!statisticsEnabled()) return;
+    struct FinishedMatch {
+        int user;
+        MatchRecord record;
+    };
+    std::vector<FinishedMatch> finished;
     for (int slot = 0; slot < level.maxclients; ++slot) {
         samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
         const int user = authenticatedPlayerId(slot);
         const auto& client = level.clients[slot];
-        if (user && onPlayingTeam(client) && (winningTeam == TEAM_AXIS || winningTeam == TEAM_ALLIES)) {
-            auto& field = pendingTotals[user].values[client.sess.sessionTeam == winningTeam ?
-                PlayerTotals::Wins : PlayerTotals::Losses];
-            ++field;
+        if (user && onPlayingTeam(client)) {
+            if (winningTeam == TEAM_AXIS || winningTeam == TEAM_ALLIES) {
+                auto& field = pendingTotals[user].values[client.sess.sessionTeam == winningTeam ?
+                    PlayerTotals::Wins : PlayerTotals::Losses];
+                ++field;
+            }
+            if (g_database && lastFinishedMatchAt != level.timeCurrent && level.timeCurrent > 0) {
+                MatchRecord record;
+                record.map = level.rawmapname ? level.rawmapname : "";
+                record.winningTeam = (winningTeam == TEAM_AXIS || winningTeam == TEAM_ALLIES) ? winningTeam : 0;
+                record.playerTeam = client.sess.sessionTeam;
+                record.kills = std::clamp(client.sess.kills, 0, 1000000000);
+                record.deaths = std::clamp(client.sess.deaths, 0, 1000000000);
+                record.headshots = std::clamp(client.sess.headshots, 0, 1000000000);
+                record.objectives = std::clamp(client.pers.roundAwards.engineerObjectives, 0, 1000000000);
+                for (const auto points : client.sess.skillpoints) {
+                    record.xp += std::clamp(static_cast<int>(points * 100), 0, 100000000);
+                }
+                record.bestStreak = std::clamp((std::max)(client.pers.roundAwards.bestSpree, 0), 0, 1000000);
+                record.durationMs = level.timeCurrent >= level.startTime ? (level.timeCurrent - level.startTime) : 0;
+                record.endedAt = static_cast<int64_t>(time(nullptr));
+                finished.push_back({user, record});
+            }
         }
         samples[slot] = {};
     }
     flushPlayerStatistics();
+    if (g_database && !finished.empty() && lastFinishedMatchAt != level.timeCurrent) {
+        lastFinishedMatchAt = level.timeCurrent;
+        const int configuredLimit = trap_Cvar_VariableIntegerValue("g_parazitMatchHistoryLimit");
+        const int historyLimit = configuredLimit > 0 ? (std::min)(configuredLimit, 2000) : 200;
+        for (const auto& entry : finished) g_database->recordMatch(entry.user, entry.record, historyLimit);
+    }
 }
 
 void resetPlayerReconnects(bool restart) {

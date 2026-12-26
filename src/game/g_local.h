@@ -1356,8 +1356,8 @@ typedef struct {
 	qboolean	mapcoordsValid, tracemapLoaded;
 	vec2_t		mapcoordsMins, mapcoordsMaxs;
 
-	char	tinfoAxis[1400];
-	char	tinfoAllies[1400];
+	char	tinfoAxis[4096];
+	char	tinfoAllies[4096];
 
 // Gordon: debris test
 	int				numDebrisChunks;
@@ -1427,10 +1427,24 @@ typedef struct {
 	// Per-client deferred command sending (prevents "reliable command was cycled out").
 	// During map_restart, 64 clients all connect in one frame. Each needs NCS + XCS + CS_PLAYERS
 	// data, but the ET engine's reliable command buffer is only 128 slots per client.
-	// We defer everything and send throttled per-frame.
+	// We defer everything and send throttled per-frame. Compatible clients advertise
+	// ncsproto=1 in userinfo and confirm bounded NCS/XCS blocks with ncsblock/ncsack;
+	// older clients keep the legacy one-command-per-100ms paced path.
 #define CMDS_PER_CLIENT_PER_FRAME	6
-#define NCS_DIRTY_PER_FRAME			4	// max NCS dirty broadcasts per frame (each goes to all clients)
-	int			ncsPendingNext[MAX_CLIENTS];	// -1 = complete, else next NCS index to send
+	struct {
+		byte pending[NCS_MAX];	// coalesce changes, including entries cleared during sync
+		int cursor;
+		int remaining;
+		int requestId;
+		int requestReplyTime;
+		int legacyRequestTime;
+		int markerRetries;
+		int blockEntries;
+		int awaiting;
+		int nextSendTime;
+		qboolean supportsAck;
+	} ncsClient[MAX_CLIENTS];
+	int			ncsSequence;
 	int			xcsPendingPhase[MAX_CLIENTS];	// -1 = complete, else next XCS phase to send
 	int			deferredSendDelay;				// frames to wait before sending deferred commands
 
@@ -1569,6 +1583,9 @@ void	G_UseTargets (gentity_t *ent, gentity_t *activator);
 void	G_SetMovedir ( vec3_t angles, vec3_t movedir);
 
 void	G_InitGentity( gentity_t *e );
+int		G_AvailableEntitySlots( void );
+bool	G_ReserveEntitySlots( int reserve, const char* purpose );
+gentity_t *G_TryTempEntity( const vec3_t origin, int event );
 gentity_t	*G_Spawn (void);
 bool		G_CanSpawnOptionalEntity (void);
 void G_PlaceSandbags(gentity_t *ent);
@@ -2573,6 +2590,7 @@ void G_CheckMenDown( void );
 void G_SendMapEntityInfo( gentity_t* e );
 void G_SendSystemMessage( sysMsg_t message, int team );
 int G_GetSysMessageNumber( const char* sysMsg );
+void G_CountTeamExplosives ( int landmines[4], int tripmines[4] );
 int G_CountTeamLandmines ( team_t team );
 int G_CountTeamTripmines ( team_t team );
 bool G_SweepForLandmines( gentity_t* ent, float radius, int team );

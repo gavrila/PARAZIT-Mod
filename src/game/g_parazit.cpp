@@ -1,5 +1,6 @@
 #include <bgame/parazit_compat.h>
 #include <bgame/parazit_chat_shortcuts.h>
+#include <bgame/ncs_transport.h>
 #include <bgame/impl.h>
 #include <game/parazit_database.h>
 #include <game/parazit_globals.h>
@@ -1129,15 +1130,16 @@ const char* G_ResolveChatShortcutReference(gclient_t* owner, int kind) {
 
 /*
 ====================
-G_ChatShortcuts
+G_FillChatShortcutValues
+Collects the live invoking-player context shared by normal chat, voice chat and
+commands.db custom command expansion.
 ====================
 */
-void G_ChatShortcuts(gentity_t *ent, string &buf, char initialColor) {
-
-    if (!g_shortcuts.integer || !ent || !ent->client)
+void G_FillChatShortcutValues(gentity_t *ent, parazit::ChatShortcutValues &values) {
+    values = parazit::ChatShortcutValues();
+    if (!ent || !ent->client)
         return;
 
-    parazit::ChatShortcutValues values;
     values.lastAmmo = G_ResolveChatShortcutReference(ent->client, CHAT_REF_AMMO);
     values.lastKilled = G_ResolveChatShortcutReference(ent->client, CHAT_REF_KILLED);
     values.lastHealth = G_ResolveChatShortcutReference(ent->client, CHAT_REF_HEALTH);
@@ -1183,7 +1185,20 @@ void G_ChatShortcuts(gentity_t *ent, string &buf, char initialColor) {
             }
         }
     }
+}
 
+/*
+====================
+G_ChatShortcuts
+====================
+*/
+void G_ChatShortcuts(gentity_t *ent, string &buf, char initialColor) {
+
+    if (!g_shortcuts.integer || !ent || !ent->client)
+        return;
+
+    parazit::ChatShortcutValues values;
+    G_FillChatShortcutValues(ent, values);
     buf = parazit::ExpandChatShortcuts(buf, initialColor, values, 1000);
 }
 
@@ -1437,14 +1452,31 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
 
 }
 
+// Sends an xcs command only when the quoted value fits the engine's reliable
+// command limit and cannot inject a line break or quote. prefix includes the
+// opening quote, e.g. "xcs 1 \"".
+static bool G_SendXcsCommand( int clientNum, const char *prefix, const char *value ) {
+    if ( !value ) value = "";
+    char command[2048];
+    Com_sprintf( command, sizeof(command), "%s%s\"", prefix, value );
+    if ( !ParazitReliableValueFits( prefix, value ) ||
+         !ParazitReliableCommandFits( command ) ) {
+        G_Printf( "^3XCS command '%s' rejected for client %d: invalid quoting or exceeds 1022 bytes.\n",
+            prefix, clientNum );
+        return false;
+    }
+    trap_SendServerCommand( clientNum, command );
+    return true;
+}
+
 void G_UpdateParazitCS() {
     char cs[MAX_INFO_STRING];
     char cs2[MAX_INFO_STRING];
 
     G_BuildParazitCS( cs, sizeof(cs), cs2, sizeof(cs2) );
 
-    trap_SendServerCommand( -1, va("xcs 1 \"%s\"", cs) );
-    trap_SendServerCommand( -1, va("xcs 2 \"%s\"", cs2) );
+    G_SendXcsCommand( -1, "xcs 1 \"", cs );
+    G_SendXcsCommand( -1, "xcs 2 \"", cs2 );
 }
 
 /*
@@ -1465,7 +1497,18 @@ void G_SendParazitCS( int clientNum ) {
     // Mark this client for deferred XCS + NCS sends
     przac::Server::queueForcedCvars(clientNum);
     level.xcsPendingPhase[clientNum] = 0;
-    level.ncsPendingNext[clientNum] = 0;
+    auto &sync = level.ncsClient[clientNum];
+    char info[MAX_INFO_STRING];
+    trap_GetUserinfo(clientNum, info, sizeof(info));
+    sync.supportsAck = !strcmp(Info_ValueForKey(info, "ncsproto"), "1") ? qtrue : qfalse;
+    // Keep an outstanding block across resync requests; its ACK releases the new scan.
+    if (!sync.supportsAck) sync.awaiting = 0;
+    sync.cursor = 0;
+    sync.remaining = 0;
+    for (int i = 0; i < NCS_MAX; ++i) {
+        sync.pending[i] = sync.pending[i] || level.ncs[i][0];
+        sync.remaining += sync.pending[i];
+    }
 }
 
 // XCS phases for per-frame incremental sending.
@@ -1507,15 +1550,13 @@ static int G_SendXcsPhased( int clientNum ) {
     case XCS_PHASE_CS1: {
         char cs[MAX_INFO_STRING], cs2[MAX_INFO_STRING];
         G_BuildParazitCS( cs, sizeof(cs), cs2, sizeof(cs2) );
-        trap_SendServerCommand( clientNum, va("xcs 1 \"%s\"", cs) );
-        sent = 1;
+        sent = G_SendXcsCommand( clientNum, "xcs 1 \"", cs ) ? 1 : 0;
         break;
     }
     case XCS_PHASE_CS2: {
         char cs[MAX_INFO_STRING], cs2[MAX_INFO_STRING];
         G_BuildParazitCS( cs, sizeof(cs), cs2, sizeof(cs2) );
-        trap_SendServerCommand( clientNum, va("xcs 2 \"%s\"", cs2) );
-        sent = 1;
+        sent = G_SendXcsCommand( clientNum, "xcs 2 \"", cs2 ) ? 1 : 0;
         break;
     }
     case XCS_PHASE_SKILLS: {
@@ -1525,8 +1566,7 @@ static int G_SendXcsPhased( int clientNum ) {
                 skillLevels[i][1], skillLevels[i][2], skillLevels[i][3],
                 skillLevels[i][4], skillLevels[i][5]));
         }
-        trap_SendServerCommand( clientNum, va("xcs s \"%s\"", info) );
-        sent = 1;
+        sent = G_SendXcsCommand( clientNum, "xcs s \"", info ) ? 1 : 0;
         break;
     }
     case XCS_PHASE_WATERMARK: {
@@ -1534,52 +1574,43 @@ static int G_SendXcsPhased( int clientNum ) {
         Info_SetValueForKey( wm, "wmFA", va("%i", g_watermarkFadeAfter.integer));
         Info_SetValueForKey( wm, "wmFT", va("%i", g_watermarkFadeTime.integer));
         Info_SetValueForKey( wm, "wmFN", g_watermark.string );
-        trap_SendServerCommand( clientNum, va("xcs m \"%s\"", wm) );
-        sent = 1;
+        sent = G_SendXcsCommand( clientNum, "xcs m \"", wm ) ? 1 : 0;
         break;
     }
     case XCS_PHASE_MAPXP_A:
         if ( level.axisMapsXP[0] ) {
-            trap_SendServerCommand( clientNum, va("xcs a \"%s\"", level.axisMapsXP) );
-            sent = 1;
+            sent = G_SendXcsCommand( clientNum, "xcs a \"", level.axisMapsXP ) ? 1 : 0;
         }
         break;
     case XCS_PHASE_MAPXP_B:
         if ( level.alliedMapsXP[0] ) {
-            trap_SendServerCommand( clientNum, va("xcs b \"%s\"", level.alliedMapsXP) );
-            sent = 1;
+            sent = G_SendXcsCommand( clientNum, "xcs b \"", level.alliedMapsXP ) ? 1 : 0;
         }
         break;
     case XCS_PHASE_CHARGE:
         if ( level.rpcsChargeTimes[0] ) {
-            trap_SendServerCommand( clientNum, va("xcs c \"%s\"", level.rpcsChargeTimes) );
-            sent = 1;
+            sent = G_SendXcsCommand( clientNum, "xcs c \"", level.rpcsChargeTimes ) ? 1 : 0;
         }
         break;
     case XCS_PHASE_FILTER:
         if ( level.rpcsFilterCams[0] ) {
-            trap_SendServerCommand( clientNum, va("xcs f \"%s\"", level.rpcsFilterCams) );
-            sent = 1;
+            sent = G_SendXcsCommand( clientNum, "xcs f \"", level.rpcsFilterCams ) ? 1 : 0;
         }
         break;
     case XCS_PHASE_AWARDS:
         if (level.rpcsRoundAwards[0]) {
-            trap_SendServerCommand(clientNum, va("xcs awards \"%s\"", level.rpcsRoundAwards));
-            sent = 1;
+            sent = G_SendXcsCommand(clientNum, "xcs awards \"", level.rpcsRoundAwards) ? 1 : 0;
         }
         break;
     case XCS_PHASE_ENDGAME:
         if (level.rpcsPerformanceAwards[0]) {
-            trap_SendServerCommand(clientNum, va("xcs performanceawards \"%s\"", level.rpcsPerformanceAwards));
-            sent = 1;
+            if (G_SendXcsCommand(clientNum, "xcs performanceawards \"", level.rpcsPerformanceAwards)) sent++;
         }
         if (level.rpcsCombatAwards[0]) {
-            trap_SendServerCommand(clientNum, va("xcs combatawards \"%s\"", level.rpcsCombatAwards));
-            sent = 1;
+            if (G_SendXcsCommand(clientNum, "xcs combatawards \"", level.rpcsCombatAwards)) sent++;
         }
         if ( level.rpcsEndgameStats[0] ) {
-            trap_SendServerCommand( clientNum, va("xcs e \"%s\"", level.rpcsEndgameStats) );
-            sent = 1;
+            if (G_SendXcsCommand( clientNum, "xcs e \"", level.rpcsEndgameStats )) sent++;
         }
         break;
     default:
@@ -1589,9 +1620,10 @@ static int G_SendXcsPhased( int clientNum ) {
             weaponScriptDef_t *script = G_GetWeaponScript( wpIdx );
             if ( script && script->hasScript ) {
                 char wcs[MAX_INFO_STRING];
+                char prefix[32];
                 G_BuildWeaponScriptInfo(wpIdx, wcs, sizeof(wcs));
-                trap_SendServerCommand( clientNum, va("xcs w %i \"%s\"", wpIdx, wcs) );
-                sent = 1;
+                Com_sprintf(prefix, sizeof(prefix), "xcs w %i \"", wpIdx);
+                sent = G_SendXcsCommand( clientNum, prefix, wcs ) ? 1 : 0;
             }
         }
         break;
@@ -1644,65 +1676,97 @@ void G_ProcessPendingCommands( void ) {
         }
     }
 
-    // Part 2: Process per-client deferred sends (XCS + NCS)
+    // Mark current NCS values per recipient, even while an earlier block awaits
+    // its ACK. Changes made while awaiting are coalesced into one pending entry.
+    for ( int i = 0; i < NCS_MAX; ++i ) {
+        if ( !level.ncsDirty[i] ) continue;
+        level.ncsDirty[i] = qfalse;
+        for ( int c = 0; c < level.maxclients; ++c ) {
+            auto &sync = level.ncsClient[c];
+            if ( level.clients[c].pers.connected == CON_CONNECTED &&
+                !(g_entities[c].r.svFlags & SVF_BOT) && !sync.pending[i] ) {
+                sync.pending[i] = 1;
+                ++sync.remaining;
+            }
+        }
+    }
+
+    // Part 2: Process per-client deferred sends (XCS + NCS).
+    // Compatible clients (ncsproto=1) receive a bounded window of at most four
+    // data commands plus one ncsblock marker and confirm it with ncsack.
+    // Legacy clients keep a paced fallback of one command per 100 ms.
     for ( int c = 0; c < level.maxclients; c++ ) {
         if ( level.clients[c].pers.connected != CON_CONNECTED ) {
             level.xcsPendingPhase[c] = -1;
-            level.ncsPendingNext[c] = -1;
+            memset( &level.ncsClient[c], 0, sizeof(level.ncsClient[c]) );
             continue;
         }
 
         int budget = CMDS_PER_CLIENT_PER_FRAME;
         budget -= przac::Server::sendPendingForcedCvar(c);
 
-        // 2a: Send XCS commands incrementally (one per call, phased)
-        // Empty phases (no weapon scripts, no data) are skipped without consuming budget.
-        // Loop is bounded by XCS_PHASE_DONE (~60 phases max).
-        while ( level.xcsPendingPhase[c] >= 0 && budget > 0 ) {
-            budget -= G_SendXcsPhased( c );
+        auto &sync = level.ncsClient[c];
+        if ( budget <= 0 || (g_entities[c].r.svFlags & SVF_BOT) ) continue;
+        if ( sync.awaiting ) {
+            // Engine flood protection can discard a client command. Repeat only
+            // the marker, never the resources. The ACK confirms this block.
+            if ( sync.markerRetries < 2 && level.time >= sync.nextSendTime ) {
+                ++sync.markerRetries;
+                trap_SendServerCommand(c, va("ncsblock %d %d", level.startTime, sync.awaiting));
+                sync.nextSendTime = level.time + 2000;
+            }
+            continue;
+        }
+        if ( (!sync.remaining && level.xcsPendingPhase[c] < 0) ||
+             (!sync.supportsAck && level.time < sync.nextSendTime) ) continue;
+
+        // Bound the combined XCS/NCS window. At most four 1022-byte data
+        // commands may await acknowledgement, leaving room for snapshots and chat.
+        const int blockSize = 4;
+        while ( level.xcsPendingPhase[c] >= 0 && budget > 1 && sync.blockEntries < blockSize ) {
+            const int used = G_SendXcsPhased( c );
+            budget -= used;
+            sync.blockEntries += used;
+            if ( used && !sync.supportsAck ) break;
+        }
+        if ( !sync.supportsAck && sync.blockEntries ) {
+            sync.blockEntries = 0;
+            sync.nextSendTime = level.time + 100;
+            continue;
         }
 
-        // 2b: Send pending NCS entries (deferred from G_SendParazitCS)
-        if ( level.ncsPendingNext[c] >= 0 && budget > 0 ) {
-            int sent = 0;
-            int idx = level.ncsPendingNext[c];
-            while ( idx < NCS_MAX && sent < budget ) {
-                if ( level.ncs[idx][0] ) {
-                    trap_SendServerCommand( c, va("ncs %i \"%s\"", idx, level.ncs[idx]) );
-                    sent++;
-                }
-                idx++;
-            }
-            if ( idx >= NCS_MAX ) {
-                level.ncsPendingNext[c] = -1;  // done
-            } else {
-                level.ncsPendingNext[c] = idx;  // continue next frame
-            }
-        }
-    }
-
-    // Part 3: Process dirty NCS entries (runtime changes like fireteam/OID updates)
-    // These only go to clients that have COMPLETED their initial load (ncsPendingNext < 0).
-    // Clients still receiving deferred data won't get these - they'll receive the updated
-    // values when their pending scan reaches those indices (since ncs[] is already updated).
-    // Throttled to NCS_DIRTY_PER_FRAME to prevent reliable command buffer overflow when
-    // many NCS entries change at once (e.g. fireteam reshuffles, multiple OID updates).
-    {
-        int dirtyProcessed = 0;
-        for ( int i = 0; i < NCS_MAX && dirtyProcessed < NCS_DIRTY_PER_FRAME; i++ ) {
-            if ( !level.ncsDirty[i] ) {
+        int sent = 0;
+        while ( sync.remaining && sent < budget - (sync.supportsAck ? 1 : 0) &&
+                sync.blockEntries < blockSize ) {
+            int i = sync.cursor;
+            sync.cursor = (i + 1) % NCS_MAX;
+            if ( !sync.pending[i] ) continue;
+            sync.pending[i] = 0;
+            --sync.remaining;
+            if ( !level.ncs[i][0] ) continue;	// entry was cleared while pending
+            char command[MAX_STRING_CHARS];
+            Com_sprintf( command, sizeof(command), "ncs %i \"%s\"", i, level.ncs[i] );
+            if ( !ParazitReliableCommandFits(command) ) {
+                G_Printf("^3NCS entry %d skipped: command exceeds 1022 bytes.\n", i);
                 continue;
             }
-            level.ncsDirty[i] = qfalse;
-            dirtyProcessed++;
-
-            const char *cmd = va( "ncs %i \"%s\"", i, level.ncs[i] );
-            for ( int c = 0; c < level.maxclients; c++ ) {
-                if ( level.clients[c].pers.connected == CON_CONNECTED
-                     && level.ncsPendingNext[c] < 0 ) {
-                    trap_SendServerCommand( c, cmd );
-                }
-            }
+            trap_SendServerCommand(c, command);
+            ++sent;
+            if ( !sync.supportsAck ) break;
+            ++sync.blockEntries;
+        }
+        if ( sync.supportsAck ) {
+            // Reliable ordering ensures resource registration precedes the ACK.
+            if ( (sync.remaining || level.xcsPendingPhase[c] >= 0) &&
+                 sync.blockEntries < blockSize ) continue;
+            if ( !sync.blockEntries ) continue;
+            sync.blockEntries = 0;
+            sync.awaiting = ++level.ncsSequence;
+            sync.markerRetries = 0;
+            sync.nextSendTime = level.time + 2000;
+            trap_SendServerCommand(c, va("ncsblock %d %d", level.startTime, sync.awaiting));
+        } else {
+            sync.nextSendTime = level.time + 100;
         }
     }
 }

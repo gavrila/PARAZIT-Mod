@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <bgame/parazit_compat.h>
 #include "parazit_client_auth.h"
 #include "parazit_server_commands_handler.h"

@@ -144,15 +144,17 @@ void Weapon_Knife( gentity_t *ent ) {
 		return;
 
 	if(tr.entityNum >= MAX_CLIENTS) {	// world brush or non-player entity (no blood)
-		tent = G_TempEntity( tr.endpos, EV_MISSILE_MISS );
+		tent = G_TryTempEntity( tr.endpos, EV_MISSILE_MISS );
 	} else {							// other player
-		tent = G_TempEntity( tr.endpos, EV_MISSILE_HIT );
+		tent = G_TryTempEntity( tr.endpos, EV_MISSILE_HIT );
 	}
 
-	tent->s.otherEntityNum = tr.entityNum;
-	tent->s.eventParm = DirToByte( tr.plane.normal );
-	tent->s.weapon = ent->s.weapon;
-	tent->s.clientNum = ent->r.ownerNum;
+    if (tent) {
+        tent->s.otherEntityNum = tr.entityNum;
+        tent->s.eventParm = DirToByte( tr.plane.normal );
+        tent->s.weapon = ent->s.weapon;
+        tent->s.clientNum = ent->r.ownerNum;
+    }
 
 	if(tr.entityNum == ENTITYNUM_WORLD)	// don't worry about doing any damage
 		return;
@@ -2811,29 +2813,15 @@ Also updates config string if appropriate.
 */
 void G_Update_CS_Airstrikes( void ) {
 	char info[MAX_INFO_STRING];
-	char newinfo[MAX_INFO_STRING];
-	int i;
- 
-	newinfo[0] = 0;
-	info[0] = 0;
+	char newinfo[96];
+	const int maxArtillery = G_TeamMaxArtillery();
+	const int axisAvailable = maxArtillery != 0 && level.axisBombCounter < 60 * 1000 ? 1 : 0;
+	const int alliesAvailable = maxArtillery != 0 && level.alliedBombCounter < 60 * 1000 ? 1 : 0;
 
-	Info_SetValueForKey(newinfo, "axis", "1");
-	Info_SetValueForKey(newinfo, "allies", "1");
-
-	Info_SetValueForKey( newinfo, "enabled", va( "%d", G_TeamMaxArtillery() ));
-	for (i = TEAM_AXIS; i <= TEAM_ALLIES; i++) {
-		if (G_TeamMaxArtillery() == 0)
-			Info_SetValueForKey(newinfo, i==TEAM_AXIS?"axis":"allies", "0");
-		else if( i == TEAM_AXIS ) {
-			if( level.axisBombCounter >= 60 * 1000 ) {
-				Info_SetValueForKey(newinfo, "axis", "0");
-			}
-		} else {
-			if( level.alliedBombCounter >= 60 * 1000 ) {
-				Info_SetValueForKey(newinfo, "allies", "0");
-			}
-		}
-	}
+	// Same key order and values as the previous Info_SetValueForKey cascade,
+	// without rebuilding the info string through repeated key scans each frame.
+	Com_sprintf(newinfo, sizeof(newinfo), "\\axis\\%d\\allies\\%d\\enabled\\%d",
+		axisAvailable, alliesAvailable, maxArtillery);
 
 	trap_GetConfigstring(CS_AVAILABLESTRIKES, info, sizeof(info));
 	if (Q_stricmp(info, newinfo)) {
@@ -3891,11 +3879,13 @@ EmitterCheck( const gentity_t& ent, gentity_t& attacker, trace_t& tr )
 	SnapVectorTowards( tr.endpos, attacker.s.origin );
 
 	if (Q_stricmp( ent.classname, "func_leaky" ) == 0) {
-		gentity_t& fx = *G_TempEntity( origin, EV_EMITTER );
-		VectorCopy( origin, fx.s.origin );
-		fx.s.time = 1234;
-		fx.s.density = 9876;
-		VectorCopy (tr.plane.normal, fx.s.origin2);
+		if (gentity_t* effect = G_TryTempEntity( origin, EV_EMITTER )) {
+            gentity_t& fx = *effect;
+            VectorCopy( origin, fx.s.origin );
+            fx.s.time = 1234;
+            fx.s.density = 9876;
+            VectorCopy (tr.plane.normal, fx.s.origin2);
+        }
 	}
 }
 
@@ -3977,31 +3967,35 @@ Bullet_Fire_Extended(
     // Send bullet impact
     if (!noEvents) {
         if (traceEnt.takedamage && traceEnt.client) {
-            gentity_t& effect = *G_TempEntity( trx.data.endpos, EV_BULLET_HIT_FLESH );
-            effect.s.eventParm = traceEnt.s.number;
-            effect.s.otherEntityNum = actor->s.number;
+            if (gentity_t* effect = G_TryTempEntity( trx.data.endpos, EV_BULLET_HIT_FLESH )) {
+                effect->s.eventParm = traceEnt.s.number;
+                effect->s.otherEntityNum = actor->s.number;
+            }
 
             if (AccuracyHit( &traceEnt, actor ))
                 hitClient = true;
         } else {
             // Ridah, bullet impact should reflect off surface
-            gentity_t& fx = *G_TempEntity( trx.data.endpos, EV_BULLET_HIT_WALL );
-            fx.s.otherEntityNum  = actor->s.number;
-            fx.s.otherEntityNum2 = ENTITYNUM_NONE;
+            gentity_t* optionalFx = G_TryTempEntity( trx.data.endpos, EV_BULLET_HIT_WALL );
+            if (optionalFx) {
+                gentity_t& fx = *optionalFx;
+                fx.s.otherEntityNum  = actor->s.number;
+                fx.s.otherEntityNum2 = ENTITYNUM_NONE;
 
-            if (trx.water) {
-                vec3_t v;
-                VectorSubtract( trx.data.endpos, start, v );
-                fx.s.origin2[0] = (8192 * trx.wdata.fraction) / VectorLength( v );
+                if (trx.water) {
+                    vec3_t v;
+                    VectorSubtract( trx.data.endpos, start, v );
+                    fx.s.origin2[0] = (8192 * trx.wdata.fraction) / VectorLength( v );
+                }
+
+                float dot = DotProduct( __forward, trx.data.plane.normal );
+
+                vec3_t  reflect;
+                VectorMA( __forward, -2*dot, trx.data.plane.normal, reflect );
+                VectorNormalize( reflect );
+
+                fx.s.eventParm = DirToByte( reflect );
             }
-
-            float dot = DotProduct( __forward, trx.data.plane.normal );
-
-            vec3_t  reflect;
-            VectorMA( __forward, -2*dot, trx.data.plane.normal, reflect );
-            VectorNormalize( reflect );
-
-            fx.s.eventParm = DirToByte( reflect );
         }
     }
 
@@ -4110,7 +4104,8 @@ void Weapon_M97( gentity_t *ent ) {
 	vec3_t		end;
 
     // Send the shotgun event
-    gentity_t* ev = G_TempEntity(__muzzleTrace, EV_M97);
+    gentity_t* ev = G_TryTempEntity(__muzzleTrace, EV_M97);
+    if (!ev) return;
     VectorScale( __forward, 4096, ev->s.origin2 );
     SnapVector( ev->s.origin2 );
     ev->s.otherEntityNum = ent->s.number;

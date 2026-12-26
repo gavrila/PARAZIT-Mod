@@ -243,3 +243,9 @@ The following commands take no arguments.
 | `/shareclip` | Requires `g_allowShareClip 1`, a magazine-fed weapon with reserve ammo, and a compatible teammate in aim within 192 game units. |
 | `/parazitprofile` | Opens Player Profile on clients that load the native PARAZIT-Mod UI. |
 | `/records` | Requests current map records from the server. |
+
+## 3.4.0 administration and security backend
+
+The 3.4.0 backend implements read-only `securitypanel` and `adminpanel` commands with client response handlers, while the UI uses the original 3.2.6 Stable menus. `adminpanel` rejects unauthenticated or non-admin callers; its summary contains connected human/team counts, map, next map, database open state, account count, backup interval/retention and admin level. It never sends RCON passwords, private configuration or raw log contents. Existing server commands (`mute`, `unmute`, `kick`, `putteam`, `slap`) retain their role checks and audit logging. Use `adminaudit`, `listplayers`, `przac_status` and `status` from an authorized account for console detail.
+
+PRZAC log retention is configured with `set przac_logRetentionDays "30"` (0 disables pruning). The default server profile already ships the new 3.4.0 settings generated from source; merge them into an existing configuration instead of overwriting private settings.

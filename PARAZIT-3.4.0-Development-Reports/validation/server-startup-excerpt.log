@@ -1,0 +1,16 @@
+       0 Server: oasis
+       0     ^1P ^*<repo>\build\runtime-3.4.0-smoke2\server-home\parazit340\parazit-3.4.0.pk3 (361 files)
+       0 Loaded entities from maps/oasis.bsp
+       0 Sys_LoadDll(<repo>\build\runtime-3.4.0-smoke2\server-home\parazit340\qagame_mp_x86.dll)... succeeded
+       0 Sys_LoadDll(parazit340/qagame) found vmMain function at 6877F8A0
+       0 PRZAC: Initializing server v1.2.1
+       0 PRZAC: Loaded 1 configured CVAR rules.
+       0 PRZAC: Loaded 87 forced CVARs from przac/przac_forcecvar.cfg (policy independent of anti-cheat).
+       0 PRZAC: Loaded 31 cheat CVARs from przac/przac_cvarscan.cfg
+       0 PRZAC: Loaded 21 cheat signatures from przac/przac_cheats.cfg
+       0 PRZAC: Loaded 306 MD5 hashes from przac/przac_md5.cfg
+       0 PRZAC: TCP server started on port 28149 (same as net_port)
+       0 PRZAC: Server initialized successfully
+       0 SQLite database opened: <repo>\build\runtime-3.4.0-smoke2\server-home/parazit340/parazit.db
+       0 PARAZIT Database initialized successfully
+     100 PRZAC: Shutting down server

@@ -1357,6 +1357,7 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 	usercmd_t	*ucmd;
 	gclient_t	*client = ent->client;
 
+    if (SEngine::clientDropPending(ent->s.number)) return;
 
 	// don't think if the client is not yet connected (and thus not yet spawned in)
 	if (client->pers.connected != CON_CONNECTED) {
@@ -2234,6 +2235,33 @@ A fast client will have multiple ClientThink for each ClientEndFrame,
 while a slow client may have multiple ClientEndFrame between ClientThink.
 ==============
 */
+// Gather pending friendly artillery origins once per server frame so the
+// per-client warning check does not rescan every entity for every player.
+static parazit::ArtilleryThreat s_artilleryThreats[MAX_GENTITIES];
+static int s_artilleryThreatCount = 0;
+static int s_artilleryThreatFrame = -1;
+static int s_artilleryThreatTime = -1;
+static int s_artilleryThreatEntities = -1;
+static int s_artilleryThreatEnabled = -1;
+
+static void G_RefreshArtilleryThreats() {
+    s_artilleryThreatFrame = level.framenum;
+    s_artilleryThreatTime = level.time;
+    s_artilleryThreatEntities = level.num_entities;
+    s_artilleryThreatEnabled = g_artilleryHints.integer;
+    s_artilleryThreatCount = 0;
+    if (!g_artilleryHints.integer) return;
+    const int limit = level.num_entities < MAX_GENTITIES ? level.num_entities : MAX_GENTITIES;
+    for (int i = MAX_CLIENTS; i < limit; ++i) {
+        const gentity_t *check = &g_entities[i];
+        if (!check->inuse || check->s.eType != ET_MISSILE || check->s.weapon != WP_ARTY) continue;
+        if (check->nextthink <= level.time) continue;
+        parazit::ArtilleryThreat& threat = s_artilleryThreats[s_artilleryThreatCount++];
+        VectorCopy(check->s.pos.trBase, threat.origin);
+        threat.team = check->s.teamNum;
+    }
+}
+
 static void G_ClearArtilleryHint(gentity_t *ent) {
     if (ent->client->pers.lastArtilleryHintTime) {
         trap_SendServerCommand(ent - g_entities, "artilleryHintOff");
@@ -2432,30 +2460,13 @@ void ClientEndFrame( gentity_t *ent ) {
 	// Radius 650 = 250 (bomb scatter) + 400 (splash radius), matching original ET values
 	if ( g_artilleryHints.integer && ent->health > 0 && ent->client->ps.pm_type == PM_NORMAL &&
 		(ent->client->sess.sessionTeam == TEAM_AXIS || ent->client->sess.sessionTeam == TEAM_ALLIES) ) {
-		qboolean inZone = qfalse;
-		gentity_t *check;
-		int i;
-
-		for ( i = MAX_CLIENTS, check = g_entities + MAX_CLIENTS; i < level.num_entities; i++, check++ ) {
-			if ( !check->inuse ) {
-				continue;
-			}
-			if ( check->s.eType != ET_MISSILE || check->s.weapon != WP_ARTY ) {
-				continue;
-			}
-			// only warn for friendly artillery
-			if ( check->s.teamNum != ent->client->sess.sessionTeam ) {
-				continue;
-			}
-			// only warn for pending bombs (not yet detonated)
-			if ( check->nextthink <= level.time ) {
-				continue;
-			}
-			if ( DistanceSquared( ent->r.currentOrigin, check->s.pos.trBase ) <= 650 * 650 ) {
-				inZone = qtrue;
-				break;
-			}
+		if ( s_artilleryThreatFrame != level.framenum || s_artilleryThreatTime != level.time ||
+			s_artilleryThreatEntities != level.num_entities ||
+			s_artilleryThreatEnabled != g_artilleryHints.integer ) {
+			G_RefreshArtilleryThreats();
 		}
+		const qboolean inZone = parazit::ArtilleryThreatNear( s_artilleryThreats, s_artilleryThreatCount,
+			ent->r.currentOrigin, ent->client->sess.sessionTeam, 650.0f * 650.0f ) ? qtrue : qfalse;
 
 		if ( inZone && parazit::ArtilleryWarningRefreshDue(level.time, ent->client->pers.lastArtilleryHintTime) ) {
 			trap_SendServerCommand( ent - g_entities, "artilleryHint" );

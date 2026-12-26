@@ -32,3 +32,6 @@ set g_vpnBlockerApiKey1 ""
 
 // ipapi.is API key. See VPN_BLOCKER.md for provider and administration details.
 set g_vpnBlockerApiKey2 ""
+
+// Discord webhook URL for PARAZIT 3.7.0 notifications. Keep private; enable events with g_parazitDiscordEvents in parazit.cfg.
+set g_parazitDiscordWebhook ""

@@ -2394,6 +2394,10 @@ typedef struct {
 	int					ncsStringOffsets[NCS_MAX];
 	char				ncsStringData[32000];
 	int					ncsDataUsed;
+	// NCS/XCS acknowledged transport state (server advertises parazit_syncAck).
+	int					ncsAckEpoch, ncsAckSequence;
+	int					ncsAckTime, ncsAckRetries;
+	int					syncRequestId, syncRequestTime;
 
 	char				rpcsChargeTimes[MAX_INFO_STRING]; // Charge times via RPCS
 	char				rpcsFilterCams[32]; // Filtercams via RPCS
@@ -2614,6 +2618,10 @@ extern vmCvar_t cg_hitmarkerDuration;
 extern vmCvar_t cg_hitmarkerPalette;
 extern vmCvar_t cg_hitmarkerElimination;
 extern vmCvar_t cg_hitmarkerEliminationSound;
+extern vmCvar_t cg_hitmarkerSize;
+extern vmCvar_t cg_hitmarkerThickness;
+extern vmCvar_t cg_parazitHeadshotLabel;
+extern vmCvar_t cg_parazitSpectatorInfo;
 extern vmCvar_t cg_damageIndicator;
 extern vmCvar_t cg_damageIndicatorPalette;
 extern vmCvar_t cg_damageIndicatorOpacity;
@@ -2778,6 +2786,7 @@ qboolean CG_CullPoint( vec3_t pt );
 qboolean CG_CullPointAndRadius( const vec3_t pt, vec_t radius);
 
 void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback );
+void CG_ResetParazitDropNotice( void );
 void CG_DrawSkyBoxPortal(qboolean fLocalView);
 void CG_Concussive (centity_t *cent);
 
@@ -3345,6 +3354,7 @@ void CG_TransitionPlayerState( playerState_t *ps, playerState_t *ops );
 void CG_GenerateTracemap( void );
 void CG_EffectParse( const char *effectstr );
 void CG_AddAtmosphericEffects();
+void CG_ParazitSetWeather( int type );
 
 //===============================================
 

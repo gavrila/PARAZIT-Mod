@@ -1,6 +1,6 @@
 # CVAR history since 2.3.5
 
-Source-derived public settings at every captured release milestone and the current 3.2.6 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
+Source-derived public settings at every captured release milestone and the current 4.0.0 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
 
 ## Source revisions
 
@@ -18,7 +18,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Client policy
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.2.6 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `cg_advancedhealthindicator` | — | — | — | — | — | — | `1` | `1` |
 | `cg_announcer` | — | — | — | — | — | — | — | `1` |
@@ -112,7 +112,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Client registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.2.6 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `auth_rconpassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `auth_refereepassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
@@ -234,6 +234,8 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_hitmarkerelimination` | — | — | — | — | — | — | `0` | `0` |
 | `cg_hitmarkereliminationsound` | — | — | — | — | — | — | `0` | `0` |
 | `cg_hitmarkerpalette` | — | — | — | — | — | — | `0` | `0` |
+| `cg_hitmarkersize` | — | — | — | — | — | — | — | `100` |
+| `cg_hitmarkerthickness` | — | — | — | — | — | — | — | `100` |
 | `cg_hitmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_hitsounds` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `cg_hudalpha` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
@@ -299,6 +301,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitdisguisestatus` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitdynamitevariant` | — | — | — | — | `0` | `0` | `0` | `0` |
 | `cg_parazitexplosiondetail` | — | — | — | — | `0` | `0` | `0` | `0` |
+| `cg_parazitheadshotlabel` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitheadshotsound` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazithelmetphysics` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitimpacteffects` | — | — | — | — | — | — | `0` | `0` |
@@ -319,6 +322,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitscoreboardroles` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitsmokedetail` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitsniperbreath` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitspectatorinfo` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitsupportcam` | — | — | — | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitsuppression` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazittacticalping` | — | — | — | — | — | — | — | `1` |
@@ -472,6 +476,9 @@ Source-derived public settings at every captured release milestone and the curre
 | `match_timeoutlength` | `180` | `180` | `180` | `180` | `180` | `180` | `180` | `180` |
 | `match_warmupdamage` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `mv_sensitivity` | `20` | `20` | `20` | `20` | `20` | `20` | `20` | `20` |
+| `ncsproto` | — | — | — | — | — | — | — | `1` |
+| `parazit_dropack` | — | — | — | — | — | — | — | `1` |
+| `parazit_tinfo` | — | — | — | — | — | — | — | `1` |
 | `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
 | `rate` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
@@ -624,7 +631,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Server registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.2.6 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `bot_enable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_letterbox` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -791,6 +798,15 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazit_repolcrev` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
 | `g_parazit_repouuid` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
 | `g_parazit_title` | — | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` | `<build-dependent>` |
+| `g_parazitachassists` | — | — | — | — | — | — | — | `25` |
+| `g_parazitachheadshots` | — | — | — | — | — | — | — | `50` |
+| `g_parazitachkills1` | — | — | — | — | — | — | — | `100` |
+| `g_parazitachkills2` | — | — | — | — | — | — | — | `500` |
+| `g_parazitachkills3` | — | — | — | — | — | — | — | `1000` |
+| `g_parazitachkillstreak` | — | — | — | — | — | — | — | `5` |
+| `g_parazitachplaytimehours` | — | — | — | — | — | — | — | `10` |
+| `g_parazitachprestige` | — | — | — | — | — | — | — | `1` |
+| `g_parazitachwins` | — | — | — | — | — | — | — | `25` |
 | `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — | — |
 | `g_parazitalarmradius` | — | — | — | — | `96` | — | — | — |
 | `g_parazitalarmtrap` | — | — | — | — | `0` | — | — | — |
@@ -798,6 +814,10 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitammodroplifetime` | — | — | — | — | `15` | `15` | `15` | `15` |
 | `g_parazitarminjury` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitarmspreadpenalty` | — | — | — | — | — | — | `15` | `15` |
+| `g_parazitassistxp` | — | — | — | — | — | — | — | `0` |
+| `g_parazitauditlog` | — | — | — | — | — | — | — | `0` |
+| `g_parazitbalanceminplayers` | — | — | — | — | — | — | — | `2` |
+| `g_parazitbalanceuseelo` | — | — | — | — | — | — | — | `0` |
 | `g_parazitbestkill` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitbestkillcriteria` | — | — | — | — | — | — | `3` | `3` |
 | `g_parazitbleeddamage` | — | — | — | — | — | — | `2` | `2` |
@@ -809,8 +829,18 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitbounty` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitbountyminstreak` | — | — | `5` | `5` | `5` | `5` | `5` | `5` |
 | `g_parazitbountyxp` | — | — | `5` | `5` | `5` | `5` | `5` | `5` |
+| `g_parazitclans` | — | — | — | — | — | — | — | `0` |
 | `g_parazitcpr` | — | — | — | — | — | `0` | `0` | `0` |
+| `g_parazitdailyreward` | — | — | — | — | — | — | — | `0` |
+| `g_parazitdestructibles` | — | — | — | — | — | — | — | `0` |
+| `g_parazitdiscordevents` | — | — | — | — | — | — | — | `0` |
+| `g_parazitdiscordmaxretries` | — | — | — | — | — | — | — | `3` |
+| `g_parazitdiscordprefix` | — | — | — | — | — | — | — | `empty` |
+| `g_parazitdiscordratelimitms` | — | — | — | — | — | — | — | `1200` |
+| `g_parazitdiscordthreadname` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitelok` | — | — | — | — | — | — | — | `32` |
+| `g_paraziteventlog` | — | — | — | — | — | — | — | `0` |
 | `g_parazitevidencedashboard` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitexplosionslowdown` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitexplosionslowduration` | — | — | — | — | — | — | `4000` | `4000` |
@@ -825,34 +855,53 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitinjurymaxduration` | — | — | — | — | — | — | `30000` | `30000` |
 | `g_parazitinjurymindamage` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitkillstreakevery` | — | — | — | — | — | — | — | `5` |
+| `g_parazitkillstreakxp` | — | — | — | — | — | — | — | `0` |
 | `g_parazitlaststand` | — | — | — | — | — | — | — | `0` |
 | `g_parazitlaststandduration` | — | — | — | — | — | — | — | `4000` |
 | `g_parazitlaunchers` | — | — | — | — | `0` | — | — | — |
 | `g_parazitleginjury` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitlegspeedpenalty` | — | — | — | — | — | — | `15` | `15` |
+| `g_parazitlmsannounce` | — | — | — | — | — | — | — | `0` |
+| `g_parazitlmsrewardxp` | — | — | — | — | — | — | — | `5` |
+| `g_parazitmaprating` | — | — | — | — | — | — | — | `0` |
+| `g_parazitmatchhistorylimit` | — | — | — | — | — | — | — | `200` |
 | `g_parazitmultiview` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitmultiviewauto` | — | — | — | — | — | — | — | `0` |
 | `g_parazitmvp` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitnemesis` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitnemesiskills` | — | — | `3` | `3` | `3` | `3` | `3` | `3` |
 | `g_parazitnemesisxp` | — | — | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_parazitnotifyassist` | — | — | — | — | — | — | — | `1` |
+| `g_parazitnotifyfirstblood` | — | — | — | — | — | — | — | `1` |
+| `g_parazitnotifymultikill` | — | — | — | — | — | — | — | `1` |
+| `g_parazitnotifystreak` | — | — | — | — | — | — | — | `1` |
 | `g_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitperfstats` | — | — | — | — | — | — | — | `0` |
 | `g_parazitplayerreports` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitrandomeventduration` | — | — | `30` | `30` | `30` | `30` | `30` | `30` |
 | `g_parazitrandomeventinterval` | — | — | `180` | `180` | `180` | `180` | `180` | `180` |
 | `g_parazitrandomevents` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitrandomeventtypes` | — | — | `1023` | `1023` | `1023` | `1023` | `1023` | `1023` |
+| `g_parazitranked` | — | — | — | — | — | — | — | `0` |
 | `g_parazitrevengexp` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitrotationuserating` | — | — | — | — | — | — | — | `0` |
 | `g_parazitsandbags` | — | — | — | — | — | — | — | `0` |
+| `g_parazitseasondays` | — | — | — | — | — | — | — | `30` |
 | `g_parazitshellshock` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitshellshockduration` | — | — | — | — | — | — | `3000` | `3000` |
 | `g_parazitshellshockintensity` | — | — | — | — | — | — | `100` | `100` |
 | `g_parazitshellshockmaxduration` | — | — | — | — | — | — | `9000` | `9000` |
 | `g_parazitshellshockmindamage` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitsniperbreath` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitsquadbonus` | — | — | — | — | — | — | — | `0` |
+| `g_parazitsquadradius` | — | — | — | — | — | — | — | `512` |
+| `g_parazitsquadxp` | — | — | — | — | — | — | — | `2` |
 | `g_parazitsuspiciousstats` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazittacticalping` | — | — | — | — | — | — | — | `0` |
 | `g_parazitweaponmelee` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitweather` | — | — | — | — | — | — | — | `0` |
+| `g_parazitweeklyreward` | — | — | — | — | — | — | — | `0` |
 | `g_pickanyweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_playdead` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_poisonsyringes` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -974,6 +1023,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `omnibot_path` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `omnibot_playing` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `p` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `parazit_syncack` | — | — | — | — | — | — | — | `1` |
 | `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
 | `przac_antitamper` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -995,6 +1045,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `przac_forcecvarfile` | — | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` |
 | `przac_heartbeattimeout` | — | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
 | `przac_logfile` | — | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` |
+| `przac_logretentiondays` | — | — | — | — | — | — | — | `30` |
 | `przac_md5file` | — | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` |
 | `przac_memoryscan` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
 | `przac_modulescan` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -1062,7 +1113,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## parazit.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.2.6 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_admin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -1210,6 +1261,15 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_packdistance` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `10` |
 | `g_packlifetime` | — | — | — | — | — | `30` | `30` | `30` |
 | `g_panzerwar` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitachassists` | — | — | — | — | — | — | — | `25` |
+| `g_parazitachheadshots` | — | — | — | — | — | — | — | `50` |
+| `g_parazitachkills1` | — | — | — | — | — | — | — | `100` |
+| `g_parazitachkills2` | — | — | — | — | — | — | — | `500` |
+| `g_parazitachkills3` | — | — | — | — | — | — | — | `1000` |
+| `g_parazitachkillstreak` | — | — | — | — | — | — | — | `5` |
+| `g_parazitachplaytimehours` | — | — | — | — | — | — | — | `10` |
+| `g_parazitachprestige` | — | — | — | — | — | — | — | `1` |
+| `g_parazitachwins` | — | — | — | — | — | — | — | `25` |
 | `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — | — |
 | `g_parazitalarmradius` | — | — | — | — | `96` | — | — | — |
 | `g_parazitalarmtrap` | — | — | — | — | `0` | — | — | — |
@@ -1217,11 +1277,15 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitammodroplifetime` | — | — | — | — | `15` | `15` | `15` | `20` |
 | `g_parazitarminjury` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitarmspreadpenalty` | — | — | — | — | — | — | `15` | `15` |
+| `g_parazitassistxp` | — | — | — | — | — | — | — | `0` |
+| `g_parazitauditlog` | — | — | — | — | — | — | — | `0` |
 | `g_parazitbackupinterval` | — | `0` | `0` | `0` | `0` | `0` | `0` | `60` |
 | `g_parazitbackupretention` | — | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
 | `g_parazitbalancecountbots` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitbalanceminplayers` | — | — | — | — | — | — | — | `2` |
 | `g_parazitbalanceskill` | — | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_parazitbalancethreshold` | — | `2` | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_parazitbalanceuseelo` | — | — | — | — | — | — | — | `0` |
 | `g_parazitbestkill` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitbestkillcriteria` | — | — | — | — | — | — | `3` | `3` |
 | `g_parazitbleeddamage` | — | — | — | — | — | — | `2` | `2` |
@@ -1237,9 +1301,19 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitbounty` | — | — | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_parazitbountyminstreak` | — | — | `5` | `5` | `5` | `5` | `5` | `5` |
 | `g_parazitbountyxp` | — | — | `5` | `5` | `5` | `5` | `5` | `5` |
+| `g_parazitclans` | — | — | — | — | — | — | — | `0` |
 | `g_parazitcpr` | — | — | — | — | — | `0` | `0` | `1` |
 | `g_parazitdailygoal` | — | — | `10` | `10` | `10` | `10` | `10` | `10` |
+| `g_parazitdailyreward` | — | — | — | — | — | — | — | `0` |
+| `g_parazitdestructibles` | — | — | — | — | — | — | — | `0` |
+| `g_parazitdiscordevents` | — | — | — | — | — | — | — | `0` |
+| `g_parazitdiscordmaxretries` | — | — | — | — | — | — | — | `3` |
+| `g_parazitdiscordprefix` | — | — | — | — | — | — | — | `empty` |
+| `g_parazitdiscordratelimitms` | — | — | — | — | — | — | — | `1200` |
+| `g_parazitdiscordthreadname` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` | `1` |
+| `g_parazitelok` | — | — | — | — | — | — | — | `32` |
+| `g_paraziteventlog` | — | — | — | — | — | — | — | `0` |
 | `g_parazitevidencedashboard` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitexplosionslowdown` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitexplosionslowduration` | — | — | — | — | — | — | `4000` | `4000` |
@@ -1254,11 +1328,16 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitinjurymaxduration` | — | — | — | — | — | — | `30000` | `30000` |
 | `g_parazitinjurymindamage` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitkillstreakevery` | — | — | — | — | — | — | — | `5` |
+| `g_parazitkillstreakxp` | — | — | — | — | — | — | — | `0` |
 | `g_parazitlaststand` | — | — | — | — | — | — | — | `1` |
 | `g_parazitlaststandduration` | — | — | — | — | — | — | — | `4000` |
 | `g_parazitlaunchers` | — | — | — | — | `0` | — | — | — |
 | `g_parazitleginjury` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitlegspeedpenalty` | — | — | — | — | — | — | `15` | `15` |
+| `g_parazitlmsannounce` | — | — | — | — | — | — | — | `0` |
+| `g_parazitlmsrewardxp` | — | — | — | — | — | — | — | `5` |
+| `g_parazitmaprating` | — | — | — | — | — | — | — | `0` |
 | `g_parazitmapvote` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitmapvoteexclude` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `g_parazitmapvotemaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
@@ -1268,19 +1347,26 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitmapvoterandom` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `g_parazitmapvoteresulttime` | — | `4` | `4` | `4` | `4` | `4` | `4` | `4` |
 | `g_parazitmapvotetime` | — | `25` | `25` | `25` | `25` | `25` | `25` | `25` |
+| `g_parazitmatchhistorylimit` | — | — | — | — | — | — | — | `200` |
 | `g_parazitmultiview` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitmultiviewauto` | — | — | — | — | — | — | — | `1` |
 | `g_parazitmvp` | — | — | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_parazitnemesis` | — | — | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_parazitnemesiskills` | — | — | `3` | `3` | `3` | `3` | `3` | `3` |
 | `g_parazitnemesisxp` | — | — | `2` | `2` | `2` | `2` | `2` | `2` |
+| `g_parazitnotifyassist` | — | — | — | — | — | — | — | `1` |
+| `g_parazitnotifyfirstblood` | — | — | — | — | — | — | — | `1` |
+| `g_parazitnotifymultikill` | — | — | — | — | — | — | — | `1` |
+| `g_parazitnotifystreak` | — | — | — | — | — | — | — | `1` |
 | `g_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_parazitperfstats` | — | — | — | — | — | — | — | `0` |
 | `g_parazitpersistentstats` | — | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_parazitplayerreports` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitrandomeventduration` | — | — | `30` | `30` | `30` | `30` | `30` | `30` |
 | `g_parazitrandomeventinterval` | — | — | `180` | `180` | `180` | `180` | `180` | `180` |
 | `g_parazitrandomevents` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitrandomeventtypes` | — | — | `1023` | `1023` | `1023` | `1023` | `1023` | `0` |
+| `g_parazitranked` | — | — | — | — | — | — | — | `0` |
 | `g_parazitrankstep` | — | — | `100` | `100` | `100` | `100` | `100` | `100` |
 | `g_parazitreconnectwindow` | — | `0` | `0` | `0` | `0` | `0` | `0` | `120` |
 | `g_parazitrevengexp` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -1293,19 +1379,26 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitrotationpopularity` | — | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_parazitrotationsmallmaps` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `g_parazitrotationthreshold` | — | `12` | `12` | `12` | `12` | `12` | `12` | `12` |
+| `g_parazitrotationuserating` | — | — | — | — | — | — | — | `0` |
 | `g_parazitrotationweights` | — | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `g_parazitsandbags` | — | — | — | — | — | — | — | `1` |
+| `g_parazitseasondays` | — | — | — | — | — | — | — | `30` |
 | `g_parazitshellshock` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitshellshockduration` | — | — | — | — | — | — | `3000` | `3000` |
 | `g_parazitshellshockintensity` | — | — | — | — | — | — | `100` | `100` |
 | `g_parazitshellshockmaxduration` | — | — | — | — | — | — | `9000` | `9000` |
 | `g_parazitshellshockmindamage` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitsniperbreath` | — | — | — | — | — | — | `0` | `1` |
+| `g_parazitsquadbonus` | — | — | — | — | — | — | — | `0` |
+| `g_parazitsquadradius` | — | — | — | — | — | — | — | `512` |
+| `g_parazitsquadxp` | — | — | — | — | — | — | — | `2` |
 | `g_parazitsuspiciousstats` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazittacticalping` | — | — | — | — | — | — | — | `1` |
 | `g_parazitteambalance` | — | `0` | `0` | `0` | `0` | `0` | `0` | `2` |
 | `g_parazitweaponmelee` | — | — | — | — | — | — | `0` | `1` |
+| `g_parazitweather` | — | — | — | — | — | — | — | `0` |
 | `g_parazitweeklygoal` | — | — | `40` | `40` | `40` | `40` | `40` | `40` |
+| `g_parazitweeklyreward` | — | — | — | — | — | — | — | `0` |
 | `g_pickanyweapon` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_playdead` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_poisonsyringes` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
@@ -1428,6 +1521,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `przac_forcecvarfile` | — | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` | `przac/przac_forcecvar.cfg` |
 | `przac_heartbeattimeout` | — | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` | `60000` |
 | `przac_logfile` | — | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` | `przac/przac.log` |
+| `przac_logretentiondays` | — | — | — | — | — | — | — | `30` |
 | `przac_md5file` | — | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` | `przac/przac_md5.cfg` |
 | `przac_memoryscan` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
 | `przac_modulescan` | — | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -1476,7 +1570,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## server.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 3.2.6 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `com_watchdog` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
 | `com_watchdog_cmd` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` |

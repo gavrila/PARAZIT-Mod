@@ -90,6 +90,30 @@ inline bool ReadPlayerReports(sqlite3* db, int owner, int64_t before, int64_t no
     if (!ok || rc!=SQLITE_DONE) { rows.clear(); return false; }
     return true;
 }
+// Full recent history for authorized reviewer CSV export. Bounded to keep
+// files, memory and blocking query time predictable.
+inline bool ReadPlayerReportsForExport(sqlite3* db, int64_t since, int limit, std::vector<PlayerReport>& rows) {
+    rows.clear();
+    if (!db || since < 0 || limit <= 0) return false;
+    limit = limit < 10 ? 10 : limit > 5000 ? 5000 : limit;
+    sqlite3_stmt* s = nullptr;
+    bool ok = sqlite3_prepare_v2(db, "SELECT id,reporter_name,target_name,category,map,match_seconds,description,created,status,updated "
+        "FROM player_reports WHERE created>=?1 ORDER BY id DESC LIMIT ?2", -1, &s, nullptr) == SQLITE_OK;
+    if (ok) ok = sqlite3_bind_int64(s, 1, since) == SQLITE_OK && sqlite3_bind_int(s, 2, limit) == SQLITE_OK;
+    int rc = SQLITE_ERROR;
+    auto str = [&](int col) { const auto* p = sqlite3_column_text(s, col); return p ? std::string(reinterpret_cast<const char*>(p)) : std::string(); };
+    while (ok && (rc = sqlite3_step(s)) == SQLITE_ROW) {
+        PlayerReport r;
+        r.id = sqlite3_column_int64(s, 0); r.reporterName = str(1); r.targetName = str(2);
+        r.category = sqlite3_column_int(s, 3); r.map = str(4); r.matchSeconds = sqlite3_column_int(s, 5);
+        r.description = str(6); r.created = sqlite3_column_int64(s, 7); r.status = sqlite3_column_int(s, 8);
+        r.updated = sqlite3_column_int64(s, 9);
+        rows.push_back(r);
+    }
+    sqlite3_finalize(s);
+    if (!ok || rc != SQLITE_DONE) { rows.clear(); return false; }
+    return true;
+}
 // Aggregate cheating-allegation counts only; no reporter names, text or IDs.
 struct ReportReviewCounts { int64_t status[4]; };
 inline bool CountTargetCheatingReports(sqlite3* db, int target, int64_t now, ReportReviewCounts& counts) {

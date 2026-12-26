@@ -22,6 +22,14 @@
 // seta cg_hitmarkerElimination "0"
 // Independent elimination sound.
 // seta cg_hitmarkerEliminationSound "0"
+// Hitmarker overall size percent (50-200).
+// seta cg_hitmarkerSize "100"
+// Hitmarker line thickness percent (50-300).
+// seta cg_hitmarkerThickness "100"
+// Show a text label on headshot hit markers (0 off, 1 on).
+// seta cg_parazitHeadshotLabel "0"
+// Show followed-player information overlay while spectating (0 off, 1 on).
+// seta cg_parazitSpectatorInfo "0"
 // Eight-sector damage indicator.
 // seta cg_damageIndicator "0"
 // Damage indicator color palette.

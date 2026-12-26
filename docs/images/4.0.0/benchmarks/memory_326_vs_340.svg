@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="PARAZIT 3.2.6 vs 3.4.0 baseline server private RAM">
+<style>text{font-family:Segoe UI,Helvetica,Arial,sans-serif} .mono{font-family:Consolas,Menlo,monospace}</style>
+<rect width="960" height="540" fill="#0b1118"/>
+<text x="36" y="42" fill="#e6edf3" font-size="24" font-weight="700">Server Private Memory: 3.2.6 Stable vs 3.4.0 baseline</text>
+<text x="36" y="66" fill="#9fb0c0" font-size="12">Average private committed memory (MB) by Omni-Bot population · 60 s steady-state samples</text>
+<rect x="36" y="80" width="948" height="1" fill="#243242"/>
+<rect x="36" y="100" width="888" height="330" rx="10" fill="#111a22" stroke="#243242"/>
+<line x1="96" y1="364.0" x2="856" y2="364.0" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="368.0" fill="#9fb0c0" font-size="10" text-anchor="end">240 MB</text>
+<line x1="96" y1="314.0" x2="856" y2="314.0" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="318.0" fill="#9fb0c0" font-size="10" text-anchor="end">250 MB</text>
+<line x1="96" y1="264.0" x2="856" y2="264.0" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="268.0" fill="#9fb0c0" font-size="10" text-anchor="end">260 MB</text>
+<line x1="96" y1="214.0" x2="856" y2="214.0" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="218.0" fill="#9fb0c0" font-size="10" text-anchor="end">270 MB</text>
+<line x1="96" y1="164.0" x2="856" y2="164.0" stroke="#243242" stroke-dasharray="3 5"/>
+<text x="86" y="168.0" fill="#9fb0c0" font-size="10" text-anchor="end">280 MB</text>
+<rect x="131.0" y="278.0" width="54" height="86.0" rx="5" fill="#ffc857" opacity="0.92"/>
+<text x="158.0" y="270.0" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle">257.2</text>
+<rect x="197.0" y="278.5" width="54" height="85.5" rx="5" fill="#4de2e6" opacity="0.92"/>
+<text x="224.0" y="270.5" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle">257.1</text>
+<text x="191.0" y="392" fill="#9fb0c0" font-size="12" text-anchor="middle">16 bots</text>
+<rect x="321.0" y="249.5" width="54" height="114.5" rx="5" fill="#ffc857" opacity="0.92"/>
+<text x="348.0" y="241.5" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle">262.9</text>
+<rect x="387.0" y="248.5" width="54" height="115.5" rx="5" fill="#4de2e6" opacity="0.92"/>
+<text x="414.0" y="240.5" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle">263.1</text>
+<text x="381.0" y="392" fill="#9fb0c0" font-size="12" text-anchor="middle">32 bots</text>
+<rect x="511.0" y="220.0" width="54" height="144.0" rx="5" fill="#ffc857" opacity="0.92"/>
+<text x="538.0" y="212.0" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle">268.8</text>
+<rect x="577.0" y="218.5" width="54" height="145.5" rx="5" fill="#4de2e6" opacity="0.92"/>
+<text x="604.0" y="210.5" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle">269.1</text>
+<text x="571.0" y="392" fill="#9fb0c0" font-size="12" text-anchor="middle">48 bots</text>
+<rect x="701.0" y="191.5" width="54" height="172.5" rx="5" fill="#ffc857" opacity="0.92"/>
+<text x="728.0" y="183.5" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle">274.5</text>
+<rect x="767.0" y="192.0" width="54" height="172.0" rx="5" fill="#4de2e6" opacity="0.92"/>
+<text x="794.0" y="184.0" fill="#e6edf3" font-size="11" font-weight="600" text-anchor="middle">274.4</text>
+<text x="761.0" y="392" fill="#9fb0c0" font-size="12" text-anchor="middle">63 bots</text>
+<rect x="70" y="126" width="12" height="12" rx="2" fill="#ffc857"/><text x="90" y="136" fill="#9fb0c0" font-size="11">3.2.6 Stable private RAM</text>
+<rect x="280" y="126" width="12" height="12" rx="2" fill="#4de2e6"/><text x="300" y="136" fill="#9fb0c0" font-size="11">3.4.0 baseline private RAM</text>
+<text x="896" y="406" fill="#9fb0c0" font-size="11" text-anchor="end">Private committed memory is effectively identical (≤0.6 MB difference at every population).</text>
+<rect x="36" y="454" width="888" height="1" fill="#243242"/>
+<text x="36" y="472" fill="#9fb0c0" font-size="10.5">Conditions: Same Windows host (8 logical CPUs), ET:Legacy 2.86.2 etlded.exe win-x86, radar Objective, 60 s steady-state sample per</text>
+<text x="36" y="486" fill="#9fb0c0" font-size="10.5">population, no client, PRZAC enabled, identical Omni-Bot 0.93 files and bot commands. 3.4.0 baseline vs 3.2.6 Stable (source:</text>
+<text x="36" y="500" fill="#9fb0c0" font-size="10.5">PARAZIT-3.4.0-Development-Reports/PERFORMANCE_COMPARISON_326_340.md).</text>
+<text x="36" y="516" fill="#7f93a6" font-size="10">Source: PARAZIT-3.4.0-Development-Reports/PERFORMANCE_COMPARISON_326_340.md</text>
+<text x="924" y="530" fill="#7f93a6" font-size="10" text-anchor="end">PARAZIT-Mod 4.0.0 · measured data only</text>
+</svg>

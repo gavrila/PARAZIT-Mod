@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="PARAZIT 4.0.0 loopback network traffic profile">
+<style>text{font-family:Segoe UI,Helvetica,Arial,sans-serif} .mono{font-family:Consolas,Menlo,monospace}</style>
+<rect width="960" height="540" fill="#0b1118"/>
+<text x="36" y="42" fill="#e6edf3" font-size="24" font-weight="700">Network Optimization: Loopback Traffic Profile</text>
+<text x="36" y="66" fill="#9fb0c0" font-size="12">One real ET:Legacy client + 7 Omni-Bots on radar · UDP proxy measurement · 20 s window</text>
+<rect x="36" y="80" width="948" height="1" fill="#243242"/>
+<rect x="36" y="100" width="430" height="330" rx="10" fill="#111a22" stroke="#243242"/>
+<text x="56" y="128" fill="#e6edf3" font-size="15" font-weight="600">Throughput (bytes/sec)</text>
+<text x="56" y="176" fill="#9fb0c0" font-size="11">Client → Server</text>
+<rect x="56" y="186" width="350" height="22" rx="8" fill="#0f1620" stroke="#243242"/>
+<rect x="56" y="186" width="317.1" height="22" rx="8" fill="#ffc857"/>
+<text x="416" y="202" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="end">2,899.4 B/s</text>
+<text x="56" y="252" fill="#9fb0c0" font-size="11">Server → Client</text>
+<rect x="56" y="262" width="350" height="22" rx="8" fill="#0f1620" stroke="#243242"/>
+<rect x="56" y="262" width="124.8" height="22" rx="8" fill="#4de2e6"/>
+<text x="416" y="278" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="end">1,140.8 B/s</text>
+<text x="56" y="336" fill="#57d68d" font-size="13" font-weight="600">Total: 4,040.2 B/s (~3.95 KB/s)</text>
+<text x="56" y="362" fill="#9fb0c0" font-size="11">Packet rate: 125 c2s pkt/s · 20 s2c pkt/s</text>
+<text x="56" y="384" fill="#9fb0c0" font-size="11">Server→client is 20 updates/s, matching sv_fps 20.</text>
+<text x="56" y="406" fill="#9fb0c0" font-size="11">Captured: 2,816 c2s + 451 s2c packets in 21.65 s.</text>
+<rect x="486" y="100" width="438" height="330" rx="10" fill="#111a22" stroke="#243242"/>
+<text x="506" y="128" fill="#e6edf3" font-size="15" font-weight="600">Packet size distribution</text>
+<text x="506" y="190" fill="#ffc857" font-size="42" font-weight="700">57.0 B</text>
+<text x="506" y="214" fill="#9fb0c0" font-size="12">average server → client datagram</text>
+<text x="506" y="270" fill="#4de2e6" font-size="30" font-weight="700">303 B</text>
+<text x="506" y="292" fill="#9fb0c0" font-size="12">maximum observed server → client datagram</text>
+<text x="506" y="346" fill="#e6edf3" font-size="12">Snapshot + reliable-command aggregate</text>
+<text x="506" y="368" fill="#9fb0c0" font-size="11">Not broken down by packet type; no packet loss in this sample.</text>
+<text x="506" y="398" fill="#57d68d" font-size="11">Separate 25 s fault run: 3% loss + 5% reorder held client connected; 0 bad lines.</text>
+<rect x="36" y="454" width="888" height="1" fill="#243242"/>
+<text x="36" y="472" fill="#9fb0c0" font-size="10.5">Conditions: Loopback UDP proxy between one real ET:Legacy client and 4.0.0 server with 7 Omni-Bot players on radar; 20 s profile</text>
+<text x="36" y="486" fill="#9fb0c0" font-size="10.5">window (21.65 s measured wall); server-to-client is snapshot/command aggregate, not broken down by packet type. Separate</text>
+<text x="36" y="500" fill="#9fb0c0" font-size="10.5">fault-injection run: build/runtime-packet-faults-400/evidence/result.json (3% loss, 5% reorder, 25 s, client/server alive).</text>
+<text x="36" y="516" fill="#7f93a6" font-size="10">Source: build/runtime-perf-400/evidence/result.json; build/runtime-packet-faults-400/evidence/result.json</text>
+<text x="924" y="530" fill="#7f93a6" font-size="10" text-anchor="end">PARAZIT-Mod 4.0.0 · measured data only</text>
+</svg>

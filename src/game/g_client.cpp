@@ -17,6 +17,7 @@
 #include <game/parazit_geoip_names.h>
 #include <game/przac/przac_server.h>
 #include <game/vpn_globals.h>
+#include <game/parazit_roadmap.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -2014,11 +2015,8 @@ void ClientUserinfoChanged( int clientNum ) {
 //unlagged - client options
     // see if the player has opted out
     s = Info_ValueForKey( userinfo, "cg_delag" );
-    if ( !atoi( s ) ) {
-        client->pers.antilag = 0;
-    } else {
-        client->pers.antilag = atoi( s );
-    }
+    // Older clients without the key keep the server's default behaviour.
+    client->pers.antilag = !*s || atoi(s) != 0;
 //unlagged - client options
 
     // OSP - extra client info settings
@@ -2252,6 +2250,8 @@ restarts.
 */
 bool
 ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot ) {
+    SEngine::clearClientDrop(clientNum);
+    string deferredRejection;
     parazit::ReviewResetSlot(clientNum);
     antirush::clientReset(clientNum);
     outmsg.clear();
@@ -2295,6 +2295,13 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		outmsg = "Your client is providing invalidate user information.";
 		return true;
 	}
+
+    // Release carried bot slots on map_restart when Omni-bot is disabled or
+    // its library failed to load. Fresh bots are handled by AddBot/roster logic.
+    if (isBot && !firstTime && (!g_OmniBotEnable.integer || !IsOmnibotLoaded())) {
+        outmsg = "Omni-bot disabled";
+        return true;
+    }
 
 	// IP flood fill check
 	{
@@ -2418,7 +2425,9 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		if( cvars::bg_misc.ivalue & MISC_ADMINSONLY ) {
 			if (cmd::levelForEntity( ent ) == 0) {
 				outmsg = "Only administrators can connect to this server at the moment.\n";
-				return true;
+				if (firstTime || isBot) return true;
+				deferredRejection = outmsg;
+				outmsg.clear();
 			}
 		}
 
@@ -2438,17 +2447,14 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	if( g_gametype.integer != GT_WOLF_LMS ) {
 		if( g_enforcemaxlives.integer && (g_maxlives.integer > 0 || g_axismaxlives.integer > 0 || g_alliedmaxlives.integer > 0) ) {
 
-			// Check by GUID
-			if (guid.length() && G_FilterMaxLivesPacket( guid.c_str() )) {
+			// Check by GUID only. Fresh identities are checked after
+			// authenticate; an IP address is shared by NAT peers and must not
+			// be used as a substitute for the authenticated identity.
+			if (!isBot && !fakeguid && guid.length() == 40 && G_FilterMaxLivesPacket( guid.c_str() )) {
 				outmsg = "Max Lives Enforcement Temp Ban. You will be able to reconnect when the next round starts. This ban is enforced to ensure you don't reconnect to get additional lives.";
-				return true;
-			}
-
-			// Check by IP
-			value = Info_ValueForKey ( userinfo, "ip" );
-			if (G_FilterMaxLivesIPPacket( value.c_str() )) {
-				outmsg = "Max Lives Enforcement Temp Ban. You will be able to reconnect when the next round starts. This ban is enforced to ensure you don't reconnect to get additional lives.";
-				return true;
+                if (firstTime) return true;
+                deferredRejection = outmsg;
+                outmsg.clear();
 			}
 		}
 	}
@@ -2583,7 +2589,9 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	// the minimums (if they have them), unless it was changed in their absence.
 	G_ApplyCustomRanks(client);
 
-	if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
+	if( g_gametype.integer == GT_WOLF_CAMPAIGN &&
+        level.currentCampaign >= 0 && level.currentCampaign < level.campaignCount &&
+        level.currentCampaign < MAX_CAMPAIGNS ) {
 		if( g_campaigns[level.currentCampaign].current == 0 || level.newCampaign ) {
 			client->pers.enterTime = level.time;
 		}
@@ -2707,8 +2715,14 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		}
 	}
 
+    if (!deferredRejection.empty()) {
+        SEngine::queueClientDrop(clientNum, deferredRejection, 0);
+        return false;
+    }
+
 	przac::Server::clientConnect(clientNum);
 	vpnblocker::clientConnect(clientNum, userinfo, isBot != qfalse);
+	parazit::roadmap::onClientConnect(ent, isBot != qfalse);
 	return false;
 }
 
@@ -2757,6 +2771,16 @@ void ClientBegin( int clientNum )
 
 	client->pers.connected = CON_CONNECTED;
 	client->pers.teamState.state = TEAM_BEGIN;
+    if (SEngine::clientDropPending(clientNum)) {
+        // A map-restart rejection must deliver the notice through the new
+        // gamestate, without ever putting the rejected client into play.
+        memset(&client->ps, 0, sizeof(client->ps));
+        client->ps.clientNum = clientNum;
+        client->sess.sessionTeam = TEAM_SPECTATOR;
+        client->ps.persistant[PERS_TEAM] = TEAM_SPECTATOR;
+        client->ps.pm_type = PM_SPECTATOR;
+        return;
+    }
 	przac::Server::clientBegin(clientNum);
 
 	// save eflags around this, because changing teams will
@@ -2920,20 +2944,11 @@ void ClientBegin( int clientNum )
 
 	// Xian - Check for maxlives enforcement
 	if( g_gametype.integer != GT_WOLF_LMS ) {
-		if ( g_enforcemaxlives.integer == 1 && (g_maxlives.integer > 0 || g_axismaxlives.integer > 0 || g_alliedmaxlives.integer > 0)) {
-			char *value;
-			char userinfo[MAX_INFO_STRING];
-			trap_GetUserinfo( clientNum, userinfo, sizeof( userinfo ) );
-			// Use authenticated parazit GUID (40 chars) instead of cl_guid (32 chars)
-			const char* guidForMaxLives = g_clientObjects[clientNum].authGuid.empty() 
-				? Info_ValueForKey ( userinfo, "cl_guid" )
-				: g_clientObjects[clientNum].authGuid.c_str();
+		if (!(ent->r.svFlags & SVF_BOT) && g_clientObjects[clientNum].authenticated &&
+            g_enforcemaxlives.integer == 1 && (g_maxlives.integer > 0 || g_axismaxlives.integer > 0 || g_alliedmaxlives.integer > 0)) {
+			const char* guidForMaxLives = g_clientObjects[clientNum].authGuid.c_str();
 			G_LogPrintf( "EnforceMaxLives-GUID: %s\n", guidForMaxLives );
 			AddMaxLivesGUID( guidForMaxLives );
-
-			value = Info_ValueForKey (userinfo, "ip");
-			G_LogPrintf( "EnforceMaxLives-IP: %s\n", value );
-			AddMaxLivesBan( value );
 		}
 	}
 	// End Xian
@@ -3478,6 +3493,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	// Call Lua et_ClientSpawn callback
 	// Note: teamChange and restoreHealth are set to qfalse for now
 	G_LuaHook_ClientSpawn(ent - g_entities, revived, qfalse, qfalse);
+	parazit::roadmap::onClientSpawn(ent);
 }
 
 
@@ -3504,6 +3520,7 @@ void G_ClearRevengeTargets( int clientNum ) {
 }
 
 void ClientDisconnect( int clientNum ) {
+    SEngine::clearClientDrop(clientNum);
     parazit::ReviewResetSlot(clientNum);
 	G_ClearRevengeTargets(clientNum);
 	G_ParazitMapVoteClear(clientNum);
@@ -3539,6 +3556,7 @@ void ClientDisconnect( int clientNum ) {
 	ent->client->medicRequestTarget = -1;
 	ent->client->medicRequestConnectTime = 0;
 	ent->client->medicRequestUntil = 0;
+	parazit::roadmap::onClientDisconnect(ent);
 	parazit::rememberPlayerDisconnect(clientNum);
 
 	//////////////////////////////////////////////////////////////////////////

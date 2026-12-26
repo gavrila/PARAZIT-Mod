@@ -29,6 +29,91 @@ struct PlayerProgress {
     std::string title;
 };
 
+// Profile 2.0 extensions. Stored in separate tables so existing user rows remain intact.
+struct PlayerMeta {
+    int prestige = 0;
+    int privacyMask = 0;
+};
+
+struct PlayerRecords {
+    int bestKillstreak = 0;
+    int bestMatchKills = 0;
+    int bestMatchKdX100 = 0;
+    int assists = 0;
+    int64_t updatedAt = 0;
+};
+
+struct WeaponStatDelta {
+    std::string weapon;
+    int kills = 0;
+    int headshots = 0;
+    int hits = 0;
+    int shots = 0;
+};
+
+struct WeaponStatRow {
+    std::string weapon;
+    int64_t kills = 0;
+    int64_t headshots = 0;
+    int64_t hits = 0;
+    int64_t shots = 0;
+};
+
+struct MatchRecord {
+    std::string map;
+    int winningTeam = 0;
+    int playerTeam = 0;
+    int kills = 0;
+    int deaths = 0;
+    int headshots = 0;
+    int xp = 0;
+    int objectives = 0;
+    int bestStreak = 0;
+    int64_t durationMs = 0;
+    int64_t endedAt = 0;
+};
+
+struct MatchHistoryRow {
+    int64_t id = 0;
+    MatchRecord match;
+};
+
+struct MapRatingRow {
+    std::string map;
+    double average = 0.0;
+    int votes = 0;
+};
+
+struct SeasonPlayerRow {
+    int userId = 0;
+    std::string name;
+    int64_t kills = 0;
+    int64_t deaths = 0;
+    int64_t wins = 0;
+    int64_t xp = 0;
+};
+
+struct EloRow {
+    int userId = 0;
+    std::string name;
+    int elo = 1000;
+    int matches = 0;
+};
+
+struct ClanRow {
+    std::string clan;
+    int64_t wins = 0;
+    int64_t losses = 0;
+    int64_t kills = 0;
+    int64_t deaths = 0;
+};
+
+struct ChallengeClaimRow {
+    std::string periodKey;
+    std::string challenge;
+    int64_t claimedAt = 0;
+};
+
 struct UserData {
     int id;
     std::string guid;
@@ -94,10 +179,45 @@ public:
     bool resetPlayerTotals(int userId);
     bool recordProgressKill(int userId, int victimId, int64_t now);
     bool readPlayerProgress(int userId, int64_t now, PlayerProgress& progress);
-    bool setPlayerProfile(int userId, int avatar, const char* title);
+    bool setPlayerProfile(int userId, int avatar, const char* title, int privacyMask = -1);
+    bool readPlayerMeta(int userId, PlayerMeta& meta);
+    bool setPlayerPrivacy(int userId, int privacyMask);
+    bool claimPrestige(int userId, int64_t pointsPerPrestige, int& outPrestige, int64_t now);
+    bool addPlayerAssists(int userId, int64_t count);
+    bool recordWeaponStats(int userId, const std::vector<WeaponStatDelta>& deltas);
+    bool readWeaponStats(int userId, std::vector<WeaponStatRow>& rows, int limit = 5);
+    bool recordMatch(int userId, const MatchRecord& match, int historyLimit = 200);
+    bool readMatchHistory(int userId, std::vector<MatchHistoryRow>& rows, int limit = 5);
+    bool readPlayerRecords(int userId, PlayerRecords& records);
+    bool unlockAchievements(int userId, const std::vector<std::string>& ids, int64_t now);
+    bool readAchievements(int userId, std::vector<std::pair<std::string, int64_t>>& rows);
+    int schemaVersion() const;
+    // 3.5.0 map rating system (1-5 stars; checked in caller and storage).
+    bool rateMap(int userId, const std::string& map, int rating, int64_t now);
+    bool readMapRating(const std::string& map, double& average, int& votes);
+    bool readTopRatedMaps(std::vector<MapRatingRow>& rows, int limit = 10);
+    // 3.6.0 seasons, ELO, clans, challenge claims and structured admin audit.
+    bool recordSeasonMatch(int userId, const std::string& seasonId, bool won,
+                           int kills, int deaths, int xp, int64_t now);
+    bool readSeasonLeaderboard(const std::string& seasonId, std::vector<SeasonPlayerRow>& rows, int limit = 10);
+    bool readSeasonPlayer(int userId, const std::string& seasonId, SeasonPlayerRow& row);
+    bool readPlayerElo(int userId, int& elo, int& matches);
+    bool updatePlayerElo(int userId, int opponentElo, bool won, int kFactor, int& newElo);
+    bool readEloLeaderboard(std::vector<EloRow>& rows, int limit = 10);
+    bool recordClanMatch(const std::string& clan, bool won, int kills, int deaths);
+    bool readClanStats(const std::string& clan, ClanRow& row);
+    bool readTopClans(std::vector<ClanRow>& rows, int limit = 10);
+    bool claimChallenge(int userId, const std::string& periodKey, const std::string& challenge, int64_t now);
+    bool readChallengeClaims(int userId, std::vector<ChallengeClaimRow>& rows, int limit = 20);
+    bool recordAdminAudit(const std::string& actor, const std::string& action,
+                          const std::string& target, const std::string& detail, int64_t now);
+    bool quickCheck(std::string* detail = nullptr);
     bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows, std::vector<int64_t>* progress = nullptr);
     ReportInsert submitReport(PlayerReport& report) { return isOpen ? StorePlayerReport(db, report) : ReportInsert::Error; }
     bool readReports(int owner, int64_t before, int64_t now, std::vector<PlayerReport>& rows) { return isOpen && ReadPlayerReports(db, owner, before, now, rows); }
+    bool readReportsForExport(int64_t since, std::vector<PlayerReport>& rows, int limit = 1000) {
+        return isOpen && ReadPlayerReportsForExport(db, since, limit, rows);
+    }
     bool countTargetCheatingReports(int target, int64_t now, ReportReviewCounts& counts) { return isOpen && CountTargetCheatingReports(db, target, now, counts); }
     bool updateReport(int64_t id, int reviewer, int status, int64_t now) { return isOpen && UpdatePlayerReport(db, id, reviewer, status, now); }
     int mapPopularity(const char* map);

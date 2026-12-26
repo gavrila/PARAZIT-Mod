@@ -687,7 +687,7 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
         gclient.lastStandStartTime = level.timeCurrent;
         gclient.lastStandDuration = parazit::LastStandDuration(g_parazitLastStandDuration.integer);
         take = gentity.health - 1;
-        trap_SendServerCommand(slot, "cp \"^3LAST STAND ^7- Get to cover!\\n\"");
+        trap_SendServerCommand(slot, "cp \"^3LAST STAND ^7- Get to cover!\n\"");
     }
 
     // add to the damage inflicted on a player this frame

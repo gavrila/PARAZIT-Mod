@@ -289,3 +289,7 @@ set g_parazitMultiViewAuto "1"
 - A Molotov uj, eredeti szovet kanocot es burkolatot, a mernok bomba gyujto langjanak 1,75-szoros meretu animált langot es diszkret fustot hasznal elsoszemu, harmadik szemelyu es repulo nezetben.
 - A normal halal-animaciok teljesen lejatszodnak, majd a pontos vegso pozban megfagynak; a holttestek a be nem fejezett animaciot folytatjak hirtelen doles vagy elfordulas nelkul.
 - A frissitett PRZAC kliensek SHA-256 lenyomatot es tanacsado Windows Authenticode allapotot jelentenek. A kliens altal jelzett bizalom soha nem irja felul a szerver tiltasi vagy engedelyezesi szabalyait.
+
+## 3.4.0 Fejlesztesi jelolt (nem publikalt)
+
+A 3.4.0 jelolt pontosan visszaallitja a PARAZIT-Mod 3.2.6 Stable eredeti menuit, betuit, szineit, hattereit, texturait, elrendezeset es PARAZIT-Clan arculatat (a 3.2.6 forrasbol es PK3-bol); az uj 3.4.0 UI tervek es tema eltavolitasra kerultek. Minden 3.4.0 backend fejlesztes megmarad: szerverstabilitas, NCS/RPCS/XCS szallitas es `tinfo2` darabolas legacy fallbackkel, reliable parancs tulcsordulas elleni vedelem, hitbox/antilag javitasok, Omni-Bot stabilitas, SQLite optimalizaciok, Profil 2.0 adatbazis-backend (fegyverek, meccstortenet, rekordok, asszisztok, eredmenyek, presztizs, adatvedelem), PRZAC biztonsagi fejlesztesek/CSV riportok, ertesitesi kapcsolok es teljesitmeny-optimalizaciok. Ez nem publikalt Stable kiadas; a validacios allapotert es a hatralevo futasideju tesztekert lasd a fejlesztoi jelenteseket.

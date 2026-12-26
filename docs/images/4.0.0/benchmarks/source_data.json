@@ -1,0 +1,68 @@
+{
+  "schema": "parazit-4.0.0-benchmark-source-data-v1",
+  "conditions_note": "Measured on isolated local ET:Legacy 2.86.2 x86 dedicated server on loopback; no production server or external clients used. 4.0.0 runtime samples were collected 2026-12-25. 3.2.6 comparison is from the documented 3.4.0 baseline vs 3.2.6 Stable 60 s server-only runs on the same 8-logical-CPU Windows host; 4.0.0 includes additional features and was measured in separate stress/profile runs.",
+  "fps_frame_time": {
+    "client_fps_min": 121,
+    "client_fps_max": 125,
+    "server_avg_game_fps_start": 21.5,
+    "server_avg_game_fps_end": 21.0,
+    "sv_fps": 20,
+    "frame_avg_ms": 50.0,
+    "frame_min_ms": 30,
+    "frame_p50_ms": 48,
+    "frame_p95_ms": 56,
+    "frame_p99_ms": 60,
+    "frame_max_ms": 75,
+    "samples": 439,
+    "window_seconds": 20.0,
+    "conditions": "ET:Legacy 2.86.2 win-x86, radar Objective, real ET:Legacy client 1024x768 windowed, 7 Omni-Bot 0.93 players, loopback; client FPS from in-game HUD captures; server timing from Lua et_RunFrame callback over 20 s."
+  },
+  "cpu_memory_326_vs_340": {
+    "bots": [16, 32, 48, 63],
+    "cpu_326": [0.153, 0.738, 1.525, 3.031],
+    "cpu_340": [0.195, 0.621, 1.375, 2.801],
+    "private_ram_326_mb": [257.2, 262.9, 268.8, 274.5],
+    "private_ram_340_mb": [257.1, 263.1, 269.1, 274.4],
+    "conditions": "Same Windows host (8 logical CPUs), ET:Legacy 2.86.2 etlded.exe win-x86, radar Objective, 60 s steady-state sample per population, no client, PRZAC enabled, identical Omni-Bot 0.93 files and bot commands. 3.4.0 baseline vs 3.2.6 Stable (source: PARAZIT-3.4.0-Development-Reports/PERFORMANCE_COMPARISON_326_340.md)."
+  },
+  "stress_400": {
+    "stages": ["8", "16", "32", "48", "60", "63+client"],
+    "max_cpu_pct": [4.9, 7.5, 13.4, 34.3, 37.4, 34.1],
+    "max_rss_mb": [136.81, 140.39, 150.01, 157.79, 147.32, 124.9],
+    "min_avg_fps": [20.5, 20.3, 20.7, 20.4, 20.2, 20.1],
+    "bad_lines": [0, 0, 0, 0, 0, 0],
+    "reliable_overflows": [0, 0, 0, 0, 0, 0],
+    "conditions": "4.0.0 isolated radar Omni-Bot stress: 35 s stages (32-bot stage 45 s includes map_restart), final 63 bots + 1 real client 180 s; max process RSS/CPU from parazit_perf samples; worst hitch 883 ms at deliberate map_restart."
+  },
+  "network": {
+    "c2s_bytes_per_sec": 2899.4,
+    "s2c_bytes_per_sec": 1140.8,
+    "c2s_packets_per_sec": 125.0,
+    "s2c_packets_per_sec": 20.0,
+    "s2c_avg_packet_bytes": 57.0,
+    "s2c_max_packet_bytes": 303,
+    "s2c_packets": 451,
+    "c2s_packets": 2816,
+    "window_seconds": 21.65,
+    "conditions": "Loopback UDP proxy between one real ET:Legacy client and 4.0.0 server with 7 Omni-Bot players on radar; 20 s profile window (21.65 s measured wall); server-to-client is snapshot/command aggregate, not broken down by packet type."
+  },
+  "memory_stability": {
+    "labels": ["Profile start", "Profile end", "Restart 1", "Restart 2", "Restart 3"],
+    "server_private_mb": [242.31, 242.10, 242.23, 242.45, 242.46],
+    "server_working_set_mb": [101.28, 101.23, 101.51, 101.83, 102.10],
+    "client_private_mb_start": 542.77,
+    "client_private_mb_end": 542.74,
+    "conditions": "Isolated 4.0.0 server + real client + 7 bots; 20 s profile followed by three map_restart cycles with 10 s settle each (Windows process working set/private bytes). Not a dedicated heap-profiler measurement and no leak-free claim."
+  },
+  "server_capacity": {
+    "slots": 64,
+    "bots": 63,
+    "humans": 1,
+    "pure_bot_64_result": "No free slots!",
+    "final_stage_seconds": 180,
+    "reliable_overflows": 0,
+    "bad_lines": 0,
+    "final_rss_mb": 124.9,
+    "conditions": "ET:Legacy 2.86.2 engine capacity with Omni-Bot 0.93; accepted 63 bots + 1 human on radar; 64th server-only bot was refused by engine; no engine limit changes."
+  }
+}

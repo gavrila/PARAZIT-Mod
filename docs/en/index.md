@@ -6,6 +6,8 @@ Download matching client and server files from Releases. Players use PARAZIT Opt
 
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
+[PARAZIT-Mod 4.0.0 visual overview and benchmarks](../VISUAL_OVERVIEW_4_0_0.md) · [4.0.0 release notes](../RELEASE_NOTES_4_0_0.md) · [4.0.0 status](https://github.com/gavrila/PARAZIT-Mod/blob/main/KNOWN_ISSUES.md)
+
 ```cfg
 set g_weapons "13754367"
 ```
@@ -289,3 +291,7 @@ Set both settings to 1 in the server configuration to keep up to four private ca
 - The Molotov now uses an original cloth wick/wrap, an animated flame 1.75 times the Engineer Bomb fuse flame and subtle smoke in first person, third person and flight.
 - Normal death animations play fully before freezing the matching final pose; corpses continue unfinished animations without a sudden lean or yaw snap.
 - Updated PRZAC clients report SHA-256 digests and advisory Windows Authenticode status. Client-reported trust never overrides server deny or allow rules.
+
+## 3.4.0 Development candidate (unpublished)
+
+The 3.4.0 candidate restores the original PARAZIT-Mod 3.2.6 Stable menus, fonts, colors, backgrounds, textures, layout and PARAZIT-Clan branding exactly from the 3.2.6 source/PK3 assets; the new 3.4.0 UI redesign screens and theme were removed. All 3.4.0 backend improvements remain: server stability, NCS/RPCS/XCS transport and `tinfo2` chunking with legacy fallback, reliable command overflow protection, hitbox/antilag fixes, Omni-Bot stability, SQLite optimizations, Profile 2.0 persistence backend (weapons, match history, records, assists, achievements, prestige, privacy), PRZAC security improvements/CSV reports, notification switches and performance optimizations. This is not a published Stable release; see the repository development reports for validation status and runtime checks remaining.

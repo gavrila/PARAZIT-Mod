@@ -374,3 +374,11 @@ or function-hook detection.
 PRZAC is part of the parazit project and is released under the Apache 2.0 License.
 
 See LICENSE file for details.
+
+## 3.4.0 PRZAC 2.0 additions
+
+- **Structured detection log retention:** `przac_logRetentionDays` defaults to 30 days (`przac_logRetentionDays 0` disables pruning; positive values are clamped to 1-3650). At PRZAC initialization, old lines whose `[YYYY-MM-DD HH:MM:SS]` timestamp is older than the window are removed atomically; unparseable lines are retained. The log path remains `przac_logFile`.
+- **Security status backend:** the server-authoritative `securitypanel` handler and client response handler remain implemented. Regular connected players receive only their own protection state and retention; moderators with `evidenceReview` receive additional aggregate counts (flagged clients, recorded events, loaded MD5 rules). Client-reported trust never overrides server deny rules. The original 3.2.6 Stable menus remain in use; new 3.4.0 panel screens were removed.
+- **Existing protections preserved:** readable `aswhook.dll` exemption, exact basename / explicit wildcard matching, MD5 deny-rule precedence over valid Authenticode, SHA-256 advisory reports, server-side deny/allow policy, screenshots and report review remain unchanged. The handler never exposes credentials or raw logs.
+- **Administration backend:** the separate `adminpanel` handler requires an authenticated admin level and is retained as a read-only server-authoritative summary. Existing commands (mute/unmute/kick/spectate/putteam/slap) retain their permission checks and audit logging; no privilege bypass is introduced.
+- **Private report export:** reviewers can export up to 1000 sanitized reports from the last 90 days to `przac/reports/reports-<epoch>.csv` using client command `reportexport` (5-second per-slot limit). CSV fields are sanitized and spreadsheet-formula neutralized; only the relative file name is returned to the client.

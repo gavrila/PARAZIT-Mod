@@ -1,0 +1,105 @@
+{
+  "scope": "SQLite Profile 2.0 queries and write transactions, 5000 users, 20000 match rows, 30000 weapon rows; median of repeated runs",
+  "without_new_indexes": {
+    "leaderboard_top10": {
+      "median_ms": 2.7026,
+      "min_ms": 2.1856,
+      "iterations": 60
+    },
+    "match_history_last5": {
+      "median_ms": 1.6215,
+      "min_ms": 1.2612,
+      "iterations": 100
+    },
+    "weapon_stats_top5": {
+      "median_ms": 0.1974,
+      "min_ms": 0.1856,
+      "iterations": 100
+    },
+    "query_plan": [
+      "SCAN player_stats",
+      "SEARCH users USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH p USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "SEARCH meta USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  },
+  "with_new_indexes": {
+    "leaderboard_top10": {
+      "median_ms": 0.1948,
+      "min_ms": 0.1801,
+      "iterations": 60
+    },
+    "match_history_last5": {
+      "median_ms": 0.1717,
+      "min_ms": 0.164,
+      "iterations": 100
+    },
+    "weapon_stats_top5": {
+      "median_ms": 0.1862,
+      "min_ms": 0.1658,
+      "iterations": 100
+    },
+    "query_plan": [
+      "SEARCH player_stats USING COVERING INDEX idx_player_stats_leaders (kills>?)",
+      "SEARCH users USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH p USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "SEARCH meta USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+    ]
+  },
+  "write_path": {
+    "with_new_indexes_and_transactions": {
+      "save_player_totals_batch_64": {
+        "median_ms": 8.5207,
+        "min_ms": 6.9421,
+        "iterations": 20
+      },
+      "record_match_with_history_prune": {
+        "median_ms": 5.5176,
+        "min_ms": 4.4291,
+        "iterations": 40
+      },
+      "record_progress_kill": {
+        "median_ms": 4.3206,
+        "min_ms": 3.503,
+        "iterations": 40
+      },
+      "set_player_profile": {
+        "median_ms": 4.0415,
+        "min_ms": 3.4287,
+        "iterations": 40
+      }
+    },
+    "autocommit_baseline_without_transactions": {
+      "save_player_totals_batch_64": {
+        "median_ms": 623.7727,
+        "min_ms": 564.2542,
+        "iterations": 2
+      },
+      "record_match_with_history_prune": {
+        "median_ms": 8.9854,
+        "min_ms": 7.8914,
+        "iterations": 6
+      },
+      "record_progress_kill": {
+        "median_ms": 8.3546,
+        "min_ms": 7.2743,
+        "iterations": 6
+      },
+      "set_player_profile": {
+        "median_ms": 8.0379,
+        "min_ms": 7.2945,
+        "iterations": 6
+      }
+    }
+  },
+  "generated_by": "build-tools/benchmark_sqlite.py",
+  "leaderboard_speedup_x": 13.87,
+  "write_transaction_speedup_x": {
+    "save_player_totals_batch_64": 73.21,
+    "record_match_with_history_prune": 1.63,
+    "record_progress_kill": 1.93,
+    "set_player_profile": 1.99
+  }
+}
