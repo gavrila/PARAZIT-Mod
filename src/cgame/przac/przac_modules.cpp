@@ -5,6 +5,7 @@
 #include <bgame/parazit_sha256.h>
 #include <cgame/przac/przac_modules.h>
 #include <cgame/przac/przac_authenticode.h>
+#include <cgame/parazit_client_perf.h>
 
 #ifdef min
 #undef min
@@ -319,7 +320,11 @@ static void finishFile() {
         }
         parazit_sha1::toHex(reinterpret_cast<const uint8_t*>(activeBasename.data()),
                        length, report.basenameHex);
-        const przac::ModuleTrustReport trust = przac::VerifyModuleAuthenticode(activeUtf8Path);
+        przac::ModuleTrustReport trust;
+        {
+            parazit::clientperf::Scope timing(parazit::clientperf::PrzacTrust);
+            trust = przac::VerifyModuleAuthenticode(activeUtf8Path);
+        }
         switch (trust.state) {
             case przac::ModuleTrustState::Verified:
                 report.trustState = "verified";
@@ -355,7 +360,10 @@ void scanAndSendModules() {
     if (transferActive) return;
     clearModuleQueue();
 #if !defined(__EMSCRIPTEN__)
-    discoverModules();
+    {
+        parazit::clientperf::Scope timing(parazit::clientperf::PrzacModuleDiscovery);
+        discoverModules();
+    }
     transferActive = true;
     scanStartPending = true;
 #endif
@@ -379,6 +387,7 @@ void clearModuleQueue() {
 void processModuleScan() {
 #if !defined(__EMSCRIPTEN__)
     if (!transferActive || readyReports.size() >= MAX_READY_REPORTS) return;
+    parazit::clientperf::Scope timing(parazit::clientperf::PrzacModuleHash);
     size_t budget = BYTES_PER_FRAME;
     unsigned filesOpened = 0;
     const uint32_t start = static_cast<uint32_t>(trap_Milliseconds());

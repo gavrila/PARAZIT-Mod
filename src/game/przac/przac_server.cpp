@@ -42,6 +42,7 @@
 #include <game/przac/jpeg_validation.h>
 #include <game/server_log_path.h>
 #include <game/parazit_globals.h>
+#include <game/parazit_perf_rules.h>
 
 namespace przac {
 
@@ -207,6 +208,7 @@ static BanIdentity banIdentity(int clientNum) {
 }
 
 static void logAction(int clientNum, const std::string& name, const std::string& message) {
+    parazit::perf::Scope timing(parazit::perf::PrzacLog);
     const std::string safeName = md5rules::safeText(name.c_str(), 63);
     const std::string safeMessage = md5rules::safeText(message.c_str(), 511);
     Com_Printf("PRZAC: Client %d (%s): %s\n", clientNum, safeName.c_str(), safeMessage.c_str());
@@ -618,6 +620,7 @@ void Server::shutdown() {
 ///////////////////////////////////////////////////////////////////////////////
 
 void Server::frame() {
+    parazit::perf::Scope timing(parazit::perf::PrzacFrame);
     const bool enabled = cvar::objects::g_przacEnable.ivalue != 0;
     if (initialized && !enabled) {
         // Disabling checks cannot erase a verdict already awaiting evidence.
@@ -643,7 +646,10 @@ void Server::frame() {
     }
     
     // Process TCP server
-    TcpServer::frame();
+    {
+        parazit::perf::Scope tcpTiming(parazit::perf::PrzacTcp);
+        TcpServer::frame();
+    }
     
     // Check for scheduled screenshots (random timing)
     for ( int i = 0; i < level.maxclients; i++ ) {
@@ -1040,6 +1046,7 @@ void Server::handleScreenshotFailed(int clientNum, const char* reason) {
             trap_SendServerCommand(i, va("print \"^3[PRZAC] ^7Client %d (%s): %s\n\"", clientNum, name.c_str(), message));
     }
     if (cvar::objects::g_przacLogFile.svalue[0]) {
+        parazit::perf::Scope timing(parazit::perf::PrzacLog);
         std::string path;
         if (serverlog::resolve(cvar::objects::g_przacLogFile.svalue, path)) {
             std::ofstream file(path.c_str(), std::ios::out | std::ios::app | std::ios::binary);
@@ -1169,6 +1176,7 @@ void Server::requestForcedCvarCheck( int clientNum ) {
 ///////////////////////////////////////////////////////////////////////////////
 
 void Server::handleCvarResponse( int clientNum, const char* cvarName, const char* value ) {
+    parazit::perf::Scope timing(parazit::perf::PrzacCvar);
     if ( !initialized || !cvar::objects::g_przacEnable.ivalue ) {
         return;
     }
@@ -1554,6 +1562,7 @@ void Server::banPlayer( int clientNum, const char* reason ) {
 ///////////////////////////////////////////////////////////////////////////////
 
 bool Server::saveScreenshot( int clientNum, const unsigned char* data, int size ) {
+    parazit::perf::Scope timing(parazit::perf::PrzacScreenshotSave);
     
     if ( clientNum < 0 || clientNum >= MAX_CLIENTS ) {
         return false;
@@ -1682,6 +1691,7 @@ bool Server::saveScreenshot( int clientNum, const unsigned char* data, int size 
 ///////////////////////////////////////////////////////////////////////////////
 
 void Server::logViolation( const przacViolation_t* violation ) {
+    parazit::perf::Scope timing(parazit::perf::PrzacLog);
     if ( !violation || cvar::objects::g_przacLogFile.svalue[0] == '\0' ) {
         return;
     }
@@ -2249,6 +2259,7 @@ void Server::handleModuleStart(int clientNum) {
 }
 
 void Server::handleModuleComplete(int clientNum, unsigned int sent) {
+    parazit::perf::Scope timing(parazit::perf::PrzacModuleReport);
     if (!moduleScanActive(clientNum)) return;
     auto& coverage = moduleCoverage[clientNum];
     coverage.received = validMd5Reports[clientNum] - coverage.baseline;
@@ -2270,6 +2281,7 @@ void Server::handleModuleComplete(int clientNum, unsigned int sent) {
 }
 
 void Server::handleModuleMd5(int clientNum, const char* md5, const char* sha1, const char* encodedBasename) {
+    parazit::perf::Scope timing(parazit::perf::PrzacModuleReport);
     if (!moduleScanActive(clientNum) || !md5 || !sha1 || !encodedBasename) return;
     ModuleDigest module;
     if (!md5rules::normalizeHash(md5, 32, module.md5) ||
@@ -2309,6 +2321,7 @@ void Server::handleModuleMd5(int clientNum, const char* md5, const char* sha1, c
 
 void Server::handleModuleDigest(int clientNum, const char* encodedBasename, const char* md5,
                                 const char* sha256, const char* trustState, const char* publisherHex) {
+    parazit::perf::Scope timing(parazit::perf::PrzacModuleReport);
     if (!moduleScanActive(clientNum) || !encodedBasename || !md5 || !sha256 ||
         !trustState || !publisherHex) return;
 

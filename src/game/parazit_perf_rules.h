@@ -20,10 +20,12 @@ inline uint64_t Micros(Clock::duration d) {
 }
 
 enum Stage { Frame, FrameGap, Roadmap, Entities, Clients, Maintenance, Sync, Lua, Bots, Statistics, Backup, EventLog,
-             ClientThink, SnapshotCallback, StageCount };
+             ClientThink, SnapshotCallback, PrzacFrame, PrzacTcp, PrzacCvar, PrzacModuleReport,
+             PrzacLog, PrzacScreenshotSave, StageCount };
 inline constexpr const char* StageNames[] = {
     "frame", "frame_gap", "roadmap", "entities", "clients", "maintenance", "sync",
-    "lua", "bots", "statistics", "backup", "event_log", "client_think", "snapshot_callback"
+    "lua", "bots", "statistics", "backup", "event_log", "client_think", "snapshot_callback",
+    "przac_frame", "przac_tcp", "przac_cvar", "przac_module_report", "przac_log", "przac_screenshot_save"
 };
 static_assert(sizeof(StageNames) / sizeof(StageNames[0]) == StageCount);
 

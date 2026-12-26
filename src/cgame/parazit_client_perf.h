@@ -5,10 +5,12 @@ namespace parazit {
 namespace clientperf {
 
 enum Stage { Frame, FrameGap, Snapshot, Prediction, Entities, Particles, LocalEffects,
-             Smoke, AudioCalls, Render, Cameras, StageCount };
+             Smoke, AudioCalls, Render, Cameras, PrzacFrame, PrzacModuleDiscovery,
+             PrzacModuleHash, PrzacTrust, PrzacMemory, PrzacScreenshot, StageCount };
 inline constexpr const char* Names[] = {
     "frame", "frame_gap", "snapshots", "prediction", "packet_entities", "particles",
-    "local_effects", "smoke", "audio_calls", "render", "cameras"
+    "local_effects", "smoke", "audio_calls", "render", "cameras", "przac_frame",
+    "przac_module_discovery", "przac_module_hash", "przac_trust", "przac_memory", "przac_screenshot"
 };
 static_assert(sizeof(Names) / sizeof(Names[0]) == StageCount);
 struct State {

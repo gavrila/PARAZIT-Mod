@@ -35,7 +35,13 @@ int main() {
     assert(cp::ShouldReport(now));
     assert(!cp::ShouldReport(now + std::chrono::seconds(4)));
     assert(cp::ShouldReport(now + std::chrono::seconds(5)));
+    { cp::Scope scan(cp::PrzacTrust); }
+    assert(cp::Data().stages[cp::PrzacTrust].samples == 1);
+    { Scope log(PrzacLog); }
+    assert(Data().stages[PrzacLog].samples == 1);
     cp::Begin(false);
+    { cp::Scope scan(cp::PrzacTrust); }
+    assert(cp::Data().stages[cp::PrzacTrust].samples == 0);
     assert(!cp::Data().enabled && !cp::ShouldReport(now + std::chrono::seconds(10)));
     ProcStat fields;
     assert(ParseProcStat("99 (name with ) spaces) R 4 5 6 7 8 9 10 11 12 13 140 150 16 17 18 19 20 21 2200", fields));

@@ -10,6 +10,7 @@
 #include <cgame/przac/przac_antitamper.h>
 #include <cgame/przac/przac_tcp_client.h>
 #include <cgame/przac/przac_opengl.h>
+#include <cgame/parazit_client_perf.h>
 
 namespace przac {
 
@@ -215,6 +216,8 @@ void Client::frame() {
         return;
     }
 
+    parazit::clientperf::Scope timing(parazit::clientperf::PrzacFrame);
+
     // Native/wasm clients can retain static state across map and renderer
     // restarts. A new game timeline must not retain queued detections/reports.
     if (clientFrameTimeKnown && cg.time < lastClientFrameTime) {
@@ -284,6 +287,7 @@ void Client::frame() {
     
     const uint32_t now = (uint32_t)trap_Milliseconds();
     if (isMemoryScanEnabled()) {
+        parazit::clientperf::Scope memoryTiming(parazit::clientperf::PrzacMemory);
         processMemoryScan();
     } else {
         clearMemoryScan();
@@ -432,6 +436,7 @@ void Client::captureScreenshot( int quality ) {
         return;
     }
     
+    parazit::clientperf::Scope timing(parazit::clientperf::PrzacScreenshot);
     // Clamp quality
     if ( quality < PRZAC_SS_QUALITY_MIN ) quality = PRZAC_SS_QUALITY_MIN;
     if ( quality > PRZAC_SS_QUALITY_MAX ) quality = PRZAC_SS_QUALITY_MAX;
