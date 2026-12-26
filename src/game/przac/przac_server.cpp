@@ -30,6 +30,7 @@
 #include <utility>
 #include <vector>
 
+#include <game/przac/advisory_log.h>
 #include <bgame/parazit_display_name.h>
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
@@ -47,6 +48,12 @@
 namespace przac {
 
 namespace {
+AdvisoryLog advisoryLog;
+void reportAdvisoryLogFailures() {
+    const unsigned failed = advisoryLog.takeFailures();
+    if (failed) Com_Printf("PRZAC: %u advisory log write batch(es) failed; console records retained\n", failed);
+}
+
 // Structured PRZAC log lines start with [YYYY-MM-DD HH:MM:SS].
 // Lines without a valid timestamp are retained so manual notes are never lost.
 bool parsePrzacLogTimestamp(const std::string& line, time_t& timestamp) {
@@ -207,7 +214,7 @@ static BanIdentity banIdentity(int clientNum) {
     return identity;
 }
 
-static void logAction(int clientNum, const std::string& name, const std::string& message) {
+static void logAction(int clientNum, const std::string& name, const std::string& message, bool advisory = false) {
     parazit::perf::Scope timing(parazit::perf::PrzacLog);
     const std::string safeName = md5rules::safeText(name.c_str(), 63);
     const std::string safeMessage = md5rules::safeText(message.c_str(), 511);
@@ -215,11 +222,21 @@ static void logAction(int clientNum, const std::string& name, const std::string&
     std::string path;
     if (!cvar::objects::g_przacLogFile.svalue[0] ||
         !serverlog::resolve(cvar::objects::g_przacLogFile.svalue, path)) return;
-    std::ofstream file(path.c_str(), std::ios::out | std::ios::app | std::ios::binary);
     time_t now = time(NULL);
     char timestamp[64];
     strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", localtime(&now));
-    file << '[' << timestamp << "] Client " << clientNum << " (" << safeName << "): " << safeMessage << '\n';
+    std::ostringstream line;
+    line << '[' << timestamp << "] Client " << clientNum << " (" << safeName << "): " << safeMessage << '\n';
+    if (advisory) {
+        if (!advisoryLog.append(path, line.str()))
+            Com_Printf("PRZAC: Failed to write log file: %s\n", path.c_str());
+        return;
+    }
+    // Verdicts, sanctions and evidence still reach disk synchronously.
+    advisoryLog.drain();
+    reportAdvisoryLogFailures();
+    std::ofstream file(path.c_str(), std::ios::out | std::ios::app | std::ios::binary);
+    file << line.str();
     file.flush();
     if (!file.good()) Com_Printf("PRZAC: Failed to write log file: %s\n", path.c_str());
 }
@@ -566,6 +583,7 @@ void Server::init() {
     // Load CVAR config file (if exists)
     loadCvarConfig( cvar::objects::g_przacCvarFile.svalue );
     prunePrzacLog();
+    advisoryLog.start();
     
     // Load forced CVAR config
     loadForceCvarConfig( cvar::objects::g_przacForceCvarFile.svalue );
@@ -614,6 +632,8 @@ void Server::shutdown() {
         clientDisconnect(i);
     }
     
+    advisoryLog.stop();
+    reportAdvisoryLogFailures();
     initialized = qfalse;
 }
 
@@ -621,6 +641,7 @@ void Server::shutdown() {
 
 void Server::frame() {
     parazit::perf::Scope timing(parazit::perf::PrzacFrame);
+    reportAdvisoryLogFailures();
     const bool enabled = cvar::objects::g_przacEnable.ivalue != 0;
     if (initialized && !enabled) {
         // Disabling checks cannot erase a verdict already awaiting evidence.
@@ -1047,6 +1068,8 @@ void Server::handleScreenshotFailed(int clientNum, const char* reason) {
     }
     if (cvar::objects::g_przacLogFile.svalue[0]) {
         parazit::perf::Scope timing(parazit::perf::PrzacLog);
+        advisoryLog.drain();
+        reportAdvisoryLogFailures();
         std::string path;
         if (serverlog::resolve(cvar::objects::g_przacLogFile.svalue, path)) {
             std::ofstream file(path.c_str(), std::ios::out | std::ios::app | std::ios::binary);
@@ -1696,6 +1719,8 @@ void Server::logViolation( const przacViolation_t* violation ) {
         return;
     }
     
+    advisoryLog.drain();
+    reportAdvisoryLogFailures();
     // Get timestamp
     time_t rawtime;
     struct tm* timeinfo;
@@ -2276,7 +2301,7 @@ void Server::handleModuleComplete(int clientNum, unsigned int sent) {
             summary += " publisher=" + md5rules::sanitizePublisher(trust.lastPublisher, 96);
         }
         if (summary.size() > 511) summary.resize(511);
-        logAction(clientNum, g_entities[clientNum].client ? g_entities[clientNum].client->pers.netname : "unknown", summary);
+        logAction(clientNum, g_entities[clientNum].client ? g_entities[clientNum].client->pers.netname : "unknown", summary, true);
     }
 }
 
@@ -2394,7 +2419,7 @@ void Server::handleModuleDigest(int clientNum, const char* encodedBasename, cons
     if (trust.logged < MAX_TRUST_DIAGNOSTIC_LINES_PER_SCAN) {
         const std::string line = md5rules::formatModuleTrustDiagnostic(
             module.name, state, module.publisher, 255);
-        logAction(clientNum, module.name, line);
+        logAction(clientNum, module.name, line, true);
         ++trust.logged;
     }
 }

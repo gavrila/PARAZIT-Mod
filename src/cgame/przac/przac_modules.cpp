@@ -393,6 +393,9 @@ void processModuleScan() {
     const uint32_t start = static_cast<uint32_t>(trap_Milliseconds());
     uint8_t buffer[READ_CHUNK_SIZE];
     while (budget && readyReports.size() < MAX_READY_REPORTS) {
+        // Also bound the open-failure and zero-length-file paths, which can
+        // otherwise bypass the elapsed-time check at the end of the loop.
+        if (static_cast<uint32_t>(trap_Milliseconds()) - start >= 4) break;
         if (!fileOpen()) {
             // Limit failures/empty files as well as bytes: many unreadable
             // entries must not all be opened in a single rendered frame.
