@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-25",
   "latest_code_commit": "92b79421256320b7beb5614c710c5715f1960eeb",
-  "latest_push_status": "remote origin/parazit-3.4.0-development at f0879e3 (PR #29 25/25 checks green, 33/33 jobs across 5 workflows PASS, mergeStateStatus CLEAN); final-validation local documentation commit pending sync; git push may be denied by tool policy",
+  "latest_push_status": "remote origin/parazit-3.4.0-development at f0879e3 (PR #29 25/25 checks green, 33/33 jobs across 5 workflows PASS, mergeStateStatus CLEAN); local commit 9da08cb with final-validation evidence is ahead and git push was rejected by tool configuration policy (permission.rejected); manual sync required",
   "version": "4.0.0",
   "status": "local_integration_release_candidate_not_stable",
   "branch": "parazit-3.4.0-development",
@@ -32,8 +32,8 @@
     "prerelease": "https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0-rc2",
     "prerelease_verified": true,
     "stable_release_published": false,
-    "local_commit_ahead_of_remote": "38654a1 + docs fix",
-    "push_status": "local final-validation documentation commit pending; remote at f0879e3",
+    "local_commit_ahead_of_remote": "9da08cb",
+    "push_status": "local 9da08cb ahead of remote f0879e3; git push rejected by configuration policy (permission.rejected); manual sync required",
     "latest_ci_commit": "f0879e3",
     "latest_ci_status": "PR #29 green at f0879e3: 25/25 checks PASS, 33/33 jobs across 5 workflow runs PASS, mergeStateStatus CLEAN",
     "ci_452f40b_multiplatform_run": "51846931231",
@@ -136,7 +136,7 @@
     "zip_sha256": "739d254f2f6263e97cb1254bbe3630486fadef65f75c682f95dd84f3896b40"
   },
   "next_steps": [
-    "Sync final-validation documentation commit to origin/parazit-3.4.0-development (remote currently f0879e3 with 25/25 checks and 33/33 jobs PASS); if git push is denied by policy, preserve local commit and report.",
+    "Sync local commit 9da08cb (final-validation evidence docs) to origin/parazit-3.4.0-development (remote currently f0879e3 with 25/25 checks and 33/33 jobs PASS); git push was rejected by configuration policy, so preserve local commit and report.",
     "Obtain/accept remaining external/manual gates: Linux/macOS gameplay runtime on real hosts, successful external Python Discord webhook with valid credential, human campaign playthrough, dedicated heap profiler, production/WAN soak, Windows sanitizer runtime.",
     "If all mandatory gates are cleared, update project/info.db releaseChannel=stable + CHANGELOG Stable heading, rebuild exact-commit CI packages/Sphinx docs, merge PR #29 into main, tag v4.0.0 and publish via build-release workflow; otherwise keep NOT Stable prerelease with exact external intervention list.",
     "Never expose credentials; production server and 3.2.6 Stable remain untouched."
@@ -182,5 +182,5 @@
     "tests": "tests/visual_docs_test.py 6/6 PASS; config release 5/5 PASS; full Python discovery 79 tests / 78 pass / 1 known Windows crash_supervisor error",
     "ci_92b7942": "25/25 checks PASS (run 51843517674 rerun passed macOS arm64; docs 51843517614; Quick Linux 51843517668; Quick Mixed 51843517737)"
   },
-  "latest_local_commit": "f0879e3 (published; final-validation docs commit pending)"
+  "latest_local_commit": "9da08cb (final-validation docs commit; push rejected by configuration policy)"
 }
