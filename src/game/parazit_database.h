@@ -164,6 +164,8 @@ private:
     bool executeSQL(const char* sql);
     bool executeSQLSilent(const char* sql);
     bool createTables();
+    bool savePlayerTotalsRows(const std::map<int, PlayerTotals>& pending);
+    bool recordWeaponStatsRows(int userId, const std::vector<WeaponStatDelta>& deltas);
 
 public:
     Database();
@@ -175,6 +177,10 @@ public:
     bool isOpened() const { return isOpen; }
     const std::string& path() const { return dbPath; }
     bool savePlayerTotals(const std::map<int, PlayerTotals>& pending);
+    // Persist all statistics groups atomically, on the game thread.
+    bool savePlayerStatisticsBatch(const std::map<int, PlayerTotals>& totals,
+        const std::map<int, std::vector<WeaponStatDelta>>& weapons,
+        const std::map<int, int64_t>& assists);
     bool readPlayerTotals(int userId, PlayerTotals& totals);
     bool resetPlayerTotals(int userId);
     bool recordProgressKill(int userId, int victimId, int64_t now);

@@ -435,15 +435,12 @@ void sendPlayerProfile(int slot) {
 
 bool flushPlayerStatistics() {
     if (!g_database) return pendingTotals.empty() && pendingWeapons.empty() && pendingAssists.empty();
-    if (!pendingTotals.empty()) {
-        if (!g_database->savePlayerTotals(pendingTotals)) return false;
-        pendingTotals.clear();
-    }
-    for (auto it = pendingWeapons.begin(); it != pendingWeapons.end();) {
+    std::map<int, std::vector<WeaponStatDelta>> weapons;
+    for (const auto& entry : pendingWeapons) {
         std::vector<WeaponStatDelta> deltas;
         deltas.reserve(WS_MAX);
         for (int weapon = 0; weapon < WS_MAX; ++weapon) {
-            const auto& counters = it->second[weapon];
+            const auto& counters = entry.second[weapon];
             if (!counters.kills && !counters.headshots && !counters.hits && !counters.shots) continue;
             WeaponStatDelta delta;
             delta.weapon = weaponStatIds[weapon];
@@ -453,13 +450,14 @@ bool flushPlayerStatistics() {
             delta.shots = static_cast<int>((std::min)(counters.shots, int64_t(1000000000)));
             deltas.push_back(delta);
         }
-        if (!deltas.empty() && !g_database->recordWeaponStats(it->first, deltas)) return false;
-        it = pendingWeapons.erase(it);
+        if (!deltas.empty()) weapons.emplace(entry.first, std::move(deltas));
     }
-    for (auto it = pendingAssists.begin(); it != pendingAssists.end();) {
-        if (it->second > 0 && !g_database->addPlayerAssists(it->first, it->second)) return false;
-        it = pendingAssists.erase(it);
-    }
+    // A single commit replaces one totals commit plus per-player weapon and
+    // assist commits. Keep every pending delta intact if the batch fails.
+    if (!g_database->savePlayerStatisticsBatch(pendingTotals, weapons, pendingAssists)) return false;
+    pendingTotals.clear();
+    pendingWeapons.clear();
+    pendingAssists.clear();
     return true;
 }
 

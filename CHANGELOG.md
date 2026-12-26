@@ -1,5 +1,19 @@
 # PARAZIT-Mod changelog
 
+## 4.0.2 (Experimental — development)
+
+### Fixed
+- Linux process CPU sampling uses the kernel clock tick frequency and process start time; interval sampling uses CPU and monotonic wall-time deltas. Windows uptime uses the process creation time.
+
+### Added
+- Bounded server frame and subsystem timing, including frame gaps, recent maximums, Omni-Bot, statistics, backup, event logs and optional client-command/snapshot callback diagnostics. RCON commands: `parazit_profiler`, `parazit_netdiag`.
+- With the existing lagometer enabled, live clients log recent phase timings when the normal Connection Interrupted indicator fires. The indicator and gameplay remain unchanged.
+
+### Modified
+- Save pending player totals, weapon statistics and assists in one atomic SQLite transaction to reduce synchronous commit overhead and preserve pending data on rollback.
+- Precache the fixed debris/breakage sounds on map load, compute the smoke billboard basis once per view rather than once per sprite, and avoid redundant CVAR syscalls in roadmap event/frame processing.
+- Combat-stall root cause and production/WAN behavior are not yet verified.
+
 ## 4.0.1 (Experimental — development)
 
 ### Fixed

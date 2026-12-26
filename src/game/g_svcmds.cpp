@@ -1048,6 +1048,14 @@ qboolean	ConsoleCommand( void ) {
 		G_Printf("%s\n", parazit::roadmap::buildPerfReport().c_str());
 		return qtrue;
 	}
+    if (!Q_stricmp(cmd, "parazit_profiler")) {
+        parazit::roadmap::printProfiler();
+        return qtrue;
+    }
+    if (!Q_stricmp(cmd, "parazit_netdiag")) {
+        parazit::roadmap::printNetworkDiagnostics();
+        return qtrue;
+    }
 	if (!Q_stricmp(cmd, "parazit_configcheck")) {
 		const auto issues = parazit::roadmap::validateConfiguration();
 		if (issues.empty()) G_Printf("PARAZIT Config check OK: no out-of-range settings\n");

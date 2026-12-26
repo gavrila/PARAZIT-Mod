@@ -9,6 +9,7 @@
 #include <bgame/impl.h>
 #include <cgame/przac/przac_client.h>
 #include <cgame/parazit_client_auth.h>
+#include <cgame/parazit_client_perf.h>
 #include <cgame/parazit_server_commands_handler.h>
 
 displayContextDef_t cgDC;
@@ -1604,9 +1605,9 @@ static void CG_RegisterSounds( void ) {
 	trap_S_RegisterSound( "sound/weapons/artillery/artillery_fly_3.wav", qfalse );
 	trap_S_RegisterSound( "sound/weapons/airstrike/airstrike_plane.wav", qfalse );
 
-	if( cg_buildScript.integer ) {
-		CG_PrecacheFXSounds();
-	}
+	// Precache the fixed set of breakage/debris sounds at map load rather
+    // than first registering them in the middle of a combat event burst.
+    CG_PrecacheFXSounds();
 }
 
 
@@ -3141,6 +3142,7 @@ Will perform callbacks to make the loading info screen update.
 #define DEBUG_INITPROFILE_EXEC(f) if( developer.integer ) { CG_Printf("^5%s passed in %i msec\n", f, elapsed = trap_Milliseconds()-dbgTime );  dbgTime += elapsed; }
 #endif // _DEBUG
 void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qboolean demoPlayback ) {
+    parazit::clientperf::Reset();
     CG_ResetParazitDropNotice();
     trap_Cvar_Set("ui_parazitEvidenceRequest", "0");
     for (const char* field : {"ui_parazitEvidenceStatus", "ui_parazitEvidenceTarget", "ui_parazitEvidencePRZAC", "ui_parazitEvidenceReports", "ui_parazitEvidenceMP40", "ui_parazitEvidenceThompson", "ui_parazitEvidenceSten"}) trap_Cvar_Set(field, "");

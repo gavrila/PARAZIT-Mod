@@ -1,10 +1,10 @@
+#include <filesystem>
 #include <bgame/impl.h>
 #include <game/parazit_database.h>
 #include <game/parazit_roadmap_rules.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <filesystem>
 #include <string>
 
 static intptr_t QDECL syscallStub(intptr_t command, ...) {
@@ -30,6 +30,24 @@ int main() {
     check(db.addUser(guidB, std::string(40, 'd'), "PlayerB"), "seed B");
     parazit::UserData a{}, b{};
     check(db.getUserData(guidA, a) && db.getUserData(guidB, b), "read users");
+
+    // A single statistics batch commits all groups together; failed SQL leaves
+    // no partial totals for a future retry to double-count.
+    std::map<int, parazit::PlayerTotals> totals;
+    totals[a.id].values[parazit::PlayerTotals::Kills] = 4;
+    totals[b.id].values[parazit::PlayerTotals::Kills] = 2;
+    std::map<int, std::vector<parazit::WeaponStatDelta>> weaponBatch;
+    weaponBatch[a.id].push_back({"MP40", 4, 1, 7, 12});
+    std::map<int, int64_t> assists{{a.id, 3}, {b.id, 2}};
+    check(db.savePlayerStatisticsBatch(totals, weaponBatch, assists), "atomic stats batch");
+    parazit::PlayerTotals total;
+    parazit::PlayerRecords records;
+    std::vector<parazit::WeaponStatRow> weapons;
+    check(db.readPlayerTotals(a.id, total) && total.values[parazit::PlayerTotals::Kills] == 4, "batched player totals");
+    check(db.readWeaponStats(a.id, weapons) && weapons.size() == 1 && weapons[0].kills == 4, "batched weapons");
+    check(db.readPlayerRecords(a.id, records) && records.assists == 3, "batched assists");
+    check(db.savePlayerStatisticsBatch({}, {}, {}), "empty batch");
+    check(db.quickCheck(), "integrity after batched stats");
 
     // Map ratings: invalid values rejected, per-user updates replace, averages readable.
     check(!db.rateMap(a.id, "oasis", 0, 100) && !db.rateMap(a.id, "oasis", 6, 100), "invalid rating rejected");
@@ -121,6 +139,28 @@ int main() {
         check(upgraded.getUserData("legacy-guid", legacyUser) && legacyUser.name == "LegacyPlayer" &&
               legacyUser.level == 2, "legacy player preserved");
         check(upgraded.rateMap(legacyUser.id, "radar", 4, 999), "new tables usable after migration");
+        // Force a real SQLite failure after player totals were written.
+        sqlite3* inject = nullptr;
+        check(sqlite3_open(temp.string().c_str(), &inject) == SQLITE_OK, "open failure injector");
+        check(sqlite3_exec(inject, "CREATE TRIGGER reject_batch BEFORE INSERT ON player_weapon_stats "
+            "WHEN NEW.weapon='FAIL' BEGIN SELECT RAISE(ABORT,'test failure'); END;",
+            nullptr, nullptr, nullptr) == SQLITE_OK, "install failure trigger");
+        std::map<int, parazit::PlayerTotals> retryTotals;
+        retryTotals[legacyUser.id].values[parazit::PlayerTotals::Kills] = 4;
+        std::map<int, std::vector<parazit::WeaponStatDelta>> retryWeapons;
+        retryWeapons[legacyUser.id].push_back({"FAIL", 4, 0, 4, 4});
+        std::map<int, int64_t> retryAssists{{legacyUser.id, 2}};
+        check(!upgraded.savePlayerStatisticsBatch(retryTotals, retryWeapons, retryAssists), "reject failed batch");
+        parazit::PlayerTotals afterFailure;
+        check(upgraded.readPlayerTotals(legacyUser.id, afterFailure) &&
+            afterFailure.values[parazit::PlayerTotals::Kills] == 0, "failed batch rolled back totals");
+        check(sqlite3_exec(inject, "DROP TRIGGER reject_batch;", nullptr, nullptr, nullptr) == SQLITE_OK,
+            "remove failure trigger");
+        sqlite3_close(inject);
+        check(upgraded.savePlayerStatisticsBatch(retryTotals, retryWeapons, retryAssists), "retry batch");
+        check(upgraded.readPlayerTotals(legacyUser.id, afterFailure) &&
+            afterFailure.values[parazit::PlayerTotals::Kills] == 4, "retry totals exactly once");
+        check(upgraded.readPlayerRecords(legacyUser.id, records) && records.assists == 2, "retry assists exactly once");
         upgraded.close();
     }
     std::filesystem::remove(temp, ec);

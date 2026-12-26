@@ -15,7 +15,9 @@ PARAZIT-Mod 3.7.0 adds native server-side event/audit export, Discord webhook de
 | `g_parazitDiscordRateLimitMs` | Minimum interval between requests (250-60000 ms). |
 | `g_parazitDiscordPrefix` | Optional notification text prefix (max 80 characters); useful for test labels such as `[PARAZIT 4.0.0 TEST]`. |
 | `g_parazitDiscordThreadName` | Optional forum-channel thread name (max 100 characters). When non-empty, native payloads include `thread_name` (required for forum-channel webhooks); text-channel webhooks leave it empty. |
-| `parazit_perf` (console/RCON) | Prints map, uptime, frame rate, clients/humans/bots, entities, RSS, CPU and server FPS. Used by Live Web Admin to show bot count via existing server output. |
+| `parazit_perf` (console/RCON) | Prints map, uptime, frame rate, clients/humans/bots, entities, RSS, CPU, frame/gap maxima, and over-budget counts. Used by Live Web Admin. |
+| `parazit_profiler` (console/RCON) | Per-stage game VM and Omni-Bot timings: count, average, maximum and recent maximum in ms. |
+| `parazit_netdiag` (console/RCON) | With `g_parazitPerfStats 1`, per-human-slot callback gap and sampled ping variation. Does not measure wire loss or true network jitter. |
 | `parazit_configcheck` (console/RCON) | Validates new gameplay/competitive/service CVAR ranges, `sv_maxclients` up to 64, and Discord URL. |
 | `parazit_web_kick <slot> [reason]` | Validated slot kick using the existing drop-client path with an audit record. |
 | `parazit_web_mute <slot> <minutes> [reason]` / `parazit_web_unmute <slot>` | Uses existing mute metadata/session helpers; never affects invalid slots. |

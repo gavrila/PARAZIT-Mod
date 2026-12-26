@@ -1,0 +1,103 @@
+#pragma once
+
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+
+#include <array>
+#include <chrono>
+#include <cstdint>
+#include <algorithm>
+
+namespace parazit {
+namespace perf {
+
+using Clock = std::chrono::steady_clock;
+inline uint64_t Micros(Clock::duration d) {
+    return d > Clock::duration::zero()
+        ? static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(d).count()) : 0;
+}
+
+enum Stage { Frame, FrameGap, Roadmap, Entities, Clients, Maintenance, Sync, Lua, Bots, Statistics, Backup, EventLog,
+             ClientThink, SnapshotCallback, StageCount };
+inline constexpr const char* StageNames[] = {
+    "frame", "frame_gap", "roadmap", "entities", "clients", "maintenance", "sync",
+    "lua", "bots", "statistics", "backup", "event_log", "client_think", "snapshot_callback"
+};
+static_assert(sizeof(StageNames) / sizeof(StageNames[0]) == StageCount);
+
+// Bounded in-memory statistics: no logging or allocation on the game hot path.
+struct Timing {
+    uint64_t samples = 0, total = 0, maximum = 0, overBudget = 0;
+    std::array<uint64_t, 128> recent{};
+    void add(uint64_t us, uint64_t budget = 0) {
+        recent[samples % recent.size()] = us;
+        ++samples;
+        total += us;
+        maximum = std::max(maximum, us);
+        if (budget && us > budget) ++overBudget;
+    }
+    double averageMs() const { return samples ? double(total) / double(samples) / 1000.0 : 0; }
+    double maxMs() const { return double(maximum) / 1000.0; }
+    double recentMaxMs() const {
+        return double(*std::max_element(recent.begin(), recent.end())) / 1000.0;
+    }
+};
+
+struct ClientArrival {
+    Clock::time_point last{};
+    Timing gaps;
+    uint64_t pingSamples = 0, pingTotal = 0, pingChanges = 0, pingDelta = 0;
+    int minPing = 0, maxPing = 0, lastPing = 0;
+    void observe(Clock::time_point now, int ping) {
+        if (last != Clock::time_point{} && now >= last)
+            gaps.add(Micros(now - last), 250000);
+        last = now;
+        if (ping < 0 || ping >= 999) return;
+        if (!pingSamples) minPing = maxPing = ping;
+        else {
+            minPing = std::min(minPing, ping); maxPing = std::max(maxPing, ping);
+            pingDelta += static_cast<uint64_t>(ping > lastPing ? ping - lastPing : lastPing - ping);
+            ++pingChanges;
+        }
+        ++pingSamples; pingTotal += ping; lastPing = ping;
+    }
+};
+
+struct State {
+    std::array<Timing, StageCount> stages{};
+    std::array<ClientArrival, 64> clients{};
+    Clock::time_point previousFrame{};
+    bool clientSampling = false;
+    void beginFrame(Clock::time_point now, uint64_t budget) {
+        if (previousFrame != Clock::time_point{} && now >= previousFrame)
+            stages[FrameGap].add(Micros(now - previousFrame), budget + budget / 2);
+        previousFrame = now;
+    }
+};
+inline State& Data() { static State state; return state; }
+inline void Reset() { Data() = State{}; }
+
+class Scope {
+    Stage stage;
+    uint64_t budget;
+    bool enabled;
+    Clock::time_point start;
+public:
+    explicit Scope(Stage s, bool active = true, uint64_t b = 0)
+        : stage(s), budget(b), enabled(active), start(active ? Clock::now() : Clock::time_point{}) {}
+    ~Scope() { finish(); }
+    void finish() {
+        if (!enabled) return;
+        Data().stages[stage].add(Micros(Clock::now() - start), budget);
+        enabled = false;
+    }
+    Scope(const Scope&) = delete;
+    Scope& operator=(const Scope&) = delete;
+};
+} // namespace perf
+} // namespace parazit
+
+#pragma pop_macro("max")
+#pragma pop_macro("min")

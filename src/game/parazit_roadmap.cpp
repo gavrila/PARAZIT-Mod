@@ -34,6 +34,7 @@
 #include <game/parazit_discord.h>
 #include <game/parazit_discord_rules.h>
 #include <game/parazit_sysinfo.h>
+#include <game/parazit_perf_rules.h>
 
 namespace parazit {
 namespace roadmap {
@@ -55,14 +56,15 @@ std::string CvarString(const char* name) {
 }
 
 int CvarInt(const char* name, int fallback = 0) {
-    if (trap_Cvar_VariableIntegerValue(name) == 0) {
+    const int value = trap_Cvar_VariableIntegerValue(name);
+    if (value == 0 && fallback != 0) {
         // Distinguish an explicitly stored "0" from an unset cvar only when the
         // caller needs a real fallback; callers use fallback for optional names.
         char buffer[32] = {};
         trap_Cvar_VariableStringBuffer(name, buffer, sizeof(buffer));
         if (!buffer[0]) return fallback;
     }
-    return trap_Cvar_VariableIntegerValue(name);
+    return value;
 }
 
 std::string SafeText(const std::string& input, size_t limit = 160) {
@@ -88,6 +90,7 @@ std::string ModDirectory() {
 }
 
 void AppendJsonLine(const std::string& filename, const std::string& line) {
+    perf::Scope timing(perf::EventLog);
     const std::filesystem::path dir(ModDirectory());
     const std::filesystem::path path = dir / filename;
     std::error_code error;
@@ -271,7 +274,12 @@ void onFrame() {
             ",\"rssMb\":" + std::to_string(metrics.rssMb) +
             ",\"cpuPercent\":" + std::to_string(metrics.cpuPercent) +
             ",\"clients\":" + std::to_string(level.numConnectedClients) +
-            ",\"entities\":" + std::to_string(level.num_entities) + "}";
+            ",\"entities\":" + std::to_string(level.num_entities) +
+            ",\"cpuAvailable\":" + (metrics.cpuAvailable ? "true" : "false") +
+            ",\"processUptime\":" + std::to_string(metrics.processUptimeSeconds) +
+            ",\"frameMaxMs\":" + std::to_string(perf::Data().stages[perf::Frame].maxMs()) +
+            ",\"frameGapMaxMs\":" + std::to_string(perf::Data().stages[perf::FrameGap].maxMs()) +
+            ",\"frameOverBudget\":" + std::to_string(perf::Data().stages[perf::Frame].overBudget) + "}";
         AppendJsonLine("parazit-perf.jsonl", line);
     }
 }
@@ -690,7 +698,42 @@ std::string buildPerfReport() {
         level.numConnectedClients, humans, bots, level.num_entities,
         metrics.rssMb, metrics.cpuPercent, (unsigned long long)metrics.processUptimeSeconds,
         (int)trap_Cvar_VariableIntegerValue("sv_fps"), level.maxclients);
-    return buffer;
+    std::ostringstream report;
+    report << buffer << "\nprocess_cpu_available=" << metrics.cpuAvailable
+           << " process_uptime_available=" << metrics.uptimeAvailable;
+    const auto& frames = perf::Data().stages[perf::Frame];
+    const auto& gaps = perf::Data().stages[perf::FrameGap];
+    report << "\nframe_samples=" << frames.samples << " frame_avg_ms=" << frames.averageMs()
+           << " frame_max_ms=" << frames.maxMs() << " frame_recent_max_ms=" << frames.recentMaxMs()
+           << " frame_over_budget=" << frames.overBudget
+           << "\nframe_gap_max_ms=" << gaps.maxMs() << " frame_gap_recent_max_ms=" << gaps.recentMaxMs()
+           << " frame_gap_hitches=" << gaps.overBudget;
+    return report.str();
+}
+
+void printProfiler() {
+    G_Printf("PARAZIT profiler: map lifetime, recent max over last 128 samples; ms\n");
+    for (int i = 0; i < perf::StageCount; ++i) {
+        const auto& stage = perf::Data().stages[i];
+        G_Printf("%s count=%llu avg=%.3f max=%.3f recent_max=%.3f over_budget=%llu\n",
+            perf::StageNames[i], (unsigned long long)stage.samples, stage.averageMs(),
+            stage.maxMs(), stage.recentMaxMs(), (unsigned long long)stage.overBudget);
+    }
+}
+
+void printNetworkDiagnostics() {
+    G_Printf("PARAZIT network: game callback gaps and sampled ping, not UDP packet loss; enable g_parazitPerfStats 1\n");
+    for (int i = 0; i < level.maxclients && i < (int)perf::Data().clients.size(); ++i) {
+        if (level.clients[i].pers.connected != CON_CONNECTED ||
+            (g_entities[i].r.svFlags & SVF_BOT)) continue;
+        const auto& client = perf::Data().clients[i];
+        G_Printf("slot=%d ping_samples=%llu ping_min=%d ping_avg=%.1f ping_max=%d ping_delta_avg=%.1f cmd_gaps=%llu gap_max_ms=%.1f gap_recent_max_ms=%.1f gaps_over_250ms=%llu\n",
+            i, (unsigned long long)client.pingSamples, client.minPing,
+            client.pingSamples ? double(client.pingTotal)/client.pingSamples : 0.0, client.maxPing,
+            client.pingChanges ? double(client.pingDelta)/client.pingChanges : 0.0,
+            (unsigned long long)client.gaps.samples, client.gaps.maxMs(), client.gaps.recentMaxMs(),
+            (unsigned long long)client.gaps.overBudget);
+    }
 }
 
 std::vector<std::string> validateConfiguration() {

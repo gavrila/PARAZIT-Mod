@@ -37,6 +37,7 @@
 #include <bgame/parazit_multiview_rules.h>
 #include <bgame/impl.h>
 #include <game/parazit_camera_rules.h>
+#include <cgame/parazit_client_perf.h>
 #include <bgame/parazit_arsenal.h>
 
 #define STATUSBARHEIGHT 452
@@ -1469,7 +1470,21 @@ static void CG_DrawDisconnect( void ) {
 		return;
 	}
 
-	// also add text in center of screen
+	// Only log on actual disconnect indication, at most once per five seconds.
+    if (!cg.demoPlayback && cg_lagometer.integer &&
+        parazit::clientperf::ShouldReport(parazit::perf::Clock::now())) {
+        namespace diag = parazit::clientperf;
+        CG_Printf("PARAZIT lag diagnostic: command_ack_gap=%lldms snap_ping=%d recent maxima (ms)\n",
+                  (long long)cmd.serverTime - cg.snap->ps.commandTime, cg.snap->ping);
+        for (int i = 0; i < diag::StageCount; ++i) {
+            const auto& timing = diag::Data().stages[i];
+            CG_Printf("  %s samples=%llu max=%.2f recent_max=%.2f\n",
+                      diag::Names[i], (unsigned long long)timing.samples,
+                      timing.maxMs(), timing.recentMaxMs());
+        }
+    }
+
+    // also add text in center of screen
 	s = CG_TranslateString( "Connection Interrupted" ); // bk 010215 - FIXME
 	w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH;
 	CG_DrawBigString( (Ccg_WideX(SCREEN_WIDTH) / 2) - w/2, 100, s, 1.0F);

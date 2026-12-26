@@ -29,6 +29,8 @@ void audit(const std::string& actor, const std::string& action,
            const std::string& target, const std::string& detail);
 
 std::string buildPerfReport();
+void printProfiler();
+void printNetworkDiagnostics();
 std::vector<std::string> validateConfiguration();
 
 } // namespace roadmap

@@ -68,6 +68,12 @@ void Database::addMapVotes(const char* map, int votes) {
 
 bool Database::savePlayerTotals(const std::map<int, PlayerTotals>& pending) {
     if (!isOpen || !executeSQL("BEGIN IMMEDIATE;")) return false;
+    if (savePlayerTotalsRows(pending) && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::savePlayerTotalsRows(const std::map<int, PlayerTotals>& pending) {
     const char* sql =
         "INSERT INTO player_stats SELECT id,?,?,?,?,?,?,?,?,?,? FROM users WHERE id=? "
         "ON CONFLICT(user_id) DO UPDATE SET kills=kills+excluded.kills,deaths=deaths+excluded.deaths,"
@@ -86,9 +92,7 @@ bool Database::savePlayerTotals(const std::map<int, PlayerTotals>& pending) {
         sqlite3_reset(statement);
     }
     sqlite3_finalize(statement);
-    if (ok && executeSQL("COMMIT;")) return true;
-    executeSQL("ROLLBACK;");
-    return false;
+    return ok;
 }
 
 bool Database::readPlayerTotals(int userId, PlayerTotals& totals) {
@@ -291,8 +295,13 @@ bool Database::addPlayerAssists(int userId, int64_t count) {
 }
 
 bool Database::recordWeaponStats(int userId, const std::vector<WeaponStatDelta>& deltas) {
-    if (!isOpen || deltas.empty()) return false;
-    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
+    if (!isOpen || deltas.empty() || !executeSQL("BEGIN IMMEDIATE;")) return false;
+    if (recordWeaponStatsRows(userId, deltas) && executeSQL("COMMIT;")) return true;
+    executeSQL("ROLLBACK;");
+    return false;
+}
+
+bool Database::recordWeaponStatsRows(int userId, const std::vector<WeaponStatDelta>& deltas) {
     sqlite3_stmt* statement = nullptr;
     const char* sql = "INSERT INTO player_weapon_stats(user_id,weapon,kills,headshots,hits,shots) VALUES(?,?,?,?,?,?) "
                       "ON CONFLICT(user_id,weapon) DO UPDATE SET kills=kills+excluded.kills,"
@@ -313,6 +322,24 @@ bool Database::recordWeaponStats(int userId, const std::vector<WeaponStatDelta>&
         sqlite3_reset(statement);
     }
     sqlite3_finalize(statement);
+    return ok;
+}
+
+bool Database::savePlayerStatisticsBatch(const std::map<int, PlayerTotals>& totals,
+    const std::map<int, std::vector<WeaponStatDelta>>& weapons,
+    const std::map<int, int64_t>& assists) {
+    if (!isOpen) return false;
+    if (totals.empty() && weapons.empty() && assists.empty()) return true;
+    if (!executeSQL("BEGIN IMMEDIATE;")) return false;
+    bool ok = totals.empty() || savePlayerTotalsRows(totals);
+    for (const auto& entry : weapons) {
+        if (!ok) break;
+        if (!entry.second.empty()) ok = recordWeaponStatsRows(entry.first, entry.second);
+    }
+    for (const auto& entry : assists) {
+        if (!ok) break;
+        if (entry.second > 0) ok = addPlayerAssists(entry.first, entry.second);
+    }
     if (ok && executeSQL("COMMIT;")) return true;
     executeSQL("ROLLBACK;");
     return false;

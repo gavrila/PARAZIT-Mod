@@ -14,6 +14,7 @@
 #include <game/g_weaponscripts.h>
 #include <game/vpn_globals.h>
 #include <game/parazit_roadmap.h>
+#include <game/parazit_perf_rules.h>
 
 // Forward declaration for Bot_Event_EntityCreated (defined in g_etbot_interface.cpp)
 void Bot_Event_EntityCreated(gentity_t *pEnt);
@@ -1219,6 +1220,7 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
         intptr_t arg7, intptr_t arg8, intptr_t arg9, intptr_t arg10, intptr_t arg11 ) {
 	switch ( command ) {
 	case GAME_INIT:
+        parazit::perf::Reset();
 		Bot_Interface_InitHandles();
 		G_InitGame( arg0, arg1, arg2 );
 		if (!Bot_Interface_Init())
@@ -1248,14 +1250,28 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 	case GAME_CLIENT_CONNECT:
 		{
 			static string msg;
+            if (arg0 >= 0 && arg0 < MAX_CLIENTS) parazit::perf::Data().clients[static_cast<size_t>(arg0)] = {};
 			if (ClientConnect( msg, arg0, (qboolean)arg1, (qboolean)arg2 ))
 				return reinterpret_cast<intptr_t>(msg.c_str());
 			else
 				return 0;
 		}
-	case GAME_CLIENT_THINK:
+	case GAME_CLIENT_THINK: {
+        const bool profiling = g_parazitPerfStats.integer != 0;
+        if (profiling != parazit::perf::Data().clientSampling) {
+            parazit::perf::Data().clients = {};
+            parazit::perf::Data().clientSampling = profiling;
+        }
+        parazit::perf::Scope timing(parazit::perf::ClientThink, profiling);
+        if (profiling && arg0 >= 0 && arg0 < MAX_CLIENTS &&
+            g_clients[arg0].pers.connected == CON_CONNECTED &&
+            !(g_entities[arg0].r.svFlags & SVF_BOT)) {
+            parazit::perf::Data().clients[static_cast<size_t>(arg0)].observe(
+                parazit::perf::Clock::now(), g_clients[arg0].ps.ping);
+        }
         g_clientObjects[arg0].think();
-		return 0;
+        return 0;
+    }
 	case GAME_CLIENT_USERINFO_CHANGED:
 		ClientUserinfoChanged( arg0 );
 		return 0;
@@ -1268,10 +1284,18 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 	case GAME_CLIENT_COMMAND:
 		ClientCommand( arg0 );
 		return 0;
-	case GAME_RUN_FRAME:
-		G_RunFrame( arg0 );
-		Bot_Interface_Update();
-		return 0;
+	case GAME_RUN_FRAME: {
+        const int fps = trap_Cvar_VariableIntegerValue("sv_fps");
+        const uint64_t budget = 1000000ULL / (fps > 0 ? fps : 20);
+        parazit::perf::Data().beginFrame(parazit::perf::Clock::now(), budget);
+        parazit::perf::Scope frame(parazit::perf::Frame, true, budget);
+        G_RunFrame(arg0);
+        {
+            parazit::perf::Scope bots(parazit::perf::Bots);
+            Bot_Interface_Update();
+        }
+        return 0;
+    }
 	case GAME_CONSOLE_COMMAND:
  		return ConsoleCommand();
 	case BOTAI_START_FRAME:
@@ -1280,8 +1304,10 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 		return qfalse;
 	case BOT_CHECKATTACKATPOS:
 		return qfalse;
-	case GAME_SNAPSHOT_CALLBACK:
-		return G_SnapshotCallback( arg0, arg1 );
+	case GAME_SNAPSHOT_CALLBACK: {
+        parazit::perf::Scope timing(parazit::perf::SnapshotCallback, g_parazitPerfStats.integer != 0);
+        return G_SnapshotCallback(arg0, arg1);
+    }
 	case GAME_MESSAGERECEIVED:
 		// PRZAC: Handle binary messages from clients
 		// arg0 = clientNum, arg1 = buf, arg2 = buflen, arg3 = commandTime
@@ -5308,7 +5334,10 @@ static void G_ParazitRandomEventsFrame( void ) {
 
 void G_RunFrame( int levelTime ) {
     stats::frame.sample( 1 );
-    parazit::roadmap::onFrame();
+    {
+        parazit::perf::Scope timing(parazit::perf::Roadmap);
+        parazit::roadmap::onFrame();
+    }
 
     if (process.pendingReload) {
         // clear
@@ -5403,6 +5432,7 @@ void G_RunFrame( int levelTime ) {
 		g_entities[i].runthisframe = qfalse;
 	}
 
+    parazit::perf::Scope entitiesTiming(parazit::perf::Entities);
     // process molotov chunks
     molotov::runChunks();
 
@@ -5414,6 +5444,8 @@ void G_RunFrame( int levelTime ) {
 		G_RunEntity( &g_entities[ i ], msec );
 	}
 
+    entitiesTiming.finish();
+    parazit::perf::Scope clientsTiming(parazit::perf::Clients);
     // Deliver queued client disconnects after reliable acknowledgement.
     SEngine::processClientDrops();
 
@@ -5423,6 +5455,8 @@ void G_RunFrame( int levelTime ) {
 	for (i = 0; i < level.numConnectedClients; i++)
         g_clientObjects[ level.sortedClients[i] ].run();
 
+    clientsTiming.finish();
+    parazit::perf::Scope maintenanceTiming(parazit::perf::Maintenance);
     // NERVE - SMF
     CheckWolfMP();
 
@@ -5437,8 +5471,14 @@ void G_RunFrame( int levelTime ) {
 	G_smvAutoFillViews();
 	PRZRosterFrame();
 	parazit::ReviewSync();
-	parazit::samplePlayerStatistics();
-	parazit::runScheduledBackup();
+    {
+        parazit::perf::Scope timing(parazit::perf::Statistics);
+        parazit::samplePlayerStatistics();
+    }
+    {
+        parazit::perf::Scope timing(parazit::perf::Backup);
+        parazit::runScheduledBackup();
+    }
 
 	// cancel vote if timed out
 	CheckVote();
@@ -5463,11 +5503,17 @@ void G_RunFrame( int levelTime ) {
     cmd::CrazyGravity::run();
 	G_Update_CS_Airstrikes();
 
-	// Process deferred CS_PLAYERS, XCS, and NCS commands with per-client throttling
-	G_ProcessPendingCommands();
+    maintenanceTiming.finish();
+    {
+        parazit::perf::Scope timing(parazit::perf::Sync);
+        G_ProcessPendingCommands();
+    }
 
 	// Call Lua et_RunFrame callback
-	G_LuaHook_RunFrame(levelTime);
+    {
+        parazit::perf::Scope timing(parazit::perf::Lua);
+        G_LuaHook_RunFrame(levelTime);
+    }
 
 	// record the time at the end of this frame - it should be about
 	// the time the next frame begins - when the server starts

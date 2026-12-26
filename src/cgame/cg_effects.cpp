@@ -1638,8 +1638,17 @@ void CG_AddSmokeSprites( void ) {
 	float halfSmokeSpriteWidth, halfSmokeSpriteHeight;
 	float dist = SMOKEBOMB_SMOKEVELOCITY * cg.frametime;
 
-	smokesprite = lastusedsmokesprite;
-	while( smokesprite ) {
+    smokesprite = lastusedsmokesprite;
+    if (!smokesprite) return;
+
+    // Billboard basis is invariant for this view. The old loop recomputed
+    // the same rotation and cross product for every active smoke sprite.
+    VectorCopy(cg.refdef_current->viewaxis[1], tmp);
+    RotatePointAroundVector(right, cg.refdef_current->viewaxis[0], tmp, 0);
+    CrossProduct(cg.refdef_current->viewaxis[0], right, up);
+    shader = cgs.media.smokePuffShader;
+
+    while (smokesprite) {
 		if( smokesprite->smokebomb && !smokesprite->smokebomb->currentValid ) {
 			smokesprite = smokesprite->prev;
 			continue;
@@ -1673,10 +1682,6 @@ void CG_AddSmokeSprites( void ) {
 		// Now render it
 		halfSmokeSpriteWidth = 0.5f * smokesprite->size;
 		halfSmokeSpriteHeight = 0.5f * smokesprite->size;
-
-		VectorCopy( cg.refdef_current->viewaxis[1], tmp );
-		RotatePointAroundVector( right, cg.refdef_current->viewaxis[0], tmp, 0 );
-		CrossProduct( cg.refdef_current->viewaxis[0], right, up );
 
 		VectorMA( smokesprite->pos, halfSmokeSpriteHeight, up, top );
 		VectorMA( smokesprite->pos, -halfSmokeSpriteHeight, up, bottom );
@@ -1712,8 +1717,6 @@ void CG_AddSmokeSprites( void ) {
 		verts[3].st[0] = 1;
 		verts[3].st[1] = 1;
 		memcpy( verts[3].modulate, color, 4 );
-
-		shader = cgs.media.smokePuffShader;
 
 		trap_R_AddPolyToScene( shader, 4, verts );
 

@@ -9,6 +9,8 @@ struct ProcessMetrics {
     double rssMb = 0.0;
     double cpuPercent = 0.0;
     uint64_t processUptimeSeconds = 0;
+    bool uptimeAvailable = false;
+    bool cpuAvailable = false;
 };
 
 // Reads memory/CPU for the current process without external dependencies.

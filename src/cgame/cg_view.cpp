@@ -6,6 +6,7 @@
 #include <bgame/parazit_arsenal.h>
 #include <cgame/przac/przac_client.h>
 #include <cgame/parazit_client_auth.h>
+#include <cgame/parazit_client_perf.h>
 #include "parazit_weapon_recoil_rules.h"
 
 //========================
@@ -1789,6 +1790,9 @@ Generates and draws a game scene and status information at the given time.
 qboolean CG_CalcMuzzlePoint( int entityNum, vec3_t muzzle );
 
 void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback ) {
+    namespace diag = parazit::clientperf;
+    diag::Begin(cg_lagometer.integer != 0 && !demoPlayback);
+    diag::Scope frameTiming(diag::Frame);
     BG_updateAmmoTable();
 
 	int		inwater;
@@ -1852,12 +1856,12 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	// are added to the render list
 	trap_S_ClearLoopingSounds();
 
-	CG_UpdateBufferedSoundScripts();
+	{ diag::Scope timing(diag::AudioCalls); CG_UpdateBufferedSoundScripts(); }
 
 	DEBUGTIME
 
 	// set up cg.snap and possibly cg.nextSnap
-	CG_ProcessSnapshots();
+	{ diag::Scope timing(diag::Snapshot); CG_ProcessSnapshots(); }
 
 	DEBUGTIME
 
@@ -1902,7 +1906,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	cg.clientFrame++;
 
 	// update cg.predictedPlayerState
-	CG_PredictPlayerState();
+	{ diag::Scope timing(diag::Prediction); CG_PredictPlayerState(); }
 	CG_UpdateWeaponInspect();
 
 	DEBUGTIME
@@ -1948,31 +1952,31 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		// build the render lists
 		if ( !cg.hyperspace ) {
 			CG_BeginMultiViewSceneCapture();
-			CG_AddPacketEntities();			// after calcViewValues, so predicted player state is correct
+			{ diag::Scope timing(diag::Entities); CG_AddPacketEntities(); }			// after calcViewValues, so predicted player state is correct
 			CG_EndMultiViewSceneCapture();
 			CG_AddMarks();
 
 			DEBUGTIME
 
-			CG_AddScriptSpeakers();
+			{ diag::Scope timing(diag::AudioCalls); CG_AddScriptSpeakers(); }
 
 			DEBUGTIME
 			
 			// Rafael particles
-			CG_AddParticles ();
+			{ diag::Scope timing(diag::Particles); CG_AddParticles (); }
 			// done.
 
 			DEBUGTIME
 
-			CG_AddLocalEntities();
+			{ diag::Scope timing(diag::LocalEffects); CG_AddLocalEntities(); }
 
 			DEBUGTIME
 
-			CG_AddSmokeSprites();
+			{ diag::Scope timing(diag::Smoke); CG_AddSmokeSprites(); }
 
 			DEBUGTIME
 
-			CG_AddAtmosphericEffects();
+			{ diag::Scope timing(diag::Smoke); CG_AddAtmosphericEffects(); }
 		}
 		
 		// Rafael mg42
@@ -1998,13 +2002,14 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		}
 
 		// NERVE - SMF - play buffered voice chats
-		CG_PlayBufferedVoiceChats();
+		{ diag::Scope timing(diag::AudioCalls); CG_PlayBufferedVoiceChats(); }
 
 		DEBUGTIME
 		// Ridah, trails
 		if( !cg.hyperspace ) {
-			CG_AddFlameChunks ();
-			CG_AddTrails ();		// this must come last, so the trails dropped this frame get drawn
+            diag::Scope timing(diag::LocalEffects);
+            CG_AddFlameChunks();
+            CG_AddTrails();		// this must come last, so the trails dropped this frame get drawn
 		}
 		// done.
 
@@ -2043,18 +2048,21 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		trap_SetClientLerpOrigin( cg.refdef.vieworg[0], cg.refdef.vieworg[1], cg.refdef.vieworg[2] );
 
 		// actually issue the rendering calls
-		CG_DrawActive( stereoView );
+		{ diag::Scope timing(diag::Render); CG_DrawActive( stereoView ); }
 
 		DEBUGTIME
 
 		// update audio positions
-		trap_S_Respatialize( cg.snap->ps.clientNum, cg.refdef.vieworg, cg.refdef.viewaxis, inwater );
+		{ diag::Scope timing(diag::AudioCalls); trap_S_Respatialize( cg.snap->ps.clientNum, cg.refdef.vieworg, cg.refdef.viewaxis, inwater ); }
 
-		// Render at most one combat inset; a private death view takes priority.
-		if (!CG_DrawSpectatorMultiView() && !CG_DrawKillCam() &&
-		    !CG_DrawArtilleryCamera() && !CG_DrawMissileCamera()) {
-			CG_DrawSupportCamera();
-		}
+        {
+            diag::Scope timing(diag::Cameras);
+            // Render at most one combat inset; a private death view takes priority.
+            if (!CG_DrawSpectatorMultiView() && !CG_DrawKillCam() &&
+                !CG_DrawArtilleryCamera() && !CG_DrawMissileCamera()) {
+                CG_DrawSupportCamera();
+            }
+        }
 	}
 
 	if ( cg_stats.integer ) {
