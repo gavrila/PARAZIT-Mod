@@ -909,6 +909,10 @@ default values.
 #define	CVAR_DELAYED		32768	// marks variable in cgame as delayed change
 #define	CVAR_PARAZITCB_INIT	65536	// causes callback to be invoked during game init
 
+// These bits are local mod metadata, not engine flags. The same values
+// are reserved for unrelated engine CVAR attributes on stock ET.
+#define CVAR_ENGINE_FLAGS(flags) ((flags) & ~(CVAR_PARAZITINFO | CVAR_DELAYED | CVAR_PARAZITCB_INIT))
+
 // nothing outside the Cvar_*() functions should modify these fields!
 typedef struct cvar_s {
 	char		*name;

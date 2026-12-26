@@ -3,6 +3,9 @@
 ## 4.0.2 (Experimental)
 
 ### Fixed
+- Keep PARAZIT-only CVAR metadata out of game, client and UI registration syscalls to avoid collisions with stock engine flags while preserving local callbacks and synchronization.
+- Schedule PRZAC heartbeat sends from local elapsed time before TCP, screenshot and scanner work; incoming status no longer postpones an unsent heartbeat.
+- Keep routine Authenticode verification, unsigned/unavailable module diagnostics and successful non-evidence screenshots out of the PRZAC security log. Preserve suspicious invalid-signature diagnostics, independent deny rules, violations, sanctions and evidence.
 - Preserve the standard C++ byte type when including profiler headers under the engine legacy byte macro (GCC 11 compatibility).
 - Linux process CPU sampling uses the kernel clock tick frequency and process start time; interval sampling uses CPU and monotonic wall-time deltas. Windows uptime uses the process creation time.
 

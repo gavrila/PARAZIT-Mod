@@ -3,6 +3,7 @@
 #include <bgame/przac_common.h>
 #include <bgame/przac_command.h>
 #include <bgame/reliable_budget.h>
+#include <bgame/przac_heartbeat.h>
 #include <cgame/przac/przac_client.h>
 #include <cgame/przac/przac_screenshot.h>
 #include <cgame/przac/przac_modules.h>
@@ -38,7 +39,7 @@ static ParazitReliableBudget bulkCommandBudget;
 // Static state
 static qboolean initialized = qfalse;
 static qboolean enabled = qtrue;
-static int lastHeartbeat = 0;
+static uint32_t lastHeartbeat = 0;
 static qboolean initialHeartbeatPending = qtrue;
 static std::deque<std::string> pendingCvarReplies;
 static qboolean screenshotPending = qfalse;
@@ -250,6 +251,18 @@ void Client::frame() {
         return;
     }
     
+    // Schedule on the local engine clock, not the snapshot clock. Reserve a
+    // due heartbeat before screenshots, TCP handling and scanner work.
+    const uint32_t heartbeatTime = static_cast<uint32_t>(trap_Milliseconds());
+    const bool heartbeatDue = heartbeat::due(heartbeatTime, lastHeartbeat,
+        initialHeartbeatPending != qfalse, PRZAC_HEARTBEAT_INTERVAL);
+    if (heartbeatDue &&
+        heartbeatTime - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
+        sendHeartbeat();
+        lastHeartbeat = heartbeatTime;
+        initialHeartbeatPending = qfalse;
+    }
+
     // Manage TCP connection for screenshot transfer
     if (!TcpClient::isConnected()) {
         // Try to connect if we haven't exhausted retries
@@ -305,19 +318,6 @@ void Client::frame() {
     } else {
         clearModuleQueue();
         initialModuleScanDone = qfalse;
-    }
-    
-    // Reserve the next reliable-command slot for a due heartbeat. In
-    // particular, a long module scan must not cause a false timeout.
-    const bool heartbeatDue = initialHeartbeatPending || cg.time < lastHeartbeat ||
-        cg.time - lastHeartbeat > PRZAC_HEARTBEAT_INTERVAL;
-    if (heartbeatDue) {
-        const auto heartbeatTime = static_cast<uint32_t>(trap_Milliseconds());
-        if (heartbeatTime - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
-            sendHeartbeat();
-            lastHeartbeat = cg.time;
-            initialHeartbeatPending = qfalse;
-        }
     }
     
     // Renderer callbacks only record evidence. Send at most one violation from
@@ -742,8 +742,9 @@ void Client::handleBinaryMessage( const char* buf, int buflen ) {
             break;
             
         case PRZAC_MSG_STATUS:
-            // Server status check - just acknowledge by updating heartbeat
-            lastHeartbeat = cg.time;
+            // Receiving status is not a sent heartbeat. Request the next
+            // available reliable-command slot instead of resetting the timer.
+            initialHeartbeatPending = qtrue;
             break;
             
         default:

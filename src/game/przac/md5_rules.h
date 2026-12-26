@@ -187,6 +187,12 @@ enum class TrustState : unsigned char {
     Verified = 3
 };
 
+// Signature trust is advisory; unsigned/unavailable modules are normal on
+// many supported clients. Invalid signatures merit review, not a cheat verdict.
+inline bool shouldLogModuleTrust(TrustState state) {
+    return state == TrustState::Invalid;
+}
+
 inline const char* trustStateToken(TrustState state) {
     switch (state) {
         case TrustState::Unsigned: return "unsigned";

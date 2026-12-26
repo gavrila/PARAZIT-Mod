@@ -40,7 +40,7 @@ int		trap_Milliseconds( void ) {
 }
 
 void	trap_Cvar_Register( vmCvar_t *vmCvar, const char *varName, const char *defaultValue, int flags ) {
-	Engine::ptr( CG_CVAR_REGISTER, vmCvar, varName, defaultValue, flags );
+	Engine::ptr( CG_CVAR_REGISTER, vmCvar, varName, defaultValue, CVAR_ENGINE_FLAGS(flags) );
 }
 
 void	trap_Cvar_Update( vmCvar_t *vmCvar ) {

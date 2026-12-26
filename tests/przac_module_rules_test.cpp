@@ -1,9 +1,11 @@
 #include <game/przac/md5_rules.h>
+#include <bgame/przac_heartbeat.h>
 #include <cgame/przac/przac_authenticode_rules.h>
 #include <bgame/parazit_sha256.h>
 #include <cassert>
 #include <string>
 #include <vector>
+#include <bgame/q_shared.h>
 
 // PRZAC module-name matching must not permanently ban players running
 // legitimate security software. Avast/AVG/Norton inject "aswhook.dll" into
@@ -14,6 +16,33 @@ int main() {
     using przac::md5rules::trustedModuleBasename;
     using przac::md5rules::matchesModuleSignature;
     using przac::md5rules::TrustState;
+
+    // PARAZIT-private metadata must never reach engine CVAR registrations.
+    static_assert(CVAR_ENGINE_FLAGS(CVAR_ARCHIVE | CVAR_PARAZITINFO) == CVAR_ARCHIVE,
+        "PARAZITINFO leaked into engine flags");
+    static_assert(CVAR_ENGINE_FLAGS(CVAR_ROM | CVAR_DELAYED | CVAR_PARAZITCB_INIT) == CVAR_ROM,
+        "mod callback metadata leaked into engine flags");
+    static_assert(CVAR_ENGINE_FLAGS(CVAR_PARAZITINFO | CVAR_DELAYED | CVAR_PARAZITCB_INIT) == 0,
+        "private flags must not reach engine");
+    static_assert(CVAR_ENGINE_FLAGS(CVAR_ARCHIVE | CVAR_USERINFO | CVAR_SERVERINFO |
+        CVAR_SYSTEMINFO | CVAR_INIT | CVAR_LATCH | CVAR_ROM | CVAR_USER_CREATED |
+        CVAR_TEMP | CVAR_CHEAT | CVAR_NORESTART | CVAR_WOLFINFO | CVAR_UNSAFE |
+        CVAR_SERVERINFO_NOUPDATE) == 16383, "stock engine flags must remain intact");
+
+    // Quiet security logging must never classify an unsigned or unavailable
+    // signature as suspicious, or downgrade an invalid signature.
+    assert(!przac::md5rules::shouldLogModuleTrust(TrustState::Verified));
+    assert(!przac::md5rules::shouldLogModuleTrust(TrustState::Unsigned));
+    assert(!przac::md5rules::shouldLogModuleTrust(TrustState::Unavailable));
+    assert(przac::md5rules::shouldLogModuleTrust(TrustState::Invalid));
+
+    // Heartbeat scheduling uses a wrapping local millisecond clock.
+    using przac::heartbeat::due;
+    assert(due(0, 0, true, 30000));
+    assert(!due(29999, 0, false, 30000));
+    assert(due(30000, 0, false, 30000));
+    assert(!due(100, UINT32_MAX - 100, false, 30000));
+    assert(due(30000, UINT32_MAX - 100, false, 30000));
 
     // Plain patterns are exact whole-basename matches, case-insensitive.
     assert(matchModulePattern("hook.dll", "hook.dll"));

@@ -1646,7 +1646,10 @@ bool Server::saveScreenshot( int clientNum, const unsigned char* data, int size 
     // Both stock ET and Legacy return FS_Write's byte count. Check it after
     // closing; reopening a loose JPG for reading can be blocked by sv_pure.
     if (written != size) return false;
-    logAction(clientNum, ent->client->pers.netname, std::string("Screenshot file saved: ") + jpgPath);
+    // Routine screenshots remain available on disk without polluting the
+    // security log. Retain the screenshot path when it belongs to a verdict.
+    if (evidence[clientNum].pending)
+        logAction(clientNum, ent->client->pers.netname, std::string("Screenshot file saved: ") + jpgPath);
     
     // Gather player information for the text file
     char cleanname[64];
@@ -2293,8 +2296,8 @@ void Server::handleModuleComplete(int clientNum, unsigned int sent) {
     coverage.completedAt = level.time;
 
     const auto& trust = moduleTrust[clientNum];
-    if (trust.verified || trust.unsignedModules || trust.invalid || trust.unavailable) {
-        std::string summary = "Module digest diagnostics (advisory, never overrides deny rules): verified=" +
+    if (trust.invalid) {
+        std::string summary = "Suspicious module trust summary (advisory, not a cheat verdict): verified=" +
             std::to_string(trust.verified) + " unsigned=" + std::to_string(trust.unsignedModules) +
             " invalid=" + std::to_string(trust.invalid) + " unavailable=" + std::to_string(trust.unavailable);
         if (!trust.lastPublisher.empty()) {
@@ -2415,11 +2418,14 @@ void Server::handleModuleDigest(int clientNum, const char* encodedBasename, cons
             break;
     }
 
-    // Bounded per-scan diagnostics: at most four sanitized module lines.
-    if (trust.logged < MAX_TRUST_DIAGNOSTIC_LINES_PER_SCAN) {
-        const std::string line = md5rules::formatModuleTrustDiagnostic(
-            module.name, state, module.publisher, 255);
-        logAction(clientNum, module.name, line, true);
+    // Keep only suspicious trust reports in the security log. Continue
+    // counting all states and checking deny rules independently of logging.
+    if (md5rules::shouldLogModuleTrust(state) &&
+        trust.logged < MAX_TRUST_DIAGNOSTIC_LINES_PER_SCAN) {
+        const std::string line = "Suspicious module trust (advisory, not a cheat verdict): " +
+            md5rules::formatModuleTrustDiagnostic(module.name, state, module.publisher, 255);
+        logAction(clientNum, g_entities[clientNum].client ?
+            g_entities[clientNum].client->pers.netname : "unknown", line, true);
         ++trust.logged;
     }
 }
