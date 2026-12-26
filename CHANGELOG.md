@@ -16,6 +16,7 @@
 - Linux process CPU sampling uses the kernel clock tick frequency and process start time; interval sampling uses CPU and monotonic wall-time deltas. Windows uptime uses the process creation time.
 
 ### Added
+- Optional mod/engine command and configstring payload counters in `parazit_netdiag`, including peak bytes between game frames. No payload text, engine fan-out estimate or packet-loss claims.
 - Bounded server frame and subsystem timing, including frame gaps, recent maximums, Omni-Bot, statistics, backup, event logs and optional client-command/snapshot callback diagnostics. RCON commands: `parazit_profiler`, `parazit_netdiag`.
 - Add PRZAC-specific server and client timing stages for module discovery, hashing, trust verification, memory scans, CVAR replies, TCP, screenshot capture/saves and logging without changing scan cadence or enforcement.
 - With the existing lagometer enabled, live clients log recent phase timings when the normal Connection Interrupted indicator fires. The indicator and gameplay remain unchanged.

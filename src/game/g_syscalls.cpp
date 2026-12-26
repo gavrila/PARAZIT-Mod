@@ -2,6 +2,7 @@
 //
 
 #include <bgame/impl.h>
+#include <game/parazit_perf_rules.h>
 
 // this file is only included when building a dll
 // g_syscalls.asm is included instead when building a qvm
@@ -118,7 +119,8 @@ void trap_DropClient( int clientNum, const char *reason, int length ) {
 void trap_SendServerCommand( int clientNum, const char *text ) {
 	// rain - #433 - commands over 1022 chars will crash the
 	// client engine upon receipt, so ignore them
-	if( strlen( text ) > 1022 ) {
+	const size_t length = strlen(text);
+	if( length > 1022 ) {
 		G_LogPrintf( "%s: trap_SendServerCommand( %d ... ) length exceeds 1022.\n", GAMEVERSION, clientNum );
 		G_LogPrintf( "%s: text [%.950s]... truncated\n", GAMEVERSION, text );
 		return;
@@ -127,6 +129,8 @@ void trap_SendServerCommand( int clientNum, const char *text ) {
     // ET text also uses bytes above 127 (names, localized text and glyphs).
     // They are data, not a reason to silently drop the whole command.
 
+    auto& traffic = parazit::perf::Data().network;
+    traffic.record(clientNum == -1 ? parazit::perf::BroadcastCommand : parazit::perf::DirectCommand, length);
 	Engine::ptr( G_SEND_SERVER_COMMAND, clientNum, text );
 }
 
@@ -140,14 +144,20 @@ trap_SendServerCommand( const string& cmd, const text::Buffer& buf, int slot )
     buf.toCommands( cmd, commands );
 
     const list<string>::const_iterator end = commands.end();
-    for ( list<string>::const_iterator it = commands.begin(); it != end; it++ )
-	    Engine::ptr( G_SEND_SERVER_COMMAND, slot, it->c_str() );
+    auto& traffic = parazit::perf::Data().network;
+    for ( list<string>::const_iterator it = commands.begin(); it != end; it++ ) {
+        traffic.record(slot == -1 ? parazit::perf::BroadcastCommand : parazit::perf::DirectCommand, it->size());
+        Engine::ptr( G_SEND_SERVER_COMMAND, slot, it->c_str() );
+    }
 }
 
 void trap_SetConfigstring( int num, const char *string ) {
 	if (cvars::g_test.ivalue & G_TEST_LOG_SETCS)
 		G_LogPrintf( "SETCS[%3d]: %zu bytes\n", num, string ? strlen( string ) : 0);
 
+    auto& traffic = parazit::perf::Data().network;
+    if (traffic.enabled)
+        traffic.record(parazit::perf::ConfigstringWrite, string ? strlen(string) : 0);
 	Engine::ptr( G_SET_CONFIGSTRING, num, string );
 }
 

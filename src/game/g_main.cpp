@@ -1285,6 +1285,7 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 		ClientCommand( arg0 );
 		return 0;
 	case GAME_RUN_FRAME: {
+        parazit::perf::Data().network.setEnabled(g_parazitPerfStats.integer != 0);
         const int fps = trap_Cvar_VariableIntegerValue("sv_fps");
         const uint64_t budget = 1000000ULL / (fps > 0 ? fps : 20);
         parazit::perf::Data().beginFrame(parazit::perf::Clock::now(), budget);

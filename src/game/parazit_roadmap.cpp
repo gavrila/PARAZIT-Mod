@@ -723,6 +723,16 @@ void printProfiler() {
 
 void printNetworkDiagnostics() {
     G_Printf("PARAZIT network: game callback gaps and sampled ping, not UDP packet loss; enable g_parazitPerfStats 1\n");
+    const auto& traffic = perf::Data().network;
+    G_Printf("mod_payload_sampling=%s (since last enabled or map init; not wire bytes) peak_dispatch_interval_bytes=%llu\n",
+        traffic.enabled ? "on" : "off", (unsigned long long)traffic.peakIntervalBytes);
+    const char* names[] = {"direct_command", "broadcast_command_once", "configstring_write"};
+    for (int kind = 0; kind < perf::NetworkKindCount; ++kind) {
+        const auto& counter = traffic.counters[kind];
+        G_Printf("%s calls=%llu payload_bytes=%llu max_payload_bytes=%llu\n", names[kind],
+            (unsigned long long)counter.calls, (unsigned long long)counter.bytes,
+            (unsigned long long)counter.maximum);
+    }
     for (int i = 0; i < level.maxclients && i < (int)perf::Data().clients.size(); ++i) {
         if (level.clients[i].pers.connected != CON_CONNECTED ||
             (g_entities[i].r.svFlags & SVF_BOT)) continue;

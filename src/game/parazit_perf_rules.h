@@ -72,12 +72,42 @@ struct ClientArrival {
     }
 };
 
+// Payload sizes at the mod/engine boundary only. The engine can fan out,
+// suppress, compress, fragment or retransmit; these are not wire-byte totals.
+enum NetworkKind { DirectCommand, BroadcastCommand, ConfigstringWrite, NetworkKindCount };
+struct NetworkCounter {
+    uint64_t calls = 0, bytes = 0, maximum = 0;
+    void add(uint64_t size) {
+        ++calls;
+        bytes += size;
+        maximum = std::max(maximum, size);
+    }
+};
+struct NetworkTraffic {
+    bool enabled = false;
+    std::array<NetworkCounter, NetworkKindCount> counters{};
+    uint64_t intervalBytes = 0, peakIntervalBytes = 0;
+    void setEnabled(bool active) {
+        if (active && !enabled) *this = NetworkTraffic{};
+        enabled = active;
+    }
+    void record(NetworkKind kind, uint64_t size) {
+        if (!enabled) return;
+        counters[kind].add(size);
+        intervalBytes += size;
+        peakIntervalBytes = std::max(peakIntervalBytes, intervalBytes);
+    }
+    void beginFrame() { intervalBytes = 0; }
+};
+
 struct State {
     std::array<Timing, StageCount> stages{};
     std::array<ClientArrival, 64> clients{};
     Clock::time_point previousFrame{};
     bool clientSampling = false;
+    NetworkTraffic network;
     void beginFrame(Clock::time_point now, uint64_t budget) {
+        network.beginFrame();
         if (previousFrame != Clock::time_point{} && now >= previousFrame)
             stages[FrameGap].add(Micros(now - previousFrame), budget + budget / 2);
         previousFrame = now;
