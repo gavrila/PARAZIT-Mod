@@ -1,10 +1,15 @@
 #pragma once
 
+// q_shared.h maps byte to qbyte; libstdc++ 11 can declare std::byte
+// transitively from <algorithm>. Keep that macro out of C++ headers.
+#pragma push_macro("byte")
 #pragma push_macro("min")
 #pragma push_macro("max")
+#undef byte
 #undef min
 #undef max
 
+#include <cstddef>
 #include <array>
 #include <chrono>
 #include <cstdint>
@@ -103,3 +108,4 @@ public:
 
 #pragma pop_macro("max")
 #pragma pop_macro("min")
+#pragma pop_macro("byte")

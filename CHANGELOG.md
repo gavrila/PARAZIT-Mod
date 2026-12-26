@@ -3,6 +3,7 @@
 ## 4.0.2 (Experimental)
 
 ### Fixed
+- Preserve the standard C++ byte type when including profiler headers under the engine legacy byte macro (GCC 11 compatibility).
 - Linux process CPU sampling uses the kernel clock tick frequency and process start time; interval sampling uses CPU and monotonic wall-time deltas. Windows uptime uses the process creation time.
 
 ### Added

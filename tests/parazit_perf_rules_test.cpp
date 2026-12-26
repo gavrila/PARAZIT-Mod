@@ -1,4 +1,15 @@
+// Match the engine's legacy byte macro before loading standard headers.
+typedef unsigned char qbyte;
+#define byte qbyte
 #include <game/parazit_perf_rules.h>
+#ifndef byte
+#error legacy byte macro must be restored
+#endif
+using LegacyByte = byte;
+#undef byte
+#include <type_traits>
+static_assert(std::is_same<LegacyByte, unsigned char>::value, "engine byte alias");
+static_assert(!std::is_same<std::byte, LegacyByte>::value, "standard byte must not be renamed");
 #include <game/parazit_sysinfo_rules.h>
 #include <game/parazit_sysinfo.h>
 #include <cgame/parazit_client_perf.h>
