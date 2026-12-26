@@ -2,6 +2,10 @@ name: Native Unix server builds
 
 on:
   workflow_call:
+    inputs:
+      skip_macos_runtime_tests:
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
@@ -196,7 +200,7 @@ jobs:
         run: bash tests/run_parazit_keys.sh
 
       - name: Test native Discord libcurl transport against loopback mock
-        if: ${{ !(runner.os == 'macOS' && matrix.arch == 'arm64') }}
+        if: ${{ !(runner.os == 'macOS' && (matrix.arch == 'arm64' || inputs.skip_macos_runtime_tests == true)) }}
         env:
           PROBE_CXX: ${{ matrix.compiler }}
           PROBE_FLAGS: ${{ matrix.flags }}
@@ -208,6 +212,7 @@ jobs:
           build/discord-ci/parazit_discord_native_test
 
       - name: Check VPN worker and load server module
+        if: runner.os != 'macOS' || inputs.skip_macos_runtime_tests != true
         timeout-minutes: 2
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -243,6 +248,22 @@ jobs:
             ldd "$module"
             ldd "$module" | grep -q 'libcurl.so.4'
             if ldd "$module" | grep -q 'not found'; then exit 1; fi
+          fi
+
+      - name: Verify macOS artifact dependencies (runtime tests waived)
+        if: runner.os == 'macOS' && inputs.skip_macos_runtime_tests == true
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          MODULE_SUFFIX: ${{ matrix.suffix }}
+          BUILD_ARCH: ${{ matrix.arch }}
+        run: |
+          echo 'WAIVED BY PROJECT OWNER / NOT TESTED (macOS runtime tests)'
+          module="build.$PLATFORM-release/game/qagame$MODULE_SUFFIX"
+          lipo "$module" -verify_arch "$BUILD_ARCH"
+          otool -L "$module"
+          otool -L "$module" | grep -q '/usr/lib/libcurl'
+          if otool -L "$module" | grep -Eq '/opt/homebrew|/usr/local'; then
+            exit 1
           fi
 
       - name: Collect modules

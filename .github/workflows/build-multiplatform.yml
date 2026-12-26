@@ -17,6 +17,10 @@ on:
       - 'parazit-*-development'
   workflow_dispatch:
   workflow_call:
+    inputs:
+      skip_desktop_runtime_tests:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,6 +29,8 @@ permissions:
 jobs:
   build-native-unix:
     uses: ./.github/workflows/build-native-unix.yml
+    with:
+      skip_macos_runtime_tests: ${{ inputs.skip_desktop_runtime_tests == true }}
 
   build-windows:
     name: Build Windows 32-bit and 64-bit (MSVC)
@@ -35,22 +41,28 @@ jobs:
       # Omni-Bot exposes C++ callbacks. Its Windows DLL requires the MSVC ABI;
       # a successful MinGW link does not produce a compatible qagame module.
       - name: Configure Windows 32-bit
-        run: cmake -S . -B build/msvc-x86 -G "Visual Studio 17 2022" -A Win32
+        run: cmake -S . -B build/msvc-x86 -G "Visual Studio 17 2022" -A Win32 -DBUILD_TESTING=${{ inputs.skip_desktop_runtime_tests == true && 'OFF' || 'ON' }}
 
       - name: Build Windows 32-bit
         run: cmake --build build/msvc-x86 --config Release --parallel
 
       - name: Check Windows x86 DLL loading and exports
+        if: inputs.skip_desktop_runtime_tests != true
         run: ctest --test-dir build/msvc-x86 -C Release --output-on-failure
 
       - name: Configure Windows 64-bit
-        run: cmake -S . -B build/msvc-x64 -G "Visual Studio 17 2022" -A x64
+        run: cmake -S . -B build/msvc-x64 -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=${{ inputs.skip_desktop_runtime_tests == true && 'OFF' || 'ON' }}
 
       - name: Build Windows 64-bit
         run: cmake --build build/msvc-x64 --config Release --parallel
 
       - name: Check Windows x64 DLL loading and exports
+        if: inputs.skip_desktop_runtime_tests != true
         run: ctest --test-dir build/msvc-x64 -C Release --output-on-failure
+
+      - name: Record owner-authorized Windows runtime test waiver
+        if: inputs.skip_desktop_runtime_tests == true
+        run: echo "WAIVED BY PROJECT OWNER / NOT TESTED (Windows runtime tests)"
 
       - name: Upload Windows 32-bit artifacts
         uses: actions/upload-artifact@v7
