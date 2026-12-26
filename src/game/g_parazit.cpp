@@ -10,6 +10,9 @@
 #include <bgame/chat_text.h>
 #include <omnibot/et/g_etbot_interface.h>
 
+std::string G_HudMessagePolicy();
+bool G_CustomHudAnnouncement();
+
 /*
 ====================
 G_TeamMaxLandMines
@@ -304,7 +307,7 @@ void G_Banners(void)
 		return;
    
 	// set up banner destination
-	switch( g_bannerLocation.integer ) {
+	switch( G_CustomHudAnnouncement() && g_bannerLocation.integer != 3 ? 4 : g_bannerLocation.integer ) {
 	case 1:
 		bannercmd = "cpm \"%s\"";
 		break;
@@ -1398,6 +1401,8 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
     Info_SetValueForKey( cs, "z", cvars::bg_proneDelay.svalue );
 
     // PARAZITINFO2 - Newer CVARs
+    const std::string hudPolicy = G_HudMessagePolicy();
+    if (hudPolicy[0] != '0') Info_SetValueForKey(cs2, "S", hudPolicy.c_str());
     Info_SetValueForKey(cs2, "Q", g_parazitMultiView.integer ? "1" : "0");
     Info_SetValueForKey(cs2, "P", cvars::bg_sniperBreath.ivalue == 1 ? "1" : "0");
     Info_SetValueForKey( cs2, "A", cvars::bg_doubleJump.svalue );

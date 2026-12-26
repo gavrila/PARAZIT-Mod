@@ -1118,6 +1118,52 @@ static void CG_DrawUpperRight( void ) {
 CG_DrawTeamInfo
 =================
 */
+// Shared advanced message renderer. Only explicitly customized categories
+// take this path; the classic HUD remains untouched by default.
+void CG_DrawHudRow(const parazit::HudLayout& layout, const char* text, qhandle_t icon,
+                   float alpha, int row, int count, float baseScale) {
+    if (!layout.enabled || !layout.custom() || !text || !*text || alpha <= 0.f) return;
+    const float screenWidth = Ccg_WideX(SCREEN_WIDTH);
+    float scale = baseScale * layout.scale / 100.f;
+    float height = 16.f * layout.scale / 100.f;
+    const float stride = layout.spacing ? static_cast<float>(layout.spacing) : height + 2.f;
+    const int limit = static_cast<int>((480.f - 16.f - height) / stride) + 1;
+    if (row >= limit) return;
+    count = count > limit ? limit : count;
+    float iconWidth = icon ? height + 3.f : 0.f;
+    float width = CG_Text_Width_Ext(text, scale, 0, &cgs.media.limboFont2);
+    const float available = screenWidth - 16.f - iconWidth;
+    if (width > available && width > 0.f) {
+        scale *= available / width;
+        width = available;
+    }
+    const auto point = parazit::HudRow(layout, screenWidth, width + iconWidth, height, stride, row, count);
+    vec4_t color = {1.f, 1.f, 1.f, alpha * layout.opacity / 100.f};
+    if (icon) {
+        trap_R_SetColor(color);
+        CG_DrawPic(point.x, point.y, height, height, icon);
+        trap_R_SetColor(nullptr);
+    }
+    CG_Text_Paint_Ext(point.x + iconWidth, point.y + height * .8f, scale, scale,
+                      color, text, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont2);
+}
+
+static void CG_DrawHudTextBlock(const parazit::HudLayout& layout, const char* text,
+                                float alpha, float baseScale) {
+    std::vector<std::string> lines;
+    const char* start = text;
+    while (*start && lines.size() < 20) {
+        const char* end = strchr(start, '\n');
+        if (!end) { lines.emplace_back(start); break; }
+        lines.emplace_back(start, end - start);
+        start = end + 1;
+    }
+    const int count = layout.maxLines && layout.maxLines < static_cast<int>(lines.size()) ?
+        layout.maxLines : static_cast<int>(lines.size());
+    for (int i = 0; i < count; ++i)
+        CG_DrawHudRow(layout, lines[i].c_str(), 0, alpha, i, count, baseScale);
+}
+
 static void CG_DrawTeamInfo( void ) {
 	int w, h;
 	int i, len;
@@ -1137,6 +1183,26 @@ static void CG_DrawTeamInfo( void ) {
 	if( chatHeight <= 0 ) {
 		return; // disabled
 	}
+    const auto layout = CG_HudLayout(parazit::HudChat);
+    if (!layout.enabled) return;
+    if (layout.custom()) {
+        const int duration = layout.duration ? layout.duration : cg_teamChatTime.integer;
+        if (duration <= 0) return;
+        const int maxLines = layout.maxLines ? layout.maxLines : chatHeight;
+        int indices[TEAMCHAT_HEIGHT], count = 0;
+        for (int i = cgs.teamChatPos - 1; i >= cgs.teamLastChatPos &&
+             count < chatHeight && count < maxLines; --i) {
+            const int slot = i % chatHeight;
+            const long long age = static_cast<long long>(cg.time) - cgs.teamChatMsgTimes[slot];
+            if (age >= 0 && age < duration) indices[count++] = slot;
+        }
+        for (int i = 0; i < count; ++i) {
+            const int slot = indices[count - i - 1];
+            const float alpha = 1.f - static_cast<float>(cg.time - cgs.teamChatMsgTimes[slot]) / duration;
+            CG_DrawHudRow(layout, cgs.teamChatMsgs[slot], 0, alpha, i, count);
+        }
+        return;
+    }
 
 	if( cgs.teamLastChatPos != cgs.teamChatPos ) {
 		if( cg.time - cgs.teamChatMsgTimes[cgs.teamLastChatPos % chatHeight] > cg_teamChatTime.integer ) {
@@ -1747,9 +1813,25 @@ void CG_DrawKillNotifications( void ) {
 	float x, y;
 	vec4_t textColor;
 
-	if ( !cg_drawKillNotifications.integer ) {
-		return;
-	}
+    const auto layout = CG_HudLayout(parazit::HudPersonalKill);
+    if (!layout.enabled || (!cg_drawKillNotifications.integer && !layout.custom())) return;
+    if (layout.custom()) {
+        const int duration = layout.duration ? layout.duration : KILL_NOTIFY_DURATION;
+        const int times[] = {cg.killNotifyTime, cg.deathNotifyTime, cg.assistNotifyTime};
+        const char* messages[] = {cg.killNotifyText, cg.deathNotifyText, cg.assistNotifyText};
+        int selected[3], count = 0;
+        for (int i = 0; i < 3; ++i) {
+            const long long age = static_cast<long long>(cg.time) - times[i];
+            if (times[i] && age >= 0 && age < duration &&
+                (!layout.maxLines || count < layout.maxLines)) selected[count++] = i;
+        }
+        for (int row = 0; row < count; ++row) {
+            const int i = selected[row];
+            CG_DrawHudRow(layout, messages[i], 0,
+                1.f - static_cast<float>(cg.time - times[i]) / duration, row, count, KILL_NOTIFY_FONT_SCALE);
+        }
+        return;
+    }
 
 	// Draw kill notification (when you killed someone)
 	if ( cg.killNotifyTime ) {
@@ -2003,13 +2085,21 @@ static void CG_DrawBCenterString( void ) {
 		return;
 	}
 
-	color = CG_FadeColor( cg.bPrintTime, int( 1000 * cg_centertime.value ));
+    const auto layout = CG_HudLayout(parazit::HudAnnouncement);
+    const int duration = layout.custom() && layout.duration ? layout.duration : int(1000 * cg_centertime.value);
+    color = CG_FadeColor(layout.custom() && layout.duration && cg.bPrintPriority > 0 ?
+        cg.bPrintTime - 2000 : cg.bPrintTime, duration);
 	if ( !color ) {
 		cg.bPrintTime = 0;
 		cg.bPrintPriority = 0;
 		return;
 	}
 
+    if (!layout.enabled) return;
+    if (layout.custom()) {
+        CG_DrawHudTextBlock(layout, cg.bPrint, color[3], .25f);
+        return;
+    }
 	trap_R_SetColor( color );
 
 	start = cg.bPrint;
@@ -2067,6 +2157,7 @@ void CG_CenterPrint( const char *str, int y, int charWidth ) {
 		return;
 
 	Q_strncpyz( cg.centerPrint, str, sizeof(cg.centerPrint) );
+	cg.centerPrintHudCategory = parazit::HudCenterPrint;
 	cg.centerPrintPriority = priority;	// NERVE - SMF
 
 	// NERVE - SMF - turn spaces into newlines, if we've run over the linewidth
@@ -2106,7 +2197,7 @@ Called for important messages that should stay in the center of the screen
 for a few moments
 ==============
 */
-void CG_PriorityCenterPrint( const char *str, int y, int charWidth, int priority ) {
+void CG_PriorityCenterPrint( const char *str, int y, int charWidth, int priority, parazit::HudCategory category ) {
 	char	*s;
 	int		i, len;						// NERVE - SMF
 	qboolean neednewline = qfalse;		// NERVE - SMF
@@ -2116,6 +2207,7 @@ void CG_PriorityCenterPrint( const char *str, int y, int charWidth, int priority
 		return;
 
 	Q_strncpyz( cg.centerPrint, str, sizeof(cg.centerPrint) );
+	cg.centerPrintHudCategory = category;
 	cg.centerPrintPriority = priority;	// NERVE - SMF
 
 	// NERVE - SMF - turn spaces into newlines, if we've run over the linewidth
@@ -2162,13 +2254,21 @@ static void CG_DrawCenterString( void ) {
 		return;
 	}
 
-	color = CG_FadeColor( cg.centerPrintTime, int( 1000 * cg_centertime.value ));
+    const auto layout = CG_HudLayout(cg.centerPrintHudCategory);
+    const int duration = layout.custom() && layout.duration ? layout.duration : int(1000 * cg_centertime.value);
+    color = CG_FadeColor(layout.custom() && layout.duration && cg.centerPrintPriority > 0 ?
+        cg.centerPrintTime - 2000 : cg.centerPrintTime, duration);
 	if ( !color ) {
 		cg.centerPrintTime = 0;
 		cg.centerPrintPriority = 0;
 		return;
 	}
 
+    if (!layout.enabled) return;
+    if (layout.custom()) {
+        CG_DrawHudTextBlock(layout, cg.centerPrint, color[3], .25f);
+        return;
+    }
 	trap_R_SetColor( color );
 
 	start = cg.centerPrint;
@@ -4860,12 +4960,18 @@ static void CG_DrawObjectiveInfo( void ) {
 		return;
 	}
 
-	color = CG_FadeColor( cg.oidPrintTime, 250 );
+    const auto layout = CG_HudLayout(parazit::HudObjective);
+    color = CG_FadeColor(cg.oidPrintTime, layout.custom() && layout.duration ? layout.duration : 250);
 	if ( !color ) {
 		cg.oidPrintTime = 0;
 		return;
 	}
 
+    if (!layout.enabled) return;
+    if (layout.custom()) {
+        CG_DrawHudTextBlock(layout, cg.oidPrint, color[3], .2f);
+        return;
+    }
 	trap_R_SetColor( color );
 
 	start = cg.oidPrint;
@@ -6843,6 +6949,7 @@ Controlled by server cvar g_missileCams and client cvar cg_drawCam.
 =====================
 */
 static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget = nullptr );
+static void CG_ReplaySupportScene(int clientNum);
 
 static constexpr float combatInsetTop = 200.0f;
 
@@ -6861,9 +6968,20 @@ static float CG_ConfigureCombatInset( refdef_t &refdef ) {
 	return x;
 }
 
+static bool CG_CombatInsetAllowed() {
+    return cg.snap && cg_draw2D.integer && !cg.hyperspace &&
+        !cg.demoPlayback && !cg.showGameView && !cg.cameraMode &&
+        !cg.showScores && !cg.scoreBoardShowing && !cg.intermissionStarted &&
+        !cg.mvTotalClients && cg.refdef_current &&
+        cg.snap->ps.clientNum == cg.clientNum &&
+        !(cg.snap->ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+        !cg.snap->ps.powerups[PW_BLACKOUT] &&
+        (cg.snap->ps.persistant[PERS_TEAM] == TEAM_AXIS ||
+         cg.snap->ps.persistant[PERS_TEAM] == TEAM_ALLIES);
+}
+
 bool CG_DrawArtilleryCamera() {
-	if (!cg.snap || !cg_drawCam.integer || cg.showGameView || cg.intermissionStarted ||
-	    (cg.snap->ps.pm_flags & PMF_FOLLOW) || cg.time < cg.artilleryCameraStart || cg.time >= cg.artilleryCameraEnd ||
+	if (!CG_CombatInsetAllowed() || !cg_drawCam.integer || cg.time < cg.artilleryCameraStart || cg.time >= cg.artilleryCameraEnd ||
 	    cg.artilleryCameraTeam != cg.snap->ps.persistant[PERS_TEAM] ||
 	    !(cgs.sv_missileCams & cg_parazitMissileCamTypes.integer & CG_MissileCameraBitForWeapon(WP_ARTY))) {
 		return false;
@@ -6890,23 +7008,23 @@ bool CG_DrawArtilleryCamera() {
 	return true;
 }
 
-void CG_DrawMissileCamera( void ) {
+bool CG_DrawMissileCamera( void ) {
 	static PARAZIT_CombatCameraHeading heading;
-	if (!cg.snap || !cg_drawCam.integer || cg.showGameView || cg.intermissionStarted ||
-	    (cg.snap->ps.pm_flags & PMF_FOLLOW)) {
+	if (!CG_CombatInsetAllowed() || !cg_drawCam.integer) {
 		heading.reset();
-		return;
+		return false;
 	}
 	if (!cg.latestMissile || !cg.latestMissile->currentValid ||
 	    cg.latestMissile->currentState.eType != ET_MISSILE) {
 		heading.reset();
-		return;
+		return false;
 	}
 	const entityState_t *missileState = &cg.latestMissile->currentState;
 	const int cameraBit = CG_MissileCameraBitForWeapon((weapon_t)missileState->weapon);
 	if ( !cameraBit || !(cgs.sv_missileCams & cg_parazitMissileCamTypes.integer & cameraBit) ||
-		 (missileState->weapon == WP_PANZERFAUST && missileState->eType == ET_FLAMEBARREL) ) {
-		return;
+		 missileState->clientNum != cg.clientNum ) {
+		heading.reset();
+		return false;
 	}
 
 	centity_t *cent = cg.latestMissile;
@@ -6929,6 +7047,7 @@ void CG_DrawMissileCamera( void ) {
 	position[2] += 12.0f;
 	trace_t eyeTrace;
 	CG_Trace( &eyeTrace, cent->lerpOrigin, nullptr, nullptr, position, s1->number, MASK_SOLID );
+	if (eyeTrace.startsolid || eyeTrace.allsolid) return false;
 	VectorCopy( eyeTrace.endpos, refdef.vieworg );
 	CG_RenderSnapshotInset( &refdef );
 
@@ -6953,6 +7072,7 @@ void CG_DrawMissileCamera( void ) {
 	vec4_t color = { 1, 1, 1, 0.8f };
 	CG_DrawSmallStringColor( (int)x + 32, (int)y - 14, label, colorShade );
 	CG_DrawSmallStringColor( (int)x + 33, (int)y - 15, label, color );
+	return true;
 }
 
 /*
@@ -6973,15 +7093,12 @@ static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget )
 	if ( supportTarget ) {
 		// The main view already processed the snapshot this frame. Add the
 		// requested player explicitly instead of reusing the packet filter.
-		CG_Player( supportTarget );
+		CG_ReplaySupportScene(supportTarget->currentState.clientNum);
 	} else if ( !cg.hyperspace ) {
-		CG_AddPacketEntities();
-		CG_AddMarks();
-		CG_AddParticles();
-		CG_AddLocalEntities();
-		CG_AddSmokeSprites();
-		CG_AddFlameChunks();
-		CG_AddTrails();
+        // Reuse only models submitted from this frame's authorized snapshot.
+        // Reprocessing packet entities hits the processedFrame guard and can
+        // advance effects/audio twice. -2 means no player is excluded.
+        CG_ReplayMultiViewScene(-2);
 	}
 	trap_R_RenderScene( refdef );
 	cg.refdef_current = savedRefdef;
@@ -6992,9 +7109,8 @@ static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget )
 }
 
 void CG_DrawSupportCamera( void ) {
-	if ( !cg_parazitSupportCam.integer || !cg_draw2D.integer ||
-		cg.supportRequest.previewEnds <= cg.time || cg.scoreBoardShowing ||
-		(cg_drawCam.integer && cg.latestMissile) || !cg.refdef_current ) {
+	if ( !CG_CombatInsetAllowed() || !cg_parazitSupportCam.integer ||
+		cg.supportRequest.previewEnds <= cg.time ) {
 		return;
 	}
 
@@ -7058,13 +7174,29 @@ void CG_BeginMultiViewSceneCapture() {
     mvScene.clear();
     mvCaptureOwner = -1;
     mvCaptureFrame = cg.clientFrame;
-    mvCapturing = cgs.sv_multiView && cg.snap && cg_draw2D.integer &&
+    bool projectileCapture = false;
+    const bool combatAllowed = CG_CombatInsetAllowed();
+    const int mask = cgs.sv_missileCams & cg_parazitMissileCamTypes.integer;
+    if (combatAllowed && cg_drawCam.integer && mask) {
+        projectileCapture = cg.time >= cg.artilleryCameraStart && cg.time < cg.artilleryCameraEnd &&
+            (mask & CG_MissileCameraBitForWeapon(WP_ARTY));
+        for (int i = 0; !projectileCapture && i < cg.snap->numEntities; ++i) {
+            const auto& ent = cg.snap->entities[i];
+            projectileCapture = ent.eType == ET_MISSILE && ent.clientNum == cg.clientNum &&
+                (mask & CG_MissileCameraBitForWeapon(static_cast<weapon_t>(ent.weapon)));
+        }
+    }
+    const bool combatCapture = combatAllowed &&
+        (projectileCapture || (cg.killCam.active && cg_parazitKillCam.integer) ||
+         (cg_parazitSupportCam.integer && cg.supportRequest.previewEnds > cg.time));
+    const bool spectatorCapture = cgs.sv_multiView && cg.snap && cg_draw2D.integer &&
         !cg.showScores && !cg.scoreBoardShowing && !cg.demoPlayback &&
         !cg.showGameView && !cg.cameraMode && !cg.intermissionStarted &&
         !(cg.snap->ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
         !cg.snap->ps.powerups[PW_BLACKOUT] &&
         cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR &&
         cg.snap->ps.powerups[PW_MVCLIENTLIST] != 0;
+    mvCapturing = combatCapture || spectatorCapture;
 }
 void CG_EndMultiViewSceneCapture() { mvCapturing = false; }
 int CG_SetMultiViewCaptureOwner(int clientNum) {
@@ -7083,6 +7215,12 @@ void CG_ReplayMultiViewScene(int excludedClient) {
         if (model.owner != excludedClient)
             trap_R_AddRefEntityToScene(&model.entity);
     }
+}
+
+static void CG_ReplaySupportScene(int clientNum) {
+    if (mvCaptureFrame != cg.clientFrame) return;
+    for (const auto& model : mvScene) if (model.owner == clientNum)
+        trap_R_AddRefEntityToScene(&model.entity);
 }
 
 static void CG_RenderMultiViewInset(refdef_t& view, const centity_t& target) {
@@ -7196,14 +7334,14 @@ bool CG_DrawSpectatorMultiView( void ) {
     return count > 0;
 }
 
-void CG_DrawKillCam( void ) {
-    if (!cg.killCam.active) return;
+bool CG_DrawKillCam( void ) {
+    if (!cg.killCam.active) return false;
     if (!cg.snap || !cg_parazitKillCam.integer ||
         !PARAZIT_DeathCameraLive(cg.time, cg.killCam.start) ||
         cg.killCam.clientNum < 0 || cg.killCam.clientNum >= MAX_CLIENTS ||
         cg.demoPlayback || cg.mvTotalClients || cg.intermissionStarted) {
         cg.killCam = {};
-        return;
+        return false;
     }
     const auto &ps = cg.snap->ps;
     if (ps.clientNum != cg.clientNum || ps.pm_type != PM_DEAD ||
@@ -7211,27 +7349,32 @@ void CG_DrawKillCam( void ) {
         ps.persistant[PERS_TEAM] != cg.killCam.team ||
         ps.persistant[PERS_SPAWN_COUNT] != cg.killCam.spawn) {
         cg.killCam = {};
-        return;
+        return false;
     }
-    if (!cg_draw2D.integer || cg.showGameView || cg.cameraMode ||
-        cg.scoreBoardShowing || !cg.refdef_current) return;
+    if (!CG_CombatInsetAllowed()) return false;
 
     const int killerNum = cg.killCam.clientNum;
     centity_t *cent = &cg_entities[killerNum];
     const int killerTeam = cgs.clientinfo[killerNum].team;
     if (!cgs.clientinfo[killerNum].infoValid || !cent->currentValid ||
-        cent->currentState.eType != ET_PLAYER || (cent->currentState.eFlags & EF_DEAD) ||
+        cent->currentState.eType != ET_PLAYER || cent->currentState.clientNum != killerNum ||
+        (cent->currentState.eFlags & (EF_DEAD | EF_NODRAW)) ||
         killerNum == cg.clientNum ||
         (killerTeam != TEAM_AXIS && killerTeam != TEAM_ALLIES) || killerTeam == cg.killCam.team) {
         cg.killCam = {};
-        return;
+        return false;
     }
 
     refdef_t refdef{};
     const float x = CG_ConfigureCombatInset(refdef);
     const float y = combatInsetTop;
-    VectorCopy(cent->lerpOrigin, refdef.vieworg);
-    refdef.vieworg[2] += 40.f;
+    vec3_t eye;
+    VectorCopy(cent->lerpOrigin, eye);
+    eye[2] += 40.f;
+    trace_t trace;
+    CG_Trace(&trace, cent->lerpOrigin, nullptr, nullptr, eye, killerNum, MASK_SOLID);
+    if (trace.startsolid || trace.allsolid) return false;
+    VectorCopy(trace.endpos, refdef.vieworg);
     vec3_t angles;
     VectorCopy(cent->lerpAngles, angles);
     angles[PITCH] = PARAZIT_CombatCameraGroundPitch(AngleNormalize180(angles[PITCH]));
@@ -7256,6 +7399,7 @@ void CG_DrawKillCam( void ) {
         CG_FillRect(x, y + 120.f, 160.f, 3.f, shade);
         CG_FillRect(x, y + 120.f, 160.f * (1.f - progress), 3.f, accent);
     }
+    return true;
 }
 
 void CG_DrawActive( stereoFrame_t stereoView ) {

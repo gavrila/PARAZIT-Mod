@@ -4,6 +4,7 @@ MODULE.CGAME.build: CXX.inherit=MODULE.CGAME
 MODULE.CGAME.build: $(MODULE.CGAME.so)
 
 $(MODULE.CGAME.pchs): $(MODULE.BASE.pchs)
+$(MODULE.CGAME.pchs): $(PROJECT/)src/cgame/cg_local.h $(PROJECT/)src/bgame/parazit_hud_message_rules.h
 $(MODULE.CGAME.pchs): $(BUILD/)cgame/bgame/impl.h.$(CXX.pch.ext)/%: $(PROJECT/)src/bgame/impl.h
 	$(call CXX.fnPrecompile,$<,$@,$*)
 

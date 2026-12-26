@@ -265,7 +265,7 @@ static void CG_Obituary( entityState_t *ent ) {
 	}
 
 	// Mode 2 keeps the native popup queue and falls back to the death icon.
-	if (cg_obituaryLocation.integer == 2 && ca && attacker != target) {
+	if ((cg_obituaryLocation.integer == 2 || CG_HudLayout(parazit::HudKillFeed).custom()) && ca && attacker != target) {
 		const int weapon = CG_ModToWeapon(mod);
 		if (weapon > WP_NONE && weapon < WP_NUM_WEAPONS) {
 			const auto *media = CG_WeaponMediaForPlayer(weapon, attacker);
@@ -401,7 +401,7 @@ static void CG_Obituary( entityState_t *ent ) {
 		flags = 1;
 		message = CG_TranslateString( message );
 		// Jaybird - Obituary Location
-		switch(cg_obituaryLocation.integer) {
+		switch((CG_HudLayout(parazit::HudKillFeed).custom() || !CG_HudLayout(parazit::HudKillFeed).enabled) ? OBIT_CPM : cg_obituaryLocation.integer) {
 			case OBIT_CHAT:
 				CG_AddToTeamChat(va("%s ^7%s.",ci->name, message), -1, 5);
 				CG_Printf("%s\n", va("%s ^7%s.",ci->name, message));
@@ -740,7 +740,7 @@ static void CG_Obituary( entityState_t *ent ) {
 			if ( message2 ) {
 				message2 = CG_TranslateString( message2 );
 				// Jaybird - Obituary Location
-				switch(cg_obituaryLocation.integer) {
+				switch((CG_HudLayout(parazit::HudKillFeed).custom() || !CG_HudLayout(parazit::HudKillFeed).enabled) ? OBIT_CPM : cg_obituaryLocation.integer) {
 					case OBIT_CHAT:
 						CG_AddToTeamChat(va("%s%s ^7%s %s^7%s", teamkill, targetName, message, attackerName, message2 ), -1, 5);
 						CG_Printf("%s\n", va("%s%s ^7%s %s^7%s", teamkill, targetName, message, attackerName, message2 ));
@@ -758,7 +758,7 @@ static void CG_Obituary( entityState_t *ent ) {
 
 	// we don't know what it was
 	// Jaybird - Obituary Location
-	switch(cg_obituaryLocation.integer) {
+	switch((CG_HudLayout(parazit::HudKillFeed).custom() || !CG_HudLayout(parazit::HudKillFeed).enabled) ? OBIT_CPM : cg_obituaryLocation.integer) {
 		case OBIT_CHAT:
 			CG_AddToTeamChat(va("%s ^7died.", targetName), -1, 5);
 			break;

@@ -21,6 +21,7 @@
 #include <bgame/bg_public.h>
 #include <cgame/cg_public.h>
 #include <cgame/cg_text.h>
+#include <bgame/parazit_hud_message_rules.h>
 #include <ui/ui_shared.h>
 
 #define MAX_LOCATIONS		256
@@ -925,6 +926,7 @@ typedef struct {
 	int			centerPrintY;
 	char		centerPrint[1024];
 	int			centerPrintLines;
+	parazit::HudCategory centerPrintHudCategory;
 	int			centerPrintPriority;			// NERVE - SMF
 
 	// artillery hint
@@ -2408,6 +2410,7 @@ typedef struct {
 
 	int					sv_missileCams;     // g_missileCams from server (bitflags)
 	qboolean				sv_objectiveCam;    // g_parazitObjectiveCam server authorization
+	parazit::HudPolicy hudMessagePolicy;
 	bool sv_multiView; // optional spectator portals
 	bool sv_przacModuleDigestV2; // server accepts SHA-256 + Advisory Authenticode module reports
 	int					sv_customClassMaxHP; // g_classesMaxHP active (any class has non-zero)
@@ -2663,6 +2666,9 @@ extern	vmCvar_t		cg_recording_statusline;
 extern	vmCvar_t		cg_hitsounds;
 extern	vmCvar_t		cg_killspreesounds;
 extern	vmCvar_t		cg_pmsounds;
+parazit::HudLayout CG_HudLayout(parazit::HudCategory category);
+void CG_DrawHudRow(const parazit::HudLayout& layout, const char* text, qhandle_t icon,
+                   float alpha, int row, int count, float baseScale = .2f);
 extern	vmCvar_t		cg_obituaryLocation;
 extern	vmCvar_t		cg_obituaryFilter;
 extern	vmCvar_t		cg_watermarkOpacity;
@@ -2878,15 +2884,16 @@ void CG_StatsDebugAddText( const char *text );
 void CG_AddLagometerFrameInfo( void );
 void CG_AddLagometerSnapshotInfo( snapshot_t *snap );
 void CG_CenterPrint( const char *str, int y, int charWidth );
-void CG_PriorityCenterPrint( const char *str, int y, int charWidth, int priority );		// NERVE - SMF
+void CG_PriorityCenterPrint( const char *str, int y, int charWidth, int priority,
+    parazit::HudCategory category = parazit::HudCenterPrint );		// NERVE - SMF
 void CG_BPrint( const char *str, int y, int charWidth );
 void CG_PriorityBPrint( const char *str, int y, int charWidth, int priority );		// NERVE - SMF
 void CG_ObjectivePrint( const char *str, int charWidth );						// NERVE - SMF
 void CG_DrawActive( stereoFrame_t stereoView );
 bool CG_DrawArtilleryCamera();
-void CG_DrawMissileCamera( void );
+bool CG_DrawMissileCamera( void );
 int CG_MissileCameraBitForWeapon( weapon_t weapon );
-void CG_DrawKillCam( void );
+bool CG_DrawKillCam( void );
 bool CG_DrawSpectatorMultiView( void );
 void CG_BeginMultiViewSceneCapture();
 void CG_EndMultiViewSceneCapture();

@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <bgame/parazit_hud_message_rules.h>
 #include <bgame/impl.h>
 #include <bgame/parazit_stability_rules.h>
 #include <game/parazit_review.h>
@@ -389,6 +390,103 @@ vmCvar_t		g_defaultSkills;
 
 // Banners
 vmCvar_t		g_bannerLocation;
+vmCvar_t g_hudMessageMode;
+vmCvar_t g_hudKillFeedPosition;
+vmCvar_t g_hudKillFeedX;
+vmCvar_t g_hudKillFeedY;
+vmCvar_t g_hudKillFeedScale;
+vmCvar_t g_hudKillFeedOpacity;
+vmCvar_t g_hudKillFeedDuration;
+vmCvar_t g_hudKillFeedMaxLines;
+vmCvar_t g_hudKillFeedLineSpacing;
+vmCvar_t g_hudKillFeedAlignment;
+vmCvar_t g_hudKillFeedEnabled;
+vmCvar_t g_hudObjectivePosition;
+vmCvar_t g_hudObjectiveX;
+vmCvar_t g_hudObjectiveY;
+vmCvar_t g_hudObjectiveScale;
+vmCvar_t g_hudObjectiveOpacity;
+vmCvar_t g_hudObjectiveDuration;
+vmCvar_t g_hudObjectiveMaxLines;
+vmCvar_t g_hudObjectiveLineSpacing;
+vmCvar_t g_hudObjectiveAlignment;
+vmCvar_t g_hudObjectiveEnabled;
+vmCvar_t g_hudCenterPrintPosition;
+vmCvar_t g_hudCenterPrintX;
+vmCvar_t g_hudCenterPrintY;
+vmCvar_t g_hudCenterPrintScale;
+vmCvar_t g_hudCenterPrintOpacity;
+vmCvar_t g_hudCenterPrintDuration;
+vmCvar_t g_hudCenterPrintMaxLines;
+vmCvar_t g_hudCenterPrintLineSpacing;
+vmCvar_t g_hudCenterPrintAlignment;
+vmCvar_t g_hudCenterPrintEnabled;
+vmCvar_t g_hudGameNotificationPosition;
+vmCvar_t g_hudGameNotificationX;
+vmCvar_t g_hudGameNotificationY;
+vmCvar_t g_hudGameNotificationScale;
+vmCvar_t g_hudGameNotificationOpacity;
+vmCvar_t g_hudGameNotificationDuration;
+vmCvar_t g_hudGameNotificationMaxLines;
+vmCvar_t g_hudGameNotificationLineSpacing;
+vmCvar_t g_hudGameNotificationAlignment;
+vmCvar_t g_hudGameNotificationEnabled;
+vmCvar_t g_hudChatPosition;
+vmCvar_t g_hudChatX;
+vmCvar_t g_hudChatY;
+vmCvar_t g_hudChatScale;
+vmCvar_t g_hudChatOpacity;
+vmCvar_t g_hudChatDuration;
+vmCvar_t g_hudChatMaxLines;
+vmCvar_t g_hudChatLineSpacing;
+vmCvar_t g_hudChatAlignment;
+vmCvar_t g_hudChatEnabled;
+vmCvar_t g_hudAnnouncementPosition;
+vmCvar_t g_hudAnnouncementX;
+vmCvar_t g_hudAnnouncementY;
+vmCvar_t g_hudAnnouncementScale;
+vmCvar_t g_hudAnnouncementOpacity;
+vmCvar_t g_hudAnnouncementDuration;
+vmCvar_t g_hudAnnouncementMaxLines;
+vmCvar_t g_hudAnnouncementLineSpacing;
+vmCvar_t g_hudAnnouncementAlignment;
+vmCvar_t g_hudAnnouncementEnabled;
+vmCvar_t g_hudPersonalKillPosition;
+vmCvar_t g_hudPersonalKillX;
+vmCvar_t g_hudPersonalKillY;
+vmCvar_t g_hudPersonalKillScale;
+vmCvar_t g_hudPersonalKillOpacity;
+vmCvar_t g_hudPersonalKillDuration;
+vmCvar_t g_hudPersonalKillMaxLines;
+vmCvar_t g_hudPersonalKillLineSpacing;
+vmCvar_t g_hudPersonalKillAlignment;
+vmCvar_t g_hudPersonalKillEnabled;
+
+std::string G_HudMessagePolicy() {
+    std::string result = std::to_string(parazit::HudClamp(g_hudMessageMode.integer, 0, 2));
+    const parazit::HudLayout layouts[] = {
+        {g_hudKillFeedPosition.integer, g_hudKillFeedX.integer, g_hudKillFeedY.integer, g_hudKillFeedScale.integer, g_hudKillFeedOpacity.integer, g_hudKillFeedDuration.integer, g_hudKillFeedMaxLines.integer, g_hudKillFeedLineSpacing.integer, g_hudKillFeedAlignment.integer, g_hudKillFeedEnabled.integer},
+        {g_hudObjectivePosition.integer, g_hudObjectiveX.integer, g_hudObjectiveY.integer, g_hudObjectiveScale.integer, g_hudObjectiveOpacity.integer, g_hudObjectiveDuration.integer, g_hudObjectiveMaxLines.integer, g_hudObjectiveLineSpacing.integer, g_hudObjectiveAlignment.integer, g_hudObjectiveEnabled.integer},
+        {g_hudCenterPrintPosition.integer, g_hudCenterPrintX.integer, g_hudCenterPrintY.integer, g_hudCenterPrintScale.integer, g_hudCenterPrintOpacity.integer, g_hudCenterPrintDuration.integer, g_hudCenterPrintMaxLines.integer, g_hudCenterPrintLineSpacing.integer, g_hudCenterPrintAlignment.integer, g_hudCenterPrintEnabled.integer},
+        {g_hudGameNotificationPosition.integer, g_hudGameNotificationX.integer, g_hudGameNotificationY.integer, g_hudGameNotificationScale.integer, g_hudGameNotificationOpacity.integer, g_hudGameNotificationDuration.integer, g_hudGameNotificationMaxLines.integer, g_hudGameNotificationLineSpacing.integer, g_hudGameNotificationAlignment.integer, g_hudGameNotificationEnabled.integer},
+        {g_hudChatPosition.integer, g_hudChatX.integer, g_hudChatY.integer, g_hudChatScale.integer, g_hudChatOpacity.integer, g_hudChatDuration.integer, g_hudChatMaxLines.integer, g_hudChatLineSpacing.integer, g_hudChatAlignment.integer, g_hudChatEnabled.integer},
+        {g_hudAnnouncementPosition.integer, g_hudAnnouncementX.integer, g_hudAnnouncementY.integer, g_hudAnnouncementScale.integer, g_hudAnnouncementOpacity.integer, g_hudAnnouncementDuration.integer, g_hudAnnouncementMaxLines.integer, g_hudAnnouncementLineSpacing.integer, g_hudAnnouncementAlignment.integer, g_hudAnnouncementEnabled.integer},
+        {g_hudPersonalKillPosition.integer, g_hudPersonalKillX.integer, g_hudPersonalKillY.integer, g_hudPersonalKillScale.integer, g_hudPersonalKillOpacity.integer, g_hudPersonalKillDuration.integer, g_hudPersonalKillMaxLines.integer, g_hudPersonalKillLineSpacing.integer, g_hudPersonalKillAlignment.integer, g_hudPersonalKillEnabled.integer},
+    };
+    for (auto value : layouts) {
+        value = parazit::NormalizeHudLayout(value);
+        for (int field : {value.position, value.x, value.y, value.scale, value.opacity,
+                          value.duration, value.maxLines, value.spacing, value.alignment, value.enabled}) {
+            result += " " + std::to_string(field);
+        }
+    }
+    return result;
+}
+bool G_CustomHudAnnouncement() {
+    return g_hudMessageMode.integer > 0 && g_hudMessageMode.integer <= 2 &&
+        (g_hudAnnouncementPosition.integer > 0 || !g_hudAnnouncementEnabled.integer);
+}
+
 vmCvar_t		g_bannerTime;
 vmCvar_t		g_banners;
 
@@ -646,6 +744,78 @@ cvarTable_t		gameCvarTable[] = {
 	// Banners
 	{ &g_bannerTime,		"g_bannerTime",			"5",		CVAR_ARCHIVE },
 	{ &g_bannerLocation,	"g_bannerLocation",		"0",		CVAR_ARCHIVE },
+    { &g_hudMessageMode, "g_hudMessageMode", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedPosition, "g_hudKillFeedPosition", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedX, "g_hudKillFeedX", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedY, "g_hudKillFeedY", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedScale, "g_hudKillFeedScale", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedOpacity, "g_hudKillFeedOpacity", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedDuration, "g_hudKillFeedDuration", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedMaxLines, "g_hudKillFeedMaxLines", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedLineSpacing, "g_hudKillFeedLineSpacing", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedAlignment, "g_hudKillFeedAlignment", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudKillFeedEnabled, "g_hudKillFeedEnabled", "1", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectivePosition, "g_hudObjectivePosition", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveX, "g_hudObjectiveX", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveY, "g_hudObjectiveY", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveScale, "g_hudObjectiveScale", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveOpacity, "g_hudObjectiveOpacity", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveDuration, "g_hudObjectiveDuration", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveMaxLines, "g_hudObjectiveMaxLines", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveLineSpacing, "g_hudObjectiveLineSpacing", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveAlignment, "g_hudObjectiveAlignment", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudObjectiveEnabled, "g_hudObjectiveEnabled", "1", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintPosition, "g_hudCenterPrintPosition", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintX, "g_hudCenterPrintX", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintY, "g_hudCenterPrintY", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintScale, "g_hudCenterPrintScale", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintOpacity, "g_hudCenterPrintOpacity", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintDuration, "g_hudCenterPrintDuration", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintMaxLines, "g_hudCenterPrintMaxLines", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintLineSpacing, "g_hudCenterPrintLineSpacing", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintAlignment, "g_hudCenterPrintAlignment", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudCenterPrintEnabled, "g_hudCenterPrintEnabled", "1", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationPosition, "g_hudGameNotificationPosition", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationX, "g_hudGameNotificationX", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationY, "g_hudGameNotificationY", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationScale, "g_hudGameNotificationScale", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationOpacity, "g_hudGameNotificationOpacity", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationDuration, "g_hudGameNotificationDuration", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationMaxLines, "g_hudGameNotificationMaxLines", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationLineSpacing, "g_hudGameNotificationLineSpacing", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationAlignment, "g_hudGameNotificationAlignment", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudGameNotificationEnabled, "g_hudGameNotificationEnabled", "1", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatPosition, "g_hudChatPosition", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatX, "g_hudChatX", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatY, "g_hudChatY", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatScale, "g_hudChatScale", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatOpacity, "g_hudChatOpacity", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatDuration, "g_hudChatDuration", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatMaxLines, "g_hudChatMaxLines", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatLineSpacing, "g_hudChatLineSpacing", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatAlignment, "g_hudChatAlignment", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudChatEnabled, "g_hudChatEnabled", "1", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementPosition, "g_hudAnnouncementPosition", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementX, "g_hudAnnouncementX", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementY, "g_hudAnnouncementY", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementScale, "g_hudAnnouncementScale", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementOpacity, "g_hudAnnouncementOpacity", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementDuration, "g_hudAnnouncementDuration", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementMaxLines, "g_hudAnnouncementMaxLines", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementLineSpacing, "g_hudAnnouncementLineSpacing", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementAlignment, "g_hudAnnouncementAlignment", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudAnnouncementEnabled, "g_hudAnnouncementEnabled", "1", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillPosition, "g_hudPersonalKillPosition", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillX, "g_hudPersonalKillX", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillY, "g_hudPersonalKillY", "50", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillScale, "g_hudPersonalKillScale", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillOpacity, "g_hudPersonalKillOpacity", "100", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillDuration, "g_hudPersonalKillDuration", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillMaxLines, "g_hudPersonalKillMaxLines", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillLineSpacing, "g_hudPersonalKillLineSpacing", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillAlignment, "g_hudPersonalKillAlignment", "0", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+    { &g_hudPersonalKillEnabled, "g_hudPersonalKillEnabled", "1", CVAR_ARCHIVE | CVAR_PARAZITINFO },
+
 	{ &g_banners,			"g_banners",			"0",		CVAR_ARCHIVE },
 
     // Warn

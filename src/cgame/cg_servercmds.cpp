@@ -429,6 +429,7 @@ Parse newer CVARs from CS_PARAZITINFO2 (overflow from CS_PARAZITINFO)
 */
 void CG_ParseParazitinfo2( void) {
     const char* const info = cgs.rpcsParazitinfo2;
+    cgs.hudMessagePolicy = parazit::ParseHudPolicy(Info_ValueForKey(info, "S"));
     cgs.sv_multiView = !strcmp(Info_ValueForKey(info, "Q"), "1");
     // Missing key on older servers is explicitly off.
     cvars::bg_sniperBreath.set(!strcmp(Info_ValueForKey(info, "P"), "1") ? "1" : "0");
@@ -3057,7 +3058,8 @@ static void CG_ServerCommand( void ) {
 			if(cg_printObjectiveInfo.integer > 0 && (args == 4 || atoi(CG_Argv(2)) > 1)) {
 				CG_Printf("[cgnotify]*** ^3INFO: ^5%s\n", CG_LocalizeServerCommand(CG_Argv(1)));
 			}
-			CG_PriorityCenterPrint( s, int(SCREEN_HEIGHT - (SCREEN_HEIGHT * 0.20f)), SMALLCHAR_WIDTH, atoi( CG_Argv( 2 ) ) );
+			CG_PriorityCenterPrint( s, int(SCREEN_HEIGHT - (SCREEN_HEIGHT * 0.20f)), SMALLCHAR_WIDTH, atoi( CG_Argv( 2 ) ),
+                args == 4 || atoi(CG_Argv(2)) > 1 ? parazit::HudObjective : parazit::HudCenterPrint );
 		}
 		else {
 			CG_CenterPrint( CG_LocalizeServerCommand( CG_Argv(1) ), int(SCREEN_HEIGHT - (SCREEN_HEIGHT * 0.20f)), SMALLCHAR_WIDTH );	//----(SA)	modified

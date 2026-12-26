@@ -10,6 +10,15 @@
 
 ## Active development directive (authoritative)
 
+- Active branch: `parazit-4.0.1-development`, based on 4.0.0 Stable.
+- Target: **4.0.1 Experimental**. First Camera 2.0, complete funny/help listing, and server-controlled HUD message positioning. Follow `docs/development/4.0.1-status.md`.
+- Git author/committer: `gavrila <5654154+gavrila@users.noreply.github.com>`.
+- Work autonomously, run tests and preserve existing features/platforms. Normal commits and pushes to the development branch only; no force-push, destructive operations, main writes, secret exposure or production server changes.
+- No release publication until exact-candidate validation and explicit maintainer authorization.
+- Previous branch directives below are historical.
+
+## Historical development directive (3.2.6, superseded)
+
 - Active branch: `fix/przac-antivirus-3.2.6`
 - Active pull request: #26
 - Target version: **3.2.6 Experimental**

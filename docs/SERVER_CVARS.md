@@ -107,6 +107,77 @@ Latched settings take effect after a restart.
 | `g_hitmodeGhosting` | `0` | `0` | set lifetime of hit ghosting in milliseconds. |
 | `g_hitmodeReference` | `1` | `1` | set reference hitmode for comparison. |
 | `g_hitmodeZone` | `1` | `1` | set zone for debugging. |
+| `g_hudAnnouncementAlignment` | `0` | `0` | 0 automatic, 1 left, 2 center, 3 right. |
+| `g_hudAnnouncementDuration` | `0` | `0` | Advanced lifetime 0 original or 1-15000 ms. |
+| `g_hudAnnouncementEnabled` | `1` | `1` | 1 visible, 0 hide category from HUD. |
+| `g_hudAnnouncementLineSpacing` | `0` | `0` | Advanced row stride in virtual pixels, 0 automatic or 1-48. |
+| `g_hudAnnouncementMaxLines` | `0` | `0` | Advanced maximum lines 0 original or 1-20. |
+| `g_hudAnnouncementOpacity` | `100` | `100` | Advanced message alpha, 0-100 percent. |
+| `g_hudAnnouncementPosition` | `0` | `0` | 0 original renderer; 1-9 screen anchors; 10 custom percentages. |
+| `g_hudAnnouncementScale` | `100` | `100` | Advanced text and icon scale, 25-200 percent. |
+| `g_hudAnnouncementX` | `50` | `50` | Custom horizontal anchor 0-100 percent. |
+| `g_hudAnnouncementY` | `50` | `50` | Custom vertical anchor 0-100 percent. |
+| `g_hudCenterPrintAlignment` | `0` | `0` | 0 automatic, 1 left, 2 center, 3 right. |
+| `g_hudCenterPrintDuration` | `0` | `0` | Advanced lifetime 0 original or 1-15000 ms. |
+| `g_hudCenterPrintEnabled` | `1` | `1` | 1 visible, 0 hide category from HUD. |
+| `g_hudCenterPrintLineSpacing` | `0` | `0` | Advanced row stride in virtual pixels, 0 automatic or 1-48. |
+| `g_hudCenterPrintMaxLines` | `0` | `0` | Advanced maximum lines 0 original or 1-20. |
+| `g_hudCenterPrintOpacity` | `100` | `100` | Advanced message alpha, 0-100 percent. |
+| `g_hudCenterPrintPosition` | `0` | `0` | 0 original renderer; 1-9 screen anchors; 10 custom percentages. |
+| `g_hudCenterPrintScale` | `100` | `100` | Advanced text and icon scale, 25-200 percent. |
+| `g_hudCenterPrintX` | `50` | `50` | Custom horizontal anchor 0-100 percent. |
+| `g_hudCenterPrintY` | `50` | `50` | Custom vertical anchor 0-100 percent. |
+| `g_hudChatAlignment` | `0` | `0` | 0 automatic, 1 left, 2 center, 3 right. |
+| `g_hudChatDuration` | `0` | `0` | Advanced lifetime 0 original or 1-15000 ms. |
+| `g_hudChatEnabled` | `1` | `1` | 1 visible, 0 hide category from HUD. |
+| `g_hudChatLineSpacing` | `0` | `0` | Advanced row stride in virtual pixels, 0 automatic or 1-48. |
+| `g_hudChatMaxLines` | `0` | `0` | Advanced maximum lines 0 original or 1-20. |
+| `g_hudChatOpacity` | `100` | `100` | Advanced message alpha, 0-100 percent. |
+| `g_hudChatPosition` | `0` | `0` | 0 original renderer; 1-9 screen anchors; 10 custom percentages. |
+| `g_hudChatScale` | `100` | `100` | Advanced text and icon scale, 25-200 percent. |
+| `g_hudChatX` | `50` | `50` | Custom horizontal anchor 0-100 percent. |
+| `g_hudChatY` | `50` | `50` | Custom vertical anchor 0-100 percent. |
+| `g_hudGameNotificationAlignment` | `0` | `0` | 0 automatic, 1 left, 2 center, 3 right. |
+| `g_hudGameNotificationDuration` | `0` | `0` | Advanced lifetime 0 original or 1-15000 ms. |
+| `g_hudGameNotificationEnabled` | `1` | `1` | 1 visible, 0 hide category from HUD. |
+| `g_hudGameNotificationLineSpacing` | `0` | `0` | Advanced row stride in virtual pixels, 0 automatic or 1-48. |
+| `g_hudGameNotificationMaxLines` | `0` | `0` | Advanced maximum lines 0 original or 1-20. |
+| `g_hudGameNotificationOpacity` | `100` | `100` | Advanced message alpha, 0-100 percent. |
+| `g_hudGameNotificationPosition` | `0` | `0` | 0 original renderer; 1-9 screen anchors; 10 custom percentages. |
+| `g_hudGameNotificationScale` | `100` | `100` | Advanced text and icon scale, 25-200 percent. |
+| `g_hudGameNotificationX` | `50` | `50` | Custom horizontal anchor 0-100 percent. |
+| `g_hudGameNotificationY` | `50` | `50` | Custom vertical anchor 0-100 percent. |
+| `g_hudKillFeedAlignment` | `0` | `0` | 0 automatic, 1 left, 2 center, 3 right. |
+| `g_hudKillFeedDuration` | `0` | `0` | Advanced lifetime 0 original or 1-15000 ms. |
+| `g_hudKillFeedEnabled` | `1` | `1` | 1 visible, 0 hide category from HUD. |
+| `g_hudKillFeedLineSpacing` | `0` | `0` | Advanced row stride in virtual pixels, 0 automatic or 1-48. |
+| `g_hudKillFeedMaxLines` | `0` | `0` | Advanced maximum lines 0 original or 1-20. |
+| `g_hudKillFeedOpacity` | `100` | `100` | Advanced message alpha, 0-100 percent. |
+| `g_hudKillFeedPosition` | `0` | `0` | 0 original renderer; 1-9 screen anchors; 10 custom percentages. |
+| `g_hudKillFeedScale` | `100` | `100` | Advanced text and icon scale, 25-200 percent. |
+| `g_hudKillFeedX` | `50` | `50` | Custom horizontal anchor 0-100 percent. |
+| `g_hudKillFeedY` | `50` | `50` | Custom vertical anchor 0-100 percent. |
+| `g_hudMessageMode` | `0` | `0` | 0 local/legacy, 1 server defaults with local preference, 2 enforce server layout. |
+| `g_hudObjectiveAlignment` | `0` | `0` | 0 automatic, 1 left, 2 center, 3 right. |
+| `g_hudObjectiveDuration` | `0` | `0` | Advanced lifetime 0 original or 1-15000 ms. |
+| `g_hudObjectiveEnabled` | `1` | `1` | 1 visible, 0 hide category from HUD. |
+| `g_hudObjectiveLineSpacing` | `0` | `0` | Advanced row stride in virtual pixels, 0 automatic or 1-48. |
+| `g_hudObjectiveMaxLines` | `0` | `0` | Advanced maximum lines 0 original or 1-20. |
+| `g_hudObjectiveOpacity` | `100` | `100` | Advanced message alpha, 0-100 percent. |
+| `g_hudObjectivePosition` | `0` | `0` | 0 original renderer; 1-9 screen anchors; 10 custom percentages. |
+| `g_hudObjectiveScale` | `100` | `100` | Advanced text and icon scale, 25-200 percent. |
+| `g_hudObjectiveX` | `50` | `50` | Custom horizontal anchor 0-100 percent. |
+| `g_hudObjectiveY` | `50` | `50` | Custom vertical anchor 0-100 percent. |
+| `g_hudPersonalKillAlignment` | `0` | `0` | 0 automatic, 1 left, 2 center, 3 right. |
+| `g_hudPersonalKillDuration` | `0` | `0` | Advanced lifetime 0 original or 1-15000 ms. |
+| `g_hudPersonalKillEnabled` | `1` | `1` | 1 visible, 0 hide category from HUD. |
+| `g_hudPersonalKillLineSpacing` | `0` | `0` | Advanced row stride in virtual pixels, 0 automatic or 1-48. |
+| `g_hudPersonalKillMaxLines` | `0` | `0` | Advanced maximum lines 0 original or 1-20. |
+| `g_hudPersonalKillOpacity` | `100` | `100` | Advanced message alpha, 0-100 percent. |
+| `g_hudPersonalKillPosition` | `0` | `0` | 0 original renderer; 1-9 screen anchors; 10 custom percentages. |
+| `g_hudPersonalKillScale` | `100` | `100` | Advanced text and icon scale, 25-200 percent. |
+| `g_hudPersonalKillX` | `50` | `50` | Custom horizontal anchor 0-100 percent. |
+| `g_hudPersonalKillY` | `50` | `50` | Custom vertical anchor 0-100 percent. |
 | `g_inactivity` | `0` | `0` | set player inactivity limit. |
 | `g_inactivityOptions` | `0` | `0` | set bitflags for inactivity behavior. |
 | `g_instantJoinTeam` | `0` | `0` | bypass reinforcement wave wait when joining a team. |

@@ -152,8 +152,15 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_hitmode` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_hitsounds` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_hudAlpha` | `1.0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_hudAnnouncementLayout` | `empty` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_hudBackgroundColor` | `0.16 0.2 0.17 0.8` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_hudBorderColor` | `0.5 0.5 0.5 0.5` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_hudCenterPrintLayout` | `empty` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_hudChatLayout` | `empty` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_hudGameNotificationLayout` | `empty` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_hudKillFeedLayout` | `empty` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_hudObjectiveLayout` | `empty` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_hudPersonalKillLayout` | `empty` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_ignore` | `0` | `0` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_instanttapout` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_jaymiscflags` | `0` | `CVAR_USERINFO\|CVAR_ROM` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |

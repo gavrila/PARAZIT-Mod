@@ -1,5 +1,16 @@
 # PARAZIT-Mod changelog
 
+## 4.0.1 (Experimental — development)
+
+### Fixed
+- Camera 2.0 first pass: prioritize one combat inset (private death, artillery, projectile, support), retain the regular snapshot authorization, replay packet models instead of reprocessing the same packet entities, reject solid camera origins, and select the newest eligible projectile deterministically.
+- Print the entire authorized `!help` list using the existing bounded reliable text transport; other commands retain `!page`.
+
+### Added
+- Optional server-controlled HUD message positioning for obituary, objective, center print, game notifications, chat, announcements and personal kill notices, with nine anchors plus custom coordinates, scaling, opacity, lifetime, row count/spacing, alignment and visibility. Defaults preserve the legacy renderer. Local packed preferences remain independent from server policy.
+
+Windows/macOS tests and interactive visual testing waived by the maintainer (NOT TESTED); package production and verification remain pending. See `docs/development/4.0.1-status.md`.
+
 ## 4.0.0 (Stable)
 
 PARAZIT-Mod 4.0.0 Stable release, integrating the 3.5.0, 3.6.0 and 3.7.0 roadmap on top of the 3.4.0 candidate. Original 3.2.6 Stable menus/UI/assets remain preserved and untouched. Project-owner-authorized validation waivers are recorded in `KNOWN_ISSUES.md` as WAIVED BY PROJECT OWNER / NOT TESTED (never marked as PASS). See `ROADMAP.md`, `KNOWN_ISSUES.md`, `TEST_RESULTS.md`, `docs/ROADMAP_FEATURES.md`, `docs/SERVER_MANAGEMENT.md` and `PARAZIT-4.0.0-Development-Reports/IMPLEMENTATION_REPORT.md`.

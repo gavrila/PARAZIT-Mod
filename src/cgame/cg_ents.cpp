@@ -1095,7 +1095,11 @@ void CG_Missile( centity_t *cent ) {
                     cg.artilleryCameraTeam = s1->teamNum;
                     cg.artilleryCameraYaw = cg.refdefViewAngles[YAW];
                 }
-            } else {
+            } else if (s1->eType == ET_MISSILE &&
+                       (!cg.latestMissile ||
+                        s1->pos.trTime > cg.latestMissile->currentState.pos.trTime ||
+                        (s1->pos.trTime == cg.latestMissile->currentState.pos.trTime &&
+                         s1->number > cg.latestMissile->currentState.number))) {
                 cg.latestMissile = cent;
             }
         }

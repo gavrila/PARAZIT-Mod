@@ -127,6 +127,6 @@ int main() {
     }
     check(listed == 215, "all 215 commands listed");
     check(manyLines[1].find("cmd001") != std::string::npos, "first row starts cmd001");
-    std::printf("PASS: help categories, layout, filters and 215-command pagination input\n");
+    std::printf("PASS: help categories, layout, filters and 215-command continuous listing\n");
     return 0;
 }

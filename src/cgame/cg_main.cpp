@@ -339,6 +339,23 @@ vmCvar_t	cg_hitsounds;
 vmCvar_t	cg_killspreesounds;
 vmCvar_t	cg_pmsounds;
 vmCvar_t	cg_obituaryLocation;
+vmCvar_t cg_hudKillFeedLayout;
+vmCvar_t cg_hudObjectiveLayout;
+vmCvar_t cg_hudCenterPrintLayout;
+vmCvar_t cg_hudGameNotificationLayout;
+vmCvar_t cg_hudChatLayout;
+vmCvar_t cg_hudAnnouncementLayout;
+vmCvar_t cg_hudPersonalKillLayout;
+
+parazit::HudLayout CG_HudLayout(parazit::HudCategory category) {
+    const vmCvar_t* locals[] = {&cg_hudKillFeedLayout, &cg_hudObjectiveLayout, &cg_hudCenterPrintLayout, &cg_hudGameNotificationLayout, &cg_hudChatLayout, &cg_hudAnnouncementLayout, &cg_hudPersonalKillLayout};
+    const auto& policy = cgs.hudMessagePolicy;
+    parazit::HudLayout local;
+    if (policy.mode != 2 && parazit::ParseHudLayout(locals[category]->string, local))
+        return local;
+    return policy.mode ? policy.layouts[category] : parazit::HudLayout{};
+}
+
 vmCvar_t	cg_obituaryFilter;
 vmCvar_t	cg_watermarkOpacity;
 vmCvar_t	cg_althud;
@@ -666,6 +683,14 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_killspreesounds,	"cg_killspreesounds",	"1",	CVAR_ARCHIVE },
 	{ &cg_pmsounds,			"cg_pmsounds",			"1",	CVAR_ARCHIVE },
 	{ &cg_obituaryLocation,	"cg_obituaryLocation",	"0",	CVAR_ARCHIVE },
+    { &cg_hudKillFeedLayout, "cg_hudKillFeedLayout", "", CVAR_ARCHIVE },
+    { &cg_hudObjectiveLayout, "cg_hudObjectiveLayout", "", CVAR_ARCHIVE },
+    { &cg_hudCenterPrintLayout, "cg_hudCenterPrintLayout", "", CVAR_ARCHIVE },
+    { &cg_hudGameNotificationLayout, "cg_hudGameNotificationLayout", "", CVAR_ARCHIVE },
+    { &cg_hudChatLayout, "cg_hudChatLayout", "", CVAR_ARCHIVE },
+    { &cg_hudAnnouncementLayout, "cg_hudAnnouncementLayout", "", CVAR_ARCHIVE },
+    { &cg_hudPersonalKillLayout, "cg_hudPersonalKillLayout", "", CVAR_ARCHIVE },
+
 	{ &cg_obituaryFilter,	"cg_obituaryFilter",	"0",	CVAR_ARCHIVE },
 	{ &cg_watermarkOpacity,	"cg_watermarkOpacity",	"1.0",	CVAR_ARCHIVE },
 	{ &cg_althud,			"cg_althud",			"1",	CVAR_ARCHIVE },

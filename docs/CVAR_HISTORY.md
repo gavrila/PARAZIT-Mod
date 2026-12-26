@@ -1,6 +1,6 @@
 # CVAR history since 2.3.5
 
-Source-derived public settings at every captured release milestone and the current 4.0.0 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
+Source-derived public settings at every captured release milestone and the current 4.0.1 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
 
 ## Source revisions
 
@@ -18,7 +18,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Client policy
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `cg_advancedhealthindicator` | — | — | — | — | — | — | `1` | `1` |
 | `cg_announcer` | — | — | — | — | — | — | — | `1` |
@@ -112,7 +112,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Client registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `auth_rconpassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `auth_refereepassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
@@ -239,8 +239,15 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_hitmode` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_hitsounds` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `cg_hudalpha` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` | `1.0` |
+| `cg_hudannouncementlayout` | — | — | — | — | — | — | — | `empty` |
 | `cg_hudbackgroundcolor` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` | `0.16 0.2 0.17 0.8` |
 | `cg_hudbordercolor` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` | `0.5 0.5 0.5 0.5` |
+| `cg_hudcenterprintlayout` | — | — | — | — | — | — | — | `empty` |
+| `cg_hudchatlayout` | — | — | — | — | — | — | — | `empty` |
+| `cg_hudgamenotificationlayout` | — | — | — | — | — | — | — | `empty` |
+| `cg_hudkillfeedlayout` | — | — | — | — | — | — | — | `empty` |
+| `cg_hudobjectivelayout` | — | — | — | — | — | — | — | `empty` |
+| `cg_hudpersonalkilllayout` | — | — | — | — | — | — | — | `empty` |
 | `cg_ignore` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_instanttapout` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_jaymiscflags` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -631,7 +638,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Server registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `bot_enable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_letterbox` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -732,6 +739,77 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_hitmodeghosting` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_hitmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `g_hitmodezone` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_hudannouncementalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudannouncementlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudannouncementposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudannouncementx` | — | — | — | — | — | — | — | `50` |
+| `g_hudannouncementy` | — | — | — | — | — | — | — | `50` |
+| `g_hudcenterprintalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudcenterprintlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudcenterprintposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudcenterprintx` | — | — | — | — | — | — | — | `50` |
+| `g_hudcenterprinty` | — | — | — | — | — | — | — | `50` |
+| `g_hudchatalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudchatlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudchatposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudchatx` | — | — | — | — | — | — | — | `50` |
+| `g_hudchaty` | — | — | — | — | — | — | — | `50` |
+| `g_hudgamenotificationalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudgamenotificationlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudgamenotificationposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudgamenotificationx` | — | — | — | — | — | — | — | `50` |
+| `g_hudgamenotificationy` | — | — | — | — | — | — | — | `50` |
+| `g_hudkillfeedalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudkillfeedlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudkillfeedposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudkillfeedx` | — | — | — | — | — | — | — | `50` |
+| `g_hudkillfeedy` | — | — | — | — | — | — | — | `50` |
+| `g_hudmessagemode` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectivealignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectiveduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectiveenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudobjectivelinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectivemaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectiveopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudobjectiveposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectivescale` | — | — | — | — | — | — | — | `100` |
+| `g_hudobjectivex` | — | — | — | — | — | — | — | `50` |
+| `g_hudobjectivey` | — | — | — | — | — | — | — | `50` |
+| `g_hudpersonalkillalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudpersonalkilllinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudpersonalkillposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudpersonalkillx` | — | — | — | — | — | — | — | `50` |
+| `g_hudpersonalkilly` | — | — | — | — | — | — | — | `50` |
 | `g_inactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_inactivityoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_instantjointeam` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -1113,7 +1191,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## parazit.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_admin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -1205,6 +1283,77 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_hitmodeghosting` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_hitmodereference` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `g_hitmodezone` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
+| `g_hudannouncementalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudannouncementlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudannouncementposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudannouncementscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudannouncementx` | — | — | — | — | — | — | — | `50` |
+| `g_hudannouncementy` | — | — | — | — | — | — | — | `50` |
+| `g_hudcenterprintalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudcenterprintlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudcenterprintposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudcenterprintscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudcenterprintx` | — | — | — | — | — | — | — | `50` |
+| `g_hudcenterprinty` | — | — | — | — | — | — | — | `50` |
+| `g_hudchatalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudchatlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudchatposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudchatscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudchatx` | — | — | — | — | — | — | — | `50` |
+| `g_hudchaty` | — | — | — | — | — | — | — | `50` |
+| `g_hudgamenotificationalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudgamenotificationlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudgamenotificationposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudgamenotificationscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudgamenotificationx` | — | — | — | — | — | — | — | `50` |
+| `g_hudgamenotificationy` | — | — | — | — | — | — | — | `50` |
+| `g_hudkillfeedalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudkillfeedlinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudkillfeedposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudkillfeedscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudkillfeedx` | — | — | — | — | — | — | — | `50` |
+| `g_hudkillfeedy` | — | — | — | — | — | — | — | `50` |
+| `g_hudmessagemode` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectivealignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectiveduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectiveenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudobjectivelinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectivemaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectiveopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudobjectiveposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudobjectivescale` | — | — | — | — | — | — | — | `100` |
+| `g_hudobjectivex` | — | — | — | — | — | — | — | `50` |
+| `g_hudobjectivey` | — | — | — | — | — | — | — | `50` |
+| `g_hudpersonalkillalignment` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillduration` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillenabled` | — | — | — | — | — | — | — | `1` |
+| `g_hudpersonalkilllinespacing` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillmaxlines` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillopacity` | — | — | — | — | — | — | — | `100` |
+| `g_hudpersonalkillposition` | — | — | — | — | — | — | — | `0` |
+| `g_hudpersonalkillscale` | — | — | — | — | — | — | — | `100` |
+| `g_hudpersonalkillx` | — | — | — | — | — | — | — | `50` |
+| `g_hudpersonalkilly` | — | — | — | — | — | — | — | `50` |
 | `g_inactivity` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_inactivityoptions` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_instantjointeam` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -1570,7 +1719,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## server.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.0 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `com_watchdog` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
 | `com_watchdog_cmd` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` |

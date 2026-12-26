@@ -44,11 +44,12 @@ class ProductionFixGuards(unittest.TestCase):
         self.assertIn("AppendCustomCommandValue", source)
         self.assertIn("c == ';'", source)
 
-    def test_help_uses_groups_permissions_and_paged_output(self):
+    def test_help_uses_groups_permissions_and_continuous_output(self):
         help_cpp = (ROOT / "src/game/cmd/Help.cpp").read_text(encoding="utf-8")
         self.assertIn("help_rules.h", help_cpp)
         self.assertIn("parazit::help::FormatHelp", help_cpp)
-        self.assertIn("Page::report", help_cpp)
+        self.assertNotIn("Page::report", help_cpp)
+        self.assertIn("print(client, buf);", help_cpp)
         self.assertIn("command->hasPermission(txt)", help_cpp)
         self.assertIn("Privilege::TYPE_CUSTOM", help_cpp)
         rules = (ROOT / "src/game/cmd/help_rules.h").read_text(encoding="utf-8")
@@ -56,6 +57,31 @@ class ProductionFixGuards(unittest.TestCase):
                       "^1PA^3RAZ^4IT^2 Funny Commands"):
             self.assertIn(title, rules)
         self.assertIn("^7Total available commands: ", rules)
+
+    def test_combat_cameras_render_one_authorized_inset(self):
+        view = (ROOT / "src/cgame/cg_view.cpp").read_text()
+        self.assertIn("!CG_DrawSpectatorMultiView() && !CG_DrawKillCam()", view)
+        self.assertIn("!CG_DrawArtilleryCamera() && !CG_DrawMissileCamera()", view)
+        draw = (ROOT / "src/cgame/cg_draw.cpp").read_text()
+        inset = draw.split("static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget ) {", 1)[1].split("void CG_DrawSupportCamera", 1)[0]
+        self.assertIn("CG_ReplayMultiViewScene(-2)", inset)
+        self.assertNotIn("CG_AddPacketEntities()", inset)
+        self.assertIn("cg.snap->ps.clientNum == cg.clientNum", draw)
+        self.assertIn("PW_BLACKOUT", draw)
+
+    def test_hud_policy_uses_existing_xcs_and_renderers(self):
+        server = (ROOT / "src/game/g_parazit.cpp").read_text()
+        client = (ROOT / "src/cgame/cg_servercmds.cpp").read_text()
+        self.assertIn('Info_SetValueForKey(cs2, "S", hudPolicy.c_str())', server)
+        self.assertIn('ParseHudPolicy(Info_ValueForKey(info, "S"))', client)
+        source = (ROOT / "src/cgame/cg_draw.cpp").read_text()
+        for category in ("HudChat", "HudPersonalKill", "HudAnnouncement", "HudObjective"):
+            self.assertIn(category, source)
+        popup = (ROOT / "src/cgame/cg_popupmessages.cpp").read_text()
+        self.assertIn("HudKillFeed", popup)
+        self.assertIn("HudGameNotification", popup)
+        self.assertIn("HudObjective", popup)
+
 
 
 if __name__ == "__main__":

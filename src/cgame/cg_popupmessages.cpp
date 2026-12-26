@@ -188,9 +188,21 @@ void CG_AddToListFront( pmListItem_t** list, pmListItem_t* item ) {
 	*list = item;
 }
 
+static parazit::HudCategory CG_PopupHudCategory(popupMessageType_t type) {
+    if (type == PM_DEATH) return parazit::HudKillFeed;
+    if (type == PM_OBJECTIVE || type == PM_DYNAMITE || type == PM_CONSTRUCTION ||
+        type == PM_DESTRUCTION || type == PM_MINES) return parazit::HudObjective;
+    return parazit::HudGameNotification;
+}
+
+static int CG_PopupLifetime(popupMessageType_t type) {
+    const auto layout = CG_HudLayout(CG_PopupHudCategory(type));
+    return layout.custom() && layout.duration ? layout.duration :
+        CG_TimeForPopup(type) + PM_WAITTIME + PM_FADETIME;
+}
+
 void CG_UpdatePMLists( void ) {
 	pmListItem_t* listItem;
-	pmListItem_t* lastItem;
 	pmListItemBig_t* listItem2;
 
 	if ((listItem = cg_pmWaitingList)) {
@@ -203,7 +215,7 @@ void CG_UpdatePMLists( void ) {
 
 				CG_AddToListFront( &cg_pmOldList, listItem );
 			} else {
-				if( cg.time > t + PM_WAITTIME + PM_FADETIME ) {
+				if (static_cast<long long>(cg.time) - listItem->time > CG_PopupLifetime(listItem->type)) {
 					// we're gone completely
 					cg_pmWaitingList = NULL;
 					listItem->inuse = qfalse;
@@ -215,36 +227,19 @@ void CG_UpdatePMLists( void ) {
 		}
 	}
 
-	listItem = cg_pmOldList;
-	lastItem = NULL;
-	while( listItem ) {
-		int t = (CG_TimeForPopup( listItem->type ) + listItem->time + PM_WAITTIME + PM_FADETIME);
-		if( cg.time > t ) {
-			// nuke this, and everything below it (though there shouldn't BE anything below us anyway)
-			pmListItem_t* next;
-
-			if( !lastItem ) {
-				// we're the top of the old list, so set to NULL
-				cg_pmOldList = NULL;
-			} else {
-				lastItem->next = NULL;
-			}
-
-			do {
-				next = listItem->next;
-
-				listItem->next = NULL;
-				listItem->inuse = qfalse;
-
-			} while ((listItem = next));
-			
-
-			break;
-		}
-
-		lastItem = listItem;
-		listItem = listItem->next;
-	}
+    // Different categories can have different durations. Expire each item
+    // individually instead of deleting the entire tail of the shared queue.
+    pmListItem_t** link = &cg_pmOldList;
+    while (*link) {
+        listItem = *link;
+        if (static_cast<long long>(cg.time) - listItem->time > CG_PopupLifetime(listItem->type)) {
+            *link = listItem->next;
+            listItem->next = nullptr;
+            listItem->inuse = qfalse;
+        } else {
+            link = &listItem->next;
+        }
+    }
 
 
 	if ((listItem2 = cg_pmWaitingListBig)) {
@@ -260,7 +255,10 @@ void CG_UpdatePMLists( void ) {
 				listItem2->inuse = qfalse;
 				listItem2->next = NULL;
 			} else {
-				if( cg.time > t + PM_WAITTIME + PM_FADETIME ) {
+				const auto layout = CG_HudLayout(parazit::HudGameNotification);
+                const int lifetime = layout.custom() && layout.duration ? layout.duration :
+                    CG_TimeForBigPopup(listItem2->type) + PM_WAITTIME + PM_FADETIME;
+                if (static_cast<long long>(cg.time) - listItem2->time > lifetime) {
 					// we're gone completely
 					cg_pmWaitingListBig = NULL;
 					listItem2->inuse = qfalse;
@@ -476,16 +474,52 @@ void CG_DrawPMItems( void ) {
     }
 
     const int visible = MAX_VISIBLE_ITEMS;
-    if ( !cg_pmWaitingList || visible < 1 ) {
-        return;
+    const pmListItem_t* groups[parazit::HudCategoryCount][NUM_PM_STACK_ITEMS]{};
+    int counts[parazit::HudCategoryCount]{};
+    int nativeCount = 0;
+    for (const pmListItem_t* item = cg_pmWaitingList; item;
+         item = item == cg_pmWaitingList ? cg_pmOldList : item->next) {
+        const auto category = CG_PopupHudCategory(item->type);
+        const auto layout = CG_HudLayout(category);
+        if (!layout.enabled) continue;
+        if (!layout.custom()) {
+            if (nativeCount++ < visible) {
+                CG_DrawPopupRow(item, y, size);
+                y -= size + 2;
+            }
+            continue;
+        }
+        const int limit = layout.maxLines ? layout.maxLines : (visible > 0 ? visible : 1);
+        if (counts[category] < limit && counts[category] < NUM_PM_STACK_ITEMS)
+            groups[category][counts[category]++] = item;
+    }
+    for (int category = 0; category < parazit::HudCategoryCount; ++category) {
+        const auto layout = CG_HudLayout(static_cast<parazit::HudCategory>(category));
+        const bool includeBig = category == parazit::HudGameNotification && layout.custom() &&
+            layout.enabled && cg_pmWaitingListBig;
+        const int offset = includeBig ? 1 : 0;
+        const int total = layout.maxLines && counts[category] + offset > layout.maxLines ?
+            layout.maxLines : counts[category] + offset;
+        if (includeBig) {
+            const int duration = layout.duration ? layout.duration :
+                CG_TimeForBigPopup(cg_pmWaitingListBig->type) + PM_WAITTIME_BIG + PM_FADETIME_BIG;
+            const int fade = duration < 500 ? duration : 500;
+            const auto v = parazit::PopupAppearance(cg.time, cg_pmWaitingListBig->time,
+                duration - fade, fade, false, 0);
+            CG_DrawHudRow(layout, cg_pmWaitingListBig->message, cg_pmWaitingListBig->shader, v.alpha, 0, total);
+        }
+        for (int row = 0; row < counts[category] && row + offset < total; ++row) {
+            const auto* item = groups[category][row];
+            const int duration = CG_PopupLifetime(item->type);
+            const int fade = layout.duration ? (duration < 500 ? duration : 500) : PM_FADETIME;
+            const auto visual = parazit::PopupAppearance(cg.time, item->time,
+                duration > fade ? duration - fade : 0, fade,
+                item->type == PM_DEATH && cg_parazitKillFeedAnim.integer,
+                cg_parazitKillFeedAnimTime.integer);
+            CG_DrawHudRow(layout, item->message, item->shader, visual.alpha, row + offset, total);
+        }
     }
 
-    CG_DrawPopupRow( cg_pmWaitingList, y, size );
-    const pmListItem_t *item = cg_pmOldList;
-    for ( int i = 1; i < visible && item; ++i, item = item->next ) {
-        y -= size + 2;
-        CG_DrawPopupRow( item, y, size );
-    }
 }
 
 void CG_DrawPMItemsBig( void ) {
@@ -495,7 +529,8 @@ void CG_DrawPMItemsBig( void ) {
 	float y = 270;
 	float w;
 
-	if( !cg_pmWaitingListBig ) {
+    const auto layout = CG_HudLayout(parazit::HudGameNotification);
+	if( !cg_pmWaitingListBig || !layout.enabled || layout.custom() ) {
 		return;
 	}
 

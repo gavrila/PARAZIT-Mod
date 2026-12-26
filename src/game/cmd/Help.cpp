@@ -54,7 +54,9 @@ static void HelpPrintLines( Client* client, const std::vector<std::string>& line
         if (i) buf << '\n';
         buf << lines[i];
     }
-    Page::report(client, buf);
+    // The existing print transport splits the complete buffer into bounded
+    // reliable commands. Keep !page reports for other commands untouched.
+    print(client, buf);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
