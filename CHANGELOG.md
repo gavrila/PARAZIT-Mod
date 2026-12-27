@@ -23,6 +23,7 @@
 - With the existing lagometer enabled, live clients log recent phase timings when the normal Connection Interrupted indicator fires. The indicator and gameplay remain unchanged.
 
 ### Modified
+- Queue ordinary JSON event log writes on a bounded native worker using the existing advisory-log writer. Preserve event order, complete-record rotation, explicit failure reporting and shutdown drain. Audit and performance files remain synchronous.
 - Move advisory PRZAC module trust log appends to a bounded native worker; verdicts and evidence still write synchronously. Preserve ordering, drain on map shutdown and explicitly report disk failures.
 - Enforce elapsed-time budget also on module open failures and empty files.
 - Save pending player totals, weapon statistics and assists in one atomic SQLite transaction to reduce synchronous commit overhead and preserve pending data on rollback.

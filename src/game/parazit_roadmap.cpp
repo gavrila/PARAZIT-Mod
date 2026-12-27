@@ -27,6 +27,8 @@
 #include <utility>
 #include <vector>
 #include <game/parazit_stats_schedule.h>
+#include <game/parazit_event_log.h>
+#include <game/przac/advisory_log.h>
 
 #include <bgame/impl.h>
 #include <game/parazit_globals.h>
@@ -50,6 +52,7 @@ int nextPerfWrite = 0;
 std::array<StatisticsReadGate, MAX_CLIENTS> statisticsReadGates{};
 std::chrono::steady_clock::time_point startedAt = std::chrono::steady_clock::now();
 std::unique_ptr<discord::Service> discordService;
+przac::AdvisoryLog eventLog(EventLogSink);
 
 std::string CvarString(const char* name) {
     char buffer[MAX_CVAR_VALUE_STRING] = {};
@@ -95,16 +98,20 @@ void AppendJsonLine(const std::string& filename, const std::string& line) {
     perf::Scope timing(perf::EventLog);
     const std::filesystem::path dir(ModDirectory());
     const std::filesystem::path path = dir / filename;
-    std::error_code error;
-    const auto size = std::filesystem::file_size(path, error);
-    if (!error && size > 4 * 1024 * 1024) {
-        const std::filesystem::path rotated = dir / (filename + ".1");
-        std::filesystem::remove(rotated, error);
-        std::filesystem::rename(path, rotated, error);
-    }
-    std::ofstream out(path, std::ios::binary | std::ios::app);
-    if (!out) return;
-    out << line << '\n';
+    if (!EventLogSink(path.string(), line + "\n"))
+        G_Printf("PARAZIT: could not write %s\n", filename.c_str());
+}
+
+void ReportEventLogFailures() {
+    const auto failures = eventLog.takeFailures();
+    if (failures) G_Printf("PARAZIT: %u event log writes failed\n", failures);
+}
+
+void AppendEventLine(const std::string& line) {
+    perf::Scope timing(perf::EventLog);
+    const auto path = std::filesystem::path(ModDirectory()) / "parazit-events.jsonl";
+    if (!eventLog.append(path.string(), line + "\n"))
+        G_Printf("PARAZIT: event log write failed\n");
 }
 
 std::string JsonString(const std::string& text) {
@@ -187,7 +194,7 @@ void emitEvent(const std::string& kind, const std::string& actor,
             ",\"gametype\":" + std::to_string(g_gametype.integer) +
             ",\"levelTime\":" + std::to_string(level.time) +
             (nativeQueued ? ",\"nativeDiscord\":true" : "") + "}";
-        AppendJsonLine("parazit-events.jsonl", line);
+        AppendEventLine(line);
     }
 }
 
@@ -229,6 +236,8 @@ void onGameInit() {
     lastLmsAlive = -1;
     nextPerfWrite = 0;
     statisticsReadGates = {};
+    eventLog.start();
+    ReportEventLogFailures();
     startedAt = std::chrono::steady_clock::now();
     enableDestructibleObjects();
     const auto issues = validateConfiguration();
@@ -239,6 +248,8 @@ void onGameInit() {
 }
 
 void onGameShutdown() {
+    eventLog.stop();
+    ReportEventLogFailures();
     if (discordService) {
         discordService->stop();
         discordService.reset();
@@ -247,6 +258,7 @@ void onGameShutdown() {
 
 void onFrame() {
     ++frameCount;
+    ReportEventLogFailures();
     const int now = level.time;
     const int weather = parazit::roadmap::WeatherType(CvarInt("g_parazitWeather"));
     if ((weather != lastWeatherSent || now >= nextWeatherSend) && g_gametype.integer >= 0) {

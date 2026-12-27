@@ -18,6 +18,9 @@
 
 namespace przac {
 class AdvisoryLog {
+public:
+    using Writer = bool (*)(const std::string&, const std::string&);
+private:
     struct Entry { std::string path, line; };
     static constexpr std::size_t Capacity = 256;
     std::atomic<unsigned> failures{0};
@@ -56,7 +59,7 @@ class AdvisoryLog {
                 ++i;
                 while (i < batch.size() && batch[i].path == path)
                     payload += batch[i++].line;
-                if (!write(path, payload)) ++failures;
+                if (!writer(path, payload)) ++failures;
             }
             lock.lock();
             writing = false;
@@ -71,8 +74,11 @@ class AdvisoryLog {
         file.flush();
         return file.good();
     }
+    // An optional sink may rotate ordinary event files. It must own only
+    // filesystem data, be thread-safe and never access engine or DB state.
+    const Writer writer;
 public:
-    AdvisoryLog() = default;
+    explicit AdvisoryLog(Writer sink = &write) : writer(sink) {}
     AdvisoryLog(const AdvisoryLog&) = delete;
     AdvisoryLog& operator=(const AdvisoryLog&) = delete;
     ~AdvisoryLog() { stop(); }
@@ -111,7 +117,7 @@ public:
             drain();
         }
 #endif
-        return write(path, line);
+        return writer(path, line);
     }
 
     void drain() {
