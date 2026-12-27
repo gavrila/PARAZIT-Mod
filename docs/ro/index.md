@@ -1,5 +1,8 @@
 # Română — Primii pași
 
+4.1.0 AI: [Game Assistant](../AI_ASSISTANT.md) | [Ollama](../AI_OLLAMA.md) | [Human-like AI](../HUMAN_AI.md) | [Runtime](../AI_RUNTIME.md).
+
+
 [English](../en/index.md) · [Deutsch](../de/index.md) · [Română](../ro/index.md) · [Magyar](../hu/index.md) · [Polski](../pl/index.md) · [Français](../fr/index.md)
 
 Descarcă fișierele client și server din aceeași versiune, din Releases. Jucătorii folosesc PARAZIT Options. Administratorii modifică parazit.cfg pentru server și przac_forcecvar.cfg pentru valorile impuse clienților.

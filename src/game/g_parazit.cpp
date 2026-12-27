@@ -2,6 +2,7 @@
 #include <bgame/parazit_chat_shortcuts.h>
 #include <cstdarg>
 #include <cstdio>
+#include <cstring>
 #include <bgame/ncs_transport.h>
 #include <bgame/impl.h>
 #include <game/parazit_database.h>
@@ -9,6 +10,8 @@
 #include <game/parazit_projectile_rules.h>
 #include <game/parazit_funny_bot_rules.h>
 #include <game/parazit_funny_names.h>
+#include <game/parazit_ai_human.h>
+#include <cgame/parazit_objective_rules.h>
 #include <game/cmd/CustomCommand.h>
 #include <game/g_weaponscripts.h>
 #include <game/przac/przac_server.h>
@@ -3128,6 +3131,9 @@ void G_AntiRushPenalty( gentity_t *ent ) {
 namespace {
 namespace funny = parazit::funnybot;
 funny::Round<MAX_CLIENTS> funnyRound;
+parazit::aihuman::State aiHuman;
+funny::Stamp aiHumanGlobalStamp;
+std::uint32_t aiHumanChallengeStamp = 0;
 struct FunnySoundEntry { std::string name, path; int index = 0; };
 struct FunnySoundAsset { std::string path; int index = 0; };
 constexpr unsigned int kFunnyMaxSounds = 256;
@@ -3298,6 +3304,7 @@ int FunnyApplyPersonalityChance(int slot, int chance) {
     if (FunnyPersonalitySystemEnabled()) c = funny::PersonalityChance(FunnyPersonality(bot), c);
     if (FunnyEmotionSystemEnabled())
         c = funny::Chance((c * funny::EmotionChancePercent(funnyRound.EmotionOf(slot)) + 50) / 100);
+    if (aiHuman.initialized) c = funny::Chance(c + parazit::aihuman::ChanceModifier(aiHuman, slot));
     return c;
 }
 void FunnyLogMemory(int botSlot, const char* event, int other) {
@@ -3854,6 +3861,8 @@ bool FunnyPlayEventSound(int botSlot, gentity_t* human, const char* context) {
         return false;
     }
     unsigned int selected = funnySelector.Next() % funnySoundCount;
+    if (aiHuman.initialized && parazit::aihuman::Enabled(aiHuman, parazit::aihuman::System::DynamicSound))
+        selected = parazit::aihuman::AdjustIndex(aiHuman, botSlot, selected, funnySoundCount);
     while (!funnySounds[selected].index)
         selected = (selected + 1) % funnySoundCount;
     const auto entry = funnySounds[selected];
@@ -3962,8 +3971,10 @@ bool FunnyUsePublicCommand(int botSlot, gentity_t* human, bool preferDada, const
             FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=chance CHANCE=%d CONTEXT=%s", botSlot, chance, context);
         return false;
     }
-    const unsigned int selected = preferDada && funnyDada >= 0 ? static_cast<unsigned int>(funnyDada) :
+    unsigned int selected = preferDada && funnyDada >= 0 ? static_cast<unsigned int>(funnyDada) :
         funnySelector.Next() % funnySoundCount;
+    if (aiHuman.initialized && parazit::aihuman::Enabled(aiHuman, parazit::aihuman::System::DynamicSound))
+        selected = parazit::aihuman::AdjustIndex(aiHuman, botSlot, selected, funnySoundCount);
     const auto entry = funnySounds[selected];
     auto* command = FunnyCommand(entry.name);
     std::vector<cmd::FunnyCommandInstruction> instructions;
@@ -4387,6 +4398,18 @@ void FunnySetClientName(int clientNum, const std::string& name, const std::strin
 std::array<bool, MAX_CLIENTS> funnyApplyingName{};
 } // namespace
 
+// 4.1.0 deterministic human-like AI extension hooks (defined later in this
+// translation unit; forward declarations keep event hooks readable).
+void FunnyHumanStartMap(int seed);
+void FunnyHumanClearAll();
+void FunnyHumanResetSlot(int slot);
+void FunnyHumanOnCombat(gentity_t* attacker, gentity_t* victim, bool enemy, bool headshot);
+void FunnyHumanOnRevive(gentity_t* medic, gentity_t* patient);
+void FunnyHumanOnVoice(gentity_t* ent, bool medicRequest);
+void FunnyHumanOnObjective(gentity_t* actor);
+void FunnyHumanOnRoundEnd(int winningTeam);
+void G_ParazitAIHumanStatus();
+
 void G_ParazitFunnyBotEnsureName(int clientNum) {
     if (clientNum < 0 || clientNum >= MAX_CLIENTS || clientNum >= level.maxclients) return;
     if (funnyApplyingName[clientNum]) return;
@@ -4500,6 +4523,8 @@ void G_ParazitFunnyBotReset(int seed) {
     funnyMapStartSent = false;
     funnyMapEnded = false;
     funnyMapEndNextTry = 0;
+    aiHumanGlobalStamp = funny::Stamp{};
+    FunnyHumanStartMap(seed);
     if (FunnyDebug() >= 1) FunnyLog(1, "RESET SEED=%d", seed);
 }
 void G_ParazitFunnyBotPrepareSounds() {
@@ -4518,6 +4543,7 @@ void G_ParazitFunnyBotPrepareSounds() {
 }
 void G_ParazitFunnyBotClearMemory() {
     funnyRound.ClearAllMemory();
+    FunnyHumanClearAll();
     if (FunnyDebug() >= 1) FunnyLog(1, "MEMORY_CLEARED REASON=memory_cvar_disabled");
 }
 void G_ParazitFunnyBotSyncModes() {
@@ -4530,6 +4556,7 @@ void G_ParazitFunnyBotSyncModes() {
 void G_ParazitFunnyBotResetSlot(int slot) {
     if (slot < 0 || slot >= MAX_CLIENTS) return;
     funnyRound.ResetSlot(slot);
+    FunnyHumanResetSlot(slot);
     funnyCommandStamps[slot] = funny::Stamp{};
     funnySoundStamps[slot] = funny::Stamp{};
     funnyPlayDeadStamps[slot] = funny::Stamp{};
@@ -4717,6 +4744,7 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
         if (!funnyConversation.active && FunnyHasHuman())
             FunnyTryStartConversation(speaker, conversationContext);
     }
+    FunnyHumanOnCombat(attacker, victim, enemy, headshot);
 }
 
 void G_ParazitFunnyBotGrenadeHit(gentity_t* attacker, gentity_t* victim) {
@@ -4756,19 +4784,23 @@ void G_ParazitFunnyBotRevive(gentity_t* medic, gentity_t* patient) {
         funny::ReactionName(moment.reaction));
     if (medicBot != patientBot && (modes & funny::Gestures))
         FunnyTryQueueGesture(moment.bot, funny::Gesture::Salute, "revive");
+    FunnyHumanOnRevive(medic, patient);
     if (!(modes & funny::LiveChat) || medicBot == patientBot) return;
     auto* teammate = medicBot ? patient : medic;
     FunnyEmitEvent(funny::FunnyEvent::MedicRevive, moment.bot, teammate, "revive");
 }
 
 void G_ParazitFunnyBotVoiceRequest(gentity_t* ent, const char* id) {
-    if (!ent || !id || !FunnyIsBot(ent) || !FunnyPlaying(ent) || ent->health <= 0) return;
+    if (!ent || !id || !FunnyPlaying(ent) || ent->health <= 0) return;
     if (cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE) return;
     const bool medic = !Q_stricmp(id, "Medic") || !Q_stricmp(id, "NeedMedic") ||
         !Q_stricmp(id, "SYS_NeedMedic");
     const bool ammo = !Q_stricmp(id, "NeedAmmo") || !Q_stricmp(id, "Ammo") ||
         !Q_stricmp(id, "SYS_NeedAmmo");
     if (!medic && !ammo) return;
+    // Human support requests reach the verified deterministic reaction pool.
+    FunnyHumanOnVoice(ent, medic);
+    if (!FunnyIsBot(ent)) return;
     FunnySetBotEmotion(ent->s.number, medic ? funny::Emotion::Scared : funny::Emotion::Angry,
         medic ? "voice_medic" : "voice_ammo");
     FunnyEmitEvent(medic ? funny::FunnyEvent::MedicRequest : funny::FunnyEvent::AmmoRequest,
@@ -4797,6 +4829,7 @@ void G_ParazitFunnyBotObjective(gentity_t* actor, int objectiveEvent, const char
     FunnyEmitEvent(event, speaker, nullptr, context ? context : "objective");
     if (!funnyConversation.active && FunnyHasHuman())
         FunnyTryStartConversation(speaker, "objective");
+    FunnyHumanOnObjective(actor);
 }
 
 void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
@@ -4959,6 +4992,308 @@ void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
     }
 }
 
+bool FunnyHumanSystemEnabled(parazit::aihuman::System system) {
+    using parazit::aihuman::System;
+    switch (system) {
+    case System::Personalities: return FunnyPersonalitySystemEnabled();
+    case System::DynamicEmotions: return FunnyEmotionSystemEnabled();
+    case System::MemoryRivalry: return FunnyMemorySystemEnabled();
+    case System::NaturalConversation:
+        return g_parazitFunnyBotConversation.integer != 0 && g_parazitAINaturalChat.integer != 0;
+    case System::DynamicSound:
+        return g_parazitAIDynamicSound.integer != 0 &&
+            (funny::Modes(g_parazitFunnyBots.integer) & (funny::CustomSounds | funny::LiveChat)) != 0;
+    case System::GameAssistant: return g_parazitAIAssistant.integer != 0;
+    case System::HumanGameplay: return g_parazitAIHumanGameplay.integer != 0;
+    case System::TacticalCommander: return g_parazitAITacticalCommander.integer != 0;
+    case System::PlayerRecognition: return g_parazitAIRecognition.integer != 0;
+    case System::ArgumentsDrama: return g_parazitAIArguments.integer != 0;
+    case System::MatchCommentator: return g_parazitAICommentator.integer != 0;
+    case System::IntermissionShow: return g_parazitAIIntermission.integer != 0;
+    case System::HumanReactions: return g_parazitAIHumanReactions.integer != 0;
+    case System::LearningAdaptation: return g_parazitAILearning.integer != 0;
+    case System::DynamicChallenges: return g_parazitAIChallenges.integer != 0;
+    case System::HumanHabits: return g_parazitAIHabits.integer != 0;
+    case System::PersonalityEvolution: return g_parazitAIPersonalityEvolution.integer != 0;
+    case System::PlayerProfile: return g_parazitAIProfile.integer != 0;
+    case System::AdminControls: return g_parazitAIAdmin.integer != 0;
+    case System::MatchStory: return g_parazitAIStory.integer != 0;
+    default: return false;
+    }
+}
+std::uint32_t FunnyHumanSystems() {
+    std::uint32_t mask = 0;
+    for (int i = 0; i < parazit::aihuman::SystemCount; ++i) {
+        const auto system = static_cast<parazit::aihuman::System>(i);
+        if (FunnyHumanSystemEnabled(system)) mask |= parazit::aihuman::Bit(system);
+    }
+    return mask;
+}
+void FunnyHumanRefresh() {
+    const std::uint32_t mask = FunnyHumanSystems();
+    if (!aiHuman.initialized || aiHuman.systems != mask) {
+        if (!aiHuman.initialized) aiHuman.rng = static_cast<std::uint32_t>(level.time) ^ 0x41a7u;
+        aiHuman.systems = mask;
+        aiHuman.initialized = true;
+        aiHuman.enabledCount = 0;
+        for (int i = 0; i < parazit::aihuman::SystemCount; ++i)
+            if (mask & (1u << i)) ++aiHuman.enabledCount;
+    }
+}
+void FunnyHumanEnsureBots() {
+    using parazit::aihuman::MaxSlots;
+    for (int i = 0; i < level.maxclients && i < MAX_CLIENTS && i < MaxSlots; ++i) {
+        if (!FunnyIsBot(&g_entities[i])) continue;
+        parazit::aihuman::InitBot(aiHuman, i, static_cast<int>(FunnyPersonality(&g_entities[i])),
+            static_cast<std::uint32_t>(level.time));
+    }
+}
+int FunnyHumanSpeaker(int preferred) {
+    using parazit::aihuman::MaxSlots;
+    if (preferred >= 0 && preferred < level.maxclients && preferred < MAX_CLIENTS &&
+        preferred < MaxSlots && FunnyCanSpeak(preferred) && FunnyIsBot(&g_entities[preferred]))
+        return preferred;
+    for (int i = 0; i < level.maxclients && i < MAX_CLIENTS && i < MaxSlots; ++i)
+        if (FunnyCanSpeak(i) && FunnyIsBot(&g_entities[i])) return i;
+    return -1;
+}
+std::uint32_t FunnyHumanCooldown(parazit::aihuman::System system) {
+    using parazit::aihuman::System;
+    switch (system) {
+    case System::TacticalCommander: return 40000u;
+    case System::MatchCommentator: return 12000u;
+    case System::ArgumentsDrama: return 18000u;
+    case System::HumanReactions: return 15000u;
+    case System::NaturalConversation: return 14000u;
+    case System::DynamicChallenges: return 16000u;
+    case System::IntermissionShow: return 8000u;
+    case System::MatchStory: return 8000u;
+    case System::PlayerProfile: return 20000u;
+    case System::PlayerRecognition: return 10000u;
+    default: return 12000u;
+    }
+}
+bool FunnyHumanSend(parazit::aihuman::System system, int preferredSlot, const std::string& text) {
+    using parazit::aihuman::Enabled;
+    if (!aiHuman.initialized || !Enabled(aiHuman, system) || text.empty() || text.size() > 230) return false;
+    const std::uint32_t now = static_cast<std::uint32_t>(level.time);
+    if (!parazit::aihuman::Ready(aiHuman, system, now, FunnyHumanCooldown(system))) return false;
+    if (!FunnyHasHuman()) return false;
+    if (!aiHumanGlobalStamp.Ready(now, 3000)) return false;
+    if (FunnyMaxMessagesPerMinute() > 0 && FunnyMinuteQuotaRemaining(now) <= 0) return false;
+    const int speaker = FunnyHumanSpeaker(preferredSlot);
+    if (speaker < 0) return false;
+    parazit::aihuman::Mark(aiHuman, system, now);
+    aiHumanGlobalStamp.Mark(now);
+    FunnyRecordMinute(now);
+    ++aiHuman.bots[speaker].profile.chats;
+    const std::string prefix = FunnyChatColorsEnabled() ? "^3[AI]^7 " : "[AI] ";
+    FunnySendChat(speaker, text, prefix, nullptr);
+    FunnyLog(1, "AIHUMAN SYSTEM=%s SLOT=%d ENABLED=%d TEXT=\"%s\"",
+        parazit::aihuman::SystemKey(system), speaker, aiHuman.enabledCount, text.c_str());
+    return true;
+}
+std::string FunnyHumanCommanderText(int slot, parazit::aihuman::Lang lang) {
+    char info[MAX_STRING_CHARS] = {}, status[MAX_STRING_CHARS] = {};
+    trap_GetConfigstring(CS_MULTI_INFO, info, sizeof(info));
+    trap_GetConfigstring(CS_MULTI_OBJECTIVE, status, sizeof(status));
+    int team = TEAM_SPECTATOR;
+    if (slot >= 0 && slot < level.maxclients && g_entities[slot].client)
+        team = g_entities[slot].client->sess.sessionTeam;
+    const int count = ParazitObjectiveCount(Info_ValueForKey(info, "numobjectives"), MAX_OBJECTIVES);
+    int known = 0, complete = 0;
+    if (team == TEAM_AXIS || team == TEAM_ALLIES) {
+        for (int i = 1; i <= count; ++i) {
+            char key[4];
+            Com_sprintf(key, sizeof(key), "%c%d", team == TEAM_AXIS ? 'x' : 'a', i);
+            const auto value = ParazitParseObjectiveState(Info_ValueForKey(status, key));
+            if (value != ParazitObjectiveState::Unknown) ++known;
+            if (value == ParazitObjectiveState::Complete) ++complete;
+        }
+    }
+    return parazit::aihuman::CommanderText(lang, complete, count, known > 0);
+}
+void FunnyHumanOutcome(const parazit::aihuman::Outcome& outcome, const char* context) {
+    using parazit::aihuman::System;
+    if (!aiHuman.initialized) return;
+    const auto lang = parazit::aihuman::PickLang(g_parazitFunnyBotLanguage.integer,
+        static_cast<unsigned int>(level.time / 1000));
+    const uint32_t bits = outcome.suggest & aiHuman.systems;
+    // Completion is highest priority, then objective guidance and one
+    // contextual reaction. The shared 3 s global stamp prevents chat bursts.
+    if (outcome.challengeCompleted && (bits & parazit::aihuman::Bit(System::DynamicChallenges))) {
+        if (FunnyHumanSend(System::DynamicChallenges, outcome.slot, parazit::aihuman::ChallengeCompleteText(aiHuman, lang))) return;
+    }
+    if (bits & parazit::aihuman::Bit(System::TacticalCommander))
+        if (FunnyHumanSend(System::TacticalCommander, outcome.slot, FunnyHumanCommanderText(outcome.slot, lang))) return;
+    if (bits & parazit::aihuman::Bit(System::MatchCommentator))
+        if (FunnyHumanSend(System::MatchCommentator, outcome.slot, parazit::aihuman::CommentatorText(lang, outcome.variant))) return;
+    if (bits & parazit::aihuman::Bit(System::HumanReactions))
+        if (FunnyHumanSend(System::HumanReactions, outcome.slot, parazit::aihuman::ReactionText(lang, outcome.variant))) return;
+    if (bits & parazit::aihuman::Bit(System::ArgumentsDrama))
+        if (FunnyHumanSend(System::ArgumentsDrama, outcome.slot, parazit::aihuman::DramaText(lang, outcome.variant))) return;
+    if (bits & parazit::aihuman::Bit(System::MemoryRivalry))
+        if (FunnyHumanSend(System::MemoryRivalry, outcome.slot, parazit::aihuman::DramaText(lang, outcome.variant + 1))) return;
+    if (bits & parazit::aihuman::Bit(System::NaturalConversation))
+        if (FunnyHumanSend(System::NaturalConversation, outcome.slot, parazit::aihuman::NaturalText(lang, outcome.variant))) return;
+    if (bits & parazit::aihuman::Bit(System::PlayerProfile))
+        FunnyHumanSend(System::PlayerProfile, outcome.slot, parazit::aihuman::ProfileText(aiHuman, outcome.slot, lang));
+    (void)context;
+}
+void FunnyHumanTick() {
+    using parazit::aihuman::System;
+    FunnyHumanRefresh();
+    FunnyHumanEnsureBots();
+    const std::uint32_t now = static_cast<std::uint32_t>(level.time);
+    if (aiHuman.storyReady && !aiHuman.storyShown && FunnyHasHuman()) {
+        const auto lang = parazit::aihuman::PickLang(g_parazitFunnyBotLanguage.integer, now / 1000);
+        const int speaker = FunnyHumanSpeaker(-1);
+        if (speaker >= 0) {
+            if (!aiHuman.intermissionShown &&
+                FunnyHumanSend(System::IntermissionShow, speaker, parazit::aihuman::ProfileText(aiHuman, speaker, lang)))
+                aiHuman.intermissionShown = true;
+            if (aiHuman.intermissionShown &&
+                FunnyHumanSend(System::MatchStory, speaker, parazit::aihuman::StoryText(aiHuman, lang)))
+                aiHuman.storyShown = true;
+        }
+    }
+    if (cvars::gameState.ivalue == GS_PLAYING && level.match_pause == PAUSE_NONE && FunnyHasHuman() &&
+        parazit::aihuman::Enabled(aiHuman, System::DynamicChallenges) &&
+        parazit::aihuman::Ready(aiHuman, System::DynamicChallenges, now, 16000u) &&
+        aiHumanGlobalStamp.Ready(now, 3000)) {
+        if (!aiHuman.challenge.active && parazit::aihuman::StartChallenge(aiHuman, now)) {
+            const auto lang = parazit::aihuman::PickLang(g_parazitFunnyBotLanguage.integer, now / 1000);
+            const int speaker = FunnyHumanSpeaker(aiHuman.challenge.speaker);
+            if (speaker >= 0)
+                FunnyHumanSend(System::DynamicChallenges, speaker, parazit::aihuman::ChallengeText(aiHuman, lang));
+        }
+    }
+    if (cvars::gameState.ivalue == GS_PLAYING && level.match_pause == PAUSE_NONE && FunnyHasHuman() &&
+        parazit::aihuman::Enabled(aiHuman, System::TacticalCommander) &&
+        parazit::aihuman::Ready(aiHuman, System::TacticalCommander, now, 40000u)) {
+        const int speaker = FunnyHumanSpeaker(-1);
+        if (speaker >= 0) {
+            const auto lang = parazit::aihuman::PickLang(g_parazitFunnyBotLanguage.integer, now / 1000);
+            FunnyHumanSend(System::TacticalCommander, speaker, FunnyHumanCommanderText(speaker, lang));
+        }
+    }
+    (void)aiHumanChallengeStamp;
+}
+void G_ParazitAIHumanClientConnect(int slot, bool bot) {
+    if (bot || slot < 0 || slot >= MAX_CLIENTS) return;
+    FunnyHumanRefresh();
+    if (!parazit::aihuman::Enabled(aiHuman, parazit::aihuman::System::PlayerRecognition)) return;
+    const auto outcome = parazit::aihuman::OnHumanConnect(aiHuman, slot, static_cast<std::uint32_t>(level.time));
+    const auto lang = parazit::aihuman::PickLang(g_parazitFunnyBotLanguage.integer,
+        static_cast<unsigned int>(level.time / 1000));
+    FunnyHumanSend(parazit::aihuman::System::PlayerRecognition, -1,
+        parazit::aihuman::RecognitionText(lang, outcome.variant != 0));
+}
+void FunnyHumanStartMap(int seed) {
+    aiHuman.systems = FunnyHumanSystems();
+    parazit::aihuman::StartMap(aiHuman, static_cast<std::uint32_t>(seed) ^ 0x5a17u, aiHuman.systems);
+    aiHumanGlobalStamp = funny::Stamp{};
+    FunnyHumanEnsureBots();
+}
+void FunnyHumanClearAll() {
+    const std::uint32_t systems = FunnyHumanSystems();
+    parazit::aihuman::ResetAll(aiHuman);
+    aiHuman.systems = systems;
+    aiHuman.enabledCount = 0;
+    for (int i = 0; i < parazit::aihuman::SystemCount; ++i)
+        if (systems & (1u << i)) ++aiHuman.enabledCount;
+    aiHumanGlobalStamp = funny::Stamp{};
+}
+void FunnyHumanResetSlot(int slot) {
+    parazit::aihuman::ResetSlot(aiHuman, slot);
+}
+void FunnyHumanOnCombat(gentity_t* attacker, gentity_t* victim, bool enemy, bool headshot) {
+    if (!aiHuman.initialized && !FunnyHumanSystems()) return;
+    FunnyHumanRefresh();
+    FunnyHumanEnsureBots();
+    const bool killerBot = attacker && FunnyIsBot(attacker);
+    const bool victimBot = victim && FunnyIsBot(victim);
+    if (!killerBot && !victimBot) return;
+    const int a = attacker ? attacker->s.number : -1;
+    const int v = victim ? victim->s.number : -1;
+    parazit::aihuman::Outcome out;
+    if (enemy) {
+        const bool rival = a >= 0 && v >= 0 && funnyRound.IsRival(a, v);
+        out = parazit::aihuman::OnKill(aiHuman, a, v, killerBot, victimBot, rival, headshot,
+            static_cast<std::uint32_t>(level.time));
+    } else {
+        out = parazit::aihuman::OnDeath(aiHuman, v, victimBot, static_cast<std::uint32_t>(level.time));
+    }
+    FunnyHumanOutcome(out, enemy ? "combat" : "death");
+}
+void FunnyHumanOnRevive(gentity_t* medic, gentity_t* patient) {
+    if (!FunnyHumanSystems()) return;
+    FunnyHumanRefresh();
+    FunnyHumanEnsureBots();
+    const int m = medic ? medic->s.number : -1;
+    const int p = patient ? patient->s.number : -1;
+    const auto out = parazit::aihuman::OnRevive(aiHuman, m, p, medic && FunnyIsBot(medic),
+        static_cast<std::uint32_t>(level.time));
+    FunnyHumanOutcome(out, "revive");
+}
+void FunnyHumanOnVoice(gentity_t* ent, bool medicRequest) {
+    if (!FunnyHumanSystems() || !ent) return;
+    FunnyHumanRefresh();
+    FunnyHumanEnsureBots();
+    const auto out = parazit::aihuman::OnVoiceRequest(aiHuman, ent->s.number, medicRequest,
+        FunnyIsBot(ent), static_cast<std::uint32_t>(level.time));
+    FunnyHumanOutcome(out, medicRequest ? "voice_medic" : "voice_ammo");
+}
+void FunnyHumanOnObjective(gentity_t* actor) {
+    if (!FunnyHumanSystems()) return;
+    FunnyHumanRefresh();
+    FunnyHumanEnsureBots();
+    const int slot = actor ? actor->s.number : -1;
+    const auto out = parazit::aihuman::OnObjective(aiHuman, slot, actor && FunnyIsBot(actor),
+        static_cast<std::uint32_t>(level.time));
+    FunnyHumanOutcome(out, "objective");
+}
+void FunnyHumanOnRoundEnd(int winningTeam) {
+    if (!FunnyHumanSystems()) return;
+    FunnyHumanRefresh();
+    FunnyHumanEnsureBots();
+    const auto out = parazit::aihuman::OnRoundEnd(aiHuman, winningTeam,
+        static_cast<std::uint32_t>(level.time));
+    FunnyHumanOutcome(out, "round_end");
+}
+void G_ParazitAIHumanResetProfiles() {
+    FunnyHumanClearAll();
+    G_Printf("PARAZIT AIHuman profiles reset; systems=%u\n", aiHuman.systems);
+}
+void G_ParazitAIHumanStatus() {
+    if (!aiHuman.initialized) FunnyHumanRefresh();
+    if (!aiHuman.initialized) return;
+    G_Printf("AIHuman version=4.1.0 mask=%u enabled=%d/%d kills=%d deaths=%d revives=%d objectives=%d support=%d challenge_kind=%d challenge_progress=%d/%d challenge_active=%d story_ready=%d story_shown=%d\n",
+        aiHuman.systems, aiHuman.enabledCount, parazit::aihuman::SystemCount, aiHuman.totalKills,
+        aiHuman.totalDeaths, aiHuman.totalRevives, aiHuman.totalObjectives, aiHuman.totalSupport,
+        aiHuman.challenge.kind, aiHuman.challenge.progress, aiHuman.challenge.target,
+        aiHuman.challenge.active ? 1 : 0, aiHuman.storyReady ? 1 : 0, aiHuman.storyShown ? 1 : 0);
+    char counters[600]; counters[0] = '\0';
+    for (int i = 0; i < parazit::aihuman::SystemCount && i < 20; ++i) {
+        const auto system = static_cast<parazit::aihuman::System>(i);
+        if (!(aiHuman.systems & (1u << i))) continue;
+        char item[64];
+        Com_sprintf(item, sizeof(item), "%s%s=%u", counters[0] ? " " : "",
+            parazit::aihuman::SystemKey(system), aiHuman.emitCount[static_cast<std::size_t>(i)]);
+        if (std::strlen(counters) + std::strlen(item) < sizeof(counters)) std::strcat(counters, item);
+    }
+    G_Printf("AIHuman emits: %s\n", counters[0] ? counters : "none");
+    for (int i = 0; i < level.maxclients && i < MAX_CLIENTS && i < parazit::aihuman::MaxSlots; ++i) {
+        if (!FunnyIsBot(&g_entities[i]) || !aiHuman.bots[i].initialized) continue;
+        const auto& bot = aiHuman.bots[i];
+        G_Printf("AIHuman profile slot=%d kills=%d deaths=%d revives=%d objectives=%d ammo=%d medic=%d chats=%d rounds=%d evolution=%d adaptation=%d aggression=%d sociability=%d caution=%d loyalty=%d humor=%d focus=%d\n",
+            i, bot.profile.kills, bot.profile.deaths, bot.profile.revives, bot.profile.objectives,
+            bot.profile.ammo, bot.profile.medic, bot.profile.chats, bot.profile.rounds,
+            bot.evolutionSteps, bot.adaptationSteps, bot.traits.aggression, bot.traits.sociability,
+            bot.traits.caution, bot.traits.loyalty, bot.traits.humor, bot.traits.focus);
+    }
+}
+
 void G_ParazitFunnyBotRecap() {
     funnyConversation = FunnyConversationState{};
     const bool recapEnabled = (funny::Modes(g_parazitFunnyBots.integer) & funny::Recap) != 0;
@@ -5018,11 +5353,13 @@ void G_ParazitFunnyBotRoundEnd(int winningTeam) {
     if (winnerBot >= 0) FunnyEmitEvent(funny::FunnyEvent::Victory, winnerBot, nullptr, "round_end", true, true);
     if (loserBot >= 0) FunnyEmitEvent(funny::FunnyEvent::Defeat, loserBot, nullptr, "round_end", true, true);
     if (anyBot >= 0) FunnyEmitEvent(funny::FunnyEvent::Intermission, anyBot, nullptr, "intermission", true, true);
+    FunnyHumanOnRoundEnd(winningTeam);
     FunnyLog(1, "EVENT=ROUND_END WINNING_TEAM=%d WINNER_BOT=%d LOSER_BOT=%d", winningTeam, winnerBot, loserBot);
 }
 
 void G_ParazitFunnyBotTick() {
     FunnyTickConversation();
+    FunnyHumanTick();
     const int modes = funny::Modes(g_parazitFunnyBots.integer);
     if (funnyMapEnded && cvars::gameState.ivalue == GS_INTERMISSION &&
         static_cast<std::uint32_t>(level.time) >= funnyMapEndNextTry) {
@@ -5073,7 +5410,7 @@ void G_ParazitFunnyBotStatus() {
         if (!FunnyClient(ent)) continue;
         if (FunnyIsBot(ent)) ++bots; else ++humans;
     }
-    G_Printf("FunnyBot version=4.0.5 flags=%d modes=%d recap=%d live_chat=%d hop=%d personalities=%d gestures=%d custom_sounds=%d\n",
+    G_Printf("FunnyBot version=4.1.0 flags=%d modes=%d recap=%d live_chat=%d hop=%d personalities=%d gestures=%d custom_sounds=%d\n",
         rawFlags, modes, (modes & funny::Recap) ? 1 : 0, (modes & funny::LiveChat) ? 1 : 0,
         (modes & funny::CelebrationHop) ? 1 : 0, (modes & funny::Personalities) ? 1 : 0,
         (modes & funny::Gestures) ? 1 : 0, (modes & funny::CustomSounds) ? 1 : 0);
@@ -5143,4 +5480,5 @@ void G_ParazitFunnyBotStatus() {
             FunnyRemaining(funnySoundStamps[static_cast<std::size_t>(i)], now, 60000),
             FunnyRemaining(funnyPlayDeadStamps[static_cast<std::size_t>(i)], now, 30000));
     }
+    G_ParazitAIHumanStatus();
 }

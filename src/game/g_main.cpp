@@ -621,6 +621,24 @@ vmCvar_t        g_parazitMapRating;
 vmCvar_t        g_parazitPerfStats;
 vmCvar_t        g_parazitFunnyBots;
 vmCvar_t        g_parazitAIAssistant;
+vmCvar_t        g_parazitAIOllama;
+vmCvar_t        g_parazitAIOllamaModel;
+vmCvar_t        g_parazitAIHumanGameplay;
+vmCvar_t        g_parazitAITacticalCommander;
+vmCvar_t        g_parazitAINaturalChat;
+vmCvar_t        g_parazitAIRecognition;
+vmCvar_t        g_parazitAIArguments;
+vmCvar_t        g_parazitAIDynamicSound;
+vmCvar_t        g_parazitAICommentator;
+vmCvar_t        g_parazitAIIntermission;
+vmCvar_t        g_parazitAIHumanReactions;
+vmCvar_t        g_parazitAILearning;
+vmCvar_t        g_parazitAIChallenges;
+vmCvar_t        g_parazitAIHabits;
+vmCvar_t        g_parazitAIPersonalityEvolution;
+vmCvar_t        g_parazitAIProfile;
+vmCvar_t        g_parazitAIAdmin;
+vmCvar_t        g_parazitAIStory;
 vmCvar_t        g_parazitFunnyBotChance;
 vmCvar_t        g_parazitFunnyBotInterval;
 vmCvar_t        g_parazitFunnyBotLanguage;
@@ -944,7 +962,25 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitPerfStats, "g_parazitPerfStats", "0", CVAR_ARCHIVE },
     { &g_parazitFunnyBots, "g_parazitFunnyBots", "0", CVAR_ARCHIVE },
     { &g_parazitAIAssistant, "g_parazitAIAssistant", "0", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAIOllama, "g_parazitAIOllama", "0", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAIOllamaModel, "g_parazitAIOllamaModel", "qwen2.5:1.5b", CVAR_ARCHIVE | CVAR_LATCH },
     { NULL, "parazit_aiAssistant", "0", CVAR_SERVERINFO | CVAR_ROM },
+    { &g_parazitAIHumanGameplay, "g_parazitAIHumanGameplay", "0", CVAR_ARCHIVE },
+    { &g_parazitAITacticalCommander, "g_parazitAITacticalCommander", "0", CVAR_ARCHIVE },
+    { &g_parazitAINaturalChat, "g_parazitAINaturalChat", "0", CVAR_ARCHIVE },
+    { &g_parazitAIRecognition, "g_parazitAIRecognition", "0", CVAR_ARCHIVE },
+    { &g_parazitAIArguments, "g_parazitAIArguments", "0", CVAR_ARCHIVE },
+    { &g_parazitAIDynamicSound, "g_parazitAIDynamicSound", "0", CVAR_ARCHIVE },
+    { &g_parazitAICommentator, "g_parazitAICommentator", "0", CVAR_ARCHIVE },
+    { &g_parazitAIIntermission, "g_parazitAIIntermission", "0", CVAR_ARCHIVE },
+    { &g_parazitAIHumanReactions, "g_parazitAIHumanReactions", "0", CVAR_ARCHIVE },
+    { &g_parazitAILearning, "g_parazitAILearning", "0", CVAR_ARCHIVE },
+    { &g_parazitAIChallenges, "g_parazitAIChallenges", "0", CVAR_ARCHIVE },
+    { &g_parazitAIHabits, "g_parazitAIHabits", "0", CVAR_ARCHIVE },
+    { &g_parazitAIPersonalityEvolution, "g_parazitAIPersonalityEvolution", "0", CVAR_ARCHIVE },
+    { &g_parazitAIProfile, "g_parazitAIProfile", "0", CVAR_ARCHIVE },
+    { &g_parazitAIAdmin, "g_parazitAIAdmin", "0", CVAR_ARCHIVE },
+    { &g_parazitAIStory, "g_parazitAIStory", "0", CVAR_ARCHIVE },
     { &g_parazitFunnyBotChance, "g_parazitFunnyBotChance", "25", CVAR_ARCHIVE },
     { &g_parazitFunnyBotInterval, "g_parazitFunnyBotInterval", "20000", CVAR_ARCHIVE },
     { &g_parazitFunnyBotLanguage, "g_parazitFunnyBotLanguage", "5", CVAR_ARCHIVE },

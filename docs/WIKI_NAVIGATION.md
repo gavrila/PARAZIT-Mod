@@ -19,3 +19,6 @@ The Wiki workflow preserves unmanaged pages and the existing Home content.
 It verifies the generated pages in a fresh checkout after pushing to the actual
 Wiki repository. A successful preview or local Markdown render alone does not
 satisfy the release gate.
+
+
+4.1.0 AI documentation: [AI Runtime](AI_RUNTIME.md) | [AI Assistant](AI_ASSISTANT.md) | [Ollama fallback](AI_OLLAMA.md) | [Human-like AI](HUMAN_AI.md) | [Windows validation](development/4.1.0-windows-validation.md) | [Status](development/4.1.0-status.md).

@@ -1,5 +1,8 @@
 # Français — Premiers pas
 
+4.1.0 AI: [Game Assistant](../AI_ASSISTANT.md) | [Ollama](../AI_OLLAMA.md) | [Human-like AI](../HUMAN_AI.md) | [Runtime](../AI_RUNTIME.md).
+
+
 [English](../en/index.md) · [Deutsch](../de/index.md) · [Română](../ro/index.md) · [Magyar](../hu/index.md) · [Polski](../pl/index.md) · [Français](../fr/index.md)
 
 Téléchargez les fichiers client et serveur de la même version dans Releases. Les joueurs utilisent PARAZIT Options. Les administrateurs modifient parazit.cfg pour le serveur et przac_forcecvar.cfg pour les valeurs client imposées.

@@ -4,9 +4,18 @@
 #include <memory>
 namespace parazit { namespace assistant {
 namespace { std::unique_ptr<ai::Queue> queue; }
-bool StartBridge() {
+bool StartBridge(const std::string& ollamaModel) {
     if(queue) return true;
-    try { queue=std::make_unique<ai::Queue>([](const ai::Request& r,ai::Clock::time_point deadline,const std::atomic<bool>& cancel,std::string& text){return ai::LocalCompletion(8089,r,deadline,cancel,text);}); }
+    try {
+        const std::string model=ollamaModel;
+        queue=std::make_unique<ai::Queue>([model](const ai::Request& r,ai::Clock::time_point deadline,const std::atomic<bool>& cancel,std::string& text){
+            if(ai::LocalCompletion(8089,r,deadline,cancel,text)) return true;
+            // Optional loopback Ollama fallback for constrained selection only.
+            if(!model.empty() && r.selectionOnly && ai::Clock::now()+std::chrono::milliseconds(250)<deadline)
+                return ai::LocalOllamaCompletion(11434,model,r,deadline,cancel,text);
+            return false;
+        });
+    }
     catch(...) {return false;}
     return true;
 }
@@ -25,7 +34,7 @@ std::vector<Reply> PollBridge(){
 } }
 #else
 namespace parazit { namespace assistant {
-bool StartBridge(){return false;} void StopBridge(){}
+bool StartBridge(const std::string&){return false;} void StopBridge(){}
 std::uint64_t SubmitSelection(std::uint64_t,int,std::uint64_t,const std::string&){return 0;}
 std::vector<Reply> PollBridge(){return {};}
 } }

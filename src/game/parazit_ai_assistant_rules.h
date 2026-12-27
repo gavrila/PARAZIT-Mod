@@ -2,6 +2,7 @@
 #define PARAZIT_AI_ASSISTANT_RULES_H
 #include "parazit_ai_knowledge.h"
 #include <array>
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -61,10 +62,11 @@ inline std::string Local(Language lang, const std::array<const char*,4>& texts) 
     const auto n=static_cast<size_t>(lang); return texts[n<4?n:0];
 }
 inline std::string Help(Language l) {
-    return Local(l,{{"Ask privately: !ai [en/ro/hu/pl] question. !aicvar FPS | !aibind playdead | !aiconfig backup | !aimap | !aiobjective",
-        "Intreaba privat: !ai ro intrebare. !aicvar FPS | !aibind playdead | !aiconfig backup | !aimap | !aiobjective",
-        "Privat kerdes: !ai hu kerdes. !aicvar FPS | !aibind playdead | !aiconfig backup | !aimap | !aiobjective",
-        "Pytaj prywatnie: !ai pl pytanie. !aicvar FPS | !aibind playdead | !aiconfig backup | !aimap | !aiobjective"}});
+    return Local(l,{{
+        "Private help: !ai [en/ro/hu/pl] question. !aicvar FPS | !aibind playdead | !aiconfig backup | !aimap | !aiobjective | !aifunny. Topics: objectives, maps, classes, weapons, CVARs, config, binds, HUD, audio, network, version.",
+        "Ajutor privat: !ai ro intrebare. !aicvar FPS | !aibind playdead | !aiconfig backup | !aimap | !aiobjective | !aifunny. Teme: obiective, harti, clase, arme, CVAR-uri, config, binds, HUD, audio, retea, versiune.",
+        "Privat segitseg: !ai hu kerdes. !aicvar FPS | !aibind playdead | !aiconfig backup | !aimap | !aiobjective | !aifunny. Temak: celok, terkep, osztalyok, fegyverek, CVAR-ok, config, binds, HUD, hang, halozat, verzio.",
+        "Prywatna pomoc: !ai pl pytanie. !aicvar FPS | !aibind playdead | !aiconfig backup | !aimap | !aiobjective | !aifunny. Tematy: cele, mapy, klasy, bronie, CVAR, config, binds, HUD, audio, siec, wersja."}});
 }
 inline std::string Unknown(Language l) { return Local(l,{{"I have no verified answer for this question. Try !aihelp or name the setting/class.","Nu am un raspuns verificat. Incearca !aihelp sau numele setarii/clasei.","Nincs ellenorzott valaszom. Probald: !aihelp vagy a beallitas/osztaly neve.","Nie mam sprawdzonej odpowiedzi. Sprobuj !aihelp lub podaj nazwe ustawienia/klasy."}}); }
 inline std::string RoleAnswer(Role r, Language l) {
@@ -78,23 +80,65 @@ inline std::string RoleAnswer(Role r, Language l) {
     }
 }
 inline Role DetectRole(std::string_view s) {
-    if(Word(s,"medic")||Word(s,"medyk")||Word(s,"revive")||Word(s,"resusciteaza")||Word(s,"syringe")) return Role::Medic;
-    if(Word(s,"engineer")||Word(s,"inginer")||Word(s,"inzynier")||Word(s,"pliers")) return Role::Engineer;
-    if(Word(s,"ammo")||Word(s,"munitie")||Word(s,"ammunition")||Word(s,"field ops")||Word(s,"artillery")) return Role::FieldOps;
-    if(Word(s,"covert ops")||Word(s,"disguise")) return Role::CovertOps;
-    if(Word(s,"soldier")||Word(s,"soldat")) return Role::Soldier;
+    if(Word(s,"medic")||Word(s,"medyk")||Word(s,"revive")||Word(s,"revives")||Word(s,"resusciteaza")||
+       Word(s,"reanimeaza")||Word(s,"vindeca")||Word(s,"orvos")||Word(s,"gyogyit")||
+       Word(s,"syringe")||Word(s,"lekarz")) return Role::Medic;
+    if(Word(s,"engineer")||Word(s,"inginer")||Word(s,"inzynier")||Word(s,"pliers")||Word(s,"cleste")||
+       Word(s,"szerelo")||Word(s,"epit")) return Role::Engineer;
+    if(Word(s,"ammo")||Word(s,"munitie")||Word(s,"amunicja")||Word(s,"ammunition")||
+       Word(s,"loszer")||Word(s,"loszert")||Word(s,"field ops")||Word(s,"artillery")) return Role::FieldOps;
+    if(Word(s,"covert ops")||Word(s,"deghizare")||Word(s,"disguise")) return Role::CovertOps;
+    if(Word(s,"soldier")||Word(s,"soldat")||Word(s,"katona")) return Role::Soldier;
     return Role::None;
 }
+inline bool AllowedTopic(Route route, Topic topic) {
+    switch (route) {
+    case Route::Ask: return true;
+    case Route::Cvar: return topic == Topic::ClientCvar || topic == Topic::ServerCvar;
+    case Route::Bind: return topic == Topic::Bind;
+    case Route::Config: return topic == Topic::Config;
+    case Route::Map: return topic == Topic::Map;
+    case Route::Funny: return topic == Topic::Command || topic == Topic::Feature ||
+        topic == Topic::Guide || topic == Topic::ServerCvar;
+    default: return false;
+    }
+}
+
 inline const ai::knowledge::Fact* FindFact(const Query& q) {
     const auto s=Lower(q.text);
-    const auto allowed=[&](Topic t){return q.route==Route::Ask || (q.route==Route::Cvar&&(t==Topic::ClientCvar||t==Topic::ServerCvar)) || (q.route==Route::Bind&&t==Topic::Bind) || (q.route==Route::Config&&t==Topic::Config);};
-    for(const auto& fact:ai::knowledge::Facts) if(allowed(fact.topic)&&Word(s,Lower(fact.key))) return &fact;
-    if(allowed(Topic::ClientCvar)) {
-        if(Word(s,"fps")) return ai::knowledge::Find(Topic::ClientCvar,"cg_drawFPS");
-        if(Word(s,"fov")) return ai::knowledge::Find(Topic::ClientCvar,"cg_fov");
-        if(Word(s,"lagometer")) return ai::knowledge::Find(Topic::ClientCvar,"cg_lagometer");
-        if(Word(s,"compass")||Word(s,"busola")) return ai::knowledge::Find(Topic::ClientCvar,"cg_drawCompass");
+    const auto allowed=[&](Topic t){return AllowedTopic(q.route, t);};
+    struct Alias { const char* word; Topic topic; const char* key; };
+    static constexpr std::array<Alias,32> aliases{{
+        {"fps",Topic::ClientCvar,"cg_drawFPS"},{"fps",Topic::Guide,"fps"},
+        {"fov",Topic::ClientCvar,"cg_fov"},{"lagometer",Topic::ClientCvar,"cg_lagometer"},
+        {"compass",Topic::ClientCvar,"cg_drawCompass"},{"busola",Topic::ClientCvar,"cg_drawCompass"},
+        {"hud",Topic::Guide,"hud"},{"audio",Topic::Guide,"audio"},{"sound",Topic::Guide,"audio"},
+        {"network",Topic::Guide,"network"},{"ping",Topic::Guide,"network"},
+        {"optimization",Topic::Guide,"optimization"},{"optimize",Topic::Guide,"optimization"},
+        {"version",Topic::Version,"version"},{"verzio",Topic::Version,"version"},
+        {"funnybot",Topic::Feature,"funnybot"},{"funny",Topic::Feature,"funnybot"},
+        {"gavrila",Topic::Feature,"gavrila"},{"assistant",Topic::Feature,"aiassistant"},
+        {"ollama",Topic::Feature,"ollama"},{"antirush",Topic::Feature,"antirush"},
+        {"mapvote",Topic::Feature,"mapvote"},{"playdead",Topic::Feature,"playdead"},
+        {"medic",Topic::Class,"medic"},{"engineer",Topic::Class,"engineer"},
+        {"fieldops",Topic::Class,"fieldops"},{"covertops",Topic::Class,"covertops"},
+        {"soldier",Topic::Class,"soldier"},{"panzerfaust",Topic::Weapon,"panzerfaust"},
+        {"mp40",Topic::Weapon,"mp40"},{"thompson",Topic::Weapon,"thompson"},
+        {"syringe",Topic::Weapon,"syringe"}
+    }};
+    // Prefer curated topic aliases (for example FPS -> cg_drawFPS) before the
+    // generic generated key scan so a Guide key cannot shadow a CVAR intent.
+    for(const auto& alias:aliases) if(allowed(alias.topic)&&Word(s,alias.word)) {
+        if(const auto* fact=ai::knowledge::Find(alias.topic,alias.key)) return fact;
     }
+    for(const auto& fact:ai::knowledge::Facts) if(allowed(fact.topic)&&Word(s,Lower(fact.key))) return &fact;
+    return nullptr;
+}
+
+inline const ai::knowledge::Fact* FindMap(std::string_view text) {
+    const auto lower=Lower(text);
+    for(const auto& fact:ai::knowledge::Facts)
+        if(fact.topic==Topic::Map&&Word(lower,Lower(fact.key))) return &fact;
     return nullptr;
 }
 inline bool NeedsClassSelection(std::string_view s) {
@@ -105,5 +149,26 @@ inline Role SelectedRole(std::string_view id) { return id.size()==1 && id[0]>='A
 inline std::string SelectionPrompt(std::string_view question) {
     return "Choose one role answer ID for the question. A Medic heals/revives. B Engineer repairs/builds objectives. C Field Ops supplies ammo. D Covert Ops disguise/recon. E Soldier heavy weapons. F unknown/not relevant. Question: " + std::string(question);
 }
+inline bool IsRoleId(std::string_view id) { return id.size()==1 && id[0]>='A' && id[0]<='F'; }
+// Small bounded TTL cache for successful constrained selections. Keeps the
+// model call asynchronous while repeated identical questions stay instant.
+struct SelectionCacheEntry { std::string key; char choice=0; std::uint32_t time=0; };
+struct SelectionCache {
+    static constexpr std::size_t Capacity=16;
+    static constexpr std::uint32_t TtlMs=300000;
+    std::array<SelectionCacheEntry,Capacity> entries{};
+    std::size_t next=0;
+    char Get(const std::string& key,std::uint32_t now) const {
+        for(const auto& e:entries)
+            if(!e.key.empty()&&e.key==key&&now>=e.time&&now-e.time<TtlMs) return e.choice;
+        return 0;
+    }
+    void Put(const std::string& key,char choice,std::uint32_t now){
+        if(key.empty()||choice<'A'||choice>'F') return;
+        for(auto& e:entries) if(e.key==key){e.choice=choice;e.time=now;return;}
+        entries[next]={key,choice,now}; next=(next+1)%Capacity;
+    }
+    void Clear(){for(auto& e:entries) e=SelectionCacheEntry{}; next=0;}
+};
 } }
 #endif

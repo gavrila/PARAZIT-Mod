@@ -75,6 +75,54 @@ bool Parse(const std::string& body, int tokenLimit, std::string& content) {
     return !content.empty() && content.size() <= ResponseLimit * 3;
 }
 
+std::string OllamaPayload(const std::string& model, const Request& request) {
+    Json::Value root;
+    root["model"] = model;
+    root["stream"] = false;
+    // Thinking models otherwise spend the tiny A-F budget on hidden reasoning.
+    root["think"] = false;
+    root["prompt"] = "Select exactly one permitted answer ID (A-F) for this request. " + request.prompt;
+    Json::Value options;
+    options["num_predict"] = request.maxTokens;
+    options["temperature"] = 0.0;
+    root["options"] = options;
+    Json::StreamWriterBuilder writer;
+    writer["indentation"] = "";
+    return Json::writeString(writer, root);
+}
+
+bool ParseOllama(const std::string& body, std::string& content) {
+    if (body.empty() || body.size() > MaxBody) return false;
+    Json::CharReaderBuilder builder;
+    builder["collectComments"] = false;
+    builder["allowComments"] = false;
+    builder["strictRoot"] = true;
+    builder["failIfExtra"] = true;
+    builder["rejectDupKeys"] = true;
+    builder["stackLimit"] = 32;
+    std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+    Json::Value root;
+    if (!reader->parse(body.data(), body.data() + body.size(), &root, nullptr) ||
+        !root.isObject() || !root["done"].isBool() || !root["done"].asBool() ||
+        !root["response"].isString()) return false;
+    std::string value = root["response"].asString();
+    while (!value.empty() && (value.back() == '\n' || value.back() == '\r' || value.back() == ' ' || value.back() == '\t'))
+        value.pop_back();
+    while (!value.empty() && (value.front() == '\n' || value.front() == '\r' || value.front() == ' ' || value.front() == '\t'))
+        value.erase(value.begin());
+    if (value.size() != 1 || value[0] < 'A' || value[0] > 'F') return false;
+    content = value;
+    return true;
+}
+
+bool ValidModelName(const std::string& model) {
+    if (model.empty() || model.size() > 64) return false;
+    for (unsigned char c : model)
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+              (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.' || c == ':')) return false;
+    return true;
+}
+
 #if defined(_WIN32)
 
 // Asynchronous WinHTTP follows the existing VPN worker lifecycle pattern.
@@ -127,7 +175,7 @@ struct AsyncRequest {
     }
 };
 
-bool Post(int port, const std::string& payload, Clock::time_point deadline,
+bool Post(int port, const std::string& path, const std::string& payload, Clock::time_point deadline,
           const std::atomic<bool>& cancelled, std::string& body) {
     Handle session(WinHttpOpen(L"PARAZIT Local AI", WINHTTP_ACCESS_TYPE_NO_PROXY,
         WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC));
@@ -137,7 +185,8 @@ bool Post(int port, const std::string& payload, Clock::time_point deadline,
     if (!connection.value) return false;
     Completion completion;
     char buffer[8192];
-    AsyncRequest request{WinHttpOpenRequest(connection.value, L"POST", L"/v1/chat/completions",
+    const std::wstring widePath(path.begin(), path.end());
+    AsyncRequest request{WinHttpOpenRequest(connection.value, L"POST", widePath.c_str(),
         nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, 0), completion};
     if (!request.value) return false;
     if (WinHttpSetStatusCallback(request.value, Completion::Callback,
@@ -198,7 +247,7 @@ int CheckProgress(void* context, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
     return state.cancelled.load() || Clock::now() >= state.deadline ? 1 : 0;
 }
 
-bool Post(int port, const std::string& payload, Clock::time_point deadline,
+bool Post(int port, const std::string& path, const std::string& payload, Clock::time_point deadline,
           const std::atomic<bool>& cancelled, std::string& body) {
     static std::once_flag init;
     static CURLcode initialized = CURLE_FAILED_INIT;
@@ -212,7 +261,7 @@ bool Post(int port, const std::string& payload, Clock::time_point deadline,
     std::unique_ptr<curl_slist, decltype(&curl_slist_free_all)> headers(
         curl_slist_append(nullptr, "Content-Type: application/json"), curl_slist_free_all);
     if (!headers) return false;
-    const std::string url = "http://127.0.0.1:" + std::to_string(port) + "/v1/chat/completions";
+    const std::string url = "http://127.0.0.1:" + std::to_string(port) + path;
     Progress progress{cancelled, deadline};
     auto* curl = handle.get();
     // Reject redirects and explicitly disable proxy environment settings.
@@ -248,9 +297,26 @@ bool LocalCompletion(int port, const Request& request, Clock::time_point deadlin
         request.maxTokens < 1 || request.maxTokens > 60 || cancelled.load() || Clock::now() >= deadline)
         return false;
     std::string body;
-    if (!Post(port, Payload(request), std::min(deadline, Clock::now() + std::chrono::seconds(15)), cancelled, body))
+    if (!Post(port, "/v1/chat/completions", Payload(request),
+              std::min(deadline, Clock::now() + std::chrono::seconds(15)), cancelled, body))
         return false;
     if (!Parse(body, request.maxTokens, content)) { content.clear(); return false; }
+    return !cancelled.load() && Clock::now() < deadline;
+}
+
+bool LocalOllamaCompletion(int port, const std::string& model, const Request& request,
+                           Clock::time_point deadline, const std::atomic<bool>& cancelled,
+                           std::string& content) {
+    content.clear();
+    if (port < 1024 || port > 65535 || !ValidModelName(model) || !request.selectionOnly ||
+        request.prompt.empty() || request.prompt.size() > PromptLimit ||
+        request.maxTokens < 1 || request.maxTokens > 4 || cancelled.load() || Clock::now() >= deadline)
+        return false;
+    std::string body;
+    if (!Post(port, "/api/generate", OllamaPayload(model, request),
+              std::min(deadline, Clock::now() + std::chrono::seconds(15)), cancelled, body))
+        return false;
+    if (!ParseOllama(body, content)) { content.clear(); return false; }
     return !cancelled.load() && Clock::now() < deadline;
 }
 

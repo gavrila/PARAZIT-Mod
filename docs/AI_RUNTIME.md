@@ -18,7 +18,7 @@ the game**. No live server is modified by any command in this guide.
 | Runtime | 2 threads, 2 batch threads, 2048 context, one inference slot, zero GPU layers (`--threads` 1-8 is accepted for measured scaling; the default and supported baseline remain 2) |
 | Endpoint | `127.0.0.1:8089`, no public listener, no web UI, no inference request logs |
 | Request budget (benchmark) | 60 generated tokens, 15-second socket timeout |
-| Optional backend | Ollama, pending adapter and validation |
+| Optional backend | Ollama loopback fallback for constrained class-ID selection only; see [AI_OLLAMA.md](AI_OLLAMA.md) |
 
 The pinned versions are a reproducible initial test baseline, not a claim that
 they are the newest or that they have passed a security audit. Future upgrades
@@ -100,9 +100,14 @@ it is not proof of answer accuracy or ET compatibility. See
 [Windows validation](development/4.1.0-windows-validation.md) and
 [development status](development/4.1.0-status.md).
 
-The standalone native worker/transport and 21-entry localized help catalog now exist and are covered by isolated tests. They are **not wired to the game**. For the game integration, the worker must use a hard total deadline, a bounded
-priority queue, main-thread-only delivery after map/client identity validation,
-and a deterministic fallback without model access. The model cannot execute
+The standalone native worker/transport and generated source-verified help
+catalog are wired to the optional Game Assistant (`docs/AI_ASSISTANT.md`) and
+the 20 deterministic human-like extensions (`docs/HUMAN_AI.md`), covered by
+isolated unit/mock tests and Windows ET 2.60b runtime validation. The worker
+uses a hard total deadline, a bounded priority queue, main-thread-only delivery
+after map/client identity validation, a bounded selection cache and a
+deterministic fallback without model access. Optional Ollama fallback is
+loopback-only and narrow (`docs/AI_OLLAMA.md`). The model cannot execute
 commands, select unauthorized sounds, access secrets, change gameplay directly,
-or provide hidden enemy positions. Do not expose the inference listener to
+or provide hidden enemy positions. Do not expose either inference listener to
 the LAN or internet.

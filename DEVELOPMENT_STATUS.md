@@ -1,3 +1,42 @@
+# PARAZIT-Mod 4.1.0 — current development status
+
+**Checkpoint:** 2026-12-27, branch `parazit-4.1.0-development` (version metadata
+4.1.0, `releaseChannel = experimental`, unreleased). Persistent current files: [IMPLEMENTATION_CHECKLIST.md](IMPLEMENTATION_CHECKLIST.md),
+[TEST_REPORT.md](TEST_REPORT.md), [BUILD_REPORT.md](BUILD_REPORT.md),
+[RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+- Integrated Codex Windows baseline (`881fec1`) and assistant prototype
+  (`9ece6aa`, `77971a7`) into the development branch without losing local work.
+- Implemented generated source-verified AI knowledge base (>1,100 entries),
+  expanded Game Assistant routes (EN/RO/HU/PL, private, read-only), optional
+  loopback Ollama fallback, bounded selection cache, and 20 independently
+  configurable deterministic human-like AI systems with new CVARs, status/reset
+  commands, generated configs/docs and tests.
+- Windows validation: llama.cpp/Qwen build and exact hash PASS; 1/2/4-thread
+  benchmark and fault recovery PASS; x86/x64 module builds and CTest 39/39 PASS;
+  Sphinx and configuration tests PASS; ET 2.60b isolated runtime with built x86
+  qagame, 12 Omni-Bot bots, real client, AIHuman 20/20 logs and assistant chat
+  route smoke checks PASS.
+- Final candidate 15-minute ET 2.60b run: 904.4 s, 45 samples (41 strict
+  steady-state; 4 transient map-load/intermission parser samples, server/client
+  alive), 0 fatal/error lines, two real map transitions (radar->oasis natural,
+  oasis->radar forced manually after one harness RCON map command dropped),
+  server WS 103.6-112.0 MB, client WS 226.0-251.3 MB, llama 1.10-1.11 GB;
+  AIHuman 20/20, 80 lines, 12 profiles; toggle 6/20 (0 lines/12 s) -> 20/20
+  (6 lines/12 s), reset verified; primary class selection answered Medic then
+  Engineer after stop/restart; HUD screenshots show ONLINE and HELP states at
+  800x600. Warm repeated Ollama 4B probe 0.85-1.38 s; fresh 4B prompt exceeded
+  15 s and failed closed to deterministic unknown, server healthy.
+- Open blockers (not PASS): audible audio/full 16:9+ultrawide visual review;
+  approved distressed wordmark texture (tricolor text fallback shipped);
+  physical i7-3770/Debian 13 game-runtime staging; ET Legacy 2.86.2 startup
+  exit code 11 on this host (ET 2.60b used).
+- Next action: push/verify exact-candidate CI, then keep 4.1.0 experimental
+  until the open gates are completed; do not publish Stable or touch
+  main/production until then.
+
+---
+
 # fix/przac-antivirus-3.2.6 (PR #26)
 
 ## 3.2.6 Stable final validation status

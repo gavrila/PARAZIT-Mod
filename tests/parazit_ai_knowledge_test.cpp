@@ -16,6 +16,16 @@ int main() {
     assert(Answer(Topic::Bind, "playdead", Language::English).find("P for Play Dead") != std::string::npos);
     assert(Answer(Topic::Config, "backup", Language::English).find("/writeconfig") != std::string::npos);
     assert(Answer(Topic::Bind, "secret", static_cast<Language>(100)).empty());
+    // Generated source-verified catalog: classes, weapons, maps, commands,
+    // guides, features, version and public CVAR registrations.
+    assert(Answer(Topic::Class, "medic", Language::English).find("syringe") != std::string::npos);
+    assert(Answer(Topic::Weapon, "panzerfaust", Language::English).find("anti-tank") != std::string::npos);
+    assert(Answer(Topic::Map, "radar", Language::English).find("radar") != std::string::npos);
+    assert(Answer(Topic::Version, "version", Language::English).find("PARAZIT-Mod") != std::string::npos);
+    assert(Answer(Topic::Guide, "fps", Language::Romanian).find("cg_drawFPS") != std::string::npos);
+    assert(Find(Topic::ClientCvar, "cg_parazitAIAssistantHUD") != nullptr);
+    assert(Find(Topic::ServerCvar, "g_parazitAIAssistant") != nullptr);
+    assert(Find(Topic::ServerCvar, "g_unknown_public_cvar") == nullptr);
     // Deterministic, localized offline fallback for unknown keys (no model call).
     assert(Answer(Topic::ClientCvar, "cg_unknown", Language::English) ==
            "No verified public help entry for that setting.");

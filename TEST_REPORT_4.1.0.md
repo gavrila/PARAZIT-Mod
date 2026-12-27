@@ -1,5 +1,10 @@
 # PARAZIT-Mod 4.1.0 test report — development only
 
+> **Current state:** The top sections are the historical Debian/Codex baseline
+> (`1c50f67`, 37 CTest cases). The current implementation extension validation
+> (39 CTest cases on x86/x64, Windows ET 2.60b assistant/AIHuman/Ollama runtime)
+> is recorded at the end of this file and in `TEST_REPORT.md`.
+
 ## Executed on Debian 13 x86-64 (Codex checkpoint `1c50f67`)
 
 - PASS: verified llama.cpp source pin and Qwen GGUF hash/size.
@@ -99,3 +104,75 @@ The tested worktree was synced to `1c50f67` first (fast-forward from
 
 No release is approved by this report. Prior 4.0.5 evidence remains historical
 and is not represented as a new 4.1.0 runtime PASS.
+
+
+## 4.1.0 implementation extension validation (2026-12-27)
+
+Executed on the Windows validation host and in the current worktree; detailed
+logs/metrics remain local or in `docs/development/4.1.0-windows-validation.md`.
+
+- PASS: MSVC x86/x64 Release builds of `qagame`, `cgame`, `ui`; CTest
+  **39/39 on x86 and 39/39 on x64**, including `parazit_ai_assistant_rules`,
+  `parazit_ai_human`, `parazit_ai_knowledge`, `parazit_ai_knowledge_source`,
+  `parazit_ai_http_mock` (WinHTTP + Ollama `/api/generate`), `parazit_ai_queue`
+  and `parazit_ai_runtime_mock`.
+- PASS: generated knowledge catalog current (`generate_ai_knowledge.py --check`
+  equivalent), >1,100 entries 4 languages, public keys checked against docs/bind
+  templates/commands sample/map scripts, no sensitive names/unsafe bytes.
+- PASS: live Ollama `qwen3.5:4b` `/api/generate` constrained probe returned an
+  accepted letter in 0.85 s warm; closed port 65530 failed closed in 2.05 s;
+  mock tests cover valid, newline, multi-char/unsafe, `done:false`, 503 and
+  timeout; cold 4B load ~30 s exceeds the 15 s socket cap (documented limit).
+- PASS: ET 2.60b isolated runtime with built x86 qagame and real client:
+  `FunnyBot version=4.1.0`, `AIHuman version=4.1.0 mask=1048575 enabled=20/20`,
+  profiles/challenges/tactical commander/commentator/reaction/personality
+  evolution lines observed; assistant route answers logged for `!aihelp`,
+  `!aicvar cg_fov`, `!aibind playdead`, `!aiconfig backup`, `!aimap radar`,
+  `!aifunny beer`, `!ai version`, Romanian role question, `!ask ro
+  cg_drawFPS`, HUD guide and deterministic unknown fallback; no server errors.
+- PASS: configuration generators + 5 release configuration tests; extended
+  `parazit_funny_docs_test` 4/4 and `visual_docs_test` 6/6; Sphinx `-n -W
+  --keep-going` PASS.
+- PENDING/NOT TESTED: final 15-minute candidate stability, exact-candidate CI,
+  full audio/visual review, distressed wordmark texture, physical i7-3770
+  Debian staging. Not represented as PASS.
+
+
+## Final candidate 15-minute validation (2026-12-27)
+
+- **PASS (runtime stability):** 904.4 s Windows ET 2.60b isolated server +
+  real ET 2.60b client + 12 Omni-Bot bots (6 Axis / 6 Allies) with the built
+  x86 4.1.0 modules and llama.cpp primary. 41/45 samples met the strict
+  steady-state predicate; the 4 remaining samples were two map-load
+  transitions and two intermission status text-parse anomalies (server/client
+  alive, 6/6 bots + human visible on scoreboard). 0 fatal/error lines; server
+  alive at end; two real map transitions observed (`radar -> oasis` natural,
+  `oasis -> radar` forced manually after the test harness's UDP RCON `map`
+  command was dropped).
+- **PASS (resources):** server working set 103.6-112.0 MB (private
+  156.8-161.7 MB), client 226.0-251.3 MB, primary llama.cpp 1.10-1.11 GB;
+  no crash, hang, or unbounded growth.
+- **PASS (AIHuman):** `mask=1048575 enabled=20/20` at start/end; 80 AIHUMAN
+  log lines across tactical_commander (18), human_reactions (22), commentator
+  (17), challenges (11), natural_conversation (7), intermission_show (2),
+  match_story (2), arguments_drama (1); 12 bot profiles with bounded evolution
+  and challenge/story progress. Runtime toggle probe reduced the mask to
+  `enabled=6/20` with 0 AIHUMAN lines over 12 s, restored `enabled=20/20` with
+  6 lines over 12 s; `parazit_ai_reset` cleared profile counters and preserved
+  `mask=1048575`.
+- **PASS (assistant primary/recovery):** `!ai ce clasa sa aleg?` answered
+  Medic through primary llama.cpp; after llama.cpp stop/restart,
+  `!ai ce clasa imi recomanzi?` and `!ai melyik osztaly nekem valo?` answered
+  Engineer on `radar`. Client HUD screenshots verified `ONLINE` and `HELP`
+  card states and no overlap at 800x600.
+- **FAIL CLOSED (Ollama fresh prompt):** while primary was stopped, the fresh
+  Romanian class question on warm Ollama `qwen3.5:4b` exceeded the 15 s
+  deadline (fresh prompt reprocessing ~30 s) and returned the deterministic
+  unknown answer; no crash/block. Repeated-warm direct probe returned `B` in
+  0.85-1.38 s; mock HTTP scenarios all pass.
+- **NOT TESTED / BLOCKERS:** audible sound playback, 16:9/ultrawide visual
+  review, approved distressed wordmark texture, physical i7-3770/Debian 13
+  game-runtime staging. Release package/checksum/tag/GitHub Release not
+  produced; `project/info.db` remains `releaseChannel = experimental` and
+  CHANGELOG is `4.1.0 (Development; unreleased)`. Stable publication is
+  withheld until these gates are completed.

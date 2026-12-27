@@ -1,5 +1,8 @@
 # Magyar — Első lépések
 
+4.1.0 AI: [Game Assistant](../AI_ASSISTANT.md) | [Ollama](../AI_OLLAMA.md) | [Human-like AI](../HUMAN_AI.md) | [Runtime](../AI_RUNTIME.md).
+
+
 [English](../en/index.md) · [Deutsch](../de/index.md) · [Română](../ro/index.md) · [Magyar](../hu/index.md) · [Polski](../pl/index.md) · [Français](../fr/index.md)
 
 A Releases oldalról azonos verziójú kliens- és szerverfájlokat tölts le. A játékosok a PARAZIT Options menüt használják. Az adminisztrátorok a parazit.cfg fájlban állítják be a szervert, a przac_forcecvar.cfg fájlban pedig a kötelező kliensértékeket.

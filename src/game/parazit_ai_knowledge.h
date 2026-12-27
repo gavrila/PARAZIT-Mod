@@ -12,7 +12,9 @@ namespace ai {
 namespace knowledge {
 
 enum class Language { English = 0, Romanian, Hungarian, Polish };
-enum class Topic { ClientCvar, ServerCvar, Bind, Config };
+enum class Topic {
+    ClientCvar, ServerCvar, Bind, Config, Class, Weapon, Map, Command, Feature, Guide, Version
+};
 
 struct Fact {
     Topic topic;
@@ -109,6 +111,7 @@ inline constexpr Fact Facts[] = {
         "Salveaza tastele existente. Template optional: /exec parazit-bind.cfg.",
         "Eloszor mentsd a billentyuket. Opcionalis sablon: /exec parazit-bind.cfg.",
         "Najpierw zapisz klawisze. Opcjonalny szablon: /exec parazit-bind.cfg."}},
+#include "parazit_ai_knowledge_generated.inc"
 };
 
 inline bool EqualKey(std::string_view a, std::string_view b) {

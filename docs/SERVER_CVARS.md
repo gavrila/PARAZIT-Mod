@@ -253,7 +253,25 @@ Latched settings take effect after a restart.
 | `g_parazitAchPlaytimeHours` | `10` | `10` | Profile 2.0 achievement threshold: lifetime playtime hours (1-100000). |
 | `g_parazitAchPrestige` | `1` | `1` | Profile 2.0 achievement threshold: claimed prestige levels (1-100). |
 | `g_parazitAchWins` | `25` | `25` | Profile 2.0 achievement threshold: lifetime match wins (1-1000000). |
+| `g_parazitAIAdmin` | `0` | `1` | Enable read-only AI status and reset console commands (0 off, 1 on); never model-issued commands. |
+| `g_parazitAIArguments` | `0` | `1` | Enable rate-limited rival banter/drama reactions (0 off, 1 on). |
 | `g_parazitAIAssistant` | `0` | `1` (latched) | Private Game Assistant: 0 off, 1 verified help, 2 experimental bounded local model selection (loopback only); map restart required. |
+| `g_parazitAIChallenges` | `0` | `1` | Enable local dynamic challenges with progress only and no invented rewards (0 off, 1 on). |
+| `g_parazitAICommentator` | `0` | `1` | Enable concise rate-limited match commentary (0 off, 1 on). |
+| `g_parazitAIDynamicSound` | `0` | `1` | Enable bounded allowlisted sound/command selection bias from bot traits (0 off, 1 on). |
+| `g_parazitAIHabits` | `0` | `1` | Enable deterministic human-like habit variation in bot reactions (0 off, 1 on). |
+| `g_parazitAIHumanGameplay` | `0` | `1` | Enable bounded rule-driven human-like gameplay variation (0 off, 1 on); never changes navigation or aim. |
+| `g_parazitAIHumanReactions` | `0` | `1` | Enable reactions to kills, deaths, medic, ammo and objective events (0 off, 1 on). |
+| `g_parazitAIIntermission` | `0` | `1` | Enable extended intermission profile/show lines (0 off, 1 on). |
+| `g_parazitAILearning` | `0` | `1` | Enable bounded local per-bot statistics adaptation; no upload or retraining (0 off, 1 on). |
+| `g_parazitAINaturalChat` | `0` | `1` | Enable short deterministic conversation prompts after events (0 off, 1 on); requires Funny Bot conversation. |
+| `g_parazitAIOllama` | `0` | `1` (latched) | Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched. |
+| `g_parazitAIOllamaModel` | `qwen2.5:1.5b` | `qwen2.5:1.5b` (latched) | Installed Ollama model name used only for constrained A-F selection (loopback 127.0.0.1:11434); latched. |
+| `g_parazitAIPersonalityEvolution` | `0` | `1` | Enable bounded resettable personality trait drift from gameplay (0 off, 1 on). |
+| `g_parazitAIProfile` | `0` | `1` | Enable local-only bot profile summaries in server status and intermission (0 off, 1 on). |
+| `g_parazitAIRecognition` | `0` | `1` | Enable session-local human greeting without personal data (0 off, 1 on). |
+| `g_parazitAIStory` | `0` | `1` | Enable brief event-grounded match story summaries without fictional outcomes (0 off, 1 on). |
+| `g_parazitAITacticalCommander` | `0` | `1` | Enable team-aware objective guidance from real map-script status (0 off, 1 on). |
 | `g_parazitAmmoDrop` | `0` | `1` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `20` | Lifetime of a dropped player magazine in seconds (3-30). |
 | `g_parazitArmInjury` | `0` | `1` | Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |

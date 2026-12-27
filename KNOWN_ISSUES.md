@@ -1,3 +1,33 @@
+# Known issues — PARAZIT-Mod 4.1.0 (current)
+
+- **Free-form AI chat is not safe** and remains intentionally disabled.
+  Windows/Debian tests found Romanian/Hungarian grammar failures, partial
+  Polish and invented game/command facts; assistant uses verified generated
+  catalog facts plus constrained A-F role selection only.
+- **Ollama 4B model capacity on the validation host:** a repeated warm prompt
+  returned a valid letter in 0.85-1.38 s, but cold loading (~30-69 s) and a
+  fresh uncached prompt (~30 s prompt reprocessing) exceeded the 15-second
+  deadline. In-game fallback failed closed to the deterministic unknown answer
+  without affecting the server; mock tests and the primary llama.cpp restart
+  path pass. Use a small/warm model or the primary runtime on slower CPUs.
+- **Assisted HUD wordmark texture** remains the approved tricolor text fallback;
+  the distressed texture is not packaged yet. Real-client aspect-ratio visual
+  review is still a release gate.
+- **ET Legacy 2.86.2** start-up exited code 11 on the validation host (also
+  with empty directories/old staging); ET 2.60b native was used for 12-bot
+  runtime validation. Historical 4.0.5 ET Legacy evidence remains historical.
+- **Windows-runnable tests:** `crash_supervisor_test.py` is POSIX-only and not
+  applicable on Windows. Camera/audio/manual gameplay checks require evidence
+  not yet produced for the 4.1.0 candidate; do not mark them PASS.
+- **Release gates:** the final 15-minute/two-map-change 12-bot run and local
+  automated/local runtime checks passed (904.4 s, 41/45 strict steady-state
+  samples, 0 fatal errors, two real map transitions). Exact-candidate CI,
+  audible audio/full aspect-ratio visual review, approved distressed wordmark
+  texture, physical i7-3770/Debian 13 game-runtime staging and release
+  packaging remain open, so 4.1.0 stays experimental/unreleased.
+
+---
+
 # Known issues / validation status - PARAZIT-Mod 4.0.0 Stable
 
 Updated: 2026-12-26

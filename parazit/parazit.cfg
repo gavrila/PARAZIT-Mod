@@ -303,6 +303,29 @@ set g_parazitFunnyBots                 "63"
 // Game Assistant: 0 off, 1 verified private help, 2 experimental local AI selection.
 // Mode 2 requires llama.cpp on localhost:8089. Takes effect at map restart.
 set g_parazitAIAssistant               "1"
+// Optional Ollama fallback for constrained assistant selection only:
+// 0 off, 1 loopback fallback at 127.0.0.1:11434 when llama.cpp fails.
+set g_parazitAIOllama                  "1"
+// Installed Ollama model name; set to a model available in your Ollama.
+set g_parazitAIOllamaModel             "qwen2.5:1.5b"
+// PARAZIT 4.1.0 human-like AI extensions (each independently switchable;
+// compiled default is 0/off, the public template enables them with Funny Bot).
+set g_parazitAIHumanGameplay           "1"
+set g_parazitAITacticalCommander       "1"
+set g_parazitAINaturalChat             "1"
+set g_parazitAIRecognition             "1"
+set g_parazitAIArguments               "1"
+set g_parazitAIDynamicSound            "1"
+set g_parazitAICommentator             "1"
+set g_parazitAIIntermission            "1"
+set g_parazitAIHumanReactions          "1"
+set g_parazitAILearning                "1"
+set g_parazitAIChallenges              "1"
+set g_parazitAIHabits                  "1"
+set g_parazitAIPersonalityEvolution    "1"
+set g_parazitAIProfile                 "1"
+set g_parazitAIAdmin                   "1"
+set g_parazitAIStory                   "1"
 // Base probability 0-100 for live chat, gestures, hop and event messages;
 // recap ignores it and personality profiles may adjust live chat chance.
 set g_parazitFunnyBotChance            "25"

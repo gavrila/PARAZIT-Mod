@@ -2727,6 +2727,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	przac::Server::clientConnect(clientNum);
 	vpnblocker::clientConnect(clientNum, userinfo, isBot != qfalse);
 	parazit::assistant::ResetClient(clientNum);
+	G_ParazitAIHumanClientConnect(clientNum, isBot != qfalse);
 	parazit::roadmap::onClientConnect(ent, isBot != qfalse);
 	return false;
 }

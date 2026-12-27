@@ -19,6 +19,29 @@ int main(){
     assert(Parse("!ai "+std::string(129,'x')).text.empty());
     assert(Parse("!aimap").route==Route::Map);
     assert(Parse("!aiobjective").route==Route::Objective);
+    assert(Parse("!aifunny").route==Route::Funny);
+    assert(FindMap("what are the objectives on radar?") &&
+           std::string(FindMap("what are the objectives on radar?")->key) == "radar");
+    const auto version = Parse("!ai version");
+    const auto* versionFact = FindFact(version);
+    assert(versionFact && std::string(versionFact->key) == "version");
+    const auto hud = Parse("!ai how do i change hud");
+    const auto* hudFact = FindFact(hud);
+    assert(hudFact && hudFact->topic == Topic::Guide && std::string(hudFact->key) == "hud");
+    assert(FindFact(Parse("!aicvar fps")) &&
+           std::string(FindFact(Parse("!aicvar fps"))->key) == "cg_drawFPS");
+    assert(FindFact(Parse("!aibind beer")) == nullptr);
+    assert(FindFact(Parse("!aifunny beer")) &&
+           FindFact(Parse("!aifunny beer"))->topic == Topic::Command);
+    assert(IsRoleId("F") && !IsRoleId("G") && SelectedRole("F") == Role::None);
+    SelectionCache cache;
+    assert(cache.Get("medic question",1000)==0);
+    cache.Put("medic question",'A',1000);
+    assert(cache.Get("medic question",2000)=='A');
+    assert(cache.Get("medic question",1000+SelectionCache::TtlMs)==0);
+    cache.Put("bad",'Z',1000); assert(cache.Get("bad",1000)==0);
+    cache.Put("medic question",'B',3000); assert(cache.Get("medic question",3001)=='B');
+    cache.Clear(); assert(cache.Get("medic question",3001)==0);
     assert(DetectRole("who can revive?")==Role::Medic);
     assert(DetectRole("engineer")==Role::Engineer);
     assert(DetectRole("ammo")==Role::FieldOps);

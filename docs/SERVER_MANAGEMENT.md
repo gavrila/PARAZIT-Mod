@@ -76,3 +76,17 @@ The dashboard and `/app.js` show live overview, bot count from `parazit_perf`, p
 ## Database maintenance
 
 Automatic in-game backups are removed. A legacy positive `g_parazitBackupInterval` value is ignored; the shipped profile uses zero. Verified `parazit_backup` (server console/RCON) and authenticated Web Admin backup/restore remain available. Schedule maintenance copies outside active play. Persistent aggregate statistics are committed hourly, at round end, on clean shutdown and before manual backups; failed writes are retried without dropping pending counters. An unexpected process crash can lose uncommitted aggregate data.
+
+
+## 4.1.0 AI console diagnostics
+
+- `parazit_funnybot_status` prints the existing Funny Bot counters plus
+  `AIHuman version=4.1.0` state, enabled-system emit counters and per-bot local
+  profiles (kills/deaths/revives/objectives/support/evolution/traits).
+- `parazit_ai_status` prints the AIHuman mask/enabled count, local challenge,
+  story state and profiles on demand (RCON/server console only).
+- `parazit_ai_reset` clears the local AIHuman profiles/traits for the next
+  event while keeping the configured system mask.
+- `parazit_aiAssistant` server-info values are
+  read-only capability state (`0` off, `1` help-only, `2` verified model).
+  No command from the model can call RCON or admin commands.

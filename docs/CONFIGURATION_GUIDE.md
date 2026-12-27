@@ -205,3 +205,30 @@ The 3.4.0 candidate keeps the 3.2.6 gameplay baseline and the original 3.2.6 Sta
 ### Performance notes
 
 The additive indexes for leaderboard, XP ordering, match history, weapon stats, achievements and admin audit improve query plans. The SQLite benchmark script `build-tools/benchmark_sqlite.py` measured the leaderboard top-10 query improving from about 2.98 ms median without the new index to 0.12 ms with it on a synthetic 5000-user/20000-match dataset. This is a database microbenchmark, not a full-frame gameplay benchmark.
+
+
+## 4.1.0 AI configuration
+
+The public `parazit/parazit.cfg` template opts into the optional AI features:
+
+- `g_parazitAIAssistant "1"`: verified private assistant help (mode `2` adds
+  constrained local model selection; latched, restart map after change).
+- `g_parazitAIOllama "1"` and `g_parazitAIOllamaModel "qwen2.5:1.5b"`: optional
+  loopback Ollama fallback when llama.cpp on `127.0.0.1:8089` is unavailable.
+- `g_parazitAIHumanGameplay`, `g_parazitAITacticalCommander`,
+  `g_parazitAINaturalChat`, `g_parazitAIRecognition`, `g_parazitAIArguments`,
+  `g_parazitAIDynamicSound`, `g_parazitAICommentator`, `g_parazitAIIntermission`,
+  `g_parazitAIHumanReactions`, `g_parazitAILearning`, `g_parazitAIChallenges`,
+  `g_parazitAIHabits`, `g_parazitAIPersonalityEvolution`, `g_parazitAIProfile`,
+  `g_parazitAIAdmin`, `g_parazitAIStory`: independent 0/1 switches for the 20
+  human-like extensions; compiled defaults are `0`.
+- Existing `g_parazitFunnyBotPersonality`, `g_parazitFunnyBotEmotions`,
+  `g_parazitFunnyBotMemory`, `g_parazitFunnyBotConversation`,
+  `g_parazitFunnyBotCommands`, `g_parazitFunnyBotSounds`, `g_parazitFunnyBotPlayDead`
+  remain authoritative for their 4.0.5 subsystems.
+- Client preference `cg_parazitAIAssistantHUD 1/0` controls only the local HUD
+  card; it is not forced through PRZAC. Bind an unused key to `messagemodeai`
+  in `PARAZIT Options > Key Bindings` for private assistant input.
+- No model or Ollama process runs inside the game; never expose ports `8089`
+  or `11434` to LAN/internet. See `docs/AI_ASSISTANT.md`, `docs/AI_OLLAMA.md`,
+  `docs/HUMAN_AI.md` and `docs/AI_RUNTIME.md`.

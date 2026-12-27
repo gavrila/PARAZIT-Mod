@@ -274,3 +274,31 @@ The following commands take no arguments.
 The 3.4.0 backend implements read-only `securitypanel` and `adminpanel` commands with client response handlers, while the UI uses the original 3.2.6 Stable menus. `adminpanel` rejects unauthenticated or non-admin callers; its summary contains connected human/team counts, map, next map, database open state, account count, backup interval/retention and admin level. It never sends RCON passwords, private configuration or raw log contents. Existing server commands (`mute`, `unmute`, `kick`, `putteam`, `slap`) retain their role checks and audit logging. Use `adminaudit`, `listplayers`, `przac_status` and `status` from an authorized account for console detail.
 
 PRZAC log retention is configured with `set przac_logRetentionDays "30"` (0 disables pruning). The default server profile already ships the new 3.4.0 settings generated from source; merge them into an existing configuration instead of overwriting private settings.
+
+
+## 4.1.0 AI upgrade and runtime setup
+
+4.1.0 is additive over 4.0.5/4.0.4: back up the server directory and SQLite
+database, replace the server modules and client PK3 together, merge the new
+`g_parazitAI*` settings from `parazit.cfg`, and preserve `commands.db`,
+`server-private.cfg` and external media packages (`z_prz_2027_sound.pk3`,
+`z_parazit_media.3.2.6.pk3`, unchanged and separate). The public template
+enables Funny Bot and the verified assistant; compiled defaults stay off.
+
+Install the optional local runtime on a test CPU-only host with
+`./build-tools/ai/runtime.sh build|download|start` (Debian) or
+`.\build-tools\ai\runtime.ps1 build|download|start` (Windows), verify the model
+SHA-256, then set `g_parazitAIAssistant 2` in `parazit.cfg` if constrained
+class selection is wanted (`1` needs no model). Optional Ollama fallback uses
+`g_parazitAIOllama 1` and an installed model in `g_parazitAIOllamaModel` on
+loopback `127.0.0.1:11434`. Keep both listeners loopback-only. Full guides:
+`docs/AI_RUNTIME.md`, `docs/AI_ASSISTANT.md`, `docs/AI_OLLAMA.md`,
+`docs/HUMAN_AI.md`; validation and troubleshooting are in
+`docs/development/4.1.0-windows-validation.md` and `docs/development/4.1.0-status.md`.
+
+Troubleshooting: if `parazit_aiAssistant` is `0`, check `g_parazitAIAssistant`
+and restart the map (latched); if help state stays `1` in mode `2`, check the
+llama.cpp health endpoint `http://127.0.0.1:8089/health`, model hash and
+`g_parazitAIOllama`/model name; verify no custom command collision and inspect
+`parazit_funnybot_status`, `parazit_ai_status` and server console
+`[PARAZIT-AI]` / `[PARAZIT-FUNNY] AIHUMAN` lines. Never expose the API ports.

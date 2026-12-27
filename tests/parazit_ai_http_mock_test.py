@@ -63,6 +63,27 @@ def run(probe):
         data = server.requests[-1][1]
         assert data["max_tokens"] == 4 and data["temperature"] == 0
         assert data["grammar"] == 'root ::= "A" | "B" | "C" | "D" | "E" | "F"'
+        # Optional Ollama adapter: constrained selection only, loopback
+        # /api/generate, strict single A-F response, malformed/offline reject.
+        def ollama(scenario, should_pass=False, budget=1500):
+            server.scenario = scenario
+            result = subprocess.run([str(probe), str(server.server_port), str(budget), "ollama"],
+                                    env=env, capture_output=True, timeout=5)
+            assert (result.returncode == 0) == should_pass, (scenario[0], result.stderr)
+            if should_pass:
+                assert result.stdout.strip() == b"B"
+        ollama((200, {"response": "B", "done": True}, 0), True)
+        path, data = server.requests[-1]
+        assert path == "/api/generate" and data["model"] == "test-model"
+        assert data["stream"] is False and data["options"]["num_predict"] == 4
+        assert data["options"]["temperature"] == 0
+        assert data["think"] is False
+        ollama((200, {"response": "B\n", "done": True}, 0), True)
+        ollama((200, {"response": "AB", "done": True}, 0))
+        ollama((200, {"response": "!rcon", "done": True}, 0))
+        ollama((200, {"response": "B", "done": False}, 0))
+        ollama((503, {}, 0))
+        ollama((200, {"response": "B", "done": True}, 0.6), budget=100)
         check((302, {}, 0))
         check((503, {}, 0))
         check((200, b'not-json', 0))
