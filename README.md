@@ -6,13 +6,16 @@
 
 <p align="center">
   <strong>Wolfenstein: Enemy Territory mod · PARAZIT-Clan identity · built for 64-player servers</strong><br>
-  <sub>Original 3.2.6 Stable menus and interface preserved · gameplay, competitive, security and server-management systems extended through 4.0.0</sub>
+  <sub>Original 3.2.6 Stable menus and interface preserved · gameplay, competitive, security and server-management systems extended through 4.0.4 Experimental</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/gavrila/PARAZIT-Mod/releases"><img src="https://img.shields.io/github/v/release/gavrila/PARAZIT-Mod?label=version&color=ffc857" alt="Latest version badge"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.4-experimental"><img src="https://img.shields.io/badge/experimental-v4.0.4-ffc857" alt="4.0.4 Experimental version badge"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0"><img src="https://img.shields.io/github/v/release/gavrila/PARAZIT-Mod?label=stable&color=57d68d" alt="Latest stable version badge"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/actions/workflows/build-multiplatform.yml"><img src="https://img.shields.io/github/actions/workflow/status/gavrila/PARAZIT-Mod/build-multiplatform.yml?branch=main&label=build&color=57d68d" alt="Build status badge"></a>
-  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/badge/download-latest%20release-orange" alt="Download badge"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/actions/runs/52095809900"><img src="https://img.shields.io/badge/4.0.4%20builds-passed-57d68d" alt="4.0.4 platform builds passed"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.4-experimental"><img src="https://img.shields.io/badge/download-4.0.4%20Experimental-orange" alt="Download 4.0.4 Experimental"></a>
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/badge/download-latest%20stable-brightgreen" alt="Download badge"></a>
   <img src="https://img.shields.io/badge/license-Apache%202.0%20%2F%20CC%20BY%204.0-blue" alt="License badge">
 </p>
 
@@ -24,9 +27,36 @@
   <img src="https://img.shields.io/badge/platform-WebAssembly%20cgame%20%7C%20ui%20%7C%20game-654ff0" alt="WebAssembly platforms">
 </p>
 
-> **Release status (2026-12-26):** PARAZIT-Mod **4.0.0 Stable** is the authorized stable release (`releaseChannel = stable`, tag `v4.0.0`). The original **3.2.6 Stable** release, original 3.2.6 menus/UI/assets and the production server remain untouched. Project-owner-authorized validation waivers are documented in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) as **WAIVED BY PROJECT OWNER / NOT TESTED** (never marked as PASS).
+> **Release status (2026-12-27):** [PARAZIT-Mod **4.0.4 Experimental**](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.4-experimental) is the newest prerelease with optional Funny Bot AI and cumulative reliability/diagnostic changes from 4.0.1–4.0.3. [**4.0.0 Stable**](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0) remains the current stable release; **3.2.6 Stable** and the original menus/UI/assets are preserved. The production server remains untouched. Project-owner-authorized 4.0.0 validation waivers are documented in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) as **WAIVED BY PROJECT OWNER / NOT TESTED** (never marked as PASS).
 
-**Quick links:** [What's New](#whats-new-in-parazit-mod-400) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
+**Quick links:** [What's New in 4.0.4](#whats-new-in-parazit-mod-404) · [4.0.0 Stable overview](#whats-new-in-parazit-mod-400) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
+
+---
+
+## What's New in PARAZIT-Mod 4.0.4
+
+The 4.0.4 Experimental line builds on 4.0.0 Stable with **optional Funny Bot AI**, targeted server and client hot-path improvements, and tools for investigating lag and connection interruptions. All new behavior is documented in the [4.0.4 changelog](https://github.com/gavrila/PARAZIT-Mod/blob/v4.0.4-experimental/CHANGELOG.md). The measured 4.0.0 benchmarks further down remain historical, not new 4.0.4 measurements.
+
+| Version | Highlights |
+| --- | --- |
+| [**4.0.4 Experimental**](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.4-experimental) | Eight bot personalities, 90 optional original ET-color nicknames, contextual chat, revenge/kill streak reactions, teammate revive messages, bounded idle dance/salute and opt-in native play-dead, one round recap, approved public WAV effects including priority for `!dada` when a human kills a bot. |
+| [**4.0.3 Experimental**](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.3-experimental) | Bounded AntiWarp processing and prediction work; skip unnecessary bot scoreboard requests; hourly SQLite statistics batches with round-end/shutdown/manual-backup flushes; remove automatic game-thread backups while retaining manual verified backups; PRZAC heartbeat scheduling and quiet routine security logging; bounded asynchronous JSON event logging. |
+| [**4.0.2 Experimental**](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.2-experimental) | Server frame/subsystem and PRZAC timing diagnostics, RCON `parazit_profiler` and `parazit_netdiag`, recent timing information on Connection Interrupted, atomic SQLite transactions, bounded async advisory logging, GCC 11 compatibility and Linux/Windows CPU/uptime fixes. |
+| [**4.0.1 Experimental**](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.1-experimental) | Camera 2.0 first-pass inset prioritization, HUD message positioning, configurable opacity/scale/lifetime and complete authorized `!help` list using bounded reliable text transport. |
+
+### Funny Bot AI
+
+Add this optional setting to the 4.0.4 server config **before a map change**. Default is `0` (disabled); test on staging first.
+
+```cfg
+set g_parazitFunnyBots "63"
+```
+
+- Eight personalities provide different reactions without replacing combat/navigation input or granting a gameplay advantage.
+- Funny Commands use only existing public level-zero, single-literal `playsound sound/...wav` effects validated at map load; per-bot/global cooldowns limit spam. The actual live `!dada` definition must be checked on the server. No arbitrary admin commands are run.
+- Optional native fake-death also requires `g_playDead 1`. The [90 colored nicknames](https://github.com/gavrila/PARAZIT-Mod/blob/v4.0.4-experimental/docs/development/4.0.4-bot-names.md) can be configured in a compatible, separately installed Omni-Bot; third-party archives are not redistributed.
+
+**4.0.4 validation:** [official Build and Release #25](https://github.com/gavrila/PARAZIT-Mod/actions/runs/52095809900) completed all platform builds, automated checks, Sphinx documentation, package creation and prerelease publication for tag `v4.0.4-experimental` (commit `e1f9490`). The final post-publication download check failed because its shell version variable was unset. All 20 package checksums passed before upload; 21 nonempty published assets were confirmed and their GitHub SHA256 digests reconstruct the published checksum manifest exactly. Separate post-upload binary downloads were not independently repeated. [Release packages and SHA256SUMS](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.4-experimental). Live Omni-Bot 0.93 behavior, interactive gestures, the actual server's `!dada` command, and WAN performance remain unverified; no claim that lag or connection interruptions have been eliminated.
 
 ---
 
@@ -289,6 +319,7 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 ## Downloads & Documentation
 
 <p align="center">
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.4-experimental"><img src="https://img.shields.io/badge/download-v4.0.4%20Experimental-orange" alt="Download 4.0.4 Experimental"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0"><img src="https://img.shields.io/badge/download-v4.0.0%20Stable-brightgreen" alt="Download 4.0.0 Stable"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6"><img src="https://img.shields.io/badge/download-3.2.6%20Stable-brightgreen" alt="Download 3.2.6 Stable"></a>
   <a href="docs/images/4.0.0/benchmarks/source_data.json"><img src="https://img.shields.io/badge/data-benchmark%20source%20JSON-blue" alt="Benchmark source data"></a>
@@ -297,6 +328,7 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 
 | Task | Links |
 | --- | --- |
+| **4.0.4 Experimental** | [Download packages](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.4-experimental) · [Changelog](https://github.com/gavrila/PARAZIT-Mod/blob/v4.0.4-experimental/CHANGELOG.md) · [Server CVARs](https://github.com/gavrila/PARAZIT-Mod/blob/v4.0.4-experimental/docs/SERVER_CVARS.md) · [Server configuration](https://github.com/gavrila/PARAZIT-Mod/releases/download/v4.0.4-experimental/PARAZIT-Mod-4.0.4-Server-Configs.zip) · [Bot names](https://github.com/gavrila/PARAZIT-Mod/blob/v4.0.4-experimental/docs/development/4.0.4-bot-names.md) · [SHA256SUMS](https://github.com/gavrila/PARAZIT-Mod/releases/download/v4.0.4-experimental/SHA256SUMS.txt) |
 | **Release notes** | [4.0.0 release notes](docs/RELEASE_NOTES_4_0_0.md) · [4.0.0 visual overview](docs/VISUAL_OVERVIEW_4_0_0.md) · [CHANGELOG.md](CHANGELOG.md) · [v4.0.0 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0) · [3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) (historical v4.0.0-rc2 prerelease preserved) |
 | **Benchmarks & evidence** | [Benchmark source data](docs/images/4.0.0/benchmarks/source_data.json) · [Screenshot provenance](docs/images/4.0.0/screenshots/SOURCES.md) · [Package checksums](PARAZIT-4.0.0-Development-Reports/PACKAGE_CHECKSUMS.md) · [Runtime validation](PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) · [TEST_RESULTS.md](TEST_RESULTS.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
 | **Configure a server** | [Configuration guide](docs/CONFIGURATION_GUIDE.md) · [Server setup](docs/SERVER_SETUP.md) · [Server CVARs](docs/SERVER_CVARS.md) · [Client CVARs](docs/CLIENT_CVARS.md) · [PRZAC](docs/PRZAC.md) · [Server management](docs/SERVER_MANAGEMENT.md) |
@@ -308,7 +340,7 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 ### Get started
 
 1. Back up your SQLite database and private configuration (`server-private.cfg`, PRZAC files and custom map rotation).
-2. Download the matching **server module** and **client PK3** from the same **v4.0.0 Stable** release. Keep the original **3.2.6 Stable** release untouched if you still need that previous stable line.
+2. Download the matching **server module** and **client PK3** from the same release: **v4.0.0 Stable** for normal use or **v4.0.4 Experimental** for staged testing. Keep the original **3.2.6 Stable** release untouched if you still need that previous stable line.
 3. Move old PK3s and test overrides outside the active mod folder. Merge new settings from `parazit/parazit.cfg` and `przac/przac_forcecvar.cfg` without overwriting private values.
 4. Start with `+set fs_game parazit +exec server.cfg`. On an existing server, the first 4.0.0 start upgrades the database additively to schema v3 and keeps a backup snapshot; verify with `PRAGMA quick_check` before opening the server.
 5. Player personal binds remain optional: place `parazit-bind.cfg` in the local `parazit/` folder, save with `/writeconfig backup_parazit-bind.cfg`, and load with `/exec parazit-bind.cfg`. Never auto-execute player binds.
