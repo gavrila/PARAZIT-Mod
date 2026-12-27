@@ -478,8 +478,8 @@ inline MessageCategory PreferredCategory(Personality personality) {
         case Personality::DramaQueen: return MessageCategory::Death;
         case Personality::RevengeManiac: return MessageCategory::Combat;
         case Personality::RandomClown: return MessageCategory::Emote;
+        default: return MessageCategory::Combat;
     }
-    return MessageCategory::Combat;
 }
 
 inline bool EventAllowsPersonalityCategory(FunnyEvent event) {
