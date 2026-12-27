@@ -6,9 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish from a validated stable tag (or authorized 4.0.1, 4.0.2 or 4.0.3 experimental branch)
+        description: Publish from a validated stable tag (or authorized 4.0.1–4.0.4 experimental branch)
         type: boolean
         default: false
+
+# Serialize dispatches targeting the same release ref; never cancel a running publication.
+concurrency:
+  group: build-and-release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -37,9 +42,9 @@ jobs:
               echo 'Experimental tag already exists; refusing duplicate publication.' >&2
               exit 1
             fi
-          elif [ "$REF" = "refs/heads/parazit-4.0.2-development" ] || [ "$REF" = "refs/heads/parazit-4.0.3-development" ]; then
+          elif [ "$REF" = "refs/heads/parazit-4.0.2-development" ] || [ "$REF" = "refs/heads/parazit-4.0.3-development" ] || [ "$REF" = "refs/heads/parazit-4.0.4-development" ]; then
             test "$REF" = "refs/heads/parazit-$version-development"
-            case "$version" in 4.0.2|4.0.3) ;; *) exit 1 ;; esac
+            case "$version" in 4.0.2|4.0.3|4.0.4) ;; *) exit 1 ;; esac
             grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*experimental$' project/info.db
             # An immutable earlier prerelease must block duplicate publication,
             # not a read-only validation build of a newer development commit.
@@ -71,6 +76,13 @@ jobs:
             exit 1
           fi
           python3 tests/configuration_release_test.py
+          if [ "$version" = "4.0.4" ]; then
+            grep -Fx '## 4.0.4 (Experimental)' CHANGELOG.md
+            g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_rules"
+            "$RUNNER_TEMP/parazit_funny_bot_rules"
+            g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_asan"
+            ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_funny_bot_asan"
+          fi
           python3 build-tools/check_generated_combat_media.py
           grep -F 'RELEASE REDISTRIBUTION STATUS: CLEARED' THIRD_PARTY_NOTICES.md
 
@@ -86,7 +98,7 @@ jobs:
 
   wiki:
     needs: [build, documentation]
-    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development' && github.ref != 'refs/heads/parazit-4.0.3-development'
+    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development' && github.ref != 'refs/heads/parazit-4.0.3-development' && github.ref != 'refs/heads/parazit-4.0.4-development'
     uses: ./.github/workflows/wiki-sync.yml
     with:
       release_gate: true
@@ -95,7 +107,7 @@ jobs:
 
   publish:
     needs: [preflight, build, documentation, wiki]
-    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development' && github.ref != 'refs/heads/parazit-4.0.3-development'
+    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development' && github.ref != 'refs/heads/parazit-4.0.3-development' && github.ref != 'refs/heads/parazit-4.0.4-development'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -233,7 +245,7 @@ jobs:
 
   publish-experimental:
     needs: [preflight, build, documentation]
-    if: inputs.publish && (github.ref == 'refs/heads/parazit-4.0.1-development' || github.ref == 'refs/heads/parazit-4.0.2-development' || github.ref == 'refs/heads/parazit-4.0.3-development')
+    if: inputs.publish && (github.ref == 'refs/heads/parazit-4.0.1-development' || github.ref == 'refs/heads/parazit-4.0.2-development' || github.ref == 'refs/heads/parazit-4.0.3-development' || github.ref == 'refs/heads/parazit-4.0.4-development')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -255,7 +267,7 @@ jobs:
           set -euo pipefail
           version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
           test "$GITHUB_REF" = "refs/heads/parazit-$version-development"
-          case "$version" in 4.0.1|4.0.2|4.0.3) ;; *) exit 1 ;; esac
+          case "$version" in 4.0.1|4.0.2|4.0.3|4.0.4) ;; *) exit 1 ;; esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if gh release view "v$version-experimental" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             exit 1
@@ -312,3 +324,7 @@ jobs:
           assert r["tagName"] == sys.argv[2] and r["isPrerelease"] and not r["isDraft"]
           assert {p.name for p in Path("release").iterdir() if p.is_file()} <= {a["name"] for a in r["assets"] if a["size"] > 0}
           PYVERIFY
+          mkdir "$RUNNER_TEMP/published-experimental"
+          gh release download "v$VERSION-experimental" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published-experimental" --pattern 'PARAZIT-Mod-*' --pattern 'parazit-*.pk3' --pattern 'SHA256SUMS.txt'
+          cmp release/SHA256SUMS.txt "$RUNNER_TEMP/published-experimental/SHA256SUMS.txt"
+          (cd "$RUNNER_TEMP/published-experimental" && sha256sum --check SHA256SUMS.txt)

@@ -11,10 +11,10 @@
 ## Active development directive (authoritative)
 
 - Active branch: `parazit-4.0.4-development`, based on the immutable published 4.0.3 Experimental commit `c017e6eac894280baf1d34ca0d6c77c1e3b11cdf`.
-- Target: **4.0.4 Development**. Implement Funny Bot AI and additional maintainer-requested features. Follow `docs/development/4.0.4-status.md`; preserve every published tag and asset. The maintainer explicitly prohibits any 4.0.4 release or tag until further authorization. Build and validate development commits only.
+- Target: **4.0.4 Experimental**. The maintainer explicitly authorized completion and publication on 2026-12-27. Follow `docs/development/4.0.4-status.md`; preserve every published tag and asset. Publish only through the dedicated Build and Release workflow after exact-candidate platform builds, automated checks, documentation and package validation pass. Do not mark Stable without verified live gameplay/WAN evidence.
 - Git author/committer: `gavrila <5654154+gavrila@users.noreply.github.com>`.
 - Work autonomously, run tests and preserve existing features/platforms. Normal commits and pushes to the development branch only; no force-push, destructive operations, main writes, secret exposure or production server changes.
-- No release publication until exact-candidate validation and explicit maintainer authorization.
+- Only the 4.0.4 Experimental prerelease is now authorized, subject to exact-candidate validation. No main writes or production changes.
 - Previous branch directives below are historical.
 
 ## Historical development directive (3.2.6, superseded)

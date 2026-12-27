@@ -1,12 +1,16 @@
 # PARAZIT-Mod changelog
 
-## 4.0.4 (Development — unreleased)
+## 4.0.4 (Experimental)
 
 ### Added
 - Expand Funny Bot AI with eight stable nickname-based personalities, context-sensitive rage/surrender/panic messages, bounded idle dance and crouch-salute gestures, and opt-in native play-dead emotes when the server already allows play-dead. Never replace an active combat/navigation command or gain an AI combat advantage.
 - Optional public custom-command WAV effects: prefer !dada on a human killing a bot; choose other approved sounds on bot victories. Validate level zero, single literal playsound syntax, asset existence and bounded registration at map load; use only the selected sound effect for the involved human, without executing command strings or admin actions.
 - Funny Bot AI now reacts to successful teammate revives (medic and thank-you messages), with live support chat sent only to the involved human teammate and the existing shared chat budget.
 - Optional event-driven Funny Bot AI: contextual bot reactions to knife kills, headshots, revenge, streaks and environmental mishaps; one round recap, bounded live chat and an optional single idle celebration hop. Disabled by default, with no new assets or changes to bot combat decisions, XP, database or protocol.
+
+### Modified
+- Keep the 4.0.4 feature disabled by default; opt in with `g_parazitFunnyBots 63` before a map change. Private third-party Omni-Bot archives are not redistributed. The source includes an optional list of 90 original colored bot nicknames.
+- Add Funny Bot AI regression tests to CTest and the experimental release preflight. Full platform builds, runtime module checks and documentation are required before publication. Interactive gameplay, live Omni-Bot 0.93, the server's actual !dada definition and WAN performance remain unverified.
 
 ### Fixed
 - Preserve a valid end-of-map bot moment if the leading bot disconnects or becomes ineligible. Clear disabled modes' pending state without resetting cooldowns, and keep streak reactions working after more than 100 consecutive kills/deaths.
