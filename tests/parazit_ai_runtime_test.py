@@ -101,6 +101,19 @@ class RuntimeTest(unittest.TestCase):
                 self.assertIs(body["stream"], False)
                 self.assertEqual(body["max_tokens"], 60)
 
+    def test_vetted_selector(self):
+        with mock_server() as server:
+            server.reply = {"choices": [{"message": {"content": "A"}}]}
+            report = runtime.benchmark_select(server.server_port, 1, 2)
+            self.assertEqual(report["requests"], 3)
+            self.assertEqual(report["correct"], 1)
+            for _, body in server.requests:
+                self.assertEqual(body["grammar"], 'root ::= "A" | "B" | "C"')
+                self.assertEqual(body["max_tokens"], 4)
+            server.reply = {"choices": [{"message": {"content": "A;quit"}}]}
+            with self.assertRaisesRegex(RuntimeError, "outside the allowed set"):
+                runtime.benchmark_select(server.server_port, 1, 2)
+
     def test_errors_fail_closed(self):
         with mock_server() as server:
             port = server.server_port

@@ -5,6 +5,7 @@
 ### Added
 
 - Pinned optional CPU-only llama.cpp/Qwen2.5 local inference runtime setup, verified GGUF download, loopback-only startup, portable Windows/Debian CLI, offline contract tests and a four-language benchmark. No game AI integration is enabled yet.
+- Standalone bounded native inference queue, loopback-only HTTP transport and curated 21-entry multilingual configuration/bind help catalog. Real Debian 13 inference and offline rejection validated; no game commands/CVARs or generated chat enabled yet. Multilingual model response quality remains a development gate; constrained reply-ID selection is tested as an alternative to unrestricted generation.
 
 ## 4.0.5 (Stable)
 

@@ -75,7 +75,7 @@ target_precompile_headers(base PRIVATE <base/public.h>)
 # poisons these names on MSVC, so do not inject the game PCH into this file.
 set_source_files_properties(src/omnibot/common/BotLoadLibrary.cpp
     src/game/vpn_globals.cpp src/game/vpn_service.cpp src/game/vpn_http.cpp src/game/vpn_policy.cpp
-    src/game/parazit_discord.cpp src/game/parazit_sysinfo.cpp
+    src/game/parazit_discord.cpp src/game/parazit_sysinfo.cpp src/game/parazit_ai_http.cpp
     PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
 foreach(module game cgame ui)
@@ -182,6 +182,21 @@ if(BUILD_TESTING)
         add_executable(parazit_combat_rewards_test tests/parazit_combat_rewards_test.cpp)
         add_test(NAME parazit_combat_rewards COMMAND parazit_combat_rewards_test)
     endif()
+    # 4.1.0 local AI infrastructure is independently tested before game integration.
+    add_executable(parazit_ai_queue_test tests/parazit_ai_queue_test.cpp)
+    target_compile_options(parazit_ai_queue_test PRIVATE /UNDEBUG)
+    add_test(NAME parazit_ai_queue COMMAND parazit_ai_queue_test)
+    add_executable(parazit_ai_knowledge_test tests/parazit_ai_knowledge_test.cpp)
+    target_compile_options(parazit_ai_knowledge_test PRIVATE /UNDEBUG)
+    add_test(NAME parazit_ai_knowledge COMMAND parazit_ai_knowledge_test)
+    add_executable(parazit_ai_http_test tests/parazit_ai_http_test.cpp src/game/parazit_ai_http.cpp)
+    target_link_libraries(parazit_ai_http_test PRIVATE jsoncpp winhttp)
+    add_test(NAME parazit_ai_http_mock COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_ai_http_mock_test.py" $<TARGET_FILE:parazit_ai_http_test>)
+    add_test(NAME parazit_ai_runtime_mock COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_ai_runtime_test.py")
+    add_test(NAME parazit_ai_knowledge_source COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_ai_knowledge_source_test.py")
     # Funny Bot rules are engine-independent; keep assertions active in Release.
     add_executable(parazit_funny_bot_rules_test tests/parazit_funny_bot_rules_test.cpp)
     if(MSVC)

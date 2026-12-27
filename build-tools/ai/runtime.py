@@ -171,6 +171,43 @@ def benchmark(port, rounds, timeout):
             "max_seconds": max(r["seconds"] for r in rows), "samples": rows}
 
 
+# This experimental probe maps a scenario to a vetted reply ID, not text.
+# In-game event semantics should be deterministic; a future model selector
+# can vary tone only within an independently eligible candidate pool.
+SELECTION_CASES = (
+    ("You are injured and need healing.", "A"),
+    ("You have run out of ammunition.", "B"),
+    ("You have reached the map objective.", "C"),
+)
+
+
+def benchmark_select(port, rounds, timeout):
+    if request(port, "/health", timeout=timeout).get("status") != "ok":
+        raise RuntimeError("Local model not ready")
+    rows = []
+    for _ in range(rounds):
+        for scenario, expected in SELECTION_CASES:
+            body = {"model": ALIAS, "stream": False, "max_tokens": 4,
+                    "temperature": 0.0, "seed": 42,
+                    "grammar": 'root ::= "A" | "B" | "C"',
+                    "messages": [
+                        {"role": "system", "content": "Select exactly one appropriate reply ID. "
+                         "A: Ask for a medic. B: Ask for ammo. C: Announce objective reached."},
+                        {"role": "user", "content": scenario}]}
+            started = time.monotonic()
+            result = request(port, "/v1/chat/completions", body, timeout)
+            elapsed = time.monotonic() - started
+            choice = result["choices"][0]["message"]["content"]
+            if choice not in ("A", "B", "C"):
+                raise RuntimeError("Model returned an ID outside the allowed set")
+            rows.append({"scenario": scenario, "expected": expected,
+                         "choice": choice, "correct": choice == expected,
+                         "seconds": round(elapsed, 3)})
+    return {"requests": len(rows), "correct": sum(row["correct"] for row in rows),
+            "median_seconds": statistics.median(row["seconds"] for row in rows),
+            "max_seconds": max(row["seconds"] for row in rows), "samples": rows}
+
+
 def bounded(low, high):
     def parse(value):
         number = int(value)
@@ -194,6 +231,9 @@ def main():
     bench = sub.add_parser("benchmark")
     bench.add_argument("--rounds", type=bounded(1, 10), default=1)
     bench.add_argument("--timeout", type=bounded(1, 60), default=15)
+    select = sub.add_parser("benchmark-select")
+    select.add_argument("--rounds", type=bounded(1, 10), default=1)
+    select.add_argument("--timeout", type=bounded(1, 60), default=15)
     args = parser.parse_args()
     root = args.root.expanduser().resolve()
     try:
@@ -206,7 +246,8 @@ def main():
         elif args.action == "status":
             print(json.dumps(request(args.port, "/health")))
         else:
-            print(json.dumps(benchmark(args.port, args.rounds, args.timeout), ensure_ascii=False, indent=2))
+            probe = benchmark_select if args.action == "benchmark-select" else benchmark
+            print(json.dumps(probe(args.port, args.rounds, args.timeout), ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, KeyError, IndexError) as error:
         print(f"PARAZIT AI: {error}", file=sys.stderr)
         return 1

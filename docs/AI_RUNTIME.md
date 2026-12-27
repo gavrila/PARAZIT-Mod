@@ -42,6 +42,7 @@ With the server running, use another terminal:
 ```bash
 bash build-tools/ai/runtime.sh status
 bash build-tools/ai/runtime.sh benchmark --rounds 2
+bash build-tools/ai/runtime.sh benchmark-select --rounds 2
 ```
 
 By default files live under `~/parazit-ai-runtime`; select separate test
@@ -77,6 +78,7 @@ From another PowerShell terminal:
 ```powershell
 .\build-tools\ai\runtime.ps1 status
 .\build-tools\ai\runtime.ps1 benchmark --rounds 2
+.\build-tools\ai\runtime.ps1 benchmark-select --rounds 2
 ```
 
 The foreground process can be stopped with Ctrl+C. No service is installed
@@ -92,7 +94,7 @@ it is not proof of answer accuracy or ET compatibility. See
 [AI benchmark evidence](development/4.1.0-benchmark.md) and
 [development status](development/4.1.0-status.md).
 
-For the game integration, the worker must use a hard total deadline, a bounded
+The standalone native worker/transport and 21-entry localized help catalog now exist and are covered by isolated tests. They are **not wired to the game**. For the game integration, the worker must use a hard total deadline, a bounded
 priority queue, main-thread-only delivery after map/client identity validation,
 and a deterministic fallback without model access. The model cannot execute
 commands, select unauthorized sounds, access secrets, change gameplay directly,
