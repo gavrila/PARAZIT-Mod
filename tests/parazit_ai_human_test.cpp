@@ -74,8 +74,10 @@ int main() {
     assert((objective.suggest & Bit(System::TacticalCommander)) != 0);
     Outcome voice = OnVoiceRequest(state, 2, false, true, 1400);
     assert(state.totalSupport == 1 && state.bots[2].profile.ammo == 1);
+    assert((voice.suggest & Bit(System::HumanReactions)) != 0 && voice.variant == 4 && voice.slot == 2);
     Outcome medic = OnVoiceRequest(state, 3, true, true, 1500);
     assert(state.bots[3].profile.medic == 1);
+    assert((medic.suggest & Bit(System::NaturalConversation)) != 0 && medic.variant == 3 && medic.slot == 3);
     Outcome human = OnHumanConnect(state, 7, 1600);
     assert((human.suggest & Bit(System::PlayerRecognition)) != 0 && human.variant == 0);
     assert(OnHumanConnect(state, 7, 1700).variant == 1);
