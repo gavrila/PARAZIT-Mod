@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Wolfenstein: Enemy Territory mod · PARAZIT-Clan identity · built for 64-player servers</strong><br>
-  <sub>Original 3.2.6 Stable menus and interface preserved · gameplay, competitive, security and server-management systems extended through 4.0.0</sub>
+  <sub>Original 3.2.6 Stable menus and interface preserved · gameplay, competitive, security and server-management systems extended through 4.0.5</sub>
 </p>
 
 <p align="center">
@@ -24,11 +24,11 @@
   <img src="https://img.shields.io/badge/platform-WebAssembly%20cgame%20%7C%20ui%20%7C%20game-654ff0" alt="WebAssembly platforms">
 </p>
 
-> **Release status (2026-12-27):** PARAZIT-Mod **4.0.5 Stable** is the current stable release line (`releaseChannel = stable`, tag `v4.0.5`): Advanced Multilingual Funny Bot AI with 2400 messages (2000 obscene), 16 personalities, individual memory/rivalries/emotions, 400 interactive contextual conversations, 119 colored names, safe public commands/sounds, Gavrila Sounds #1/#2/#3 voice menus and repaired Play Dead. The **4.0.0 Stable** release remains available, and the original **3.2.6 Stable** release, original 3.2.6 menus/UI/assets and the production server remain untouched. Evidence and limitations are in [TEST_REPORT_4.0.5.md](TEST_REPORT_4.0.5.md), [STATUS_4.0.5.md](STATUS_4.0.5.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+> **Release status (2026-12-27):** PARAZIT-Mod **4.0.5 Stable** is the current stable release line (`releaseChannel = stable`, [tag `v4.0.5`](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.5)): Advanced Multilingual Funny Bot AI with 2400 messages (2000 obscene), 16 personalities, individual memory/rivalries/emotions, 400 interactive contextual conversations, 119 colored names, safe public commands/sounds, Gavrila Sounds #1/#2/#3 voice menus and repaired Play Dead. The **4.0.0 Stable** release remains available, and the original **3.2.6 Stable** release, original 3.2.6 menus/UI/assets and the production server remain untouched. Evidence and limitations are in [TEST_REPORT_4.0.5.md](TEST_REPORT_4.0.5.md), [STATUS_4.0.5.md](STATUS_4.0.5.md) and [docs/FUNNY_BOT.md](docs/FUNNY_BOT.md).
 
 > **4.0.4 Experimental:** Historical checkpoint for contextual Funny Bot chat, personalities, idle gestures and public sound effects (superseded by 4.0.5). See the [4.0.4 checkpoint](docs/development/4.0.4-status.md).
 
-**Quick links:** [What's New](#whats-new-in-parazit-mod-400) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
+**Quick links:** [What's New](#whats-new-in-parazit-mod-405) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
 
 ---
 
@@ -44,7 +44,7 @@ PARAZIT-Mod 4.0.5 is the **Advanced Multilingual Funny Bot AI** release. It keep
 | **Commands, sounds and Play Dead** | Safe public `commands.db` integration (for example `!dada` after a human kills a bot) with all 122 eligible public commands from 122 loaded rows, ordered multi-instruction execution with ET colors/shortcuts and per-instruction diagnostics; all 57 Gavrila (Sounds) #1/#2/#3 voice-menu entries across six submenus usable by bots; repaired server-authoritative Play Dead animation/recovery for players and bots; external media packages `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` shipped separately and unchanged. |
 | **Safety, anti-spam and diagnostics** | Per-bot and global cooldowns, sliding minute cap, event priorities, bounded sound cache, mute/ignore checks, no admin/RCON execution, positive-epoch NCS sound synchronization with a sync-pending gate, `parazit_funnybot_status`, structured debug levels, opt-in client sound diagnostics (`cg_parazitSoundDebug`, default `0`), and 8 ready server configuration examples. |
 
-New server CVARs are documented in [docs/FUNNY_BOT.md](docs/FUNNY_BOT.md), the generated [server CVAR reference](docs/SERVER_CVARS.md), [server setup](docs/SERVER_SETUP.md) and [parazit.cfg](parazit/parazit.cfg). The 119 colored names are listed in [4.0.5 Funny Bot names](docs/development/4.0.5-funny-bot-names.md). Material limitations are explicit: `BANANA_TRAP` and `GHOST_MODE` have no active mechanic in the current source and are never triggered; retired legacy `PANZERSCHRECK`/`BAZOOKA` event mappings only fire if those MOD identifiers are reported.
+New server CVARs are documented in [docs/FUNNY_BOT.md](docs/FUNNY_BOT.md), the generated [server CVAR reference](docs/SERVER_CVARS.md), [server setup](docs/SERVER_SETUP.md) and [parazit.cfg](parazit/parazit.cfg). The 119 colored names are listed in [4.0.5 Funny Bot names](docs/development/4.0.5-funny-bot-names.md). Material limitations are explicit: a 2026-12-27 audit of all 22 local PK3/ZIP archives found 36 of the 57 Gavrila-referenced WAV paths in unchanged `z_prz_2027_sound.pk3` and 21 exact paths absent everywhere (`g12`/`sound/emtcustom/12.wav`, `08-2`/`sound/emtcustom/way.wav`, and all 19 category #3 paths); those 21 keep their `.voice` chat text, audible playback is **NOT TESTED**, and no media package was modified, no asset fabricated/remapped, and none bundled into the official PK3. A source/history audit confirms `BANANA_TRAP` and `GHOST_MODE` are reserved identifiers only (mapped to the Emote category in `parazit_funny_messages.h`, no trigger call site or mechanic, never emitted); retired legacy `PANZERSCHRECK`/`BAZOOKA` event mappings only fire if those MOD identifiers are reported.
 
 ---
 
@@ -307,6 +307,7 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 ## Downloads & Documentation
 
 <p align="center">
+  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.5"><img src="https://img.shields.io/badge/download-v4.0.5%20Stable-brightgreen" alt="Download 4.0.5 Stable"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0"><img src="https://img.shields.io/badge/download-v4.0.0%20Stable-brightgreen" alt="Download 4.0.0 Stable"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6"><img src="https://img.shields.io/badge/download-3.2.6%20Stable-brightgreen" alt="Download 3.2.6 Stable"></a>
   <a href="docs/images/4.0.0/benchmarks/source_data.json"><img src="https://img.shields.io/badge/data-benchmark%20source%20JSON-blue" alt="Benchmark source data"></a>
@@ -315,7 +316,7 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 
 | Task | Links |
 | --- | --- |
-| **Release notes** | [4.0.0 release notes](docs/RELEASE_NOTES_4_0_0.md) · [4.0.0 visual overview](docs/VISUAL_OVERVIEW_4_0_0.md) · [CHANGELOG.md](CHANGELOG.md) · [v4.0.0 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0) · [3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) (historical v4.0.0-rc2 prerelease preserved) |
+| **Release notes** | [v4.0.5 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.5) · [4.0.5 Funny Bot guide](docs/FUNNY_BOT.md) · [4.0.5 test report](TEST_REPORT_4.0.5.md) · [4.0.5 status](STATUS_4.0.5.md) · [CHANGELOG.md](CHANGELOG.md) · [4.0.0 release notes](docs/RELEASE_NOTES_4_0_0.md) · [4.0.0 visual overview](docs/VISUAL_OVERVIEW_4_0_0.md) · [v4.0.0 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.0) · [3.2.6 Stable](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v3.2.6) (historical v4.0.0-rc2 prerelease preserved) |
 | **Benchmarks & evidence** | [Benchmark source data](docs/images/4.0.0/benchmarks/source_data.json) · [Screenshot provenance](docs/images/4.0.0/screenshots/SOURCES.md) · [Package checksums](PARAZIT-4.0.0-Development-Reports/PACKAGE_CHECKSUMS.md) · [Runtime validation](PARAZIT-4.0.0-Development-Reports/RUNTIME_VALIDATION.md) · [TEST_RESULTS.md](TEST_RESULTS.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
 | **Configure a server** | [Configuration guide](docs/CONFIGURATION_GUIDE.md) · [Server setup](docs/SERVER_SETUP.md) · [Server CVARs](docs/SERVER_CVARS.md) · [Client CVARs](docs/CLIENT_CVARS.md) · [PRZAC](docs/PRZAC.md) · [Server management](docs/SERVER_MANAGEMENT.md) |
 | **Gameplay & commands** | [Game modes](docs/GAME_MODES.md) · [Roadmap features](docs/ROADMAP_FEATURES.md) · [Commands in-game](docs/CONFIGURATION_GUIDE.md) · [Manual playtest checklist](docs/MANUAL_GAMEPLAY_TESTS.md) |
@@ -326,9 +327,9 @@ All platforms include static Lua 5.4.7 integration. Compatible ET 2.60b gameplay
 ### Get started
 
 1. Back up your SQLite database and private configuration (`server-private.cfg`, PRZAC files and custom map rotation).
-2. Download the matching **server module** and **client PK3** from the same **v4.0.0 Stable** release. Keep the original **3.2.6 Stable** release untouched if you still need that previous stable line.
+2. Download the matching **server module** and **client PK3** from the same **v4.0.5 Stable** release (Windows x86/x64 modules and Linux x86/x64/i386/ARM64/musl server builds are published in the release packages and `parazit-4.0.5.pk3`). Keep `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` separate and unchanged in server and client `parazit/` folders when using public command sound and Gavrila voice menus. The **4.0.0 Stable** and original **3.2.6 Stable** releases remain preserved if you need a previous stable line.
 3. Move old PK3s and test overrides outside the active mod folder. Merge new settings from `parazit/parazit.cfg` and `przac/przac_forcecvar.cfg` without overwriting private values.
-4. Start with `+set fs_game parazit +exec server.cfg`. On an existing server, the first 4.0.0 start upgrades the database additively to schema v3 and keeps a backup snapshot; verify with `PRAGMA quick_check` before opening the server.
+4. Start with `+set fs_game parazit +exec server.cfg`. On an existing server, the first 4.0.x start upgrades the database additively to schema v3 and keeps a backup snapshot; verify with `PRAGMA quick_check` before opening the server. Review the 4.0.5 Funny Bot section in `parazit/parazit.cfg` (compiled defaults stay disabled; the public template opts in with `g_parazitFunnyBots 63`).
 5. Player personal binds remain optional: place `parazit-bind.cfg` in the local `parazit/` folder, save with `/writeconfig backup_parazit-bind.cfg`, and load with `/exec parazit-bind.cfg`. Never auto-execute player binds.
 
 **PARAZIT-Clan configuration templates:** [parazit.cfg](parazit/parazit.cfg) · [przac_forcecvar.cfg](parazit/przac/przac_forcecvar.cfg) · [optional player binds](parazit/parazit-bind.cfg). Keep credentials only in local private configuration; never commit webhook tokens, passwords, personal paths or runtime databases.
