@@ -4,6 +4,15 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <set>
+#include <vector>
+
+///////////////////////////////////////////////////////////////////////////////
+
+struct FunnyCommandInstruction {
+    enum Kind { Sound, Chat };
+    Kind kind = Sound;
+    string value;
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -15,7 +24,8 @@ public:
 
     bool hasPermission( const Context& txt );
     string publicFunnySoundPath() const;
-    bool botFunny( Client* actor, string& soundPath, string& chatText ) const;
+    bool publicFunnyInstructions( std::vector<FunnyCommandInstruction>& instructions ) const;
+    bool funnyInstructions( Client* actor, std::vector<FunnyCommandInstruction>& instructions ) const;
 
 protected:
     PostAction doExecute( Context& txt );

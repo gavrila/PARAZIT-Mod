@@ -15,7 +15,7 @@ The official PARAZIT-Mod PK3 contains source code and client/server modules only
 
 `z_parazit_media.3.2.6.pk3` has no command audio. `!dada` and all other public custom-command sounds require `z_prz_2027_sound.pk3` on the server **and** on every client that should hear them. Without it, chat, gestures, names, Play Dead and text messages still work; audio actions are safely blocked and logged.
 
-Public commands also require the server-only `<fs_homepath>/<fs_game>/commands.db` file (sample format in `pkg/commands.db.sample`). The local validation database has 128 rows: 122 load through the existing custom-command loader (6 names conflict with built-in commands and are skipped by that loader), and 121 public sound commands become eligible for bots. One path (`roll`, containing an apostrophe) is intentionally refused by the strict public-sound syntax filter. Bot commands are never required for the AI itself.
+Public commands also require the server-only `<fs_homepath>/<fs_game>/commands.db` file (sample format in `pkg/commands.db.sample`). The local validation database has 128 rows: 122 load through the existing custom-command loader (6 names conflict with built-in commands and are skipped by that loader), and all 122 public commands become eligible for bots, including the apostrophe-safe `roll` (`Rock'n_Roll_is_King.wav`) sound path. Bot commands are never required for the AI itself.
 
 ## Message database (800 messages)
 
@@ -164,12 +164,15 @@ Conversations use 40 scripts (10 per language: 4 clean, 3 mild, 3 strong; length
 
 ## Public Funny commands and sounds
 
-Bots only consume extracted sound path + safely expanded chat text from `commands.db`; they never run raw command strings, admin segments, RCON commands or console chaining. Eligible segment syntax is strictly `playsound sound/...wav` and `chat`/`qsay` text, in one or multiple semicolon-separated segments; only level-0 commands are accepted. Characters in sound paths are allow-listed; `..`, `//`, extra tokens, missing files, oversized files (>2 MB), built-in command conflicts and non-WAV files are rejected. Up to 128 unique public commands are cached at map init or cvar change; identical sound paths reuse one registered configstring index. Pre-existing sound files are checked through the engine filesystem. Cached command names and paths are revalidated before every bot use.
+Bots only consume validated sound paths and safely expanded chat text from `commands.db`; they never run raw command strings, admin segments, RCON commands or console chaining. Eligible segment syntax is strictly `playsound sound/...wav` and `chat`/`qsay` text, in any number of semicolon-separated segments (up to 32, validated atomically); only level-0 commands are accepted. Characters in sound paths are allow-listed (letters, digits, `_ - / . '`); `..`, `//`, extra tokens, missing files, oversized files (>2 MB), built-in command conflicts and non-WAV files are rejected. Up to 256 public command entries and 224 unique sound assets are cached at map init or cvar change, leaving configstring room; identical sound paths reuse one registered configstring index. All sound instructions in a command must load before the command becomes selectable. Pre-existing sound files are checked through the engine filesystem. Cached command names and first-sound paths are revalidated before every bot use.
 
-- On a human killing a bot, the bot victim tries `!dada` first (when available), with its public chat line if the chunk is present, then also emits its normal Bot Death line when quota/cooldown allows.
-- On a bot victory, the bot picks a random eligible public command/sound for the involved human.
-- Per-bot command cooldown is 30 s, global command interval uses `g_parazitFunnyBotCommandInterval`; per-bot sound cooldown is 60 s, global sound interval uses `g_parazitFunnyBotSoundInterval`. Sound and chat budgets are independent, and sound failures (missing package, cooldown, quota) never block chat.
-- The test database `!dada` executed live with `COMMAND=!dada STATUS=EXECUTED`, `SOUND_STATUS=TRIGGERED` and expanded chat `^ADa da sa sugi pula de ziua ta ^1PRZ^7Tester^A` (the `[d]` placeholder resolved to the killer name).
+- Every segment is expanded through the same `ExpandCustomCommand` context as real players (all eleven `[a]` `[d]` `[h]` `[k]` `[l]` `[n]` `[p]` `[r]` `[s]` `[t]` `[w]` shortcuts, ET color preservation including `^A`, argument placeholders and sanitization) using the executing bot's live context.
+- The whole reaction is preflighted before any instruction runs: global command interval, per-bot 30 s command cooldown, chance, target visibility and the sliding one-minute message quota for all chat segments. Once authorized, every enabled instruction executes in exact definition order (chat and sound segments may be interleaved, repeated, or start with chat); sound and message are one logical reaction and chat anti-spam never blocks only the chat half. Disabled halves are logged with their skip reason (`sounds_disabled`, `live_chat_disabled`).
+- On a human killing a bot, the bot victim tries `!dada` first (when available), with every public chat and sound instruction, then also emits its normal Bot Death line when quota/cooldown allows.
+- On a bot victory (including bot-kill-human), the bot picks a random eligible public command for the involved human and executes all sound/chat instructions in order.
+- Per-bot command cooldown is 30 s, global command interval uses `g_parazitFunnyBotCommandInterval`; executed command sounds update and respect the separate event-sound stamps while commands remain governed by their own command interval/cooldown/chance and message quota. A command is never partially blocked by minute quota: if not enough quota exists for all its chat segments, the whole command is blocked and logged.
+- Each executed or skipped instruction is logged: `EVENT=COMMAND_INSTRUCTION COMMAND=!name INSTRUCTION=n TYPE=SOUND|CHAT STATUS=EXECUTED|SKIPPED [VALUE/MESSAGE/TARGET/REASON]`; the summary logs `INSTRUCTIONS=total EXECUTED=n SOUND_STATUS=... CHAT=...`.
+- Live runtime verified `!dada` with `^ADa da sa sugi pula de ziua ta ^1PRZ^7Tester^A` displayed in the real client, bot-kill-human `!bere` chat+sound, a four-instruction `chat; playsound; chat; playsound` test command with all shortcuts/colors in order, and every one of the 122 production commands parsed/expanded offline without failure.
 
 ## Play Dead (native emote)
 
@@ -185,7 +188,7 @@ Bots only consume extracted sound path + safely expanded chat text from `command
 - Per-bot chat cooldown (`g_parazitFunnyBotInterval`, 1-120 s), global ordinary-chat interval (`g_parazitFunnyBotGlobalInterval`, 0-60 s), sliding one-minute cap (`g_parazitFunnyBotMaxMessagesPerMinute`, 0-120, default 12).
 - Per-bot gesture cooldown 30 s, command cooldown 30 s, sound cooldown 60 s; global command/sound intervals 1-120 s; conversation pauses use global interval and minute cap.
 - High-priority events (priority >= 8) and round events bypass the global action interval. `PlayDead`/`DanceMode` follow-up lines bypass only the per-bot chat cooldown; every other gate still applies.
-- Fixed-size arrays for per-slot state, 128-sound cache and minute ring; no per-frame heap allocation in normal operation; logging only when `g_parazitFunnyBotDebug > 0`; no extra network messages to bots (sounds are sent to eligible humans only via one temp entity).
+- Fixed-size arrays for per-slot state, 256-command/224-unique-sound cache and minute ring; no per-frame heap allocation in normal operation; logging only when `g_parazitFunnyBotDebug > 0`; no extra network messages to bots (sounds are sent to eligible humans only via one temp entity).
 - 60-minute stability validation with 12 Omni-Bot players, real ET Legacy client, two or more map changes/intermissions and default template values is recorded in `TEST_REPORT_4.0.5.md` (see repository root).
 
 ## Diagnostics and debug format
@@ -195,12 +198,12 @@ Bots only consume extracted sound path + safely expanded chat text from `command
 With `g_parazitFunnyBotDebug 1` or `2`, `[PARAZIT-FUNNY]` lines use these consistent fields:
 
 - Message: `BOT="name" PERSONALITY=... EVENT=... LANG=... MESSAGE_ID=... PROFANITY=CLEAN|MILD|STRONG ROTATION=OK|OFF DUPLICATE=NO|YES CHANCE=n COOLDOWN=ms PLAYDEAD=0|1 CONVERSATION=0|1 COMMAND=- SOUND=- CONTEXT=... MESSAGE="..."`
-- Command: `BOT="name" PERSONALITY=... EVENT=COMMAND COMMAND=!name STATUS=EXECUTED SOUND=path SOUND_STATUS=TRIGGERED|BLOCKED|DISABLED CHAT=0|1 CHAT_BLOCKED=0|1 CHANCE=n TARGET=slot CONTEXT=...` and `COMMAND_CHAT=!name MESSAGE="..."`
+- Command: `BOT="name" PERSONALITY=... EVENT=COMMAND COMMAND=!name STATUS=EXECUTED INSTRUCTIONS=total EXECUTED=n SOUND=path SOUND_STATUS=TRIGGERED|DISABLED CHAT=0|1 CHAT_BLOCKED=0 CHANCE=n TARGET=slot CONTEXT=...` plus one `EVENT=COMMAND_INSTRUCTION ... INSTRUCTION=n TYPE=SOUND|CHAT STATUS=EXECUTED|SKIPPED ...` line per instruction and `COMMAND_CHAT=!name MESSAGE="..."` for the first chat.
 - Sound: `BOT="name" PERSONALITY=... EVENT_SOUND=name SOUND=path STATUS=TRIGGERED CHANCE=n TARGETS=n CONTEXT=...`
 - Block: `BLOCK=<type> BOT/SLOT=... REASON=...` with cooldown/interval/limit values; debug level 2 includes chance, cooldown, busy, unsafe, stale, no-human/target, minute-quota and Play Dead detail.
 - Play Dead: `PLAYDEAD BOT_SLOT=n STATUS=ACTIVATED|EXIT_REQUESTED|DEACTIVATED REASON=...`
 - Conversation: `CONVERSATION=START BOT_A=... BOT_B=... LANG=... PROFANITY=... LINES=... DELAY=... ROTATION=... CONTEXT=...`, per-line `EVENT=BOT_TO_BOT_CONVERSATION ... LINE=x/y`, and `CONVERSATION=END REASON=... LINES=... LANG=...`
-- Names/modes/state: `NAMES BOT_SLOT=... ACTION=ASSIGN|RESTORE ...`, `MODES_CHANGED ...`, `SOUNDS_PREPARED COUNT=... DADA=1 LIMIT=128`, `SELECTOR_STATE RESTORED ...`.
+- Names/modes/state: `NAMES BOT_SLOT=... ACTION=ASSIGN|RESTORE ...`, `MODES_CHANGED ...`, `SOUNDS_PREPARED COUNT=... ASSETS=... DADA=1 LIMIT=256`, `SELECTOR_STATE RESTORED ...`.
 
 ## Eight configuration examples
 
@@ -321,5 +324,5 @@ Diagnostics at these last values are intentionally verbose; use them only on an 
 1. Back up `parazit.cfg`, `commands.db`, `parazit.db`/SQLite databases, `server-private.cfg` and the existing media PK3s.
 2. Stop the server, replace the mod PK3 and platform qagame/cgame/UI modules with 4.0.5, keep or install `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` **unchanged and separate** in both server and client `parazit` directories. Do not rename or merge them into the official PK3.
 3. Update `parazit.cfg` using the 4.0.5 Funny Bot section; `parazit.cfg` template sets `g_parazitFunnyBots 63`. If upgrading from 4.0.4, note that `g_parazitFunnyBotInterval` is now the per-bot cooldown and `g_parazitFunnyBotGlobalInterval` is the global message interval.
-4. Restart the server and clients (a map restart is not enough to load new native modules on all setups). Verify `parazit_funnybot_status` reports `FunnyBot version=4.0.5`, `messages=800`, `languages=4`, `names_count=119` and `sounds_count=121` with a valid `commands.db`/sound PK3 (or a lower count without them).
+4. Restart the server and clients (a map restart is not enough to load new native modules on all setups). Verify `parazit_funnybot_status` reports `FunnyBot version=4.0.5`, `messages=800`, `languages=4`, `names_count=119` and `sounds_count=122` with a valid `commands.db`/sound PK3 (or a lower count without them).
 5. Optional: keep `g_parazitFunnyBotDebug 1` for one map on staging, then return it to `0`.

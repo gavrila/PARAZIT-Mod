@@ -39,21 +39,42 @@ string CustomCommand::publicFunnySoundPath() const {
     return string(parazit::funnybot::PublicSoundPath(_exec));
 }
 
-bool CustomCommand::botFunny( Client* actor, string& soundPath, string& chatText ) const {
-    soundPath.clear();
-    chatText.clear();
-    // Only public level-zero commands made purely of literal public sound and
-    // chat segments may be used by a bot. !admin segments and any other
-    // server command are refused.
+bool CustomCommand::publicFunnyInstructions( std::vector<FunnyCommandInstruction>& instructions ) const {
+    instructions.clear();
     if (_levels.find(0) == _levels.end()) return false;
     parazit::funnybot::PublicFunny parsed;
     if (!parazit::funnybot::ParsePublicFunnyCommand(_exec, parsed)) return false;
-    soundPath.assign(parsed.sound);
-    if (!parsed.chat.empty()) {
-        Context txt(actor, true);
-        chatText = substituteVariables(string(parsed.chat), txt);
+    instructions.reserve(parsed.count);
+    for (unsigned int i = 0; i < parsed.count; ++i) {
+        FunnyCommandInstruction instruction;
+        instruction.kind = parsed.instructions[i].kind == parazit::funnybot::PublicFunnyKind::Chat ?
+            FunnyCommandInstruction::Chat : FunnyCommandInstruction::Sound;
+        instruction.value.assign(parsed.instructions[i].value);
+        instructions.push_back(instruction);
     }
-    return !soundPath.empty() || !chatText.empty();
+    return !instructions.empty();
+}
+
+bool CustomCommand::funnyInstructions( Client* actor, std::vector<FunnyCommandInstruction>& instructions ) const {
+    instructions.clear();
+    if (!actor) return false;
+    std::vector<FunnyCommandInstruction> raw;
+    if (!publicFunnyInstructions(raw)) return false;
+    // Expand the complete command exactly like a real player's invocation,
+    // then revalidate every resulting segment before executing anything.
+    Context txt(actor, true);
+    const string expanded = substituteVariables(_exec, txt);
+    parazit::funnybot::PublicFunny parsed;
+    if (!parazit::funnybot::ParsePublicFunnyCommand(expanded, parsed)) return false;
+    instructions.reserve(parsed.count);
+    for (unsigned int i = 0; i < parsed.count; ++i) {
+        FunnyCommandInstruction instruction;
+        instruction.kind = parsed.instructions[i].kind == parazit::funnybot::PublicFunnyKind::Chat ?
+            FunnyCommandInstruction::Chat : FunnyCommandInstruction::Sound;
+        instruction.value.assign(parsed.instructions[i].value);
+        instructions.push_back(instruction);
+    }
+    return !instructions.empty();
 }
 
 AbstractCommand::PostAction

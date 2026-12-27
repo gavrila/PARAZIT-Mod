@@ -81,12 +81,30 @@ inline const char* ReactionName(Reaction r) {
 }
 // Accept only public playsound/chat command segments. Never accept admin
 // commands, argument substitution in sound paths or command chaining outside
-// the short allow-list. Bots only ever consume the extracted sound path and
-// sanitized chat text, never execute the raw command string.
+// the short allow-list. Every segment is preserved in definition order so a
+// command can contain several sound and chat actions; bots consume only these
+// validated instructions and never execute the raw command string.
+enum class PublicFunnyKind : unsigned char { Sound, Chat };
+struct PublicFunnyInstruction {
+    PublicFunnyKind kind = PublicFunnyKind::Sound;
+    std::string_view value;
+};
+constexpr unsigned int kMaxPublicFunnyInstructions = 32;
 struct PublicFunny {
-    std::string_view sound;
-    std::string_view chat;
+    std::array<PublicFunnyInstruction, kMaxPublicFunnyInstructions> instructions{};
+    unsigned int count = 0;
+    std::string_view sound; // first sound, kept for sound selection compatibility
+    std::string_view chat;  // first chat, kept for compatibility
     bool valid = false;
+    bool Add(PublicFunnyKind kind, std::string_view value) {
+        if (count >= instructions.size() || value.empty()) return false;
+        instructions[count].kind = kind;
+        instructions[count].value = value;
+        ++count;
+        if (kind == PublicFunnyKind::Sound && sound.empty()) sound = value;
+        if (kind == PublicFunnyKind::Chat && chat.empty()) chat = value;
+        return true;
+    }
 };
 inline std::string_view TrimFunny(std::string_view text) {
     constexpr std::string_view space = " \t\r\n";
@@ -121,7 +139,7 @@ inline std::string_view PublicSoundSegment(std::string_view command) {
         command.find("..") != std::string_view::npos || command.find("//") != std::string_view::npos) return {};
     for (char c : command) {
         if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-              (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '/' || c == '.')) return {};
+              (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '/' || c == '.' || c == '\'')) return {};
     }
     return command;
 }
@@ -136,18 +154,17 @@ inline bool ParsePublicFunnyCommand(std::string_view command, PublicFunny& out) 
         const auto word = segment.substr(0, wordEnd);
         if (TokenIs(word, "playsound")) {
             const auto path = PublicSoundSegment(segment);
-            if (path.empty()) return false;
-            if (out.sound.empty()) out.sound = path;
+            if (path.empty() || !out.Add(PublicFunnyKind::Sound, path)) return false;
         } else if (TokenIs(word, "chat") || TokenIs(word, "qsay")) {
             if (wordEnd == std::string_view::npos) return false;
             const auto text = TrimFunny(segment.substr(wordEnd));
-            if (text.empty() || text.find_first_of("\r\n") != std::string_view::npos) return false;
-            if (out.chat.empty()) out.chat = text;
+            if (text.empty() || text.find_first_of("\"\r\n") != std::string_view::npos) return false;
+            if (!out.Add(PublicFunnyKind::Chat, text)) return false;
         } else {
             return false;
         }
     }
-    out.valid = !out.sound.empty() || !out.chat.empty();
+    out.valid = out.count > 0;
     return out.valid;
 }
 inline std::string_view PublicSoundPath(std::string_view command) {

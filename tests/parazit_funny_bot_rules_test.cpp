@@ -162,15 +162,53 @@ int main() {
     assert(ParsePublicFunnyCommand("playsound  sound/parazitsound/dada.wav; chat ^ADa da sa sugi [d]", parsed));
     assert(parsed.sound == "sound/parazitsound/dada.wav");
     assert(parsed.chat == "^ADa da sa sugi [d]");
+    assert(parsed.count == 2 && parsed.instructions[0].kind == PublicFunnyKind::Sound &&
+        parsed.instructions[0].value == "sound/parazitsound/dada.wav" &&
+        parsed.instructions[1].kind == PublicFunnyKind::Chat &&
+        parsed.instructions[1].value == "^ADa da sa sugi [d]");
     assert(ParsePublicFunnyCommand("qsay hello", parsed) && parsed.sound.empty() && parsed.chat == "hello");
+    // Every segment is preserved in definition order, including repeated
+    // sounds/chats, ET colors such as ^A and apostrophes in sound filenames.
+    assert(ParsePublicFunnyCommand(
+        "chat ^Afirst [a]; playsound sound/parazitsound/dada.wav; "
+        "playsound \"sound/parazitsound3/Rock'n_Roll_is_King.wav\"; qsay ^Bsecond [w] [1]", parsed));
+    assert(parsed.count == 4);
+    assert(parsed.sound == "sound/parazitsound/dada.wav" && parsed.chat == "^Afirst [a]");
+    assert(parsed.instructions[0].kind == PublicFunnyKind::Chat &&
+        parsed.instructions[0].value == "^Afirst [a]");
+    assert(parsed.instructions[1].kind == PublicFunnyKind::Sound &&
+        parsed.instructions[1].value == "sound/parazitsound/dada.wav");
+    assert(parsed.instructions[2].kind == PublicFunnyKind::Sound &&
+        parsed.instructions[2].value == "sound/parazitsound3/Rock'n_Roll_is_King.wav");
+    assert(parsed.instructions[3].kind == PublicFunnyKind::Chat &&
+        parsed.instructions[3].value == "^Bsecond [w] [1]");
+    assert(PublicSoundPath("playsound sound/parazitsound3/Rock'n_Roll_is_King.wav") ==
+        "sound/parazitsound3/Rock'n_Roll_is_King.wav");
+    assert(PublicSoundPath("chat only; playsound sound/a.wav") == "sound/a.wav");
     for (auto bad : {"!dada", "playsound sound/../bad.wav", "playsound sound/a.wav;map test",
         "playsound sound/a.wav\nquit", "playsound [1] sound/a.wav", "playsound sound/[n].wav",
         "playsound_env bob sound/a.wav", "playsound sound/a.wav extra", "playsound ../../a.wav",
         "playsound sound//a.wav", "playsound sound/a.mp3", "qsay hello",
-        "playsound sound/a.wav; !putteam [n] s", "chat hello; !kick someone", "playsound sound/a.wav extra; chat hi"})
+        "playsound sound/a.wav; !putteam [n] s", "chat hello; !kick someone", "playsound sound/a.wav extra; chat hi",
+        "chat ok; rcon quit", "chat ok; playsound sound/a.wav; exec evil.cfg", "chat ok; chat \"unterminated"})
         assert(PublicSoundPath(bad).empty());
     assert(!ParsePublicFunnyCommand("playsound sound/a.wav; !putteam [n] s", parsed));
     assert(!ParsePublicFunnyCommand("chat hello; !kick someone", parsed));
+    assert(!ParsePublicFunnyCommand("chat one; map test; chat two", parsed));
+    // Bound segment count without silently dropping trailing instructions.
+    std::string many;
+    for (unsigned int i = 0; i < kMaxPublicFunnyInstructions; ++i) {
+        if (i) many += ';';
+        many += "chat line";
+        many += char('A' + (i % 26));
+    }
+    assert(ParsePublicFunnyCommand(many, parsed));
+    assert(parsed.count == kMaxPublicFunnyInstructions);
+    many += "; chat overflow";
+    assert(!ParsePublicFunnyCommand(many, parsed));
+    assert(ParsePublicFunnyCommand("chat first; ; playsound sound/a.wav;", parsed));
+    assert(parsed.count == 2 && parsed.instructions[0].value == "first" &&
+        parsed.instructions[1].value == "sound/a.wav");
 
     r.Reset(4);
     r.SetModes(63);

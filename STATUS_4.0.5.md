@@ -19,7 +19,7 @@
 | 16 personalities, shuffle-bag rotation/history, cross-map state persistence | Implemented; unit + local runtime PASS |
 | 25 Funny Bot CVARs, template opt-in `g_parazitFunnyBots 63`, generated docs/configs/history | Implemented; generators + configuration/docs tests PASS |
 | All live event hooks, voice requests, objectives, Map End, Karma, Play Dead, conversations | Implemented; local runtime PASS for observed/controlled triggers |
-| Safe `commands.db` `!dada` and 121 public sounds, external media packages documented unchanged | Implemented; local runtime `!dada` + sound send PASS |
+| Safe `commands.db` `!dada` and all 122 public commands, ordered multi-instruction execution, ET colors/all shortcuts, per-instruction diagnostics, external media packages unchanged | Implemented; runtime real-player `!roll`/`!dada` chat display, bot `!dada`, bot-kill-human `!bere`, 4-instruction all-shortcut command and atomic anti-spam block PASS |
 | Anti-spam, status command, debug levels, eight examples, wiki source mapping | Implemented; local runtime diagnostics PASS |
 | Local 60-minute 12-bot stability with real client and 2+ map changes/intermissions | IN PROGRESS |
 | Exact-commit Linux/Windows/macOS/Android/WASM CI and Stable publication | Pending commit/push/CI/release workflow |

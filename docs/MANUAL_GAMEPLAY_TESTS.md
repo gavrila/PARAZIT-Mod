@@ -39,7 +39,8 @@ team-balance scenarios.
 ## Funny Bot AI 4.0.5 (optional)
 
 - [ ] Install `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` unchanged beside the server and client mod; do not merge them into the official PK3. Copy `commands.db` to the server mod directory and enable `g_parazitFunnyBots 63` and `g_playDead 1` on a staging server with 12 Omni-Bots (6/6).
-- [ ] Run `parazit_funnybot_status`: verify version 4.0.5, 800 messages, 4 languages, 119 names and expected sound count (121 with the validation database). Check a colored bot name in the client scoreboard/chat.
+- [ ] Run `parazit_funnybot_status`: verify version 4.0.5, 800 messages, 4 languages, 119 names and expected sound count (122 with the validation database). Check a colored bot name in the client scoreboard/chat.
+- [ ] Verify a public multi-segment command (`chat ...; playsound ...; chat ...; playsound ...`) executes every instruction in order, preserves `^A`/other colors and expands all eleven shortcuts with the executing bot's context; confirm per-instruction `COMMAND_INSTRUCTION` logs and that a blocked command logs its reason without partial chat-only or sound-only execution.
 - [ ] Verify all language modes 0/1/2/3/4/5 and profanity modes 0/1/2/3 produce only allowed languages/tiers; check clean-only and mixed-chance 0/100 boundaries.
 - [ ] Verify shuffle rotation shows no repeat until the pool is exhausted, no immediate repeat after reshuffle/map change, and `g_parazitFunnyBotNames 0` restores original Omni-Bot names.
 - [ ] Trigger `!dada` with a human kill on a bot; verify expanded chat and audible sound on the client (audio output capture is required for an audible PASS).

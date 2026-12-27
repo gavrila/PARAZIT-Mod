@@ -3129,9 +3129,13 @@ namespace {
 namespace funny = parazit::funnybot;
 funny::Round<MAX_CLIENTS> funnyRound;
 struct FunnySoundEntry { std::string name, path; int index = 0; };
-constexpr unsigned int kFunnyMaxSounds = 128;
+struct FunnySoundAsset { std::string path; int index = 0; };
+constexpr unsigned int kFunnyMaxSounds = 256;
+constexpr unsigned int kFunnyMaxSoundAssets = 224;
 std::array<FunnySoundEntry, kFunnyMaxSounds> funnySounds;
 unsigned int funnySoundCount = 0;
+std::array<FunnySoundAsset, kFunnyMaxSoundAssets> funnySoundAssets;
+unsigned int funnySoundAssetCount = 0;
 int funnyDada = -1;
 bool funnySoundsLoaded = false;
 struct FunnyCounters {
@@ -3315,14 +3319,17 @@ int FunnyConversationDelay() {
     if (value > 30000) value = 30000;
     return value;
 }
-bool FunnyMinuteQuotaAvailable(std::uint32_t now, unsigned int& limitOut) {
+int FunnyMinuteQuotaRemaining(std::uint32_t now) {
     const int limit = FunnyMaxMessagesPerMinute();
-    limitOut = static_cast<unsigned int>(limit);
-    if (limit <= 0) return true;
+    if (limit <= 0) return 1000000;
     unsigned int recent = 0;
     for (unsigned int i = 0; i < funnyMinuteCount; ++i)
         if (now - funnyMinuteTimes[i] < 60000u) ++recent;
-    return recent < limitOut;
+    return recent < static_cast<unsigned int>(limit) ? limit - static_cast<int>(recent) : 0;
+}
+bool FunnyMinuteQuotaAvailable(std::uint32_t now, unsigned int& limitOut) {
+    limitOut = static_cast<unsigned int>(FunnyMaxMessagesPerMinute());
+    return FunnyMinuteQuotaRemaining(now) > 0;
 }
 void FunnyRecordMinute(std::uint32_t now) {
     funnyMinuteTimes[funnyMinuteNext] = now;
@@ -3375,40 +3382,55 @@ cmd::CustomCommand* FunnyCommand(const std::string& name) {
     if (!entry || entry->_privilege._type != Privilege::TYPE_CUSTOM) return nullptr;
     return static_cast<cmd::CustomCommand*>(entry);
 }
-std::string FunnyPublicSound(const std::string& name) {
-    auto* command = FunnyCommand(name);
-    return command ? command->publicFunnySoundPath() : std::string();
+int FunnyEnsureSoundAsset(const std::string& path) {
+    if (path.empty()) return 0;
+    for (unsigned int i = 0; i < funnySoundAssetCount; ++i) {
+        if (funnySoundAssets[i].path == path) return funnySoundAssets[i].index;
+    }
+    if (funnySoundAssetCount >= funnySoundAssets.size()) return 0;
+    fileHandle_t file = 0;
+    const int size = trap_FS_FOpenFile(path.c_str(), &file, FS_READ);
+    if (file) trap_FS_FCloseFile(file);
+    if (size <= 0 || !file || size > 2 * 1024 * 1024) return 0;
+    int index = G_FindConfigstringIndex(path.c_str(), CS_SOUNDS, MAX_SOUNDS, qfalse);
+    if (!index) {
+        // Leave map/weapon sounds room; G_SoundIndex otherwise errors at capacity.
+        int freeIndex = 1;
+        while (freeIndex < MAX_SOUNDS && level.ncs[NCS_SOUNDS + freeIndex][0]) ++freeIndex;
+        if (freeIndex >= MAX_SOUNDS - 32) return 0;
+        index = G_SoundIndex(path.c_str());
+    }
+    if (!index) return 0;
+    funnySoundAssets[funnySoundAssetCount++] = {path, index};
+    return index;
+}
+int FunnySoundIndexForPath(const std::string& path) {
+    for (unsigned int i = 0; i < funnySoundAssetCount; ++i) {
+        if (funnySoundAssets[i].path == path) return funnySoundAssets[i].index;
+    }
+    return 0;
 }
 void FunnyRegisterSound(const std::string& name) {
     if (funnySoundCount >= funnySounds.size() || name.size() > 32) return;
-    const auto path = FunnyPublicSound(name);
-    if (path.empty()) return;
-    // Every public command stays selectable even when two commands share one
-    // WAV path; the configstring index is reused for identical files.
-    int index = 0;
-    for (unsigned int i = 0; i < funnySoundCount; ++i) {
-        if (funnySounds[i].path == path) {
-            index = funnySounds[i].index;
-            break;
-        }
-    }
-    if (!index) {
-        fileHandle_t file = 0;
-        const int size = trap_FS_FOpenFile(path.c_str(), &file, FS_READ);
-        if (file) trap_FS_FCloseFile(file);
-        if (size <= 0 || !file || size > 2 * 1024 * 1024) return;
-        index = G_FindConfigstringIndex(path.c_str(), CS_SOUNDS, MAX_SOUNDS, qfalse);
-        if (!index) {
-            // Leave map/weapon sounds room; G_SoundIndex otherwise errors at capacity.
-            int freeIndex = 1;
-            while (freeIndex < MAX_SOUNDS && level.ncs[NCS_SOUNDS + freeIndex][0]) ++freeIndex;
-            if (freeIndex >= MAX_SOUNDS - 32) return;
-            index = G_SoundIndex(path.c_str());
-        }
+    auto* command = FunnyCommand(name);
+    if (!command) return;
+    std::vector<cmd::FunnyCommandInstruction> instructions;
+    if (!command->publicFunnyInstructions(instructions) || instructions.empty()) return;
+    // Every sound in the command must be present and registerable before the
+    // command becomes selectable; chat-only commands keep a zero sound index.
+    std::string firstPath;
+    int firstIndex = 0;
+    for (const auto& instruction : instructions) {
+        if (instruction.kind != cmd::FunnyCommandInstruction::Sound) continue;
+        const int index = FunnyEnsureSoundAsset(instruction.value);
         if (!index) return;
+        if (firstPath.empty()) {
+            firstPath = instruction.value;
+            firstIndex = index;
+        }
     }
     if (name == "dada") funnyDada = static_cast<int>(funnySoundCount);
-    funnySounds[funnySoundCount++] = {name, path, index};
+    funnySounds[funnySoundCount++] = {name, firstPath, firstIndex};
 }
 bool FunnyClient(const gentity_t* ent) {
     return ent && ent->inuse && ent->client && ent->client->pers.connected == CON_CONNECTED &&
@@ -3723,9 +3745,21 @@ bool FunnyPlayEventSound(int botSlot, gentity_t* human, const char* context) {
             FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=chance CHANCE=%d CONTEXT=%s", botSlot, chance, context);
         return false;
     }
-    const unsigned int selected = funnySelector.Next() % funnySoundCount;
+    unsigned int soundCandidates = 0;
+    for (unsigned int i = 0; i < funnySoundCount; ++i)
+        if (funnySounds[i].index) ++soundCandidates;
+    if (!soundCandidates) {
+        ++funnyCounters.skipMissingSound;
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=no_sound_entries CONTEXT=%s", botSlot, context);
+        return false;
+    }
+    unsigned int selected = funnySelector.Next() % funnySoundCount;
+    while (!funnySounds[selected].index)
+        selected = (selected + 1) % funnySoundCount;
     const auto entry = funnySounds[selected];
-    if (FunnyPublicSound(entry.name) != entry.path) {
+    auto* soundCommand = FunnyCommand(entry.name);
+    if (!soundCommand || soundCommand->publicFunnySoundPath() != entry.path) {
         ++funnyCounters.skipStale;
         FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=stale_or_unsafe SOUND=%s CONTEXT=%s", botSlot, entry.path.c_str(), context);
         return false;
@@ -3758,7 +3792,7 @@ bool FunnyPlayEventSound(int botSlot, gentity_t* human, const char* context) {
         entry.path.c_str(), chance, targets, context);
     return true;
 }
-bool FunnyUsePublicCommand(int botSlot, gentity_t* human, bool preferDada, bool allowChat, const char* context) {
+bool FunnyUsePublicCommand(int botSlot, gentity_t* human, bool preferDada, const char* context) {
     const int modes = funny::Modes(g_parazitFunnyBots.integer);
     if (!(modes & funny::CustomSounds) || !g_parazitFunnyBotCommands.integer) {
         ++funnyCounters.skipDisabled;
@@ -3807,61 +3841,132 @@ bool FunnyUsePublicCommand(int botSlot, gentity_t* human, bool preferDada, bool 
         funnySelector.Next() % funnySoundCount;
     const auto entry = funnySounds[selected];
     auto* command = FunnyCommand(entry.name);
-    std::string soundPath, chatText;
-    if (!command || !command->botFunny(&g_clientObjects[botSlot], soundPath, chatText) || soundPath != entry.path) {
+    std::vector<cmd::FunnyCommandInstruction> instructions;
+    if (!command || !command->funnyInstructions(&g_clientObjects[botSlot], instructions) || instructions.empty()) {
         ++funnyCounters.skipStale;
         FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=stale_or_unsafe COMMAND=!%s CONTEXT=%s", botSlot, entry.name.c_str(), context);
         return false;
     }
+    std::string firstSound;
+    for (const auto& instruction : instructions) {
+        if (instruction.kind == cmd::FunnyCommandInstruction::Sound) {
+            firstSound = instruction.value;
+            break;
+        }
+    }
+    if (firstSound != entry.path) {
+        ++funnyCounters.skipStale;
+        FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=stale_command_sound COMMAND=!%s EXPECTED=%s ACTUAL=%s CONTEXT=%s",
+            botSlot, entry.name.c_str(), entry.path.c_str(), firstSound.c_str(), context);
+        return false;
+    }
+
+    // Preflight the complete reaction before executing any instruction. Once
+    // a command is authorized, every enabled instruction is executed in order;
+    // chat anti-spam never blocks only the message half of a sound+message
+    // command because the quota is reserved for the whole reaction here.
+    const bool soundEnabled = g_parazitFunnyBotSounds.integer != 0;
+    const bool chatEnabled = (modes & funny::LiveChat) != 0;
+    unsigned int soundCount = 0;
+    unsigned int chatCount = 0;
+    for (std::size_t i = 0; i < instructions.size(); ++i) {
+        const auto& instruction = instructions[i];
+        if (instruction.kind == cmd::FunnyCommandInstruction::Sound) {
+            if (!soundEnabled || instruction.value.empty()) continue;
+            if (!FunnySoundIndexForPath(instruction.value)) {
+                ++funnyCounters.skipMissingSound;
+                FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=missing_sound_asset COMMAND=!%s INSTRUCTION=%u PATH=%s CONTEXT=%s",
+                    botSlot, entry.name.c_str(), static_cast<unsigned int>(i + 1), instruction.value.c_str(), context);
+                return false;
+            }
+            ++soundCount;
+        } else {
+            if (!chatEnabled || instruction.value.empty()) continue;
+            ++chatCount;
+        }
+    }
+    if (!soundCount && !chatCount) {
+        ++funnyCounters.skipDisabled;
+        FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=no_enabled_instructions COMMAND=!%s SOUNDS=%d LIVE_CHAT=%d CONTEXT=%s",
+            botSlot, entry.name.c_str(), soundEnabled ? 1 : 0, chatEnabled ? 1 : 0, context);
+        return false;
+    }
+    if (chatCount) {
+        const int remaining = FunnyMinuteQuotaRemaining(now);
+        if (remaining < static_cast<int>(chatCount)) {
+            ++funnyCounters.skipMinuteQuota;
+            FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=max_messages_per_minute COMMAND=!%s NEED=%u REMAINING=%d LIMIT=%d CONTEXT=%s",
+                botSlot, entry.name.c_str(), chatCount, remaining, FunnyMaxMessagesPerMinute(), context);
+            return false;
+        }
+    }
+
     funnyGlobalCommandStamp.Mark(now);
     funnyCommandStamps[botSlot].Mark(now);
     bool playedSound = false;
-    bool soundBlocked = false;
-    if (g_parazitFunnyBotSounds.integer) {
-        const int soundInterval = FunnySoundInterval();
-        if (!funnyGlobalSoundStamp.Ready(now, soundInterval)) {
-            soundBlocked = true;
-            if (FunnyDebug() >= 2)
-                FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=global_sound_cooldown COMMAND=!%s CONTEXT=%s", botSlot, entry.name.c_str(), context);
-        } else if (!funnySoundStamps[botSlot].Ready(now, 60000)) {
-            soundBlocked = true;
-            if (FunnyDebug() >= 2)
-                FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=bot_sound_cooldown COMMAND=!%s CONTEXT=%s", botSlot, entry.name.c_str(), context);
-        } else {
-            FunnySendSoundToClient(human, entry.index);
+    bool sentChat = false;
+    unsigned int executed = 0;
+    std::string firstChat;
+    for (std::size_t i = 0; i < instructions.size(); ++i) {
+        const auto& instruction = instructions[i];
+        if (instruction.kind == cmd::FunnyCommandInstruction::Sound) {
+            if (!soundEnabled) {
+                if (FunnyDebug() >= 1)
+                    FunnyLog(1, "BOT=\"%s\" EVENT=COMMAND_INSTRUCTION COMMAND=!%s INSTRUCTION=%u TYPE=SOUND STATUS=SKIPPED REASON=sounds_disabled",
+                        FunnyDisplayedName(botSlot).c_str(), entry.name.c_str(), static_cast<unsigned int>(i + 1));
+                continue;
+            }
+            if (instruction.value.empty()) {
+                if (FunnyDebug() >= 1)
+                    FunnyLog(1, "BOT=\"%s\" EVENT=COMMAND_INSTRUCTION COMMAND=!%s INSTRUCTION=%u TYPE=SOUND STATUS=SKIPPED REASON=empty_sound_path",
+                        FunnyDisplayedName(botSlot).c_str(), entry.name.c_str(), static_cast<unsigned int>(i + 1));
+                continue;
+            }
+            const int soundIndex = FunnySoundIndexForPath(instruction.value);
+            FunnySendSoundToClient(human, soundIndex);
             funnyGlobalSoundStamp.Mark(now);
             funnySoundStamps[botSlot].Mark(now);
             ++funnyCounters.sounds;
             ++funnyCounters.soundEvents;
+            ++executed;
             playedSound = true;
-        }
-    } else {
-        soundBlocked = true;
-    }
-    bool sentChat = false;
-    bool chatBlocked = false;
-    if (allowChat && (modes & funny::LiveChat) && !chatText.empty()) {
-        unsigned int quota = 0;
-        if (!FunnyMinuteQuotaAvailable(now, quota)) {
-            ++funnyCounters.skipMinuteQuota;
-            chatBlocked = true;
-            if (FunnyDebug() >= 2)
-                FunnyLog(2, "BLOCK=COMMAND_CHAT BOT=%d REASON=max_messages_per_minute LIMIT=%u CONTEXT=%s", botSlot, quota, context);
+            FunnyLog(1, "BOT=\"%s\" EVENT=COMMAND_INSTRUCTION COMMAND=!%s INSTRUCTION=%u TYPE=SOUND STATUS=EXECUTED VALUE=\"%s\" TARGET=%d",
+                FunnyDisplayedName(botSlot).c_str(), entry.name.c_str(), static_cast<unsigned int>(i + 1),
+                instruction.value.c_str(), human->s.number);
         } else {
-            FunnySendChat(botSlot, chatText, std::string(), nullptr);
+            if (!chatEnabled) {
+                if (FunnyDebug() >= 1)
+                    FunnyLog(1, "BOT=\"%s\" EVENT=COMMAND_INSTRUCTION COMMAND=!%s INSTRUCTION=%u TYPE=CHAT STATUS=SKIPPED REASON=live_chat_disabled",
+                        FunnyDisplayedName(botSlot).c_str(), entry.name.c_str(), static_cast<unsigned int>(i + 1));
+                continue;
+            }
+            if (instruction.value.empty()) {
+                if (FunnyDebug() >= 1)
+                    FunnyLog(1, "BOT=\"%s\" EVENT=COMMAND_INSTRUCTION COMMAND=!%s INSTRUCTION=%u TYPE=CHAT STATUS=SKIPPED REASON=empty_chat_text",
+                        FunnyDisplayedName(botSlot).c_str(), entry.name.c_str(), static_cast<unsigned int>(i + 1));
+                continue;
+            }
+            FunnySendChat(botSlot, instruction.value, std::string(), nullptr);
+            funnyRound.slots[botSlot].chat.Mark(now);
+            funnyGlobalActionStamp.Mark(now);
             FunnyRecordMinute(now);
             ++funnyCounters.commandChats;
             ++funnyCounters.messages;
+            ++executed;
+            if (!sentChat) firstChat = instruction.value;
             sentChat = true;
+            FunnyLog(1, "BOT=\"%s\" EVENT=COMMAND_INSTRUCTION COMMAND=!%s INSTRUCTION=%u TYPE=CHAT STATUS=EXECUTED MESSAGE=\"%s\"",
+                FunnyDisplayedName(botSlot).c_str(), entry.name.c_str(), static_cast<unsigned int>(i + 1),
+                instruction.value.c_str());
         }
     }
     ++funnyCounters.commands;
-    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EVENT=COMMAND COMMAND=!%s STATUS=EXECUTED SOUND=%s SOUND_STATUS=%s CHAT=%d CHAT_BLOCKED=%d CHANCE=%d TARGET=%d CONTEXT=%s",
+    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EVENT=COMMAND COMMAND=!%s STATUS=EXECUTED INSTRUCTIONS=%u EXECUTED=%u SOUND=%s SOUND_STATUS=%s CHAT=%d CHAT_BLOCKED=0 CHANCE=%d TARGET=%d CONTEXT=%s",
         FunnyDisplayedName(botSlot).c_str(), FunnyPersonalityTextForLog(botSlot), entry.name.c_str(),
-        entry.path.c_str(), playedSound ? "TRIGGERED" : (soundBlocked ? "BLOCKED" : "DISABLED"),
-        sentChat ? 1 : 0, chatBlocked ? 1 : 0, chance, human->s.number, context);
+        static_cast<unsigned int>(instructions.size()), executed, entry.path.c_str(),
+        playedSound ? "TRIGGERED" : "DISABLED", sentChat ? 1 : 0, chance, human->s.number, context);
     if (sentChat && FunnyDebug() >= 1)
-        FunnyLog(1, "COMMAND_CHAT=!%s MESSAGE=\"%s\"", entry.name.c_str(), chatText.c_str());
+        FunnyLog(1, "COMMAND_CHAT=!%s MESSAGE=\"%s\"", entry.name.c_str(), firstChat.c_str());
     return true;
 }
 std::uint32_t FunnyRemaining(const funny::Stamp& stamp, std::uint32_t now, std::uint32_t cooldown) {
@@ -4146,6 +4251,7 @@ void G_ParazitFunnyBotSaveState() {
 void G_ParazitFunnyBotReset(int seed) {
     funnyRound.Reset(static_cast<std::uint32_t>(seed));
     funnySoundCount = 0;
+    funnySoundAssetCount = 0;
     funnyDada = -1;
     funnySoundsLoaded = false;
     funnyCounters = FunnyCounters{};
@@ -4171,6 +4277,7 @@ void G_ParazitFunnyBotReset(int seed) {
 }
 void G_ParazitFunnyBotPrepareSounds() {
     funnySoundCount = 0;
+    funnySoundAssetCount = 0;
     funnyDada = -1;
     funnySoundsLoaded = true;
     if (!(funny::Modes(g_parazitFunnyBots.integer) & funny::CustomSounds)) return;
@@ -4179,8 +4286,8 @@ void G_ParazitFunnyBotPrepareSounds() {
         if (funnySoundCount >= funnySounds.size()) break;
         if (entry.first != "dada") FunnyRegisterSound(entry.first);
     }
-    FunnyLog(1, "SOUNDS_PREPARED COUNT=%u DADA=%d LIMIT=%u", funnySoundCount, funnyDada >= 0 ? 1 : 0,
-        static_cast<unsigned int>(funnySounds.size()));
+    FunnyLog(1, "SOUNDS_PREPARED COUNT=%u ASSETS=%u DADA=%d LIMIT=%u", funnySoundCount,
+        funnySoundAssetCount, funnyDada >= 0 ? 1 : 0, static_cast<unsigned int>(funnySounds.size()));
 }
 void G_ParazitFunnyBotSyncModes() {
     const int before = funnyRound.modes;
@@ -4322,13 +4429,13 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
                 FunnyTryQueueHop(attackerSlot, gestureContext);
             }
             if (!victimBot) {
-                if (!FunnyUsePublicCommand(attackerSlot, victim, false, false, "bot_kill_human"))
+                if (!FunnyUsePublicCommand(attackerSlot, victim, false, "bot_kill_human"))
                     FunnyPlayEventSound(attackerSlot, victim, "bot_kill_human");
             } else {
                 FunnyPlayEventSound(attackerSlot, nullptr, "bot_kill_bot");
             }
         } else if (victimBot && !killerBot) {
-            if (!FunnyUsePublicCommand(victimSlot, attacker, true, true, "human_kill_bot"))
+            if (!FunnyUsePublicCommand(victimSlot, attacker, true, "human_kill_bot"))
                 FunnyPlayEventSound(victimSlot, attacker, "human_kill_bot");
         }
     } else if (victimBot) {
