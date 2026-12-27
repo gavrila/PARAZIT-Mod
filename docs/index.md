@@ -92,5 +92,6 @@ development/4.1.0-status
 development/4.1.0-benchmark
 development/4.1.0-windows-validation
 development/4.1.0-assistant-hud
+development/4.1.0-assistant-integration
 WIKI_NAVIGATION
 ```
