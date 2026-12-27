@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish from a validated stable tag (or authorized 4.0.1 or 4.0.2 experimental branch)
+        description: Publish from a validated stable tag (or authorized 4.0.1, 4.0.2 or 4.0.3 experimental branch)
         type: boolean
         default: false
 
@@ -37,10 +37,14 @@ jobs:
               echo 'Experimental tag already exists; refusing duplicate publication.' >&2
               exit 1
             fi
-          elif [ "$REF" = "refs/heads/parazit-4.0.2-development" ]; then
-            test "$version" = "4.0.2"
+          elif [ "$REF" = "refs/heads/parazit-4.0.2-development" ] || [ "$REF" = "refs/heads/parazit-4.0.3-development" ]; then
+            test "$REF" = "refs/heads/parazit-$version-development"
+            case "$version" in 4.0.2|4.0.3) ;; *) exit 1 ;; esac
             grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*experimental$' project/info.db
-            if git rev-parse --verify --quiet refs/tags/v4.0.2-experimental >/dev/null; then
+            # An immutable earlier prerelease must block duplicate publication,
+            # not a read-only validation build of a newer development commit.
+            if [ "${{ inputs.publish }}" = "true" ] &&
+                git rev-parse --verify --quiet "refs/tags/v$version-experimental" >/dev/null; then
               echo 'Experimental tag already exists; refusing duplicate publication.' >&2
               exit 1
             fi
@@ -55,9 +59,18 @@ jobs:
             fi
             grep -Eq "^## ${version//./\\.} \\(Stable" CHANGELOG.md
           fi
-          python3 build-tools/generate_server_configs.py --check
-          python3 build-tools/generate_client_reference.py --check
-          python3 build-tools/generate_cvar_history.py --check
+          # Keep the release check strict, and expose only public generated
+          # differences for maintainers if a checked-in reference is stale.
+          if ! (python3 build-tools/generate_server_configs.py --check &&
+                python3 build-tools/generate_client_reference.py --check &&
+                python3 build-tools/generate_cvar_history.py --check); then
+            python3 build-tools/generate_server_configs.py
+            python3 build-tools/generate_client_reference.py
+            python3 build-tools/generate_cvar_history.py
+            git diff -- parazit/parazit.cfg pkg/parazit.cfg.m4 parazit/parazit-bind.cfg pkg/parazit-bind.cfg parazit/przac/przac_forcecvar.cfg pkg/przac/przac_forcecvar.cfg docs/SERVER_CVARS.md docs/CLIENT_CVARS.md docs/CVAR_HISTORY.md
+            exit 1
+          fi
+          python3 tests/configuration_release_test.py
           python3 build-tools/check_generated_combat_media.py
           grep -F 'RELEASE REDISTRIBUTION STATUS: CLEARED' THIRD_PARTY_NOTICES.md
 
@@ -73,7 +86,7 @@ jobs:
 
   wiki:
     needs: [build, documentation]
-    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development'
+    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development' && github.ref != 'refs/heads/parazit-4.0.3-development'
     uses: ./.github/workflows/wiki-sync.yml
     with:
       release_gate: true
@@ -82,7 +95,7 @@ jobs:
 
   publish:
     needs: [preflight, build, documentation, wiki]
-    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development'
+    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development' && github.ref != 'refs/heads/parazit-4.0.3-development'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -220,7 +233,7 @@ jobs:
 
   publish-experimental:
     needs: [preflight, build, documentation]
-    if: inputs.publish && (github.ref == 'refs/heads/parazit-4.0.1-development' || github.ref == 'refs/heads/parazit-4.0.2-development')
+    if: inputs.publish && (github.ref == 'refs/heads/parazit-4.0.1-development' || github.ref == 'refs/heads/parazit-4.0.2-development' || github.ref == 'refs/heads/parazit-4.0.3-development')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -242,7 +255,7 @@ jobs:
           set -euo pipefail
           version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
           test "$GITHUB_REF" = "refs/heads/parazit-$version-development"
-          case "$version" in 4.0.1|4.0.2) ;; *) exit 1 ;; esac
+          case "$version" in 4.0.1|4.0.2|4.0.3) ;; *) exit 1 ;; esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if gh release view "v$version-experimental" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             exit 1

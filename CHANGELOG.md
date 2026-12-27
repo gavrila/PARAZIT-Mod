@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 4.0.2 (Experimental)
+## 4.0.3 (Experimental)
 
 ### Fixed
 - Keep `career` and `mastery` consistent with Player Profile while hourly statistics are pending; merge persisted and uncommitted counters without an early disk flush. Share a two-second read guard across chat statistics and leaderboard commands.
@@ -13,17 +13,26 @@
 - Keep PARAZIT-only CVAR metadata out of game, client and UI registration syscalls to avoid collisions with stock engine flags while preserving local callbacks and synchronization.
 - Schedule PRZAC heartbeat sends from local elapsed time before TCP, screenshot and scanner work; incoming status no longer postpones an unsent heartbeat.
 - Keep routine Authenticode verification, unsigned/unavailable module diagnostics and successful non-evidence screenshots out of the PRZAC security log. Preserve suspicious invalid-signature diagnostics, independent deny rules, violations, sanctions and evidence.
+
+### Added
+- Optional mod/engine command and configstring payload counters in `parazit_netdiag`, including peak bytes between game frames. No payload text, engine fan-out estimate or packet-loss claims.
+
+### Modified
+- Queue ordinary JSON event log writes on a bounded native worker using the existing advisory-log writer. Preserve event order, complete-record rotation, explicit failure reporting and shutdown drain. Audit and performance files remain synchronous.
+- Actual combat/WAN performance and interruption resolution remain subject to staging measurement.
+
+## 4.0.2 (Experimental)
+
+### Fixed
 - Preserve the standard C++ byte type when including profiler headers under the engine legacy byte macro (GCC 11 compatibility).
 - Linux process CPU sampling uses the kernel clock tick frequency and process start time; interval sampling uses CPU and monotonic wall-time deltas. Windows uptime uses the process creation time.
 
 ### Added
-- Optional mod/engine command and configstring payload counters in `parazit_netdiag`, including peak bytes between game frames. No payload text, engine fan-out estimate or packet-loss claims.
 - Bounded server frame and subsystem timing, including frame gaps, recent maximums, Omni-Bot, statistics, backup, event logs and optional client-command/snapshot callback diagnostics. RCON commands: `parazit_profiler`, `parazit_netdiag`.
 - Add PRZAC-specific server and client timing stages for module discovery, hashing, trust verification, memory scans, CVAR replies, TCP, screenshot capture/saves and logging without changing scan cadence or enforcement.
 - With the existing lagometer enabled, live clients log recent phase timings when the normal Connection Interrupted indicator fires. The indicator and gameplay remain unchanged.
 
 ### Modified
-- Queue ordinary JSON event log writes on a bounded native worker using the existing advisory-log writer. Preserve event order, complete-record rotation, explicit failure reporting and shutdown drain. Audit and performance files remain synchronous.
 - Move advisory PRZAC module trust log appends to a bounded native worker; verdicts and evidence still write synchronously. Preserve ordering, drain on map shutdown and explicitly report disk failures.
 - Enforce elapsed-time budget also on module open failures and empty files.
 - Save pending player totals, weapon statistics and assists in one atomic SQLite transaction to reduce synchronous commit overhead and preserve pending data on rollback.

@@ -26,6 +26,8 @@
 
 > **Release status (2026-12-26):** PARAZIT-Mod **4.0.0 Stable** is the authorized stable release (`releaseChannel = stable`, tag `v4.0.0`). The original **3.2.6 Stable** release, original 3.2.6 menus/UI/assets and the production server remain untouched. Project-owner-authorized validation waivers are documented in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) as **WAIVED BY PROJECT OWNER / NOT TESTED** (never marked as PASS).
 
+> **Development branch — 4.0.3 Experimental:** This candidate includes the post-4.0.2 connection stability, SQLite, PRZAC, AntiWarp and network-diagnostics fixes. See the [4.0.3 checkpoint](docs/development/4.0.3-status.md) for verified and pending tests. The published 4.0.2 Experimental tag and stable releases remain unchanged.
+
 **Quick links:** [What's New](#whats-new-in-parazit-mod-400) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
 
 ---
