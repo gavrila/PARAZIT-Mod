@@ -4,11 +4,12 @@
 
 int main(int argc, char** argv) {
     using namespace parazit::ai;
-    if (argc != 3) return 2;
+    if (argc != 3 && argc != 4) return 2;
     Request request;
     request.recipient = {1, 0, 1};
     request.prompt = "Say in English that you need a medic. One short sentence.";
     request.maxTokens = 24;
+    if (argc == 4) { request.selectionOnly = true; request.maxTokens = 4; request.prompt = "Select A for medic, B for engineer. Who revives teammates?"; }
     std::atomic<bool> cancelled{false};
     std::string output;
     const bool success = LocalCompletion(std::stoi(argv[1]), request,

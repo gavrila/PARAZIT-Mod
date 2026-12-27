@@ -1,3 +1,4 @@
+#include <bgame/parazit_ai_hud.h>
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -216,6 +217,7 @@ void CG_ParseServerinfo( void ) {
 	char	*mapname;
 
 	info = CG_ConfigString( CS_SERVERINFO );
+    cgs.aiAssistantState = static_cast<int>(parazit::assistant::ParseAvailability(Info_ValueForKey(info,parazit::assistant::AvailabilityKey)));
 	cg_gameType.integer = cgs.gametype = (gametype_t)atoi( Info_ValueForKey( info, "g_gametype" ) );
 	cg_antilag.integer = cgs.antilag = atoi( Info_ValueForKey( info, "g_antilag" ) );
 	if ( !cgs.localServer ) {

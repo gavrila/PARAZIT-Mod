@@ -75,7 +75,7 @@ target_precompile_headers(base PRIVATE <base/public.h>)
 # poisons these names on MSVC, so do not inject the game PCH into this file.
 set_source_files_properties(src/omnibot/common/BotLoadLibrary.cpp
     src/game/vpn_globals.cpp src/game/vpn_service.cpp src/game/vpn_http.cpp src/game/vpn_policy.cpp
-    src/game/parazit_discord.cpp src/game/parazit_sysinfo.cpp src/game/parazit_ai_http.cpp
+    src/game/parazit_discord.cpp src/game/parazit_sysinfo.cpp src/game/parazit_ai_http.cpp src/game/parazit_ai_bridge.cpp
     PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
 foreach(module game cgame ui)
@@ -183,6 +183,9 @@ if(BUILD_TESTING)
         add_test(NAME parazit_combat_rewards COMMAND parazit_combat_rewards_test)
     endif()
     # 4.1.0 local AI infrastructure is independently tested before game integration.
+    add_executable(parazit_ai_assistant_rules_test tests/parazit_ai_assistant_rules_test.cpp)
+    target_compile_options(parazit_ai_assistant_rules_test PRIVATE /UNDEBUG)
+    add_test(NAME parazit_ai_assistant_rules COMMAND parazit_ai_assistant_rules_test)
     add_executable(parazit_ai_queue_test tests/parazit_ai_queue_test.cpp)
     target_compile_options(parazit_ai_queue_test PRIVATE /UNDEBUG)
     add_test(NAME parazit_ai_queue COMMAND parazit_ai_queue_test)

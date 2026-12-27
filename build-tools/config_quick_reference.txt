@@ -129,3 +129,6 @@
 // !przac_status - PRZAC module scan coverage.
 // !przac_reload - reload PRZAC rule files.
 // Full server reference: docs/SERVER_CVARS.md; roadmap: docs/development/post-3.0-roadmap.md.
+
+// Show the Game Assistant HUD when the server advertises availability; personal preference, not forced.
+// seta cg_parazitAIAssistantHUD "1"

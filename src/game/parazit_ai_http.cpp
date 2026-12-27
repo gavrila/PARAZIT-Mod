@@ -30,10 +30,14 @@ std::string Payload(const Request& request) {
     root["model"] = ModelAlias;
     root["stream"] = false;
     root["max_tokens"] = request.maxTokens;
-    root["temperature"] = 0.2;
+    root["temperature"] = request.selectionOnly ? 0.0 : 0.2;
+    if (request.selectionOnly) {
+        root["seed"] = 42;
+        root["grammar"] = "root ::= \"A\" | \"B\" | \"C\" | \"D\" | \"E\" | \"F\"";
+    }
     Json::Value system;
     system["role"] = "system";
-    system["content"] = "You are a friendly game teammate. Answer briefly with plain chat text. "
+    system["content"] = request.selectionOnly ? "Select exactly one permitted answer ID, never output other text." : "You are a friendly game teammate. Answer briefly with plain chat text. "
                         "Never claim to execute commands. Do not invent game facts.";
     Json::Value message;
     message["role"] = "user";

@@ -44,6 +44,7 @@ struct Request {
     std::string prompt;
     int maxTokens = 24;
     std::chrono::milliseconds ttl{15000};
+    bool selectionOnly = false;
 };
 
 struct Response {

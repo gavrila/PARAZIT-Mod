@@ -159,6 +159,7 @@ extern vmCvar_t g_parazitSuspiciousStats;
 extern vmCvar_t g_parazitEvidenceDashboard;
 // Optional, event-driven Omni-Bot personality and celebration.
 extern vmCvar_t g_parazitFunnyBots;
+extern vmCvar_t g_parazitAIAssistant;
 extern vmCvar_t g_parazitFunnyBotChance;
 extern vmCvar_t g_parazitFunnyBotInterval;
 extern vmCvar_t g_parazitFunnyBotLanguage;

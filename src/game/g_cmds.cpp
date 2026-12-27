@@ -13,6 +13,7 @@
 #include <game/parazit_main_ext.h>
 #include <game/parazit_camera_rules.h>
 #include <game/parazit_roadmap.h>
+#include <game/parazit_ai_assistant.h>
 
 void BotDebug(int clientNum);
 void GetBotAutonomies(int clientNum, int *weapAutonomy, int *moveAutonomy);	
@@ -1740,6 +1741,10 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
     if (text.length() >= MAX_SAY_TEXT) {
         text.resize(MAX_SAY_TEXT - 1);
     }
+
+    // Private read-only assistant commands are consumed before broadcast,
+    // shortcuts and admin dispatch. The existing no-spam check above still applies.
+    if (!target && parazit::assistant::HandleChat(ent - g_entities, text.c_str())) return;
 
     // Do censor checks
 	if (g_censor.integer && !cmd::entityHasPermission( ent, priv::base::censorImmunity )) {
@@ -4115,6 +4120,18 @@ void ClientCommand( int clientNum ) {
 	if (G_LuaHook_ClientCommand(clientNum, cmd)) {
 		return;  // Command was handled by Lua
 	}
+
+    // Dedicated assistant entry never falls through to public chat, even if
+    // the server capability changed while the client edit field was open.
+    if (!Q_stricmp(cmd, "parazit_aiask")) {
+        if (!::parazit::isClientMuted(clientNum) && ::parazit::checkClientNospam(clientNum)) {
+            char question[MAX_SAY_TEXT];
+            trap_Argv(1, question, sizeof(question));
+            if (!parazit::assistant::HandleChat(clientNum, question))
+                trap_SendServerCommand(clientNum, "print \"PARAZIT AI help is unavailable.\n\"");
+        }
+        return;
+    }
 
     if (!Q_stricmp(cmd, "say") || !Q_stricmp(cmd, "say_team") || !Q_stricmp(cmd, "say_buddy")) {
         if (!::parazit::isClientMuted(clientNum)) {

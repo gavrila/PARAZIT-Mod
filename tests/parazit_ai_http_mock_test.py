@@ -55,6 +55,14 @@ def run(probe):
         path, data = server.requests[0]
         assert path == "/v1/chat/completions" and data["model"] == "parazit-qwen"
         assert not data["stream"] and data["max_tokens"] == 24
+        server.scenario = (200, {"choices": [{"message": {"content": "A"}, "finish_reason": "stop"}],
+                                  "usage": {"completion_tokens": 1}}, 0)
+        selection = subprocess.run([str(probe), str(server.server_port), "1500", "select"],
+                                   env=env, capture_output=True, timeout=5)
+        assert selection.returncode == 0 and selection.stdout.strip() == b"A"
+        data = server.requests[-1][1]
+        assert data["max_tokens"] == 4 and data["temperature"] == 0
+        assert data["grammar"] == 'root ::= "A" | "B" | "C" | "D" | "E" | "F"'
         check((302, {}, 0))
         check((503, {}, 0))
         check((200, b'not-json', 0))

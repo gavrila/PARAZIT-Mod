@@ -1,3 +1,4 @@
+#include <bgame/parazit_ai_hud.h>
 // cg_draw.c -- draw all of the graphical elements during
 // active (after loading) gameplay
 
@@ -989,6 +990,36 @@ static float CG_DrawParazitObjectiveProgress(float y) {
     return y + 30;
 }
 
+// The right-hand stack owns this vertical slot. Never advertise missing/unknown
+// server capability, or paint over the existing timers, score and tactical map.
+static void CG_DrawParazitAssistant(float y) {
+    using namespace parazit::assistant;
+    if (!cg_parazitAIAssistantHUD.integer || cgs.aiAssistantState == 0 || !cg.snap ||
+        cg.cameraMode || cg.demoPlayback || cg.showGameView || cg.showScores || cg.mvTotalClients ||
+        (trap_Key_GetCatcher() & KEYCATCH_UI) || cg.showFireteamMenu || !PanelFits(y)) return;
+    const auto& ps=cg.snap->ps;
+    if(ps.clientNum!=cg.clientNum || ps.pm_type!=PM_NORMAL || ps.stats[STAT_HEALTH]<=0 ||
+       (ps.pm_flags&(PMF_LIMBO|PMF_FOLLOW)) || ps.persistant[PERS_TEAM]==TEAM_SPECTATOR) return;
+    const bool online=cgs.aiAssistantState==static_cast<int>(Availability::Online);
+    const float x=UPPERRIGHT_X-PanelWidth;
+    const float alpha=cg_hudAlpha.value<0.f?0.f:cg_hudAlpha.value>1.f?1.f:cg_hudAlpha.value;
+    if(alpha<=0.f)return;
+    vec4_t bg={.035f,.045f,.055f,.85f*alpha}, accent={.17f,.82f,.83f,alpha};
+    vec4_t title={1.f,1.f,1.f,alpha}, status={online?.35f:.92f,online?1.f:.77f,online?.48f:.28f,alpha};
+    CG_FillRect(x,y,PanelWidth,PanelHeight,bg); CG_FillRect(x,y,2,PanelHeight,accent);
+    const auto line=[&](const char* text,float baseline,float scale,const float* color){
+        const float width=CG_Text_Width_Ext(text,scale,0,&cgs.media.limboFont1);
+        if(width>PanelWidth-12.f)scale*=(PanelWidth-12.f)/width;
+        vec4_t tint={color[0],color[1],color[2],color[3]};
+        CG_Text_Paint_Ext(x+6,y+baseline,scale,scale,tint,text,0,0,ITEM_TEXTSTYLE_SHADOWED,&cgs.media.limboFont1);
+    };
+    // Tricolor text fallback until the approved original wordmark texture is packaged.
+    line("^1PA^3RAZ^4IT ^7AI",15.f,.24f,title);
+    line(online?"GAME ASSISTANT - ONLINE":"GAME ASSISTANT - HELP",30.f,.17f,status);
+    line("Ask in chat: !aihelp",44.f,.18f,title);
+    line("Objectives | Game tips | Config",56.f,.15f,title);
+}
+
 static void CG_DrawUpperRight( void ) {
 	float	y;
 
@@ -1104,6 +1135,7 @@ static void CG_DrawUpperRight( void ) {
 
 		y += iconSize + 6;
 	}
+    CG_DrawParazitAssistant(y+2.f);
 }
 
 /*

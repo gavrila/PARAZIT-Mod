@@ -253,6 +253,7 @@ Latched settings take effect after a restart.
 | `g_parazitAchPlaytimeHours` | `10` | `10` | Profile 2.0 achievement threshold: lifetime playtime hours (1-100000). |
 | `g_parazitAchPrestige` | `1` | `1` | Profile 2.0 achievement threshold: claimed prestige levels (1-100). |
 | `g_parazitAchWins` | `25` | `25` | Profile 2.0 achievement threshold: lifetime match wins (1-1000000). |
+| `g_parazitAIAssistant` | `0` | `1` (latched) | Private Game Assistant: 0 off, 1 verified help, 2 experimental bounded local model selection (loopback only); map restart required. |
 | `g_parazitAmmoDrop` | `0` | `1` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `20` | Lifetime of a dropped player magazine in seconds (3-30). |
 | `g_parazitArmInjury` | `0` | `1` | Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
@@ -470,6 +471,7 @@ Latched settings take effect after a restart.
 | `omnibot_path` | `empty` | `/usr/local/games/enemy-territory/parazit/omni-bot` | Directory containing the architecture-matched Omni-bot library. |
 | `omnibot_playing` | `0` | Read-only |  |
 | `P` | `empty` | Engine or session state |  |
+| `parazit_aiAssistant` | `0` | Read-only | Read-only capability: 0 unavailable, 1 verified help, 2 recent model success. |
 | `parazit_syncAck` | `1` | Read-only |  |
 | `pmove_fixed` | `0` | `0` | Use fixed-step player movement; coordinate with matching clients. |
 | `pmove_msec` | `8` | `8` | Fixed movement step duration in milliseconds when fixed movement is active. |

@@ -59,14 +59,14 @@ class ReleaseConfigurationTest(unittest.TestCase):
             self.assertIn('uiScript parazitKeysReset', page)
         self.assertIn("ui_parazitTimerSeconds", pages[1])
         self.assertIn("ui_parazitTargetSlot", pages[2])
-        self.assertCountEqual(actions, controls)
+        self.assertCountEqual(actions + ["messagemodeai"], controls)
         self.assertEqual(len(actions), len(set(actions)))
         self.assertIn("open parazit_keys", (ROOT / "pak/ui/parazit_options.menu").read_text())
         self.assertIn("ui/parazit_keys.menu", (ROOT / "pak/ui/menus.txt").read_text())
         reset = (ROOT / "src/ui/ui_main.cpp").read_text().split('parazitKeysReset"', 1)[1].split('};', 1)[0]
         self.assertCountEqual(actions, re.findall(r'\{ [^,]+, "([^"]+)" \}', reset))
         table = (ROOT / "src/ui/ui_shared.cpp").read_text().split("static bind_t g_bindings[] = {", 1)[1].split("/*", 1)[0]
-        for action in actions:
+        for action in actions + ["messagemodeai"]:
             self.assertEqual(table.lower().count('"' + action.lower() + '"'), 1, action)
 
     def test_release_staging(self):

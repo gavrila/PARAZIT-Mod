@@ -1,3 +1,4 @@
+#include <bgame/chat_text.h>
 /*
  * name:		cg_consolecmds.c
  *
@@ -522,6 +523,11 @@ static void CG_MessageMode_f( void ) {
 	// get the actual command
 	trap_Argv( 0, cmd, 64 );
 	
+	// assistant: use normal edit menu, send only to the private assistant route
+    if (!Q_stricmp(cmd,"messagemodeai")) {
+        if (!cgs.aiAssistantState) { CG_Printf("PARAZIT AI help is not available on this server.\n"); return; }
+        trap_Cvar_Set("cg_messageType","6");
+    } else
 	// team say
 	if( !Q_stricmp( cmd, "messagemode2" ) )
 	{
@@ -589,6 +595,12 @@ static void CG_MessageSend_f( void )
 	if( messageText[ 0 ] == '\0' )
 		return;
 	
+	// private game assistant, direct client command (not local console execution)
+    if(messageType==6) {
+        if(!cgs.aiAssistantState) return;
+        const auto cmd=ParazitChatCommand("parazit_aiask","!ai ",messageText,"");
+        trap_SendClientCommand(cmd.c_str());
+    } else
 	// team say
 	if( messageType == 2 ) {
 		trap_SendConsoleCommand( va( "say_team \"%s\"\n", messageText ) );
@@ -1225,6 +1237,7 @@ static consoleCommand_t	commands[] =
 
 	// parazit - admin chat
 	{ "messageMode5", CG_MessageMode_f },
+    { "messagemodeai", CG_MessageMode_f },
 
 	// Jaybird
 	{ "textshortcuts", CG_PrintTextShortcuts_f },
@@ -1509,6 +1522,7 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("m");
 	trap_AddCommand ("messagemode4");
 	trap_AddCommand ("messagemode5");
+    trap_AddCommand ("messagemodeai");
 	trap_AddCommand ("textshortcuts");
 	trap_AddCommand ("parazitinfo");
 	

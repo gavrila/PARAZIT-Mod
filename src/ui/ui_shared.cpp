@@ -4232,6 +4232,7 @@ static bind_t g_bindings[] = {
     { "inspect", -1, -1, -1, -1, -1, -1 },
     { "dropmagazine", -1, -1, -1, -1, -1, -1 },
     { "parazitprofile", -1, -1, -1, -1, -1, -1 },
+    { "messagemodeai", -1, -1, -1, -1, -1, -1 },
     { "records", -1, -1, -1, -1, -1, -1 },
     { "hitregions", -1, -1, -1, -1, -1, -1 },
     { "smgranks", -1, -1, -1, -1, -1, -1 },

@@ -302,6 +302,7 @@ vmCvar_t cg_hitmarkerSize;
 vmCvar_t cg_hitmarkerThickness;
 vmCvar_t cg_parazitHeadshotLabel;
 vmCvar_t cg_parazitSpectatorInfo;
+vmCvar_t cg_parazitAIAssistantHUD;
 vmCvar_t cg_damageIndicator;
 vmCvar_t cg_damageIndicatorPalette;
 vmCvar_t cg_damageIndicatorOpacity;
@@ -657,6 +658,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_hitmarkerThickness, "cg_hitmarkerThickness", "100", CVAR_ARCHIVE },
 	{ &cg_parazitHeadshotLabel, "cg_parazitHeadshotLabel", "0", CVAR_ARCHIVE },
 	{ &cg_parazitSpectatorInfo, "cg_parazitSpectatorInfo", "0", CVAR_ARCHIVE },
+    { &cg_parazitAIAssistantHUD, "cg_parazitAIAssistantHUD", "1", CVAR_ARCHIVE },
 	{ &cg_damageIndicator, "cg_damageIndicator", "0", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorPalette, "cg_damageIndicatorPalette", "0", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorOpacity, "cg_damageIndicatorOpacity", "80", CVAR_ARCHIVE },

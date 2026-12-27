@@ -4,6 +4,8 @@
 
 ### Added
 
+- Opt-in private Game Assistant routes (`!ai`, `!aihelp`, `!aicvar`, `!aibind`, `!aiconfig`, `!aimap`, `!aiobjective`, `!aifunny`), verified role/config answers in four languages, session-local repeat/setting follow-up, and optional constrained AI class selection via the native asynchronous worker. Includes a server-gated tricolor HUD text prototype, local visibility checkbox and unassigned `messagemodeai` key binding. Real-client visual and gameplay validation and final wordmark texture remain pending.
+
 - Pinned optional CPU-only llama.cpp/Qwen2.5 local inference runtime setup, verified GGUF download, loopback-only startup, portable Windows/Debian CLI, offline contract tests and a four-language benchmark; Windows x64 real-runtime validation, 1/2/4-thread measurements and isolated ET 2.60b 12-bot regression evidence are recorded in `docs/development/4.1.0-windows-validation.md`. No game AI integration is enabled yet.
 - Standalone bounded native inference queue, loopback-only HTTP transport and curated 21-entry multilingual configuration/bind help catalog. Real Debian 13 inference and offline rejection validated; no game commands/CVARs or generated chat enabled yet. Multilingual model response quality remains a development gate; constrained reply-ID selection is tested as an alternative to unrestricted generation.
 

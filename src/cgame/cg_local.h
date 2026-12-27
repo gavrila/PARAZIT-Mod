@@ -2158,6 +2158,7 @@ typedef struct {
 	qboolean		localServer;		// detected on startup by checking sv_running
 
 	// parsed from serverinfo
+    int aiAssistantState; // 0 unavailable, 1 verified help, 2 model confirmed
 	gametype_t		gametype;
 	int				antilag;
 
@@ -2625,6 +2626,7 @@ extern vmCvar_t cg_hitmarkerSize;
 extern vmCvar_t cg_hitmarkerThickness;
 extern vmCvar_t cg_parazitHeadshotLabel;
 extern vmCvar_t cg_parazitSpectatorInfo;
+extern vmCvar_t cg_parazitAIAssistantHUD;
 extern vmCvar_t cg_damageIndicator;
 extern vmCvar_t cg_damageIndicatorPalette;
 extern vmCvar_t cg_damageIndicatorOpacity;

@@ -18,6 +18,7 @@
 #include <game/przac/przac_server.h>
 #include <game/vpn_globals.h>
 #include <game/parazit_roadmap.h>
+#include <game/parazit_ai_assistant.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -2725,6 +2726,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 
 	przac::Server::clientConnect(clientNum);
 	vpnblocker::clientConnect(clientNum, userinfo, isBot != qfalse);
+	parazit::assistant::ResetClient(clientNum);
 	parazit::roadmap::onClientConnect(ent, isBot != qfalse);
 	return false;
 }
@@ -3524,6 +3526,7 @@ void G_ClearRevengeTargets( int clientNum ) {
 }
 
 void ClientDisconnect( int clientNum ) {
+    parazit::assistant::ResetClient(clientNum);
     G_ParazitFunnyBotResetSlot(clientNum);
     SEngine::clearClientDrop(clientNum);
     parazit::ReviewResetSlot(clientNum);

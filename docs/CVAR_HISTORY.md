@@ -300,6 +300,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazit_repolcdate` | — | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` |
 | `cg_parazit_repolcrev` | — | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` |
 | `cg_parazit_repouuid` | — | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` |
+| `cg_parazitaiassistanthud` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitammoinfo` | — | — | — | `1` | `1` | `1` | `1` | `1` |
 | `cg_parazitannouncer` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitartilleryalert` | — | — | — | — | — | — | `0` | `0` |
@@ -886,6 +887,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitachplaytimehours` | — | — | — | — | — | — | — | `10` |
 | `g_parazitachprestige` | — | — | — | — | — | — | — | `1` |
 | `g_parazitachwins` | — | — | — | — | — | — | — | `25` |
+| `g_parazitaiassistant` | — | — | — | — | — | — | — | `0` |
 | `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — | — |
 | `g_parazitalarmradius` | — | — | — | — | `96` | — | — | — |
 | `g_parazitalarmtrap` | — | — | — | — | `0` | — | — | — |
@@ -1130,6 +1132,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `omnibot_path` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `omnibot_playing` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `p` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
+| `parazit_aiassistant` | — | — | — | — | — | — | — | `0` |
 | `parazit_syncack` | — | — | — | — | — | — | — | `1` |
 | `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
@@ -1448,6 +1451,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitachplaytimehours` | — | — | — | — | — | — | — | `10` |
 | `g_parazitachprestige` | — | — | — | — | — | — | — | `1` |
 | `g_parazitachwins` | — | — | — | — | — | — | — | `25` |
+| `g_parazitaiassistant` | — | — | — | — | — | — | — | `1` |
 | `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — | — |
 | `g_parazitalarmradius` | — | — | — | — | `96` | — | — | — |
 | `g_parazitalarmtrap` | — | — | — | — | `0` | — | — | — |

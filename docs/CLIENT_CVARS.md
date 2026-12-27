@@ -210,6 +210,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazit_repoLCDate` | `<PARAZIT_repoLCDate>` | `CVAR_ROM` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazit_repoLCRev` | `<PARAZIT_repoLCRev>` | `CVAR_ROM` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazit_repoUUID` | `<PARAZIT_repoUUID>` | `CVAR_ROM` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitAIAssistantHUD` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show the Game Assistant HUD when the server advertises availability; personal preference, not forced. |
 | `cg_parazitAmmoInfo` | `1` | `CVAR_ROM \| CVAR_USERINFO` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitAnnouncer` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Original round-ready announcer; requires announcer enabled. |
 | `cg_parazitArtilleryAlert` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Friendly artillery warning banner. |

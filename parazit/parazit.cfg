@@ -300,6 +300,9 @@ set g_parazitBotTarget                 "12"
 // Message database: 2400 original lines (2000 obscene) in EN/RO/HU/PL plus
 // 400 interactive contextual conversations; 57 Gavrila Sounds #1/#2/#3 voices.
 set g_parazitFunnyBots                 "63"
+// Game Assistant: 0 off, 1 verified private help, 2 experimental local AI selection.
+// Mode 2 requires llama.cpp on localhost:8089. Takes effect at map restart.
+set g_parazitAIAssistant               "1"
 // Base probability 0-100 for live chat, gestures, hop and event messages;
 // recap ignores it and personality profiles may adjust live chat chance.
 set g_parazitFunnyBotChance            "25"

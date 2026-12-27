@@ -198,6 +198,8 @@ NOTES = {
     "g_parazitAchKills3": "Profile 2.0 achievement threshold: eligible lifetime kills for gold (1-1000000).",
     "g_parazitAchHeadshots": "Profile 2.0 achievement threshold: lifetime headshots (1-1000000).",
     "g_parazitAchAssists": "Profile 2.0 achievement threshold: recorded kill assists (1-1000000).",
+    "g_parazitAIAssistant": "Private Game Assistant: 0 off, 1 verified help, 2 experimental bounded local model selection (loopback only); map restart required.",
+    "parazit_aiAssistant": "Read-only capability: 0 unavailable, 1 verified help, 2 recent model success.",
     "g_parazitAchWins": "Profile 2.0 achievement threshold: lifetime match wins (1-1000000).",
     "g_parazitAchKillstreak": "Profile 2.0 achievement threshold: best single-match killstreak (1-1000).",
     "g_parazitAchPlaytimeHours": "Profile 2.0 achievement threshold: lifetime playtime hours (1-100000).",

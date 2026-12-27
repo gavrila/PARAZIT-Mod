@@ -15,6 +15,7 @@
 #include <game/vpn_globals.h>
 #include <game/parazit_roadmap.h>
 #include <game/parazit_perf_rules.h>
+#include <game/parazit_ai_assistant.h>
 
 // Forward declaration for Bot_Event_EntityCreated (defined in g_etbot_interface.cpp)
 void Bot_Event_EntityCreated(gentity_t *pEnt);
@@ -619,6 +620,7 @@ vmCvar_t        g_parazitRotationUseRating;
 vmCvar_t        g_parazitMapRating;
 vmCvar_t        g_parazitPerfStats;
 vmCvar_t        g_parazitFunnyBots;
+vmCvar_t        g_parazitAIAssistant;
 vmCvar_t        g_parazitFunnyBotChance;
 vmCvar_t        g_parazitFunnyBotInterval;
 vmCvar_t        g_parazitFunnyBotLanguage;
@@ -941,6 +943,8 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitMapRating, "g_parazitMapRating", "0", CVAR_ARCHIVE },
     { &g_parazitPerfStats, "g_parazitPerfStats", "0", CVAR_ARCHIVE },
     { &g_parazitFunnyBots, "g_parazitFunnyBots", "0", CVAR_ARCHIVE },
+    { &g_parazitAIAssistant, "g_parazitAIAssistant", "0", CVAR_ARCHIVE | CVAR_LATCH },
+    { NULL, "parazit_aiAssistant", "0", CVAR_SERVERINFO | CVAR_ROM },
     { &g_parazitFunnyBotChance, "g_parazitFunnyBotChance", "25", CVAR_ARCHIVE },
     { &g_parazitFunnyBotInterval, "g_parazitFunnyBotInterval", "20000", CVAR_ARCHIVE },
     { &g_parazitFunnyBotLanguage, "g_parazitFunnyBotLanguage", "5", CVAR_ARCHIVE },
@@ -3031,6 +3035,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
     G_InitMapRecords();
     antirush::init();
     parazit::roadmap::onGameInit();
+    parazit::assistant::Init();
     G_ParazitFunnyBotPrepareSounds();
 
 	// Clear NCS dirty flags from init-time model/sound/shader registration.
@@ -3056,6 +3061,7 @@ G_ShutdownGame
 =================
 */
 void G_ShutdownGame( int restart ) {
+    parazit::assistant::Shutdown();
 	G_ParazitFunnyBotSaveState();
 	G_ParazitEndRandomEvent();
     parazit::roadmap::onGameShutdown();
@@ -5498,6 +5504,7 @@ void G_RunFrame( int levelTime ) {
 	
 	// get any cvar changes
 	G_UpdateCvars();
+    parazit::assistant::Frame();
 	G_ParazitRandomEventsFrame();
 	vpnblocker::frame();
 	antirush::frame();
