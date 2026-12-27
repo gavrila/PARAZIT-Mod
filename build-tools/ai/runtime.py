@@ -86,6 +86,31 @@ def binary(root):
     raise RuntimeError("llama-server is not built; run build first.")
 
 
+def generator_for_version(version):
+    major = version.strip().split(".", 1)[0]
+    return {"17": "Visual Studio 17 2022", "18": "Visual Studio 18 2026"}.get(
+        major, "Visual Studio 17 2022")
+
+
+def visual_studio_generator(vswhere=None):
+    # Select the installed Visual Studio generator so VS 2022 and VS 2026
+    # both work; vswhere ships with every Visual Studio installer.
+    if vswhere is None:
+        vswhere = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / \
+            "Microsoft Visual Studio" / "Installer" / "vswhere.exe"
+    else:
+        vswhere = Path(vswhere)
+    version = ""
+    if vswhere.is_file():
+        try:
+            version = subprocess.check_output(
+                [str(vswhere), "-latest", "-products", "*", "-property",
+                 "installationVersion"], text=True, timeout=30).strip()
+        except (OSError, subprocess.SubprocessError):
+            version = ""
+    return generator_for_version(version)
+
+
 def build(root, jobs):
     root.mkdir(parents=True, exist_ok=True)
     source = root / "source"
@@ -99,7 +124,7 @@ def build(root, jobs):
         raise RuntimeError("llama.cpp source directory is not clean")
     command = ["cmake", "-S", str(source), "-B", str(root / "build"), *BUILD_OPTIONS]
     if os.name == "nt":
-        command += ["-G", "Visual Studio 17 2022", "-A", "x64"]
+        command += ["-G", visual_studio_generator(), "-A", "x64"]
     subprocess.run(command, check=True)
     subprocess.run(["cmake", "--build", str(root / "build"), "--config", "Release",
                     "--target", "llama-server", "--parallel", str(jobs)], check=True)
@@ -221,7 +246,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.home() / "parazit-ai-runtime")
     parser.add_argument("--port", type=bounded(1024, 65535), default=8089)
-    parser.add_argument("--threads", type=bounded(1, 2), default=2)
+    parser.add_argument("--threads", type=bounded(1, 8), default=2)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("download")
     compile_parser = sub.add_parser("build")
@@ -247,7 +272,9 @@ def main():
             print(json.dumps(request(args.port, "/health")))
         else:
             probe = benchmark_select if args.action == "benchmark-select" else benchmark
-            print(json.dumps(probe(args.port, args.rounds, args.timeout), ensure_ascii=False, indent=2))
+            # ASCII-escaped JSON is valid on every console code page (Windows
+            # cp1250 consoles cannot encode Polish/Hungarian response letters).
+            print(json.dumps(probe(args.port, args.rounds, args.timeout), ensure_ascii=True, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, KeyError, IndexError) as error:
         print(f"PARAZIT AI: {error}", file=sys.stderr)
         return 1

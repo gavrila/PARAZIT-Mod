@@ -90,5 +90,7 @@ development/4.1.0-audit
 development/4.1.0-roadmap
 development/4.1.0-status
 development/4.1.0-benchmark
+development/4.1.0-windows-validation
+development/4.1.0-assistant-hud
 WIKI_NAVIGATION
 ```

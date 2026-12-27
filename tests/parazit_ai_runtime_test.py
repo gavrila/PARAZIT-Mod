@@ -70,6 +70,20 @@ class RuntimeTest(unittest.TestCase):
             self.assertIn(f"-DGGML_{instruction}=OFF", runtime.BUILD_OPTIONS)
         self.assertIn("-DGGML_AVX=ON", runtime.BUILD_OPTIONS)
 
+    def test_windows_generator_selection(self):
+        self.assertEqual(runtime.generator_for_version("17.14.36000.0"), "Visual Studio 17 2022")
+        self.assertEqual(runtime.generator_for_version("18.13.12514.329"), "Visual Studio 18 2026")
+        self.assertEqual(runtime.generator_for_version(""), "Visual Studio 17 2022")
+        with tempfile.TemporaryDirectory() as temp:
+            fake = Path(temp) / "vswhere.exe"
+            fake.write_bytes(b"")
+            with patch.object(runtime.subprocess, "check_output", return_value="18.13.12514.329\n"):
+                self.assertEqual(runtime.visual_studio_generator(fake), "Visual Studio 18 2026")
+            with patch.object(runtime.subprocess, "check_output", side_effect=OSError):
+                self.assertEqual(runtime.visual_studio_generator(fake), "Visual Studio 17 2022")
+            self.assertEqual(runtime.visual_studio_generator(Path(temp) / "missing.exe"),
+                             "Visual Studio 17 2022")
+
     def test_hash_and_partial_rejection(self):
         data = b"example model data"
         with tempfile.TemporaryDirectory() as temp, patch.object(runtime, "MODEL_SIZE", len(data)), \

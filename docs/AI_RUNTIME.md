@@ -15,7 +15,7 @@ the game**. No live server is modified by any command in this guide.
 | Model SHA-256 | `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e` |
 | Exact GGUF size | 1,117,320,736 bytes |
 | CPU profile | x86-64 AVX; AVX2, AVX512, FMA, F16C, BMI2 and native auto-optimization disabled |
-| Runtime | 2 threads, 2 batch threads, 2048 context, one inference slot, zero GPU layers |
+| Runtime | 2 threads, 2 batch threads, 2048 context, one inference slot, zero GPU layers (`--threads` 1-8 is accepted for measured scaling; the default and supported baseline remain 2) |
 | Endpoint | `127.0.0.1:8089`, no public listener, no web UI, no inference request logs |
 | Request budget (benchmark) | 60 generated tokens, 15-second socket timeout |
 | Optional backend | Ollama, pending adapter and validation |
@@ -63,9 +63,11 @@ public server until its measured load and game stability pass.
 
 ## Windows x64 staging
 
-Install Git, CMake, Python 3.9+ and Visual Studio 2022 Build Tools with the
-Desktop development with C++ workload. The build targets x64 even if the
-dedicated ET game server itself is x86; they communicate via localhost.
+Install Git, CMake 3.20+, Python 3.9+ and Visual Studio 2022 Build Tools or
+Visual Studio 2026 with the Desktop development with C++ workload. The build
+detects the installed Visual Studio generator through `vswhere` (Visual Studio
+17 2022 or 18 2026) and targets x64 even if the dedicated ET game server itself
+is x86; they communicate via localhost.
 
 ```powershell
 .\build-tools\ai\runtime.ps1 build
@@ -82,7 +84,10 @@ From another PowerShell terminal:
 ```
 
 The foreground process can be stopped with Ctrl+C. No service is installed
-automatically. Neither scripts nor the unit require API keys.
+automatically. Neither scripts nor the unit require API keys. The benchmark
+commands default to a 15-second per-request socket timeout; on a slower CPU pass
+`--timeout 60`. JSON output is ASCII-escaped so legacy Windows console code
+pages cannot fail on Polish or Hungarian response letters.
 
 ## Validation
 
@@ -91,7 +96,8 @@ endpoint. It checks CPU profile, exact-hash gating, failure/size handling,
 no redirects/proxy and the four-language benchmark request contract. The
 benchmark reports measured latency and completion tokens per wall second;
 it is not proof of answer accuracy or ET compatibility. See
-[AI benchmark evidence](development/4.1.0-benchmark.md) and
+[AI benchmark evidence](development/4.1.0-benchmark.md),
+[Windows validation](development/4.1.0-windows-validation.md) and
 [development status](development/4.1.0-status.md).
 
 The standalone native worker/transport and 21-entry localized help catalog now exist and are covered by isolated tests. They are **not wired to the game**. For the game integration, the worker must use a hard total deadline, a bounded

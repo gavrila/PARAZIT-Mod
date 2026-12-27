@@ -4,8 +4,12 @@
 
 ### Added
 
-- Pinned optional CPU-only llama.cpp/Qwen2.5 local inference runtime setup, verified GGUF download, loopback-only startup, portable Windows/Debian CLI, offline contract tests and a four-language benchmark. No game AI integration is enabled yet.
+- Pinned optional CPU-only llama.cpp/Qwen2.5 local inference runtime setup, verified GGUF download, loopback-only startup, portable Windows/Debian CLI, offline contract tests and a four-language benchmark; Windows x64 real-runtime validation, 1/2/4-thread measurements and isolated ET 2.60b 12-bot regression evidence are recorded in `docs/development/4.1.0-windows-validation.md`. No game AI integration is enabled yet.
 - Standalone bounded native inference queue, loopback-only HTTP transport and curated 21-entry multilingual configuration/bind help catalog. Real Debian 13 inference and offline rejection validated; no game commands/CVARs or generated chat enabled yet. Multilingual model response quality remains a development gate; constrained reply-ID selection is tested as an alternative to unrestricted generation.
+
+### Fixed
+
+- Local AI runtime Windows compatibility: `runtime.py build` now auto-detects the installed Visual Studio generator (17 2022 or 18 2026) through `vswhere` instead of requiring Visual Studio 17 2022; benchmark JSON output is ASCII-escaped so legacy Windows console code pages cannot fail on Polish/Hungarian letters; `--threads` accepts 1-8 (default remains 2) for measured thread scaling. No game AI or 4.0.5 Funny Bot behavior was changed.
 
 ## 4.0.5 (Stable)
 

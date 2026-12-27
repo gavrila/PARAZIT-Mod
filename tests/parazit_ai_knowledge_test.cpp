@@ -16,6 +16,19 @@ int main() {
     assert(Answer(Topic::Bind, "playdead", Language::English).find("P for Play Dead") != std::string::npos);
     assert(Answer(Topic::Config, "backup", Language::English).find("/writeconfig") != std::string::npos);
     assert(Answer(Topic::Bind, "secret", static_cast<Language>(100)).empty());
+    // Deterministic, localized offline fallback for unknown keys (no model call).
+    assert(Answer(Topic::ClientCvar, "cg_unknown", Language::English) ==
+           "No verified public help entry for that setting.");
+    assert(Answer(Topic::ClientCvar, "cg_unknown", Language::Romanian) ==
+           "Nu exista o intrare publica verificata pentru aceasta setare.");
+    assert(Answer(Topic::ServerCvar, "g_unknown", Language::Hungarian) ==
+           "Ehhez a beallitashoz nincs ellenorzott nyilvanos leiras.");
+    assert(Answer(Topic::Bind, "unknown", Language::Polish) ==
+           "Brak zweryfikowanego publicznego opisu tego ustawienia.");
+    // Every curated fact is addressable case-insensitively in all four languages.
+    for (const auto& fact : Facts) for (const auto language : {Language::English, Language::Romanian,
+                                                               Language::Hungarian, Language::Polish})
+        assert(Answer(fact.topic, fact.key, language) == fact.answer[static_cast<std::size_t>(language)]);
     for (const auto& fact : Facts) for (const auto* answer : fact.answer) {
         const std::string line(answer);
         assert(!line.empty() && line.size() <= 120);
