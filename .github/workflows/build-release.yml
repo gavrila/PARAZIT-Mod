@@ -314,6 +314,7 @@ jobs:
       - name: Verify published assets
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.experimental.outputs.version }}
         run: |
           set -euo pipefail
           gh release view "v${{ steps.experimental.outputs.version }}-experimental" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/release.json"
