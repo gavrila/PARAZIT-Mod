@@ -10,7 +10,16 @@
 
 ## Active development directive (authoritative)
 
-- Active branch: `parazit-4.0.5-development`, based on the published 4.0.4 development history (`35c47b0`). Preserve every published tag, release and asset; never rewrite history or force-push.
+- Active branch: `parazit-4.1.0-development`, based on published v4.0.5 (`650eb1b9589f43ddf8f90e2d72b37a6227935ede`).
+- Target: **4.1.0 – Advanced Human-Like AI**. Follow `docs/development/4.1.0-roadmap.md`, `docs/development/4.1.0-status.md` and `docs/AI_RUNTIME.md`.
+- Start with actual local llama.cpp CPU-only validation (Qwen2.5 1.5B Q4_K_M) on Windows and Debian 13, then asynchronous game integration and the approved 20 features. Keep the 4.0.5 Funny Bot chat, audio and positive NCS epoch fix untouched unless a verified regression requires a change.
+- Git author/committer: `gavrila <5654154+gavrila@users.noreply.github.com>`. Normal commits/pushes on this branch are authorized. Do not merge main, publish, tag, change historical releases, or touch the public server. Stable release requires exact-candidate mandatory evidence and explicit maintainer approval.
+- Work autonomously; persist checkpoints; mark blocked/not tested accurately. No new web admin; no AI-controlled RCON or shell. External model/source/media must not be bundled.
+- Test with 12 bots (6/6), real client audio/chat, two map changes and a 15-minute stability run, rather than a 60-minute run. Keep Linux/Windows and supported multiplatform build gates.
+
+## Historical development directive (4.0.5, published)
+
+- Former development branch: `parazit-4.0.5-development`, based on the published 4.0.4 development history (`35c47b0`). Preserve every published tag, release and asset; never rewrite history or force-push.
 - Target: **4.0.5 Stable - Advanced Multilingual Funny Bot AI**. Follow `docs/development/4.0.5-status.md`, `docs/FUNNY_BOT.md` and `TEST_REPORT_4.0.5.md`. Keep 3.2.6 Stable and 4.0.4 Experimental assets untouched.
 - Git author/committer: `gavrila <5654154+gavrila@users.noreply.github.com>`. Normal commits and pushes are authorized on the development branch; merging into `main`, tagging `v4.0.5` and dispatching the Build and Release workflow with `publish=true` are authorized only after all mandatory unit, runtime, 60-minute stability, documentation, multi-platform CI and package checks pass for the exact candidate.
 - Work autonomously; never fabricate PASS evidence. Mark unavailable/unsupported checks explicitly as NOT TESTED/BLOCKED and document the limitation. External media packages `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` are separate dependencies and must not be merged into the official PK3 or modified.

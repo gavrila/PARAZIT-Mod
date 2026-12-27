@@ -1,5 +1,11 @@
 # PARAZIT-Mod changelog
 
+## 4.1.0 (Development; unreleased)
+
+### Added
+
+- Pinned optional CPU-only llama.cpp/Qwen2.5 local inference runtime setup, verified GGUF download, loopback-only startup, portable Windows/Debian CLI, offline contract tests and a four-language benchmark. No game AI integration is enabled yet.
+
 ## 4.0.5 (Stable)
 
 ### Added

@@ -1,0 +1,29 @@
+# Optional Debian staging service. Install only after a local benchmark passes.
+# Create the dedicated parazit-ai system account and install the pinned runtime
+# under /opt/parazit-ai first. Do not copy this unit to production automatically.
+[Unit]
+Description=PARAZIT local AI inference (CPU only)
+After=network.target
+
+[Service]
+Type=simple
+User=parazit-ai
+Group=parazit-ai
+WorkingDirectory=/opt/parazit-ai
+ExecStart=/usr/bin/python3 /opt/parazit-ai/runtime.py --root /opt/parazit-ai --port 8089 --threads 2 start
+Restart=on-failure
+RestartSec=10
+CPUQuota=200%
+MemoryMax=4G
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

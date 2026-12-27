@@ -32,6 +32,7 @@ SERVER_CVARS
 CLIENT_CVARS
 CVAR_HISTORY
 FUNNY_BOT
+AI_RUNTIME
 development/4.0.1-hud-messages
 GAME_MODES
 WWII_ARSENAL
@@ -85,5 +86,9 @@ development/4.0.4-status
 development/4.0.4-bot-names
 development/4.0.5-status
 development/4.0.5-funny-bot-names
+development/4.1.0-audit
+development/4.1.0-roadmap
+development/4.1.0-status
+development/4.1.0-benchmark
 WIKI_NAVIGATION
 ```
