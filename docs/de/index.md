@@ -6,6 +6,8 @@ Lade passende Client- und Serverdateien unter Releases herunter. Spieler nutzen 
 
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
+[Funny Bot 4.0.5 guide and 8 examples (EN)](../FUNNY_BOT.md)
+
 ```cfg
 set g_weapons "13754367"
 ```

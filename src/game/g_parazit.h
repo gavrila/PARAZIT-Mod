@@ -161,6 +161,29 @@ extern vmCvar_t g_parazitEvidenceDashboard;
 extern vmCvar_t g_parazitFunnyBots;
 extern vmCvar_t g_parazitFunnyBotChance;
 extern vmCvar_t g_parazitFunnyBotInterval;
+extern vmCvar_t g_parazitFunnyBotLanguage;
+extern vmCvar_t g_parazitFunnyBotProfanity;
+extern vmCvar_t g_parazitFunnyBotProfanityChance;
+extern vmCvar_t g_parazitFunnyBotRotation;
+extern vmCvar_t g_parazitFunnyBotNoRepeat;
+extern vmCvar_t g_parazitFunnyBotPersonality;
+extern vmCvar_t g_parazitFunnyBotConversation;
+extern vmCvar_t g_parazitFunnyBotConversationChance;
+extern vmCvar_t g_parazitFunnyBotConversationDelay;
+extern vmCvar_t g_parazitFunnyBotNames;
+extern vmCvar_t g_parazitFunnyBotChatColors;
+extern vmCvar_t g_parazitFunnyBotCommands;
+extern vmCvar_t g_parazitFunnyBotCommandChance;
+extern vmCvar_t g_parazitFunnyBotCommandInterval;
+extern vmCvar_t g_parazitFunnyBotSounds;
+extern vmCvar_t g_parazitFunnyBotSoundChance;
+extern vmCvar_t g_parazitFunnyBotSoundInterval;
+extern vmCvar_t g_parazitFunnyBotPlayDead;
+extern vmCvar_t g_parazitFunnyBotPlayDeadChance;
+extern vmCvar_t g_parazitFunnyBotGlobalInterval;
+extern vmCvar_t g_parazitFunnyBotMaxMessagesPerMinute;
+extern vmCvar_t g_parazitFunnyBotDebug;
+extern vmCvar_t g_parazitFunnyBotState;
 void G_ParazitFunnyBotReset(int seed);
 void G_ParazitFunnyBotSyncModes();
 void G_ParazitFunnyBotPrepareSounds();
@@ -169,8 +192,22 @@ void G_ParazitFunnyBotCancelHop(int slot);
 void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, bool headshot);
 void G_ParazitFunnyBotGrenadeHit(gentity_t* attacker, gentity_t* victim);
 void G_ParazitFunnyBotRevive(gentity_t* medic, gentity_t* patient);
+void G_ParazitFunnyBotVoiceRequest(gentity_t* ent, const char* id);
+enum ParazitFunnyObjectiveEvent {
+    PARAZIT_FUNNY_OBJECTIVE_PICKUP = 0,
+    PARAZIT_FUNNY_OBJECTIVE_CAPTURE,
+    PARAZIT_FUNNY_OBJECTIVE_DESTROYED
+};
+void G_ParazitFunnyBotObjective(gentity_t* actor, int objectiveEvent, const char* context);
 void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd);
 void G_ParazitFunnyBotRecap();
+void G_ParazitFunnyBotStatus();
+void G_ParazitFunnyBotTick();
+void G_ParazitFunnyBotRoundEnd(int winningTeam);
+void G_ParazitFunnyBotEnsureName(int clientNum);
+void G_ParazitFunnyBotUpdateNames();
+void G_ParazitFunnyBotLoadState();
+void G_ParazitFunnyBotSaveState();
 
 extern vmCvar_t g_parazitBestKill;
 extern vmCvar_t g_parazitBestKillCriteria;

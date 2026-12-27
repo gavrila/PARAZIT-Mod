@@ -15,12 +15,13 @@ public:
 
     bool hasPermission( const Context& txt );
     string publicFunnySoundPath() const;
+    bool botFunny( Client* actor, string& soundPath, string& chatText ) const;
 
 protected:
     PostAction doExecute( Context& txt );
 
 private:
-    string substituteVariables( const string& str, Context& txt );
+    string substituteVariables( const string& str, Context& txt ) const;
     
     string      _exec;     // command to execute
     set<int>    _levels;   // admin levels that have access

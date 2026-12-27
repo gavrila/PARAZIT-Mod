@@ -549,6 +549,7 @@ int Team_TouchEnemyFlag( gentity_t *ent, gentity_t *other, int team ) {
 
 	tmp = ent->parent;
 	ent->parent = other;
+	G_ParazitFunnyBotObjective(other, PARAZIT_FUNNY_OBJECTIVE_PICKUP, "objective_pickup");
 
 	if ( cl->sess.sessionTeam == TEAM_AXIS ) {
 		gentity_t* pm = G_PopupMessage( PM_OBJECTIVE );
@@ -1403,6 +1404,7 @@ void checkpoint_touch (gentity_t *self, gentity_t *other, trace_t *trace) {
 
 	// Gordon: reset player disguise on touching flag
 	other->client->ps.powerups[PW_OPS_DISGUISED] = 0;
+	G_ParazitFunnyBotObjective(other, PARAZIT_FUNNY_OBJECTIVE_CAPTURE, "checkpoint_capture");
 	// Run script trigger
 	if ( self->count == TEAM_AXIS ) {
 		self->health = 0;
@@ -1498,6 +1500,8 @@ void checkpoint_spawntouch (gentity_t *self, gentity_t *other, trace_t *trace) {
 	// touching a single-team reinforcement flag... don't do anything.
 	if ( firsttime && !playsound )
 		return;
+
+	G_ParazitFunnyBotObjective(other, PARAZIT_FUNNY_OBJECTIVE_CAPTURE, flagAction);
 
 	// Play a sound
 	if ( playsound )

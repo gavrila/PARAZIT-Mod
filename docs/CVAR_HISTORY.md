@@ -1,6 +1,6 @@
 # CVAR history since 2.3.5
 
-Source-derived public settings at every captured release milestone and the current 4.0.4 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
+Source-derived public settings at every captured release milestone and the current 4.0.5 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
 
 ## Source revisions
 
@@ -18,7 +18,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Client policy
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.4 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.5 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `cg_advancedhealthindicator` | — | — | — | — | — | — | `1` | `1` |
 | `cg_announcer` | — | — | — | — | — | — | — | `1` |
@@ -112,7 +112,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Client registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.4 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.5 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `auth_rconpassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `auth_refereepassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
@@ -638,7 +638,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Server registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.4 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.5 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `bot_enable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_letterbox` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -927,8 +927,31 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitexplosionslowpercent` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitfirstblood` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_parazitfunnybotchance` | — | — | — | — | — | — | — | `25` |
+| `g_parazitfunnybotchatcolors` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotcommandchance` | — | — | — | — | — | — | — | `25` |
+| `g_parazitfunnybotcommandinterval` | — | — | — | — | — | — | — | `15000` |
+| `g_parazitfunnybotcommands` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotconversation` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotconversationchance` | — | — | — | — | — | — | — | `15` |
+| `g_parazitfunnybotconversationdelay` | — | — | — | — | — | — | — | `2500` |
+| `g_parazitfunnybotdebug` | — | — | — | — | — | — | — | `0` |
+| `g_parazitfunnybotglobalinterval` | — | — | — | — | — | — | — | `5000` |
 | `g_parazitfunnybotinterval` | — | — | — | — | — | — | — | `20000` |
+| `g_parazitfunnybotlanguage` | — | — | — | — | — | — | — | `5` |
+| `g_parazitfunnybotmaxmessagesperminute` | — | — | — | — | — | — | — | `12` |
+| `g_parazitfunnybotnames` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotnorepeat` | — | — | — | — | — | — | — | `50` |
+| `g_parazitfunnybotpersonality` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotplaydead` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotplaydeadchance` | — | — | — | — | — | — | — | `15` |
+| `g_parazitfunnybotprofanity` | — | — | — | — | — | — | — | `3` |
+| `g_parazitfunnybotprofanitychance` | — | — | — | — | — | — | — | `50` |
+| `g_parazitfunnybotrotation` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybots` | — | — | — | — | — | — | — | `0` |
+| `g_parazitfunnybotsoundchance` | — | — | — | — | — | — | — | `30` |
+| `g_parazitfunnybotsoundinterval` | — | — | — | — | — | — | — | `15000` |
+| `g_parazitfunnybotsounds` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotstate` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitgrenadekickcooldown` | — | — | `500` | `500` | `500` | `500` | `500` | `500` |
 | `g_parazitgrenadethrowback` | — | — | — | — | `0` | `0` | `0` | `0` |
 | `g_parazitinjuries` | — | — | — | — | — | — | `0` | `0` |
@@ -1194,7 +1217,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## parazit.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.4 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.5 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_admin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -1474,8 +1497,30 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitexplosionslowpercent` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitfirstblood` | — | — | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_parazitfunnybotchance` | — | — | — | — | — | — | — | `25` |
+| `g_parazitfunnybotchatcolors` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotcommandchance` | — | — | — | — | — | — | — | `25` |
+| `g_parazitfunnybotcommandinterval` | — | — | — | — | — | — | — | `15000` |
+| `g_parazitfunnybotcommands` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotconversation` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotconversationchance` | — | — | — | — | — | — | — | `15` |
+| `g_parazitfunnybotconversationdelay` | — | — | — | — | — | — | — | `2500` |
+| `g_parazitfunnybotdebug` | — | — | — | — | — | — | — | `0` |
+| `g_parazitfunnybotglobalinterval` | — | — | — | — | — | — | — | `5000` |
 | `g_parazitfunnybotinterval` | — | — | — | — | — | — | — | `20000` |
-| `g_parazitfunnybots` | — | — | — | — | — | — | — | `0` |
+| `g_parazitfunnybotlanguage` | — | — | — | — | — | — | — | `5` |
+| `g_parazitfunnybotmaxmessagesperminute` | — | — | — | — | — | — | — | `12` |
+| `g_parazitfunnybotnames` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotnorepeat` | — | — | — | — | — | — | — | `50` |
+| `g_parazitfunnybotpersonality` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotplaydead` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybotplaydeadchance` | — | — | — | — | — | — | — | `15` |
+| `g_parazitfunnybotprofanity` | — | — | — | — | — | — | — | `3` |
+| `g_parazitfunnybotprofanitychance` | — | — | — | — | — | — | — | `50` |
+| `g_parazitfunnybotrotation` | — | — | — | — | — | — | — | `1` |
+| `g_parazitfunnybots` | — | — | — | — | — | — | — | `63` |
+| `g_parazitfunnybotsoundchance` | — | — | — | — | — | — | — | `30` |
+| `g_parazitfunnybotsoundinterval` | — | — | — | — | — | — | — | `15000` |
+| `g_parazitfunnybotsounds` | — | — | — | — | — | — | — | `1` |
 | `g_parazitgrenadekickcooldown` | — | — | `500` | `500` | `500` | `500` | `500` | `500` |
 | `g_parazitgrenadethrowback` | — | — | — | — | `0` | `0` | `0` | `1` |
 | `g_parazitinjuries` | — | — | — | — | — | — | `0` | `1` |
@@ -1725,7 +1770,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## server.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.4 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.0.5 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `com_watchdog` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
 | `com_watchdog_cmd` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` |

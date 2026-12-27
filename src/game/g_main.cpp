@@ -621,6 +621,29 @@ vmCvar_t        g_parazitPerfStats;
 vmCvar_t        g_parazitFunnyBots;
 vmCvar_t        g_parazitFunnyBotChance;
 vmCvar_t        g_parazitFunnyBotInterval;
+vmCvar_t        g_parazitFunnyBotLanguage;
+vmCvar_t        g_parazitFunnyBotProfanity;
+vmCvar_t        g_parazitFunnyBotProfanityChance;
+vmCvar_t        g_parazitFunnyBotRotation;
+vmCvar_t        g_parazitFunnyBotNoRepeat;
+vmCvar_t        g_parazitFunnyBotPersonality;
+vmCvar_t        g_parazitFunnyBotConversation;
+vmCvar_t        g_parazitFunnyBotConversationChance;
+vmCvar_t        g_parazitFunnyBotConversationDelay;
+vmCvar_t        g_parazitFunnyBotNames;
+vmCvar_t        g_parazitFunnyBotChatColors;
+vmCvar_t        g_parazitFunnyBotCommands;
+vmCvar_t        g_parazitFunnyBotCommandChance;
+vmCvar_t        g_parazitFunnyBotCommandInterval;
+vmCvar_t        g_parazitFunnyBotSounds;
+vmCvar_t        g_parazitFunnyBotSoundChance;
+vmCvar_t        g_parazitFunnyBotSoundInterval;
+vmCvar_t        g_parazitFunnyBotPlayDead;
+vmCvar_t        g_parazitFunnyBotPlayDeadChance;
+vmCvar_t        g_parazitFunnyBotGlobalInterval;
+vmCvar_t        g_parazitFunnyBotMaxMessagesPerMinute;
+vmCvar_t        g_parazitFunnyBotDebug;
+vmCvar_t        g_parazitFunnyBotState;
 
 // PARAZIT 3.6.0 competitive & progression settings
 vmCvar_t        g_parazitSeasonDays;
@@ -918,6 +941,29 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitFunnyBots, "g_parazitFunnyBots", "0", CVAR_ARCHIVE },
     { &g_parazitFunnyBotChance, "g_parazitFunnyBotChance", "25", CVAR_ARCHIVE },
     { &g_parazitFunnyBotInterval, "g_parazitFunnyBotInterval", "20000", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotLanguage, "g_parazitFunnyBotLanguage", "5", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotProfanity, "g_parazitFunnyBotProfanity", "3", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotProfanityChance, "g_parazitFunnyBotProfanityChance", "50", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotRotation, "g_parazitFunnyBotRotation", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotNoRepeat, "g_parazitFunnyBotNoRepeat", "50", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotPersonality, "g_parazitFunnyBotPersonality", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotConversation, "g_parazitFunnyBotConversation", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotConversationChance, "g_parazitFunnyBotConversationChance", "15", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotConversationDelay, "g_parazitFunnyBotConversationDelay", "2500", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotNames, "g_parazitFunnyBotNames", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotChatColors, "g_parazitFunnyBotChatColors", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotCommands, "g_parazitFunnyBotCommands", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotCommandChance, "g_parazitFunnyBotCommandChance", "25", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotCommandInterval, "g_parazitFunnyBotCommandInterval", "15000", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotSounds, "g_parazitFunnyBotSounds", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotSoundChance, "g_parazitFunnyBotSoundChance", "30", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotSoundInterval, "g_parazitFunnyBotSoundInterval", "15000", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotPlayDead, "g_parazitFunnyBotPlayDead", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotPlayDeadChance, "g_parazitFunnyBotPlayDeadChance", "15", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotGlobalInterval, "g_parazitFunnyBotGlobalInterval", "5000", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotMaxMessagesPerMinute, "g_parazitFunnyBotMaxMessagesPerMinute", "12", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotDebug, "g_parazitFunnyBotDebug", "0", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotState, "g_parazitFunnyBotState", "", 0 },
 
     // PARAZIT 3.6.0 competitive and progression (progression storage remains opt-in via g_parazitPersistentStats)
     { &g_parazitSeasonDays, "g_parazitSeasonDays", "30", CVAR_ARCHIVE },
@@ -2192,7 +2238,14 @@ void G_UpdateCvars( void )
 
 			if(cv->modificationCount != cv->vmCvar->modificationCount) {
 				cv->modificationCount = cv->vmCvar->modificationCount;
-				if (cv->vmCvar == &g_parazitFunnyBots) G_ParazitFunnyBotSyncModes();
+				if (cv->vmCvar == &g_parazitFunnyBots) {
+					G_ParazitFunnyBotSyncModes();
+					G_ParazitFunnyBotPrepareSounds();
+				}
+				if (cv->vmCvar == &g_parazitFunnyBotCommands || cv->vmCvar == &g_parazitFunnyBotSounds)
+					G_ParazitFunnyBotPrepareSounds();
+				if (cv->vmCvar == &g_parazitFunnyBotNames)
+					G_ParazitFunnyBotUpdateNames();
 
 				if ( cv->trackChange && !(cv->cvarFlags & CVAR_LATCH) ) {
 					trap_SendServerCommand( -1, va("print \"Server:[lof] %s [lon]changed to[lof] %s\n\"", cv->cvarName, cv->vmCvar->string ) );
@@ -2553,6 +2606,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	G_RegisterCvars();
 	G_ParazitFunnyBotSyncModes();
+	G_ParazitFunnyBotLoadState();
     process.init();
     molotov::init();
 	BG_cpuUpdate();
@@ -2996,6 +3050,7 @@ G_ShutdownGame
 =================
 */
 void G_ShutdownGame( int restart ) {
+	G_ParazitFunnyBotSaveState();
 	G_ParazitEndRandomEvent();
     parazit::roadmap::onGameShutdown();
 
@@ -4103,6 +4158,7 @@ void BeginIntermission( void ) {
 	G_BinocWar( qtrue );		// Binocular War
 	G_DisplayLastKill();		// Last kill of the map
 	G_LSFinalizeMap();			// Killing spree record
+	G_ParazitFunnyBotRoundEnd(winningTeam);
 	G_ParazitFunnyBotRecap();
 	MVBegin();
 }
@@ -5482,6 +5538,7 @@ void G_RunFrame( int levelTime ) {
 	CheckTeamStatus();
 	G_smvAutoFillViews();
 	PRZRosterFrame();
+	G_ParazitFunnyBotTick();
 	parazit::ReviewSync();
     {
         parazit::perf::Scope timing(parazit::perf::Statistics);

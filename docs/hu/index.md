@@ -6,6 +6,8 @@ A Releases oldalról azonos verziójú kliens- és szerverfájlokat tölts le. A
 
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
+[Funny Bot 4.0.5 guide and 8 examples (EN)](../FUNNY_BOT.md)
+
 ```cfg
 set g_weapons "13754367"
 ```

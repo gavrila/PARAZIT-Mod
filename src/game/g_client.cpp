@@ -2225,6 +2225,8 @@ void ClientUserinfoChanged( int clientNum ) {
 
     // Call Lua et_ClientUserinfoChanged callback
     G_LuaHook_ClientUserinfoChanged(clientNum);
+    // Optional PARAZIT funny bot names (guard against recursive userinfo update).
+    G_ParazitFunnyBotEnsureName(clientNum);
 }
 
 

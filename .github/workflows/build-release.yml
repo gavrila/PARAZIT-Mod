@@ -76,14 +76,23 @@ jobs:
             exit 1
           fi
           python3 tests/configuration_release_test.py
-          if [ "$version" = "4.0.4" ]; then
-            grep -Fx '## 4.0.4 (Experimental)' CHANGELOG.md
+          if [ "$version" = "4.0.4" ] || [ "$version" = "4.0.5" ]; then
+            if [ "$version" = "4.0.5" ]; then
+              grep -Fx '## 4.0.5 (Stable)' CHANGELOG.md
+            else
+              grep -Fx '## 4.0.4 (Experimental)' CHANGELOG.md
+            fi
             g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_rules"
             "$RUNNER_TEMP/parazit_funny_bot_rules"
             g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_asan"
             ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_funny_bot_asan"
+            g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_funny_messages_test.cpp -o "$RUNNER_TEMP/parazit_funny_messages"
+            "$RUNNER_TEMP/parazit_funny_messages"
+            g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_funny_messages_test.cpp -o "$RUNNER_TEMP/parazit_funny_messages_asan"
+            ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_funny_messages_asan"
           fi
           python3 build-tools/check_generated_combat_media.py
+          python3 tests/parazit_funny_docs_test.py
           grep -F 'RELEASE REDISTRIBUTION STATUS: CLEARED' THIRD_PARTY_NOTICES.md
 
   build:

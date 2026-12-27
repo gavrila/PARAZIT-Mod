@@ -54,12 +54,16 @@ jobs:
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_combat_rewards_test.cpp -o "$RUNNER_TEMP/parazit_combat_rewards_test"
           "$RUNNER_TEMP/parazit_combat_rewards_test"
 
-      - name: Test Funny Bot AI rules
+      - name: Test Funny Bot AI rules and 800-message database
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_rules"
           "$RUNNER_TEMP/parazit_funny_bot_rules"
           g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_asan"
           ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_funny_bot_asan"
+          g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_funny_messages_test.cpp -o "$RUNNER_TEMP/parazit_funny_messages"
+          "$RUNNER_TEMP/parazit_funny_messages"
+          g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_funny_messages_test.cpp -o "$RUNNER_TEMP/parazit_funny_messages_asan"
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_funny_messages_asan"
 
       - name: Test native bleeding bounds and stacking rules
         run: |

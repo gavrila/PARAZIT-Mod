@@ -29,6 +29,7 @@ SOURCES = {
     "PARAZIT-Client-CVARs": "docs/CLIENT_CVARS.md",
     "PARAZIT-CVAR-History": "docs/CVAR_HISTORY.md",
     "PARAZIT-Configuration": "docs/CONFIGURATION_GUIDE.md",
+    "PARAZIT-Funny-Bot": "docs/FUNNY_BOT.md",
     "PARAZIT-Gameplay": "docs/GAME_MODES.md",
     "PARAZIT-PRZAC": "docs/PRZAC.md",
     "PARAZIT-Build-Instructions": "docs/BUILD_CURRENT.md",

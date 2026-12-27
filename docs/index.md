@@ -31,6 +31,7 @@ CONFIGURATION_GUIDE
 SERVER_CVARS
 CLIENT_CVARS
 CVAR_HISTORY
+FUNNY_BOT
 development/4.0.1-hud-messages
 GAME_MODES
 WWII_ARSENAL
@@ -82,5 +83,7 @@ development/4.0.2-status
 development/4.0.3-status
 development/4.0.4-status
 development/4.0.4-bot-names
+development/4.0.5-status
+development/4.0.5-funny-bot-names
 WIKI_NAVIGATION
 ```

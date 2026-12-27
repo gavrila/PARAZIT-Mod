@@ -6,6 +6,8 @@ Download matching client and server files from Releases. Players use PARAZIT Opt
 
 [Releases](https://github.com/gavrila/PARAZIT-Mod/releases)
 
+[Funny Bot 4.0.5 guide and 8 examples (EN)](../FUNNY_BOT.md)
+
 [PARAZIT-Mod 4.0.0 visual overview and benchmarks](../VISUAL_OVERVIEW_4_0_0.md) · [4.0.0 release notes](../RELEASE_NOTES_4_0_0.md) · [4.0.0 status](https://github.com/gavrila/PARAZIT-Mod/blob/main/KNOWN_ISSUES.md)
 
 ```cfg

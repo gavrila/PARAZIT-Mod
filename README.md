@@ -24,11 +24,27 @@
   <img src="https://img.shields.io/badge/platform-WebAssembly%20cgame%20%7C%20ui%20%7C%20game-654ff0" alt="WebAssembly platforms">
 </p>
 
-> **Release status (2026-12-26):** PARAZIT-Mod **4.0.0 Stable** is the authorized stable release (`releaseChannel = stable`, tag `v4.0.0`). The original **3.2.6 Stable** release, original 3.2.6 menus/UI/assets and the production server remain untouched. Project-owner-authorized validation waivers are documented in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) as **WAIVED BY PROJECT OWNER / NOT TESTED** (never marked as PASS).
+> **Release status (2026-12-27):** PARAZIT-Mod **4.0.5 Stable** is the current stable release line (`releaseChannel = stable`, tag `v4.0.5`): Advanced Multilingual Funny Bot AI with 800 original messages, 16 personalities, conversations, 119 colored names, safe public commands/sounds and repaired Play Dead. The **4.0.0 Stable** release remains available, and the original **3.2.6 Stable** release, original 3.2.6 menus/UI/assets and the production server remain untouched. Evidence and limitations are in [TEST_REPORT_4.0.5.md](TEST_REPORT_4.0.5.md), [STATUS_4.0.5.md](STATUS_4.0.5.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
-> **4.0.4 Experimental:** Optional Funny Bot AI, including contextual chat, personalities, idle gestures and public sound effects. Default off. See the [4.0.4 checkpoint](docs/development/4.0.4-status.md) for verified and pending tests, and the [optional colored bot names](docs/development/4.0.4-bot-names.md). Runtime gameplay, Omni-Bot 0.93 live loading and WAN performance still require staging; this is not a Stable release.
+> **4.0.4 Experimental:** Historical checkpoint for contextual Funny Bot chat, personalities, idle gestures and public sound effects (superseded by 4.0.5). See the [4.0.4 checkpoint](docs/development/4.0.4-status.md).
 
 **Quick links:** [What's New](#whats-new-in-parazit-mod-400) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
+
+---
+
+## What's New in PARAZIT-Mod 4.0.5
+
+PARAZIT-Mod 4.0.5 is the **Advanced Multilingual Funny Bot AI** release. It keeps the original 3.2.6 Stable menus/UI/assets and all 4.0.0 features, and expands the optional Omni-Bot Funny Bot AI without modifying bot aim, navigation, target selection, weapons or gameplay rewards.
+
+| Area | Highlights in 4.0.5 |
+| --- | --- |
+| **Message database** | 800 original distinct ASCII messages: 100 clean + 100 obscene per language for English, Romanian, Hungarian and Polish (mild/strong classified), with ASCII transliteration for ET font compatibility; balanced event categories and 40 conversation scripts (2-3 lines). |
+| **Behavior and personalization** | 16 nickname-based personalities, shuffle-bag rotation with global recent-history and cross-map continuation, short same-language bot conversations with natural pauses, 119 original ET-colored names (unique after color stripping), ET chat colors. |
+| **Events and integration** | Event-based reactions for kills, headshots, knife, revenge, first blood, bounty, multikills, streaks, serial victims, epic fails, karma, distance, all explosive weapons, revives, medic/ammo voice requests, objectives (pickup/capture/destruction), Play Dead, dance, map start/end, victory/defeat/intermission and bot-to-bot conversations. |
+| **Commands, sounds and Play Dead** | Safe public `commands.db` integration (for example `!dada` after a human kills a bot) with 121 eligible public sounds from 122 loaded commands; repaired server-authoritative Play Dead animation/recovery for players and bots; external media packages `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` shipped separately and unchanged. |
+| **Safety, anti-spam and diagnostics** | Per-bot and global cooldowns, sliding minute cap, event priorities, bounded sound cache, mute/ignore checks, no admin/RCON execution, `parazit_funnybot_status`, structured debug levels, and 8 ready server configuration examples. |
+
+New server CVARs are documented in [docs/FUNNY_BOT.md](docs/FUNNY_BOT.md), the generated [server CVAR reference](docs/SERVER_CVARS.md), [server setup](docs/SERVER_SETUP.md) and [parazit.cfg](parazit/parazit.cfg). The 119 colored names are listed in [4.0.5 Funny Bot names](docs/development/4.0.5-funny-bot-names.md). Material limitations are explicit: `BANANA_TRAP` and `GHOST_MODE` have no active mechanic in the current source and are never triggered; retired legacy `PANZERSCHRECK`/`BAZOOKA` event mappings only fire if those MOD identifiers are reported.
 
 ---
 

@@ -1998,6 +1998,10 @@ void G_Voice( gentity_t *ent, gentity_t *target, int mode, const char *id, qbool
         return; // Never forward the reserved ID to public or buddy chat.
     }
 
+    // Optional Funny Bot support-request reactions use the bot's real voice
+    // request after spam/voice-chat checks; no synthetic voice macro is sent.
+    G_ParazitFunnyBotVoiceRequest(ent, id);
+
     // Do censor checks
 	if (g_censor.integer && !cmd::entityHasPermission( ent, priv::base::censorImmunity )) {
         if (censorDB.filter(msg)) {

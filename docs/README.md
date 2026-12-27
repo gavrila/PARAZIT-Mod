@@ -2,9 +2,12 @@
 
 The published documentation uses Sphinx with MyST Markdown. Its entry point is
 `docs/index.md`; Read the Docs loads `docs/conf.py` through the repository's
-`.readthedocs.yaml`. The site includes the guides in `docs/`, the changelog, and
-searchable command/cvar pages generated from `doc/cmd/*.xml`, `doc/cvar/*.xml`
-and current server cvar registrations.
+`.readthedocs.yaml`. The site includes the guides in `docs/` (including the
+[4.0.5 Funny Bot AI guide](FUNNY_BOT.md)), the changelog, and searchable
+command/cvar pages generated from `doc/cmd/*.xml`, `doc/cvar/*.xml` and current
+server cvar registrations. Every Markdown page under `docs/development/` that
+documents a release must be referenced from a toctree to keep the strict
+`-n -W` Sphinx build warning-free.
 
 ## Build locally
 

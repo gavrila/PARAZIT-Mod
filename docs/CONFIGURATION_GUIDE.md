@@ -8,6 +8,12 @@ Choose Combat for field actions and equipment, Score & Stats for profiles, stati
 
 Back up the active configuration and SQLite database. Stop the game service before replacing the native module and PK3. Move older mod packages out of the active directory, synchronize Fast Download and start the service. On systems using etserver.service, use `systemctl stop etserver.service` and `systemctl start etserver.service`. A map restart can retain the old library. Compare the server and client versions with Mod info. Keep personal controls out of ForceCvar.
 
+For the 4.0.5 Funny Bot AI, also preserve the separate external media packages `z_prz_2027_sound.pk3` (128 public command `playsound` WAV files, 517 WAV total) and `z_parazit_media.3.2.6.pk3` (0 audio) unchanged in server and client `parazit` directories, keep `commands.db` server-side, and update `parazit.cfg` from the generated template. Do not merge the media packages into the official PK3. The 4.0.5 `g_parazitFunnyBotInterval` is the per-bot chat cooldown; `g_parazitFunnyBotGlobalInterval` is the global message interval. See [FUNNY_BOT.md](FUNNY_BOT.md) for installation, limitations and eight examples.
+
+## Funny Bot AI (4.0.5)
+
+The optional Funny Bot AI adds 800 original ASCII-safe messages (100 clean + 100 obscene per language for English, Romanian, Hungarian and Polish), 16 nickname personalities, 2-3 line conversations, 119 colored names, safe public commands/sounds and a repaired native Play Dead. Enable with `g_parazitFunnyBots 63`; compiled defaults keep the feature off. Language/profanity always take precedence over personality. Event coverage, material limitations (BananaTrap/GhostMode have no active mechanic and are never triggered), anti-spam limits, external media dependencies, diagnostics (`parazit_funnybot_status`) and eight ready-to-use configurations are documented in [FUNNY_BOT.md](FUNNY_BOT.md).
+
 ## Assigning keys
 
 Open PARAZIT Options > Key Bindings. Select an action and press a key. Press DEL to clear it or ESC to cancel. A second press confirms replacement of an occupied key. RESET requires two clicks within four seconds. The optional local `/exec parazit-bind.cfg` applies all defaults immediately. Older bindings with explicit numbers still use those numbers. Rebind the actions in the new menu or load the updated file to use the configurable slot and timer.

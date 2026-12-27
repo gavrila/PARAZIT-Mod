@@ -21,6 +21,31 @@ editable server data there. Keep the PK3/client files accessible through the
 engine's normal mod search path. Preserve existing user/level databases,
 custom Antirush rules and private settings when updating.
 
+### 4.0.5 Funny Bot AI media packages and upgrade
+
+The 4.0.5 Funny Bot AI (`g_parazitFunnyBots 63` in the public template) uses the
+optional external media packages `z_prz_2027_sound.pk3` (public Funny command
+sounds, including `sound/parazitsound/dada.wav`) and
+`z_parazit_media.3.2.6.pk3` (original PARAZIT media, no audio). They are not
+included in the official PARAZIT-Mod PK3. Copy both files unchanged into the
+server `parazit` mod directory and into every client's `parazit` directory; do
+not rename or merge them into the official PK3. Public command audio additionally
+needs the server-only `<fs_homepath>/parazit/commands.db` in the existing
+custom-command format. Without `commands.db` or `z_prz_2027_sound.pk3`, text,
+names, conversations, gestures and Play Dead still work and sound actions are
+blocked safely.
+
+Back up `parazit.cfg`, `server-private.cfg`, `commands.db` and `parazit.db`
+before upgrading. Replace the platform modules and official PK3, preserve
+existing SQLite data, update `parazit.cfg` with the 4.0.5 Funny Bot section from
+the generated template (the generated files are refreshed with `python3
+build-tools/generate_server_configs.py`, `generate_client_reference.py` and
+`generate_cvar_history.py`). Verify the live status with `parazit_funnybot_status`
+in the server console/RCON: it reports `FunnyBot version=4.0.5`, 800 messages,
+4 languages and 119 names. Full behavior, event coverage, limitations, the 16
+personalities and eight configuration examples are in [FUNNY_BOT.md](FUNNY_BOT.md).
+Keep `g_parazitFunnyBotDebug 2` only on staging.
+
 Start the dedicated engine with the mod and server configuration, for example:
 
 ```text

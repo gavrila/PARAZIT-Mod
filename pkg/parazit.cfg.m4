@@ -288,11 +288,67 @@ set g_parazitRotationMinAge            "3"
 set g_parazitRotationWeights           ""
 set g_parazitRotationPopularity        "1"
 set g_parazitBotTarget                 "12"
-// Funny Bot AI: 1 recap, 2 live chat, 4 idle hop, 8 personalities,
-// 16 safe gestures/grenade panic, 32 public custom sounds (next map); add flags (0 off).
-set g_parazitFunnyBots                 "0"
+// ==================================================
+// PARAZIT-MOD 4.0.5 - ADVANCED FUNNY BOT AI
+// ==================================================
+// Bitmask g_parazitFunnyBots (0 disables everything): 1 intermission recap,
+// 2 live chat, 4 idle hop, 8 nickname personalities, 16 safe gestures/grenade
+// panic/play-dead emote, 32 public custom commands and sound effects.
+// Combine flags; 63 enables every option. Language 0 disables text messages.
+// Public Funny commands require commands.db plus the external media packages
+// z_prz_2027_sound.pk3 and z_parazit_media.3.2.6.pk3 installed unchanged.
+set g_parazitFunnyBots                 "63"
+// Base probability 0-100 for live chat, gestures, hop and event messages;
+// recap ignores it and personality profiles may adjust live chat chance.
 set g_parazitFunnyBotChance            "25"
+// Per-bot live chat interval in milliseconds (1000-120000).
 set g_parazitFunnyBotInterval          "20000"
+// Language: 0 disabled, 1 English, 2 Romanian, 3 Hungarian, 4 Polish, 5 mixed.
+set g_parazitFunnyBotLanguage          "5"
+// Profanity: 0 clean only, 1 clean+mild, 2 clean+mild+strong, 3 mixed chance.
+set g_parazitFunnyBotProfanity         "3"
+// Percentage of obscene messages in profanity mode 3 (0-100).
+set g_parazitFunnyBotProfanityChance   "50"
+// 1 = shuffle bag rotation with recent-message history; 0 = random selection.
+set g_parazitFunnyBotRotation          "1"
+// Global recent-message history size used to avoid repeats (0-800).
+set g_parazitFunnyBotNoRepeat          "50"
+// 1 = enable the 16 nickname-based Funny Bot personalities; 0 = disabled.
+set g_parazitFunnyBotPersonality       "1"
+// 1 = enable short two/three-line bot conversations; 0 = disabled.
+set g_parazitFunnyBotConversation      "1"
+// Conversation trigger probability 0-100.
+set g_parazitFunnyBotConversationChance "15"
+// Delay between conversation lines in milliseconds (500-30000).
+set g_parazitFunnyBotConversationDelay "2500"
+// 1 = assign unique colored Funny names to bots; 0 = keep Omni-Bot names.
+set g_parazitFunnyBotNames             "1"
+// 1 = keep ET color codes in bot names/chat; 0 = strip colors from chat names.
+set g_parazitFunnyBotChatColors        "1"
+// 1 = allow bots to use safe public Funny commands (for example !dada).
+set g_parazitFunnyBotCommands          "1"
+// Command trigger probability 0-100 and global command interval (ms).
+set g_parazitFunnyBotCommandChance     "25"
+set g_parazitFunnyBotCommandInterval   "15000"
+// 1 = allow public Funny sound playback; chance 0-100 and global interval (ms).
+set g_parazitFunnyBotSounds            "1"
+set g_parazitFunnyBotSoundChance       "30"
+set g_parazitFunnyBotSoundInterval     "15000"
+// 1 = allow bots to use the native Play Dead emote when g_playDead is 1.
+set g_parazitFunnyBotPlayDead          "1"
+// Play Dead trigger probability 0-100.
+set g_parazitFunnyBotPlayDeadChance    "15"
+// Global minimum interval between Funny messages in milliseconds (0 disables).
+set g_parazitFunnyBotGlobalInterval    "5000"
+// Sliding one-minute Funny message cap (0 disables, maximum 120).
+set g_parazitFunnyBotMaxMessagesPerMinute "12"
+// Diagnostics: 0 disabled, 1 events/actions, 2 detailed probabilities, timers
+// and skip reasons. Live status: server console/RCON parazit_funnybot_status.
+set g_parazitFunnyBotDebug             "0"
+
+// ==================================================
+// END PARAZIT-MOD 4.0.5 - ADVANCED FUNNY BOT AI
+// ==================================================
 set g_parazitBotReserve                "2"
 set g_parazitBotDifficulty             "0"
 set g_parazitBotMaps                   ""

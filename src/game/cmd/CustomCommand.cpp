@@ -39,6 +39,23 @@ string CustomCommand::publicFunnySoundPath() const {
     return string(parazit::funnybot::PublicSoundPath(_exec));
 }
 
+bool CustomCommand::botFunny( Client* actor, string& soundPath, string& chatText ) const {
+    soundPath.clear();
+    chatText.clear();
+    // Only public level-zero commands made purely of literal public sound and
+    // chat segments may be used by a bot. !admin segments and any other
+    // server command are refused.
+    if (_levels.find(0) == _levels.end()) return false;
+    parazit::funnybot::PublicFunny parsed;
+    if (!parazit::funnybot::ParsePublicFunnyCommand(_exec, parsed)) return false;
+    soundPath.assign(parsed.sound);
+    if (!parsed.chat.empty()) {
+        Context txt(actor, true);
+        chatText = substituteVariables(string(parsed.chat), txt);
+    }
+    return !soundPath.empty() || !chatText.empty();
+}
+
 AbstractCommand::PostAction
 CustomCommand::doExecute( Context& txt )
 {
@@ -97,7 +114,7 @@ CustomCommand::doExecute( Context& txt )
 ///////////////////////////////////////////////////////////////////////////////
 
 string
-CustomCommand::substituteVariables( const string& str, Context& txt )
+CustomCommand::substituteVariables( const string& str, Context& txt ) const
 {
     parazit::CustomCommandExpansion values;
     values.hasPlayer = txt._client != NULL;

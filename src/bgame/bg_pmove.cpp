@@ -922,6 +922,14 @@ static qboolean PM_CheckPlayDead (void)
                 return qfalse;
             }
 
+			if(pm->ps->groundEntityNum == ENTITYNUM_NONE) {
+				return qfalse;
+			}
+
+			if(pm->ps->powerups[PW_REDFLAG] || pm->ps->powerups[PW_BLUEFLAG]) {
+				return qfalse;
+			}
+
 			if(pm->ps->persistant[PERS_HWEAPON_USE] || pm->ps->eFlags & EF_MOUNTEDTANK) {
 				return qfalse;
 			}
@@ -941,6 +949,17 @@ static qboolean PM_CheckPlayDead (void)
 
 			if(!trace.startsolid && !trace.allsolid) {
 				pm->ps->eFlags |= EF_PLAYDEAD;
+				pm->ps->eFlags &= ~(EF_PRONE | EF_PRONE_MOVING);
+				pm->ps->pm_flags &= ~PMF_DUCKED;
+				pm->ps->pm_time = 0;
+				pm->ps->weaponTime = 0;
+				pm->ps->torsoTimer = 0;
+				pm->ps->legsTimer = 0;
+				// Hold a real death pose while the player lies still. Later
+				// animation scripts are blocked by EF_PLAYDEAD; the pose is
+				// restored by the exit animation below.
+				BG_AnimScriptEvent(pm->ps, pm->character->animModelInfo,
+					ANIM_ET_DEATH, qfalse, qtrue);
             }
 		} else if (pm->ps->eFlags & EF_PLAYDEAD) {
 			// See if we have the space to stop playing dead
@@ -6311,6 +6330,16 @@ void PmoveSingle (pmove_t *pmove) {
 		pm->ps->pm_flags |= PMF_BACKWARDS_RUN;
 	} else if ( pm->cmd.forwardmove > 0 || ( pm->cmd.forwardmove == 0 && pm->cmd.rightmove ) ) {
 		pm->ps->pm_flags &= ~PMF_BACKWARDS_RUN;
+	}
+
+	// Any movement, attack, use or weapon selection asks a play-dead player
+	// to stand up. PM_CheckPlayDead validates clearance and keeps the pose if
+	// blocked.
+	if ((pm->ps->eFlags & EF_PLAYDEAD) && pm->ps->pm_type == PM_NORMAL &&
+	    pm->ps->stats[STAT_HEALTH] > 0 &&
+	    (pm->cmd.forwardmove || pm->cmd.rightmove || pm->cmd.upmove ||
+	     pm->cmd.buttons || pm->cmd.wbuttons || pm->cmd.weapon != pm->ps->weapon)) {
+		pm->ps->pm_type = PM_PLAYDEAD;
 	}
 
 	if ( pm->ps->pm_type >= PM_DEAD ||

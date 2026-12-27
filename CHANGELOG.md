@@ -1,5 +1,38 @@
 # PARAZIT-Mod changelog
 
+## 4.0.5 (Stable)
+
+### Added
+
+- Advanced Multilingual Funny Bot AI: 800 original distinct ASCII-safe messages (100 clean and 100 obscene per language for English, Romanian, Hungarian and Polish; obscene classified mild/strong), balanced across combat, death, explosive, support, objective, emote and round categories plus 40 two/three-line conversation scripts. ASCII transliteration keeps every line compatible with stock ET/ET Legacy fonts. See `docs/FUNNY_BOT.md`.
+- New Funny Bot CVARs: `g_parazitFunnyBotLanguage` (0 disabled, 1 English, 2 Romanian, 3 Hungarian, 4 Polish, 5 balanced mixed), `g_parazitFunnyBotProfanity` (0 clean, 1 clean+mild, 2 clean+mild+strong, 3 mixed chance), `g_parazitFunnyBotProfanityChance`, `g_parazitFunnyBotRotation`, `g_parazitFunnyBotNoRepeat`, `g_parazitFunnyBotPersonality`, `g_parazitFunnyBotConversation`, `g_parazitFunnyBotConversationChance`, `g_parazitFunnyBotConversationDelay`, `g_parazitFunnyBotNames`, `g_parazitFunnyBotChatColors`, `g_parazitFunnyBotCommands`, `g_parazitFunnyBotCommandChance`, `g_parazitFunnyBotCommandInterval`, `g_parazitFunnyBotSounds`, `g_parazitFunnyBotSoundChance`, `g_parazitFunnyBotSoundInterval`, `g_parazitFunnyBotPlayDead`, `g_parazitFunnyBotPlayDeadChance`, `g_parazitFunnyBotGlobalInterval`, `g_parazitFunnyBotMaxMessagesPerMinute` and `g_parazitFunnyBotDebug` (0/1/2). `g_parazitFunnyBotState` is a read-only internal state cvar.
+- Sixteen nickname-based personalities (Rage, Drunk, Noob, Troll, Toxic, Coward, Crazy Medic, Sarcastic, Camper, Panzer Maniac, Grenade Idiot, Silent Killer, Angry Engineer, Drama Queen, Revenge Maniac, Random Clown) with bounded chat-chance and category preferences; global language/profanity remain authoritative and combat/navigation AI is unchanged.
+- Shuffle-bag rotation with global recent-message history, small-pool handling, no immediate repeat after reshuffle and compact cross-map history/last/PRNG continuation through the read-only state cvar. No reset on respawn; conversation scripts rotate per language/profanity tier and never mix languages.
+- 119 original ET-colored Funny Bot names (`^1`-`^7`, unique after stripping colors, maximum 19 bytes with codes), unique assignment, original-name restore with a persistent `parazit_funnyorig` userinfo key, and optional color stripping for chat display.
+- Event-based reactions with real triggers for kills, bot deaths, headshots, knife, suicide, team kill, revenge, first blood, bounty, multikill, spree, serial victim, epic fail, karma death, long-distance kill, Panzerfaust/legacy launcher/Mortar/rifle-grenade/hand-grenade/landmine/dynamite/Molotov/artillery/airstrike events, medic revive, medic/ammo voice requests, objective pickup/capture/destruction, Play Dead, dance, map start/end, victory/defeat/intermission and bot-to-bot conversations. `BANANA_TRAP` and `GHOST_MODE` remain reserved message categories with no active mechanic and no invented trigger.
+- Safe `commands.db` integration: all 121 eligible public `playsound` commands from 122 loaded commands (128 source rows; 6 existing built-in name conflicts and one apostrophe path refused) are cached selectable; `!dada` is preferred after a human kills a bot with expanded chat and sound. No raw command execution, admin levels, RCON or console chaining is possible.
+- Server console/RCON status command `parazit_funnybot_status` and structured debug output covering bot, personality, event, language, message ID, profanity, message, commands, sounds, cooldowns, block reasons, Play Dead and conversation lifecycle; eight server configuration examples in `docs/FUNNY_BOT.md`; 119-name reference in `docs/development/4.0.5-funny-bot-names.md`.
+
+### Modified
+
+- Public `parazit.cfg` template opts in with `g_parazitFunnyBots 63` and all 4.0.5 Funny Bot settings (compiled defaults remain disabled/off). Generated CVAR references, history, packaged configs and wiki synchronization now include the Funny Bot guide and `g_parazitFunnyBotState`.
+- `g_parazitFunnyBotInterval` is the per-bot live-chat cooldown (minimum 1000 ms); `g_parazitFunnyBotGlobalInterval` controls the global ordinary-message interval with priority bypass. Conversations and follow-up gesture events share the minute cap.
+- README, server setup, upgrade/configuration guides, multilingual entry points and release preflight now document the 4.0.5 Funny Bot guide, external media packages and new tests. External media packages `z_prz_2027_sound.pk3` (128 command WAVs, 517 WAV total) and `z_parazit_media.3.2.6.pk3` (0 WAV) remain separate, unchanged dependencies and are never bundled in the official PK3.
+- Build/CI preflight now validates both native Funny Bot C++ test suites plus sanitizer runs; Windows/Linux/macOS/Android/WASM platform builds are verified by the standard multi-platform workflows.
+
+### Fixed
+
+- Restored multi-segment public `commands.db` parsing for `!dada` (`playsound ...; chat ...`) and expanded `[d]`/chat placeholders safely for bot use without executing admin or arbitrary commands.
+- Bot Play Dead now enters a real held death pose, holds up to 650 ms with Omni-Bot input suppressed, exits normally on timeout/damage/disable/death/respawn, and human `/playdead` exits on movement/attack/use/weapon selection with clearance validation and get-up animation; client-server state remains server-authoritative.
+- Human bot kills now emit the Bot Death category and trigger `!dada`/sound safely; bot-vs-bot and support/objective events now reach eligible human recipients without entering admin command or Omni-Bot chat parsing. Added `karma`, delayed Map End, all-checkpoint/flag objective notifications, voice request hooks and relaxed conversation triggering.
+- Name toggling now restores original Omni-Bot names reliably even after map reloads; cross-map message rotation keeps recent history so the next map does not immediately repeat recent lines.
+
+### Validation
+
+- Native MSVC x86 Release CTest/unit targets: `parazit_funny_messages_test` (800 messages, unique/ASCII/length/counts/categories/language/profanity/rotation/small pools/cross-map state/personality/40 scripts/119 names) and `parazit_funny_bot_rules_test` (mode/chance/interval/debug/invalid value clamps, parser safety, gestures/hops, revive, recap, timers) pass. Linux GitHub Actions preflight adds normal and ASan/LSan/UBSan runs for both suites.
+- Isolated ET Legacy 2.86.2 local runtime evidence (12 Omni-Bot 0.93 bots, exactly 6 Axis/6 Allies, real client): 4-language mixed distribution, all profanity modes, clean/mild/strong selection, 12 unique Bot Death messages before any repeat, one-minute message cap enforcement, global interval blocks, invalid-value clamping, names/colors toggles, Play Dead activation with 650 ms timeout exit, bot conversations, `!dada` command execution, live Medic/Ammo voice requests, controlled objective pickup/destruction and natural capture, round-end Victory/Defeat/Intermission/recap/Map End and map change. See `TEST_REPORT_4.0.5.md` and `STATUS_4.0.5.md` for exact evidence, PASS/FAIL/NOT TESTED status and the 60-minute stability run.
+- Known material limits: actual audible client playback was not instrumented (server send path and client receipt log verified, audio marked NOT TESTED); `goldrush-gals` BSP was unavailable locally so the real-map stability run uses stock `radar`/`oasis` with valid Omni-Bot navigation; `BANANA_TRAP` and `GHOST_MODE` have no trigger; retired launcher events depend on MOD identifiers. No production server or 3.2.6/4.0.4 assets were modified.
+
 ## 4.0.4 (Experimental)
 
 ### Added

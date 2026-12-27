@@ -36,6 +36,17 @@ team-balance scenarios.
   verify the settings persist. Use a second GUID and confirm the first profile
   cannot be read or changed through the UI.
 
+## Funny Bot AI 4.0.5 (optional)
+
+- [ ] Install `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` unchanged beside the server and client mod; do not merge them into the official PK3. Copy `commands.db` to the server mod directory and enable `g_parazitFunnyBots 63` and `g_playDead 1` on a staging server with 12 Omni-Bots (6/6).
+- [ ] Run `parazit_funnybot_status`: verify version 4.0.5, 800 messages, 4 languages, 119 names and expected sound count (121 with the validation database). Check a colored bot name in the client scoreboard/chat.
+- [ ] Verify all language modes 0/1/2/3/4/5 and profanity modes 0/1/2/3 produce only allowed languages/tiers; check clean-only and mixed-chance 0/100 boundaries.
+- [ ] Verify shuffle rotation shows no repeat until the pool is exhausted, no immediate repeat after reshuffle/map change, and `g_parazitFunnyBotNames 0` restores original Omni-Bot names.
+- [ ] Trigger `!dada` with a human kill on a bot; verify expanded chat and audible sound on the client (audio output capture is required for an audible PASS).
+- [ ] Activate bot Play Dead after a kill: confirm visible death pose, 650 ms timeout, normal recovery and Omni-Bot resumes movement; use `/playdead` as a human and verify movement/attack/use/weapon selection exits normally with clearance fallback.
+- [ ] Verify conversations stay in one language/script with natural pauses, do not break real player chat/admin commands, and respect mute/ignore lists.
+- [ ] Check anti-spam blocks (per-bot/global interval, minute cap), round events/recap/Map End, and 60-minute stability with at least two map changes/intermissions.
+
 ## Combat experience (2.5.1)
 
 - [ ] Verify ordinary kills, First Blood, revenge, headshot, streak, and

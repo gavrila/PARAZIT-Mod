@@ -1052,6 +1052,10 @@ qboolean	ConsoleCommand( void ) {
         parazit::roadmap::printProfiler();
         return qtrue;
     }
+    if (!Q_stricmp(cmd, "parazit_funnybot_status")) {
+        G_ParazitFunnyBotStatus();
+        return qtrue;
+    }
     if (!Q_stricmp(cmd, "parazit_netdiag")) {
         parazit::roadmap::printNetworkDiagnostics();
         return qtrue;

@@ -9,6 +9,7 @@
 #include <array>
 #include <cstdint>
 #include <string_view>
+#include "parazit_funny_messages.h"
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #pragma pop_macro("byte")
@@ -19,7 +20,9 @@ namespace funnybot {
 enum Mode { Recap = 1, LiveChat = 2, CelebrationHop = 4, Personalities = 8, Gestures = 16, CustomSounds = 32 };
 inline int Modes(int value) { return value < 0 ? 0 : value & 63; }
 inline int Chance(int value) { return value < 0 ? 0 : value > 100 ? 100 : value; }
-inline int Interval(int value) { return value < 10000 ? 10000 : value > 120000 ? 120000 : value; }
+// Allow short staging/test intervals while still preventing chat floods.
+inline int Interval(int value) { return value < 1000 ? 1000 : value > 120000 ? 120000 : value; }
+inline int DebugLevel(int value) { return value < 0 ? 0 : value > 2 ? 2 : value; }
 
 enum class Reaction { None, Win, Headshot, Knife, Streak, SerialVictim, Revenge, EpicFail, Medic, Thanks, Panic, Rage, Surrender };
 struct Moment {
@@ -58,70 +61,59 @@ inline const char* Text(Reaction r, unsigned int variant) {
     const int index = static_cast<int>(r);
     return index >= 0 && index < 13 ? lines[index][variant % 3] : "";
 }
-enum class Personality { Joker, Angry, Chicken, KnifeMaster, CrazySoldier, HeroMedic, Professional, Clumsy };
-inline Personality PersonalityForName(std::string_view name) {
-    // Stable across reconnects, bot slot changes and color changes.
-    std::uint32_t hash = 2166136261u;
-    char clean[64]{};
-    unsigned int length = 0;
-    for (std::size_t i = 0; i < name.size(); ++i) {
-        char c = name[i];
-        if (c == '^' && i + 1 < name.size() && name[i + 1] != '^') { ++i; continue; }
-        if (c >= 'A' && c <= 'Z') c = char(c + ('a' - 'A'));
-        hash = (hash ^ static_cast<unsigned char>(c)) * 16777619u;
-        if (length < sizeof(clean) - 1) clean[length++] = c;
+inline const char* ReactionName(Reaction r) {
+    switch (r) {
+        case Reaction::None: return "None";
+        case Reaction::Win: return "Win";
+        case Reaction::Headshot: return "Headshot";
+        case Reaction::Knife: return "Knife";
+        case Reaction::Streak: return "Streak";
+        case Reaction::SerialVictim: return "SerialVictim";
+        case Reaction::Revenge: return "Revenge";
+        case Reaction::EpicFail: return "EpicFail";
+        case Reaction::Medic: return "Medic";
+        case Reaction::Thanks: return "Thanks";
+        case Reaction::Panic: return "Panic";
+        case Reaction::Rage: return "Rage";
+        case Reaction::Surrender: return "Surrender";
     }
-    const std::string_view normalized(clean, length);
-    const auto contains = [normalized](std::string_view word) { return normalized.find(word) != std::string_view::npos; };
-    if (contains("angry") || contains("rage")) return Personality::Angry;
-    if (contains("chicken") || contains("panic")) return Personality::Chicken;
-    if (contains("knife") || contains("ninja")) return Personality::KnifeMaster;
-    if (contains("medic") || contains("doctor") || contains("syringe") || contains("nurse") ||
-        contains("bandage") || contains("heal") || contains("drrespawn")) return Personality::HeroMedic;
-    if (contains("panzer") || contains("boom") || contains("frag") || contains("dyna")) return Personality::CrazySoldier;
-    if (contains("joker")) return Personality::Joker;
-    if (contains("clumsy") || contains("oops") || contains("aimless")) return Personality::Clumsy;
-    return static_cast<Personality>(hash % 8);
+    return "Unknown";
 }
-inline const char* PersonalityText(Personality p, Reaction r, unsigned int variant) {
-    if (r == Reaction::SerialVictim) {
-        if (p == Personality::Angry) return Text(Reaction::Rage, variant);
-        if (p == Personality::Chicken) return Text(Reaction::Surrender, variant);
-    }
-    if (r == Reaction::Headshot && p == Personality::Joker) return "Please restart your helmet!";
-    if (r == Reaction::Knife && p == Personality::KnifeMaster) return "Welcome to my kitchen!";
-    if (r == Reaction::Thanks && p == Personality::HeroMedic) return "Reboot successful. Thanks, medic!";
-    if (r == Reaction::Win) {
-        constexpr const char* lines[] = {
-            "Comedy.exe has entered the battlefield!", "That felt PERSONAL!",
-            "Is it safe to come out now?", "My kitchen is officially open!",
-            "The fireworks budget is adequate!", "Anybody else need a reboot?",
-            "Target eliminated. Back to work.", "I meant to do that. Honest!"
-        };
-        return lines[static_cast<unsigned int>(p) % 8];
-    }
-    return Text(r, variant);
-}
-inline int PersonalityChance(Personality p, int chance) {
-    const int c = Chance(chance);
-    if (!c || c == 100) return c;
-    return p == Personality::Professional ? c / 2 :
-        p == Personality::Joker || p == Personality::Angry ? Chance(c + 10) : c;
-}
-// Accept only a single public playsound command, never execute a command
-// string. Optional quotes around the path, no arguments or substitutions.
-inline std::string_view PublicSoundPath(std::string_view command) {
-    constexpr std::string_view space = " \t";
-    const auto first = command.find_first_not_of(space);
+// Accept only public playsound/chat command segments. Never accept admin
+// commands, argument substitution in sound paths or command chaining outside
+// the short allow-list. Bots only ever consume the extracted sound path and
+// sanitized chat text, never execute the raw command string.
+struct PublicFunny {
+    std::string_view sound;
+    std::string_view chat;
+    bool valid = false;
+};
+inline std::string_view TrimFunny(std::string_view text) {
+    constexpr std::string_view space = " \t\r\n";
+    const auto first = text.find_first_not_of(space);
     if (first == std::string_view::npos) return {};
-    command.remove_prefix(first);
+    const auto last = text.find_last_not_of(space);
+    return text.substr(first, last - first + 1);
+}
+inline bool TokenIs(std::string_view token, std::string_view expected) {
+    if (token.size() != expected.size()) return false;
+    for (std::size_t i = 0; i < token.size(); ++i) {
+        char c = token[i];
+        if (c >= 'A' && c <= 'Z') c = char(c + ('a' - 'A'));
+        if (c != expected[i]) return false;
+    }
+    return true;
+}
+inline std::string_view PublicSoundSegment(std::string_view command) {
+    constexpr std::string_view space = " \t";
+    command = TrimFunny(command);
     const auto end = command.find_first_of(space);
-    if (end == std::string_view::npos || command.substr(0, end) != "playsound") return {};
+    if (end == std::string_view::npos || !TokenIs(command.substr(0, end), "playsound")) return {};
     command.remove_prefix(end);
     const auto start = command.find_first_not_of(space);
     if (start == std::string_view::npos) return {};
     command.remove_prefix(start);
-    command = command.substr(0, command.find_last_not_of(space) + 1);
+    command = TrimFunny(command);
     if (command.size() >= 2 && command.front() == '"' && command.back() == '"')
         command = command.substr(1, command.size() - 2);
     if (command.size() >= 64 || command.size() <= 10 || command.substr(0, 6) != "sound/" ||
@@ -133,8 +125,58 @@ inline std::string_view PublicSoundPath(std::string_view command) {
     }
     return command;
 }
+inline bool ParsePublicFunnyCommand(std::string_view command, PublicFunny& out) {
+    out = PublicFunny{};
+    while (!command.empty()) {
+        const auto separator = command.find(';');
+        const auto segment = TrimFunny(separator == std::string_view::npos ? command : command.substr(0, separator));
+        command = separator == std::string_view::npos ? std::string_view{} : command.substr(separator + 1);
+        if (segment.empty()) continue;
+        const auto wordEnd = segment.find_first_of(" \t");
+        const auto word = segment.substr(0, wordEnd);
+        if (TokenIs(word, "playsound")) {
+            const auto path = PublicSoundSegment(segment);
+            if (path.empty()) return false;
+            if (out.sound.empty()) out.sound = path;
+        } else if (TokenIs(word, "chat") || TokenIs(word, "qsay")) {
+            if (wordEnd == std::string_view::npos) return false;
+            const auto text = TrimFunny(segment.substr(wordEnd));
+            if (text.empty() || text.find_first_of("\r\n") != std::string_view::npos) return false;
+            if (out.chat.empty()) out.chat = text;
+        } else {
+            return false;
+        }
+    }
+    out.valid = !out.sound.empty() || !out.chat.empty();
+    return out.valid;
+}
+inline std::string_view PublicSoundPath(std::string_view command) {
+    PublicFunny parsed;
+    if (!ParsePublicFunnyCommand(command, parsed)) return {};
+    return parsed.sound;
+}
 enum class Gesture { None, Dance, Salute, FakeDeath };
 enum class GestureStep { None, LeanLeft, LeanRight, Jump, Crouch, PlayDead };
+inline const char* GestureName(Gesture g) {
+    switch (g) {
+        case Gesture::None: return "None";
+        case Gesture::Dance: return "Dance";
+        case Gesture::Salute: return "Salute";
+        case Gesture::FakeDeath: return "FakeDeath";
+    }
+    return "Unknown";
+}
+inline const char* GestureStepName(GestureStep s) {
+    switch (s) {
+        case GestureStep::None: return "None";
+        case GestureStep::LeanLeft: return "LeanLeft";
+        case GestureStep::LeanRight: return "LeanRight";
+        case GestureStep::Jump: return "Jump";
+        case GestureStep::Crouch: return "Crouch";
+        case GestureStep::PlayDead: return "PlayDead";
+    }
+    return "Unknown";
+}
 struct Stamp {
     std::uint32_t time = 0;
     bool valid = false;
@@ -159,6 +201,9 @@ struct Round {
         bool pendingHop = false;
         std::uint32_t hopTime = 0;
         Moment best{};
+        bool debugDeniedLogged = false;
+        bool debugInputLogged = false;
+        GestureStep lastStep = GestureStep::None;
     };
     std::array<Slot, Slots> slots{};
     Stamp globalChat{}, globalSound{};
@@ -184,6 +229,7 @@ struct Round {
         for (auto& s : slots) {
             if (!(modes & CelebrationHop)) s.pendingHop = false;
             if (!(modes & Gestures)) s.gesture = Gesture::None;
+            if (s.gesture == Gesture::None) s.lastStep = GestureStep::None;
             if (!(modes & Recap)) s.best = Moment{};
             if (!modes) {
                 s.kills = s.deaths = 0;
@@ -193,7 +239,14 @@ struct Round {
         // Keep cooldowns and recapSent across live CVAR changes.
     }
     void CancelHop(int slot) {
-        if (Valid(slot)) { slots[slot].pendingHop = false; slots[slot].gesture = Gesture::None; slots[slot].funnyFeign = false; }
+        if (Valid(slot)) {
+            slots[slot].pendingHop = false;
+            slots[slot].gesture = Gesture::None;
+            slots[slot].funnyFeign = false;
+            slots[slot].debugDeniedLogged = false;
+            slots[slot].debugInputLogged = false;
+            slots[slot].lastStep = GestureStep::None;
+        }
     }
     unsigned int Next() {
         // Independent random stream: never perturb combat or bot navigation RNG.
@@ -281,23 +334,37 @@ struct Round {
         if (s.funnyFeign || !s.gestureCooldown.Ready(now, 30000) || !Roll(chance)) return;
         s.gesture = gesture; s.gestureTime = now; s.gestureStep = 0; s.gestureCooldown.Mark(now);
         s.pendingHop = false;
+        s.debugDeniedLogged = false;
+        s.debugInputLogged = false;
+        s.lastStep = GestureStep::None;
     }
+    // A gesture is held long enough to be visible: lean left 250 ms, lean
+    // right 250 ms, jump 300 ms (dance), or crouch 300 ms (salute). The whole
+    // queue expires after 2 s if the bot never becomes safe to emote.
     GestureStep TakeGesture(int slot, std::uint32_t now, bool safe) {
         if (!Valid(slot)) return GestureStep::None;
         auto& s = slots[slot];
         if (s.gesture == Gesture::None) return GestureStep::None;
         const auto elapsed = now - s.gestureTime;
-        if (elapsed > 1500 || (!safe && s.gestureStep != 0)) { s.gesture = Gesture::None; return GestureStep::None; }
-        if (!safe || elapsed < s.gestureStep * 250) return GestureStep::None;
+        if (elapsed > 2000) { s.gesture = Gesture::None; s.lastStep = GestureStep::None; return GestureStep::None; }
+        if (!safe) return GestureStep::None;
         if (s.gesture == Gesture::Dance) {
-            constexpr GestureStep steps[] = {GestureStep::LeanLeft, GestureStep::LeanRight, GestureStep::Jump};
-            const auto result = steps[s.gestureStep++];
-            if (s.gestureStep >= 3) s.gesture = Gesture::None;
-            return result;
+            GestureStep next = GestureStep::None;
+            if (elapsed < 250) next = GestureStep::LeanLeft;
+            else if (elapsed < 500) next = GestureStep::LeanRight;
+            else if (elapsed < 800) next = GestureStep::Jump;
+            else { s.gesture = Gesture::None; s.lastStep = GestureStep::None; return GestureStep::None; }
+            s.lastStep = next;
+            return next;
         }
-        const auto result = s.gesture == Gesture::Salute ? GestureStep::Crouch : GestureStep::PlayDead;
+        if (s.gesture == Gesture::Salute) {
+            if (elapsed < 300) { s.lastStep = GestureStep::Crouch; return GestureStep::Crouch; }
+            s.gesture = Gesture::None; s.lastStep = GestureStep::None;
+            return GestureStep::None;
+        }
         s.gesture = Gesture::None;
-        return result;
+        s.lastStep = GestureStep::None;
+        return GestureStep::PlayDead;
     }
     void QueueHop(int slot, std::uint32_t now, int chance) {
         if (!Valid(slot)) return;
@@ -306,13 +373,15 @@ struct Round {
         s.pendingHop = true;
         s.hopTime = now;
         s.hop.Mark(now);
+        s.debugDeniedLogged = false;
+        s.debugInputLogged = false;
     }
     bool HasHop(int slot) const { return Valid(slot) && slots[slot].pendingHop; }
     bool TakeHop(int slot, std::uint32_t now, bool safe) {
         if (!Valid(slot)) return false;
         auto& s = slots[slot];
         if (!s.pendingHop) return false;
-        if (now - s.hopTime > 1500) { s.pendingHop = false; return false; }
+        if (now - s.hopTime > 3000) { s.pendingHop = false; return false; }
         if (!safe) return false;
         s.pendingHop = false;
         return true;

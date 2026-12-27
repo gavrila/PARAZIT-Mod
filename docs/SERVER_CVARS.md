@@ -292,9 +292,32 @@ Latched settings take effect after a restart.
 | `g_parazitExplosionSlowMinDamage` | `20` | `20` | Minimum post-mitigation explosion damage that can trigger or refresh the mobility penalty (clamped to 1-100). |
 | `g_parazitExplosionSlowPercent` | `20` | `20` | Percent reduction to base player speed per explosion-penalty severity level (clamped to 0-20; total reduction capped at 60%). |
 | `g_parazitFirstBlood` | `0` | `1` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
-| `g_parazitFunnyBotChance` | `25` | `25` | Base chance of an eligible live reaction, gesture or sound, 0-100 percent; personalities may adjust chat chance. Does not limit the single round recap. |
-| `g_parazitFunnyBotInterval` | `20000` | `20000` | Minimum global live bot chat interval, milliseconds (10000-120000); per-bot interval is at least 30000 ms. |
-| `g_parazitFunnyBots` | `0` | `0` | Optional Funny Bot AI flags: 1 intermission recap, 2 live chat, 4 idle hop, 8 personalities, 16 gestures/panic, 32 public custom sounds (next map). 0 disables all; combine flags. |
+| `g_parazitFunnyBotChance` | `25` | `25` | Base chance of an eligible live reaction, gesture, hop or event message, 0-100 percent; personalities may adjust chat chance. Does not limit the single round recap. |
+| `g_parazitFunnyBotChatColors` | `1` | `1` | Keep ET color codes in bot chat names (0 strip colors, 1 keep colors). |
+| `g_parazitFunnyBotCommandChance` | `25` | `25` | Funny command trigger chance 0-100 percent. |
+| `g_parazitFunnyBotCommandInterval` | `15000` | `15000` | Global Funny command interval in milliseconds (1000-120000). |
+| `g_parazitFunnyBotCommands` | `1` | `1` | Allow bots to use safe public Funny commands from commands.db (0 off, 1 on); admin commands are never executed. |
+| `g_parazitFunnyBotConversation` | `1` | `1` | Enable short 2-3 line Funny Bot conversations (0 off, 1 on). |
+| `g_parazitFunnyBotConversationChance` | `15` | `15` | Conversation trigger chance 0-100 percent. |
+| `g_parazitFunnyBotConversationDelay` | `2500` | `2500` | Delay between conversation lines in milliseconds (500-30000). |
+| `g_parazitFunnyBotDebug` | `0` | `0` | Funny Bot AI diagnostics: 0 off, 1 events and executed actions, 2 detailed probabilities, timers and skip reasons. Live status: parazit_funnybot_status. |
+| `g_parazitFunnyBotGlobalInterval` | `5000` | `5000` | Minimum global interval between Funny chat messages in milliseconds (0 disables, maximum 60000). |
+| `g_parazitFunnyBotInterval` | `20000` | `20000` | Per-bot live chat interval in milliseconds (1000-120000); the global message interval is g_parazitFunnyBotGlobalInterval. |
+| `g_parazitFunnyBotLanguage` | `5` | `5` | Funny message language: 0 disabled, 1 English, 2 Romanian, 3 Hungarian, 4 Polish, 5 mixed languages with balanced selection. |
+| `g_parazitFunnyBotMaxMessagesPerMinute` | `12` | `12` | Sliding one-minute cap on Funny messages (0 disables, 1-120; default 12). |
+| `g_parazitFunnyBotNames` | `1` | `1` | Assign unique colored Funny names from the 119-name pool to bots (0 keep Omni-Bot names, 1 enabled). |
+| `g_parazitFunnyBotNoRepeat` | `50` | `50` | Global recent-message history size used by rotation to avoid repeats (0-800). |
+| `g_parazitFunnyBotPersonality` | `1` | `1` | Enable 16 Funny Bot personality profiles (0 off, 1 on); bit 8 of g_parazitFunnyBots must also be enabled. |
+| `g_parazitFunnyBotPlayDead` | `1` | `1` | Allow bots to use the native Play Dead emote when g_playDead is enabled (0 off, 1 on). |
+| `g_parazitFunnyBotPlayDeadChance` | `15` | `15` | Bot Play Dead trigger chance 0-100 percent. |
+| `g_parazitFunnyBotProfanity` | `3` | `3` | Profanity filter: 0 clean only, 1 clean+mild, 2 clean+mild+strong, 3 mixed clean and obscene controlled by g_parazitFunnyBotProfanityChance. |
+| `g_parazitFunnyBotProfanityChance` | `50` | `50` | Percentage of obscene messages in profanity mode 3 (0-100; 0 clean only, 100 obscene only). |
+| `g_parazitFunnyBotRotation` | `1` | `1` | Shuffle bag message rotation: 1 no repeats until eligible pool exhausted, 0 random selection. |
+| `g_parazitFunnyBots` | `0` | `63` | Optional Funny Bot AI flags: 1 intermission recap, 2 live chat, 4 idle hop, 8 personalities, 16 gestures/panic/play-dead, 32 public custom commands and sounds. 0 disables all; combine flags (63 all). Requires commands.db and external z_prz_2027_sound.pk3 for public audio. |
+| `g_parazitFunnyBotSoundChance` | `30` | `30` | Funny sound trigger chance 0-100 percent. |
+| `g_parazitFunnyBotSoundInterval` | `15000` | `15000` | Global Funny sound interval in milliseconds (1000-120000). |
+| `g_parazitFunnyBotSounds` | `1` | `1` | Allow public Funny sound playback from registered commands (0 off, 1 on). |
+| `g_parazitFunnyBotState` | `empty` | Engine or session state | Internal Funny Bot selector persistence state (recent history, last selections and PRNG continuation) used across map reloads; do not edit manually. |
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `1` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |
 | `g_parazitInjuries` | `0` | `1` | Master enable for optional arm/leg hit injuries (0: off, 1: on). Off by default. |

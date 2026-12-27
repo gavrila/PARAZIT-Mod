@@ -12,7 +12,16 @@ using namespace parazit::funnybot;
 int main() {
     assert(Modes(-1) == 0 && Modes(64) == 0 && Modes(7) == 7 && Modes(63) == 63);
     assert(Chance(-1) == 0 && Chance(101) == 100);
-    assert(Interval(0) == 10000 && Interval(999999) == 120000);
+    assert(Interval(0) == 1000 && Interval(3000) == 3000 && Interval(999999) == 120000);
+    assert(DebugLevel(-1) == 0 && DebugLevel(1) == 1 && DebugLevel(2) == 2 && DebugLevel(9) == 2);
+    assert(ClampLanguage(-5) == 0 && ClampLanguage(5) == 5 && ClampLanguage(99) == 5);
+    assert(ClampProfanity(-3) == 0 && ClampProfanity(3) == 3 && ClampProfanity(77) == 3);
+    assert(ClampChance(-1) == 0 && ClampChance(0) == 0 && ClampChance(100) == 100 && ClampNoRepeat(999) == 800);
+    assert(std::strcmp(LanguageCode(Language::Polish), "PL") == 0);
+    assert(std::strcmp(ProfanityName(Profanity::Strong), "STRONG") == 0);
+    assert(std::strcmp(EventCode(FunnyEvent::KarmaKill), "KARMA_KILL") == 0);
+    assert(EventPriority(FunnyEvent::ObjectiveCapture) > EventPriority(FunnyEvent::NormalKill));
+    assert(EventPriority(FunnyEvent::Defeat) >= 8);
 
     Round<64> r;
     r.Reset(1234);
@@ -38,8 +47,8 @@ int main() {
     assert(!r.AllowChat(event, 0, 0, 0));
     assert(r.AllowChat(event, 0, 0, 100));
     auto other = r.OtherDeath(3, true);
-    assert(!r.AllowChat(other, 9999, 0, 100));
-    assert(r.AllowChat(other, 10000, 0, 100));
+    assert(!r.AllowChat(other, 999, 0, 100));
+    assert(r.AllowChat(other, 1000, 0, 100));
     assert(!r.AllowChat(event, 29999, 0, 100));
     assert(r.AllowChat(event, 30000, 0, 100));
     assert(std::strlen(Text(event.reaction, event.variant)) > 0);
@@ -59,7 +68,7 @@ int main() {
     r.QueueHop(1, 2000, 100);
     assert(!r.TakeHop(1, 2000, true));
     r.QueueHop(1, 30000, 100);
-    assert(!r.TakeHop(1, 31501, true));
+    assert(!r.TakeHop(1, 33001, true));
     r.QueueHop(1, 60000, 100);
     r.CancelHop(1);
     assert(!r.TakeHop(1, 60001, true));
@@ -136,21 +145,32 @@ int main() {
 
     // Stable optional personalities and literal, public sound command parsing.
     assert(PersonalityForName("^1Toast^3Master") == PersonalityForName("^4toast^7master"));
-    assert(PersonalityForName("^1[BOT]^3Panzer^1Pizza") == Personality::CrazySoldier);
-    assert(PersonalityForName("^4[BOT]^3Chicken^3Chuck") == Personality::Chicken);
-    assert(PersonalityForName("^3Doctor^2Oops") == Personality::HeroMedic);
-    assert(PersonalityChance(Personality::Joker, 0) == 0);
-    assert(PersonalityChance(Personality::Professional, 25) == 12);
-    assert(PersonalityChance(Personality::Joker, 25) == 35);
-    assert(std::strcmp(PersonalityText(Personality::Chicken, Reaction::SerialVictim, 0),
-        Text(Reaction::Surrender, 0)) == 0);
+    assert(PersonalityForName("^1[BOT]^3Panzer^1Pizza") == Personality::PanzerManiac);
+    assert(PersonalityForName("^4[BOT]^3Chicken^3Chuck") == Personality::Coward);
+    assert(PersonalityForName("^3Doctor^2Oops") == Personality::CrazyMedic);
+    assert(PersonalityChance(Personality::Rage, 0) == 0);
+    assert(PersonalityChance(Personality::SilentKiller, 50) == 20);
+    assert(PersonalityChance(Personality::Rage, 25) == 31);
+    assert(PersonalityChance(Personality::DramaQueen, 100) == 100);
+    assert(std::strlen(Text(Reaction::Surrender, 0)) > 0);
     assert(PublicSoundPath("playsound sound/fun/dada.wav") == "sound/fun/dada.wav");
     assert(PublicSoundPath("  playsound \"sound/fun/dada.wav\"  ") == "sound/fun/dada.wav");
+    assert(PublicSoundPath("playsound  sound/parazitsound/dada.wav; chat ^ADa da [d]") ==
+        "sound/parazitsound/dada.wav");
+    assert(PublicSoundPath("playsound \"sound/a.wav\" ; qsay hello there") == "sound/a.wav");
+    PublicFunny parsed;
+    assert(ParsePublicFunnyCommand("playsound  sound/parazitsound/dada.wav; chat ^ADa da sa sugi [d]", parsed));
+    assert(parsed.sound == "sound/parazitsound/dada.wav");
+    assert(parsed.chat == "^ADa da sa sugi [d]");
+    assert(ParsePublicFunnyCommand("qsay hello", parsed) && parsed.sound.empty() && parsed.chat == "hello");
     for (auto bad : {"!dada", "playsound sound/../bad.wav", "playsound sound/a.wav;map test",
         "playsound sound/a.wav\nquit", "playsound [1] sound/a.wav", "playsound sound/[n].wav",
         "playsound_env bob sound/a.wav", "playsound sound/a.wav extra", "playsound ../../a.wav",
-        "playsound sound//a.wav", "playsound sound/a.mp3", "qsay hello"})
+        "playsound sound//a.wav", "playsound sound/a.mp3", "qsay hello",
+        "playsound sound/a.wav; !putteam [n] s", "chat hello; !kick someone", "playsound sound/a.wav extra; chat hi"})
         assert(PublicSoundPath(bad).empty());
+    assert(!ParsePublicFunnyCommand("playsound sound/a.wav; !putteam [n] s", parsed));
+    assert(!ParsePublicFunnyCommand("chat hello; !kick someone", parsed));
 
     r.Reset(4);
     r.SetModes(63);
@@ -162,20 +182,27 @@ int main() {
     assert(!r.AllowSound(64, 200000, 100));
     r.QueueGesture(1, Gesture::Dance, 0, 100);
     assert(r.TakeGesture(1, 0, true) == GestureStep::LeanLeft);
-    assert(r.TakeGesture(1, 249, true) == GestureStep::None);
+    assert(r.TakeGesture(1, 249, true) == GestureStep::LeanLeft);
     assert(r.TakeGesture(1, 250, true) == GestureStep::LeanRight);
+    assert(r.TakeGesture(1, 499, true) == GestureStep::LeanRight);
     assert(r.TakeGesture(1, 500, true) == GestureStep::Jump);
-    assert(r.TakeGesture(1, 501, true) == GestureStep::None);
+    assert(r.TakeGesture(1, 799, true) == GestureStep::Jump);
+    assert(r.TakeGesture(1, 800, true) == GestureStep::None);
+    assert(r.TakeGesture(1, 801, true) == GestureStep::None);
     r.QueueGesture(1, Gesture::Salute, 30000, 100);
     assert(r.TakeGesture(1, 30001, true) == GestureStep::Crouch);
+    assert(r.TakeGesture(1, 30200, true) == GestureStep::Crouch);
+    assert(r.TakeGesture(1, 30301, true) == GestureStep::None);
     r.QueueGesture(1, Gesture::FakeDeath, 60000, 100);
     assert(r.TakeGesture(1, 60001, true) == GestureStep::PlayDead);
+    assert(r.TakeGesture(1, 60002, true) == GestureStep::None);
     r.QueueGesture(2, Gesture::Dance, 60000, 100);
     assert(r.TakeGesture(2, 60001, true) == GestureStep::LeanLeft);
     assert(r.TakeGesture(2, 60002, false) == GestureStep::None);
-    assert(r.TakeGesture(2, 60500, true) == GestureStep::None);
+    assert(r.TakeGesture(2, 60500, true) == GestureStep::Jump);
+    assert(r.TakeGesture(2, 60801, true) == GestureStep::None);
     r.QueueGesture(3, Gesture::Dance, 0, 100);
-    assert(r.TakeGesture(3, 1501, true) == GestureStep::None);
+    assert(r.TakeGesture(3, 2001, true) == GestureStep::None);
     r.QueueGesture(4, Gesture::Dance, 0, 100);
     r.SetModes(7);
     assert(r.TakeGesture(4, 1, true) == GestureStep::None);

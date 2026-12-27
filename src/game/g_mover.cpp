@@ -3880,6 +3880,9 @@ void func_explosive_explode(gentity_t *self, gentity_t *inflictor, gentity_t *at
 	vec3_t		dir = {0, 0, 1};
 	gentity_t	*tent = 0;
 
+	if (attacker && attacker->client && mod == MOD_DYNAMITE)
+		G_ParazitFunnyBotObjective(attacker, PARAZIT_FUNNY_OBJECTIVE_DESTROYED, "objective_explosive");
+
 	// RF, AAS areas are now free
 	if (!(self->spawnflags & EXPLOSIVE_NO_AAS_BLOCKING))
 		G_SetAASBlockingEntity( self, AAS_AREA_ENABLED );
@@ -4710,6 +4713,9 @@ void func_constructible_explode( gentity_t *self, gentity_t *inflictor, gentity_
 				G_AddKillSkillPointsForDestruction( attacker, (meansOfDeath_t)mod, &self->constructibleStats );
 			}
 		} else {
+
+			if (attacker && attacker->client)
+				G_ParazitFunnyBotObjective(attacker, PARAZIT_FUNNY_OBJECTIVE_DESTROYED, "objective_constructible");
 
 			if ( !(self->spawnflags & CONSTRUCTIBLE_NO_AAS_BLOCKING) ) {
 				// RF, update blocking status

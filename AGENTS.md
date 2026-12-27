@@ -10,11 +10,10 @@
 
 ## Active development directive (authoritative)
 
-- Active branch: `parazit-4.0.4-development`, based on the immutable published 4.0.3 Experimental commit `c017e6eac894280baf1d34ca0d6c77c1e3b11cdf`.
-- Target: **4.0.4 Experimental**. The maintainer explicitly authorized completion and publication on 2026-12-27. Follow `docs/development/4.0.4-status.md`; preserve every published tag and asset. Publish only through the dedicated Build and Release workflow after exact-candidate platform builds, automated checks, documentation and package validation pass. Do not mark Stable without verified live gameplay/WAN evidence.
-- Git author/committer: `gavrila <5654154+gavrila@users.noreply.github.com>`.
-- Work autonomously, run tests and preserve existing features/platforms. Normal commits and pushes to the development branch only; no force-push, destructive operations, main writes, secret exposure or production server changes.
-- Only the 4.0.4 Experimental prerelease is now authorized, subject to exact-candidate validation. No main writes or production changes.
+- Active branch: `parazit-4.0.5-development`, based on the published 4.0.4 development history (`35c47b0`). Preserve every published tag, release and asset; never rewrite history or force-push.
+- Target: **4.0.5 Stable - Advanced Multilingual Funny Bot AI**. Follow `docs/development/4.0.5-status.md`, `docs/FUNNY_BOT.md` and `TEST_REPORT_4.0.5.md`. Keep 3.2.6 Stable and 4.0.4 Experimental assets untouched.
+- Git author/committer: `gavrila <5654154+gavrila@users.noreply.github.com>`. Normal commits and pushes are authorized on the development branch; merging into `main`, tagging `v4.0.5` and dispatching the Build and Release workflow with `publish=true` are authorized only after all mandatory unit, runtime, 60-minute stability, documentation, multi-platform CI and package checks pass for the exact candidate.
+- Work autonomously; never fabricate PASS evidence. Mark unavailable/unsupported checks explicitly as NOT TESTED/BLOCKED and document the limitation. External media packages `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` are separate dependencies and must not be merged into the official PK3 or modified.
 - Previous branch directives below are historical.
 
 ## Historical development directive (3.2.6, superseded)

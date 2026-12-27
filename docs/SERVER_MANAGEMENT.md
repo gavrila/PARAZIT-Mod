@@ -19,6 +19,7 @@ PARAZIT-Mod 3.7.0 adds native server-side event/audit export, Discord webhook de
 | `parazit_profiler` (console/RCON) | Per-stage game VM and Omni-Bot timings: count, average, maximum and recent maximum in ms. |
 | `parazit_netdiag` (console/RCON) | With `g_parazitPerfStats 1`, per-human-slot callback gap and sampled ping variation. Does not measure wire loss or true network jitter. |
 | `parazit_configcheck` (console/RCON) | Validates new gameplay/competitive/service CVAR ranges, `sv_maxclients` up to 64, and Discord URL. |
+| `parazit_funnybot_status` (console/RCON, 4.0.5) | Prints Funny Bot version/flags, clamped tuning, message/audio/name counts, client distribution, event/action/skip counters, round state and per-bot personality/cooldowns. |
 | `parazit_web_kick <slot> [reason]` | Validated slot kick using the existing drop-client path with an audit record. |
 | `parazit_web_mute <slot> <minutes> [reason]` / `parazit_web_unmute <slot>` | Uses existing mute metadata/session helpers; never affects invalid slots. |
 | `parazit_web_team <slot> <axis|allies|spectator>` | Moves a validated connected slot using the existing team change path. |
@@ -27,6 +28,10 @@ PARAZIT-Mod 3.7.0 adds native server-side event/audit export, Discord webhook de
 Native Discord delivery uses a bounded asynchronous worker queue (`parazit_discord.cpp`), exponential backoff, `Retry-After` support, strict URL validation (no arbitrary hosts, no redirects), mention suppression (`allowed_mentions.parse = []`), and a 1800-byte content cap. Credentials and URLs are never written to logs. Windows uses WinHTTP; Linux and macOS builds use libcurl via the existing `VPNHTTP.l` link definition, and the Python companion remains the fallback for platforms/runtimes where native transport is unavailable or not tested. Native server-side real delivery was validated on Windows for all seven event types; see `DISCORD_LIVE_VALIDATION.md`.
 
 When both native delivery and the Python companion are enabled, each event written to `parazit-events.jsonl` after native queue acceptance carries `"nativeDiscord":true`. `EventTailer` skips those lines by default so the two transports do not double-post; set `PARAZIT_DISCORD_ALLOW_NATIVE_DUPLICATES=1` only for deliberate duplication tests. Events rejected by a full native queue are not marked and can still be delivered by the companion. A forum-channel webhook requires `g_parazitDiscordThreadName` (or Python `PARAZIT_DISCORD_THREAD_NAME`) because Discord rejects forum webhooks without `thread_name`/`thread_id` (`220001`).
+
+## Omni-Bot and Funny Bot AI operations (4.0.5)
+
+Use one bot population/team-balance manager at a time. For the optional Funny Bot AI, install a compatible Omni-Bot 0.93 population (for validation: exactly 12 bots, 6 Axis / 6 Allies, with the server's normal Objective config), copy the separate unchanged media packages (`z_prz_2027_sound.pk3`, `z_parazit_media.3.2.6.pk3`) beside the mod on server and clients, place `commands.db` server-side and enable `g_parazitFunnyBots 63`. Keep `omnibot_enable 1` and point `omnibot_path` at the matching architecture library; never replace the PARAZIT qagame module with an Omni-Bot-bundled qagame. `parazit_funnybot_status` and `g_parazitFunnyBotDebug 1|2` are the supported diagnostics. The QA script `python3 tests/parazit_funny_docs_test.py` guards the 4.0.5 guide, examples and media dependency docs; full configuration and limitations are in [FUNNY_BOT.md](FUNNY_BOT.md).
 
 ## Companion services (`services/parazit_services`)
 
