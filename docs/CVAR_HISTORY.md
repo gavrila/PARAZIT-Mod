@@ -329,6 +329,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitscoreboardroles` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitsmokedetail` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitsniperbreath` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitsounddebug` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitspectatorinfo` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitsupportcam` | — | — | — | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitsuppression` | — | — | — | — | — | — | `0` | `0` |
@@ -935,10 +936,12 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitfunnybotconversationchance` | — | — | — | — | — | — | — | `15` |
 | `g_parazitfunnybotconversationdelay` | — | — | — | — | — | — | — | `2500` |
 | `g_parazitfunnybotdebug` | — | — | — | — | — | — | — | `0` |
+| `g_parazitfunnybotemotions` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybotglobalinterval` | — | — | — | — | — | — | — | `5000` |
 | `g_parazitfunnybotinterval` | — | — | — | — | — | — | — | `20000` |
 | `g_parazitfunnybotlanguage` | — | — | — | — | — | — | — | `5` |
 | `g_parazitfunnybotmaxmessagesperminute` | — | — | — | — | — | — | — | `12` |
+| `g_parazitfunnybotmemory` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybotnames` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybotnorepeat` | — | — | — | — | — | — | — | `50` |
 | `g_parazitfunnybotpersonality` | — | — | — | — | — | — | — | `1` |
@@ -1505,10 +1508,12 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitfunnybotconversationchance` | — | — | — | — | — | — | — | `15` |
 | `g_parazitfunnybotconversationdelay` | — | — | — | — | — | — | — | `2500` |
 | `g_parazitfunnybotdebug` | — | — | — | — | — | — | — | `0` |
+| `g_parazitfunnybotemotions` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybotglobalinterval` | — | — | — | — | — | — | — | `5000` |
 | `g_parazitfunnybotinterval` | — | — | — | — | — | — | — | `20000` |
 | `g_parazitfunnybotlanguage` | — | — | — | — | — | — | — | `5` |
 | `g_parazitfunnybotmaxmessagesperminute` | — | — | — | — | — | — | — | `12` |
+| `g_parazitfunnybotmemory` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybotnames` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybotnorepeat` | — | — | — | — | — | — | — | `50` |
 | `g_parazitfunnybotpersonality` | — | — | — | — | — | — | — | `1` |

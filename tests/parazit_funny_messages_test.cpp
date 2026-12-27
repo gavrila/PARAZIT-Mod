@@ -19,13 +19,13 @@ static std::string StripColors(const std::string& value) {
 
 int main() {
     const auto& database = Messages();
-    assert(database.messages.size() == 800);
+    assert(database.messages.size() == 2400);
     std::set<std::string> texts, codes;
     int perLanguage[5] = {};
     int cleanCount[5] = {}, mildCount[5] = {}, strongCount[5] = {};
     int categoryTier[5][8][3] = {};
     for (const auto& message : database.messages) {
-        assert(message.id >= 1 && message.id <= 800);
+        assert(message.id >= 1 && message.id <= 2400);
         assert(message.text && *message.text);
         assert(texts.insert(message.text).second);
         assert(codes.insert(message.code).second);
@@ -55,32 +55,37 @@ int main() {
         assert(tier == (prof == 0 ? 'C' : prof == 1 ? 'M' : 'S'));
         const int index = std::stoi(message.code.substr(4));
         if (prof == 0) assert(index >= 1 && index <= 100);
-        else assert(index >= 1 && index <= 50);
+        else assert(index >= 1 && index <= 250);
     }
     for (int lang = 1; lang <= 4; ++lang) {
-        assert(perLanguage[lang] == 200);
+        assert(perLanguage[lang] == 600);
         assert(cleanCount[lang] == 100);
-        assert(mildCount[lang] == 50);
-        assert(strongCount[lang] == 50);
+        assert(mildCount[lang] == 250);
+        assert(strongCount[lang] == 250);
         for (int cat = 0; cat < 8; ++cat)
             for (int prof = 0; prof < 3; ++prof)
                 assert(categoryTier[lang][cat][prof] > 0);
     }
-    assert(FindMessageByCode("EN_C001") && FindMessageByCode("RO_M050"));
-    assert(FindMessageByCode("HU_S001") && FindMessageByCode("PL_C100"));
+    assert(FindMessageByCode("EN_C001") && FindMessageByCode("RO_M250"));
+    assert(FindMessageByCode("HU_S250") && FindMessageByCode("PL_C100"));
     assert(!FindMessageByCode("EN_X001"));
 
     // Conversation scripts cover every language/profanity tier and never mix languages.
     const auto& scripts = ConversationScripts();
-    assert(scripts.size() == 40);
+    assert(scripts.size() == 400);
     std::set<int> conversationLines;
     int scriptCountByLanguage[5][3] = {};
+    int contextCount[5][3][6] = {};
     for (const auto& script : scripts) {
         assert(script.lines >= 2 && script.lines <= 3);
         assert(static_cast<int>(script.language) >= 1 && static_cast<int>(script.language) <= 4);
+        assert(static_cast<int>(script.context) >= 0 &&
+               static_cast<int>(script.context) < static_cast<int>(ConversationContext::Count));
         ++scriptCountByLanguage[static_cast<int>(script.language)][static_cast<int>(script.profanity)];
+        ++contextCount[static_cast<int>(script.language)][static_cast<int>(script.profanity)]
+                     [static_cast<int>(script.context)];
         for (int i = 0; i < script.lines; ++i) {
-            assert(script.messageIds[i] >= 0 && script.messageIds[i] < 800);
+            assert(script.messageIds[i] >= 0 && script.messageIds[i] < 2400);
             const auto& message = database.messages[static_cast<std::size_t>(script.messageIds[i])];
             assert(message.language == script.language);
             assert(message.profanity == script.profanity);
@@ -88,12 +93,31 @@ int main() {
             assert(conversationLines.insert(script.messageIds[i]).second);
         }
     }
-    assert(conversationLines.size() == 28 * 4);
+    assert(conversationLines.size() == 208 * 4);
     for (int lang = 1; lang <= 4; ++lang) {
         assert(scriptCountByLanguage[lang][0] == 4);
-        assert(scriptCountByLanguage[lang][1] == 3);
-        assert(scriptCountByLanguage[lang][2] == 3);
+        assert(scriptCountByLanguage[lang][1] == 48);
+        assert(scriptCountByLanguage[lang][2] == 48);
+        assert(contextCount[lang][0][static_cast<int>(ConversationContext::General)] == 4);
+        for (int tier = 1; tier <= 2; ++tier) {
+            assert(contextCount[lang][tier][static_cast<int>(ConversationContext::General)] == 3);
+            for (int ctx = 1; ctx < static_cast<int>(ConversationContext::Count); ++ctx)
+                assert(contextCount[lang][tier][ctx] == 9);
+        }
     }
+    assert(std::strcmp(ConversationContextName(ConversationContext::Medic), "MEDIC") == 0);
+    assert(ConversationContextFromName("voice_ammo") == ConversationContext::Ammo);
+    assert(ConversationContextFromName("voice_medic") == ConversationContext::Medic);
+    assert(ConversationContextFromName("artillery") == ConversationContext::Artillery);
+    assert(ConversationContextFromName("death") == ConversationContext::Death);
+    assert(ConversationContextFromName("objective_explosive") == ConversationContext::Objective);
+    assert(ConversationContextFromName("unknown") == ConversationContext::General);
+    assert(std::strcmp(EmotionName(Emotion::Scared), "Scared") == 0);
+    assert(EmotionChancePercent(Emotion::Angry) == 120);
+    assert(EmotionChancePercent(Emotion::Scared) == 70);
+    assert(EmotionCategory(Emotion::Happy) == MessageCategory::Emote);
+    assert(EmotionCategory(Emotion::Sad) == MessageCategory::Death);
+    assert(EmotionCategory(Emotion::Scared) == MessageCategory::Support);
 
     // Every event maps to a populated category and has a unique log code.
     std::set<std::string> eventCodes;
@@ -309,6 +333,61 @@ int main() {
     selector.ResetForTests(2027);
     for (int i = 0; i < 100; ++i)
         assert(selector.SelectConversation(0, 0, 0, 1, 50, Personality::Rage, true).script == nullptr);
+    // Contextual conversation selection keeps language/tier and returns only
+    // scripts from the requested context; all 9 scripts per tier (18 total)
+    // for each context are reachable under obscene selection.
+    for (int ctx = 1; ctx < static_cast<int>(ConversationContext::Count); ++ctx) {
+        const auto requested = static_cast<ConversationContext>(ctx);
+        selector.ResetForTests(9000 + ctx);
+        std::set<std::string> used;
+        for (int i = 0; i < 72; ++i) {
+            const auto c = selector.SelectConversation(1, 3, 100, 1, 50, Personality::Rage, true, requested);
+            assert(c.script != nullptr);
+            assert(c.script->context == requested);
+            assert(c.script->language == Language::English);
+            assert(c.script->profanity == Profanity::Mild || c.script->profanity == Profanity::Strong);
+            assert(c.script->lines == 2);
+            used.insert(std::to_string(reinterpret_cast<std::uintptr_t>(c.script)));
+        }
+        assert(used.size() == 18);
+    }
+    // Clean has no specific contextual scripts: it falls back to general clean scripts.
+    selector.ResetForTests(2028);
+    const auto cleanContext = selector.SelectConversation(1, 0, 0, 1, 50, Personality::Rage, true,
+        ConversationContext::Medic);
+    assert(cleanContext.script && cleanContext.script->language == Language::English &&
+           cleanContext.script->profanity == Profanity::Clean &&
+           cleanContext.script->context == ConversationContext::General);
+    // General obscene pool spans legacy and all contextual scripts (48 mild + 48 strong).
+    selector.ResetForTests(2029);
+    std::set<std::string> generalObscene;
+    for (int i = 0; i < 144; ++i) {
+        const auto c = selector.SelectConversation(1, 3, 100, 1, 50, Personality::Rage, true);
+        assert(c.script && c.script->language == Language::English &&
+               (c.script->profanity == Profanity::Mild || c.script->profanity == Profanity::Strong));
+        generalObscene.insert(std::to_string(reinterpret_cast<std::uintptr_t>(c.script)));
+    }
+    assert(generalObscene.size() == 96);
+    // Emotion influences category selection only when enabled, and global
+    // language/profanity settings remain authoritative.
+    selector.ResetForTests(6040);
+    bool happyCombat = false, happyEmote = false;
+    for (int i = 0; i < 400; ++i) {
+        const auto s = selector.Select(FunnyEvent::NormalKill, 1, 0, 0, 0, 50, Personality::Rage,
+                                       false, Emotion::Happy, true);
+        assert(s.message && s.message->language == Language::English &&
+               s.message->profanity == Profanity::Clean);
+        if (s.message->category == MessageCategory::Combat) happyCombat = true;
+        else if (s.message->category == MessageCategory::Emote) happyEmote = true;
+        else assert(false);
+    }
+    assert(happyCombat && happyEmote);
+    selector.ResetForTests(6041);
+    for (int i = 0; i < 200; ++i) {
+        const auto s = selector.Select(FunnyEvent::NormalKill, 1, 0, 0, 0, 50, Personality::Rage,
+                                       false, Emotion::Happy, false);
+        assert(s.message && s.message->category == MessageCategory::Combat);
+    }
 
     // Original names: at least 100, unique after stripping colors, ET color
     // codes only, and safe ET netname length (including NUL terminator).

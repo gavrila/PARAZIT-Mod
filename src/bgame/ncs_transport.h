@@ -7,6 +7,12 @@ inline bool ParazitReliableCommandFits(const char* command) {
     return command && std::strlen(command) <= 1022u;
 }
 
+// ncsblock/ncsack epoch. Client and server parsers require a positive epoch;
+// a map started at levelTime 0 keeps startTime 0, so add one everywhere.
+inline int ParazitNcsEpoch(int startTime) {
+    return startTime >= 0 ? startTime + 1 : 1;
+}
+
 // A single NCS entry is sent as: ncs <index> "<value>"
 // Reject quoting/control characters and values that would make the complete
 // command exceed the engine's reliable command payload limit.

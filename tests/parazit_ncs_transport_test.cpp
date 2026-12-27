@@ -67,6 +67,12 @@ int main()
     check(ParazitReliableValueFits("xcs e \"", std::string(xcsMax, 'a').c_str()), "XCS exact boundary accepted");
     check(!ParazitReliableValueFits("xcs e \"", std::string(xcsMax + 1, 'a').c_str()), "XCS boundary + 1 rejected");
 
+    // ncsblock/ncsack epochs must always be positive, including a map that
+    // starts at levelTime 0 (the original silent Funny sound regression).
+    check(ParazitNcsEpoch(0) == 1, "epoch for map time 0 is positive");
+    check(ParazitNcsEpoch(1) == 2, "epoch for map time 1");
+    check(ParazitNcsEpoch(12345) == 12346, "epoch for normal map time");
+    check(ParazitNcsEpoch(-5) == 1, "negative map time still yields positive epoch");
     check(ParazitNcsParseRequest("1") == 1, "parse request 1");
     check(ParazitNcsParseRequest("1073741824") == 0x40000000, "parse maximum request");
     check(ParazitNcsParseRequest("0") == -1, "zero request rejected");

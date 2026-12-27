@@ -237,6 +237,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitScoreboardRoles` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Scoreboard role display. |
 | `cg_parazitSmokeDetail` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra smoke density. |
 | `cg_parazitSniperBreath` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitSoundDebug` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitSpectatorInfo` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show followed-player information overlay while spectating (0 off, 1 on). |
 | `cg_parazitSupportCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Support request inset. |
 | `cg_parazitSuppression` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Visual suppression from nearby hostile impacts. |

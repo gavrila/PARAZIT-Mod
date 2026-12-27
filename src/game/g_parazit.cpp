@@ -1753,7 +1753,7 @@ void G_ProcessPendingCommands( void ) {
             // the marker, never the resources. The ACK confirms this block.
             if ( sync.markerRetries < 2 && level.time >= sync.nextSendTime ) {
                 ++sync.markerRetries;
-                trap_SendServerCommand(c, va("ncsblock %d %d", level.startTime, sync.awaiting));
+                trap_SendServerCommand(c, va("ncsblock %d %d", ParazitNcsEpoch(level.startTime), sync.awaiting));
                 sync.nextSendTime = level.time + 2000;
             }
             continue;
@@ -1805,7 +1805,7 @@ void G_ProcessPendingCommands( void ) {
             sync.awaiting = ++level.ncsSequence;
             sync.markerRetries = 0;
             sync.nextSendTime = level.time + 2000;
-            trap_SendServerCommand(c, va("ncsblock %d %d", level.startTime, sync.awaiting));
+            trap_SendServerCommand(c, va("ncsblock %d %d", ParazitNcsEpoch(level.startTime), sync.awaiting));
         } else {
             sync.nextSendTime = level.time + 100;
         }
@@ -3171,6 +3171,7 @@ struct FunnyCounters {
     std::uint32_t skipNoTarget = 0;
     std::uint32_t skipMissingSound = 0;
     std::uint32_t skipStale = 0;
+    std::uint32_t skipSyncPending = 0;
     std::uint32_t skipIntermission = 0;
     std::uint32_t skipLanguage = 0;
     std::uint32_t skipGlobalAction = 0;
@@ -3185,6 +3186,10 @@ struct FunnyCounters {
     std::uint32_t namesAssigned = 0;
     std::uint32_t firstBloods = 0;
     std::uint32_t roundEvents = 0;
+    std::uint32_t memoryUpdates = 0;
+    std::uint32_t rivalries = 0;
+    std::uint32_t rivalKills = 0;
+    std::uint32_t emotionShifts = 0;
 } funnyCounters;
 
 funny::FunnyMessageSelector funnySelector;
@@ -3216,6 +3221,7 @@ struct FunnyConversationState {
     std::array<int, 3> messages{{-1, -1, -1}};
     funny::Language language = funny::Language::English;
     funny::Profanity profanity = funny::Profanity::Clean;
+    funny::ConversationContext context = funny::ConversationContext::General;
 } funnyConversation;
 
 struct FunnyPendingEvent {
@@ -3277,13 +3283,53 @@ bool FunnyPersonalitySystemEnabled() {
     return g_parazitFunnyBotPersonality.integer != 0 &&
         (funny::Modes(g_parazitFunnyBots.integer) & funny::Personalities) != 0;
 }
+bool FunnyMemorySystemEnabled() {
+    return g_parazitFunnyBotMemory.integer != 0 &&
+        (funny::Modes(g_parazitFunnyBots.integer) & funny::LiveChat) != 0;
+}
+bool FunnyEmotionSystemEnabled() {
+    return g_parazitFunnyBotEmotions.integer != 0 && FunnyMemorySystemEnabled();
+}
 int FunnyApplyPersonalityChance(int slot, int chance) {
-    const int c = funny::Chance(chance);
-    if (!FunnyPersonalitySystemEnabled() || slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients)
-        return c;
+    int c = funny::Chance(chance);
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) return c;
     const auto* bot = &g_entities[slot];
     if (!FunnyIsBot(bot)) return c;
-    return funny::PersonalityChance(FunnyPersonality(bot), c);
+    if (FunnyPersonalitySystemEnabled()) c = funny::PersonalityChance(FunnyPersonality(bot), c);
+    if (FunnyEmotionSystemEnabled())
+        c = funny::Chance((c * funny::EmotionChancePercent(funnyRound.EmotionOf(slot)) + 50) / 100);
+    return c;
+}
+void FunnyLogMemory(int botSlot, const char* event, int other) {
+    if (!FunnyMemorySystemEnabled() || FunnyDebug() < 2) return;
+    if (botSlot < 0 || botSlot >= MAX_CLIENTS || botSlot >= level.maxclients) return;
+    const auto& s = funnyRound.slots[botSlot];
+    const auto* rival = other >= 0 ? funnyRound.FindRival(botSlot, other) : nullptr;
+    FunnyLog(2, "MEMORY BOT=%d EVENT=%s OTHER=%d EMOTION=%s EMOTION_SHIFTS=%u NEMESIS=%d RIVAL=%d HOSTILITY=%d ENCOUNTERS=%d MEMORY_EVENTS=%u RIVAL_ACTIVE=%d",
+        botSlot, event, other, funny::EmotionName(s.emotion), s.emotionShifts,
+        funnyRound.Nemesis(botSlot), other, rival ? rival->hostility : 0,
+        rival ? rival->encounters : 0, s.memoryEvents,
+        (other >= 0 && funnyRound.IsRival(botSlot, other)) ? 1 : 0);
+}
+void FunnyNoteEmotionShift(int slot, funny::Emotion before, const char* reason) {
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) return;
+    if (!FunnyIsBot(&g_entities[slot])) return;
+    const auto after = funnyRound.EmotionOf(slot);
+    if (after == before) return;
+    if (FunnyEmotionSystemEnabled()) {
+        ++funnyCounters.emotionShifts;
+        FunnyLog(2, "EMOTION BOT=%d FROM=%s TO=%s REASON=%s", slot,
+            funny::EmotionName(before), funny::EmotionName(after), reason);
+    }
+    FunnyLogMemory(slot, reason, -1);
+}
+void FunnySetBotEmotion(int slot, funny::Emotion emotion, const char* reason) {
+    if (!FunnyMemorySystemEnabled()) return;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) return;
+    const auto before = funnyRound.EmotionOf(slot);
+    funnyRound.SetEmotion(slot, emotion, static_cast<std::uint32_t>(level.time));
+    FunnyNoteEmotionShift(slot, before, reason);
+    FunnyLogMemory(slot, reason, -1);
 }
 bool FunnyRoll(int chance) {
     const int c = funny::Chance(chance);
@@ -3578,7 +3624,8 @@ bool FunnyEmitEvent(funny::FunnyEvent event, int botSlot, gentity_t* recipient, 
     const auto selection = funnySelector.Select(event, g_parazitFunnyBotLanguage.integer,
         g_parazitFunnyBotProfanity.integer, g_parazitFunnyBotProfanityChance.integer,
         g_parazitFunnyBotRotation.integer, g_parazitFunnyBotNoRepeat.integer,
-        FunnyPersonality(&g_entities[botSlot]), FunnyPersonalitySystemEnabled());
+        FunnyPersonality(&g_entities[botSlot]), FunnyPersonalitySystemEnabled(),
+        funnyRound.EmotionOf(botSlot), FunnyEmotionSystemEnabled());
     if (!selection.message) {
         ++funnyCounters.skipLanguage;
         if (FunnyDebug() >= 2)
@@ -3596,8 +3643,9 @@ bool FunnyEmitEvent(funny::FunnyEvent event, int botSlot, gentity_t* recipient, 
     ++funnyLanguageCounts[static_cast<std::size_t>(selection.message->language) - 1];
     ++funnyProfanityCounts[static_cast<std::size_t>(selection.message->profanity)];
     FunnyPersistState();
-    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EVENT=%s LANG=%s MESSAGE_ID=%s PROFANITY=%s ROTATION=%s DUPLICATE=%s CHANCE=%d COOLDOWN=%d PLAYDEAD=%d CONVERSATION=%d COMMAND=- SOUND=- CONTEXT=%s MESSAGE=\"%s\"",
+    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EMOTION=%s NEMESIS=%d EVENT=%s LANG=%s MESSAGE_ID=%s PROFANITY=%s ROTATION=%s DUPLICATE=%s CHANCE=%d COOLDOWN=%d PLAYDEAD=%d CONVERSATION=%d COMMAND=- SOUND=- CONTEXT=%s MESSAGE=\"%s\"",
         FunnyDisplayedName(botSlot).c_str(), FunnyPersonalityTextForLog(botSlot),
+        funny::EmotionName(funnyRound.EmotionOf(botSlot)), funnyRound.Nemesis(botSlot),
         funny::EventCode(event), funny::LanguageCode(selection.message->language),
         selection.message->code.c_str(), funny::ProfanityName(selection.message->profanity),
         selection.rotationActive ? "OK" : "OFF", selection.duplicate ? "YES" : "NO",
@@ -3690,6 +3738,18 @@ bool FunnyTryQueueHop(int slot, const char* context) {
     FunnyLog(1, "ACTION=HOP_QUEUE BOT_SLOT=%d CHANCE=%d CONTEXT=%s", slot, chance, context);
     return true;
 }
+bool FunnyClientNcsReady(const gentity_t* ent) {
+    if (!ent || !ent->inuse || !ent->client) return false;
+    const int slot = ent->s.number;
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) return false;
+    if (ent->r.svFlags & SVF_BOT) return true;
+    if (ent->client->pers.connected != CON_CONNECTED) return false;
+    if (level.xcsPendingPhase[slot] >= 0) return false;
+    const auto& sync = level.ncsClient[slot];
+    if (sync.remaining > 0) return false;
+    if (sync.supportsAck) return sync.awaiting == 0;
+    return level.time >= sync.nextSendTime;
+}
 void FunnySendSoundToClient(gentity_t* human, int soundIndex) {
     if (!human) return;
     auto* event = G_TempEntity(human->r.currentOrigin, EV_GLOBAL_CLIENT_SOUND);
@@ -3730,6 +3790,36 @@ bool FunnyPlayEventSound(int botSlot, gentity_t* human, const char* context) {
         ++funnyCounters.skipNoHuman;
         FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=no_human CONTEXT=%s", botSlot, context);
         return false;
+    }
+    if (human) {
+        if (!FunnyClientNcsReady(human)) {
+            ++funnyCounters.skipSyncPending;
+            if (FunnyDebug() >= 2)
+                FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=client_sync_pending TARGET=%d CONTEXT=%s",
+                    botSlot, human->s.number, context);
+            return false;
+        }
+    } else {
+        int eligible = 0, notReady = 0;
+        for (int i = 0; i < level.numConnectedClients; ++i) {
+            const int slot = level.sortedClients[i];
+            if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) continue;
+            const auto* other = &g_entities[slot];
+            if (!FunnyCanHear(other, botSlot)) continue;
+            ++eligible;
+            if (!FunnyClientNcsReady(other)) ++notReady;
+        }
+        if (!eligible) {
+            ++funnyCounters.skipNoTarget;
+            return false;
+        }
+        if (notReady) {
+            ++funnyCounters.skipSyncPending;
+            if (FunnyDebug() >= 2)
+                FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=client_sync_pending TARGETS=%d NOT_READY=%d CONTEXT=%s",
+                    botSlot, eligible, notReady, context);
+            return false;
+        }
     }
     const std::uint32_t now = static_cast<std::uint32_t>(level.time);
     const int interval = FunnySoundInterval();
@@ -3819,20 +3909,34 @@ bool FunnyUsePublicCommand(int botSlot, gentity_t* human, bool preferDada, const
         return false;
     }
     int targetCount = 0;
+    int readyTargetCount = 0;
     if (human) {
-        if (FunnyCanHear(human, botSlot)) targetCount = 1;
+        if (FunnyCanHear(human, botSlot)) {
+            targetCount = 1;
+            if (FunnyClientNcsReady(human)) readyTargetCount = 1;
+        }
     } else {
         // Bot-vs-bot reactions broadcast to every eligible human that can hear
         // the speaking bot, matching the previous event-sound recipient set.
         for (int i = 0; i < level.numConnectedClients; ++i) {
             const int slot = level.sortedClients[i];
             if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) continue;
-            if (FunnyCanHear(&g_entities[slot], botSlot)) ++targetCount;
+            if (FunnyCanHear(&g_entities[slot], botSlot)) {
+                ++targetCount;
+                if (FunnyClientNcsReady(&g_entities[slot])) ++readyTargetCount;
+            }
         }
     }
     if (!targetCount) {
         ++funnyCounters.skipNoTarget;
         FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=no_target CONTEXT=%s", botSlot, context);
+        return false;
+    }
+    if (readyTargetCount < targetCount) {
+        ++funnyCounters.skipSyncPending;
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=client_sync_pending TARGETS=%d READY=%d CONTEXT=%s",
+                botSlot, targetCount, readyTargetCount, context);
         return false;
     }
     const std::uint32_t now = static_cast<std::uint32_t>(level.time);
@@ -4146,10 +4250,11 @@ bool FunnyTryStartConversation(int triggerBot, const char* context) {
     int second = FunnyRandomSpeakingBot(-1, first);
     if (second < 0) return false;
     // Avoid starting a conversation with the same pair in reverse too often.
+    const auto contextType = funny::ConversationContextFromName(context ? context : "");
     const auto choice = funnySelector.SelectConversation(g_parazitFunnyBotLanguage.integer,
         g_parazitFunnyBotProfanity.integer, g_parazitFunnyBotProfanityChance.integer,
         g_parazitFunnyBotRotation.integer, g_parazitFunnyBotNoRepeat.integer,
-        FunnyPersonality(&g_entities[first]), FunnyPersonalitySystemEnabled());
+        FunnyPersonality(&g_entities[first]), FunnyPersonalitySystemEnabled(), contextType);
     if (!choice.script) {
         if (FunnyDebug() >= 2)
             FunnyLog(2, "BLOCK=CONVERSATION BOT=%d REASON=language_or_profanity CONTEXT=%s", triggerBot, context);
@@ -4165,11 +4270,13 @@ bool FunnyTryStartConversation(int triggerBot, const char* context) {
     funnyConversation.messages = choice.script->messageIds;
     funnyConversation.language = choice.script->language;
     funnyConversation.profanity = choice.script->profanity;
+    funnyConversation.context = choice.script->context;
     ++funnyCounters.conversations;
     FunnyPersistState();
-    FunnyLog(1, "CONVERSATION=START BOT_A=%d BOT_B=%d LANG=%s PROFANITY=%s LINES=%d DELAY=%d ROTATION=%s CONTEXT=%s",
+    FunnyLog(1, "CONVERSATION=START BOT_A=%d BOT_B=%d LANG=%s PROFANITY=%s LINES=%d DELAY=%d ROTATION=%s CONTEXT=%s CONTEXT_TYPE=%s",
         first, second, funny::LanguageCode(funnyConversation.language), funny::ProfanityName(funnyConversation.profanity),
-        funnyConversation.lineCount, FunnyConversationDelay(), choice.rotationActive ? "OK" : "OFF", context);
+        funnyConversation.lineCount, FunnyConversationDelay(), choice.rotationActive ? "OK" : "OFF", context,
+        funny::ConversationContextName(funnyConversation.context));
     return true;
 }
 void FunnyTickConversation() {
@@ -4231,9 +4338,11 @@ void FunnyTickConversation() {
     ++funnyLanguageCounts[static_cast<std::size_t>(message.language) - 1];
     ++funnyProfanityCounts[static_cast<std::size_t>(message.profanity)];
     FunnyPersistState();
-    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EVENT=BOT_TO_BOT_CONVERSATION LANG=%s MESSAGE_ID=%s PROFANITY=%s MESSAGE=\"%s\" LINE=%d/%d",
+    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EMOTION=%s EVENT=BOT_TO_BOT_CONVERSATION LANG=%s MESSAGE_ID=%s PROFANITY=%s CONTEXT_TYPE=%s MESSAGE=\"%s\" LINE=%d/%d",
         FunnyDisplayedName(slot).c_str(), FunnyPersonalityTextForLog(slot),
+        funny::EmotionName(funnyRound.EmotionOf(slot)),
         funny::LanguageCode(message.language), message.code.c_str(), funny::ProfanityName(message.profanity),
+        funny::ConversationContextName(funnyConversation.context),
         message.text, funnyConversation.nextLine + 1, funnyConversation.lineCount);
     ++funnyConversation.nextLine;
     if (funnyConversation.nextLine >= funnyConversation.lineCount) {
@@ -4407,6 +4516,10 @@ void G_ParazitFunnyBotPrepareSounds() {
     FunnyLog(1, "SOUNDS_PREPARED COUNT=%u ASSETS=%u DADA=%d LIMIT=%u", funnySoundCount,
         funnySoundAssetCount, funnyDada >= 0 ? 1 : 0, static_cast<unsigned int>(funnySounds.size()));
 }
+void G_ParazitFunnyBotClearMemory() {
+    funnyRound.ClearAllMemory();
+    if (FunnyDebug() >= 1) FunnyLog(1, "MEMORY_CLEARED REASON=memory_cvar_disabled");
+}
 void G_ParazitFunnyBotSyncModes() {
     const int before = funnyRound.modes;
     funnyRound.SetModes(g_parazitFunnyBots.integer);
@@ -4496,9 +4609,23 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
     if (enemy) {
         const int attackerSlot = attacker->s.number;
         const int victimSlot = victim->s.number;
+        const funny::Emotion attackerBefore = funnyRound.EmotionOf(attackerSlot);
+        const funny::Emotion victimBefore = funnyRound.EmotionOf(victimSlot);
         ++funnyCounters.eventsKills;
         moment = funnyRound.EnemyKill(attackerSlot, victimSlot, killerBot, victimBot,
-            mod == MOD_KNIFE || mod == MOD_THROWING_KNIFE, headshot);
+            mod == MOD_KNIFE || mod == MOD_THROWING_KNIFE, headshot,
+            static_cast<std::uint32_t>(level.time));
+        if (FunnyMemorySystemEnabled()) {
+            ++funnyCounters.memoryUpdates;
+            if (moment.newRivalry) ++funnyCounters.rivalries;
+            if (moment.killedRival) ++funnyCounters.rivalKills;
+            FunnyNoteEmotionShift(attackerSlot, attackerBefore, "enemy_kill");
+            FunnyLogMemory(attackerSlot, "enemy_kill", victimSlot);
+            if (victimBot) {
+                FunnyNoteEmotionShift(victimSlot, victimBefore, "killed");
+                FunnyLogMemory(victimSlot, "killed", attackerSlot);
+            }
+        }
         if (moment.reaction == funny::Reaction::Revenge) ++funnyCounters.revenge;
         else if (moment.reaction == funny::Reaction::Streak) ++funnyCounters.streaks;
         else if (moment.reaction == funny::Reaction::Headshot) ++funnyCounters.headshots;
@@ -4511,6 +4638,8 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
         if (wasFirstBlood) ++funnyCounters.firstBloods;
         primaryEvent = killerBot ? FunnyWeaponEvent(mod) : funny::FunnyEvent::BotDeath;
         if (moment.reaction == funny::Reaction::Revenge) primaryEvent = funny::FunnyEvent::RevengeKill;
+        else if (killerBot && FunnyMemorySystemEnabled() && moment.killedRival)
+            primaryEvent = funny::FunnyEvent::RivalKill;
         else if (moment.reaction == funny::Reaction::SerialVictim) primaryEvent = funny::FunnyEvent::SerialVictim;
         else if (killerBot && (mod == MOD_KNIFE || mod == MOD_THROWING_KNIFE)) primaryEvent = funny::FunnyEvent::KnifeKill;
         else if (killerBot && primaryEvent == funny::FunnyEvent::NormalKill && moment.reaction == funny::Reaction::Streak)
@@ -4557,7 +4686,14 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
     } else if (victimBot) {
         const bool epicFail = (!FunnyPlaying(attacker) || attacker == victim) &&
             (mod == MOD_FALLING || mod == MOD_WATER || mod == MOD_LAVA || mod == MOD_SLIME);
-        moment = funnyRound.OtherDeath(victim->s.number, epicFail);
+        const funny::Emotion victimBefore = funnyRound.EmotionOf(victim->s.number);
+        moment = funnyRound.OtherDeath(victim->s.number, epicFail,
+            static_cast<std::uint32_t>(level.time));
+        if (FunnyMemorySystemEnabled()) {
+            ++funnyCounters.memoryUpdates;
+            FunnyNoteEmotionShift(victim->s.number, victimBefore, epicFail ? "epic_fail" : "bot_death");
+            FunnyLogMemory(victim->s.number, epicFail ? "epic_fail" : "bot_death", -1);
+        }
         if (moment.reaction == funny::Reaction::EpicFail) ++funnyCounters.epicFails;
         speaker = victim->s.number;
         if (epicFail) primaryEvent = funny::FunnyEvent::EpicFail;
@@ -4575,9 +4711,11 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
     if (speaker >= 0) {
         FunnyEmitEvent(primaryEvent, speaker, nullptr, "death");
         // Short conversations are independent, chance-limited follow-ups to any
-        // enemy or bot death; the active flag and global/minutely limits still apply.
+        // enemy or bot death; artillery kills use the artillery conversation pool.
+        const char* conversationContext =
+            (primaryEvent == funny::FunnyEvent::ArtilleryKill || mod == MOD_ARTY) ? "artillery" : "death";
         if (!funnyConversation.active && FunnyHasHuman())
-            FunnyTryStartConversation(speaker, "death");
+            FunnyTryStartConversation(speaker, conversationContext);
     }
 }
 
@@ -4588,7 +4726,9 @@ void G_ParazitFunnyBotGrenadeHit(gentity_t* attacker, gentity_t* victim) {
         !FunnyIsBot(victim) || !FunnyPlaying(victim) || !FunnyPlaying(attacker) ||
         FunnyIsBot(attacker) || OnSameTeam(attacker, victim) || attacker == victim) return;
     ++funnyCounters.grenadePanics;
-    FunnyLog(1, "EVENT=GRENADE_PANIC BOT=%d ATTACKER=%d", victim->s.number, attacker->s.number);
+    FunnySetBotEmotion(victim->s.number, funny::Emotion::Scared, "grenade_panic");
+    FunnyLog(1, "EVENT=GRENADE_PANIC BOT=%d ATTACKER=%d EMOTION=%s", victim->s.number, attacker->s.number,
+        funny::EmotionName(funnyRound.EmotionOf(victim->s.number)));
     FunnyEmitEvent(funny::FunnyEvent::HandGrenadeKill, victim->s.number, attacker, "grenade_panic");
 }
 void G_ParazitFunnyBotRevive(gentity_t* medic, gentity_t* patient) {
@@ -4600,7 +4740,17 @@ void G_ParazitFunnyBotRevive(gentity_t* medic, gentity_t* patient) {
     const bool medicBot = FunnyIsBot(medic), patientBot = FunnyIsBot(patient);
     if (!medicBot && !patientBot) return;
     ++funnyCounters.revives;
-    const auto moment = funnyRound.Revive(medic->s.number, patient->s.number, medicBot, patientBot);
+    const funny::Emotion medicBefore = funnyRound.EmotionOf(medic->s.number);
+    const funny::Emotion patientBefore = funnyRound.EmotionOf(patient->s.number);
+    const auto moment = funnyRound.Revive(medic->s.number, patient->s.number, medicBot, patientBot,
+        static_cast<std::uint32_t>(level.time));
+    if (FunnyMemorySystemEnabled()) {
+        ++funnyCounters.memoryUpdates;
+        FunnyNoteEmotionShift(medic->s.number, medicBefore, "revive_medic");
+        FunnyNoteEmotionShift(patient->s.number, patientBefore, "revive_patient");
+        FunnyLogMemory(medic->s.number, "revive_medic", patient->s.number);
+        if (patientBot) FunnyLogMemory(patient->s.number, "revive_patient", medic->s.number);
+    }
     FunnyLog(1, "EVENT=REVIVE MEDIC=%d MEDIC_BOT=%d PATIENT=%d PATIENT_BOT=%d SPEAKER=%d MOMENT=%s",
         medic->s.number, medicBot ? 1 : 0, patient->s.number, patientBot ? 1 : 0, moment.bot,
         funny::ReactionName(moment.reaction));
@@ -4619,8 +4769,12 @@ void G_ParazitFunnyBotVoiceRequest(gentity_t* ent, const char* id) {
     const bool ammo = !Q_stricmp(id, "NeedAmmo") || !Q_stricmp(id, "Ammo") ||
         !Q_stricmp(id, "SYS_NeedAmmo");
     if (!medic && !ammo) return;
+    FunnySetBotEmotion(ent->s.number, medic ? funny::Emotion::Scared : funny::Emotion::Angry,
+        medic ? "voice_medic" : "voice_ammo");
     FunnyEmitEvent(medic ? funny::FunnyEvent::MedicRequest : funny::FunnyEvent::AmmoRequest,
         ent->s.number, nullptr, medic ? "voice_medic" : "voice_ammo");
+    if (!funnyConversation.active && FunnyHasHuman())
+        FunnyTryStartConversation(ent->s.number, medic ? "medic" : "ammo");
 }
 
 void G_ParazitFunnyBotObjective(gentity_t* actor, int objectiveEvent, const char* context) {
@@ -4639,7 +4793,10 @@ void G_ParazitFunnyBotObjective(gentity_t* actor, int objectiveEvent, const char
     const int speaker = actor && FunnyIsBot(actor) && FunnyPlaying(actor) && actor->health > 0
         ? actor->s.number : FunnyRandomSpeakingBot();
     if (speaker < 0) return;
+    FunnySetBotEmotion(speaker, funny::Emotion::Happy, "objective");
     FunnyEmitEvent(event, speaker, nullptr, context ? context : "objective");
+    if (!funnyConversation.active && FunnyHasHuman())
+        FunnyTryStartConversation(speaker, "objective");
 }
 
 void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
@@ -4821,7 +4978,8 @@ void G_ParazitFunnyBotRecap() {
     const auto selection = funnySelector.Select(event, g_parazitFunnyBotLanguage.integer,
         g_parazitFunnyBotProfanity.integer, g_parazitFunnyBotProfanityChance.integer,
         g_parazitFunnyBotRotation.integer, g_parazitFunnyBotNoRepeat.integer,
-        FunnyPersonality(&g_entities[moment.bot]), FunnyPersonalitySystemEnabled());
+        FunnyPersonality(&g_entities[moment.bot]), FunnyPersonalitySystemEnabled(),
+        funnyRound.EmotionOf(moment.bot), FunnyEmotionSystemEnabled());
     if (!selection.message) return;
     const std::uint32_t now = static_cast<std::uint32_t>(level.time);
     FunnyRecordMinute(now);
@@ -4919,18 +5077,23 @@ void G_ParazitFunnyBotStatus() {
         rawFlags, modes, (modes & funny::Recap) ? 1 : 0, (modes & funny::LiveChat) ? 1 : 0,
         (modes & funny::CelebrationHop) ? 1 : 0, (modes & funny::Personalities) ? 1 : 0,
         (modes & funny::Gestures) ? 1 : 0, (modes & funny::CustomSounds) ? 1 : 0);
-    G_Printf("FunnyBot tuning: chance=%d/%d interval=%d/%d per_bot global_interval=%d max_per_minute=%d debug=%d play_dead=%d funny_playdead=%d/%d command=%d/%d/%d sound=%d/%d/%d conversation=%d/%d/%d personality=%d names=%d colors=%d\n",
+    G_Printf("FunnyBot tuning: chance=%d/%d interval=%d/%d per_bot global_interval=%d max_per_minute=%d debug=%d play_dead=%d funny_playdead=%d/%d command=%d/%d/%d sound=%d/%d/%d conversation=%d/%d/%d personality=%d memory=%d emotions=%d names=%d colors=%d\n",
         rawChance, effectiveChance, rawInterval, effectiveInterval, FunnyGlobalInterval(),
         FunnyMaxMessagesPerMinute(), FunnyDebug(), g_playDead.integer,
         g_parazitFunnyBotPlayDead.integer, funny::Chance(g_parazitFunnyBotPlayDeadChance.integer),
         g_parazitFunnyBotCommands.integer, funny::Chance(g_parazitFunnyBotCommandChance.integer), FunnyCommandInterval(),
         g_parazitFunnyBotSounds.integer, funny::Chance(g_parazitFunnyBotSoundChance.integer), FunnySoundInterval(),
         g_parazitFunnyBotConversation.integer, funny::Chance(g_parazitFunnyBotConversationChance.integer), FunnyConversationDelay(),
-        g_parazitFunnyBotPersonality.integer, g_parazitFunnyBotNames.integer, g_parazitFunnyBotChatColors.integer);
-    G_Printf("FunnyBot content: language=%d/5 profanity=%d/3 profanity_chance=%d/100 rotation=%d no_repeat=%d messages=%d languages=%d\n",
+        g_parazitFunnyBotPersonality.integer, g_parazitFunnyBotMemory.integer,
+        g_parazitFunnyBotEmotions.integer, g_parazitFunnyBotNames.integer, g_parazitFunnyBotChatColors.integer);
+    int obsceneMessages = 0;
+    for (const auto& message : funny::Messages().messages)
+        if (message.profanity != funny::Profanity::Clean) ++obsceneMessages;
+    G_Printf("FunnyBot content: language=%d/5 profanity=%d/3 profanity_chance=%d/100 rotation=%d no_repeat=%d messages=%d obscene=%d conversations=%d languages=%d\n",
         funny::ClampLanguage(g_parazitFunnyBotLanguage.integer), funny::ClampProfanity(g_parazitFunnyBotProfanity.integer),
         funny::ClampChance(g_parazitFunnyBotProfanityChance.integer), g_parazitFunnyBotRotation.integer,
-        funny::ClampNoRepeat(g_parazitFunnyBotNoRepeat.integer), static_cast<int>(funny::Messages().messages.size()), 4);
+        funny::ClampNoRepeat(g_parazitFunnyBotNoRepeat.integer), static_cast<int>(funny::Messages().messages.size()),
+        obsceneMessages, static_cast<int>(funny::ConversationScripts().size()), 4);
     G_Printf("FunnyBot audio: sounds_loaded=%d sounds_count=%u dada=%d names_count=%d\n",
         funnySoundsLoaded ? 1 : 0, funnySoundCount, funnyDada >= 0 ? 1 : 0, funny::FunnyBotNameCount);
     G_Printf("FunnyBot clients: bots=%d axis_bots=%d allied_bots=%d playing_bots=%d alive_bots=%d humans=%d\n",
@@ -4946,12 +5109,14 @@ void G_ParazitFunnyBotStatus() {
         funnyCounters.hopExecuted, funnyCounters.playDeads, funnyCounters.playDeadExits,
         funnyCounters.recaps, funnyCounters.conversations, funnyCounters.conversationLines,
         funnyCounters.roundEvents, funnyCounters.namesAssigned);
-    G_Printf("FunnyBot skips: disabled=%u chance=%u interval=%u cooldown=%u global_action=%u max_per_minute=%u busy=%u unsafe=%u no_human=%u no_target=%u missing_sound=%u stale=%u intermission=%u language=%u playdead=%u\n",
+    G_Printf("FunnyBot memory: memory_updates=%u rivalries=%u rival_kills=%u emotion_shifts=%u\n",
+        funnyCounters.memoryUpdates, funnyCounters.rivalries, funnyCounters.rivalKills, funnyCounters.emotionShifts);
+    G_Printf("FunnyBot skips: disabled=%u chance=%u interval=%u cooldown=%u global_action=%u max_per_minute=%u busy=%u unsafe=%u no_human=%u no_target=%u missing_sound=%u stale=%u sync_pending=%u intermission=%u language=%u playdead=%u\n",
         funnyCounters.skipDisabled, funnyCounters.skipChance, funnyCounters.skipInterval,
         funnyCounters.skipCooldown, funnyCounters.skipGlobalAction, funnyCounters.skipMinuteQuota,
         funnyCounters.skipBusy, funnyCounters.skipUnsafe, funnyCounters.skipNoHuman,
         funnyCounters.skipNoTarget, funnyCounters.skipMissingSound, funnyCounters.skipStale,
-        funnyCounters.skipIntermission, funnyCounters.skipLanguage, funnyCounters.skipPlayDead);
+        funnyCounters.skipSyncPending, funnyCounters.skipIntermission, funnyCounters.skipLanguage, funnyCounters.skipPlayDead);
     G_Printf("FunnyBot distribution: lang_en=%u lang_ro=%u lang_hu=%u lang_pl=%u prof_clean=%u prof_mild=%u prof_strong=%u\n",
         funnyLanguageCounts[0], funnyLanguageCounts[1], funnyLanguageCounts[2], funnyLanguageCounts[3],
         funnyProfanityCounts[0], funnyProfanityCounts[1], funnyProfanityCounts[2]);
@@ -4963,9 +5128,14 @@ void G_ParazitFunnyBotStatus() {
         const auto* ent = &g_entities[i];
         if (!FunnyIsBot(ent)) continue;
         const auto& s = funnyRound.slots[i];
-        G_Printf("FunnyBot bot slot=%d name=\"%s\" team=%d personality=%s kills=%d deaths=%d last_killer=%d pending_hop=%d gesture=%s gesture_elapsed=%u feign=%d chat_cd=%u command_cd=%u sound_cd=%u playdead_cd=%u\n",
+        int activeRivals = 0;
+        for (const auto& rival : s.rivals)
+            if (rival.bot >= 0 && rival.hostility >= 2) ++activeRivals;
+        G_Printf("FunnyBot bot slot=%d name=\"%s\" team=%d personality=%s emotion=%s nemesis=%d rivalries=%d memory_events=%u emotion_shifts=%u kills=%d deaths=%d last_killer=%d pending_hop=%d gesture=%s gesture_elapsed=%u feign=%d chat_cd=%u command_cd=%u sound_cd=%u playdead_cd=%u\n",
             i, FunnyDisplayedName(i).c_str(), ent->client->sess.sessionTeam,
-            FunnyPersonalityTextForLog(i), s.kills, s.deaths, s.lastKiller,
+            FunnyPersonalityTextForLog(i), funny::EmotionName(s.emotion), funnyRound.Nemesis(i),
+            activeRivals,
+            s.memoryEvents, s.emotionShifts, s.kills, s.deaths, s.lastKiller,
             s.pendingHop ? 1 : 0, funny::GestureName(s.gesture),
             s.gesture != funny::Gesture::None ? now - s.gestureTime : 0u, s.funnyFeign ? 1 : 0,
             FunnyRemaining(s.chat, now, static_cast<std::uint32_t>(funny::Interval(g_parazitFunnyBotInterval.integer))),

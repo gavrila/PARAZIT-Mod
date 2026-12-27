@@ -627,6 +627,8 @@ vmCvar_t        g_parazitFunnyBotProfanityChance;
 vmCvar_t        g_parazitFunnyBotRotation;
 vmCvar_t        g_parazitFunnyBotNoRepeat;
 vmCvar_t        g_parazitFunnyBotPersonality;
+vmCvar_t        g_parazitFunnyBotMemory;
+vmCvar_t        g_parazitFunnyBotEmotions;
 vmCvar_t        g_parazitFunnyBotConversation;
 vmCvar_t        g_parazitFunnyBotConversationChance;
 vmCvar_t        g_parazitFunnyBotConversationDelay;
@@ -947,6 +949,8 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitFunnyBotRotation, "g_parazitFunnyBotRotation", "1", CVAR_ARCHIVE },
     { &g_parazitFunnyBotNoRepeat, "g_parazitFunnyBotNoRepeat", "50", CVAR_ARCHIVE },
     { &g_parazitFunnyBotPersonality, "g_parazitFunnyBotPersonality", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotMemory, "g_parazitFunnyBotMemory", "1", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotEmotions, "g_parazitFunnyBotEmotions", "1", CVAR_ARCHIVE },
     { &g_parazitFunnyBotConversation, "g_parazitFunnyBotConversation", "1", CVAR_ARCHIVE },
     { &g_parazitFunnyBotConversationChance, "g_parazitFunnyBotConversationChance", "15", CVAR_ARCHIVE },
     { &g_parazitFunnyBotConversationDelay, "g_parazitFunnyBotConversationDelay", "2500", CVAR_ARCHIVE },
@@ -2246,6 +2250,8 @@ void G_UpdateCvars( void )
 					G_ParazitFunnyBotPrepareSounds();
 				if (cv->vmCvar == &g_parazitFunnyBotNames)
 					G_ParazitFunnyBotUpdateNames();
+				if (cv->vmCvar == &g_parazitFunnyBotMemory && !g_parazitFunnyBotMemory.integer)
+					G_ParazitFunnyBotClearMemory();
 
 				if ( cv->trackChange && !(cv->cvarFlags & CVAR_LATCH) ) {
 					trap_SendServerCommand( -1, va("print \"Server:[lof] %s [lon]changed to[lof] %s\n\"", cv->cvarName, cv->vmCvar->string ) );

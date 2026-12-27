@@ -41,8 +41,8 @@ existing SQLite data, update `parazit.cfg` with the 4.0.5 Funny Bot section from
 the generated template (the generated files are refreshed with `python3
 build-tools/generate_server_configs.py`, `generate_client_reference.py` and
 `generate_cvar_history.py`). Verify the live status with `parazit_funnybot_status`
-in the server console/RCON: it reports `FunnyBot version=4.0.5`, 800 messages,
-4 languages and 119 names. Full behavior, event coverage, limitations, the 16
+in the server console/RCON: it reports `FunnyBot version=4.0.5`, 2400 messages
+(`obscene=2000`), 400 conversations, 4 languages and 119 names. Full behavior, event coverage, limitations, the 16
 personalities and eight configuration examples are in [FUNNY_BOT.md](FUNNY_BOT.md).
 Keep `g_parazitFunnyBotDebug 2` only on staging.
 

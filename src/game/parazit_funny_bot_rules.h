@@ -29,6 +29,14 @@ struct Moment {
     int bot = -1;
     Reaction reaction = Reaction::None;
     unsigned int variant = 0;
+    bool killedRival = false;
+    bool newRivalry = false;
+};
+struct RivalMemory {
+    int bot = -1;
+    int hostility = 0;
+    int encounters = 0;
+    std::uint32_t lastTime = 0;
 };
 inline int Priority(Reaction r) {
     // Support is more notable than an ordinary kill, but keep the rare combat
@@ -297,6 +305,16 @@ struct Round {
         bool debugDeniedLogged = false;
         bool debugInputLogged = false;
         GestureStep lastStep = GestureStep::None;
+        // Individual memory, rivalries and emotions. Fixed-size, map-local.
+        Emotion emotion = Emotion::Neutral;
+        std::uint32_t emotionTime = 0;
+        std::array<int, 4> recentVictims{{-1, -1, -1, -1}};
+        unsigned int recentVictimNext = 0;
+        std::array<int, 4> recentKillers{{-1, -1, -1, -1}};
+        unsigned int recentKillerNext = 0;
+        std::array<RivalMemory, 4> rivals{};
+        unsigned int memoryEvents = 0;
+        unsigned int emotionShifts = 0;
     };
     std::array<Slot, Slots> slots{};
     Stamp globalChat{}, globalSound{};
@@ -309,11 +327,29 @@ struct Round {
         *this = Round{};
         random = seed ? seed : 1;
     }
+    void ClearMemory(Slot& s) {
+        s.emotion = Emotion::Neutral;
+        s.emotionTime = 0;
+        s.recentVictims = {{-1, -1, -1, -1}};
+        s.recentVictimNext = 0;
+        s.recentKillers = {{-1, -1, -1, -1}};
+        s.recentKillerNext = 0;
+        s.rivals = {};
+        s.memoryEvents = 0;
+        s.emotionShifts = 0;
+    }
+    void ClearAllMemory() {
+        for (auto& s : slots) ClearMemory(s);
+    }
     void ResetSlot(int slot) {
         if (!Valid(slot)) return;
         slots[slot] = Slot{};
-        for (auto& s : slots)
+        for (auto& s : slots) {
             if (s.lastKiller == slot) s.lastKiller = -1;
+            for (int& recent : s.recentVictims) if (recent == slot) recent = -1;
+            for (int& recent : s.recentKillers) if (recent == slot) recent = -1;
+            for (auto& rival : s.rivals) if (rival.bot == slot) rival = RivalMemory{};
+        }
     }
     void SetModes(int value) {
         const int next = Modes(value);
@@ -327,9 +363,78 @@ struct Round {
             if (!modes) {
                 s.kills = s.deaths = 0;
                 s.lastKiller = -1;
+                ClearMemory(s);
             }
         }
         // Keep cooldowns and recapSent across live CVAR changes.
+    }
+    Emotion EmotionOf(int slot) const {
+        return Valid(slot) ? slots[slot].emotion : Emotion::Neutral;
+    }
+    bool SetEmotion(int slot, Emotion emotion, std::uint32_t now = 0) {
+        if (!Valid(slot)) return false;
+        auto& s = slots[slot];
+        if (s.emotion == emotion) {
+            s.emotionTime = now;
+            return false;
+        }
+        s.emotion = emotion;
+        s.emotionTime = now;
+        ++s.emotionShifts;
+        return true;
+    }
+    const RivalMemory* FindRival(int slot, int other) const {
+        if (!Valid(slot) || !Valid(other) || slot == other) return nullptr;
+        for (const auto& rival : slots[slot].rivals)
+            if (rival.bot == other) return &rival;
+        return nullptr;
+    }
+    bool IsRival(int slot, int other) const {
+        const RivalMemory* rival = FindRival(slot, other);
+        return rival && rival->hostility >= 2;
+    }
+    bool AreRivals(int a, int b) const { return IsRival(a, b) || IsRival(b, a); }
+    int Nemesis(int slot) const {
+        if (!Valid(slot)) return -1;
+        const RivalMemory* best = nullptr;
+        for (const auto& rival : slots[slot].rivals) {
+            if (rival.bot < 0) continue;
+            if (!best || rival.hostility > best->hostility ||
+                (rival.hostility == best->hostility && rival.lastTime > best->lastTime))
+                best = &rival;
+        }
+        return best ? best->bot : -1;
+    }
+    static void RememberRecent(std::array<int, 4>& ring, unsigned int& next, int value) {
+        ring[next % ring.size()] = value;
+        next = (next + 1) % static_cast<unsigned int>(ring.size());
+    }
+    // Returns true when this encounter newly establishes a rivalry (hostility >= 2)
+    // for the owner. The first encounter stores hostility 1; a repeat adds 2.
+    bool NoteRivalry(int owner, int other, std::uint32_t now) {
+        if (!Valid(owner) || !Valid(other) || owner == other) return false;
+        auto& rivals = slots[owner].rivals;
+        RivalMemory* target = nullptr;
+        RivalMemory* replace = &rivals[0];
+        for (auto& rival : rivals) {
+            if (rival.bot == other) { target = &rival; break; }
+            if (rival.bot < 0) { replace = &rival; break; }
+            if (rival.hostility < replace->hostility) replace = &rival;
+        }
+        const int before = target ? target->hostility : 0;
+        if (!target) {
+            target = replace;
+            *target = RivalMemory{};
+            target->bot = other;
+            target->hostility = 1;
+            target->encounters = 1;
+            target->lastTime = now;
+        } else {
+            target->hostility += 2;
+            target->encounters += 1;
+            target->lastTime = now;
+        }
+        return before < 2 && target->hostility >= 2;
     }
     void CancelHop(int slot) {
         if (Valid(slot)) {
@@ -358,16 +463,22 @@ struct Round {
         if (Priority(m.reaction) > Priority(best.reaction)) best = m;
     }
     Moment EnemyKill(int killer, int victim, bool killerBot, bool victimBot,
-                     bool knife, bool headshot) {
+                     bool knife, bool headshot, std::uint32_t now = 0) {
         if (!Valid(killer) || !Valid(victim) || killer == victim || (!killerBot && !victimBot))
             return {};
         Moment result{};
+        bool newRivalry = false;
         if (victimBot) {
             auto& v = slots[victim];
             CancelHop(victim);
             v.kills = 0;
             v.deaths = (v.deaths + 1) % 3;
             v.lastKiller = killer;
+            ++v.memoryEvents;
+            RememberRecent(v.recentKillers, v.recentKillerNext, killer);
+            if (NoteRivalry(victim, killer, now)) newRivalry = true;
+            SetEmotion(victim, v.deaths == 0 ? Emotion::Sad :
+                IsRival(victim, killer) ? Emotion::Angry : Emotion::Scared, now);
             if (v.deaths == 0) {
                 result = {victim, Reaction::SerialVictim, Next() % 3};
                 Remember(result);
@@ -379,28 +490,41 @@ struct Round {
             if (revenge) k.lastKiller = -1;
             k.deaths = 0;
             k.kills = (k.kills + 1) % 3;
+            ++k.memoryEvents;
+            RememberRecent(k.recentVictims, k.recentVictimNext, victim);
+            if (NoteRivalry(killer, victim, now)) newRivalry = true;
+            SetEmotion(killer, (revenge || k.kills == 0) ? Emotion::Cocky : Emotion::Happy, now);
             const Reaction r = revenge ? Reaction::Revenge : k.kills == 0 ? Reaction::Streak :
                 knife ? Reaction::Knife : headshot ? Reaction::Headshot : Reaction::Win;
             Moment m{killer, r, Next() % 3};
+            m.killedRival = IsRival(killer, victim);
             Remember(m);
             if (Priority(m.reaction) >= Priority(result.reaction)) result = m;
         }
+        result.newRivalry = newRivalry;
+        if (killerBot) result.killedRival = IsRival(killer, victim);
         return result;
     }
-    Moment Revive(int medic, int patient, bool medicBot, bool patientBot) {
+    Moment Revive(int medic, int patient, bool medicBot, bool patientBot, std::uint32_t now = 0) {
         if (!Valid(medic) || !Valid(patient) || medic == patient || (!medicBot && !patientBot))
             return {};
+        ++slots[medic].memoryEvents;
+        if (patientBot) ++slots[patient].memoryEvents;
+        SetEmotion(medic, Emotion::Happy, now);
+        SetEmotion(patient, Emotion::Happy, now);
         Moment m{medicBot ? medic : patient,
             medicBot ? Reaction::Medic : Reaction::Thanks, Next() % 3};
         Remember(m);
         return m;
     }
-    Moment OtherDeath(int slot, bool epicFail) {
+    Moment OtherDeath(int slot, bool epicFail, std::uint32_t now = 0) {
         if (!Valid(slot)) return {};
         auto& s = slots[slot];
         CancelHop(slot);
         s.kills = s.deaths = 0;
         s.lastKiller = -1;
+        ++s.memoryEvents;
+        SetEmotion(slot, epicFail ? Emotion::Sad : Emotion::Angry, now);
         if (!epicFail) return {};
         Moment m{slot, Reaction::EpicFail, Next() % 3};
         Remember(m);

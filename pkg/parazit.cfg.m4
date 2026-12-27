@@ -297,6 +297,8 @@ set g_parazitBotTarget                 "12"
 // Combine flags; 63 enables every option. Language 0 disables text messages.
 // Public Funny commands require commands.db plus the external media packages
 // z_prz_2027_sound.pk3 and z_parazit_media.3.2.6.pk3 installed unchanged.
+// Message database: 2400 original lines (2000 obscene) in EN/RO/HU/PL plus
+// 400 interactive contextual conversations; 57 Gavrila Sounds #1/#2/#3 voices.
 set g_parazitFunnyBots                 "63"
 // Base probability 0-100 for live chat, gestures, hop and event messages;
 // recap ignores it and personality profiles may adjust live chat chance.
@@ -311,11 +313,15 @@ set g_parazitFunnyBotProfanity         "3"
 set g_parazitFunnyBotProfanityChance   "50"
 // 1 = shuffle bag rotation with recent-message history; 0 = random selection.
 set g_parazitFunnyBotRotation          "1"
-// Global recent-message history size used to avoid repeats (0-800).
+// Global recent-message history size used to avoid repeats (0-2400).
 set g_parazitFunnyBotNoRepeat          "50"
 // 1 = enable the 16 nickname-based Funny Bot personalities; 0 = disabled.
 set g_parazitFunnyBotPersonality       "1"
-// 1 = enable short two/three-line bot conversations; 0 = disabled.
+// 1 = enable individual memory and rivalries (grudges, RivalKill reactions).
+set g_parazitFunnyBotMemory            "1"
+// 1 = enable emotions (chance/category bias); requires memory enabled.
+set g_parazitFunnyBotEmotions          "1"
+// 1 = enable short two/three-line contextual bot conversations; 0 = disabled.
 set g_parazitFunnyBotConversation      "1"
 // Conversation trigger probability 0-100.
 set g_parazitFunnyBotConversationChance "15"

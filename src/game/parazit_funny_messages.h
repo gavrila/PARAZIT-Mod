@@ -23,11 +23,17 @@
 namespace parazit {
 namespace funnybot {
 
-// ---- Advanced multilingual Funny Bot message database (800 messages) ----
+// ---- Advanced multilingual Funny Bot message database (2400 messages) ----
 enum class Language : std::uint8_t { English = 1, Romanian = 2, Hungarian = 3, Polish = 4 };
 enum class Profanity : std::uint8_t { Clean = 0, Mild = 1, Strong = 2 };
 enum class MessageCategory : std::uint8_t {
     Combat = 0, Death, Explosive, Support, Objective, Emote, Round, Conversation, Count
+};
+enum class ConversationContext : std::uint8_t {
+    General = 0, Medic, Ammo, Artillery, Death, Objective, Count
+};
+enum class Emotion : std::uint8_t {
+    Neutral = 0, Angry, Happy, Sad, Scared, Cocky, Count
 };
 enum class FunnyEvent : std::uint8_t {
     NormalKill = 0, BotDeath, HeadshotKill, KnifeKill, Suicide, TeamKill, RevengeKill, FirstBlood,
@@ -36,7 +42,7 @@ enum class FunnyEvent : std::uint8_t {
     LandmineDeath, DynamiteExplosion, MolotovKill, ArtilleryKill, AirstrikeKill, MedicRevive,
     MedicRequest, AmmoRequest, ObjectivePickup, ObjectiveCapture, ObjectiveDestruction, PlayDead,
     BananaTrap, GhostMode, DanceMode, MapStart, MapEnd, Victory, Defeat, Intermission,
-    BotToBotConversation, Count
+    BotToBotConversation, RivalKill, Count
 };
 enum class Personality : std::uint8_t {
     Rage = 0, Drunk, Noob, Troll, Toxic, Coward, CrazyMedic, Sarcastic,
@@ -47,7 +53,7 @@ enum class Personality : std::uint8_t {
 inline int ClampLanguage(int value) { return value < 0 ? 0 : value > 5 ? 5 : value; }
 inline int ClampProfanity(int value) { return value < 0 ? 0 : value > 3 ? 3 : value; }
 inline int ClampChance(int value) { return value < 0 ? 0 : value > 100 ? 100 : value; }
-inline int ClampNoRepeat(int value) { return value < 0 ? 0 : value > 800 ? 800 : value; }
+inline int ClampNoRepeat(int value) { return value < 0 ? 0 : value > 2400 ? 2400 : value; }
 
 // Names of the four stored language tables (codes are used for persistent bag keys).
 inline const char* LanguageCode(Language language) {
@@ -89,6 +95,59 @@ inline const char* CategoryName(MessageCategory category) {
         default: return "UNKNOWN";
     }
 }
+inline const char* ConversationContextName(ConversationContext context) {
+    switch (context) {
+        case ConversationContext::General: return "GENERAL";
+        case ConversationContext::Medic: return "MEDIC";
+        case ConversationContext::Ammo: return "AMMO";
+        case ConversationContext::Artillery: return "ARTILLERY";
+        case ConversationContext::Death: return "DEATH";
+        case ConversationContext::Objective: return "OBJECTIVE";
+        default: return "UNKNOWN";
+    }
+}
+inline ConversationContext ConversationContextFromName(std::string_view name) {
+    if (name == "medic" || name == "voice_medic") return ConversationContext::Medic;
+    if (name == "ammo" || name == "voice_ammo") return ConversationContext::Ammo;
+    if (name == "artillery" || name == "arty" || name == "explosive") return ConversationContext::Artillery;
+    if (name == "death" || name == "killed" || name == "revive") return ConversationContext::Death;
+    if (name == "objective" || name == "objective_pickup" || name == "objective_explosive" ||
+        name == "objective_constructible" || name == "checkpoint_capture") return ConversationContext::Objective;
+    return ConversationContext::General;
+}
+inline const char* EmotionName(Emotion emotion) {
+    switch (emotion) {
+        case Emotion::Neutral: return "Neutral";
+        case Emotion::Angry: return "Angry";
+        case Emotion::Happy: return "Happy";
+        case Emotion::Sad: return "Sad";
+        case Emotion::Scared: return "Scared";
+        case Emotion::Cocky: return "Cocky";
+        default: return "Neutral";
+    }
+}
+inline int EmotionChancePercent(Emotion emotion) {
+    switch (emotion) {
+        case Emotion::Neutral: return 100;
+        case Emotion::Angry: return 120;
+        case Emotion::Happy: return 110;
+        case Emotion::Sad: return 85;
+        case Emotion::Scared: return 70;
+        case Emotion::Cocky: return 130;
+        default: return 100;
+    }
+}
+inline MessageCategory EmotionCategory(Emotion emotion) {
+    switch (emotion) {
+        case Emotion::Happy: return MessageCategory::Emote;
+        case Emotion::Sad: return MessageCategory::Death;
+        case Emotion::Scared: return MessageCategory::Support;
+        case Emotion::Neutral:
+        case Emotion::Angry:
+        case Emotion::Cocky:
+        default: return MessageCategory::Combat;
+    }
+}
 
 struct RawLine { MessageCategory category; const char* text; };
 namespace data {
@@ -107,8 +166,8 @@ constexpr MessageCategory Conversation = MessageCategory::Conversation;
 } // namespace data
 
 struct FunnyMessage {
-    int id = 0;                 // 1..800
-    std::string code;           // e.g. EN_C001 / RO_M014 / HU_S050
+    int id = 0;                 // 1..2400
+    std::string code;           // e.g. EN_C001 / RO_M014 / HU_S250
     const char* text = "";
     Language language = Language::English;
     Profanity profanity = Profanity::Clean;
@@ -146,8 +205,8 @@ struct FunnyDatabase {
     void addLanguage(Language language, const char* langCode,
                      const RawLine* clean, const RawLine* mild, const RawLine* strong) {
         addTier(language, langCode, 'C', Profanity::Clean, clean, 100);
-        addTier(language, langCode, 'M', Profanity::Mild, mild, 50);
-        addTier(language, langCode, 'S', Profanity::Strong, strong, 50);
+        addTier(language, langCode, 'M', Profanity::Mild, mild, 250);
+        addTier(language, langCode, 'S', Profanity::Strong, strong, 250);
     }
 
     FunnyDatabase() {
@@ -171,6 +230,7 @@ inline const FunnyMessage* FindMessageByCode(std::string_view code) {
 struct ConversationScript {
     Language language = Language::English;
     Profanity profanity = Profanity::Clean;
+    ConversationContext context = ConversationContext::General;
     int lines = 0;
     std::array<int, 3> messageIds{{-1, -1, -1}}; // 0-based indexes into Messages().messages
 };
@@ -187,10 +247,12 @@ inline const std::vector<ConversationScript>& ConversationScripts() {
         for (Language language : languages) {
             const std::string prefix = LanguageCode(language);
             auto addScript = [&result, &lookup, &prefix](Language lang, Profanity prof,
-                                                         char tier, int start, int lines) {
+                                                         char tier, int start, int lines,
+                                                         ConversationContext context) {
                 ConversationScript script;
                 script.language = lang;
                 script.profanity = prof;
+                script.context = context;
                 script.lines = lines;
                 bool valid = true;
                 for (int i = 0; i < lines; ++i) {
@@ -202,21 +264,37 @@ inline const std::vector<ConversationScript>& ConversationScripts() {
                     code[7] = '\0';
                     const int index = lookup(code);
                     if (index < 0) { valid = false; break; }
-                    script.messageIds[i] = index;
+                    script.messageIds[static_cast<std::size_t>(i)] = index;
                 }
                 if (valid) result.push_back(script);
             };
-            // Clean conversation lines are C089-C100; mild/strong lines are M043-M050 and S043-S050.
-            addScript(language, Profanity::Clean, 'C', 89, 3);
-            addScript(language, Profanity::Clean, 'C', 92, 3);
-            addScript(language, Profanity::Clean, 'C', 95, 3);
-            addScript(language, Profanity::Clean, 'C', 98, 3);
-            addScript(language, Profanity::Mild, 'M', 43, 3);
-            addScript(language, Profanity::Mild, 'M', 46, 3);
-            addScript(language, Profanity::Mild, 'M', 49, 2);
-            addScript(language, Profanity::Strong, 'S', 43, 3);
-            addScript(language, Profanity::Strong, 'S', 46, 3);
-            addScript(language, Profanity::Strong, 'S', 49, 2);
+            // Legacy clean conversation lines C089-C100: 4 general two/three-line scripts.
+            addScript(language, Profanity::Clean, 'C', 89, 3, ConversationContext::General);
+            addScript(language, Profanity::Clean, 'C', 92, 3, ConversationContext::General);
+            addScript(language, Profanity::Clean, 'C', 95, 3, ConversationContext::General);
+            addScript(language, Profanity::Clean, 'C', 98, 3, ConversationContext::General);
+            // Legacy mild/strong lines M043-M050 and S043-S050: 3 general scripts each.
+            addScript(language, Profanity::Mild, 'M', 43, 3, ConversationContext::General);
+            addScript(language, Profanity::Mild, 'M', 46, 3, ConversationContext::General);
+            addScript(language, Profanity::Mild, 'M', 49, 2, ConversationContext::General);
+            addScript(language, Profanity::Strong, 'S', 43, 3, ConversationContext::General);
+            addScript(language, Profanity::Strong, 'S', 46, 3, ConversationContext::General);
+            addScript(language, Profanity::Strong, 'S', 49, 2, ConversationContext::General);
+            // Contextual conversation blocks M051-M150 and S051-S150: 5 contexts x 20 lines,
+            // grouped as Medic, Ammo, Artillery, Death, Objective. Each context yields
+            // 9 two-line interactive scripts per profanity tier (45 mild + 45 strong).
+            for (int tierIndex = 0; tierIndex < 2; ++tierIndex) {
+                const Profanity prof = tierIndex == 0 ? Profanity::Mild : Profanity::Strong;
+                const char tier = tierIndex == 0 ? 'M' : 'S';
+                for (int ctxIndex = 0; ctxIndex < 5; ++ctxIndex) {
+                    const ConversationContext context =
+                        static_cast<ConversationContext>(static_cast<int>(ConversationContext::Medic) + ctxIndex);
+                    const int base = 51 + ctxIndex * 20;
+                    for (int scriptIndex = 0; scriptIndex < 9; ++scriptIndex) {
+                        addScript(language, prof, tier, base + scriptIndex * 2, 2, context);
+                    }
+                }
+            }
         }
         return result;
     }();
@@ -263,6 +341,8 @@ inline MessageCategory CategoryForEvent(FunnyEvent event) {
             return MessageCategory::Round;
         case FunnyEvent::BotToBotConversation:
             return MessageCategory::Conversation;
+        case FunnyEvent::RivalKill:
+            return MessageCategory::Combat;
         default:
             return MessageCategory::Combat;
     }
@@ -312,6 +392,7 @@ inline const char* EventCode(FunnyEvent event) {
         case FunnyEvent::Defeat: return "DEFEAT";
         case FunnyEvent::Intermission: return "INTERMISSION";
         case FunnyEvent::BotToBotConversation: return "BOT_TO_BOT_CONVERSATION";
+        case FunnyEvent::RivalKill: return "RIVAL_KILL";
         default: return "UNKNOWN";
     }
 }
@@ -326,6 +407,7 @@ inline int EventPriority(FunnyEvent event) {
         case FunnyEvent::ObjectiveDestruction:
             return 9;
         case FunnyEvent::RevengeKill:
+        case FunnyEvent::RivalKill:
         case FunnyEvent::EpicFail:
         case FunnyEvent::SerialVictim:
         case FunnyEvent::MedicRevive:
@@ -589,7 +671,7 @@ public:
         if (!parseUInt(parts[1], randomValue) || !parseUInt(parts[4], count) || count > 100) return false;
         const int last = dec(parts[2]), lastConv = dec(parts[3]);
         if (last < -1 || last >= static_cast<int>(Messages().messages.size()) || lastConv < -1 ||
-            lastConv >= 100 || parts[5].size() != count * 2) return false;
+            lastConv >= 400 || parts[5].size() != count * 2) return false;
         std::deque<int> restored;
         for (std::uint32_t i = 0; i < count; ++i) {
             const int value = dec(parts[5].substr(i * 2, 2));
@@ -606,7 +688,8 @@ public:
     }
 
     Selection Select(FunnyEvent event, int languageMode, int profanityMode, int profanityChance,
-                     int rotation, int noRepeat, Personality personality, bool personalityEnabled) {
+                     int rotation, int noRepeat, Personality personality, bool personalityEnabled,
+                     Emotion emotion = Emotion::Neutral, bool emotionEnabled = false) {
         Selection result;
         Language language = PickLanguage(languageMode);
         if (static_cast<int>(language) == 0) return result; // language 0 = disabled
@@ -614,6 +697,10 @@ public:
         MessageCategory category = CategoryForEvent(event);
         if (personalityEnabled && EventAllowsPersonalityCategory(event)) {
             const MessageCategory preferred = PreferredCategory(personality);
+            if (preferred != category && (Next() % 100) < 25) category = preferred;
+        }
+        if (emotionEnabled && emotion != Emotion::Neutral && EventAllowsPersonalityCategory(event)) {
+            const MessageCategory preferred = EmotionCategory(emotion);
             if (preferred != category && (Next() % 100) < 25) category = preferred;
         }
         std::vector<int> pool = BuildPool(language, profanity, category);
@@ -656,22 +743,30 @@ public:
 
     ConversationChoice SelectConversation(int languageMode, int profanityMode, int profanityChance,
                                           int rotation, int noRepeat, Personality /*personality*/,
-                                          bool /*personalityEnabled*/) {
+                                          bool /*personalityEnabled*/,
+                                          ConversationContext context = ConversationContext::General) {
         ConversationChoice result;
         Language language = PickLanguage(languageMode);
         if (static_cast<int>(language) == 0) return result;
         const Profanity tier = PickProfanity(profanityMode, profanityChance);
         const auto& scripts = ConversationScripts();
         std::vector<int> pool;
-        for (int i = 0; i < static_cast<int>(scripts.size()); ++i)
-            if (scripts[i].language == language && scripts[i].profanity == tier)
-                pool.push_back(i);
+        std::vector<int> contextual;
+        for (int i = 0; i < static_cast<int>(scripts.size()); ++i) {
+            if (scripts[i].language != language || scripts[i].profanity != tier) continue;
+            pool.push_back(i);
+            if (context != ConversationContext::General && scripts[i].context == context)
+                contextual.push_back(i);
+        }
+        if (!contextual.empty()) pool = contextual;
         if (pool.empty()) {
             // Never violate the requested language/profanity rules: no fallback to another language.
             return result;
         }
         const bool rotate = rotation != 0;
-        const int key = static_cast<int>(language) << 2 | static_cast<int>(tier);
+        const int key = (static_cast<int>(language) << 6) |
+                        (static_cast<int>(tier) << 4) |
+                        static_cast<int>(context);
         int chosen = -1;
         if (rotate) {
             Bag& bag = conversationBags_[static_cast<std::uint32_t>(key)];

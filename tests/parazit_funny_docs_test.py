@@ -11,6 +11,7 @@ FUNNY_CVARS = [
     "g_parazitFunnyBotLanguage", "g_parazitFunnyBotProfanity",
     "g_parazitFunnyBotProfanityChance", "g_parazitFunnyBotRotation",
     "g_parazitFunnyBotNoRepeat", "g_parazitFunnyBotPersonality",
+    "g_parazitFunnyBotMemory", "g_parazitFunnyBotEmotions",
     "g_parazitFunnyBotConversation", "g_parazitFunnyBotConversationChance",
     "g_parazitFunnyBotConversationDelay", "g_parazitFunnyBotNames",
     "g_parazitFunnyBotChatColors", "g_parazitFunnyBotCommands",
@@ -25,10 +26,11 @@ FUNNY_CVARS = [
 class FunnyBotDocsTest(unittest.TestCase):
     def test_funny_bot_guide_and_examples(self):
         guide = (ROOT / "docs/FUNNY_BOT.md").read_text(encoding="utf-8")
-        for needle in ("800", "16", "119", "z_prz_2027_sound.pk3",
+        for needle in ("2400", "2000", "400", "16", "119", "z_prz_2027_sound.pk3",
                        "z_parazit_media.3.2.6.pk3", "BANANA_TRAP", "GHOST_MODE",
                        "parazit_funnybot_status", "Play Dead", "g_parazitFunnyBotState",
-                       "never execute", "ASCII transliteration", "12"):
+                       "never execute", "ASCII transliteration", "RIVAL_KILL",
+                       "Contexts", "Emotions", "15-minute", "12"):
             self.assertIn(needle, guide)
         for index in range(1, 9):
             self.assertRegex(guide, rf"\*\*{index}\. [^\n]+\n\n```cfg\n")
@@ -48,7 +50,8 @@ class FunnyBotDocsTest(unittest.TestCase):
         self.assertRegex(main, r'\{\s*&g_parazitFunnyBots,\s*"g_parazitFunnyBots",\s*"0"')
         for setting in ("g_parazitFunnyBotLanguage", "g_parazitFunnyBotProfanityChance",
                         "g_parazitFunnyBotConversationDelay", "g_parazitFunnyBotGlobalInterval",
-                        "g_parazitFunnyBotMaxMessagesPerMinute", "g_parazitFunnyBotState"):
+                        "g_parazitFunnyBotMaxMessagesPerMinute", "g_parazitFunnyBotState",
+                        "g_parazitFunnyBotMemory", "g_parazitFunnyBotEmotions"):
             self.assertIn(f'"{setting}"', main)
         setup = (ROOT / "docs/SERVER_SETUP.md").read_text(encoding="utf-8")
         for needle in ("z_prz_2027_sound.pk3", "z_parazit_media.3.2.6.pk3", "commands.db", "FUNNY_BOT.md"):

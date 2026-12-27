@@ -724,7 +724,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
             const int epoch = ParazitNcsParseRequest(epochText);
             const int sequence = ParazitNcsParseRequest(sequenceText);
             if (sync.supportsAck && sync.awaiting > 0 &&
-                epoch == level.startTime && sequence == sync.awaiting) {
+                epoch == ParazitNcsEpoch(level.startTime) && sequence == sync.awaiting) {
                 sync.awaiting = 0;
             }
         }

@@ -2646,6 +2646,7 @@ extern vmCvar_t cg_parazitMuzzleFlash;
 extern vmCvar_t cg_parazitImpactEffects;
 extern vmCvar_t cg_parazitSmokeDetail;
 extern vmCvar_t cg_parazitAnnouncer;
+extern vmCvar_t cg_parazitSoundDebug;
 extern vmCvar_t			cg_drawFireteamOverlay;
 extern vmCvar_t			cg_drawSmallPopupIcons;
 

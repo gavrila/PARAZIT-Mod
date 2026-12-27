@@ -2791,6 +2791,11 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		}
 	case EV_GLOBAL_SOUND:	// play from the player's head so it never diminishes
 		DEBUGNAME("EV_GLOBAL_SOUND");
+		if ( cg_parazitSoundDebug.integer ) {
+			CG_Printf("[PARAZIT-SOUND-DEBUG] event=GLOBAL_SOUND self=%d index=%d path=\"%s\" handle=%d\n",
+				cg.snap->ps.clientNum, es->eventParm,
+				CG_ConfigString( CS_SOUNDS + es->eventParm ), cgs.gameSounds[ es->eventParm ]);
+		}
 		// Ridah, check for a sound script
 		s = CG_ConfigString( CS_SOUNDS + es->eventParm );
 		if( !strstr( s, ".wav" ) ) {
@@ -2816,6 +2821,11 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 	case EV_GLOBAL_CLIENT_SOUND:
 		DEBUGNAME("EV_GLOBAL_CLIENT_SOUND");
 
+		if ( cg_parazitSoundDebug.integer ) {
+			CG_Printf("[PARAZIT-SOUND-DEBUG] event=GLOBAL_CLIENT_SOUND self=%d target=%d index=%d path=\"%s\" handle=%d\n",
+				cg.snap->ps.clientNum, es->teamNum, es->eventParm,
+				CG_ConfigString( CS_SOUNDS + es->eventParm ), cgs.gameSounds[ es->eventParm ]);
+		}
 		if ( cg.snap->ps.clientNum == es->teamNum ) {
 			s = CG_ConfigString( CS_SOUNDS + es->eventParm );
 			if ( !strstr( s, ".wav" ) ) {

@@ -1,6 +1,6 @@
 # Advanced Funny Bot AI (PARAZIT-Mod 4.0.5)
 
-PARAZIT-Mod 4.0.5 extends the optional Omni-Bot Funny Bot AI with a multilingual event/chat engine, 800 original messages, 16 nickname personalities, safe multi-line conversations, 119 colored bot names, public custom commands and sounds, and a repaired Play Dead emote. The feature is disabled by default in compiled defaults (`g_parazitFunnyBots 0`); the public `parazit.cfg` template opts in with `63` for staging and for servers that install the required media packages.
+PARAZIT-Mod 4.0.5 extends the optional Omni-Bot Funny Bot AI with a multilingual event/chat engine, 2400 original messages (2000 obscene), 16 nickname personalities, individual memory/rivalries/emotions, 400 interactive contextual conversations, 119 colored bot names, public custom commands and sounds, Gavrila Sounds #1/#2/#3 voice menus and a repaired Play Dead emote. The feature is disabled by default in compiled defaults (`g_parazitFunnyBots 0`); the public `parazit.cfg` template opts in with `63` for staging and for servers that install the required media packages.
 
 The feature never changes bot aim, navigation, target selection, weapon choice, XP or gameplay rewards. All state is map-local and fixed-size; no new network protocol or admin permission is granted to bots.
 
@@ -17,33 +17,33 @@ The official PARAZIT-Mod PK3 contains source code and client/server modules only
 
 Public commands also require the server-only `<fs_homepath>/<fs_game>/commands.db` file (sample format in `pkg/commands.db.sample`). The local validation database has 128 rows: 122 load through the existing custom-command loader (6 names conflict with built-in commands and are skipped by that loader), and all 122 public commands become eligible for bots, including the apostrophe-safe `roll` (`Rock'n_Roll_is_King.wav`) sound path. Bot commands are never required for the AI itself.
 
-## Message database (800 messages)
+## Message database (2400 messages, 2000 obscene)
 
-Every language has 100 clean, 50 mild and 50 strong messages (200 per language; 800 total). Each message has a unique code, a unique ASCII text and a profanity tier. Messages contain no ET color codes, quotes, backslashes or non-ASCII characters.
+Every language has 100 clean, 250 mild and 250 strong messages (600 per language; 2400 total). Of these, 2000 are obscene (mild + strong) and 400 are clean. Each message has a unique code, a unique ASCII text and a profanity tier (`C`/`M`/`S`). Messages contain no ET color codes, quotes, backslashes or non-ASCII characters.
 
-| Language | Code | Clean | Mild | Strong | Total |
-| --- | --- | ---: | ---: | ---: | ---: |
-| English | `EN` | 100 | 50 | 50 | 200 |
-| Romanian | `RO` | 100 | 50 | 50 | 200 |
-| Hungarian | `HU` | 100 | 50 | 50 | 200 |
-| Polish | `PL` | 100 | 50 | 50 | 200 |
+| Language | Code | Clean | Mild | Strong | Obscene | Total |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| English | `EN` | 100 | 250 | 250 | 500 | 600 |
+| Romanian | `RO` | 100 | 250 | 250 | 500 | 600 |
+| Hungarian | `HU` | 100 | 250 | 250 | 500 | 600 |
+| Polish | `PL` | 100 | 250 | 250 | 500 | 600 |
 
-Per language, each tier has the same event-category distribution:
+Per language, the event-category distribution is:
 
 | Category | Clean | Mild | Strong | Typical events |
 | --- | ---: | ---: | ---: | --- |
-| Combat | 22 | 10 | 10 | normal kill, kill streak, headshot, knife, first blood, bounty, multikill, revenge, from downtown |
-| Death | 14 | 7 | 7 | bot death, serial victim, suicide, team kill, epic fail |
-| Explosive | 14 | 7 | 7 | Panzerfaust, mortar, rifle grenade, grenade, landmine, dynamite, Molotov, artillery, airstrike, karma |
-| Support | 10 | 5 | 5 | revive, medic request, ammo request |
-| Objective | 8 | 4 | 4 | objective pickup, capture, destruction |
-| Emote | 8 | 4 | 4 | Play Dead, dance, other emote events |
-| Round | 12 | 5 | 5 | map start/end, victory, defeat, intermission |
-| Conversation | 12 | 8 | 8 | 2-3 line bot conversations |
+| Combat | 22 | 28 | 28 | normal kill, kill streak, headshot, knife, first blood, bounty, multikill, revenge, rival kill, from downtown |
+| Death | 14 | 25 | 25 | bot death, serial victim, suicide, team kill, epic fail |
+| Explosive | 14 | 25 | 25 | Panzerfaust, mortar, rifle grenade, grenade, landmine, dynamite, Molotov, artillery, airstrike, karma |
+| Support | 10 | 19 | 19 | revive, medic request, ammo request |
+| Objective | 8 | 16 | 16 | objective pickup, capture, destruction |
+| Emote | 8 | 12 | 12 | Play Dead, dance, other emote events |
+| Round | 12 | 17 | 17 | map start/end, victory, defeat, intermission |
+| Conversation | 12 | 108 | 108 | general and contextual medicine/ammo/artillery/death/objective exchanges |
 
 ### ASCII transliteration
 
-Enemy Territory's stock bitmap font and the legacy chat parser are safest with single-byte ASCII. All 800 texts are therefore original ASCII transliterations of Romanian, Hungarian and Polish humor (for example `si`, `tine`, `hagyj`, `ut`, `zostaw` instead of diacritics). This keeps every message displayable in ET Legacy and ET 2.60b clients without requiring UTF-8 patches, external fonts or new assets. Automated tests verify that every message is unique, 3-160 bytes, printable ASCII and free of `"` and `\`.
+Enemy Territory's stock bitmap font and the legacy chat parser are safest with single-byte ASCII. All 2400 texts are therefore original ASCII transliterations of Romanian, Hungarian and Polish humor (for example `si`, `tine`, `hagyj`, `ut`, `zostaw` instead of diacritics). This keeps every message displayable in ET Legacy and ET 2.60b clients without requiring UTF-8 patches, external fonts or new assets. Automated tests verify that every message is unique, 3-160 bytes, printable ASCII and free of `"` and `\`.
 
 ## CVAR reference
 
@@ -58,9 +58,11 @@ Compiled defaults apply when a server does not execute the template; the public 
 | `g_parazitFunnyBotProfanity` | `3` | `3` | 0 clean only, 1 clean+mild, 2 clean+mild+strong, 3 clean vs obscene using the chance CVAR. |
 | `g_parazitFunnyBotProfanityChance` | `50` | `50` | Percent of obscene messages (mild/strong) when profanity mode is 3; 0 = clean only, 100 = obscene only. |
 | `g_parazitFunnyBotRotation` | `1` | `1` | 1 = shuffle-bag rotation without repeats until the eligible pool is exhausted; 0 = random selection (still avoids the immediately previous message). |
-| `g_parazitFunnyBotNoRepeat` | `50` | `50` | Recent global message history size (0-800) used for rotation/store-safe avoidance and cross-map state. |
+| `g_parazitFunnyBotNoRepeat` | `50` | `50` | Recent global message history size (0-2400) used for rotation/store-safe avoidance and cross-map state. |
 | `g_parazitFunnyBotPersonality` | `1` | `1` | 1 = enable the 16 nickname personalities; requires bit 8 in `g_parazitFunnyBots`. |
-| `g_parazitFunnyBotConversation` | `1` | `1` | 1 = enable 2-3 line bot conversations. |
+| `g_parazitFunnyBotMemory` | `1` | `1` | 1 = enable individual bot memory and rivalries (recent victims/killers, grudge hostility, `RivalKill`); 0 clears/ignores memory. |
+| `g_parazitFunnyBotEmotions` | `1` | `1` | 1 = enable bot emotions (`Neutral`/`Angry`/`Happy`/`Sad`/`Scared`/`Cocky`) that adjust reaction chance and occasional category; requires memory and live chat. |
+| `g_parazitFunnyBotConversation` | `1` | `1` | 1 = enable 2-3 line general/contextual bot conversations. |
 | `g_parazitFunnyBotConversationChance` | `15` | `15` | Conversation trigger percent (0-100). |
 | `g_parazitFunnyBotConversationDelay` | `2500` | `2500` | Natural pause between lines in ms (clamped 500-30000). |
 | `g_parazitFunnyBotNames` | `1` | `1` | 1 = assign unique colored Funny names; 0 = restore original Omni-Bot names. |
@@ -109,6 +111,15 @@ Personality is derived from a stable normalized hash/keyword match of the bot's 
 | Revenge Maniac (`RevengeManiac`) | grudge keeper | revenge, nemesis, vengeance |
 | Random Clown (`RandomClown`) | random jester | clown, random, crazy, toaster; hash fallback for other names |
 
+## Individual memory, rivalries and emotions
+
+Each bot slot keeps fixed-size, map-local memory (reset on map restart, slot reset/disconnect or `g_parazitFunnyBotMemory 0`):
+
+- **Individual memory:** a 4-entry ring of recently killed victims and a 4-entry ring of killers who recently killed the bot, plus `memory_events` and `emotion_shifts` counters. Memory drives rivalries, emotions and status/diagnostics; it is never sent to bot clients and never changes aim, navigation or target selection.
+- **Rivalries:** up to 4 rivals per bot with grudge `hostility`, `encounters` count and last encounter time. The first bot encounter records hostility 1; each repeat encounter adds 2 (threshold `>= 2` marks an active rivalry). A bot killing its active rival triggers the `RIVAL_KILL` event (priority 8, unless the kill already qualifies as `REVENGE_KILL`); `parazit_funnybot_status` reports `rivalries`, `rival_kills`, per-bot `nemesis`, active rival count and highest grudge. `g_parazitFunnyBotMemory 0` clears memory and returns to neutral behavior.
+- **Emotions:** each bot has an emotion (`Neutral`, `Angry`, `Happy`, `Sad`, `Scared`, `Cocky`) updated by real events: kills (Happy/Cocky), being killed (Scared/Angry/Sad on serial victim and epic fail), revives (Happy), grenade panic (Scared), medic/ammo requests (Scared/Angry), objectives (Happy). With `g_parazitFunnyBotEmotions 1`, emotions scale reaction chance (`Angry` 120%, `Happy` 110%, `Sad` 85%, `Scared` 70%, `Cocky` 130%, `Neutral` 100%) and give a 25% category bias on eligible events (`Happy` -> Emote, `Sad` -> Death, `Scared` -> Support, otherwise Combat). Global language/profanity rules remain authoritative.
+- **Diagnostics:** debug level 1 includes `EMOTION=... NEMESIS=...` in message lines; debug level 2 logs `MEMORY BOT=... EVENT=... OTHER=... EMOTION=... HOSTILITY=... ENCOUNTERS=...` and `EMOTION BOT=... FROM=... TO=... REASON=...`; status lists global `memory_updates`, `rivalries`, `rival_kills`, `emotion_shifts` and per-bot `emotion`, `nemesis`, `rivalries`, `memory_events`, `emotion_shifts`.
+
 ## Event coverage
 
 High-priority events (priority >= 8: round events, objective capture, objective destruction, revenge, epic fail, serial victim, medic revive, Play Dead) bypass the global action interval but still respect per-bot cooldown (except gesture follow-up events), minute cap and probability rules. Round events ignore the random chance. The table lists every defined event and whether the running code has a real trigger.
@@ -122,6 +133,7 @@ High-priority events (priority >= 8: round events, objective capture, objective 
 | `SUICIDE` | Non-explosive `MOD_SUICIDE` (or unattributed non-enemy death) | Explosive self-deaths use Karma. |
 | `TEAM_KILL` | Bot victim killed by a same-team client | Explains friendly fire / reflected damage. |
 | `REVENGE_KILL` | Bot killer kills its recorded last killer | Map-round tracked, cleared on slot reset. |
+| `RIVAL_KILL` | Bot killer eliminates a bot/player with an active rivalry (hostility >= 2) | Requires `g_parazitFunnyBotMemory 1`; priority 8; `REVENGE_KILL` takes precedence when both apply. |
 | `FIRST_BLOOD` | First bot-involved enemy kill on the map | Map-local tracking; if humans trade the very first kills before bots engage, the first bot-involved enemy kill is counted. |
 | `BOUNTY_KILL` | Bot killer eliminates the active `g_parazitBounty` target on a normal kill | Uses existing bounty state; no duplicate bounty system. |
 | `MULTIKILL` | Bot killer has `pers.multikills >= 2` on normal-kill path | Uses engine multikill counter. |
@@ -148,7 +160,7 @@ High-priority events (priority >= 8: round events, objective capture, objective 
 | `OBJECTIVE_CAPTURE` | `team_WOLF_checkpoint` capture/reclaim/neutralize or hold capture | Tested live on `radar`. |
 | `OBJECTIVE_DESTRUCTION` | `func_explosive` destroyed by `MOD_DYNAMITE`, or `func_constructible` destroyed by a player | Tested live with a bot attacker and real explosion events. |
 | `PLAY_DEAD` | Bot native Play Dead actually activated | Follow-up gesture line; bypasses per-bot kill-chat cooldown but respects minute cap/chance. |
-| `BANANA_TRAP` | **No trigger** | The current PARAZIT/ET source has no banana-trap mechanic. Messages remain in the 800-line database for future compatibility, but no trigger was invented. |
+| `BANANA_TRAP` | **No trigger** | The current PARAZIT/ET source has no banana-trap mechanic. Messages remain in the 2400-line database for future compatibility, but no trigger was invented. |
 | `GHOST_MODE` | **No trigger** | No ghost-mode gameplay mechanic exists in the current source; messages remain reserved and are not emitted. |
 | `DANCE_MODE` | Completed bot dance gesture (lean-left, lean-right, jump) | Follow-up line with the same rules as Play Dead. |
 | `MAP_START` | ~5 s after playing starts with >=2 bots and a human present | Once per map; uses normal global interval. |
@@ -156,11 +168,15 @@ High-priority events (priority >= 8: round events, objective capture, objective 
 | `VICTORY` | Round end, winning-team bot | Bypasses global interval; chance ignored. |
 | `DEFEAT` | Round end, losing-team bot | Same. |
 | `INTERMISSION` | Round end, random additional bot | Same; recap follows separately. |
-| `BOT_TO_BOT_CONVERSATION` | 2-3 line scripted exchange (`CONVERSATION_START`) | Same language and profanity tier for every line; natural pause; no mixed languages. |
+| `BOT_TO_BOT_CONVERSATION` | 2-3 line scripted exchange (`CONVERSATION_START`) | Same language and profanity tier for every line; natural pause; no mixed languages; context matched to medic/ammo/artillery/death/objective triggers. |
 
-## Short conversations
+## Interactive and contextual conversations (400 scripts)
 
-Conversations use 40 scripts (10 per language: 4 clean, 3 mild, 3 strong; lengths 2 or 3 lines, 112 conversation lines total). Each script is selected only from the configured language (mixed rotates balanced languages) and profanity tier; lines are never mixed between languages. The first line comes from the bot associated with the death event; the second bot alternates for line 2/3. Lines are sent through the normal chat serializer to human recipients only, honor ignore/mute lists, and never enter admin/RCON command parsing or Omni-Bot chat hooks. Conversations pause for disabled/archive states, respect global action interval and the sliding minute cap, cancel cleanly if a speaker disconnects/spectates/dies or the mode/language changes, and log `CONVERSATION=START` / `CONVERSATION=END`.
+Conversations use 400 scripts (100 per language: 4 clean + 3 general mild + 45 contextual mild + 3 general strong + 45 contextual strong): 832 scripted lines total, with 2 or 3 alternating lines per script. Each script is selected only from the configured language (mixed rotates balanced languages) and profanity tier; lines are never mixed between languages.
+
+- **Contexts:** `Medic`, `Ammo`, `Artillery`, `Death` and `Objective` contextual pools are triggered by real events: bot Medic/Ammo voice requests, artillery kills (or `MOD_ARTY`), deaths/kills, and objective pickup/capture/destruction. Each contextual context provides 9 two-line exchanges per profanity tier (mild/strong), per language; clean and unavailable tiers fall back to the general scripts (`General`) in the same language/tier. The old general two/three-line scripts remain available for any death/event trigger.
+- **Interaction:** the first line is spoken by the triggering bot; the second bot alternates for lines 2/3 with natural pauses (`g_parazitFunnyBotConversationDelay`), using one script per conversation and rotation bags keyed by language/profanity/context so scripts do not repeat prematurely.
+- **Safety:** lines are sent through the normal chat serializer to human recipients only, honor ignore/mute lists, and never enter admin/RCON command parsing or Omni-Bot chat hooks. Conversations pause for disabled/archive states, respect global action interval and the sliding minute cap, cancel cleanly if a speaker disconnects/spectates/dies or the mode/language changes, and log `CONVERSATION=START ... CONTEXT_TYPE=...` / `CONVERSATION=END`.
 
 ## Public Funny commands and sounds
 
@@ -189,6 +205,16 @@ The three PARAZIT-CLAN voice-chat categories opened with V are available to bots
 - Runtime on ET Legacy 2.86.2 verified category #1 `g1` ("Big Gun"), category #2 `53` ("This Is My Church") and category #3 `n14` ("TNT") sent by bots through `voice:` and displayed in the client log/HUD (`[skipnotify]` voice line shows the original `.voice` chat text).
 - External media limitation: in the supplied unchanged `z_prz_2027_sound.pk3` / `z_parazit_media.3.2.6.pk3`, 21 of the 57 referenced WAV paths are absent (including all 19 category #3 audio paths and `g12`, `08-2`); their `.voice` chat text still displays, but those entries produce no audible clip. The mod does not fabricate or bundle those assets; audible playback for all entries remains **NOT TESTED** until the media package supplies them.
 
+## Sound registration and NCS synchronization (4.0.5 audio regression fix)
+
+The automatic/player Funny command sound path relies on sound configstrings stored in the NCS private configstring transport (`NCS_SOUNDS`, `CS_SOUNDS`, `MAX_SOUNDS=256`) and streamed to connected clients in bounded `ncs` blocks confirmed by `ncsblock` -> `ncsack` (`ncsproto=1`).
+
+- **Root cause of the silent-sound regression:** `ncsblock` carried `level.startTime` as its epoch. On an initial map load `level.startTime` is `0`; the client's parser requires a positive epoch (`epoch > 0 && sequence > 0`), so it rejected `ncsblock 0 <seq>` and never sent `ncsack`. The server waited indefinitely for the ACK, stopped sending the NCS sound table, and every `EV_GLOBAL_CLIENT_SOUND` arrived with an empty configstring (`path=""`, `cgs.gameSounds[index]==0`) and handle `0`. Chat still displayed because it does not depend on NCS, while bot commands logged `SOUND_STATUS=TRIGGERED` even though no sound was registered on the client. After `map_restart` or a later map change `level.startTime` was normally non-zero, which is why manual tests there could succeed and the failure looked intermittent.
+- **Fix:** all `ncsblock` sends (initial block and retry marker) and the server `ncsack` validation now use `ParazitNcsEpoch(level.startTime) = startTime >= 0 ? startTime + 1 : 1` (`src/bgame/ncs_transport.h`), so the initial map epoch is `1` and never zero. `G_ProcessPendingCommands` still sends the complete bounded NCS/XCS window and waits for the client's ACK before the next block. The existing sound transport (`G_SoundIndex`/`G_FindConfigstringIndex`, cached 224-asset table, `EV_GLOBAL_CLIENT_SOUND` per-target event) and chat transport were kept unchanged.
+- **Sync gate:** `FunnyClientNcsReady()` now prevents bot sound/command execution while a target human's NCS/XCS initial sync is still pending (for example immediately after connect, reconnect, `map_restart` or map change), logging `REASON=client_sync_pending` and the `sync_pending` skip counter instead of emitting a silent event. Clean/ignored/muted target and atomic quota checks are unchanged.
+- **Diagnostics:** client sound diagnostics are opt-in via `cg_parazitSoundDebug 1` (default `0`, `src/cgame/cg_main.cpp`). When enabled, the client logs `[PARAZIT-SOUND-DEBUG]` lines for `NCS_SOUND` registration (`index`, `path`, `handle`), `NCSBLOCK`/`NCSACK_SENT`, `GLOBAL_SOUND` and `GLOBAL_CLIENT_SOUND` events, allowing verification of non-zero handles and resolved paths without changing audio behavior. The server keeps its existing `EVENT=COMMAND_INSTRUCTION` logs; `NCSBLOCK`/`NCSACK` protocol remains unchanged apart from the positive epoch.
+- **Tests:** `parazit_ncs_transport_test` asserts positive epochs including `startTime=0`; `tests/parazit_funny_regression_test.py` guards the epoch, sync gate and opt-in client debug cvar. Local isolated ET Legacy validation (real client, 12 bots 6/6) confirmed sound + HUD chat for player and bot commands on initial connect, reconnect, `map_restart` and map changes.
+
 ## Play Dead (native emote)
 
 - Works for both human players (`/playdead` or bound command) and bots. `g_playDead 1` is required; bots additionally need bit 16 + `g_parazitFunnyBotPlayDead 1`.
@@ -204,20 +230,21 @@ The three PARAZIT-CLAN voice-chat categories opened with V are available to bots
 - Per-bot gesture cooldown 30 s, command cooldown 30 s, sound cooldown 60 s; global command/sound intervals 1-120 s; conversation pauses use global interval and minute cap.
 - High-priority events (priority >= 8) and round events bypass the global action interval. `PlayDead`/`DanceMode` follow-up lines bypass only the per-bot chat cooldown; every other gate still applies.
 - Fixed-size arrays for per-slot state, 256-command/224-unique-sound cache, 57-entry Gavrila voice table and minute ring; no per-frame heap allocation in normal operation; logging only when `g_parazitFunnyBotDebug > 0`; no extra network messages to bots (sounds are sent to eligible humans only via one temp entity; voice macros use the existing voice-chat path).
-- 60-minute stability validation with 12 Omni-Bot players, real ET Legacy client, two or more map changes/intermissions and default template values is recorded in `TEST_REPORT_4.0.5.md` (see repository root).
+- 15-minute stability validation with exactly 12 Omni-Bot players (6 Axis / 6 Allies), real ET Legacy client, at least two forced map changes/intermissions and default template values is recorded in `TEST_REPORT_4.0.5.md` (see repository root).
 
 ## Diagnostics and debug format
 
-`parazit_funnybot_status` (server console/RCON) prints version `4.0.5`, flags/modes, clamped tuning, content/audio counts, client distribution, event/action/skip counters (including `voice_sounds`), round state and one line per bot (name, team, personality, kills/deaths, last killer, hop/gesture/feign state, chat/command/sound/Play Dead cooldowns).
+`parazit_funnybot_status` (server console/RCON) prints version `4.0.5`, flags/modes, clamped tuning (including `memory` and `emotions`), content counts (`messages=2400`, `obscene=2000`, `conversations=400`), audio counts, client distribution, event/action/skip counters (including `voice_sounds`, `memory_updates`, `rivalries`, `rival_kills`, `emotion_shifts`), round state and one line per bot (name, team, personality, `emotion`, `nemesis`, active `rivalries`, `memory_events`, `emotion_shifts`, kills/deaths, last killer, hop/gesture/feign state, chat/command/sound/Play Dead cooldowns).
 
 With `g_parazitFunnyBotDebug 1` or `2`, `[PARAZIT-FUNNY]` lines use these consistent fields:
 
-- Message: `BOT="name" PERSONALITY=... EVENT=... LANG=... MESSAGE_ID=... PROFANITY=CLEAN|MILD|STRONG ROTATION=OK|OFF DUPLICATE=NO|YES CHANCE=n COOLDOWN=ms PLAYDEAD=0|1 CONVERSATION=0|1 COMMAND=- SOUND=- CONTEXT=... MESSAGE="..."`
+- Message: `BOT="name" PERSONALITY=... EMOTION=... NEMESIS=n EVENT=... LANG=... MESSAGE_ID=... PROFANITY=CLEAN|MILD|STRONG ROTATION=OK|OFF DUPLICATE=NO|YES CHANCE=n COOLDOWN=ms PLAYDEAD=0|1 CONVERSATION=0|1 COMMAND=- SOUND=- CONTEXT=... MESSAGE="..."`
 - Command: `BOT="name" PERSONALITY=... EVENT=COMMAND COMMAND=!name STATUS=EXECUTED INSTRUCTIONS=total EXECUTED=n SOUND=path SOUND_STATUS=TRIGGERED|DISABLED CHAT=0|1 CHAT_BLOCKED=0 CHANCE=n TARGET=slot CONTEXT=...` plus one `EVENT=COMMAND_INSTRUCTION ... INSTRUCTION=n TYPE=SOUND|CHAT STATUS=EXECUTED|SKIPPED ...` line per instruction and `COMMAND_CHAT=!name MESSAGE="..."` for the first chat.
 - Sound: `BOT="name" PERSONALITY=... EVENT=GAVRILA_VOICE CATEGORY=#1|#2|#3 SUBMENU=... VOICE_ID=... MODE=ALL|TEAM STATUS=TRIGGERED CHANCE=n TARGETS=n CONTEXT=...`; legacy sound-only fallback (commands disabled) logs `EVENT_SOUND=... STATUS=TRIGGERED`.
 - Block: `BLOCK=<type> BOT/SLOT=... REASON=...` with cooldown/interval/limit values; debug level 2 includes chance, cooldown, busy, unsafe, stale, no-human/target, minute-quota and Play Dead detail.
 - Play Dead: `PLAYDEAD BOT_SLOT=n STATUS=ACTIVATED|EXIT_REQUESTED|DEACTIVATED REASON=...`
-- Conversation: `CONVERSATION=START BOT_A=... BOT_B=... LANG=... PROFANITY=... LINES=... DELAY=... ROTATION=... CONTEXT=...`, per-line `EVENT=BOT_TO_BOT_CONVERSATION ... LINE=x/y`, and `CONVERSATION=END REASON=... LINES=... LANG=...`
+- Conversation: `CONVERSATION=START BOT_A=... BOT_B=... LANG=... PROFANITY=... LINES=... DELAY=... ROTATION=... CONTEXT=... CONTEXT_TYPE=MEDIC|AMMO|ARTILLERY|DEATH|OBJECTIVE|GENERAL`, per-line `EVENT=BOT_TO_BOT_CONVERSATION ... CONTEXT_TYPE=... LINE=x/y`, and `CONVERSATION=END REASON=... LINES=... LANG=...`
+- Memory/emotions: `MEMORY BOT=... EVENT=... OTHER=... EMOTION=... HOSTILITY=... ENCOUNTERS=...`, `EMOTION BOT=... FROM=... TO=... REASON=...`, `MEMORY_CLEARED REASON=memory_cvar_disabled`.
 - Names/modes/state: `NAMES BOT_SLOT=... ACTION=ASSIGN|RESTORE ...`, `MODES_CHANGED ...`, `SOUNDS_PREPARED COUNT=... ASSETS=... DADA=1 LIMIT=256`, `SELECTOR_STATE RESTORED ...`.
 
 ## Eight configuration examples
@@ -235,6 +262,8 @@ set g_parazitFunnyBotProfanity "3"
 set g_parazitFunnyBotProfanityChance "50"
 set g_parazitFunnyBotRotation "1"
 set g_parazitFunnyBotNoRepeat "50"
+set g_parazitFunnyBotMemory "1"
+set g_parazitFunnyBotEmotions "1"
 set g_parazitFunnyBotConversation "1"
 set g_parazitFunnyBotConversationChance "15"
 set g_parazitFunnyBotConversationDelay "2500"
@@ -339,5 +368,5 @@ Diagnostics at these last values are intentionally verbose; use them only on an 
 1. Back up `parazit.cfg`, `commands.db`, `parazit.db`/SQLite databases, `server-private.cfg` and the existing media PK3s.
 2. Stop the server, replace the mod PK3 and platform qagame/cgame/UI modules with 4.0.5, keep or install `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` **unchanged and separate** in both server and client `parazit` directories. Do not rename or merge them into the official PK3.
 3. Update `parazit.cfg` using the 4.0.5 Funny Bot section; `parazit.cfg` template sets `g_parazitFunnyBots 63`. If upgrading from 4.0.4, note that `g_parazitFunnyBotInterval` is now the per-bot cooldown and `g_parazitFunnyBotGlobalInterval` is the global message interval.
-4. Restart the server and clients (a map restart is not enough to load new native modules on all setups). Verify `parazit_funnybot_status` reports `FunnyBot version=4.0.5`, `messages=800`, `languages=4`, `names_count=119` and `sounds_count=122` with a valid `commands.db`/sound PK3 (or a lower count without them).
+4. Restart the server and clients (a map restart is not enough to load new native modules on all setups). Verify `parazit_funnybot_status` reports `FunnyBot version=4.0.5`, `messages=2400`, `obscene=2000`, `conversations=400`, `languages=4`, `names_count=119` and `sounds_count=122` with a valid `commands.db`/sound PK3 (or a lower count without them).
 5. Optional: keep `g_parazitFunnyBotDebug 1` for one map on staging, then return it to `0`.

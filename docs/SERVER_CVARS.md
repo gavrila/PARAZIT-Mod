@@ -301,12 +301,14 @@ Latched settings take effect after a restart.
 | `g_parazitFunnyBotConversationChance` | `15` | `15` | Conversation trigger chance 0-100 percent. |
 | `g_parazitFunnyBotConversationDelay` | `2500` | `2500` | Delay between conversation lines in milliseconds (500-30000). |
 | `g_parazitFunnyBotDebug` | `0` | `0` | Funny Bot AI diagnostics: 0 off, 1 events and executed actions, 2 detailed probabilities, timers and skip reasons. Live status: parazit_funnybot_status. |
+| `g_parazitFunnyBotEmotions` | `1` | `1` | Enable bot emotions (Neutral/Angry/Happy/Sad/Scared/Cocky) influencing reaction chance and occasional message category (0 off, 1 on); requires memory enabled. |
 | `g_parazitFunnyBotGlobalInterval` | `5000` | `5000` | Minimum global interval between Funny chat messages in milliseconds (0 disables, maximum 60000). |
 | `g_parazitFunnyBotInterval` | `20000` | `20000` | Per-bot live chat interval in milliseconds (1000-120000); the global message interval is g_parazitFunnyBotGlobalInterval. |
 | `g_parazitFunnyBotLanguage` | `5` | `5` | Funny message language: 0 disabled, 1 English, 2 Romanian, 3 Hungarian, 4 Polish, 5 mixed languages with balanced selection. |
 | `g_parazitFunnyBotMaxMessagesPerMinute` | `12` | `12` | Sliding one-minute cap on Funny messages (0 disables, 1-120; default 12). |
+| `g_parazitFunnyBotMemory` | `1` | `1` | Enable individual bot memory and rivalries (0 off, 1 on); tracks recent victims/ killers, grudge hostility and RivalKill reactions within a map. |
 | `g_parazitFunnyBotNames` | `1` | `1` | Assign unique colored Funny names from the 119-name pool to bots (0 keep Omni-Bot names, 1 enabled). |
-| `g_parazitFunnyBotNoRepeat` | `50` | `50` | Global recent-message history size used by rotation to avoid repeats (0-800). |
+| `g_parazitFunnyBotNoRepeat` | `50` | `50` | Global recent-message history size used by rotation to avoid repeats (0-2400). |
 | `g_parazitFunnyBotPersonality` | `1` | `1` | Enable 16 Funny Bot personality profiles (0 off, 1 on); bit 8 of g_parazitFunnyBots must also be enabled. |
 | `g_parazitFunnyBotPlayDead` | `1` | `1` | Allow bots to use the native Play Dead emote when g_playDead is enabled (0 off, 1 on). |
 | `g_parazitFunnyBotPlayDeadChance` | `15` | `15` | Bot Play Dead trigger chance 0-100 percent. |

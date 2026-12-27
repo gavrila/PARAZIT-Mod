@@ -832,6 +832,10 @@ static void CG_NcsResourceRegister( int ncsIndex ) {
 			else
 				cgs.gameSounds[ ncsIndex - NCS_SOUNDS ] = trap_S_RegisterSound( data, qfalse );
 		}
+		if ( cg_parazitSoundDebug.integer ) {
+			CG_Printf("[PARAZIT-SOUND-DEBUG] event=NCS_SOUND index=%d path=\"%s\" handle=%d time=%d\n",
+				ncsIndex - NCS_SOUNDS, data, cgs.gameSounds[ ncsIndex - NCS_SOUNDS ], cg.time);
+		}
 		return;
 	}
 	if ( ncsIndex >= NCS_SHADERS && ncsIndex < NCS_SHADERS + MAX_CS_SHADERS ) {
@@ -2860,6 +2864,14 @@ static void CG_ServerCommand( void ) {
         return;
     }
     if (!Q_stricmp(cmd, "ncsblock")) {
+        char debugEpoch[24] = "";
+        char debugSequence[24] = "";
+        if (cg_parazitSoundDebug.integer) {
+            if (trap_Argc() > 1) Q_strncpyz(debugEpoch, CG_Argv(1), sizeof(debugEpoch));
+            if (trap_Argc() > 2) Q_strncpyz(debugSequence, CG_Argv(2), sizeof(debugSequence));
+            CG_Printf("[PARAZIT-SOUND-DEBUG] event=NCSBLOCK argc=%d epoch=\"%s\" sequence=\"%s\"\n",
+                trap_Argc(), debugEpoch, debugSequence);
+        }
         if (trap_Argc() == 3) {
             const int epoch = ParazitNcsParseRequest(CG_Argv(1));
             const int sequence = ParazitNcsParseRequest(CG_Argv(2));
@@ -2869,6 +2881,11 @@ static void CG_ServerCommand( void ) {
                 cgs.ncsAckTime = trap_Milliseconds();
                 cgs.ncsAckRetries = 0;
                 trap_SendClientCommand(va("ncsack %d %d", epoch, sequence));
+                if (cg_parazitSoundDebug.integer) {
+                    CG_Printf("[PARAZIT-SOUND-DEBUG] event=NCSACK_SENT epoch=%d sequence=%d\n", epoch, sequence);
+                }
+            } else if (cg_parazitSoundDebug.integer) {
+                CG_Printf("[PARAZIT-SOUND-DEBUG] event=NCSBLOCK_REJECTED epoch=%d sequence=%d\n", epoch, sequence);
             }
         }
         return;

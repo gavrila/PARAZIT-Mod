@@ -18,7 +18,8 @@ int main() {
     assert(DebugLevel(-1) == 0 && DebugLevel(1) == 1 && DebugLevel(2) == 2 && DebugLevel(9) == 2);
     assert(ClampLanguage(-5) == 0 && ClampLanguage(5) == 5 && ClampLanguage(99) == 5);
     assert(ClampProfanity(-3) == 0 && ClampProfanity(3) == 3 && ClampProfanity(77) == 3);
-    assert(ClampChance(-1) == 0 && ClampChance(0) == 0 && ClampChance(100) == 100 && ClampNoRepeat(999) == 800);
+    assert(ClampChance(-1) == 0 && ClampChance(0) == 0 && ClampChance(100) == 100 && ClampNoRepeat(999) == 999 &&
+           ClampNoRepeat(9999) == 2400);
     assert(std::strcmp(LanguageCode(Language::Polish), "PL") == 0);
     assert(std::strcmp(ProfanityName(Profanity::Strong), "STRONG") == 0);
     assert(std::strcmp(EventCode(FunnyEvent::KarmaKill), "KARMA_KILL") == 0);
@@ -270,6 +271,74 @@ int main() {
     r.SetModes(7);
     assert(r.TakeGesture(4, 1, true) == GestureStep::None);
     assert(!r.AllowSound(1, 200000, 100));
+
+    // Individual memory, rivalries and emotions.
+    r.Reset(77);
+    r.SetModes(63);
+    assert(r.EmotionOf(1) == Emotion::Neutral && !r.IsRival(1, 2) && r.Nemesis(1) == -1);
+    assert(r.EmotionOf(-1) == Emotion::Neutral && !r.SetEmotion(-1, Emotion::Angry));
+    // First bot-vs-bot kill records memory, starts rivalry at hostility 1 and
+    // sets victim to Scared and killer to Happy.
+    auto km = r.EnemyKill(1, 2, true, true, false, false, 1000);
+    assert(km.newRivalry == false && km.killedRival == false);
+    assert(r.slots[1].memoryEvents == 1 && r.slots[2].memoryEvents == 1);
+    assert(r.slots[1].recentVictims[0] == 2 && r.slots[2].recentKillers[0] == 1);
+    assert(r.FindRival(1, 2) && r.FindRival(1, 2)->hostility == 1 &&
+           r.FindRival(1, 2)->encounters == 1 && r.FindRival(1, 2)->lastTime == 1000);
+    assert(r.FindRival(2, 1) && r.FindRival(2, 1)->hostility == 1);
+    assert(!r.IsRival(1, 2) && !r.AreRivals(1, 2));
+    assert(r.EmotionOf(1) == Emotion::Happy && r.EmotionOf(2) == Emotion::Scared);
+    // Second kill by the same killer establishes a mutual rivalry and reports
+    // the rival kill; the victim turns Angry, the killer stays Happy/Cocky.
+    auto km2 = r.EnemyKill(1, 2, true, true, false, false, 2000);
+    assert(km2.newRivalry && km2.killedRival);
+    assert(r.IsRival(1, 2) && r.IsRival(2, 1) && r.AreRivals(1, 2));
+    assert(r.FindRival(1, 2)->hostility == 3 && r.FindRival(1, 2)->encounters == 2);
+    assert(r.Nemesis(1) == 2 && r.Nemesis(2) == 1);
+    assert(r.EmotionOf(2) == Emotion::Angry);
+    assert(r.slots[1].recentVictims[0] == 2 && r.slots[1].recentVictims[1] == 2);
+    uint32_t shifts1 = r.slots[1].emotionShifts;
+    assert(!r.SetEmotion(1, Emotion::Happy, 2500));
+    assert(r.slots[1].emotionShifts == shifts1);
+    assert(r.SetEmotion(1, Emotion::Cocky, 2600) && r.EmotionOf(1) == Emotion::Cocky);
+    assert(r.slots[1].emotionShifts == shifts1 + 1);
+    // Revive and other deaths update emotion and memory; a revived bot becomes Happy.
+    auto rv = r.Revive(3, 2, true, true, 3000);
+    assert(rv.bot == 3 && r.EmotionOf(3) == Emotion::Happy && r.EmotionOf(2) == Emotion::Happy);
+    assert(r.slots[3].memoryEvents == 1 && r.slots[2].memoryEvents == 3);
+    auto od = r.OtherDeath(4, true, 4000);
+    assert(od.reaction == Reaction::EpicFail && r.EmotionOf(4) == Emotion::Sad);
+    r.OtherDeath(5, false, 4100);
+    assert(r.EmotionOf(5) == Emotion::Angry);
+    // Rival entries are bounded and keep the strongest grudge.
+    r.Reset(78);
+    r.SetModes(63);
+    for (int other = 10; other < 15; ++other) {
+        r.EnemyKill(1, other, true, true, false, false, 1000 + other);
+        r.EnemyKill(1, other, true, true, false, false, 2000 + other);
+    }
+    assert(r.IsRival(1, 14) && r.FindRival(1, 14)->hostility == 3);
+    int rivalCount = 0;
+    for (const auto& rv2 : r.slots[1].rivals) if (rv2.bot >= 0) ++rivalCount;
+    assert(rivalCount == 4);
+    for (const auto& rv2 : r.slots[1].rivals) assert(rv2.bot >= 0 && rv2.hostility == 3);
+    // Resetting a slot removes it from everyone else's memory/rival list and
+    // mode 0 clears memory; ClearAllMemory clears memory while keeping cooldowns.
+    r.EnemyKill(1, 20, true, true, false, false, 5000);
+    r.EnemyKill(1, 20, true, true, false, false, 5100);
+    assert(r.IsRival(1, 20));
+    r.ResetSlot(20);
+    assert(!r.IsRival(1, 20) && r.FindRival(1, 20) == nullptr);
+    for (const int recent : r.slots[1].recentVictims) assert(recent != 20);
+    assert(r.AllowSound(1, 0, 100));
+    r.ClearAllMemory();
+    assert(r.EmotionOf(1) == Emotion::Neutral && r.Nemesis(1) == -1 && r.slots[1].memoryEvents == 0);
+    assert(!r.AllowSound(1, 44999, 100)); // cooldown survives memory reset
+    r.EnemyKill(1, 20, true, true, false, false, 6000);
+    assert(r.slots[1].memoryEvents == 1);
+    r.SetModes(0);
+    assert(r.EmotionOf(1) == Emotion::Neutral && !r.IsRival(1, 20) && r.slots[1].memoryEvents == 0);
+    r.SetModes(63);
 
     // Unsigned elapsed times handle timer wrap without signed overflow.
     r.Reset(0);
