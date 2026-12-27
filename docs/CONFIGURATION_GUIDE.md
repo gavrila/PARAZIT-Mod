@@ -12,7 +12,7 @@ For the 4.0.5 Funny Bot AI, also preserve the separate external media packages `
 
 ## Funny Bot AI (4.0.5)
 
-The optional Funny Bot AI adds 800 original ASCII-safe messages (100 clean + 100 obscene per language for English, Romanian, Hungarian and Polish), 16 nickname personalities, 2-3 line conversations, 119 colored names, safe public commands/sounds and a repaired native Play Dead. Enable with `g_parazitFunnyBots 63`; compiled defaults keep the feature off. Language/profanity always take precedence over personality. Event coverage, material limitations (BananaTrap/GhostMode have no active mechanic and are never triggered), anti-spam limits, external media dependencies, diagnostics (`parazit_funnybot_status`) and eight ready-to-use configurations are documented in [FUNNY_BOT.md](FUNNY_BOT.md).
+The optional Funny Bot AI adds 2400 original ASCII-safe messages (100 clean + 250 mild + 250 strong per language for English, Romanian, Hungarian and Polish; 2000 obscene), 16 nickname personalities, individual memory/rivalries/emotions, 400 interactive contextual conversations, 119 colored names, safe public commands/sounds, Gavrila Sounds #1/#2/#3 voice menus and a repaired native Play Dead. Enable with `g_parazitFunnyBots 63`; compiled defaults keep the feature off. Language/profanity always take precedence over personality. Event coverage, material limitations (BananaTrap/GhostMode have no active mechanic and are never triggered), anti-spam limits, external media dependencies, diagnostics (`parazit_funnybot_status`) and eight ready-to-use configurations are documented in [FUNNY_BOT.md](FUNNY_BOT.md).
 
 ## Assigning keys
 

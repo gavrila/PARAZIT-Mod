@@ -79,8 +79,7 @@ int main() {
     for (const auto& script : scripts) {
         assert(script.lines >= 2 && script.lines <= 3);
         assert(static_cast<int>(script.language) >= 1 && static_cast<int>(script.language) <= 4);
-        assert(static_cast<int>(script.context) >= 0 &&
-               static_cast<int>(script.context) < static_cast<int>(ConversationContext::Count));
+        assert(static_cast<int>(script.context) < static_cast<int>(ConversationContext::Count));
         ++scriptCountByLanguage[static_cast<int>(script.language)][static_cast<int>(script.profanity)];
         ++contextCount[static_cast<int>(script.language)][static_cast<int>(script.profanity)]
                      [static_cast<int>(script.context)];

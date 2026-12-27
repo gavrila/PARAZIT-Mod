@@ -54,7 +54,7 @@ jobs:
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_combat_rewards_test.cpp -o "$RUNNER_TEMP/parazit_combat_rewards_test"
           "$RUNNER_TEMP/parazit_combat_rewards_test"
 
-      - name: Test Funny Bot AI rules and 800-message database
+      - name: Test Funny Bot AI rules and 2400-message database
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_rules"
           "$RUNNER_TEMP/parazit_funny_bot_rules"
