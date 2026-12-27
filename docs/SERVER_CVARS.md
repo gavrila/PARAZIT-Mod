@@ -292,6 +292,9 @@ Latched settings take effect after a restart.
 | `g_parazitExplosionSlowMinDamage` | `20` | `20` | Minimum post-mitigation explosion damage that can trigger or refresh the mobility penalty (clamped to 1-100). |
 | `g_parazitExplosionSlowPercent` | `20` | `20` | Percent reduction to base player speed per explosion-penalty severity level (clamped to 0-20; total reduction capped at 60%). |
 | `g_parazitFirstBlood` | `0` | `1` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
+| `g_parazitFunnyBotChance` | `25` | `25` | Chance of an eligible live reaction or hop, 0-100 percent. Does not limit the single round recap. |
+| `g_parazitFunnyBotInterval` | `20000` | `20000` | Minimum global live bot chat interval, milliseconds (10000-120000); per-bot interval is at least 30000 ms. |
+| `g_parazitFunnyBots` | `0` | `0` | Optional Funny Bot AI flags: 1 intermission recap, 2 live chat, 4 idle celebration hop. 0 disables all; combine flags. |
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `1` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |
 | `g_parazitInjuries` | `0` | `1` | Master enable for optional arm/leg hit injuries (0: off, 1: on). Off by default. |

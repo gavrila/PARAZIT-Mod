@@ -157,6 +157,17 @@ extern vmCvar_t g_parazitMVP;
 extern vmCvar_t g_parazitPlayerReports;
 extern vmCvar_t g_parazitSuspiciousStats;
 extern vmCvar_t g_parazitEvidenceDashboard;
+// Optional, event-driven Omni-Bot personality and celebration.
+extern vmCvar_t g_parazitFunnyBots;
+extern vmCvar_t g_parazitFunnyBotChance;
+extern vmCvar_t g_parazitFunnyBotInterval;
+void G_ParazitFunnyBotReset(int seed);
+void G_ParazitFunnyBotResetSlot(int slot);
+void G_ParazitFunnyBotCancelHop(int slot);
+void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, bool headshot);
+void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd);
+void G_ParazitFunnyBotRecap();
+
 extern vmCvar_t g_parazitBestKill;
 extern vmCvar_t g_parazitBestKillCriteria;
 extern vmCvar_t g_parazitFirstBlood;

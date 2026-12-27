@@ -2105,6 +2105,7 @@ public:
 			if(_input.m_ButtonFlags.CheckFlag(BOT_BUTTON_CROUCH))
 				cmd.upmove = (char)-fMaxSpeed;
 		}
+		G_ParazitFunnyBotInput(bot, cmd);
 		trap_BotUserCommand(_client, &cmd);
 	}
 

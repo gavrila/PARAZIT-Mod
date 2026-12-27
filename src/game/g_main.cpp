@@ -618,6 +618,9 @@ vmCvar_t        g_parazitBalanceUseElo;
 vmCvar_t        g_parazitRotationUseRating;
 vmCvar_t        g_parazitMapRating;
 vmCvar_t        g_parazitPerfStats;
+vmCvar_t        g_parazitFunnyBots;
+vmCvar_t        g_parazitFunnyBotChance;
+vmCvar_t        g_parazitFunnyBotInterval;
 
 // PARAZIT 3.6.0 competitive & progression settings
 vmCvar_t        g_parazitSeasonDays;
@@ -912,6 +915,9 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitRotationUseRating, "g_parazitRotationUseRating", "0", CVAR_ARCHIVE },
     { &g_parazitMapRating, "g_parazitMapRating", "0", CVAR_ARCHIVE },
     { &g_parazitPerfStats, "g_parazitPerfStats", "0", CVAR_ARCHIVE },
+    { &g_parazitFunnyBots, "g_parazitFunnyBots", "0", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotChance, "g_parazitFunnyBotChance", "25", CVAR_ARCHIVE },
+    { &g_parazitFunnyBotInterval, "g_parazitFunnyBotInterval", "20000", CVAR_ARCHIVE },
 
     // PARAZIT 3.6.0 competitive and progression (progression storage remains opt-in via g_parazitPersistentStats)
     { &g_parazitSeasonDays, "g_parazitSeasonDays", "30", CVAR_ARCHIVE },
@@ -2500,6 +2506,7 @@ G_InitGame
 ============
 */
 void G_InitGame( int levelTime, int randomSeed, int restart ) {
+	G_ParazitFunnyBotReset(randomSeed);
 	parazitNextRandomEventTime = 0;
 	parazitRandomEventEndTime = 0;
 	parazitRandomEventType = 0;
@@ -4093,6 +4100,7 @@ void BeginIntermission( void ) {
 	G_BinocWar( qtrue );		// Binocular War
 	G_DisplayLastKill();		// Last kill of the map
 	G_LSFinalizeMap();			// Killing spree record
+	G_ParazitFunnyBotRecap();
 	MVBegin();
 }
 

@@ -977,6 +977,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 		}
 	}
 
+	G_ParazitFunnyBotDeath(attacker, self, meansOfDeath, headshot != qfalse);
 	parazit::roadmap::onPlayerKilled( attacker, self, meansOfDeath );
 }
 

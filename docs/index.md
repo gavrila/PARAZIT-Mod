@@ -80,5 +80,6 @@ DEVELOPMENT_ARCHIVE
 development/4.0.1-status
 development/4.0.2-status
 development/4.0.3-status
+development/4.0.4-status
 WIKI_NAVIGATION
 ```

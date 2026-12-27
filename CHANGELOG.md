@@ -1,5 +1,10 @@
 # PARAZIT-Mod changelog
 
+## 4.0.4 (Development — unreleased)
+
+### Added
+- Optional event-driven Funny Bot AI: contextual bot reactions to knife kills, headshots, revenge, streaks and environmental mishaps; one round recap, bounded live chat and an optional single idle celebration hop. Disabled by default, with no new assets or changes to bot combat decisions, XP, database or protocol.
+
 ## 4.0.3 (Experimental)
 
 ### Fixed

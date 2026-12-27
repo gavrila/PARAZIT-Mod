@@ -5,6 +5,7 @@
 #include <game/parazit_database.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_projectile_rules.h>
+#include <game/parazit_funny_bot_rules.h>
 #include <game/g_weaponscripts.h>
 #include <game/przac/przac_server.h>
 #include <bgame/chat_text.h>
@@ -3086,4 +3087,112 @@ void G_AntiRushPenalty( gentity_t *ent ) {
 
     trap_SendServerCommand( clientNum, "cp \"^1You tried to Rush the Objective!\n\"" );
     trap_SendServerCommand( clientNum, "chat \"^1AntiRush: ^7You tried to Rush the Objective!\"" );
+}
+
+// Funny Bot AI: fixed-size, map-local state, no extra packets to bot clients.
+namespace {
+namespace funny = parazit::funnybot;
+funny::Round<MAX_CLIENTS> funnyRound;
+bool FunnyClient(const gentity_t* ent) {
+    return ent && ent->inuse && ent->client && ent->client->pers.connected == CON_CONNECTED &&
+        ent->s.number >= 0 && ent->s.number < level.maxclients && ent->s.number < MAX_CLIENTS;
+}
+bool FunnyPlaying(const gentity_t* ent) {
+    return FunnyClient(ent) && (ent->client->sess.sessionTeam == TEAM_AXIS ||
+        ent->client->sess.sessionTeam == TEAM_ALLIES);
+}
+bool FunnyIsBot(const gentity_t* ent) {
+    return FunnyClient(ent) && (ent->r.svFlags & SVF_BOT);
+}
+bool FunnyHasHuman() {
+    for (int i = 0; i < level.numConnectedClients; ++i) {
+        const int slot = level.sortedClients[i];
+        if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) continue;
+        const auto* ent = &g_entities[slot];
+        if (FunnyClient(ent) && !FunnyIsBot(ent)) return true;
+    }
+    return false;
+}
+void FunnySay(funny::Moment moment, bool recap) {
+    if (moment.bot < 0 || moment.bot >= MAX_CLIENTS || moment.reaction == funny::Reaction::None) return;
+    auto* bot = &g_entities[moment.bot];
+    if (!FunnyPlaying(bot) || !FunnyIsBot(bot) || parazit::isClientMuted(moment.bot)) return;
+    const std::string name = std::string(recap ? "^3[Bot of the Match]^7 " : "^3[BOT]^7 ") +
+        bot->client->pers.netname + "^7: ";
+    const char* message = funny::Text(moment.reaction, moment.variant);
+    // Reuse the normal safe chat serializer and each recipient's ignore list.
+    // Do not feed generated chat back into Omni-Bot or admin command parsing.
+    for (int i = 0; i < level.numConnectedClients; ++i) {
+        const int slot = level.sortedClients[i];
+        if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) continue;
+        auto* other = &g_entities[slot];
+        if (!FunnyClient(other) || FunnyIsBot(other) ||
+            COM_BitCheck(other->client->sess.ignoreClients, moment.bot)) continue;
+        G_SayTo(bot, other, SAY_ALL, COLOR_GREEN, name, message, false);
+    }
+}
+} // namespace
+
+void G_ParazitFunnyBotReset(int seed) {
+    funnyRound.Reset(static_cast<std::uint32_t>(seed));
+}
+void G_ParazitFunnyBotResetSlot(int slot) { funnyRound.ResetSlot(slot); }
+void G_ParazitFunnyBotCancelHop(int slot) { funnyRound.CancelHop(slot); }
+
+void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, bool headshot) {
+    const int modes = funny::Modes(g_parazitFunnyBots.integer);
+    if (!modes || !FunnyPlaying(victim)) return;
+    const bool victimBot = FunnyIsBot(victim);
+    if (victimBot) funnyRound.CancelHop(victim->s.number);
+    if (cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE) return;
+    const bool killerBot = FunnyIsBot(attacker);
+    if (!victimBot && !killerBot) return;
+
+    const bool enemy = FunnyPlaying(attacker) && attacker != victim && !OnSameTeam(attacker, victim) &&
+        mod != MOD_SWITCHTEAM && mod != MOD_SUICIDE;
+    funny::Moment moment{};
+    if (enemy) {
+        moment = funnyRound.EnemyKill(attacker->s.number, victim->s.number, killerBot, victimBot,
+            mod == MOD_KNIFE || mod == MOD_THROWING_KNIFE, headshot);
+        if ((modes & funny::CelebrationHop) && killerBot && !victimBot && attacker->health > 0)
+            funnyRound.QueueHop(attacker->s.number, level.time, g_parazitFunnyBotChance.integer);
+    } else if (victimBot) {
+        const bool epicFail = (!FunnyPlaying(attacker) || attacker == victim) &&
+            (mod == MOD_FALLING || mod == MOD_WATER || mod == MOD_LAVA || mod == MOD_SLIME);
+        moment = funnyRound.OtherDeath(victim->s.number, epicFail);
+    }
+    // Bot-vs-bot moments are collected for intermission, not live spam.
+    if ((modes & funny::LiveChat) && !(killerBot && victimBot) &&
+        moment.reaction != funny::Reaction::None && (enemy || FunnyHasHuman()) &&
+        funnyRound.AllowChat(moment, level.time, g_parazitFunnyBotInterval.integer,
+                             g_parazitFunnyBotChance.integer))
+        FunnySay(moment, false);
+}
+
+void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
+    if (!(funny::Modes(g_parazitFunnyBots.integer) & funny::CelebrationHop) || !FunnyIsBot(bot)) return;
+    if (!funnyRound.HasHop(bot->s.number)) return;
+    if (!FunnyPlaying(bot) || cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE ||
+        bot->health <= 0 || bot->client->ps.pm_type != PM_NORMAL ||
+        (bot->client->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW | PMF_TIME_LOCKPLAYER))) {
+        funnyRound.CancelHop(bot->s.number);
+        return;
+    }
+    const auto& ps = bot->client->ps;
+    // Never override a movement/attack/use/reload/aim decision. Only add one
+    // jump to a strictly idle, standing, dry, unmounted, non-carrier bot.
+    const bool safe = cmd.buttons == 0 && cmd.wbuttons == 0 && cmd.forwardmove == 0 &&
+        cmd.rightmove == 0 && cmd.upmove == 0 && cmd.weapon == ps.weapon &&
+        ps.weaponstate == WEAPON_READY && ps.groundEntityNum != ENTITYNUM_NONE &&
+        !(ps.pm_flags & PMF_DUCKED) && !(ps.eFlags & EF_PRONE) && !BG_PlayerMounted(ps.eFlags) &&
+        !bot->active && bot->waterlevel == 0 && !ps.powerups[PW_REDFLAG] &&
+        !ps.powerups[PW_BLUEFLAG] && (static_cast<std::int64_t>(level.time) -
+            bot->client->lasthurt_time >= 2000);
+    if (funnyRound.TakeHop(bot->s.number, level.time, safe))
+        cmd.upmove = 127;
+}
+
+void G_ParazitFunnyBotRecap() {
+    const auto moment = funnyRound.Finish((funny::Modes(g_parazitFunnyBots.integer) & funny::Recap) != 0);
+    if (moment.reaction != funny::Reaction::None && FunnyHasHuman()) FunnySay(moment, true);
 }

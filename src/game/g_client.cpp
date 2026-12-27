@@ -2251,6 +2251,7 @@ restarts.
 bool
 ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot ) {
     SEngine::clearClientDrop(clientNum);
+    G_ParazitFunnyBotResetSlot(clientNum);
     string deferredRejection;
     parazit::ReviewResetSlot(clientNum);
     antirush::clientReset(clientNum);
@@ -3493,6 +3494,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	// Call Lua et_ClientSpawn callback
 	// Note: teamChange and restoreHealth are set to qfalse for now
 	G_LuaHook_ClientSpawn(ent - g_entities, revived, qfalse, qfalse);
+	G_ParazitFunnyBotCancelHop(ent - g_entities);
 	parazit::roadmap::onClientSpawn(ent);
 }
 
@@ -3520,6 +3522,7 @@ void G_ClearRevengeTargets( int clientNum ) {
 }
 
 void ClientDisconnect( int clientNum ) {
+    G_ParazitFunnyBotResetSlot(clientNum);
     SEngine::clearClientDrop(clientNum);
     parazit::ReviewResetSlot(clientNum);
 	G_ClearRevengeTargets(clientNum);
