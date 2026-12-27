@@ -1792,6 +1792,9 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 	// do the damage
 	if( take ) {
 		targ->health -= take;
+        if (take > 0 && targ->health > 0 && (mod == MOD_GRENADE || mod == MOD_GRENADE_LAUNCHER ||
+            mod == MOD_GRENADE_PINEAPPLE || mod == MOD_GPG40 || mod == MOD_M7))
+            G_ParazitFunnyBotGrenadeHit(attacker, targ);
 
 		// Gordon: don't ever gib POWS
 		if( ( targ->health <= 0 ) && ( targ->r.svFlags & SVF_POW ) ) {

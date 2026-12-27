@@ -2971,6 +2971,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
     G_InitMapRecords();
     antirush::init();
     parazit::roadmap::onGameInit();
+    G_ParazitFunnyBotPrepareSounds();
 
 	// Clear NCS dirty flags from init-time model/sound/shader registration.
 	// Each connecting client receives full NCS data via deferred G_ProcessPendingCommands.

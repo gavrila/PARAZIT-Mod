@@ -288,7 +288,8 @@ set g_parazitRotationMinAge            "3"
 set g_parazitRotationWeights           ""
 set g_parazitRotationPopularity        "1"
 set g_parazitBotTarget                 "12"
-// Funny Bot AI: 1 round recap, 2 live chat, 4 idle hop; add flags (0 off).
+// Funny Bot AI: 1 recap, 2 live chat, 4 idle hop, 8 personalities,
+// 16 safe gestures/grenade panic, 32 public custom sounds (next map); add flags (0 off).
 set g_parazitFunnyBots                 "0"
 set g_parazitFunnyBotChance            "25"
 set g_parazitFunnyBotInterval          "20000"

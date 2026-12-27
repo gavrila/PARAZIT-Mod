@@ -3,6 +3,8 @@
 ## 4.0.4 (Development — unreleased)
 
 ### Added
+- Expand Funny Bot AI with eight stable nickname-based personalities, context-sensitive rage/surrender/panic messages, bounded idle dance and crouch-salute gestures, and opt-in native play-dead emotes when the server already allows play-dead. Never replace an active combat/navigation command or gain an AI combat advantage.
+- Optional public custom-command WAV effects: prefer !dada on a human killing a bot; choose other approved sounds on bot victories. Validate level zero, single literal playsound syntax, asset existence and bounded registration at map load; use only the selected sound effect for the involved human, without executing command strings or admin actions.
 - Funny Bot AI now reacts to successful teammate revives (medic and thank-you messages), with live support chat sent only to the involved human teammate and the existing shared chat budget.
 - Optional event-driven Funny Bot AI: contextual bot reactions to knife kills, headshots, revenge, streaks and environmental mishaps; one round recap, bounded live chat and an optional single idle celebration hop. Disabled by default, with no new assets or changes to bot combat decisions, XP, database or protocol.
 

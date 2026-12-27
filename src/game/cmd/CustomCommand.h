@@ -14,6 +14,7 @@ public:
     ~CustomCommand();
 
     bool hasPermission( const Context& txt );
+    string publicFunnySoundPath() const;
 
 protected:
     PostAction doExecute( Context& txt );

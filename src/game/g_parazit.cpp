@@ -6,6 +6,7 @@
 #include <game/parazit_globals.h>
 #include <game/parazit_projectile_rules.h>
 #include <game/parazit_funny_bot_rules.h>
+#include <game/cmd/CustomCommand.h>
 #include <game/g_weaponscripts.h>
 #include <game/przac/przac_server.h>
 #include <bgame/chat_text.h>
@@ -3093,6 +3094,37 @@ void G_AntiRushPenalty( gentity_t *ent ) {
 namespace {
 namespace funny = parazit::funnybot;
 funny::Round<MAX_CLIENTS> funnyRound;
+struct FunnySoundEntry { std::string name, path; int index = 0; };
+std::array<FunnySoundEntry, 16> funnySounds;
+unsigned int funnySoundCount = 0;
+int funnyDada = -1;
+std::string FunnyPublicSound(const std::string& name) {
+    auto* entry = cmd::commandForName(name);
+    if (!entry || entry->_privilege._type != Privilege::TYPE_CUSTOM) return {};
+    return static_cast<cmd::CustomCommand*>(entry)->publicFunnySoundPath();
+}
+void FunnyRegisterSound(const std::string& name) {
+    if (funnySoundCount >= funnySounds.size() || name.size() > 32) return;
+    const auto path = FunnyPublicSound(name);
+    if (path.empty()) return;
+    for (unsigned int i = 0; i < funnySoundCount; ++i)
+        if (funnySounds[i].path == path) return;
+    fileHandle_t file = 0;
+    const int size = trap_FS_FOpenFile(path.c_str(), &file, FS_READ);
+    if (file) trap_FS_FCloseFile(file);
+    if (size <= 0 || !file || size > 2 * 1024 * 1024) return;
+    int index = G_FindConfigstringIndex(path.c_str(), CS_SOUNDS, MAX_SOUNDS, qfalse);
+    if (!index) {
+        // Leave map/weapon sounds room; G_SoundIndex otherwise errors at capacity.
+        int freeIndex = 1;
+        while (freeIndex < MAX_SOUNDS && level.ncs[NCS_SOUNDS + freeIndex][0]) ++freeIndex;
+        if (freeIndex >= MAX_SOUNDS - 32) return;
+        index = G_SoundIndex(path.c_str());
+    }
+    if (!index) return;
+    if (name == "dada") funnyDada = static_cast<int>(funnySoundCount);
+    funnySounds[funnySoundCount++] = {name, path, index};
+}
 bool FunnyClient(const gentity_t* ent) {
     return ent && ent->inuse && ent->client && ent->client->pers.connected == CON_CONNECTED &&
         ent->s.number >= 0 && ent->s.number < level.maxclients && ent->s.number < MAX_CLIENTS;
@@ -3122,17 +3154,43 @@ bool FunnyCanHear(const gentity_t* other, int botSlot) {
     return FunnyClient(other) && !FunnyIsBot(other) &&
         !COM_BitCheck(other->client->sess.ignoreClients, botSlot);
 }
-void FunnySay(funny::Moment moment, bool recap, gentity_t* teammate = nullptr) {
+funny::Personality FunnyPersonality(const gentity_t* bot) {
+    return funny::PersonalityForName(bot->client->pers.netname);
+}
+int FunnyChatChance(int slot) {
+    return (funny::Modes(g_parazitFunnyBots.integer) & funny::Personalities) &&
+        slot >= 0 && slot < level.maxclients && slot < MAX_CLIENTS && FunnyIsBot(&g_entities[slot]) ?
+        funny::PersonalityChance(FunnyPersonality(&g_entities[slot]), g_parazitFunnyBotChance.integer) :
+        g_parazitFunnyBotChance.integer;
+}
+void FunnyPlaySound(int botSlot, gentity_t* human, bool preferDada) {
+    if (!(funny::Modes(g_parazitFunnyBots.integer) & funny::CustomSounds) || !funnySoundCount ||
+        !FunnyCanSpeak(botSlot) || !FunnyCanHear(human, botSlot)) return;
+    if (!funnyRound.AllowSound(botSlot, level.time, g_parazitFunnyBotChance.integer)) return;
+    const auto selected = preferDada && funnyDada >= 0 ? static_cast<unsigned int>(funnyDada) :
+        funnyRound.Next() % funnySoundCount;
+    const auto& sound = funnySounds[selected];
+    // Reloaded/deleted custom commands cannot leave a stale permission or sound mapping.
+    if (FunnyPublicSound(sound.name) != sound.path) return;
+    auto* event = G_TempEntity(human->r.currentOrigin, EV_GLOBAL_CLIENT_SOUND);
+    event->s.teamNum = human->s.number;
+    event->s.eventParm = sound.index;
+    event->r.svFlags |= SVF_SINGLECLIENT;
+    event->r.singleClient = human->s.number;
+}
+void FunnySay(funny::Moment moment, bool recap, gentity_t* recipient = nullptr) {
     if (moment.reaction == funny::Reaction::None || !FunnyCanSpeak(moment.bot)) return;
     auto* bot = &g_entities[moment.bot];
     const std::string name = std::string(recap ? "^3[Bot Moment]^7 " : "^3[BOT]^7 ") +
         bot->client->pers.netname + "^7: ";
-    const char* message = funny::Text(moment.reaction, moment.variant);
+    const char* message = (funny::Modes(g_parazitFunnyBots.integer) & funny::Personalities)
+        ? funny::PersonalityText(FunnyPersonality(bot), moment.reaction, moment.variant)
+        : funny::Text(moment.reaction, moment.variant);
     // Support reactions are private to the human teammate who participated.
     // Never reveal a revive to the opposing team or send a command to a bot.
-    if (teammate) {
-        if (FunnyCanHear(teammate, moment.bot) && OnSameTeam(bot, teammate))
-            G_SayTo(bot, teammate, SAY_TEAM, COLOR_GREEN, name, message, false);
+    if (recipient) {
+        if (FunnyCanHear(recipient, moment.bot))
+            G_SayTo(bot, recipient, OnSameTeam(bot, recipient) ? SAY_TEAM : SAY_ALL, COLOR_GREEN, name, message, false);
         return;
     }
     // Reuse the normal safe chat serializer and each recipient's ignore list.
@@ -3149,6 +3207,15 @@ void FunnySay(funny::Moment moment, bool recap, gentity_t* teammate = nullptr) {
 
 void G_ParazitFunnyBotReset(int seed) {
     funnyRound.Reset(static_cast<std::uint32_t>(seed));
+    funnySoundCount = 0; funnyDada = -1;
+}
+void G_ParazitFunnyBotPrepareSounds() {
+    if (!(funny::Modes(g_parazitFunnyBots.integer) & funny::CustomSounds)) return;
+    FunnyRegisterSound("dada");
+    for (const auto& entry : cmd::registry) {
+        if (funnySoundCount >= funnySounds.size()) break;
+        if (entry.first != "dada") FunnyRegisterSound(entry.first);
+    }
 }
 void G_ParazitFunnyBotSyncModes() { funnyRound.SetModes(g_parazitFunnyBots.integer); }
 void G_ParazitFunnyBotResetSlot(int slot) { funnyRound.ResetSlot(slot); }
@@ -3169,8 +3236,18 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
     if (enemy) {
         moment = funnyRound.EnemyKill(attacker->s.number, victim->s.number, killerBot, victimBot,
             mod == MOD_KNIFE || mod == MOD_THROWING_KNIFE, headshot);
-        if ((modes & funny::CelebrationHop) && killerBot && !victimBot && attacker->health > 0)
-            funnyRound.QueueHop(attacker->s.number, level.time, g_parazitFunnyBotChance.integer);
+        if (killerBot && !victimBot && attacker->health > 0) {
+            if (modes & funny::Gestures) {
+                const auto p = FunnyPersonality(attacker);
+                const auto gesture = (modes & funny::Personalities) && g_playDead.integer &&
+                    (p == funny::Personality::Chicken || p == funny::Personality::Clumsy)
+                    ? funny::Gesture::FakeDeath : funny::Gesture::Dance;
+                funnyRound.QueueGesture(attacker->s.number, gesture, level.time, g_parazitFunnyBotChance.integer);
+            } else if (modes & funny::CelebrationHop)
+                funnyRound.QueueHop(attacker->s.number, level.time, g_parazitFunnyBotChance.integer);
+            FunnyPlaySound(attacker->s.number, victim, false);
+        } else if (victimBot && !killerBot)
+            FunnyPlaySound(victim->s.number, attacker, true);
     } else if (victimBot) {
         const bool epicFail = (!FunnyPlaying(attacker) || attacker == victim) &&
             (mod == MOD_FALLING || mod == MOD_WATER || mod == MOD_LAVA || mod == MOD_SLIME);
@@ -3180,47 +3257,90 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
     if ((modes & funny::LiveChat) && !(killerBot && victimBot) &&
         moment.reaction != funny::Reaction::None && (enemy || FunnyHasHuman()) &&
         funnyRound.AllowChat(moment, level.time, g_parazitFunnyBotInterval.integer,
-                             g_parazitFunnyBotChance.integer))
+                             FunnyChatChance(moment.bot)))
         FunnySay(moment, false);
 }
 
+void G_ParazitFunnyBotGrenadeHit(gentity_t* attacker, gentity_t* victim) {
+    const int modes = funny::Modes(g_parazitFunnyBots.integer);
+    if (!(modes & funny::Gestures) || !(modes & funny::LiveChat) ||
+        cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE ||
+        !FunnyIsBot(victim) || !FunnyPlaying(victim) || !FunnyPlaying(attacker) ||
+        FunnyIsBot(attacker) || OnSameTeam(attacker, victim) || attacker == victim) return;
+    const funny::Moment moment{victim->s.number, funny::Reaction::Panic, funnyRound.Next() % 3};
+    if (FunnyCanSpeak(moment.bot) && FunnyCanHear(attacker, moment.bot) &&
+        funnyRound.AllowChat(moment, level.time, g_parazitFunnyBotInterval.integer, FunnyChatChance(moment.bot)))
+        FunnySay(moment, false, attacker);
+}
 void G_ParazitFunnyBotRevive(gentity_t* medic, gentity_t* patient) {
     const int modes = funny::Modes(g_parazitFunnyBots.integer);
-    if (!(modes & (funny::Recap | funny::LiveChat)) ||
+    if (!(modes & (funny::Recap | funny::LiveChat | funny::Gestures)) ||
         cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE ||
         !FunnyPlaying(medic) || !FunnyPlaying(patient) || medic == patient ||
         !OnSameTeam(medic, patient) || patient->health <= 0) return;
     const bool medicBot = FunnyIsBot(medic), patientBot = FunnyIsBot(patient);
     if (!medicBot && !patientBot) return;
     const auto moment = funnyRound.Revive(medic->s.number, patient->s.number, medicBot, patientBot);
+    if (medicBot != patientBot && (modes & funny::Gestures))
+        funnyRound.QueueGesture(moment.bot, funny::Gesture::Salute, level.time, g_parazitFunnyBotChance.integer);
     if (!(modes & funny::LiveChat) || medicBot == patientBot) return;
     auto* teammate = medicBot ? patient : medic;
     if (FunnyCanSpeak(moment.bot) && FunnyCanHear(teammate, moment.bot) &&
         funnyRound.AllowChat(moment, level.time, g_parazitFunnyBotInterval.integer,
-                             g_parazitFunnyBotChance.integer))
+                             FunnyChatChance(moment.bot)))
         FunnySay(moment, false, teammate);
 }
 
 void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
-    if (!(funny::Modes(g_parazitFunnyBots.integer) & funny::CelebrationHop) || !FunnyIsBot(bot)) return;
-    if (!funnyRound.HasHop(bot->s.number)) return;
-    if (!FunnyPlaying(bot) || cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE ||
-        bot->health <= 0 || bot->client->ps.pm_type != PM_NORMAL ||
-        (bot->client->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW | PMF_TIME_LOCKPLAYER))) {
+    const int modes = funny::Modes(g_parazitFunnyBots.integer);
+    if (!FunnyIsBot(bot)) return;
+    auto& state = funnyRound.slots[bot->s.number];
+    if (!(modes & (funny::CelebrationHop | funny::Gestures)) && !state.funnyFeign) return;
+    if (!state.funnyFeign && !funnyRound.HasHop(bot->s.number) && state.gesture == funny::Gesture::None) return;
+    auto& ps = bot->client->ps;
+    if (!FunnyPlaying(bot) || bot->health <= 0 || (ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW))) {
         funnyRound.CancelHop(bot->s.number);
         return;
     }
-    const auto& ps = bot->client->ps;
-    // Never override a movement/attack/use/reload/aim decision. Only add one
-    // jump to a strictly idle, standing, dry, unmounted, non-carrier bot.
-    const bool safe = cmd.buttons == 0 && cmd.wbuttons == 0 && cmd.forwardmove == 0 &&
-        cmd.rightmove == 0 && cmd.upmove == 0 && cmd.weapon == ps.weapon &&
-        ps.weaponstate == WEAPON_READY && ps.groundEntityNum != ENTITYNUM_NONE &&
-        !(ps.pm_flags & PMF_DUCKED) && !(ps.eFlags & EF_PRONE) && !BG_PlayerMounted(ps.eFlags) &&
-        !bot->active && bot->waterlevel == 0 && !ps.powerups[PW_REDFLAG] &&
-        !ps.powerups[PW_BLUEFLAG] && (static_cast<std::int64_t>(level.time) -
-            bot->client->lasthurt_time >= 2000);
-    if (funnyRound.TakeHop(bot->s.number, level.time, safe))
+    const bool playing = cvars::gameState.ivalue == GS_PLAYING && level.match_pause == PAUSE_NONE;
+    const bool idle = cmd.buttons == 0 && cmd.wbuttons == 0 && cmd.forwardmove == 0 &&
+        cmd.rightmove == 0 && cmd.upmove == 0 && cmd.weapon == ps.weapon;
+    if (state.funnyFeign) {
+        if (!(ps.eFlags & EF_PLAYDEAD) && ps.pm_type != PM_PLAYDEAD) state.funnyFeign = false;
+        else if (playing && ps.pm_type == PM_NORMAL && (!idle || !(modes & funny::Gestures) ||
+            !g_playDead.integer || static_cast<std::uint32_t>(level.time) - state.feignTime >= 650u ||
+            static_cast<std::int64_t>(level.time) - bot->client->lasthurt_time < 2000)) {
+            // Existing PM_CheckPlayDead validates clearance on exit. Never overwrite
+            // EF_PLAYDEAD, hitboxes or weapon timing; retry if clearance is blocked.
+            ps.pm_type = PM_PLAYDEAD;
+        }
+        return;
+    }
+    if (!playing || ps.pm_type != PM_NORMAL || (ps.pm_flags & PMF_TIME_LOCKPLAYER)) {
+        funnyRound.CancelHop(bot->s.number);
+        return;
+    }
+    const bool safe = idle && ps.weaponstate == WEAPON_READY && ps.groundEntityNum != ENTITYNUM_NONE &&
+        !(ps.pm_flags & (PMF_DUCKED | PMF_LADDER)) && !(ps.eFlags & (EF_PRONE | EF_PLAYDEAD | EF_ZOOMING)) &&
+        !BG_PlayerMounted(ps.eFlags) && !bot->active && bot->waterlevel == 0 &&
+        !ps.powerups[PW_REDFLAG] && !ps.powerups[PW_BLUEFLAG] &&
+        static_cast<std::int64_t>(level.time) - bot->client->lasthurt_time >= 2000;
+    const auto step = funnyRound.TakeGesture(bot->s.number, level.time, safe);
+    switch (step) {
+        case funny::GestureStep::LeanLeft: cmd.wbuttons |= WBUTTON_LEANLEFT; return;
+        case funny::GestureStep::LeanRight: cmd.wbuttons |= WBUTTON_LEANRIGHT; return;
+        case funny::GestureStep::Jump: cmd.upmove = 127; return;
+        case funny::GestureStep::Crouch: cmd.upmove = -127; return;
+        case funny::GestureStep::PlayDead:
+            if (g_playDead.integer && !G_IsPoisoned(bot)) {
+                G_PlayDead(bot);
+                state.funnyFeign = ps.pm_type == PM_PLAYDEAD;
+                state.feignTime = level.time;
+            }
+            return;
+        default: break;
+    }
+    if ((modes & funny::CelebrationHop) && funnyRound.TakeHop(bot->s.number, level.time, safe))
         cmd.upmove = 127;
 }
 

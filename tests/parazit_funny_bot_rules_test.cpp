@@ -10,7 +10,7 @@
 
 using namespace parazit::funnybot;
 int main() {
-    assert(Modes(-1) == 0 && Modes(8) == 0 && Modes(7) == 7);
+    assert(Modes(-1) == 0 && Modes(64) == 0 && Modes(7) == 7 && Modes(63) == 63);
     assert(Chance(-1) == 0 && Chance(101) == 100);
     assert(Interval(0) == 10000 && Interval(999999) == 120000);
 
@@ -133,6 +133,53 @@ int main() {
         const auto m = r.EnemyKill(2, 1, false, true, false, false);
         assert((m.reaction == Reaction::SerialVictim) == (i % 3 == 0));
     }
+
+    // Stable optional personalities and literal, public sound command parsing.
+    assert(PersonalityForName("^1Toast^3Master") == PersonalityForName("^4toast^7master"));
+    assert(PersonalityForName("^1[BOT]^3Panzer^1Pizza") == Personality::CrazySoldier);
+    assert(PersonalityForName("^4[BOT]^3Chicken^3Chuck") == Personality::Chicken);
+    assert(PersonalityForName("^3Doctor^2Oops") == Personality::HeroMedic);
+    assert(PersonalityChance(Personality::Joker, 0) == 0);
+    assert(PersonalityChance(Personality::Professional, 25) == 12);
+    assert(PersonalityChance(Personality::Joker, 25) == 35);
+    assert(std::strcmp(PersonalityText(Personality::Chicken, Reaction::SerialVictim, 0),
+        Text(Reaction::Surrender, 0)) == 0);
+    assert(PublicSoundPath("playsound sound/fun/dada.wav") == "sound/fun/dada.wav");
+    assert(PublicSoundPath("  playsound \"sound/fun/dada.wav\"  ") == "sound/fun/dada.wav");
+    for (auto bad : {"!dada", "playsound sound/../bad.wav", "playsound sound/a.wav;map test",
+        "playsound sound/a.wav\nquit", "playsound [1] sound/a.wav", "playsound sound/[n].wav",
+        "playsound_env bob sound/a.wav", "playsound sound/a.wav extra", "playsound ../../a.wav",
+        "playsound sound//a.wav", "playsound sound/a.mp3", "qsay hello"})
+        assert(PublicSoundPath(bad).empty());
+
+    r.Reset(4);
+    r.SetModes(63);
+    assert(r.AllowSound(1, 0, 100));
+    assert(!r.AllowSound(2, 44999, 100));
+    assert(r.AllowSound(2, 45000, 100));
+    assert(!r.AllowSound(1, 60000, 100));
+    assert(r.AllowSound(1, 90000, 100));
+    assert(!r.AllowSound(64, 200000, 100));
+    r.QueueGesture(1, Gesture::Dance, 0, 100);
+    assert(r.TakeGesture(1, 0, true) == GestureStep::LeanLeft);
+    assert(r.TakeGesture(1, 249, true) == GestureStep::None);
+    assert(r.TakeGesture(1, 250, true) == GestureStep::LeanRight);
+    assert(r.TakeGesture(1, 500, true) == GestureStep::Jump);
+    assert(r.TakeGesture(1, 501, true) == GestureStep::None);
+    r.QueueGesture(1, Gesture::Salute, 30000, 100);
+    assert(r.TakeGesture(1, 30001, true) == GestureStep::Crouch);
+    r.QueueGesture(1, Gesture::FakeDeath, 60000, 100);
+    assert(r.TakeGesture(1, 60001, true) == GestureStep::PlayDead);
+    r.QueueGesture(2, Gesture::Dance, 60000, 100);
+    assert(r.TakeGesture(2, 60001, true) == GestureStep::LeanLeft);
+    assert(r.TakeGesture(2, 60002, false) == GestureStep::None);
+    assert(r.TakeGesture(2, 60500, true) == GestureStep::None);
+    r.QueueGesture(3, Gesture::Dance, 0, 100);
+    assert(r.TakeGesture(3, 1501, true) == GestureStep::None);
+    r.QueueGesture(4, Gesture::Dance, 0, 100);
+    r.SetModes(7);
+    assert(r.TakeGesture(4, 1, true) == GestureStep::None);
+    assert(!r.AllowSound(1, 200000, 100));
 
     // Unsigned elapsed times handle timer wrap without signed overflow.
     r.Reset(0);

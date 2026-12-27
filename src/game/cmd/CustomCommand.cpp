@@ -1,6 +1,7 @@
 #include <bgame/impl.h>
 #include <bgame/parazit_chat_shortcuts.h>
 #include <game/g_parazit.h>
+#include <game/parazit_funny_bot_rules.h>
 
 namespace cmd {
 
@@ -31,6 +32,12 @@ CustomCommand::hasPermission( const Context& txt )
 }
 
 ///////////////////////////////////////////////////////////////////////////////
+
+string CustomCommand::publicFunnySoundPath() const {
+    // Bots never execute custom command strings or inherit admin rights.
+    if (_levels.find(0) == _levels.end()) return {};
+    return string(parazit::funnybot::PublicSoundPath(_exec));
+}
 
 AbstractCommand::PostAction
 CustomCommand::doExecute( Context& txt )
