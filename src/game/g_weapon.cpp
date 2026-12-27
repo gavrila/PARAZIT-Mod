@@ -661,6 +661,9 @@ qboolean ReviveEntity(gentity_t *ent, gentity_t *traceEnt)
 		traceEnt->client->ps.pm_time = 2100;
 	}
 
+	// React only after a successful revive, never while attempting one.
+	G_ParazitFunnyBotRevive(ent, traceEnt);
+
 	// Tell the caller if we actually used a syringe
 	return usedSyringe;
 

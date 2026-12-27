@@ -3,7 +3,11 @@
 ## 4.0.4 (Development — unreleased)
 
 ### Added
+- Funny Bot AI now reacts to successful teammate revives (medic and thank-you messages), with live support chat sent only to the involved human teammate and the existing shared chat budget.
 - Optional event-driven Funny Bot AI: contextual bot reactions to knife kills, headshots, revenge, streaks and environmental mishaps; one round recap, bounded live chat and an optional single idle celebration hop. Disabled by default, with no new assets or changes to bot combat decisions, XP, database or protocol.
+
+### Fixed
+- Preserve a valid end-of-map bot moment if the leading bot disconnects or becomes ineligible. Clear disabled modes' pending state without resetting cooldowns, and keep streak reactions working after more than 100 consecutive kills/deaths.
 
 ## 4.0.3 (Experimental)
 

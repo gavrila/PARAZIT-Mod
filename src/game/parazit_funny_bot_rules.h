@@ -20,14 +20,21 @@ inline int Modes(int value) { return value < 0 ? 0 : value & 7; }
 inline int Chance(int value) { return value < 0 ? 0 : value > 100 ? 100 : value; }
 inline int Interval(int value) { return value < 10000 ? 10000 : value > 120000 ? 120000 : value; }
 
-enum class Reaction { None, Win, Headshot, Knife, Streak, SerialVictim, Revenge, EpicFail };
+enum class Reaction { None, Win, Headshot, Knife, Streak, SerialVictim, Revenge, EpicFail, Medic, Thanks };
 struct Moment {
     int bot = -1;
     Reaction reaction = Reaction::None;
     unsigned int variant = 0;
 };
 inline int Priority(Reaction r) {
-    return static_cast<int>(r);
+    // Support is more notable than an ordinary kill, but keep the rare combat
+    // moments above support rather than relying on enum numbering.
+    switch (r) {
+        case Reaction::Medic: case Reaction::Thanks: return 2;
+        case Reaction::None: return 0;
+        case Reaction::Win: return 1;
+        default: return static_cast<int>(r) + 1;
+    }
 }
 inline const char* Text(Reaction r, unsigned int variant) {
     constexpr const char* lines[][3] = {
@@ -38,10 +45,12 @@ inline const char* Text(Reaction r, unsigned int variant) {
         {"Someone turn my difficulty down.", "The toaster is on a roll.", "Temporary genius detected."},
         {"I know the respawn room by heart.", "Respawn is my cardio.", "My warranty does not cover this."},
         {"Revenge subroutine complete.", "We are even now. Probably.", "The rematch has been processed."},
-        {"Gravity one, bot zero.", "I forgot the part about landing.", "Physics has rejected my application."}
+        {"Gravity one, bot zero.", "I forgot the part about landing.", "Physics has rejected my application."},
+        {"Emergency reboot complete.", "You have been patched back in.", "Medic.exe: operation successful."},
+        {"Thanks! Reboot successful.", "My warranty has been extended.", "Back online. Thanks, medic!"}
     };
-    const int index = Priority(r);
-    return index >= 0 && index < 8 ? lines[index][variant % 3] : "";
+    const int index = static_cast<int>(r);
+    return index >= 0 && index < 10 ? lines[index][variant % 3] : "";
 }
 struct Stamp {
     std::uint32_t time = 0;
@@ -61,10 +70,11 @@ struct Round {
         Stamp chat, hop;
         bool pendingHop = false;
         std::uint32_t hopTime = 0;
+        Moment best{};
     };
     std::array<Slot, Slots> slots{};
-    Moment best{};
     Stamp globalChat{};
+    int modes = 0;
     std::uint32_t random = 1;
     bool recapSent = false;
 
@@ -78,7 +88,20 @@ struct Round {
         slots[slot] = Slot{};
         for (auto& s : slots)
             if (s.lastKiller == slot) s.lastKiller = -1;
-        if (best.bot == slot) best = Moment{};
+    }
+    void SetModes(int value) {
+        const int next = Modes(value);
+        if (modes == next) return;
+        modes = next;
+        for (auto& s : slots) {
+            if (!(modes & CelebrationHop)) s.pendingHop = false;
+            if (!(modes & Recap)) s.best = Moment{};
+            if (!modes) {
+                s.kills = s.deaths = 0;
+                s.lastKiller = -1;
+            }
+        }
+        // Keep cooldowns and recapSent across live CVAR changes.
     }
     void CancelHop(int slot) {
         if (Valid(slot)) slots[slot].pendingHop = false;
@@ -95,8 +118,9 @@ struct Round {
             Next() % 100 < static_cast<unsigned int>(Chance(chance)));
     }
     void Remember(Moment m) {
-        if (Valid(m.bot) && Priority(m.reaction) > Priority(best.reaction))
-            best = m;
+        if (!(modes & Recap) || !Valid(m.bot)) return;
+        auto& best = slots[m.bot].best;
+        if (Priority(m.reaction) > Priority(best.reaction)) best = m;
     }
     Moment EnemyKill(int killer, int victim, bool killerBot, bool victimBot,
                      bool knife, bool headshot) {
@@ -107,9 +131,9 @@ struct Round {
             auto& v = slots[victim];
             v.pendingHop = false;
             v.kills = 0;
-            if (v.deaths < 100) ++v.deaths;
+            v.deaths = (v.deaths + 1) % 3;
             v.lastKiller = killer;
-            if (v.deaths % 3 == 0) {
+            if (v.deaths == 0) {
                 result = {victim, Reaction::SerialVictim, Next() % 3};
                 Remember(result);
             }
@@ -119,14 +143,22 @@ struct Round {
             const bool revenge = k.lastKiller == victim;
             if (revenge) k.lastKiller = -1;
             k.deaths = 0;
-            if (k.kills < 100) ++k.kills;
-            const Reaction r = revenge ? Reaction::Revenge : k.kills % 3 == 0 ? Reaction::Streak :
+            k.kills = (k.kills + 1) % 3;
+            const Reaction r = revenge ? Reaction::Revenge : k.kills == 0 ? Reaction::Streak :
                 knife ? Reaction::Knife : headshot ? Reaction::Headshot : Reaction::Win;
             Moment m{killer, r, Next() % 3};
             Remember(m);
             if (Priority(m.reaction) >= Priority(result.reaction)) result = m;
         }
         return result;
+    }
+    Moment Revive(int medic, int patient, bool medicBot, bool patientBot) {
+        if (!Valid(medic) || !Valid(patient) || medic == patient || (!medicBot && !patientBot))
+            return {};
+        Moment m{medicBot ? medic : patient,
+            medicBot ? Reaction::Medic : Reaction::Thanks, Next() % 3};
+        Remember(m);
+        return m;
     }
     Moment OtherDeath(int slot, bool epicFail) {
         if (!Valid(slot)) return {};
@@ -166,11 +198,20 @@ struct Round {
         s.pendingHop = false;
         return true;
     }
-    Moment Finish(bool enabled) {
+    template <typename Eligible>
+    Moment Finish(bool enabled, Eligible eligible) {
         if (recapSent) return {};
         recapSent = true;
-        return enabled ? best : Moment{};
+        Moment best{};
+        if (!enabled) return best;
+        for (const auto& s : slots) {
+            if (Valid(s.best.bot) && Priority(s.best.reaction) > Priority(best.reaction) &&
+                eligible(s.best.bot))
+                best = s.best;
+        }
+        return best;
     }
+    Moment Finish(bool enabled) { return Finish(enabled, [](int) { return true; }); }
 };
 
 } // namespace funnybot

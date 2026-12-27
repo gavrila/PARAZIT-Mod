@@ -3113,21 +3113,35 @@ bool FunnyHasHuman() {
     }
     return false;
 }
-void FunnySay(funny::Moment moment, bool recap) {
-    if (moment.bot < 0 || moment.bot >= MAX_CLIENTS || moment.reaction == funny::Reaction::None) return;
+bool FunnyCanSpeak(int slot) {
+    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) return false;
+    const auto* bot = &g_entities[slot];
+    return FunnyPlaying(bot) && FunnyIsBot(bot) && !parazit::isClientMuted(slot);
+}
+bool FunnyCanHear(const gentity_t* other, int botSlot) {
+    return FunnyClient(other) && !FunnyIsBot(other) &&
+        !COM_BitCheck(other->client->sess.ignoreClients, botSlot);
+}
+void FunnySay(funny::Moment moment, bool recap, gentity_t* teammate = nullptr) {
+    if (moment.reaction == funny::Reaction::None || !FunnyCanSpeak(moment.bot)) return;
     auto* bot = &g_entities[moment.bot];
-    if (!FunnyPlaying(bot) || !FunnyIsBot(bot) || parazit::isClientMuted(moment.bot)) return;
-    const std::string name = std::string(recap ? "^3[Bot of the Match]^7 " : "^3[BOT]^7 ") +
+    const std::string name = std::string(recap ? "^3[Bot Moment]^7 " : "^3[BOT]^7 ") +
         bot->client->pers.netname + "^7: ";
     const char* message = funny::Text(moment.reaction, moment.variant);
+    // Support reactions are private to the human teammate who participated.
+    // Never reveal a revive to the opposing team or send a command to a bot.
+    if (teammate) {
+        if (FunnyCanHear(teammate, moment.bot) && OnSameTeam(bot, teammate))
+            G_SayTo(bot, teammate, SAY_TEAM, COLOR_GREEN, name, message, false);
+        return;
+    }
     // Reuse the normal safe chat serializer and each recipient's ignore list.
     // Do not feed generated chat back into Omni-Bot or admin command parsing.
     for (int i = 0; i < level.numConnectedClients; ++i) {
         const int slot = level.sortedClients[i];
         if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) continue;
         auto* other = &g_entities[slot];
-        if (!FunnyClient(other) || FunnyIsBot(other) ||
-            COM_BitCheck(other->client->sess.ignoreClients, moment.bot)) continue;
+        if (!FunnyCanHear(other, moment.bot)) continue;
         G_SayTo(bot, other, SAY_ALL, COLOR_GREEN, name, message, false);
     }
 }
@@ -3136,6 +3150,7 @@ void FunnySay(funny::Moment moment, bool recap) {
 void G_ParazitFunnyBotReset(int seed) {
     funnyRound.Reset(static_cast<std::uint32_t>(seed));
 }
+void G_ParazitFunnyBotSyncModes() { funnyRound.SetModes(g_parazitFunnyBots.integer); }
 void G_ParazitFunnyBotResetSlot(int slot) { funnyRound.ResetSlot(slot); }
 void G_ParazitFunnyBotCancelHop(int slot) { funnyRound.CancelHop(slot); }
 
@@ -3169,6 +3184,23 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
         FunnySay(moment, false);
 }
 
+void G_ParazitFunnyBotRevive(gentity_t* medic, gentity_t* patient) {
+    const int modes = funny::Modes(g_parazitFunnyBots.integer);
+    if (!(modes & (funny::Recap | funny::LiveChat)) ||
+        cvars::gameState.ivalue != GS_PLAYING || level.match_pause != PAUSE_NONE ||
+        !FunnyPlaying(medic) || !FunnyPlaying(patient) || medic == patient ||
+        !OnSameTeam(medic, patient) || patient->health <= 0) return;
+    const bool medicBot = FunnyIsBot(medic), patientBot = FunnyIsBot(patient);
+    if (!medicBot && !patientBot) return;
+    const auto moment = funnyRound.Revive(medic->s.number, patient->s.number, medicBot, patientBot);
+    if (!(modes & funny::LiveChat) || medicBot == patientBot) return;
+    auto* teammate = medicBot ? patient : medic;
+    if (FunnyCanSpeak(moment.bot) && FunnyCanHear(teammate, moment.bot) &&
+        funnyRound.AllowChat(moment, level.time, g_parazitFunnyBotInterval.integer,
+                             g_parazitFunnyBotChance.integer))
+        FunnySay(moment, false, teammate);
+}
+
 void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
     if (!(funny::Modes(g_parazitFunnyBots.integer) & funny::CelebrationHop) || !FunnyIsBot(bot)) return;
     if (!funnyRound.HasHop(bot->s.number)) return;
@@ -3193,6 +3225,7 @@ void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
 }
 
 void G_ParazitFunnyBotRecap() {
-    const auto moment = funnyRound.Finish((funny::Modes(g_parazitFunnyBots.integer) & funny::Recap) != 0);
+    const auto moment = funnyRound.Finish(
+        (funny::Modes(g_parazitFunnyBots.integer) & funny::Recap) != 0, FunnyCanSpeak);
     if (moment.reaction != funny::Reaction::None && FunnyHasHuman()) FunnySay(moment, true);
 }

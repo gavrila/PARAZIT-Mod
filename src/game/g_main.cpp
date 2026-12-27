@@ -2192,6 +2192,7 @@ void G_UpdateCvars( void )
 
 			if(cv->modificationCount != cv->vmCvar->modificationCount) {
 				cv->modificationCount = cv->vmCvar->modificationCount;
+				if (cv->vmCvar == &g_parazitFunnyBots) G_ParazitFunnyBotSyncModes();
 
 				if ( cv->trackChange && !(cv->cvarFlags & CVAR_LATCH) ) {
 					trap_SendServerCommand( -1, va("print \"Server:[lof] %s [lon]changed to[lof] %s\n\"", cv->cvarName, cv->vmCvar->string ) );
@@ -2551,6 +2552,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
     }
 
 	G_RegisterCvars();
+	G_ParazitFunnyBotSyncModes();
     process.init();
     molotov::init();
 	BG_cpuUpdate();
