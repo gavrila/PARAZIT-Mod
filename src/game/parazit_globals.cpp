@@ -316,6 +316,48 @@ void recordPlayerAssist(int slot) {
     if (pending < 1000000000) ++pending;
 }
 
+bool readLivePlayerTotals(int slot, PlayerTotals& totals) {
+    const int user = authenticatedPlayerId(slot);
+    if (!user || !statisticsEnabled() || !g_database) return false;
+    samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
+    if (!g_database->readPlayerTotals(user, totals)) return false;
+    const auto pending = pendingTotals.find(user);
+    if (pending != pendingTotals.end()) {
+        for (size_t field = 0; field < totals.values.size(); ++field)
+            totals.values[field] = addPendingStatistic(totals.values[field], pending->second.values[field]);
+    }
+    return true;
+}
+
+bool readLivePlayerRecords(int slot, PlayerRecords& records) {
+    const int user = authenticatedPlayerId(slot);
+    if (!user || !statisticsEnabled() || !g_database || !g_database->readPlayerRecords(user, records)) return false;
+    const auto assists = pendingAssists.find(user);
+    if (assists != pendingAssists.end())
+        records.assists = static_cast<int>((std::min)(int64_t(INT32_MAX),
+            addPendingStatistic(records.assists, assists->second)));
+    return true;
+}
+
+bool readLiveWeaponStats(int slot, std::vector<WeaponStatRow>& weapons, int limit) {
+    const int user = authenticatedPlayerId(slot);
+    if (!user || !statisticsEnabled() || !g_database) return false;
+    samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
+    // Include all known weapons before ranking; an uncommitted weapon can
+    // enter the visible top rows. A failed query must not display partial rows.
+    if (!g_database->readWeaponStats(user, weapons, 64)) {
+        weapons.clear();
+        return false;
+    }
+    const auto pending = pendingWeapons.find(user);
+    if (pending != pendingWeapons.end()) {
+        for (int weapon = 0; weapon < WS_MAX; ++weapon)
+            mergePendingWeapon(weapons, weaponStatIds[weapon], pending->second[weapon]);
+    }
+    rankPendingWeapons(weapons, static_cast<size_t>(std::clamp(limit, 1, 64)));
+    return true;
+}
+
 void sendPlayerProfile(int slot) {
     const int user = authenticatedPlayerId(slot);
     if (!user || !statisticsEnabled() || !g_database) {
@@ -324,19 +366,13 @@ void sendPlayerProfile(int slot) {
         return;
     }
     // Profile views must not force a global disk commit during combat.
-    samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
     PlayerTotals totals;
     PlayerProgress progress;
-    if (!g_database->readPlayerTotals(user, totals) ||
+    if (!readLivePlayerTotals(slot, totals) ||
         !g_database->readPlayerProgress(user, std::time(nullptr), progress)) {
         trap_SendServerCommand(slot, "parazitprofile unavailable");
         trap_SendServerCommand(slot, "parazitleaderboard unavailable");
         return;
-    }
-    const auto pending = pendingTotals.find(user);
-    if (pending != pendingTotals.end()) {
-        for (size_t field = 0; field < totals.values.size(); ++field)
-            totals.values[field] = addPendingStatistic(totals.values[field], pending->second.values[field]);
     }
     const auto setting = [](const char* name, int fallback, int maximum) {
         const int value = trap_Cvar_VariableIntegerValue(name);
@@ -365,41 +401,8 @@ void sendPlayerProfile(int slot) {
     std::vector<WeaponStatRow> weapons;
     std::vector<MatchHistoryRow> matches;
     g_database->readPlayerMeta(user, meta);
-    g_database->readPlayerRecords(user, records);
-    const auto assists = pendingAssists.find(user);
-    if (assists != pendingAssists.end())
-        records.assists = static_cast<int>((std::min)(int64_t(INT32_MAX),
-            addPendingStatistic(records.assists, assists->second)));
-    // Include every known weapon before ranking; an uncommitted weapon can
-    // enter the visible top five without forcing a database write.
-    g_database->readWeaponStats(user, weapons, 64);
-    const auto weaponPending = pendingWeapons.find(user);
-    if (weaponPending != pendingWeapons.end()) {
-        for (int weapon = 0; weapon < WS_MAX; ++weapon) {
-            const auto& delta = weaponPending->second[weapon];
-            if (!delta.kills && !delta.headshots && !delta.hits && !delta.shots) continue;
-            const std::string id = weaponStatIds[weapon];
-            auto row = std::find_if(weapons.begin(), weapons.end(), [&](const WeaponStatRow& candidate) {
-                return candidate.weapon == id;
-            });
-            if (row == weapons.end()) {
-                WeaponStatRow created;
-                created.weapon = id;
-                weapons.push_back(created);
-                row = weapons.end() - 1;
-            }
-            row->kills = addPendingStatistic(row->kills, delta.kills);
-            row->headshots = addPendingStatistic(row->headshots, delta.headshots);
-            row->hits = addPendingStatistic(row->hits, delta.hits);
-            row->shots = addPendingStatistic(row->shots, delta.shots);
-        }
-    }
-    std::sort(weapons.begin(), weapons.end(), [](const WeaponStatRow& a, const WeaponStatRow& b) {
-        if (a.kills != b.kills) return a.kills > b.kills;
-        if (a.headshots != b.headshots) return a.headshots > b.headshots;
-        return a.weapon < b.weapon;
-    });
-    if (weapons.size() > 5) weapons.resize(5);
+    readLivePlayerRecords(slot, records);
+    readLiveWeaponStats(slot, weapons, 5);
     g_database->readMatchHistory(user, matches, 5);
     const auto achievementSetting = [](const char* name, int fallback, int maximum) {
         const int value = trap_Cvar_VariableIntegerValue(name);

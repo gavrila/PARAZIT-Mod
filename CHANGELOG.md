@@ -3,6 +3,7 @@
 ## 4.0.2 (Experimental)
 
 ### Fixed
+- Keep `career` and `mastery` consistent with Player Profile while hourly statistics are pending; merge persisted and uncommitted counters without an early disk flush. Share a two-second read guard across chat statistics and leaderboard commands.
 - Bound AntiWarp input to the existing 512-command capacity, limit catch-up work per invocation, count inertial movement and guard zero-speed splits. Discard stale input on eligibility transitions and avoid a queue pointer surviving a client reset.
 - Skip scoreboard generation and periodic spectator score requests for Omni-Bot slots, retaining all bot scoreboard rows for real clients.
 - Avoid full client prediction when only the AntiWarp display delay changed (ET: Legacy behavior).

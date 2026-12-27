@@ -38,6 +38,28 @@ int main() {
     check(parazit::addPendingStatistic(8, 4) == 12, "profile includes pending totals");
     check(parazit::addPendingStatistic(INT64_MAX - 2, 4) == INT64_MAX, "saturating counter");
     check(parazit::addPendingStatistic(5, -1) == 5, "invalid negative pending counter");
+    parazit::StatisticsReadGate readGate;
+    check(readGate.allow(0), "first read accepted even at clock zero");
+    check(!readGate.allow(0) && !readGate.allow(1999), "repeat reads throttled across commands");
+    check(readGate.allow(2000), "read permitted after interval");
+    readGate = {};
+    check(readGate.allow(UINT32_MAX - 1000), "new client gets clean gate");
+    check(!readGate.allow(100), "read gate wrap before interval");
+    check(readGate.allow(999), "read gate wrap at interval boundary");
+    struct MockWeapon {
+        std::string weapon;
+        int64_t kills = 0, headshots = 0, hits = 0, shots = 0;
+    };
+    std::vector<MockWeapon> rows = {{"MP40", 21, 5, 90, 150}, {"THOMPSON", 25, 4, 100, 160}};
+    parazit::mergePendingWeapon(rows, "MP40", MockWeapon{"", 7, 2, 8, 10});
+    parazit::mergePendingWeapon(rows, "STEN", MockWeapon{"", 30, 1, 60, 120});
+    parazit::mergePendingWeapon(rows, "KNIFE", MockWeapon{});
+    check(rows.size() == 3, "insert nonempty pending weapon only");
+    parazit::rankPendingWeapons(rows, 2);
+    check(rows.size() == 2 && rows[0].weapon == "STEN" && rows[1].weapon == "MP40",
+          "pending new and existing weapons can enter top rows");
+    check(rows[1].kills == 28 && rows[1].headshots == 7 && rows[1].hits == 98 && rows[1].shots == 160,
+          "pending weapon counters merged exactly once");
     check(ClampInt(-5, 0, 10) == 0 && ClampInt(50, 0, 10) == 10 && ClampInt(4, 0, 10) == 4, "clamp");
     check(AssistXp(0, 0) == 0, "no assist without damage");
     check(AssistXp(49, 0) == 1 && AssistXp(50, 0) == 2, "legacy assist thresholds");

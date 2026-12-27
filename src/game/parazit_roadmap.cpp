@@ -26,6 +26,7 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
+#include <game/parazit_stats_schedule.h>
 
 #include <bgame/impl.h>
 #include <game/parazit_globals.h>
@@ -46,6 +47,7 @@ int lastWeatherSent = -1;
 int nextWeatherSend = 0;
 int lastLmsAlive = -1;
 int nextPerfWrite = 0;
+std::array<StatisticsReadGate, MAX_CLIENTS> statisticsReadGates{};
 std::chrono::steady_clock::time_point startedAt = std::chrono::steady_clock::now();
 std::unique_ptr<discord::Service> discordService;
 
@@ -226,6 +228,7 @@ void onGameInit() {
     nextWeatherSend = 0;
     lastLmsAlive = -1;
     nextPerfWrite = 0;
+    statisticsReadGates = {};
     startedAt = std::chrono::steady_clock::now();
     enableDestructibleObjects();
     const auto issues = validateConfiguration();
@@ -286,12 +289,16 @@ void onFrame() {
 
 void onClientConnect(gentity_t* ent, bool bot) {
     if (bot || !ent || !ent->client) return;
+    const int slot = ent - g_entities;
+    if (slot >= 0 && slot < MAX_CLIENTS) statisticsReadGates[slot] = {};
     emitEvent("join", SafeText(ent->client->pers.netname), "connected", discord::EventJoin);
 }
 
 void onClientDisconnect(gentity_t* ent) {
     if (!ent || !ent->client) return;
     if (ent->r.svFlags & SVF_BOT) return;
+    const int slot = ent - g_entities;
+    if (slot >= 0 && slot < MAX_CLIENTS) statisticsReadGates[slot] = {};
     emitEvent("leave", SafeText(ent->client->pers.netname), "disconnected", discord::EventLeave);
 }
 
@@ -444,9 +451,14 @@ void onMatchFinished(int winningTeam) {
 bool onClientCommand(gentity_t* ent, const char* cmd) {
     if (!ent || !ent->client || !cmd) return false;
     const int slot = ent - g_entities;
-    if (slot < 0 || slot >= level.maxclients) return false;
+    if (slot < 0 || slot >= level.maxclients || slot >= MAX_CLIENTS) return false;
     const bool persistent = PersistentStatsEnabled();
     const int user = authenticatedPlayerId(slot);
+    // Read-only stats commands can query several tables and return multiple
+    // reliable messages. Share one gate so alternating names cannot bypass it.
+    const auto allowStatisticsRead = [&] {
+        return statisticsReadGates[slot].allow(static_cast<uint32_t>(trap_Milliseconds()));
+    };
 
     if (!Q_stricmp(cmd, "rate") || !Q_stricmp(cmd, "maprate") || !Q_stricmp(cmd, "maprating")) {
         if (CvarInt("g_parazitMapRating") == 0) return false;
@@ -485,6 +497,7 @@ bool onClientCommand(gentity_t* ent, const char* cmd) {
             return true;
         }
         // maprating [map]
+        if (!allowStatisticsRead()) return true;
         std::string map = level.rawmapname ? level.rawmapname : "";
         if (trap_Argc() >= 2) { char a[64] = {}; trap_Argv(1, a, sizeof(a)); if (a[0]) map = a; }
         double average = 0.0; int votes = 0;
@@ -500,6 +513,7 @@ bool onClientCommand(gentity_t* ent, const char* cmd) {
 
     if (!Q_stricmp(cmd, "season") || !Q_stricmp(cmd, "seasonlb")) {
         if (!persistent) return false;
+        if (!allowStatisticsRead()) return true;
         const std::string season = parazit::roadmap::SeasonId(static_cast<int64_t>(std::time(nullptr)), CurrentSeasonDays());
         if (!Q_stricmp(cmd, "season")) {
             if (!user) { Print(slot, "^1Authenticate to view season statistics."); return true; }
@@ -524,6 +538,7 @@ bool onClientCommand(gentity_t* ent, const char* cmd) {
 
     if (!Q_stricmp(cmd, "elo") || !Q_stricmp(cmd, "ranked")) {
         if (!persistent || CvarInt("g_parazitRanked") == 0) return false;
+        if (!allowStatisticsRead()) return true;
         if (!Q_stricmp(cmd, "elo")) {
             if (!user) { Print(slot, "^1Authenticate to view ELO."); return true; }
             int elo = 1000, matches = 0;
@@ -546,6 +561,7 @@ bool onClientCommand(gentity_t* ent, const char* cmd) {
 
     if (!Q_stricmp(cmd, "clan")) {
         if (!persistent || CvarInt("g_parazitClans") == 0) return false;
+        if (!allowStatisticsRead()) return true;
         if (trap_Argc() >= 2) {
             char tagArg[32] = {};
             trap_Argv(1, tagArg, sizeof(tagArg));
@@ -574,9 +590,13 @@ bool onClientCommand(gentity_t* ent, const char* cmd) {
 
     if (!Q_stricmp(cmd, "mastery")) {
         if (!persistent) return false;
+        if (!allowStatisticsRead()) return true;
         if (!user) { Print(slot, "^1Authenticate to view weapon mastery."); return true; }
         std::vector<WeaponStatRow> rows;
-        g_database->readWeaponStats(user, rows, 10);
+        if (!readLiveWeaponStats(slot, rows, 10)) {
+            Print(slot, "^1Weapon statistics unavailable.");
+            return true;
+        }
         PrintHeader(slot, "^3Weapon mastery");
         if (rows.empty()) Print(slot, "No weapon statistics recorded yet.");
         for (const auto& row : rows) {
@@ -590,10 +610,13 @@ bool onClientCommand(gentity_t* ent, const char* cmd) {
 
     if (!Q_stricmp(cmd, "career")) {
         if (!persistent) return false;
+        if (!allowStatisticsRead()) return true;
         if (!user) { Print(slot, "^1Authenticate to view your career profile."); return true; }
         PlayerTotals totals; PlayerRecords records; PlayerMeta meta; PlayerProgress progress;
-        g_database->readPlayerTotals(user, totals);
-        g_database->readPlayerRecords(user, records);
+        if (!readLivePlayerTotals(slot, totals) || !readLivePlayerRecords(slot, records)) {
+            Print(slot, "^1Career statistics unavailable.");
+            return true;
+        }
         g_database->readPlayerMeta(user, meta);
         g_database->readPlayerProgress(user, static_cast<int64_t>(std::time(nullptr)), progress);
         int elo = 1000, matches = 0;

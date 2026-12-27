@@ -43,6 +43,9 @@ void resetPlayerReconnects(bool restart);
 int authenticatedPlayerId(int slot);
 void recordProgressKill(int attacker, int victim);
 void recordPlayerAssist(int slot);
+bool readLivePlayerTotals(int slot, PlayerTotals& totals);
+bool readLivePlayerRecords(int slot, PlayerRecords& records);
+bool readLiveWeaponStats(int slot, std::vector<WeaponStatRow>& weapons, int limit);
 void sendPlayerProfile(int slot);
 
 ///////////////////////////////////////////////////////////////////////////////
