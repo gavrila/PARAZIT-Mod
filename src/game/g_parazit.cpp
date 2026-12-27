@@ -3153,6 +3153,7 @@ struct FunnyCounters {
     std::uint32_t sounds = 0;
     std::uint32_t commands = 0;
     std::uint32_t commandChats = 0;
+    std::uint32_t voiceSounds = 0;
     std::uint32_t gestureQueues = 0;
     std::uint32_t gestureSteps = 0;
     std::uint32_t gestureCompleted = 0;
@@ -3201,6 +3202,7 @@ funny::Stamp funnyGlobalSoundStamp;
 std::array<std::uint32_t, 128> funnyMinuteTimes{};
 unsigned int funnyMinuteCount = 0;
 unsigned int funnyMinuteNext = 0;
+unsigned int funnyVoiceStep = 0;
 std::array<std::uint32_t, static_cast<std::size_t>(funny::FunnyEvent::Count)> funnyEventCounts{};
 std::array<std::uint32_t, 4> funnyLanguageCounts{};
 std::array<std::uint32_t, 3> funnyProfanityCounts{};
@@ -3698,6 +3700,13 @@ void FunnySendSoundToClient(gentity_t* human, int soundIndex) {
 }
 bool FunnyPlayEventSound(int botSlot, gentity_t* human, const char* context) {
     const int modes = funny::Modes(g_parazitFunnyBots.integer);
+    if (g_parazitFunnyBotCommands.integer) {
+        // A public command carries an associated chat instruction; sound-only
+        // playback is forbidden while command execution is enabled.
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=commands_require_full_execution CONTEXT=%s", botSlot, context);
+        return false;
+    }
     if (!(modes & funny::CustomSounds) || !g_parazitFunnyBotSounds.integer) {
         if (FunnyDebug() >= 2)
             FunnyLog(2, "BLOCK=SOUND BOT=%d REASON=sound_mode_disabled CONTEXT=%s", botSlot, context);
@@ -3809,7 +3818,19 @@ bool FunnyUsePublicCommand(int botSlot, gentity_t* human, bool preferDada, const
         FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=bot_silent CONTEXT=%s", botSlot, context);
         return false;
     }
-    if (!human || !FunnyCanHear(human, botSlot)) {
+    int targetCount = 0;
+    if (human) {
+        if (FunnyCanHear(human, botSlot)) targetCount = 1;
+    } else {
+        // Bot-vs-bot reactions broadcast to every eligible human that can hear
+        // the speaking bot, matching the previous event-sound recipient set.
+        for (int i = 0; i < level.numConnectedClients; ++i) {
+            const int slot = level.sortedClients[i];
+            if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) continue;
+            if (FunnyCanHear(&g_entities[slot], botSlot)) ++targetCount;
+        }
+    }
+    if (!targetCount) {
         ++funnyCounters.skipNoTarget;
         FunnyLog(2, "BLOCK=COMMAND BOT=%d REASON=no_target CONTEXT=%s", botSlot, context);
         return false;
@@ -3923,16 +3944,25 @@ bool FunnyUsePublicCommand(int botSlot, gentity_t* human, bool preferDada, const
                 continue;
             }
             const int soundIndex = FunnySoundIndexForPath(instruction.value);
-            FunnySendSoundToClient(human, soundIndex);
+            if (human) {
+                FunnySendSoundToClient(human, soundIndex);
+            } else {
+                for (int c = 0; c < level.numConnectedClients; ++c) {
+                    const int slot = level.sortedClients[c];
+                    if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) continue;
+                    auto* listener = &g_entities[slot];
+                    if (FunnyCanHear(listener, botSlot)) FunnySendSoundToClient(listener, soundIndex);
+                }
+            }
             funnyGlobalSoundStamp.Mark(now);
             funnySoundStamps[botSlot].Mark(now);
             ++funnyCounters.sounds;
             ++funnyCounters.soundEvents;
             ++executed;
             playedSound = true;
-            FunnyLog(1, "BOT=\"%s\" EVENT=COMMAND_INSTRUCTION COMMAND=!%s INSTRUCTION=%u TYPE=SOUND STATUS=EXECUTED VALUE=\"%s\" TARGET=%d",
+            FunnyLog(1, "BOT=\"%s\" EVENT=COMMAND_INSTRUCTION COMMAND=!%s INSTRUCTION=%u TYPE=SOUND STATUS=EXECUTED VALUE=\"%s\" TARGET=%d TARGETS=%d",
                 FunnyDisplayedName(botSlot).c_str(), entry.name.c_str(), static_cast<unsigned int>(i + 1),
-                instruction.value.c_str(), human->s.number);
+                instruction.value.c_str(), human ? human->s.number : -1, targetCount);
         } else {
             if (!chatEnabled) {
                 if (FunnyDebug() >= 1)
@@ -3961,13 +3991,100 @@ bool FunnyUsePublicCommand(int botSlot, gentity_t* human, bool preferDada, const
         }
     }
     ++funnyCounters.commands;
-    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EVENT=COMMAND COMMAND=!%s STATUS=EXECUTED INSTRUCTIONS=%u EXECUTED=%u SOUND=%s SOUND_STATUS=%s CHAT=%d CHAT_BLOCKED=0 CHANCE=%d TARGET=%d CONTEXT=%s",
+    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EVENT=COMMAND COMMAND=!%s STATUS=EXECUTED INSTRUCTIONS=%u EXECUTED=%u SOUND=%s SOUND_STATUS=%s CHAT=%d CHAT_BLOCKED=0 CHANCE=%d TARGET=%d TARGETS=%d CONTEXT=%s",
         FunnyDisplayedName(botSlot).c_str(), FunnyPersonalityTextForLog(botSlot), entry.name.c_str(),
         static_cast<unsigned int>(instructions.size()), executed, entry.path.c_str(),
-        playedSound ? "TRIGGERED" : "DISABLED", sentChat ? 1 : 0, chance, human->s.number, context);
+        playedSound ? "TRIGGERED" : "DISABLED", sentChat ? 1 : 0, chance, human ? human->s.number : -1,
+        targetCount, context);
     if (sentChat && FunnyDebug() >= 1)
         FunnyLog(1, "COMMAND_CHAT=!%s MESSAGE=\"%s\"", entry.name.c_str(), firstChat.c_str());
     return true;
+}
+bool FunnyTryGavrilaVoice(int botSlot, gentity_t* human, const char* context) {
+    const int modes = funny::Modes(g_parazitFunnyBots.integer);
+    if (!(modes & funny::CustomSounds) || !g_parazitFunnyBotSounds.integer) {
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=GAVRILA_VOICE BOT=%d REASON=sound_mode_disabled CONTEXT=%s", botSlot, context);
+        return false;
+    }
+    if (!g_voiceChatsAllowed.integer) {
+        ++funnyCounters.skipDisabled;
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=GAVRILA_VOICE BOT=%d REASON=voice_chats_disabled CONTEXT=%s", botSlot, context);
+        return false;
+    }
+    if (!FunnyCanSpeak(botSlot)) {
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=GAVRILA_VOICE BOT=%d REASON=bot_silent CONTEXT=%s", botSlot, context);
+        return false;
+    }
+    int targetCount = 0;
+    if (human) {
+        if (FunnyCanHear(human, botSlot)) targetCount = 1;
+    } else {
+        for (int i = 0; i < level.numConnectedClients; ++i) {
+            const int slot = level.sortedClients[i];
+            if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) continue;
+            if (FunnyCanHear(&g_entities[slot], botSlot)) ++targetCount;
+        }
+    }
+    if (!targetCount) {
+        ++funnyCounters.skipNoTarget;
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=GAVRILA_VOICE BOT=%d REASON=no_target CONTEXT=%s", botSlot, context);
+        return false;
+    }
+    const std::uint32_t now = static_cast<std::uint32_t>(level.time);
+    const int interval = FunnySoundInterval();
+    if (!funnyGlobalSoundStamp.Ready(now, interval)) {
+        ++funnyCounters.skipInterval;
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=GAVRILA_VOICE BOT=%d REASON=global_sound_cooldown ELAPSED=%u COOLDOWN=%d CONTEXT=%s",
+                botSlot, now - funnyGlobalSoundStamp.time, interval, context);
+        return false;
+    }
+    if (!funnySoundStamps[botSlot].Ready(now, 60000)) {
+        ++funnyCounters.skipCooldown;
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=GAVRILA_VOICE BOT=%d REASON=bot_sound_cooldown ELAPSED=%u COOLDOWN=60000 CONTEXT=%s",
+                botSlot, now - funnySoundStamps[botSlot].time, context);
+        return false;
+    }
+    const int chance = FunnyApplyPersonalityChance(botSlot, g_parazitFunnyBotSoundChance.integer);
+    if (!FunnyRoll(chance)) {
+        ++funnyCounters.skipChance;
+        if (FunnyDebug() >= 2)
+            FunnyLog(2, "BLOCK=GAVRILA_VOICE BOT=%d REASON=chance CHANCE=%d CONTEXT=%s", botSlot, chance, context);
+        return false;
+    }
+    // Round-robin categories first (#1 -> #2 -> #3), then every entry of
+    // both submenus in each category. All 57 original Gavrila voice macros
+    // remain reachable with their original global/team voice mode.
+    const unsigned int step = funnyVoiceStep++;
+    const unsigned int category = step % 3u;
+    const unsigned int item = (step / 3u) % static_cast<unsigned int>(funny::kGavrilaVoicesPerCategory);
+    const auto& entry = funny::kGavrilaVoices[category * funny::kGavrilaVoicesPerCategory + item];
+    const int voiceMode = entry.mode == funny::GavrilaVoiceMode::Team ? SAY_TEAM : SAY_ALL;
+    G_Voice(&g_entities[botSlot], NULL, voiceMode, entry.id, qfalse, string());
+    funnyGlobalSoundStamp.Mark(now);
+    funnySoundStamps[botSlot].Mark(now);
+    ++funnyCounters.sounds;
+    ++funnyCounters.voiceSounds;
+    FunnyLog(1, "BOT=\"%s\" PERSONALITY=%s EVENT=GAVRILA_VOICE CATEGORY=%s SUBMENU=%s VOICE_ID=%s MODE=%s STATUS=TRIGGERED CHANCE=%d TARGETS=%d CONTEXT=%s",
+        FunnyDisplayedName(botSlot).c_str(), FunnyPersonalityTextForLog(botSlot), entry.category, entry.submenu,
+        entry.id, entry.mode == funny::GavrilaVoiceMode::Team ? "TEAM" : "ALL", chance, targetCount, context);
+    return true;
+}
+bool FunnyTryPublicReaction(int botSlot, gentity_t* human, bool preferDada, const char* context) {
+    // While public commands are enabled every command reaction uses the
+    // complete ordered instruction path; never fall back to sound-only.
+    if (g_parazitFunnyBotCommands.integer && FunnyUsePublicCommand(botSlot, human, preferDada, context))
+        return true;
+    if (FunnyTryGavrilaVoice(botSlot, human, context))
+        return true;
+    if (!g_parazitFunnyBotCommands.integer)
+        return FunnyPlayEventSound(botSlot, human, context);
+    return false;
 }
 std::uint32_t FunnyRemaining(const funny::Stamp& stamp, std::uint32_t now, std::uint32_t cooldown) {
     if (!stamp.valid) return 0;
@@ -4264,6 +4381,7 @@ void G_ParazitFunnyBotReset(int seed) {
     funnyMinuteTimes.fill(0);
     funnyMinuteCount = 0;
     funnyMinuteNext = 0;
+    funnyVoiceStep = 0;
     funnyEventCounts.fill(0);
     funnyLanguageCounts.fill(0);
     funnyProfanityCounts.fill(0);
@@ -4429,14 +4547,12 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
                 FunnyTryQueueHop(attackerSlot, gestureContext);
             }
             if (!victimBot) {
-                if (!FunnyUsePublicCommand(attackerSlot, victim, false, "bot_kill_human"))
-                    FunnyPlayEventSound(attackerSlot, victim, "bot_kill_human");
+                FunnyTryPublicReaction(attackerSlot, victim, false, "bot_kill_human");
             } else {
-                FunnyPlayEventSound(attackerSlot, nullptr, "bot_kill_bot");
+                FunnyTryPublicReaction(attackerSlot, nullptr, false, "bot_kill_bot");
             }
         } else if (victimBot && !killerBot) {
-            if (!FunnyUsePublicCommand(victimSlot, attacker, true, "human_kill_bot"))
-                FunnyPlayEventSound(victimSlot, attacker, "human_kill_bot");
+            FunnyTryPublicReaction(victimSlot, attacker, true, "human_kill_bot");
         }
     } else if (victimBot) {
         const bool epicFail = (!FunnyPlaying(attacker) || attacker == victim) &&
@@ -4823,9 +4939,9 @@ void G_ParazitFunnyBotStatus() {
         funnyCounters.eventsDeaths, funnyCounters.eventsKills, funnyCounters.revenge, funnyCounters.streaks,
         funnyCounters.headshots, funnyCounters.knife, funnyCounters.serialVictims, funnyCounters.epicFails,
         funnyCounters.firstBloods, funnyCounters.revives, funnyCounters.grenadePanics);
-    G_Printf("FunnyBot actions: messages=%u chats=%u sounds=%u event_sounds=%u commands=%u command_chats=%u gesture_queues=%u gesture_steps=%u gestures_completed=%u hop_queues=%u hops=%u playdeads=%u playdead_exits=%u recaps=%u conversations=%u conversation_lines=%u round_events=%u names_assigned=%u\n",
-        funnyCounters.messages, funnyCounters.chats, funnyCounters.sounds, funnyCounters.eventSounds,
-        funnyCounters.commands, funnyCounters.commandChats, funnyCounters.gestureQueues,
+    G_Printf("FunnyBot actions: messages=%u chats=%u sounds=%u voice_sounds=%u event_sounds=%u commands=%u command_chats=%u gesture_queues=%u gesture_steps=%u gestures_completed=%u hop_queues=%u hops=%u playdeads=%u playdead_exits=%u recaps=%u conversations=%u conversation_lines=%u round_events=%u names_assigned=%u\n",
+        funnyCounters.messages, funnyCounters.chats, funnyCounters.sounds, funnyCounters.voiceSounds,
+        funnyCounters.eventSounds, funnyCounters.commands, funnyCounters.commandChats, funnyCounters.gestureQueues,
         funnyCounters.gestureSteps, funnyCounters.gestureCompleted, funnyCounters.hopQueues,
         funnyCounters.hopExecuted, funnyCounters.playDeads, funnyCounters.playDeadExits,
         funnyCounters.recaps, funnyCounters.conversations, funnyCounters.conversationLines,

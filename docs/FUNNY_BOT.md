@@ -168,11 +168,26 @@ Bots only consume validated sound paths and safely expanded chat text from `comm
 
 - Every segment is expanded through the same `ExpandCustomCommand` context as real players (all eleven `[a]` `[d]` `[h]` `[k]` `[l]` `[n]` `[p]` `[r]` `[s]` `[t]` `[w]` shortcuts, ET color preservation including `^A`, argument placeholders and sanitization) using the executing bot's live context.
 - The whole reaction is preflighted before any instruction runs: global command interval, per-bot 30 s command cooldown, chance, target visibility and the sliding one-minute message quota for all chat segments. Once authorized, every enabled instruction executes in exact definition order (chat and sound segments may be interleaved, repeated, or start with chat); sound and message are one logical reaction and chat anti-spam never blocks only the chat half. Disabled halves are logged with their skip reason (`sounds_disabled`, `live_chat_disabled`).
-- On a human killing a bot, the bot victim tries `!dada` first (when available), with every public chat and sound instruction, then also emits its normal Bot Death line when quota/cooldown allows.
-- On a bot victory (including bot-kill-human), the bot picks a random eligible public command for the involved human and executes all sound/chat instructions in order.
+- On a human killing a bot, the bot victim tries `!dada` first (when available) with every public chat and sound instruction, then also emits its normal Bot Death line when quota/cooldown allows.
+- On every automatic reaction (including bot-kill-bot, bot-kill-human and human-kill-bot), the selected public command runs through the complete ordered instruction path; when commands are enabled there is no sound-only fallback. If the complete public command does not execute (for example command chance/cooldown), the bot may use a Gavrila voice-menu sound instead; both keep their own chat text.
 - Per-bot command cooldown is 30 s, global command interval uses `g_parazitFunnyBotCommandInterval`; executed command sounds update and respect the separate event-sound stamps while commands remain governed by their own command interval/cooldown/chance and message quota. A command is never partially blocked by minute quota: if not enough quota exists for all its chat segments, the whole command is blocked and logged.
 - Each executed or skipped instruction is logged: `EVENT=COMMAND_INSTRUCTION COMMAND=!name INSTRUCTION=n TYPE=SOUND|CHAT STATUS=EXECUTED|SKIPPED [VALUE/MESSAGE/TARGET/REASON]`; the summary logs `INSTRUCTIONS=total EXECUTED=n SOUND_STATUS=... CHAT=...`.
-- Live runtime verified `!dada` with `^ADa da sa sugi pula de ziua ta ^1PRZ^7Tester^A` displayed in the real client, bot-kill-human `!bere` chat+sound, a four-instruction `chat; playsound; chat; playsound` test command with all shortcuts/colors in order, and every one of the 122 production commands parsed/expanded offline without failure.
+- Live runtime verified `!dada` with `^ADa da sa sugi pula de ziua ta ^1PRZ^7Tester^A` displayed in the real client, bot-kill-human `!bere` chat+sound, automatic bot-kill-bot `!rahat` chat+sound in the HUD (including `[k]` victim and `^A` colors), a four-instruction `chat; playsound; chat; playsound` test command with all shortcuts/colors in order, and every one of the 122 production commands parsed/expanded offline without failure.
+
+### Gavrila (Sounds) #1, #2 and #3 voice-menu integration
+
+The three PARAZIT-CLAN voice-chat categories opened with V are available to bots through the same real `G_Voice` player mechanism when the client has the unchanged media package voice scripts and sounds:
+
+| Menu category | Submenus | Original voice IDs |
+| --- | --- | --- |
+| Gavrila (Sounds) #1 | `wm_quickemt_alt` (9), `wm_quickemt2_alt` (10) | `g1`-`g19` |
+| Gavrila (Sounds) #2 | `wm_quickm3_alt` (9), `wm_quicke4_alt` (10) | `53 51 59 96 64 68 93 67 69`, `85 08-2 08-1 29 20 27 26 84 01 15` |
+| Gavrila (Sounds) #3 | `wm_quickm77_alt` (9), `wm_quicke1_alt` (10) | `n14 n6 99 06 89 17 02 35 14`, `97 03 13 05 n5 07 34 n4 33 22` |
+
+- All 57 menu entries are registered and usable, including both submenus of every category (19 entries per category; `n6` keeps its original team-voice mode, the rest use global voice chat). Selection advances categories #1 -> #2 -> #3 and cycles all 19 entries in each, so every category and submenu is reachable; the executing bot is the speaker.
+- Voice-menu reactions use `g_parazitFunnyBotSounds`, `g_parazitFunnyBotSoundChance` and `g_parazitFunnyBotSoundInterval` plus the shared 60 s per-bot sound cooldown and the server's `g_voiceChatsAllowed` setting. They are considered only after the complete public-command attempt when commands are enabled. `parazit_funnybot_status` reports the `voice_sounds` counter; each use logs `EVENT=GAVRILA_VOICE CATEGORY=#n SUBMENU=... VOICE_ID=... MODE=ALL|TEAM STATUS=TRIGGERED`.
+- Runtime on ET Legacy 2.86.2 verified category #1 `g1` ("Big Gun"), category #2 `53` ("This Is My Church") and category #3 `n14` ("TNT") sent by bots through `voice:` and displayed in the client log/HUD (`[skipnotify]` voice line shows the original `.voice` chat text).
+- External media limitation: in the supplied unchanged `z_prz_2027_sound.pk3` / `z_parazit_media.3.2.6.pk3`, 21 of the 57 referenced WAV paths are absent (including all 19 category #3 audio paths and `g12`, `08-2`); their `.voice` chat text still displays, but those entries produce no audible clip. The mod does not fabricate or bundle those assets; audible playback for all entries remains **NOT TESTED** until the media package supplies them.
 
 ## Play Dead (native emote)
 
@@ -188,18 +203,18 @@ Bots only consume validated sound paths and safely expanded chat text from `comm
 - Per-bot chat cooldown (`g_parazitFunnyBotInterval`, 1-120 s), global ordinary-chat interval (`g_parazitFunnyBotGlobalInterval`, 0-60 s), sliding one-minute cap (`g_parazitFunnyBotMaxMessagesPerMinute`, 0-120, default 12).
 - Per-bot gesture cooldown 30 s, command cooldown 30 s, sound cooldown 60 s; global command/sound intervals 1-120 s; conversation pauses use global interval and minute cap.
 - High-priority events (priority >= 8) and round events bypass the global action interval. `PlayDead`/`DanceMode` follow-up lines bypass only the per-bot chat cooldown; every other gate still applies.
-- Fixed-size arrays for per-slot state, 256-command/224-unique-sound cache and minute ring; no per-frame heap allocation in normal operation; logging only when `g_parazitFunnyBotDebug > 0`; no extra network messages to bots (sounds are sent to eligible humans only via one temp entity).
+- Fixed-size arrays for per-slot state, 256-command/224-unique-sound cache, 57-entry Gavrila voice table and minute ring; no per-frame heap allocation in normal operation; logging only when `g_parazitFunnyBotDebug > 0`; no extra network messages to bots (sounds are sent to eligible humans only via one temp entity; voice macros use the existing voice-chat path).
 - 60-minute stability validation with 12 Omni-Bot players, real ET Legacy client, two or more map changes/intermissions and default template values is recorded in `TEST_REPORT_4.0.5.md` (see repository root).
 
 ## Diagnostics and debug format
 
-`parazit_funnybot_status` (server console/RCON) prints version `4.0.5`, flags/modes, clamped tuning, content/audio counts, client distribution, event/action/skip counters, round state and one line per bot (name, team, personality, kills/deaths, last killer, hop/gesture/feign state, chat/command/sound/Play Dead cooldowns).
+`parazit_funnybot_status` (server console/RCON) prints version `4.0.5`, flags/modes, clamped tuning, content/audio counts, client distribution, event/action/skip counters (including `voice_sounds`), round state and one line per bot (name, team, personality, kills/deaths, last killer, hop/gesture/feign state, chat/command/sound/Play Dead cooldowns).
 
 With `g_parazitFunnyBotDebug 1` or `2`, `[PARAZIT-FUNNY]` lines use these consistent fields:
 
 - Message: `BOT="name" PERSONALITY=... EVENT=... LANG=... MESSAGE_ID=... PROFANITY=CLEAN|MILD|STRONG ROTATION=OK|OFF DUPLICATE=NO|YES CHANCE=n COOLDOWN=ms PLAYDEAD=0|1 CONVERSATION=0|1 COMMAND=- SOUND=- CONTEXT=... MESSAGE="..."`
 - Command: `BOT="name" PERSONALITY=... EVENT=COMMAND COMMAND=!name STATUS=EXECUTED INSTRUCTIONS=total EXECUTED=n SOUND=path SOUND_STATUS=TRIGGERED|DISABLED CHAT=0|1 CHAT_BLOCKED=0 CHANCE=n TARGET=slot CONTEXT=...` plus one `EVENT=COMMAND_INSTRUCTION ... INSTRUCTION=n TYPE=SOUND|CHAT STATUS=EXECUTED|SKIPPED ...` line per instruction and `COMMAND_CHAT=!name MESSAGE="..."` for the first chat.
-- Sound: `BOT="name" PERSONALITY=... EVENT_SOUND=name SOUND=path STATUS=TRIGGERED CHANCE=n TARGETS=n CONTEXT=...`
+- Sound: `BOT="name" PERSONALITY=... EVENT=GAVRILA_VOICE CATEGORY=#1|#2|#3 SUBMENU=... VOICE_ID=... MODE=ALL|TEAM STATUS=TRIGGERED CHANCE=n TARGETS=n CONTEXT=...`; legacy sound-only fallback (commands disabled) logs `EVENT_SOUND=... STATUS=TRIGGERED`.
 - Block: `BLOCK=<type> BOT/SLOT=... REASON=...` with cooldown/interval/limit values; debug level 2 includes chance, cooldown, busy, unsafe, stale, no-human/target, minute-quota and Play Dead detail.
 - Play Dead: `PLAYDEAD BOT_SLOT=n STATUS=ACTIVATED|EXIT_REQUESTED|DEACTIVATED REASON=...`
 - Conversation: `CONVERSATION=START BOT_A=... BOT_B=... LANG=... PROFANITY=... LINES=... DELAY=... ROTATION=... CONTEXT=...`, per-line `EVENT=BOT_TO_BOT_CONVERSATION ... LINE=x/y`, and `CONVERSATION=END REASON=... LINES=... LANG=...`

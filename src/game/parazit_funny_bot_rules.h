@@ -172,6 +172,82 @@ inline std::string_view PublicSoundPath(std::string_view command) {
     if (!ParsePublicFunnyCommand(command, parsed)) return {};
     return parsed.sound;
 }
+
+// All 57 bot voice-menu entries from the three Gavrila (Sounds) categories,
+// including both submenus of every category. The client resolves each ID to
+// its original sound and chat line from scripts/wm_axis_chat.voice and
+// scripts/wm_allies_chat.voice in the separate media packages.
+enum class GavrilaVoiceMode : unsigned char { All, Team };
+struct GavrilaVoiceEntry {
+    const char* id;
+    const char* category;
+    const char* submenu;
+    GavrilaVoiceMode mode;
+};
+inline constexpr std::size_t kGavrilaVoiceCount = 57;
+inline constexpr std::size_t kGavrilaVoicesPerCategory = 19;
+inline constexpr GavrilaVoiceEntry kGavrilaVoices[kGavrilaVoiceCount] = {
+    // Gavrila (Sounds) #1: wm_quickemt_alt (9) + wm_quickemt2_alt (10)
+    {"g1", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g2", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g3", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g4", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g5", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g6", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g7", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g8", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g9", "#1", "wm_quickemt_alt", GavrilaVoiceMode::All},
+    {"g10", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g11", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g12", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g13", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g14", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g15", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g16", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g17", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g18", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    {"g19", "#1", "wm_quickemt2_alt", GavrilaVoiceMode::All},
+    // Gavrila (Sounds) #2: wm_quickm3_alt (9) + wm_quicke4_alt (10)
+    {"53", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"51", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"59", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"96", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"64", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"68", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"93", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"67", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"69", "#2", "wm_quickm3_alt", GavrilaVoiceMode::All},
+    {"85", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"08-2", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"08-1", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"29", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"20", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"27", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"26", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"84", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"01", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    {"15", "#2", "wm_quicke4_alt", GavrilaVoiceMode::All},
+    // Gavrila (Sounds) #3: wm_quickm77_alt (9) + wm_quicke1_alt (10)
+    {"n14", "#3", "wm_quickm77_alt", GavrilaVoiceMode::All},
+    {"n6", "#3", "wm_quickm77_alt", GavrilaVoiceMode::Team},
+    {"99", "#3", "wm_quickm77_alt", GavrilaVoiceMode::All},
+    {"06", "#3", "wm_quickm77_alt", GavrilaVoiceMode::All},
+    {"89", "#3", "wm_quickm77_alt", GavrilaVoiceMode::All},
+    {"17", "#3", "wm_quickm77_alt", GavrilaVoiceMode::All},
+    {"02", "#3", "wm_quickm77_alt", GavrilaVoiceMode::All},
+    {"35", "#3", "wm_quickm77_alt", GavrilaVoiceMode::All},
+    {"14", "#3", "wm_quickm77_alt", GavrilaVoiceMode::All},
+    {"97", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"03", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"13", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"05", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"n5", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"07", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"34", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"n4", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"33", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+    {"22", "#3", "wm_quicke1_alt", GavrilaVoiceMode::All},
+};
 enum class Gesture { None, Dance, Salute, FakeDeath };
 enum class GestureStep { None, LeanLeft, LeanRight, Jump, Crouch, PlayDead };
 inline const char* GestureName(Gesture g) {

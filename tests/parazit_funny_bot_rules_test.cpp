@@ -7,6 +7,8 @@
 #include <cassert>
 #include <cstring>
 #include <limits>
+#include <set>
+#include <string>
 
 using namespace parazit::funnybot;
 int main() {
@@ -209,6 +211,29 @@ int main() {
     assert(ParsePublicFunnyCommand("chat first; ; playsound sound/a.wav;", parsed));
     assert(parsed.count == 2 && parsed.instructions[0].value == "first" &&
         parsed.instructions[1].value == "sound/a.wav");
+
+    // All three Gavrila (Sounds) voice menus, including both submenus of each
+    // category, are represented by unique original voice-macro IDs.
+    assert(kGavrilaVoiceCount == 57 && kGavrilaVoicesPerCategory == 19);
+    std::set<std::string> voiceIds;
+    std::set<std::string> voiceSubmenus;
+    int voicePerCategory[3] = {0, 0, 0};
+    int teamVoices = 0;
+    for (std::size_t i = 0; i < kGavrilaVoiceCount; ++i) {
+        const auto& voice = kGavrilaVoices[i];
+        assert(voice.id && *voice.id && std::strlen(voice.id) < 8);
+        assert(voice.category && *voice.category && voice.submenu && *voice.submenu);
+        assert(voiceIds.insert(voice.id).second);
+        voiceSubmenus.insert(voice.submenu);
+        const int category = voice.category[1] - '1';
+        assert(category >= 0 && category < 3);
+        assert(static_cast<std::size_t>(category) == i / kGavrilaVoicesPerCategory);
+        ++voicePerCategory[category];
+        if (voice.mode == GavrilaVoiceMode::Team) ++teamVoices;
+    }
+    assert(voiceIds.size() == kGavrilaVoiceCount && voiceSubmenus.size() == 6);
+    for (int c = 0; c < 3; ++c) assert(voicePerCategory[c] == 19);
+    assert(teamVoices == 1 && std::strcmp(kGavrilaVoices[39].id, "n6") == 0);
 
     r.Reset(4);
     r.SetModes(63);
