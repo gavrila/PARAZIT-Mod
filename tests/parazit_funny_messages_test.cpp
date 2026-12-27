@@ -100,7 +100,7 @@ int main() {
     for (int i = 0; i < static_cast<int>(FunnyEvent::Count); ++i) {
         const auto event = static_cast<FunnyEvent>(i);
         const auto category = CategoryForEvent(event);
-        assert(static_cast<int>(category) >= 0 && static_cast<int>(category) < 8);
+        assert(static_cast<unsigned int>(category) < 8u);
         for (int lang = 1; lang <= 4; ++lang)
             for (int prof = 0; prof < 3; ++prof)
                 assert(categoryTier[lang][static_cast<int>(category)][prof] > 0);
