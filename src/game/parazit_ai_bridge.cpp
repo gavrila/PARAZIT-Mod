@@ -4,23 +4,25 @@
 #include <memory>
 namespace parazit { namespace assistant {
 namespace { std::unique_ptr<ai::Queue> queue; }
-bool StartBridge(const std::string& ollamaModel) {
+bool StartBridge(const std::string& ollamaModel, int llamaPort) {
     if(queue) return true;
     try {
         const std::string model=ollamaModel;
-        queue=std::make_unique<ai::Queue>([model](const ai::Request& r,ai::Clock::time_point deadline,const std::atomic<bool>& cancel,std::string& text){
+        if(llamaPort<1024||llamaPort>65535)llamaPort=8089;
+        queue=std::make_unique<ai::Queue>([model,llamaPort](const ai::Request& r,ai::Clock::time_point deadline,const std::atomic<bool>& cancel,std::string& text){
             const bool canOllama=!model.empty()&&ai::Clock::now()+std::chrono::milliseconds(250)<deadline;
             const bool canLlama=ai::Clock::now()+std::chrono::milliseconds(250)<deadline;
             if(r.selectionOnly){
-                if(ai::LocalCompletion(8089,r,deadline,cancel,text)) return true;
+                if(ai::LocalCompletion(llamaPort,r,deadline,cancel,text)) return true;
                 return canOllama&&ai::Clock::now()+std::chrono::milliseconds(250)<deadline&&
                     ai::LocalOllamaCompletion(11434,model,r,deadline,cancel,text);
             }
             // Free-form hybrid routing: Ollama is the primary conversational engine,
-            // llama.cpp is the local alternative. Both are loopback-only and async.
+            // llama.cpp (OpenAI-compatible endpoint) is the local alternative.
+            // Backend detection is automatic: a failed/404 format falls through.
             if(canOllama&&ai::LocalOllamaCompletion(11434,model,r,deadline,cancel,text)) return true;
             return canLlama&&ai::Clock::now()+std::chrono::milliseconds(250)<deadline&&
-                ai::LocalCompletion(8089,r,deadline,cancel,text);
+                ai::LocalCompletion(llamaPort,r,deadline,cancel,text);
         });
     }
     catch(...) {return false;}
@@ -51,7 +53,7 @@ std::vector<Reply> PollBridge(){
 } }
 #else
 namespace parazit { namespace assistant {
-bool StartBridge(const std::string&){return false;} void StopBridge(){}
+bool StartBridge(const std::string&, int){return false;} void StopBridge(){}
 std::uint64_t SubmitSelection(std::uint64_t,int,std::uint64_t,const std::string&){return 0;}
 std::uint64_t SubmitGeneral(std::uint64_t,int,std::uint64_t,const std::string&){return 0;}
 std::uint64_t SubmitAmbient(std::uint64_t,int,std::uint64_t,const std::string&){return 0;}

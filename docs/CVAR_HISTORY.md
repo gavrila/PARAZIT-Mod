@@ -903,6 +903,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaihumanreactions` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaiintermission` | — | — | — | — | — | — | — | `0` |
 | `g_parazitailearning` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaillamaport` | — | — | — | — | — | — | — | `8089` |
 | `g_parazitainaturalchat` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaiollama` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaiollamamodel` | — | — | — | — | — | — | — | `qwen2.5:1.5b` |
@@ -1492,6 +1493,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaihumanreactions` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaiintermission` | — | — | — | — | — | — | — | `1` |
 | `g_parazitailearning` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaillamaport` | — | — | — | — | — | — | — | `11434` |
 | `g_parazitainaturalchat` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaiollama` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaiollamamodel` | — | — | — | — | — | — | — | `qwen2.5:1.5b` |

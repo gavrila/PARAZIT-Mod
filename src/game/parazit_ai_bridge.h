@@ -6,7 +6,7 @@
 namespace parazit { namespace assistant {
 struct Reply { std::uint64_t id, map, connection; int slot; bool ok; bool selectionOnly; std::string choice; };
 // Native-only, no engine callbacks on worker. Lifecycle called on game thread.
-bool StartBridge(const std::string& ollamaModel = std::string());
+bool StartBridge(const std::string& ollamaModel = std::string(), int llamaPort = 8089);
 void StopBridge();
 std::uint64_t SubmitSelection(std::uint64_t map,int slot,std::uint64_t connection,const std::string& prompt);
 std::uint64_t SubmitGeneral(std::uint64_t map,int slot,std::uint64_t connection,const std::string& prompt);

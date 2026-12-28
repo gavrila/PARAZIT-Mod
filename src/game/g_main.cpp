@@ -624,6 +624,7 @@ vmCvar_t        g_parazitAIAssistant;
 vmCvar_t        g_parazitAIOllama;
 vmCvar_t        g_parazitAIOllamaModel;
 vmCvar_t        g_parazitAIChat;
+vmCvar_t        g_parazitAILlamaPort;
 vmCvar_t        g_parazitFunnyBotAIChat;
 vmCvar_t        g_parazitAIHud;
 vmCvar_t        g_parazitAIHudDuration;
@@ -971,6 +972,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitAIOllama, "g_parazitAIOllama", "0", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIOllamaModel, "g_parazitAIOllamaModel", "qwen2.5:1.5b", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIChat, "g_parazitAIChat", "0", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAILlamaPort, "g_parazitAILlamaPort", "8089", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitFunnyBotAIChat, "g_parazitFunnyBotAIChat", "0", CVAR_ARCHIVE },
     { &g_parazitAIHud, "g_parazitAIHud", "0", CVAR_ARCHIVE },
     { &g_parazitAIHudDuration, "g_parazitAIHudDuration", "60", CVAR_ARCHIVE },

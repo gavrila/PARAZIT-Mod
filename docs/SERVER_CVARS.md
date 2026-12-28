@@ -269,6 +269,7 @@ Latched settings take effect after a restart.
 | `g_parazitAIHumanReactions` | `0` | `1` | Enable reactions to kills, deaths, medic, ammo and objective events (0 off, 1 on). |
 | `g_parazitAIIntermission` | `0` | `1` | Enable extended intermission profile/show lines (0 off, 1 on). |
 | `g_parazitAILearning` | `0` | `1` | Enable bounded local per-bot statistics adaptation; no upload or retraining (0 off, 1 on). |
+| `g_parazitAILlamaPort` | `8089` | `11434` (latched) |  |
 | `g_parazitAINaturalChat` | `0` | `1` | Enable short deterministic conversation prompts after events (0 off, 1 on); requires Funny Bot conversation. |
 | `g_parazitAIOllama` | `0` | `1` (latched) | Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched. |
 | `g_parazitAIOllamaModel` | `qwen2.5:1.5b` | `qwen2.5:1.5b` (latched) | Installed Ollama model name used only for constrained A-F selection (loopback 127.0.0.1:11434); latched. |

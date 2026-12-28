@@ -268,6 +268,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.1.
 | `g_parazitAIHumanReactions` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAIIntermission` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAILearning` | Server | `4.1.0 (or earlier)` | `0` | `1` |
+| `g_parazitAILlamaPort` | Server | `4.1.0 (or earlier)` | `8089` | `11434` |
 | `g_parazitAINaturalChat` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAIOllama` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAIOllamaModel` | Server | `4.1.0 (or earlier)` | `qwen2.5:1.5b` | `qwen2.5:1.5b` |

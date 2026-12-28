@@ -17,6 +17,8 @@ int main() {
     for (const auto* invalid : {"!rcon", "say \"x\"", "a;b", "^1x", "[n]", "a\nb", "a\\b", "   "})
         assert(DisplayText(invalid).empty());
     assert(DisplayText(std::string(121, 'x')).empty());
+    assert(CleanModelText("**Hello** `world` [OK]") == "Hello world OK");
+    assert(CleanModelText("a\nb") == "a b");
 
     std::atomic<bool> release{false}, entered{false};
     Queue queue([&](const Request& req, Clock::time_point deadline,

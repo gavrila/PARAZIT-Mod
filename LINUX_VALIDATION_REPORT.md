@@ -22,3 +22,6 @@ Use `deploy/physical-validation/audit-readonly.sh`, `deploy-isolated-staging.sh`
 - Confirm no missing-media crashes and production server unaffected.
 
 **Physical Linux validation status: NOT VALIDATED. 4.1.0 remains experimental.**
+## Physical AI service status (2026-12-28)
+
+- Operator reports a working `parazit-ai.service` on Debian 13 i7-3770 (llama.cpp 13760/5f7397193, Qwen3-4B-Q4_K_M, 127.0.0.1:11434, 5.80-6.22 tok/s, RSS ~2.7 GiB, CPUQuota 200%, threads 2). This host could reach port 5525 but authentication was denied in BatchMode (`publickey,password`), so no independent Linux runtime validation or staging deployment was performed here. Use `deploy/physical-validation/` via authorized SSH port 5525.

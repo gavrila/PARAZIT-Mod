@@ -106,6 +106,38 @@ inline std::string DisplayText(const std::string& raw) {
     return out;
 }
 
+// Remove common model formatting noise before strict display validation:
+// reasoning blocks, Markdown emphasis/headings/fences, JSON braces and
+// brackets, backticks. DisplayText then rejects any remaining unsafe syntax.
+inline std::string CleanModelText(std::string raw) {
+    auto stripTag = [&](const std::string& open, const std::string& close) {
+        for (;;) {
+            const auto a = raw.find(open);
+            if (a == std::string::npos) break;
+            const auto b = raw.find(close, a + open.size());
+            if (b == std::string::npos) { raw.erase(a, open.size()); break; }
+            raw.erase(a, b + close.size() - a);
+        }
+    };
+    stripTag("<think>", "</think>");
+    stripTag("<thinking>", "</thinking>");
+    stripTag("<reasoning>", "</reasoning>");
+    std::string out;
+    out.reserve(raw.size());
+    bool space = false;
+    for (unsigned char c : raw) {
+        if (c == '\r' || c == '\n' || c == '\t' || c == ' ') { space = !out.empty(); continue; }
+        // Drop Markdown/JSON/code punctuation that is never useful in game chat.
+        if (c == '*' || c == '#' || c == '`' || c == '_' || c == '{' || c == '}' ||
+            c == '[' || c == ']' || c == '"' || c == '\\' || c == '|' || c == '~') { space = !out.empty(); continue; }
+        if (space) { out += ' '; space = false; }
+        out += static_cast<char>(c);
+        if (out.size() > ResponseLimit * 3) return {};
+    }
+    if (!out.empty() && out.back() == ' ') out.pop_back();
+    return out;
+}
+
 // Transport returns plain content only. It receives the absolute monotonic
 // deadline and cancellation token. Implementations must never access game
 // state and must promptly return when cancelled; no detached work is allowed.
@@ -209,7 +241,7 @@ private:
                 if (cancelled_.load()) response.state = State::Cancelled;
                 else if (Clock::now() >= item.deadline) response.state = State::Expired;
                 else if (success) {
-                    response.text = DisplayText(raw);
+                    response.text = DisplayText(CleanModelText(raw));
                     response.state = response.text.empty() ? State::UnsafeOutput : State::Ok;
                 }
             }

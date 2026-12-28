@@ -1,6 +1,6 @@
 # PARAZIT 4.1.0 CVAR reference
 
-Generated from 579 server registrations, 508 client registrations and 87 PRZAC policy entries.
+Generated from 580 server registrations, 508 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
@@ -243,6 +243,7 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitAIHumanReactions` | `0` | `1` | Enable reactions to kills, deaths, medic, ammo and objective events (0 off, 1 on). |
 | `g_parazitAIIntermission` | `0` | `1` | Enable extended intermission profile/show lines (0 off, 1 on). |
 | `g_parazitAILearning` | `0` | `1` | Enable bounded local per-bot statistics adaptation; no upload or retraining (0 off, 1 on). |
+| `g_parazitAILlamaPort` | `8089` | `11434` | Loopback port for llama.cpp OpenAI-compatible /v1/chat/completions endpoint (1024-65535; compiled default 8089, physical server shipped 11434; latched). |
 | `g_parazitAINaturalChat` | `0` | `1` | Enable short deterministic conversation prompts after events (0 off, 1 on); requires Funny Bot conversation. |
 | `g_parazitAIOllama` | `0` | `1` | Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched. |
 | `g_parazitAIOllamaModel` | `qwen2.5:1.5b` | `qwen2.5:1.5b` | Installed Ollama model name used only for constrained A-F selection (loopback 127.0.0.1:11434); latched. |

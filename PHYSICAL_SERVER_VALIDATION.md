@@ -46,3 +46,9 @@ All commands are read-only or isolated to `/opt/parazit-staging-4.1.0` / UDP 279
 - AI model availability/license/CPU compatibility evidence (including AVX2-free execution).
 
 Until these are supplied, **4.1.0 must remain experimental/unreleased**.
+## Updated access check and physical AI service (provided by operator)
+
+- Latest SSH probe used `ssh -p 5525 -o BatchMode=yes parazit.ro`: port reachable, result `Permission denied (publickey,password)`; no private key exists in this host `~/.ssh`. No password prompt was attempted and no credential was requested/exposed.
+- Operator-provided physical service facts: `/opt/parazit-ai/`, `parazit-ai.service`, `http://127.0.0.1:11434/v1/chat/completions`, health `http://127.0.0.1:11434/health` OK, llama.cpp build 13760 commit 5f7397193 Ivy Bridge, Qwen3-4B-Q4_K_M.gguf, threads 2, CPUQuota 200%, MemoryHigh 4G, MemoryMax 5G, context 2048, parallel 1, Nice 15, RSS ~2.7 GiB, 5.80-6.22 tokens/s. These are operator-reported values, not independently re-measured here.
+- Security checks required from an authorized operator shell (read-only): `ss -lntp | grep 11434` must show `127.0.0.1:11434` only (not `0.0.0.0`/public), `curl -s http://127.0.0.1:11434/health`, `systemctl status parazit-ai.service`, `systemctl show parazit-ai.service -p CPUQuotaPerSecUSec -p MemoryHigh -p MemoryMax -p Nice`, and `sha256sum /opt/parazit-ai/Qwen3-4B-Q4_K_M.gguf`. Do not print private config or keys.
+- Deploy staging from an authorized shell with SSH port 5525, for example: `scp -P 5525 -r deploy/physical-validation <user>@parazit.ro:/tmp/` then run `audit-readonly.sh`; set `RELEASE_DIR`, `MEDIA_DIR`, `ET_ENGINE_DIR` and run `deploy-isolated-staging.sh`; verify UDP 27961 loopback only and production UDP 27960 untouched. Set `g_parazitAILlamaPort "11434"` in staging `parazit.cfg` (shipped default) and keep `g_parazitAIOllama` configured for hybrid fallback/detection.

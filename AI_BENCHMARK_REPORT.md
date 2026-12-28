@@ -26,3 +26,8 @@ License verification and redistribution decisions for any newly downloaded model
 ## Metrics still required on physical Debian 13 i7-3770
 
 The local run measured only cold/warm latency and short generation. Still required on physical hardware with production protection: answer accuracy, conversation quality, RO/EN/HU/PL quality, math/translation/context scores, tokens/s, CPU%, RSS, game-server frame-time (p95/p99), queue length, timeouts and 60-minute stability for Tests A-E. Do not report QEMU or Windows results as physical i7-3770 validation.
+## Operator-reported physical i7-3770 benchmark (not independently measured from this host)
+
+- llama.cpp build 13760 commit 5f7397193, Ivy Bridge build, Qwen3-4B-Q4_K_M.gguf, 2 threads, CPUQuota 200%, MemoryHigh 4G / MemoryMax 5G, context 2048, parallel 1, Nice 15.
+- Reported throughput: **5.80-6.22 tokens/sec**; reported RSS **~2.7 GiB**; endpoint `http://127.0.0.1:11434/v1/chat/completions`; health OK; cost zero.
+- Still required: independent SSH verification on `parazit.ro:5525` (currently `Permission denied (publickey,password)` from this host), staging Tests A-E with frame-time p95/p99 and CPU/RAM, 60-minute stability, and real ET 2.60b/ET Legacy gameplay validation.

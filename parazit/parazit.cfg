@@ -2859,6 +2859,12 @@ set g_parazitAIIntermission "1"
 set g_parazitAILearning "1"
 
 //
+// g_parazitAILlamaPort - Loopback port for llama.cpp OpenAI-compatible /v1/chat/completions endpoint (1024-65535; compiled default 8089, physical server shipped 11434; latched).
+// Default: 8089 | Shipped: 11434
+//
+set g_parazitAILlamaPort "11434"
+
+//
 // g_parazitAINaturalChat - Enable short deterministic conversation prompts after events (0 off, 1 on); requires Funny Bot conversation.
 // Default: 0 | Shipped: 1
 //

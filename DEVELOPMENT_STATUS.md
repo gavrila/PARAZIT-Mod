@@ -38,6 +38,7 @@
   Engineer after stop/restart; HUD screenshots show ONLINE and HELP states at
   800x600. Warm repeated Ollama 4B probe 0.85-1.38 s; fresh 4B prompt exceeded
   15 s and failed closed to deterministic unknown, server healthy.
+- Hybrid backend integration for physical server: configurable `g_parazitAILlamaPort` (shipped 11434), Ollama/llama.cpp API auto-fallback, response cleaning of reasoning/Markdown/JSON. SSH port 5525 reachable but `Permission denied (publickey,password)` in BatchMode; operator-reported physical llama.cpp 13760 Qwen3-4B-Q4_K_M service works at 127.0.0.1:11434 with 5.80-6.22 tok/s. Staging/60-min tests remain operator actions.
 - Physical server audit attempt (2026-12-28): SSH config/agent absent and `parazit.ro:22` timed out; production untouched. Manual audit/staging/benchmark/backup scripts created under `deploy/physical-validation/`; `PHYSICAL_SERVER_VALIDATION.md`, `AI_BENCHMARK_REPORT.md`, `LINUX_VALIDATION_REPORT.md`, `FINAL_RELEASE_CHECKLIST.md` record NOT VALIDATED gates.
 - Open blockers (not PASS): audible audio/full 16:9+ultrawide visual review;
   approved distressed wordmark texture (tricolor text fallback shipped);

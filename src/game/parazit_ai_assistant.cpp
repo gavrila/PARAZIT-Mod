@@ -15,6 +15,7 @@ extern vmCvar_t g_parazitAIHudDuration;
 extern vmCvar_t g_parazitAIHudFadeTime;
 extern vmCvar_t g_parazitAIHudScale;
 extern vmCvar_t g_parazitAIChat;
+extern vmCvar_t g_parazitAILlamaPort;
 
 namespace parazit { namespace assistant {
 namespace {
@@ -120,7 +121,7 @@ void Init(){
     std::string ollamaModel;
     if(g_parazitAIOllama.integer&&g_parazitAIOllamaModel.string[0])
         ollamaModel=g_parazitAIOllamaModel.string;
-    worker=mode==2&&StartBridge(ollamaModel); advertised=-1; globalLast=-1; healthyUntil=retryAt=0; State(0);
+    worker=mode==2&&StartBridge(ollamaModel,g_parazitAILlamaPort.integer); advertised=-1; globalLast=-1; healthyUntil=retryAt=0; State(0);
     hudStart=-1; UpdateHudStart();
     SyncHudInfo(true);
     if(mode==2) G_Printf("PARAZIT AI: mode=2 worker=%d ollama_fallback=%d\n",worker?1:0,ollamaModel.empty()?0:1);
