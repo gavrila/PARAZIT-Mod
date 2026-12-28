@@ -1,4 +1,5 @@
 #include "../src/game/parazit_ai_assistant_rules.h"
+#include "../src/game/parazit_ai_chat_rules.h"
 #include "../src/bgame/parazit_ai_hud.h"
 #include <cassert>
 using namespace parazit::assistant;
@@ -59,6 +60,19 @@ int main(){
     assert(Parse("!ai hu melyik osztaly?").language == Language::Hungarian);
     assert(Parse("!ai pl klasa dla mnie?").language == Language::Polish);
     assert(Parse("!ai en which class?").language == Language::English);
+    assert(DetectLanguage("the server is what", Language::Romanian) == Language::English);
+    assert(DetectLanguage("care este rezultatul pentru mine", Language::English) == Language::Romanian);
+    bool calc = false;
+    assert(CalculateAnswer("what is 2+2*3?", Language::English, calc) == "Result: 2+2*3 = 8" && calc);
+    assert(CalculateAnswer("calculeaza (10-4)/4", Language::Romanian, calc) == "Rezultat: (10-4)/4 = 1.5" && calc);
+    assert(CalculateAnswer("oblicz 2^8", Language::Polish, calc) == "Wynik: 2^8 = 256" && calc);
+    assert(!CalculateAnswer("1/0", Language::English, calc).empty() && calc);
+    calc = false; assert(CalculateAnswer("what is love", Language::English, calc).empty() && !calc);
+    assert(ChatFallback(Language::English, "tell me a joke").find("programmers") != std::string::npos);
+    assert(!ChatFallback(Language::Romanian, "hello").empty());
+    std::string hist[4] = {"User: hi\nAssistant: hello", "User: who are you\nAssistant: PARAZIT AI"};
+    const auto prompt = BuildGeneralPrompt("and a joke?", Language::English, 2, hist, 2);
+    assert(prompt.find("Answer in English") == 0 && prompt.find("who are you") != std::string::npos && prompt.size() <= 768);
     assert(ParseAvailability("")==Availability::Off&&ParseAvailability("20")==Availability::Off);
     assert(ParseAvailability("1")==Availability::Help&&ParseAvailability("2")==Availability::Online);
     assert(PanelFits(152)&&!PanelFits(300)&&!PanelFits(-1));

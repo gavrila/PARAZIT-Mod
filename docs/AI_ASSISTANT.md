@@ -38,6 +38,7 @@ custom commands disable the assistant instead of overriding them.
 | `g_parazitAIOllama` | `0` / `1` | `1` enables loopback Ollama fallback for constrained selection when llama.cpp on `127.0.0.1:8089` fails; latched |
 | `g_parazitAIOllamaModel` | `qwen2.5:1.5b` / `qwen2.5:1.5b` | Installed Ollama model name; set it to a model available on your server; latched |
 | `cg_parazitAIAssistantHUD` | `1` / client preference | Show the top-right assistant card when the server advertises a verified state and the server HUD timer is active |
+| `g_parazitAIChat` | `0` compiled / `1` shipped | Enable free-form local conversational answers (Ollama primary, llama.cpp alternative) |
 | `g_parazitAIHud` | `0` compiled / `1` shipped | Enable automatic server-controlled HUD visibility |
 | `g_parazitAIHudDuration` | `60` seconds (0 permanent) | Display duration from match start, including fade-out |
 | `g_parazitAIHudFadeTime` | `1000` ms (0 instant) | Fade-out during the final milliseconds |

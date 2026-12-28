@@ -891,6 +891,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaiarguments` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaiassistant` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaichallenges` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaichat` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaicommentator` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaidynamicsound` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaihabits` | — | — | — | — | — | — | — | `0` |
@@ -1478,6 +1479,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaiarguments` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaiassistant` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaichallenges` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaichat` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaicommentator` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaidynamicsound` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaihabits` | — | — | — | — | — | — | — | `1` |

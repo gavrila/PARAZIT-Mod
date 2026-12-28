@@ -129,6 +129,7 @@ def description(name):
     if name == "g_parazitAIHudDuration": return "HUD display duration in seconds (0 permanent, 1-86400; total visibility including fade-out)."
     if name == "g_parazitAIHudFadeTime": return "HUD fade-out duration in milliseconds (0 instant, 0-60000)."
     if name == "g_parazitAIHudScale": return "HUD panel and wordmark scale factor (0.50-1.50; default 0.70, i.e. 30% smaller)."
+    if name == "g_parazitAIChat": return "Enable free-form local conversational AI for general questions (0 off, 1 Ollama/llama.cpp hybrid)."
     return text or "Server CVAR documented in the generated PARAZIT CVAR reference."
 
 
@@ -202,7 +203,8 @@ def build():
     # Preserve original casing when available from registration.
     canonical = {c.name.lower(): c.name for c in cvars}
     for key, value in {"g_parazitAIHud": "1", "g_parazitAIHudDuration": "60",
-                       "g_parazitAIHudFadeTime": "1000", "g_parazitAIHudScale": "0.70"}.items():
+                       "g_parazitAIHudFadeTime": "1000", "g_parazitAIHudScale": "0.70",
+                       "g_parazitAIChat": "1"}.items():
         if key not in settings:
             settings[key] = value
     settings = {canonical.get(k, k): v for k, v in settings.items()}

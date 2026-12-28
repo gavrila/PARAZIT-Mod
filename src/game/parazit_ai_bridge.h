@@ -4,11 +4,12 @@
 #include <string>
 #include <vector>
 namespace parazit { namespace assistant {
-struct Reply { std::uint64_t id, map, connection; int slot; bool ok; std::string choice; };
+struct Reply { std::uint64_t id, map, connection; int slot; bool ok; bool selectionOnly; std::string choice; };
 // Native-only, no engine callbacks on worker. Lifecycle called on game thread.
 bool StartBridge(const std::string& ollamaModel = std::string());
 void StopBridge();
 std::uint64_t SubmitSelection(std::uint64_t map,int slot,std::uint64_t connection,const std::string& prompt);
+std::uint64_t SubmitGeneral(std::uint64_t map,int slot,std::uint64_t connection,const std::string& prompt);
 std::vector<Reply> PollBridge();
 } }
 #endif

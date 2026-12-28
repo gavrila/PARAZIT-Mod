@@ -31,6 +31,26 @@ inline bool Word(std::string_view text, std::string_view key) {
         if ((!i || !word(text[i-1])) && (i+key.size() == text.size() || !word(text[i+key.size()]))) return true;
     return false;
 }
+inline Language DetectLanguage(std::string_view text, Language fallback = Language::English) {
+    const auto s = Lower(text);
+    static constexpr const char* words[4][48] = {
+        {"the","is","are","what","how","why","who","please","thanks","hello","which","can","you","tell","calculate","joke","story","translate","write","code","and","of","to","in","for","with","do","does"},
+        {"este","sunt","ce","cum","care","imi","ma","te","si","dar","pentru","spune","buna","multumesc","calculeaza","gluma","poveste","traduce","scrie","cod","si","cu","de","la","pe","in","nu","da"},
+        {"hogy","van","nem","igen","mit","mi","kosz","szia","kerlek","miert","milyen","hogyan","szamold","vicc","tortenet","forditsd","irj","kod","es","az","egy","de","nem","jo","nagyon","van","ez","mint"},
+        {"jest","nie","tak","co","jak","czy","prosze","dziekuje","czesc","jaki","dlaczego","oblicz","dowcip","historia","przetlumacz","napisz","kod","i","w","na","z","do","to","sie","ze","dla","po","ale","bardzo"}
+    };
+    int score[4] = {0,0,0,0};
+    for (int lang = 0; lang < 4; ++lang)
+        for (const char* word : words[lang]) {
+            if (!word) break;
+            if (Word(s, word)) ++score[lang];
+        }
+    int best = static_cast<int>(fallback);
+    for (int lang = 0; lang < 4; ++lang)
+        if (score[lang] > score[best]) best = lang;
+    if (score[best] == 0) return fallback;
+    return static_cast<Language>(best);
+}
 inline Query Parse(std::string_view input, Language previous = Language::English) {
     auto s = Trim(input); auto end = s.find_first_of(" \t"); auto name = Lower(s.substr(0,end));
     constexpr std::array<std::pair<std::string_view,Route>,9> routes{{
@@ -50,12 +70,7 @@ inline Query Parse(std::string_view input, Language previous = Language::English
     // Never pass color escapes, command delimiters, newlines or arbitrary payloads to the model.
     for (unsigned char c : s) if (c<32 || c=='"' || c=='\\' || c==';' || c=='^' || c=='`') return q;
     q.text = std::string(s); const auto lower=Lower(s);
-    if(!explicitLang) {
-        if(Word(lower,"cum")||Word(lower,"vreau")||Word(lower,"setari")||Word(lower,"care")) q.language=Language::Romanian;
-        else if(Word(lower,"hogyan")||Word(lower,"miert")||Word(lower,"beallitas")) q.language=Language::Hungarian;
-        else if(Word(lower,"jak")||Word(lower,"ustawienia")||Word(lower,"gdzie")) q.language=Language::Polish;
-        else if(Word(lower,"how")||Word(lower,"what")||Word(lower,"which")) q.language=Language::English;
-    }
+    if(!explicitLang) q.language=DetectLanguage(s,q.language);
     return q;
 }
 inline std::string Local(Language lang, const std::array<const char*,4>& texts) {

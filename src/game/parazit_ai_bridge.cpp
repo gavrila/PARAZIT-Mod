@@ -9,11 +9,18 @@ bool StartBridge(const std::string& ollamaModel) {
     try {
         const std::string model=ollamaModel;
         queue=std::make_unique<ai::Queue>([model](const ai::Request& r,ai::Clock::time_point deadline,const std::atomic<bool>& cancel,std::string& text){
-            if(ai::LocalCompletion(8089,r,deadline,cancel,text)) return true;
-            // Optional loopback Ollama fallback for constrained selection only.
-            if(!model.empty() && r.selectionOnly && ai::Clock::now()+std::chrono::milliseconds(250)<deadline)
-                return ai::LocalOllamaCompletion(11434,model,r,deadline,cancel,text);
-            return false;
+            const bool canOllama=!model.empty()&&ai::Clock::now()+std::chrono::milliseconds(250)<deadline;
+            const bool canLlama=ai::Clock::now()+std::chrono::milliseconds(250)<deadline;
+            if(r.selectionOnly){
+                if(ai::LocalCompletion(8089,r,deadline,cancel,text)) return true;
+                return canOllama&&ai::Clock::now()+std::chrono::milliseconds(250)<deadline&&
+                    ai::LocalOllamaCompletion(11434,model,r,deadline,cancel,text);
+            }
+            // Free-form hybrid routing: Ollama is the primary conversational engine,
+            // llama.cpp is the local alternative. Both are loopback-only and async.
+            if(canOllama&&ai::LocalOllamaCompletion(11434,model,r,deadline,cancel,text)) return true;
+            return canLlama&&ai::Clock::now()+std::chrono::milliseconds(250)<deadline&&
+                ai::LocalCompletion(8089,r,deadline,cancel,text);
         });
     }
     catch(...) {return false;}
@@ -25,10 +32,15 @@ std::uint64_t SubmitSelection(std::uint64_t map,int slot,std::uint64_t connectio
     ai::Request r; r.recipient={map,slot,connection}; r.priority=ai::Priority::PlayerQuestion; r.prompt=prompt; r.maxTokens=4; r.selectionOnly=true; std::uint64_t id=0;
     return queue->submit(std::move(r),id)==ai::Admission::Accepted?id:0;
 }
+std::uint64_t SubmitGeneral(std::uint64_t map,int slot,std::uint64_t connection,const std::string& prompt){
+    if(!queue||prompt.empty()||prompt.size()>ai::PromptLimit)return 0;
+    ai::Request r; r.recipient={map,slot,connection}; r.priority=ai::Priority::PlayerQuestion; r.prompt=prompt; r.maxTokens=60; r.selectionOnly=false; std::uint64_t id=0;
+    return queue->submit(std::move(r),id)==ai::Admission::Accepted?id:0;
+}
 std::vector<Reply> PollBridge(){
     std::vector<Reply> replies;
     if(!queue)return replies;
-    for(auto& r:queue->poll()) replies.push_back({r.id,r.recipient.map,r.recipient.connection,r.recipient.slot,ai::CanDeliver(r,r.recipient),std::move(r.text)});
+    for(auto& r:queue->poll()) replies.push_back({r.id,r.recipient.map,r.recipient.connection,r.recipient.slot,ai::CanDeliver(r,r.recipient),r.selectionOnly,std::move(r.text)});
     return replies;
 }
 } }
@@ -36,6 +48,7 @@ std::vector<Reply> PollBridge(){
 namespace parazit { namespace assistant {
 bool StartBridge(const std::string&){return false;} void StopBridge(){}
 std::uint64_t SubmitSelection(std::uint64_t,int,std::uint64_t,const std::string&){return 0;}
+std::uint64_t SubmitGeneral(std::uint64_t,int,std::uint64_t,const std::string&){return 0;}
 std::vector<Reply> PollBridge(){return {};}
 } }
 #endif

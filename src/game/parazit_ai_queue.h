@@ -53,6 +53,7 @@ struct Response {
     State state = State::Failed;
     std::string text;
     Clock::time_point deadline{};
+    bool selectionOnly = false;
 };
 
 inline bool CanDeliver(const Response& response, const Identity& current,
@@ -92,7 +93,9 @@ inline std::string DisplayText(const std::string& raw) {
             const bool letter = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
             const bool digit = c >= '0' && c <= '9';
             if (!letter && !digit && c != ' ' && c != '.' && c != ',' && c != '?' &&
-                c != '!' && c != '\'' && c != '-' && c != ':') return {};
+                c != '!' && c != '\'' && c != '-' && c != ':' && c != '(' && c != ')' &&
+                c != '+' && c != '*' && c != '/' && c != '=' && c != '%' && c != '<' &&
+                c != '>' && c != '_' && c != '#' && c != '&' && c != '|') return {};
             if (c != ' ' || (!out.empty() && out.back() != ' ')) out += static_cast<char>(c);
             ++i;
         }
@@ -192,7 +195,7 @@ private:
                 active_ = true;
                 activeRequest_ = item;
             }
-            Response response{item.id, item.request.recipient, State::Failed, {}, item.deadline};
+            Response response{item.id, item.request.recipient, State::Failed, {}, item.deadline, item.request.selectionOnly};
             if (Clock::now() >= item.deadline) {
                 response.state = State::Expired;
             } else {

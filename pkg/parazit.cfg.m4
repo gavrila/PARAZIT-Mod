@@ -2805,6 +2805,12 @@ set g_parazitAIArguments "1"
 set g_parazitAIChallenges "1"
 
 //
+// g_parazitAIChat - Enable free-form local conversational AI for general questions (0 off, 1 Ollama/llama.cpp hybrid).
+// Default: 0 | Shipped: 1
+//
+set g_parazitAIChat "1"
+
+//
 // g_parazitAICommentator - Enable concise rate-limited match commentary (0 off, 1 on).
 // Default: 0 | Shipped: 1
 //

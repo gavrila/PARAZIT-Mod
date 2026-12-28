@@ -3,6 +3,7 @@
 #include <game/parazit_globals.h>
 #include <game/parazit_ai_assistant.h>
 #include <game/parazit_ai_assistant_rules.h>
+#include <game/parazit_ai_chat_rules.h>
 #include <game/parazit_ai_bridge.h>
 #include <bgame/parazit_ai_hud.h>
 #include <cgame/parazit_objective_rules.h>
@@ -13,16 +14,21 @@ extern vmCvar_t g_parazitAIHud;
 extern vmCvar_t g_parazitAIHudDuration;
 extern vmCvar_t g_parazitAIHudFadeTime;
 extern vmCvar_t g_parazitAIHudScale;
+extern vmCvar_t g_parazitAIChat;
 
 namespace parazit { namespace assistant {
 namespace {
+struct ChatTurn { std::string user, assistant; };
 struct ClientState {
     std::uint64_t connection=0, pending=0;
     int last=-1;
     Language language=Language::English;
     const ai::knowledge::Fact* fact=nullptr;
     Role role=Role::None;
-    std::string pendingPrompt;
+    std::string pendingPrompt, pendingQuestion;
+    bool pendingGeneral=false;
+    std::array<ChatTurn,4> memory{};
+    int memoryCount=0, memoryNext=0;
 };
 std::array<ClientState,MAX_CLIENTS> clients;
 SelectionCache selectionCache;
@@ -89,9 +95,24 @@ std::string Objective(int slot,Language lang){
     return Local(lang,{{"Your team's completed objectives: ","Obiective finalizate de echipa ta: ","Csapatod teljesitett celjai: ","Ukonczone cele twojej druzyny: "}})+std::to_string(complete)+"/"+std::to_string(count)+". "+Local(lang,{{"Check command map for details.","Consulta harta tactica pentru detalii.","Reszletek a taktikai terkepen.","Szczegoly na mapie taktycznej."}})+(guide.empty()?std::string():" "+guide);
 }
 }
+void AddMemory(ClientState& c,const std::string& user,const std::string& answer){
+    if(user.empty()||answer.empty())return;
+    c.memory[c.memoryNext]={user.substr(0,110),answer.substr(0,110)};
+    c.memoryNext=(c.memoryNext+1)%static_cast<int>(c.memory.size());
+    if(c.memoryCount<static_cast<int>(c.memory.size()))++c.memoryCount;
+}
+std::string OfflineGeneral(Language lang,const std::string& question,int slot){
+    const auto fallback=ChatFallback(lang,question,static_cast<std::uint32_t>(slot));
+    return fallback.empty()?Unknown(lang):fallback;
+}
 void ResetClient(int slot){if(slot>=0&&slot<MAX_CLIENTS){clients[slot]=ClientState{};clients[slot].connection=++connectionEpoch;}}
 void Init(){
-    StopBridge(); ++mapEpoch; for(int i=0;i<MAX_CLIENTS;++i)ResetClient(i);
+    StopBridge(); ++mapEpoch;
+    for(int i=0;i<MAX_CLIENTS;++i){
+        auto& c=clients[i]; c.pending=0; c.last=-1; c.fact=nullptr; c.role=Role::None;
+        c.pendingPrompt.clear(); c.pendingQuestion.clear(); c.pendingGeneral=false;
+        // Individual conversation memory survives map changes and clears on disconnect.
+    }
     selectionCache.Clear();
     mode=g_parazitAIAssistant.integer; if(mode<0||mode>2)mode=0;
     std::string ollamaModel;
@@ -110,11 +131,21 @@ void Frame(){
     if(worker)for(auto& r:PollBridge()){
         if(r.slot<0||r.slot>=MAX_CLIENTS||r.map!=mapEpoch)continue;
         auto& c=clients[r.slot];if(c.connection!=r.connection||c.pending!=r.id)continue;
-        c.pending=0; const std::string prompt=c.pendingPrompt; c.pendingPrompt.clear();
-        if(collision||!Eligible(r.slot))continue;
-        const bool valid=r.ok&&IsRoleId(r.choice)&&SelectedRole(r.choice)!=Role::None;
-        if(valid){healthyUntil=level.time+60000;c.role=SelectedRole(r.choice);selectionCache.Put(prompt,r.choice[0],static_cast<std::uint32_t>(level.time));Send(r.slot,RoleAnswer(c.role,c.language));}
-        else{healthyUntil=0;retryAt=level.time+30000;Send(r.slot,Unknown(c.language));}
+        c.pending=0;
+        if(collision||!Eligible(r.slot)){c.pendingPrompt.clear();c.pendingQuestion.clear();c.pendingGeneral=false;continue;}
+        if(r.selectionOnly){
+            const std::string prompt=c.pendingPrompt; c.pendingPrompt.clear(); c.pendingGeneral=false;
+            const bool valid=r.ok&&IsRoleId(r.choice)&&SelectedRole(r.choice)!=Role::None;
+            if(valid){healthyUntil=level.time+60000;c.role=SelectedRole(r.choice);selectionCache.Put(prompt,r.choice[0],static_cast<std::uint32_t>(level.time));Send(r.slot,RoleAnswer(c.role,c.language));}
+            else{healthyUntil=0;retryAt=level.time+30000;Send(r.slot,Unknown(c.language));}
+        }else{
+            const std::string question=c.pendingQuestion; c.pendingQuestion.clear(); c.pendingPrompt.clear(); c.pendingGeneral=false;
+            if(r.ok&&!r.choice.empty()){
+                healthyUntil=level.time+60000; AddMemory(c,question,r.choice); Send(r.slot,r.choice);
+            }else{
+                healthyUntil=0; retryAt=level.time+5000; Send(r.slot,OfflineGeneral(c.language,question,r.slot));
+            }
+        }
     }
     State(collision?0:worker&&healthyUntil>level.time?2:1);
 }
@@ -141,6 +172,9 @@ bool HandleChat(int slot,const char* text){
     }
     if(const auto* fact=FindFact(q)){c.fact=fact;c.role=Role::None;Send(slot,ai::knowledge::Answer(fact->topic,fact->key,q.language));return true;}
     if(q.route==Route::Ask){
+        bool calculated=false;
+        const auto calc=CalculateAnswer(q.text,q.language,calculated);
+        if(calculated){Send(slot,calc);return true;}
         if(const auto* map=FindMap(s)){c.fact=map;c.role=Role::None;Send(slot,ai::knowledge::Answer(map->topic,map->key,q.language));return true;}
         if(auto role=DetectRole(s);role!=Role::None){c.role=role;c.fact=nullptr;Send(slot,RoleAnswer(role,q.language));return true;}
         if(s=="again"||s=="repeta"||s=="repeat"||s=="ismetel"||s=="powtorz"||
@@ -156,12 +190,27 @@ bool HandleChat(int slot,const char* text){
             if(level.time>=retryAt){
                 const auto id=SubmitSelection(mapEpoch,slot,c.connection,prompt);
                 if(id){
-                    c.pending=id; c.pendingPrompt=cacheKey;
+                    c.pending=id; c.pendingPrompt=cacheKey; c.pendingGeneral=false;
                     Send(slot,Local(q.language,{{"Checking verified class help...","Verific ajutorul despre clase...","Osztalyinformacio ellenorzese...","Sprawdzam informacje o klasach..."}}));
                     return true;
                 }
             }
         }
+        if(worker&&g_parazitAIChat.integer){
+            std::string history[4]; int historyCount=0;
+            for(int i=0;i<c.memoryCount;++i){
+                const int idx=(c.memoryNext-c.memoryCount+i+16)%4;
+                history[historyCount++]="User: "+c.memory[idx].user+"\nAssistant: "+c.memory[idx].assistant;
+            }
+            const std::string prompt=BuildGeneralPrompt(q.text,q.language,slot,history,historyCount);
+            const auto id=SubmitGeneral(mapEpoch,slot,c.connection,prompt);
+            if(id){
+                c.pending=id; c.pendingGeneral=true; c.pendingQuestion=q.text; c.pendingPrompt.clear();
+                Send(slot,Local(q.language,{{"Thinking locally...","Gandesc local...","Helyi gondolkodas...","Mysle lokalnie..."}}));
+                return true;
+            }
+        }
+        Send(slot,OfflineGeneral(q.language,q.text,slot));return true;
     }
     Send(slot,Unknown(q.language));return true;
 }

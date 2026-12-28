@@ -623,6 +623,7 @@ vmCvar_t        g_parazitFunnyBots;
 vmCvar_t        g_parazitAIAssistant;
 vmCvar_t        g_parazitAIOllama;
 vmCvar_t        g_parazitAIOllamaModel;
+vmCvar_t        g_parazitAIChat;
 vmCvar_t        g_parazitAIHud;
 vmCvar_t        g_parazitAIHudDuration;
 vmCvar_t        g_parazitAIHudFadeTime;
@@ -968,6 +969,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitAIAssistant, "g_parazitAIAssistant", "0", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIOllama, "g_parazitAIOllama", "0", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIOllamaModel, "g_parazitAIOllamaModel", "qwen2.5:1.5b", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAIChat, "g_parazitAIChat", "0", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIHud, "g_parazitAIHud", "0", CVAR_ARCHIVE },
     { &g_parazitAIHudDuration, "g_parazitAIHudDuration", "60", CVAR_ARCHIVE },
     { &g_parazitAIHudFadeTime, "g_parazitAIHudFadeTime", "1000", CVAR_ARCHIVE },

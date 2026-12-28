@@ -256,6 +256,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.1.
 | `g_parazitAIArguments` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAIAssistant` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAIChallenges` | Server | `4.1.0 (or earlier)` | `0` | `1` |
+| `g_parazitAIChat` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAICommentator` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAIDynamicSound` | Server | `4.1.0 (or earlier)` | `0` | `1` |
 | `g_parazitAIHabits` | Server | `4.1.0 (or earlier)` | `0` | `1` |

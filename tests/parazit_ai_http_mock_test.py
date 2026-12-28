@@ -87,6 +87,23 @@ def run(probe):
         ollama((200, {"response": "B", "done": False}, 0))
         ollama((503, {}, 0))
         ollama((200, {"response": "B", "done": True}, 0.6), budget=100)
+        # Free-form Ollama chat: natural answer, bounded options and sanitized output.
+        def ollama_chat(scenario, should_pass=False, budget=1500):
+            server.scenario = scenario
+            result = subprocess.run([str(probe), str(server.server_port), str(budget), "ollama-chat", "test-model"],
+                                    env=env, capture_output=True, timeout=5)
+            assert (result.returncode == 0) == should_pass, (scenario[0], result.stderr)
+            if should_pass:
+                assert result.stdout.strip() == b"Hello friend, you can do it!"
+        ollama_chat((200, {"response": "Hello friend, you can do it!\n", "done": True}, 0), True)
+        path, data = server.requests[-1]
+        assert path == "/api/generate" and data["model"] == "test-model"
+        assert data["stream"] is False and data["keep_alive"] == "10m" and data["think"] is False
+        assert data["prompt"] == "Tell me a joke" and data["system"].startswith("You are PARAZIT AI")
+        assert data["options"]["num_predict"] == 24 and data["options"]["num_ctx"] == 512
+        assert data["options"]["temperature"] == 0.4
+        ollama_chat((200, {"response": "!rcon", "done": True}, 0), False)
+        ollama_chat((200, {"response": "Hello", "done": False}, 0), False)
         check((302, {}, 0))
         check((503, {}, 0))
         check((200, b'not-json', 0))

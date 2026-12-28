@@ -61,3 +61,6 @@ trailing newline, multi-character/unsafe replies, `done: false`, HTTP 503 and
 timeout; they run in CTest as `parazit_ai_http_mock`. Keep the configured
 Ollama model small/warm (or use the primary llama.cpp runtime) on slower
 CPUs; this is a capacity note, not a correctness failure.
+## Free-form Hybrid AI (4.1.0)
+
+With `g_parazitAIAssistant 2`, `g_parazitAIChat 1` and `g_parazitAIOllama 1`, Ollama is the primary loopback engine for general free-form questions (with llama.cpp as the alternative); constrained class selection still prefers llama.cpp and falls back to Ollama. Requests remain asynchronous through one worker queue with bounded prompt/output sizes, cancellation, 15 s timeout, sanitized ASCII output and no command execution. Player memory is local and bounded to four exchanges. See `docs/AI_HYBRID.md` for routing, benchmark and live validation.

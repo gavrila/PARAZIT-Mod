@@ -1,6 +1,6 @@
 # PARAZIT 4.1.0 CVAR reference
 
-Generated from 577 server registrations, 508 client registrations and 87 PRZAC policy entries.
+Generated from 578 server registrations, 508 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
@@ -231,6 +231,7 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitAIArguments` | `0` | `1` | Enable rate-limited rival banter/drama reactions (0 off, 1 on). |
 | `g_parazitAIAssistant` | `0` | `1` | Private Game Assistant: 0 off, 1 verified help, 2 experimental bounded local model selection (loopback only); map restart required. |
 | `g_parazitAIChallenges` | `0` | `1` | Enable local dynamic challenges with progress only and no invented rewards (0 off, 1 on). |
+| `g_parazitAIChat` | `0` | `1` | Enable free-form local conversational AI for general questions (0 off, 1 Ollama/llama.cpp hybrid). |
 | `g_parazitAICommentator` | `0` | `1` | Enable concise rate-limited match commentary (0 off, 1 on). |
 | `g_parazitAIDynamicSound` | `0` | `1` | Enable bounded allowlisted sound/command selection bias from bot traits (0 off, 1 on). |
 | `g_parazitAIHabits` | `0` | `1` | Enable deterministic human-like habit variation in bot reactions (0 off, 1 on). |

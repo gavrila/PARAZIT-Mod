@@ -37,8 +37,7 @@ std::string Payload(const Request& request) {
     }
     Json::Value system;
     system["role"] = "system";
-    system["content"] = request.selectionOnly ? "Select exactly one permitted answer ID, never output other text." : "You are a friendly game teammate. Answer briefly with plain chat text. "
-                        "Never claim to execute commands. Do not invent game facts.";
+    system["content"] = request.selectionOnly ? "Select exactly one permitted answer ID, never output other text." : "You are PARAZIT AI, a friendly concise WW2 game teammate. Answer in the user's language in under 110 ASCII characters. Never claim to execute commands, never reveal passwords or private data. Help with general knowledge, math, coding, translation, jokes and stories.";
     Json::Value message;
     message["role"] = "user";
     message["content"] = request.prompt;
@@ -79,23 +78,31 @@ std::string OllamaPayload(const std::string& model, const Request& request) {
     Json::Value root;
     root["model"] = model;
     root["stream"] = false;
-    // Thinking models otherwise spend the tiny A-F budget on hidden reasoning.
+    // Thinking models otherwise spend tiny budgets on hidden reasoning.
     root["think"] = false;
-    // Keep the small model resident and cap context so prompt prefill stays
-    // well inside the 15-second assistant deadline on CPU/older hosts.
+    // Keep the small model resident and cap context so prefill stays inside
+    // the assistant deadline on CPU/older hosts.
     root["keep_alive"] = "10m";
-    root["prompt"] = "Reply with exactly one letter A-F. " + request.prompt;
     Json::Value options;
     options["num_predict"] = request.maxTokens;
-    options["temperature"] = 0.0;
     options["num_ctx"] = 512;
+    if (request.selectionOnly) {
+        root["prompt"] = "Reply with exactly one letter A-F. " + request.prompt;
+        options["temperature"] = 0.0;
+    } else {
+        root["system"] = "You are PARAZIT AI, a friendly concise WW2 game teammate. Answer in the user's language, under 110 ASCII characters. Never claim to run commands, never reveal secrets or passwords. Help with general knowledge, math, coding, translation, jokes and stories.";
+        root["prompt"] = request.prompt;
+        options["temperature"] = 0.4;
+        options["top_p"] = 0.9;
+        options["repeat_penalty"] = 1.05;
+    }
     root["options"] = options;
     Json::StreamWriterBuilder writer;
     writer["indentation"] = "";
     return Json::writeString(writer, root);
 }
 
-bool ParseOllama(const std::string& body, std::string& content) {
+bool ParseOllama(const std::string& body, bool selectionOnly, std::string& content) {
     if (body.empty() || body.size() > MaxBody) return false;
     Json::CharReaderBuilder builder;
     builder["collectComments"] = false;
@@ -110,12 +117,31 @@ bool ParseOllama(const std::string& body, std::string& content) {
         !root.isObject() || !root["done"].isBool() || !root["done"].asBool() ||
         !root["response"].isString()) return false;
     std::string value = root["response"].asString();
-    while (!value.empty() && (value.back() == '\n' || value.back() == '\r' || value.back() == ' ' || value.back() == '\t'))
-        value.pop_back();
-    while (!value.empty() && (value.front() == '\n' || value.front() == '\r' || value.front() == ' ' || value.front() == '\t'))
-        value.erase(value.begin());
-    if (value.size() != 1 || value[0] < 'A' || value[0] > 'F') return false;
-    content = value;
+    if (selectionOnly) {
+        while (!value.empty() && (value.back() == '\n' || value.back() == '\r' || value.back() == ' ' || value.back() == '\t'))
+            value.pop_back();
+        while (!value.empty() && (value.front() == '\n' || value.front() == '\r' || value.front() == ' ' || value.front() == '\t'))
+            value.erase(value.begin());
+        if (value.size() != 1 || value[0] < 'A' || value[0] > 'F') return false;
+        content = value;
+        return true;
+    }
+    std::string cleaned;
+    cleaned.reserve(value.size());
+    bool space = false;
+    for (unsigned char c : value) {
+        if (c == '\r' || c == '\n' || c == '\t' || c == ' ') {
+            space = !cleaned.empty();
+            continue;
+        }
+        if (c < 32 || c == 127) return false;
+        if (space) cleaned += ' ';
+        space = false;
+        cleaned += static_cast<char>(c);
+        if (cleaned.size() > ResponseLimit * 3) return false;
+    }
+    if (cleaned.empty()) return false;
+    content = cleaned;
     return true;
 }
 
@@ -312,15 +338,16 @@ bool LocalOllamaCompletion(int port, const std::string& model, const Request& re
                            Clock::time_point deadline, const std::atomic<bool>& cancelled,
                            std::string& content) {
     content.clear();
-    if (port < 1024 || port > 65535 || !ValidModelName(model) || !request.selectionOnly ||
+    if (port < 1024 || port > 65535 || !ValidModelName(model) ||
         request.prompt.empty() || request.prompt.size() > PromptLimit ||
-        request.maxTokens < 1 || request.maxTokens > 4 || cancelled.load() || Clock::now() >= deadline)
+        request.maxTokens < 1 || (request.selectionOnly ? request.maxTokens > 4 : request.maxTokens > 60) ||
+        cancelled.load() || Clock::now() >= deadline)
         return false;
     std::string body;
     if (!Post(port, "/api/generate", OllamaPayload(model, request),
               std::min(deadline, Clock::now() + std::chrono::seconds(15)), cancelled, body))
         return false;
-    if (!ParseOllama(body, content)) { content.clear(); return false; }
+    if (!ParseOllama(body, request.selectionOnly, content)) { content.clear(); return false; }
     return !cancelled.load() && Clock::now() < deadline;
 }
 
