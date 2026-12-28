@@ -952,6 +952,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitexplosionslowmindamage` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitexplosionslowpercent` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitfirstblood` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_parazitfunnybotaichat` | — | — | — | — | — | — | — | `0` |
 | `g_parazitfunnybotchance` | — | — | — | — | — | — | — | `25` |
 | `g_parazitfunnybotchatcolors` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybotcommandchance` | — | — | — | — | — | — | — | `25` |
@@ -1550,6 +1551,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitexplosionslowmindamage` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitexplosionslowpercent` | — | — | — | — | — | — | `20` | `20` |
 | `g_parazitfirstblood` | — | — | `0` | `0` | `0` | `0` | `0` | `1` |
+| `g_parazitfunnybotaichat` | — | — | — | — | — | — | — | `0` |
 | `g_parazitfunnybotchance` | — | — | — | — | — | — | — | `25` |
 | `g_parazitfunnybotchatcolors` | — | — | — | — | — | — | — | `1` |
 | `g_parazitfunnybotcommandchance` | — | — | — | — | — | — | — | `25` |

@@ -1,6 +1,6 @@
 # PARAZIT 4.1.0 CVAR reference
 
-Generated from 578 server registrations, 508 client registrations and 87 PRZAC policy entries.
+Generated from 579 server registrations, 508 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
@@ -289,6 +289,7 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitExplosionSlowMinDamage` | `20` | `20` | Minimum post-mitigation explosion damage that can trigger or refresh the mobility penalty (clamped to 1-100). |
 | `g_parazitExplosionSlowPercent` | `20` | `20` | Percent reduction to base player speed per explosion-penalty severity level (clamped to 0-20; total reduction capped at 60%). |
 | `g_parazitFirstBlood` | `0` | `1` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
+| `g_parazitFunnyBotAIChat` | `0` | `0` | Optional AI-generated Funny Bot ambient chat in addition to deterministic Funny Bot AI (0 off, 1 enabled; ambient queue, human questions first, bounded interval/spam quota). |
 | `g_parazitFunnyBotChance` | `25` | `25` | Base chance of an eligible live reaction, gesture, hop or event message, 0-100 percent; personalities may adjust chat chance. Does not limit the single round recap. |
 | `g_parazitFunnyBotChatColors` | `1` | `1` | Keep ET color codes in bot chat names (0 strip colors, 1 keep colors). |
 | `g_parazitFunnyBotCommandChance` | `25` | `25` | Funny command trigger chance 0-100 percent. |

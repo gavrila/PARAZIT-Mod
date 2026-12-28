@@ -2509,6 +2509,12 @@ set omnibot_path "/usr/local/games/enemy-territory/parazit/omni-bot"
 // Generated: PARAZIT-Mod 4.1.0
 // ==================================================
 //
+// g_parazitFunnyBotAIChat - Optional AI-generated Funny Bot ambient chat in addition to deterministic Funny Bot AI (0 off, 1 enabled; ambient queue, human questions first, bounded interval/spam quota).
+// Default: 0 | Shipped: 0
+//
+set g_parazitFunnyBotAIChat "0"
+
+//
 // g_parazitFunnyBotChance - Base chance of an eligible live reaction, gesture, hop or event message, 0-100 percent; personalities may adjust chat chance. Does not limit the single round recap.
 // Default: 25 | Shipped: 25
 //

@@ -316,6 +316,7 @@ Latched settings take effect after a restart.
 | `g_parazitExplosionSlowMinDamage` | `20` | `20` | Minimum post-mitigation explosion damage that can trigger or refresh the mobility penalty (clamped to 1-100). |
 | `g_parazitExplosionSlowPercent` | `20` | `20` | Percent reduction to base player speed per explosion-penalty severity level (clamped to 0-20; total reduction capped at 60%). |
 | `g_parazitFirstBlood` | `0` | `1` | Optional first-blood announcement independent of legacy g_killingSpree (0: off, 1: on). |
+| `g_parazitFunnyBotAIChat` | `0` | `0` |  |
 | `g_parazitFunnyBotChance` | `25` | `25` | Base chance of an eligible live reaction, gesture, hop or event message, 0-100 percent; personalities may adjust chat chance. Does not limit the single round recap. |
 | `g_parazitFunnyBotChatColors` | `1` | `1` | Keep ET color codes in bot chat names (0 strip colors, 1 keep colors). |
 | `g_parazitFunnyBotCommandChance` | `25` | `25` | Funny command trigger chance 0-100 percent. |

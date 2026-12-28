@@ -11,6 +11,7 @@
 #include <game/parazit_funny_bot_rules.h>
 #include <game/parazit_funny_names.h>
 #include <game/parazit_ai_human.h>
+#include <game/parazit_ai_assistant.h>
 #include <cgame/parazit_objective_rules.h>
 #include <game/cmd/CustomCommand.h>
 #include <game/g_weaponscripts.h>
@@ -5361,6 +5362,46 @@ void G_ParazitFunnyBotTick() {
     FunnyTickConversation();
     FunnyHumanTick();
     const int modes = funny::Modes(g_parazitFunnyBots.integer);
+    extern vmCvar_t g_parazitAIChat;
+    extern vmCvar_t g_parazitFunnyBotAIChat;
+    static int funnyAiNextTime = 0;
+    // Optional AI-generated Funny Bot chat: ambient priority, one pending
+    // request per interval, sanitized plain chat only, deterministic fallback.
+    for (auto& reply : parazit::assistant::PollBotChat()) {
+        if (reply.slot < 0 || reply.slot >= MAX_CLIENTS || !FunnyCanSpeak(reply.slot)) continue;
+        const int now = level.time;
+        const int globalInterval = FunnyGlobalInterval();
+        if (globalInterval > 0 && !funnyGlobalActionStamp.Ready(static_cast<std::uint32_t>(now), globalInterval)) continue;
+        unsigned int quota = 0;
+        if (!FunnyMinuteQuotaAvailable(static_cast<std::uint32_t>(now), quota)) continue;
+        FunnySendChat(reply.slot, reply.text, std::string(), nullptr);
+        funnyRound.slots[reply.slot].chat.Mark(static_cast<std::uint32_t>(now));
+        funnyGlobalActionStamp.Mark(static_cast<std::uint32_t>(now));
+        FunnyRecordMinute(static_cast<std::uint32_t>(now));
+        ++funnyCounters.chats;
+        ++funnyCounters.messages;
+        FunnyLog(1, "AI_CHAT BOT=%d TEXT=\"%s\"", reply.slot, reply.text.c_str());
+    }
+    if (g_parazitFunnyBotAIChat.integer && g_parazitAIAssistant.integer == 2 && g_parazitAIChat.integer &&
+        (modes & funny::LiveChat) && cvars::gameState.ivalue == GS_PLAYING && level.match_pause == PAUSE_NONE &&
+        FunnyHasHuman() && FunnyCountPlayingBots() >= 2 && level.time >= funnyAiNextTime) {
+        funnyAiNextTime = level.time + 18000;
+        const int bot = FunnyRandomSpeakingBot();
+        if (bot >= 0 && FunnyCanSpeak(bot)) {
+            static const char* contexts[] = {
+                "after scoring a kill", "after dying in battle", "planning a tactic with teammates",
+                "arguing with a rival", "telling a quick joke", "warning about the objective"
+            };
+            static const char* languages[] = {"English", "Romanian", "Hungarian", "Polish", "English"};
+            int lang = g_parazitFunnyBotLanguage.integer;
+            if (lang < 0 || lang > 4) lang = 0;
+            const char* context = contexts[(level.time / 18000) % 6];
+            std::string prompt = "You are the WW2 game bot " + FunnyDisplayedName(bot) + ". Context: " +
+                context + ". Reply with one short in-character chat line in " + languages[lang] +
+                ", under 100 ASCII characters. Never use commands, slashes, quotes, or reveal secrets.";
+            parazit::assistant::SubmitBotChat(bot, prompt);
+        }
+    }
     if (funnyMapEnded && cvars::gameState.ivalue == GS_INTERMISSION &&
         static_cast<std::uint32_t>(level.time) >= funnyMapEndNextTry) {
         if (!(modes & funny::LiveChat)) {

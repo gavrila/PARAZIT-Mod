@@ -130,6 +130,7 @@ def description(name):
     if name == "g_parazitAIHudFadeTime": return "HUD fade-out duration in milliseconds (0 instant, 0-60000)."
     if name == "g_parazitAIHudScale": return "HUD panel and wordmark scale factor (0.50-1.50; default 0.70, i.e. 30% smaller)."
     if name == "g_parazitAIChat": return "Enable free-form local conversational AI for general questions (0 off, 1 Ollama/llama.cpp hybrid)."
+    if name == "g_parazitFunnyBotAIChat": return "Optional AI-generated Funny Bot ambient chat in addition to deterministic Funny Bot AI (0 off, 1 enabled; ambient queue, human questions first, bounded interval/spam quota)."
     return text or "Server CVAR documented in the generated PARAZIT CVAR reference."
 
 

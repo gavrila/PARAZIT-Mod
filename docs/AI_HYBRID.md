@@ -48,3 +48,10 @@ ET Legacy 2.86.2 with the new x86 modules and `g_parazitAIChat 1`, Ollama `qwen2
 - Funny Bot and Omni-bot share the server runtime and existing human-like AI systems, but direct bot-initiated free-form model conversations are not enabled (they remain deterministic/opt-in to protect server CPU and avoid bot spam).
 - Model tests on Debian 13 and the physical i7-3770 are not complete; QEMU/virtualized results must not be reported as physical validation.
 - 4.1.0 remains unreleased/experimental until all mandatory gates are evidenced.
+## Optional AI-generated Funny Bot chat (4.1.0)
+
+`g_parazitFunnyBotAIChat` (compiled default `0`, optional opt-in) lets Funny Bot AI request ambient free-form lines through the same single worker queue. Ambient requests have lower priority than player questions, use a bounded 18 s request interval, one worker slot, sanitized ASCII output, and pass through the existing Funny Bot global/minute spam quotas, ignore lists and safe `FunnySendChat` serializer. Contexts rotate through kills, deaths, tactics, rival arguments, jokes and objective warnings; deterministic Funny Bot messages/commands/Gavrila sounds remain the fallback and are never replaced. AI output is chat only and can never execute commands. Live bot-chat runtime validation on ET 2.60b/ET Legacy is still pending; compile/CTest and deterministic integration are passing.
+
+## Model coverage note
+
+The 2026-12-28 local benchmark covered the three models actually installed in the offline Ollama library (`qwen2.5:1.5b`, `qwen3.5:4b`, `parazit-coder:latest`). Qwen 2.5 3B, Qwen 3 4B exact, Qwen 2.5 7B and Gemma 3 4B were not present locally and were not downloaded or claimed as benchmarked; the exact Qwen 3 4B tag must be supplied/verified before any recommendation. Upstream licenses remain with their publishers and the mod does not redistribute model weights. AVX2-free physical i7-3770 validation remains a release gate.

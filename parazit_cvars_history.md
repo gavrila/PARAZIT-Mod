@@ -315,6 +315,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.1.
 | `g_parazitExplosionSlowMinDamage` | Server | `v3.1.0` | `20` | `20` |
 | `g_parazitExplosionSlowPercent` | Server | `v3.1.0` | `20` | `20` |
 | `g_parazitFirstBlood` | Server | `v2.5.2` | `0` | `1` |
+| `g_parazitFunnyBotAIChat` | Server | `4.1.0 (or earlier)` | `0` | `0` |
 | `g_parazitFunnyBotChance` | Server | `4.1.0 (or earlier)` | `25` | `25` |
 | `g_parazitFunnyBotChatColors` | Server | `4.1.0 (or earlier)` | `1` | `1` |
 | `g_parazitFunnyBotCommandChance` | Server | `4.1.0 (or earlier)` | `25` | `25` |

@@ -10,6 +10,7 @@ bool StartBridge(const std::string& ollamaModel = std::string());
 void StopBridge();
 std::uint64_t SubmitSelection(std::uint64_t map,int slot,std::uint64_t connection,const std::string& prompt);
 std::uint64_t SubmitGeneral(std::uint64_t map,int slot,std::uint64_t connection,const std::string& prompt);
+std::uint64_t SubmitAmbient(std::uint64_t map,int slot,std::uint64_t tag,const std::string& prompt);
 std::vector<Reply> PollBridge();
 } }
 #endif

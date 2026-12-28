@@ -37,6 +37,8 @@ int mode=0, advertised=-1, globalLast=-1, healthyUntil=0, retryAt=0;
 int hudStart=-1;
 std::string hudInfoAdvertised;
 bool worker=false;
+constexpr std::uint64_t BotChatTag=0xB07C0DE000000000ULL;
+std::vector<BotReply> botReplies;
 const char* routes[]={"ai","ask","aihelp","aicvar","aibind","aiconfig","aiobjective","aimap","aifunny"};
 bool Collision(){for(auto name:routes) if(cmd::registry.find(name)!=cmd::registry.end()) return true; return false;}
 bool Eligible(int slot) {
@@ -107,7 +109,7 @@ std::string OfflineGeneral(Language lang,const std::string& question,int slot){
 }
 void ResetClient(int slot){if(slot>=0&&slot<MAX_CLIENTS){clients[slot]=ClientState{};clients[slot].connection=++connectionEpoch;}}
 void Init(){
-    StopBridge(); ++mapEpoch;
+    StopBridge(); ++mapEpoch; botReplies.clear();
     for(int i=0;i<MAX_CLIENTS;++i){
         auto& c=clients[i]; c.pending=0; c.last=-1; c.fact=nullptr; c.role=Role::None;
         c.pendingPrompt.clear(); c.pendingQuestion.clear(); c.pendingGeneral=false;
@@ -123,12 +125,16 @@ void Init(){
     SyncHudInfo(true);
     if(mode==2) G_Printf("PARAZIT AI: mode=2 worker=%d ollama_fallback=%d\n",worker?1:0,ollamaModel.empty()?0:1);
 }
-void Shutdown(){State(0);SyncHudInfo(false);StopBridge();worker=false;mode=0;selectionCache.Clear();for(int i=0;i<MAX_CLIENTS;++i)ResetClient(i);}
+void Shutdown(){State(0);SyncHudInfo(false);StopBridge();worker=false;mode=0;selectionCache.Clear();botReplies.clear();for(int i=0;i<MAX_CLIENTS;++i)ResetClient(i);}
 void Frame(){
     UpdateHudStart(); SyncHudInfo(false);
     if(!mode){State(0);return;}
     const bool collision=Collision();
     if(worker)for(auto& r:PollBridge()){
+        if((r.connection&0xFF00000000000000ULL)==BotChatTag){
+            if(r.ok&&!r.choice.empty()&&r.slot>=0&&r.slot<MAX_CLIENTS)botReplies.push_back({r.slot,r.choice});
+            continue;
+        }
         if(r.slot<0||r.slot>=MAX_CLIENTS||r.map!=mapEpoch)continue;
         auto& c=clients[r.slot];if(c.connection!=r.connection||c.pending!=r.id)continue;
         c.pending=0;
@@ -213,5 +219,16 @@ bool HandleChat(int slot,const char* text){
         Send(slot,OfflineGeneral(q.language,q.text,slot));return true;
     }
     Send(slot,Unknown(q.language));return true;
+}
+bool SubmitBotChat(int slot,const std::string& prompt){
+    if(!worker||mode!=2||slot<0||slot>=MAX_CLIENTS)return false;
+    const std::uint64_t tag=BotChatTag|static_cast<std::uint64_t>(slot&0xFF);
+    const auto id=SubmitAmbient(mapEpoch,slot,tag,prompt);
+    return id!=0;
+}
+std::vector<BotReply> PollBotChat(){
+    std::vector<BotReply> out;
+    out.swap(botReplies);
+    return out;
 }
 } }
