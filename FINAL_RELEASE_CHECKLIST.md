@@ -20,5 +20,5 @@
 
 **Decision: DO NOT publish 4.1.0 Stable yet.**
 
-- Staging package prepared: `C:\Users\Gavrila\AppData\Local\Temp\opencode\parazit-staging-4.1.0-bundle.zip`, SHA-256 `1a229295dfe840ed06ff736e0f10e92124c9d76d7a01fe525e8ea778b7f05c9c`; see `STAGING_PACKAGE_REPORT.md` for exact PowerShell/Debian commands.
+- Staging package prepared: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`, SHA-256 `0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5`; see `STAGING_PACKAGE_REPORT.md` for exact PowerShell/Debian commands.
 - CI b4e4b97: Linux/Mixed/Docs SUCCESS; Multi-Platform failed solely due unavailable `macos-15-intel` runner (external).

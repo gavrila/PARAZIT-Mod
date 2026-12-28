@@ -1,11 +1,12 @@
 # PARAZIT-Mod 4.1.0 staging package (commit b4e4b97)
 
-## Local package location
+## Final local package (easy access)
 
-- Bundle directory: `C:\Users\Gavrila\AppData\Local\Temp\opencode\parazit-staging-4.1.0-bundle`
-- Bundle archive: `C:\Users\Gavrila\AppData\Local\Temp\opencode\parazit-staging-4.1.0-bundle.zip`
-- Archive size: `154741071` bytes
-- Archive SHA-256: `1a229295dfe840ed06ff736e0f10e92124c9d76d7a01fe525e8ea778b7f05c9c`
+- Bundle directory: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX`
+- Bundle archive: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`
+- Archive size: `154746451` bytes
+- Archive SHA-256: `0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5`
+- Contains: release/ Linux modules + PK3 + cfg + SHA256SUMS, media/, client Windows modules, scripts/ including WireGuard UDP setup, and root `SHA256SUMS.txt` (23 files hashed).
 
 ## Contents and verified hashes
 
@@ -29,22 +30,26 @@ Replace `<user>` with the authorized SSH account (do not paste passwords/keys in
 $HostName = 'parazit.ro'
 $Port = 5525
 $User = '<user>'
-$Bundle = 'C:\Users\Gavrila\AppData\Local\Temp\opencode\parazit-staging-4.1.0-bundle.zip'
-scp -P $Port $Bundle "${User}@${HostName}:/tmp/parazit-staging-4.1.0-bundle.zip"
-ssh -p $Port "${User}@${HostName}" "sha256sum /tmp/parazit-staging-4.1.0-bundle.zip"
+$Bundle = 'C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip'
+scp -P $Port $Bundle "${User}@${HostName}:/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
+ssh -p $Port "${User}@${HostName}" "sha256sum /tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ```
 
-Expected archive SHA-256: `1a229295dfe840ed06ff736e0f10e92124c9d76d7a01fe525e8ea778b7f05c9c`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
+Expected archive SHA-256: `0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
 
 ## Exact Debian commands (staging only; production 27960 untouched)
 
 ```bash
-export BUNDLE=/tmp/parazit-staging-4.1.0-bundle
-rm -rf "$BUNDLE"   # only the transfer directory in /tmp
+ZIP=/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip
+sha256sum "$ZIP"   # must be 0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5
+export BUNDLE=/tmp/PARAZIT-4.1.0-STAGING-LINUX
+sudo rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE"
-unzip -q /tmp/parazit-staging-4.1.0-bundle.zip -d "$BUNDLE"
+unzip -q "$ZIP" -d "$BUNDLE"
+( cd "$BUNDLE" && sha256sum -c SHA256SUMS.txt )
 bash -n "$BUNDLE/scripts/deploy-isolated-staging.sh"
 bash -n "$BUNDLE/scripts/benchmark-staging.sh"
+bash -n "$BUNDLE/scripts/wireguard/server-setup.sh"
 
 # Read-only preflight before creating staging:
 bash "$BUNDLE/scripts/audit-readonly.sh" | tee /tmp/parazit-audit-before-staging.txt
