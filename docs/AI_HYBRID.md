@@ -67,3 +67,8 @@ The 2026-12-28 local benchmark covered the three models actually installed in th
 - Exact physical model ID reported by operator: `/opt/parazit-ai/models/Qwen3-4B-Q4_K_M.gguf`. `LocalCompletion` queries `GET /v1/models` (1.2 s probe budget), caches the returned ID for 10 minutes, and falls back to local alias only if metadata is unavailable. Shipped public config leaves `g_parazitAIOllamaModel` empty and `g_parazitAIOllama 0`; Ollama remains fully supported when the operator enables it and sets a valid Ollama model.
 - Qwen3 thinking is disabled in requests (`chat_template_kwargs.enable_thinking=false`, `think=false` for Ollama) for short game responses. Max output is 48 tokens for chat (25 s deadline, HTTP cap 25 s) and 4 tokens for class selection; prompt history is bounded. General replies are cached 5 minutes (16 entries) alongside the selection cache.
 - Knowledge base facts/math calculator still return instantly before any model call; responses are concise ASCII/ET-color-safe plain chat, Markdown/JSON/reasoning tags stripped.
+
+
+## Remote staging client transport
+
+SSH `-L` forwards TCP only and cannot carry ET 2.60b/ET Legacy UDP gameplay. Remote clients must use the staging-only WireGuard UDP tunnel (ET connect address `10.77.0.1:27961`, WireGuard UDP 51820 allowlisted to operator IP, DNAT only on wg interface to `127.0.0.1:27961`). AI port 11434 remains loopback-only. See `deploy/physical-validation/wireguard/README.md`.

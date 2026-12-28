@@ -71,17 +71,18 @@ If staging directory already exists from an earlier attempt, do not overwrite it
 sudo env SAMPLE_SECONDS=60 OUT=/opt/parazit-staging-4.1.0/logs/bench-$(date -u +%Y%m%dT%H%M%SZ) \
   bash "$BUNDLE/scripts/benchmark-staging.sh"
 
-# Keep staging AI ON for Tests C-E; remote client through SSH local tunnel:
-# (run on workstation, leave open)
-ssh -p 5525 -N -L 127.0.0.1:27961:127.0.0.1:27961 <user>@parazit.ro
-# connect local ET 2.60b / ET Legacy client to 127.0.0.1:27961
+# Keep staging AI ON for Tests C-E; remote client uses the staging-only
+# WireGuard UDP tunnel (SSH -L is TCP-only and cannot carry ET UDP):
+# 1) server: sudo WG_CLIENT_PUBLIC_KEY=<client-pub> bash scripts/wireguard/server-setup.sh
+# 2) client: import scripts/wireguard/client-config.example.conf with local keys
+# 3) connect local ET 2.60b / ET Legacy client to 10.77.0.1:27961 (UDP over WireGuard)
 ```
 
 Do not open firewall ports or bind staging publicly; AI port 11434 must remain `127.0.0.1` only. Run staging at least 60 minutes and capture logs/screenshots; use `report-percentiles.py` with `parazit-perf.jsonl` and staging console log for frame-time p95/p99. Never restart/stop `etserver.service` or modify production files.
 
 ## Windows test client modules
 
-The bundle also includes exact-commit Windows client artifacts under `client/windows-x64/{cgame,game,ui}/Release` and `client/windows-x86/{cgame,game,ui}/Release` for remote client testing. Copy `cgame_mp_x64.dll` and `ui_mp_x64.dll` (or x86 equivalents) plus `parazit-4.1.0.pk3` into a clean local client `parazit` folder, connect through the SSH tunnel to `127.0.0.1:27961`; do not use production credentials.
+The bundle also includes exact-commit Windows client artifacts under `client/windows-x64/{cgame,game,ui}/Release` and `client/windows-x86/{cgame,game,ui}/Release` for remote client testing. Copy `cgame_mp_x64.dll` and `ui_mp_x64.dll` (or x86 equivalents) plus `parazit-4.1.0.pk3` into a clean local client `parazit` folder, connect through the staging-only WireGuard UDP tunnel to `10.77.0.1:27961` (not via SSH `-L`, which is TCP-only); do not use production credentials.
 
 ## GitHub CI status for b4e4b97
 

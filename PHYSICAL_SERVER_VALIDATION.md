@@ -64,11 +64,14 @@ Until these are supplied, **4.1.0 must remain experimental/unreleased**.
 - `benchmark-staging.sh`: verifies staging root/port loopback, starts mode OFF and waits for `Server: radar` with no AI mode=2, measures Test A; restarts mode ON and waits for `PARAZIT AI: mode=2`, measures Test B; then keeps AI ON for Tests C-E; aborts on high load/low memory. `report-percentiles.py` computes frame-time p95/p99 and answer counts.
 - Production UDP 27960, `/usr/local/games/enemy-territory`, `etserver.service` are never touched by staging scripts.
 
-## Safe remote client testing (no public staging exposure)
+## Safe remote client testing (UDP; no public staging/AI exposure)
 
-1. Keep staging bound only to `127.0.0.1:27961` and do not open firewall/NAT ports.
-2. From the operator workstation open an SSH local tunnel:
-   `ssh -p 5525 -N -L 127.0.0.1:27961:127.0.0.1:27961 <user>@parazit.ro`
-3. Start local ET 2.60b/ET Legacy client and connect to `127.0.0.1:27961` (local tunnel endpoint). No remote public port is exposed; traffic runs inside SSH.
-4. For HUD screenshots use local client F11; keep the tunnel up only during tests; use separate client home directory and no production RCON.
-5. Verify `ss -lntp | grep 11434` on server shows `127.0.0.1:11434` only and no public listening port; AI port is never forwarded.
+**Correction:** SSH `-L` forwards TCP only; Enemy Territory gameplay is UDP, so `ssh -L` cannot carry ET 2.60b or ET Legacy traffic. Use the staging-only WireGuard UDP tunnel documented in `deploy/physical-validation/wireguard/README.md` instead.
+
+1. Keep staging bound only to `127.0.0.1:27961`; never expose 27961 or 11434 publicly.
+2. Operator runs `sudo WG_CLIENT_PUBLIC_KEY=<client-pub> bash deploy/physical-validation/wireguard/server-setup.sh` on parazit.ro. It creates `wg-staging` (`10.77.0.1/32`), listens on UDP 51820 and DNATs only packets arriving on `wg0` UDP 27961 to `127.0.0.1:27961`. It does not touch production ET or public firewall rules.
+3. Operator adds only an operator-IP allow rule for UDP 51820 in the existing host firewall (review first); do not add any public allow for 27961 or 11434.
+4. Client WireGuard config (template in `wireguard/client-config.example.conf`): Address `10.77.0.2/32`, AllowedIPs `10.77.0.1/32`, Endpoint `parazit.ro:51820`. The client private key is generated locally and never shared.
+5. Start local ET 2.60b / ET Legacy and connect to **`10.77.0.1:27961`**. Traffic to other internet hosts is unaffected.
+6. Verify on server: `sudo wg show`, `sudo ss -lunp | grep -E ':(27960|27961|11434|51820)\b'` (27961 and 11434 loopback only), `sudo iptables -t nat -S PREROUTING | grep 27961` (only `-i wg-staging` DNAT).
+7. If UDP 51820 cannot be allowed, an OpenSSH `-w` IP tunnel can carry UDP inside TCP 5525 but requires `PermitTunnel yes`, TUN drivers and host routing changes; see alternative in wireguard README. Never use plain `ssh -L` for UDP.

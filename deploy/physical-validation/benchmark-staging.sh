@@ -105,9 +105,9 @@ sample "A-ai-disabled" "$SAMPLE_SECONDS"
 start_synced ai-on on
 sample "B-ai-idle" "$SAMPLE_SECONDS"
 # Tests C-E: keep AI ON and synchronize with real client requests using the
-# remote-client SSH tunnel documented in PHYSICAL_SERVER_VALIDATION.md.
+# remote-client WireGuard UDP tunnel documented in PHYSICAL_SERVER_VALIDATION.md / wireguard/README.md.
 echo "AI ON synchronized for Tests C-E (active human chat, Funny Bot AI, multiple players)."
-echo "Operator runs remote clients through SSH tunnel; record request/response latency from staging log."
+echo "Operator connects remote clients via staging-only WireGuard UDP tunnel to 10.77.0.1:27961 (not SSH -L, TCP-only)."
 echo "After C-E, collect AI latency and frame-time p95/p99:"
 echo "  python3 deploy/physical-validation/report-percentiles.py $OUT $STAGE_ROOT/server/parazit/parazit-perf.jsonl $CONSOLE"
 echo "Keep staging running for >= 60 minutes, then sample final 60-minute stability window."
