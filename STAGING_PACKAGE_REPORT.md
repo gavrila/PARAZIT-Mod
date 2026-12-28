@@ -1,0 +1,91 @@
+# PARAZIT-Mod 4.1.0 staging package (commit b4e4b97)
+
+## Local package location
+
+- Bundle directory: `C:\Users\Gavrila\AppData\Local\Temp\opencode\parazit-staging-4.1.0-bundle`
+- Bundle archive: `C:\Users\Gavrila\AppData\Local\Temp\opencode\parazit-staging-4.1.0-bundle.zip`
+- Archive size: `154741071` bytes
+- Archive SHA-256: `1a229295dfe840ed06ff736e0f10e92124c9d76d7a01fe525e8ea778b7f05c9c`
+
+## Contents and verified hashes
+
+| File | Size | SHA-256 |
+| --- | ---: | --- |
+| `release/qagame.mp.x86_64.so` | 6,507,176 | `90e5b6d0dda686c774dd99cdf1a4e20d46145bcb5dd5960f186b649255636400` |
+| `release/cgame.mp.x86_64.so` | 1,755,296 | `eeec308d821546decf4ffefaefd100600d753af1e20e5271ac1374b1dbdf5f2b` |
+| `release/ui.mp.x86_64.so` | 545,128 | `05d0549542c5d44bee30537d576a66712cdda46bede1271912bca1bb42a759c9` |
+| `release/parazit-4.1.0.pk3` | 14,277,705 | `2ba84a03fbe28e1f39d2b8ec879f228b273b03ab0b5b71b0f990a8f8193418e3` |
+| `release/parazit.cfg` | 102,165 | `9d6992f189cb11f8e960c868c38513fcde1dfdcd5321b3d6f5f3134cdd929381` |
+| `media/z_prz_2027_sound.pk3` | 53,709,971 | unchanged external media |
+| `media/z_parazit_media.3.2.6.pk3` | 77,459,057 | unchanged external media |
+
+Linux modules were downloaded from the exact-commit GitHub Actions artifact `parazit-linux64` of run `52364257174` (commit `b4e4b97`). All three are ELF64 x86-64 shared objects (`EM_X86_64`) and contain version `4.1.0`. They are built by generic Linux native make flags without `-march=native` or AVX2 flags; binary ASCII scan shows no AVX2/FMA/BMI2 compiler requirements (only incidental substrings such as `teamDebriefMap...`). `parazit-4.1.0.pk3` was built deterministically from the current `pak/` tree and passed `package_ci.verify_combat_media` and content checks. `SHA256SUMS.txt` in `release/` verified 5/5.
+
+## Exact PowerShell commands for the operator (SCP port 5525)
+
+Replace `<user>` with the authorized SSH account (do not paste passwords/keys into scripts):
+
+```powershell
+$HostName = 'parazit.ro'
+$Port = 5525
+$User = '<user>'
+$Bundle = 'C:\Users\Gavrila\AppData\Local\Temp\opencode\parazit-staging-4.1.0-bundle.zip'
+scp -P $Port $Bundle "${User}@${HostName}:/tmp/parazit-staging-4.1.0-bundle.zip"
+ssh -p $Port "${User}@${HostName}" "sha256sum /tmp/parazit-staging-4.1.0-bundle.zip"
+```
+
+Expected archive SHA-256: `1a229295dfe840ed06ff736e0f10e92124c9d76d7a01fe525e8ea778b7f05c9c`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
+
+## Exact Debian commands (staging only; production 27960 untouched)
+
+```bash
+export BUNDLE=/tmp/parazit-staging-4.1.0-bundle
+rm -rf "$BUNDLE"   # only the transfer directory in /tmp
+mkdir -p "$BUNDLE"
+unzip -q /tmp/parazit-staging-4.1.0-bundle.zip -d "$BUNDLE"
+bash -n "$BUNDLE/scripts/deploy-isolated-staging.sh"
+bash -n "$BUNDLE/scripts/benchmark-staging.sh"
+
+# Read-only preflight before creating staging:
+bash "$BUNDLE/scripts/audit-readonly.sh" | tee /tmp/parazit-audit-before-staging.txt
+ss -lunp | grep -E ':(27960|27961)\b' || true
+
+# Isolated staging install (requires root for dedicated user + /opt dir):
+sudo env RELEASE_DIR="$BUNDLE/release" MEDIA_DIR="$BUNDLE/media" \
+  ET_ENGINE_DIR=/usr/local/games/enemy-territory \
+  bash "$BUNDLE/scripts/deploy-isolated-staging.sh"
+
+# Verify:
+sudo ls -ld /opt/parazit-staging-4.1.0
+sudo cat /opt/parazit-staging-4.1.0/MANIFEST.txt
+sudo systemctl is-active etserver.service parazit-ai.service
+ss -lunp | grep -E ':(27960|27961)\b' || true
+```
+
+If staging directory already exists from an earlier attempt, do not overwrite it: backup/remove the old isolated staging directory only after confirming `/opt/parazit-staging-4.1.0` and no production path; `deploy-isolated-staging.sh` intentionally refuses overwrite.
+
+## Benchmark and remote client testing
+
+```bash
+# Tests A/B automated (AI OFF then AI ON verified from staging log before sampling):
+sudo env SAMPLE_SECONDS=60 OUT=/opt/parazit-staging-4.1.0/logs/bench-$(date -u +%Y%m%dT%H%M%SZ) \
+  bash "$BUNDLE/scripts/benchmark-staging.sh"
+
+# Keep staging AI ON for Tests C-E; remote client through SSH local tunnel:
+# (run on workstation, leave open)
+ssh -p 5525 -N -L 127.0.0.1:27961:127.0.0.1:27961 <user>@parazit.ro
+# connect local ET 2.60b / ET Legacy client to 127.0.0.1:27961
+```
+
+Do not open firewall ports or bind staging publicly; AI port 11434 must remain `127.0.0.1` only. Run staging at least 60 minutes and capture logs/screenshots; use `report-percentiles.py` with `parazit-perf.jsonl` and staging console log for frame-time p95/p99. Never restart/stop `etserver.service` or modify production files.
+
+## Windows test client modules
+
+The bundle also includes exact-commit Windows client artifacts under `client/windows-x64/{cgame,game,ui}/Release` and `client/windows-x86/{cgame,game,ui}/Release` for remote client testing. Copy `cgame_mp_x64.dll` and `ui_mp_x64.dll` (or x86 equivalents) plus `parazit-4.1.0.pk3` into a clean local client `parazit` folder, connect through the SSH tunnel to `127.0.0.1:27961`; do not use production credentials.
+
+## GitHub CI status for b4e4b97
+
+- Quick Build Linux 64-bit: SUCCESS
+- Quick Build Mixed Platforms: SUCCESS
+- Build Documentation: SUCCESS
+- Build Multi-Platform: FAILED only because both `macos-15-intel` jobs were never assigned a runner (cancelled after 15 minutes, no steps, runner_name empty); all Linux/Windows/Android/WASM jobs succeeded. macOS runner availability is an external infrastructure blocker; staging Linux modules were taken from the exact-commit successful artifacts.

@@ -32,7 +32,7 @@ PARAZIT_CFG="$(resolve_release parazit.cfg)" || die "parazit.cfg not found in re
 PK3="$(resolve_release parazit-4.1.0.pk3)" || die "parazit-4.1.0.pk3 not found in release"
 QAGAME="$(resolve_release qagame.mp.x86_64.so)" || die "qagame.mp.x86_64.so not found in release"
 CGAME="$(resolve_release cgame.mp.x86_64.so)" || die "cgame.mp.x86_64.so not found in release"
-UIMOD="$(resolve_release ui_mp.x86_64.so)" || die "ui_mp.x86_64.so not found in release"
+UIMOD="$(resolve_release ui.mp.x86_64.so || resolve_release ui_mp.x86_64.so)" || die "ui.mp.x86_64.so not found in release"
 for f in "$PARAZIT_CFG" "$PK3" "$QAGAME" "$CGAME" "$UIMOD"; do need_file "$f"; done
 if [ -f "$RELEASE_DIR/SHA256SUMS.txt" ]; then
   (cd "$RELEASE_DIR" && sha256sum -c SHA256SUMS.txt) || die "Release SHA256SUMS verification failed"
