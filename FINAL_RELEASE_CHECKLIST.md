@@ -1,0 +1,21 @@
+# Final release checklist — PARAZIT-Mod 4.1.0
+
+| Gate | Status | Evidence / blocker |
+| --- | --- | --- |
+| Source committed/pushed `parazit-4.1.0-development` | PASS | Latest commits `4fd1c20`, `e20ccc2`, `a1df46f`, plus warning-fix commit |
+| PR #32 remains Draft | PASS | Not merged while gates open |
+| Windows x86/x64 build + CTest 39/39 | PASS (local incremental) | Final clean rebuild required after last warning fix |
+| Python suites + generators + Sphinx | PASS | Config/release/visual/media tests, audit, Sphinx |
+| CVAR audit | PASS | 579 server registrations, 547 active, 508 client, 110 deprecated, 0 missing/duplicate/unknown/errors |
+| HUD 0.70 top-right, 60 s hide, warmup, late join, map restart | PASS on ET Legacy 2.86.2 | Screenshots/logs in `evidence-410` |
+| ET 2.60b real HUD/chat/Funny regression | NOT VALIDATED | Manual run required |
+| Hybrid AI free-form + memory + calculator + RO/EN/HU/PL | PARTIAL | Live ET Legacy + Ollama verified; physical Linux not verified |
+| Optional ambient AI Funny Bot chat | PARTIAL | Code/CTest pass; live runtime validation pending |
+| Qwen 2.5 3B / Qwen 3 4B / 7B / Gemma 3 4B benchmarks | NOT VALIDATED | Not installed locally; exact availability/license/CPU check pending |
+| Physical Debian 13 i7-3770 audit + AVX2-free validation | NOT VALIDATED | SSH unavailable from this host; manual scripts in `deploy/physical-validation/` |
+| Staging Tests A-E + frame-time + 60-min stability | NOT VALIDATED | Must run on isolated `/opt/parazit-staging-4.1.0` UDP 27961 |
+| Missing 21 Gavrila WAVs | KNOWN LIMITATION | Documented; no originals recovered; no silent replacement |
+| Release packages + SHA256SUMS + exact-commit CI | PENDING | Multi-platform CI artifacts must be verified for final commit |
+| Stable publication | BLOCKED | Mandatory physical/Linux/gameplay gates incomplete |
+
+**Decision: DO NOT publish 4.1.0 Stable yet.**

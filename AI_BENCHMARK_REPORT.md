@@ -1,0 +1,28 @@
+# AI benchmark report — PARAZIT-Mod 4.1.0
+
+## Executed benchmarks (Windows host, 2026-12-28)
+
+Direct loopback Ollama `/api/generate`, sequential, one loaded model at a time, models unloaded between runs; prompt "Say hello in one short sentence.", `num_predict=24`, `num_ctx=512`, `temperature=0.2`, `think=false`. Raw results: `evidence-410/hybrid-model-benchmark.json`.
+
+| Model | Installed size | Cold/load | Warm | Decision |
+| --- | ---: | ---: | ---: | --- |
+| `qwen2.5:1.5b` | 986 MB | 3.06 s | 0.16 s | Selected CPU/i7-3770 fallback and default |
+| `qwen3.5:4b` | 3.3 GB | 48.68 s | 1.40 s | Too slow cold; installed tag is `qwen3.5:4b`, not exact `qwen3:4b` |
+| `parazit-coder:latest` | 3.3 GB | 39.98 s | 1.41 s | Coding alternative; slower |
+
+Live ET Legacy 2.86.2 with `qwen2.5:1.5b`: free-form joke, context follow-up, deterministic calculator, constrained class selection and HUD ONLINE were exercised. See `docs/AI_HYBRID.md` and `evidence-410/hud-hybrid-chat.log`.
+
+## Requested but NOT available locally / NOT benchmarked
+
+The offline Ollama library contained only the three models above. The following requested tags were absent and were not downloaded or claimed:
+
+- Qwen 2.5 3B Instruct Q4 — not installed
+- Qwen 3 4B Q4 exact tag — not installed
+- Qwen 2.5 7B Instruct Q4 — not installed
+- Gemma 3 4B — not installed
+
+License verification and redistribution decisions for any newly downloaded model must be performed by the operator from the upstream publisher; no model weights are redistributed by PARAZIT-Mod.
+
+## Metrics still required on physical Debian 13 i7-3770
+
+The local run measured only cold/warm latency and short generation. Still required on physical hardware with production protection: answer accuracy, conversation quality, RO/EN/HU/PL quality, math/translation/context scores, tokens/s, CPU%, RSS, game-server frame-time (p95/p99), queue length, timeouts and 60-minute stability for Tests A-E. Do not report QEMU or Windows results as physical i7-3770 validation.

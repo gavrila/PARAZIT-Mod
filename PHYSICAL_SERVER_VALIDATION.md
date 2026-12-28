@@ -1,0 +1,48 @@
+# Physical server validation — parazit.ro (Debian 13, Intel Core i7-3770)
+
+**Status: NOT EXECUTED — external SSH access unavailable from this host.**
+
+## Access check performed (2026-12-28)
+
+- No `~/.ssh/config` exists on this Windows host.
+- No SSH agent is available (`ssh-add -l`: agent connection missing).
+- Batch-mode probe `ssh -o BatchMode=yes -o ConnectTimeout=8 parazit.ro` failed with `connect to host parazit.ro port 22: Connection timed out` (exit 255).
+- No credential, key, password or production file was requested, printed or modified.
+- **Production server was not contacted or changed. No staging deployment was performed on parazit.ro.**
+
+## Mandatory manual execution (authorized operator)
+
+All commands are read-only or isolated to `/opt/parazit-staging-4.1.0` / UDP 27961. Never copy production RCON credentials.
+
+1. Copy this repository's `deploy/physical-validation/` scripts and the 4.1.0 Linux release package to the server.
+2. Run **read-only audit** first: `bash deploy/physical-validation/audit-readonly.sh | tee audit.txt`.
+   Confirm Debian 13, i7-3770 flags (`avx` present, `avx2` absent), RAM, disk, load, existing processes, Ollama/llama.cpp, ports, services and `/opt/parazit-staging-4.1.0` free.
+3. Prepare a **verified production backup** read-only before any work (do not stop production):
+   `sudo tar -C / -czf /opt/parazit-staging-4.1.0/backup/production-readonly-$(date -u +%Y%m%dT%H%M%SZ).tar.gz <production config and binaries paths confirmed by audit>` and record `sha256sum`. Never overwrite production paths.
+4. Prepare isolated staging:
+   `sudo RELEASE_DIR=/path/to/extracted-4.1.0 MEDIA_DIR=/path/to/media ET_ENGINE_DIR=/path/to/linux-et bash deploy/physical-validation/deploy-isolated-staging.sh`
+   This creates an unprivileged `parazit-stage` user, loopback-only `127.0.0.1:27961`, no master/advert, fresh staging-only RCON, separate logs/databases, and refuses an existing directory or occupied port.
+5. Verify permissions and port:
+   `sudo ls -ld /opt/parazit-staging-4.1.0; ss -lunp | grep 27961; ps -eo user,pid,args | grep -E 'etlded|ollama'`
+   Ensure production process (`etlded` in the production directory) was not stopped or restarted.
+6. Local AI on the physical CPU:
+   - Keep AI endpoints bound to `127.0.0.1` only.
+   - Validate `llama-server`/Ollama builds do **not** require AVX2 (test `llama-server --help`/`ollama list` + actual request; check `lscpu` flags).
+   - Start only one small model (`qwen2.5:1.5b`); never load multiple models concurrently. Larger models only if free RAM allows and production load stays acceptable.
+   - Limit threads to leave CPU headroom for the production game server (e.g. 2 threads on 4C/8T i7-3770), one concurrent inference.
+7. Run sequential benchmark and gameplay validation using `benchmark-staging.sh` and the checklist in `FINAL_RELEASE_CHECKLIST.md`:
+   - Test A 12 bots AI off; B AI on idle; C active human conversations; D Funny Bot AI chat; E multiple simultaneous players.
+   - Record CPU/RSS/frame-time p95/p99, latency, tokens/s, queue length, timeouts and production load. Abort if production load exceeds the agreed threshold.
+   - Verify ET 2.60b + ET Legacy, HUD 0.70 top-right hide after 60 s, AI remains active after HUD hide, map change/restart/warmup/reconnect/XP save, RO/EN/HU/PL, math/translation/memory/fallback, Funny/Gavrila integration, missing WAV safety.
+8. Run the staging server for **at least 60 minutes**, capture logs/metrics, fix defects, repeat failed tests.
+9. Backup/rollback for staging: `bash deploy/physical-validation/backup-rollback.sh backup`; rollback with `bash deploy/physical-validation/backup-rollback.sh rollback <snapshot.tar.gz>`. These scripts only target `/opt/parazit-staging-4.1.0`.
+
+## Required evidence before Stable
+
+- `audit.txt` from physical i7-3770 showing CPU flags (AVX present, AVX2 absent), OS Debian 13, RAM/disk.
+- Isolated staging deployment proof, permissions, port 27961 loopback, production process still running untouched.
+- Test A-E metrics and 60-minute stability run on physical hardware.
+- Real ET 2.60b + ET Legacy HUD/chat/Funny/memory/multilingual validation on staging.
+- AI model availability/license/CPU compatibility evidence (including AVX2-free execution).
+
+Until these are supplied, **4.1.0 must remain experimental/unreleased**.

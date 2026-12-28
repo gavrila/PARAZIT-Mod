@@ -38,6 +38,7 @@
   Engineer after stop/restart; HUD screenshots show ONLINE and HELP states at
   800x600. Warm repeated Ollama 4B probe 0.85-1.38 s; fresh 4B prompt exceeded
   15 s and failed closed to deterministic unknown, server healthy.
+- Physical server audit attempt (2026-12-28): SSH config/agent absent and `parazit.ro:22` timed out; production untouched. Manual audit/staging/benchmark/backup scripts created under `deploy/physical-validation/`; `PHYSICAL_SERVER_VALIDATION.md`, `AI_BENCHMARK_REPORT.md`, `LINUX_VALIDATION_REPORT.md`, `FINAL_RELEASE_CHECKLIST.md` record NOT VALIDATED gates.
 - Open blockers (not PASS): audible audio/full 16:9+ultrawide visual review;
   approved distressed wordmark texture (tricolor text fallback shipped);
   physical i7-3770/Debian 13 game-runtime staging; ET Legacy 2.86.2 startup
