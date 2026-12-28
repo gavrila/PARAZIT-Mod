@@ -5,6 +5,13 @@
 [TEST_REPORT.md](TEST_REPORT.md), [BUILD_REPORT.md](BUILD_REPORT.md),
 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+- Recovered uncommitted 2026-12-27/28 work after the host crash into a tracked
+  checkpoint: original distressed PARAZIT AI wordmark generator/TGA/shader,
+  cached HUD texture integration with tricolor fallback, PK3 SHA-256 checks,
+  Ollama timeout optimization (`keep_alive=10m`, `num_ctx=512`, concise A-F
+  prompt), assistant selection-cache key normalization, and multilingual
+  RO/HU/PL/EN rule tests. Evidence backup:
+  `evidence-410/backup-checkpoint-20261228` (12 source files + patch + hashes).
 - Integrated Codex Windows baseline (`881fec1`) and assistant prototype
   (`9ece6aa`, `77971a7`) into the development branch without losing local work.
 - Implemented generated source-verified AI knowledge base (>1,100 entries),

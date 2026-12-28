@@ -1013,11 +1013,23 @@ static void CG_DrawParazitAssistant(float y) {
         vec4_t tint={color[0],color[1],color[2],color[3]};
         CG_Text_Paint_Ext(x+6,y+baseline,scale,scale,tint,text,0,0,ITEM_TEXTSTYLE_SHADOWED,&cgs.media.limboFont1);
     };
-    // Tricolor text fallback until the approved original wordmark texture is packaged.
-    line("^1PA^3RAZ^4IT ^7AI",15.f,.24f,title);
-    line(online?"GAME ASSISTANT - ONLINE":"GAME ASSISTANT - HELP",30.f,.17f,status);
-    line("Ask in chat: !aihelp",44.f,.18f,title);
-    line("Objectives | Game tips | Config",56.f,.15f,title);
+    // Approved original distressed tricolor wordmark texture; the tricolor
+    // text remains a compatibility fallback if the shader/texture is missing.
+    static qhandle_t wordmark = 0;
+    if (!wordmark) wordmark = trap_R_RegisterShaderNoMip("gfx/parazit/ai_wordmark");
+    if (wordmark) {
+        const float logoW = PanelWidth - 12.f;
+        const float logoH = logoW * 96.f / 1024.f;
+        vec4_t texTint = {1.f, 1.f, 1.f, alpha};
+        trap_R_SetColor(texTint);
+        CG_DrawPic(x + 6.f, y + 4.f, logoW, logoH, wordmark);
+        trap_R_SetColor(nullptr);
+    } else {
+        line("^1PA^3RAZ^4IT ^7AI", 15.f, .24f, title);
+    }
+    line(online?"GAME ASSISTANT - ONLINE":"GAME ASSISTANT - HELP", 31.f, .17f, status);
+    line("Ask in chat: !aihelp", 45.f, .18f, title);
+    line("Objectives | Game tips | Config", 57.f, .15f, title);
 }
 
 static void CG_DrawUpperRight( void ) {

@@ -77,7 +77,10 @@ def run(probe):
         assert path == "/api/generate" and data["model"] == "test-model"
         assert data["stream"] is False and data["options"]["num_predict"] == 4
         assert data["options"]["temperature"] == 0
-        assert data["think"] is False
+        assert data["options"]["num_ctx"] == 512
+        assert data["think"] is False and data["keep_alive"] == "10m"
+        assert data["prompt"].startswith("Reply with exactly one letter A-F. ")
+        assert "Who revives teammates?" in data["prompt"]
         ollama((200, {"response": "B\n", "done": True}, 0), True)
         ollama((200, {"response": "AB", "done": True}, 0))
         ollama((200, {"response": "!rcon", "done": True}, 0))

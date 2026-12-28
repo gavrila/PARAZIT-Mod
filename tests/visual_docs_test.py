@@ -79,6 +79,29 @@ class VisualDocumentationTest(unittest.TestCase):
         self.assertIn("raw.githubusercontent.com/gavrila/PARAZIT-Mod/" + "a" * 40 + "/docs/images/4.0.0/parazit-logo.png", notes)
         self.assertIn("docs/images/4.0.0/benchmarks/fps_frame_time.svg", notes)
 
+    def test_ai_wordmark_media_and_hud_fallback(self):
+        import hashlib
+        import struct
+        from package_ci import AI_WORDMARK_SHA256
+        tga = (ROOT / "pak/gfx/parazit/ai_wordmark.tga").read_bytes()
+        self.assertEqual(tga[2], 2)
+        self.assertEqual(struct.unpack_from("<HH", tga, 12), (1024, 96))
+        self.assertEqual(tga[16], 32)
+        self.assertGreaterEqual(len(tga), 18 + tga[0] + 1024 * 96 * 4)
+        self.assertEqual(hashlib.sha256(tga).hexdigest(), AI_WORDMARK_SHA256)
+        shader = (ROOT / "pak/scripts/parazit_ai.shader").read_text(encoding="utf-8")
+        self.assertIn("gfx/parazit/ai_wordmark", shader)
+        self.assertIn("clampmap gfx/parazit/ai_wordmark.tga", shader)
+        self.assertIn("blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", shader)
+        draw = (ROOT / "src/cgame/cg_draw.cpp").read_text(encoding="utf-8")
+        self.assertIn('trap_R_RegisterShaderNoMip("gfx/parazit/ai_wordmark")', draw)
+        self.assertIn('line("^1PA^3RAZ^4IT ^7AI", 15.f, .24f, title)', draw)
+        self.assertIn("CG_DrawPic(x + 6.f, y + 4.f, logoW, logoH, wordmark)", draw)
+        generator = (ROOT / "build-tools/generate_ai_wordmark.py").read_text(encoding="utf-8")
+        for color in ("RED = (242, 33, 39)", "GOLD = (247, 198, 22)",
+                      "BLUE = (28, 122, 240)", "ICE = (240, 250, 255)"):
+            self.assertIn(color, generator)
+
     def test_release_staging_includes_visual_docs_and_images(self):
         with tempfile.TemporaryDirectory() as temp:
             dest = Path(temp)

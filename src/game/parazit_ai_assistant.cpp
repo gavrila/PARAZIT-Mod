@@ -127,12 +127,13 @@ bool HandleChat(int slot,const char* text){
         }
         if(worker&&NeedsClassSelection(s)){
             const std::string prompt=SelectionPrompt(q.text);
-            const char cached=selectionCache.Get(prompt,static_cast<std::uint32_t>(level.time));
+            const std::string cacheKey=Lower(prompt);
+            const char cached=selectionCache.Get(cacheKey,static_cast<std::uint32_t>(level.time));
             if(cached){const auto role=SelectedRole(std::string(1,cached));if(role!=Role::None){healthyUntil=level.time+60000;c.role=role;c.fact=nullptr;Send(slot,RoleAnswer(role,q.language));return true;}}
             if(level.time>=retryAt){
                 const auto id=SubmitSelection(mapEpoch,slot,c.connection,prompt);
                 if(id){
-                    c.pending=id; c.pendingPrompt=prompt;
+                    c.pending=id; c.pendingPrompt=cacheKey;
                     Send(slot,Local(q.language,{{"Checking verified class help...","Verific ajutorul despre clase...","Osztalyinformacio ellenorzese...","Sprawdzam informacje o klasach..."}}));
                     return true;
                 }

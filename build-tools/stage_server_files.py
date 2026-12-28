@@ -108,7 +108,8 @@ def stage(destination, strict_private=False):
     documentation = [ROOT / "docs" / name for name in (
         "index.md", "CONFIGURATION_GUIDE.md", "SERVER_SETUP.md",
         "SERVER_CVARS.md", "CLIENT_CVARS.md", "CVAR_HISTORY.md",
-        "FUNNY_BOT.md", "development/4.0.5-funny-bot-names.md",
+        "FUNNY_BOT.md", "AI_RUNTIME.md", "AI_ASSISTANT.md", "AI_OLLAMA.md",
+        "HUMAN_AI.md", "development/4.0.5-funny-bot-names.md",
         "PRZAC.md", "GAME_MODES.md", "BUILD_CURRENT.md", "WIKI_NAVIGATION.md",
         "SERVER_MANAGEMENT.md", "ROADMAP_FEATURES.md",
         "VISUAL_OVERVIEW_4_0_0.md", "RELEASE_NOTES_4_0_0.md",

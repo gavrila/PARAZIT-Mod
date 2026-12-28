@@ -50,6 +50,15 @@ int main(){
     assert(SelectedRole("A")==Role::Medic&&SelectedRole("B")==Role::Engineer);
     for(auto invalid:{"F","AB","A;quit","a","","A "})assert(SelectedRole(invalid)==Role::None);
     assert(RoleAnswer(Role::Medic,Language::English).find("syringe")!=std::string::npos);
+    for (auto lang : {Language::English, Language::Romanian, Language::Hungarian, Language::Polish})
+        for (auto role : {Role::Medic, Role::Engineer, Role::FieldOps, Role::CovertOps, Role::Soldier}) {
+            assert(!RoleAnswer(role, lang).empty());
+            assert(Unknown(lang) != Unknown(Language::English) || lang == Language::English);
+        }
+    assert(Parse("!ai ro care clasa?").language == Language::Romanian);
+    assert(Parse("!ai hu melyik osztaly?").language == Language::Hungarian);
+    assert(Parse("!ai pl klasa dla mnie?").language == Language::Polish);
+    assert(Parse("!ai en which class?").language == Language::English);
     assert(ParseAvailability("")==Availability::Off&&ParseAvailability("20")==Availability::Off);
     assert(ParseAvailability("1")==Availability::Help&&ParseAvailability("2")==Availability::Online);
     assert(PanelFits(152)&&!PanelFits(300)&&!PanelFits(-1));

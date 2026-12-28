@@ -81,10 +81,14 @@ std::string OllamaPayload(const std::string& model, const Request& request) {
     root["stream"] = false;
     // Thinking models otherwise spend the tiny A-F budget on hidden reasoning.
     root["think"] = false;
-    root["prompt"] = "Select exactly one permitted answer ID (A-F) for this request. " + request.prompt;
+    // Keep the small model resident and cap context so prompt prefill stays
+    // well inside the 15-second assistant deadline on CPU/older hosts.
+    root["keep_alive"] = "10m";
+    root["prompt"] = "Reply with exactly one letter A-F. " + request.prompt;
     Json::Value options;
     options["num_predict"] = request.maxTokens;
     options["temperature"] = 0.0;
+    options["num_ctx"] = 512;
     root["options"] = options;
     Json::StreamWriterBuilder writer;
     writer["indentation"] = "";
