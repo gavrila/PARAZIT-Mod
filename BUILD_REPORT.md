@@ -56,3 +56,14 @@ on the Windows validation host; MSVC compiles all C++17 test targets.
 - `tests/parazit_ai_http_mock_test.py` requires the probe binary argument and is
   run by CTest; standalone invocation without an argument is expected to fail.
 - No generated build artifacts, model files, logs or images are committed.
+
+## Exact-candidate CI (6ff617b)
+
+- GitHub Actions PR #32: 25/25 checks PASS. Multi-Platform run `52191671969`
+  built Windows x86/x64, Linux i386/x86_64/ARM64/musl, macOS Intel/Apple
+  Silicon, Android four ABIs and WebAssembly, and created the release package
+  artifact; Quick and Docs runs also passed.
+- The 221,924,822-byte `parazit-multiplatform-release` artifact was downloaded
+  to the external evidence directory and 20/20 `SHA256SUMS.txt` entries were
+  verified locally (zero mismatches).
+- No release binary log, artifact or model was added to Git.

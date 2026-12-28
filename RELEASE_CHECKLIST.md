@@ -20,10 +20,15 @@ build. 4.0.5 Stable remains the published baseline.
 - [x] Windows-runnable Python suites (POSIX-only crash supervisor N/A)
 - [x] Sphinx documentation build with warnings as errors
 - [x] Configuration generators and release configuration tests
-- [ ] GitHub Actions exact-candidate matrix all green (verify PR #32 checks
-      for the pushed commit)
-- [ ] Final release ZIP/PK3 package integrity, SHA-256 and install-from-package
-      check (release workflow package not produced because Stable was withheld)
+- [x] GitHub Actions exact-candidate matrix all green at `6ff617b`: 25/25
+      PR #32 checks PASS (runs `52191671969` Multi-Platform + package,
+      `52191671691`/`52191671716`/`52191664538` Quick/Docs); docs-only follow-up
+      commit repeats the checks
+- [x] CI release package artifact `parazit-multiplatform-release` (run
+      `52191671969`, 221,924,822 bytes) downloaded and verified locally:
+      20/20 `SHA256SUMS.txt` entries match (including `parazit-4.1.0.pk3`, Full,
+      Windows/Linux/macOS/Android/WASM and Server-Configs zips);
+      install-from-package smoke not performed; no GitHub Release published
 
 ## Runtime validation
 
@@ -51,10 +56,14 @@ build. 4.0.5 Stable remains the published baseline.
 - [x] Authorized identity `gavrila` for commits
 - [x] Version metadata 4.1.0 and docs/changelog refreshed; channel kept
       `experimental` / `(Development; unreleased)` because gates remain open
-- [ ] Commit, push and verify remote branch sync
-- [ ] Exact-candidate CI verified after push
+- [x] Commit, push and verify remote branch sync (`4a2c4da`, `49a2c92`, `6ff617b`
+      on `parazit-4.1.0-development`, PR #32)
+- [x] Exact-candidate CI verified after push (6ff617b, 25/25 checks PASS; CI
+      package artifact 20/20 checksums verified locally)
 - [ ] Merge to main, tag `v4.1.0` and publish via authorized release workflow
       only after every mandatory gate above has real evidence
+- [ ] Stable publication remains WITHHELD (`releaseChannel = experimental`,
+      CHANGELOG `4.1.0 (Development; unreleased)`)
 - [ ] Verify published release assets and download links
 - [x] No force-push; no production server, main, 4.0.5 tag or 3.2.6 baseline
       modifications made by this candidate work

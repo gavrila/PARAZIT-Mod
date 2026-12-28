@@ -90,6 +90,11 @@ No release is approved by this checkpoint.
 - **Build/tests:** CTest 39/39 x86 and 39/39 x64; configuration/CVAR/knowledge
   generators current; Sphinx `-n -W --keep-going` PASS; all Windows-runnable
   Python suites PASS (POSIX-only crash supervisor N/A).
+- **CI/package:** GitHub Actions at `6ff617b`: 25/25 PR #32 checks PASS
+  (Multi-Platform `52191671969` incl. Create Release Package, Quick runs
+  `52191671691`/`52191671716`/`52191664538`, Docs `52191671830`); downloaded
+  CI release package artifact 221,924,822 bytes with 20/20 `SHA256SUMS.txt`
+  entries verified locally. Docs-only follow-up repeats CI.
 - **Not verified / release blockers:** audible audio and full 16:9/ultrawide
   visual review; approved distressed wordmark texture (tricolor text fallback
   shipped); physical i7-3770 / Debian 13 game-runtime staging; ET Legacy

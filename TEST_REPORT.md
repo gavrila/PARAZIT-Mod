@@ -37,9 +37,13 @@ in `TEST_REPORT_4.1.0.md`, `docs/development/4.1.0-windows-validation.md` and
   `crash_supervisor_test.py` is N/A on Windows.
 - **Docs/generators:** configuration/CVAR/knowledge generator `--check` PASS;
   Sphinx `-n -W --keep-going` PASS after final documentation updates.
-- **CI:** exact-candidate GitHub Actions matrix is run on PR #32 for the pushed
-  commit; source and documentation checks must be green there before any
-  promotion.
+- **CI:** exact-candidate GitHub Actions at `6ff617b` passed **25/25** PR #32
+  checks (Multi-Platform run `52191671969` including Create Release Package,
+  Quick runs `52191671691`/`52191671716`/`52191664538`, Docs run
+  `52191671830`). The CI `parazit-multiplatform-release` artifact
+  (221,924,822-byte zip) was downloaded and all **20/20** `SHA256SUMS.txt`
+  entries matched locally. A docs-only follow-up commit repeats CI before any
+  further promotion.
 
 ## Open release blockers (not PASS)
 

@@ -50,8 +50,8 @@ Last updated: 2026-12-27 (release preparation on `parazit-4.1.0-development`).
 - [x] Historical permanent removals respected (no Panzerschreck/Bullet Whizz/Landmine Camera/zombie mode reintroduced)
 - [x] AI_RUNTIME/AI_ASSISTANT/AI_OLLAMA/HUMAN_AI/Windows validation/status/benchmark docs
 - [x] README, CHANGELOG, CVAR reference/history, Wiki sync mapping, localized indices, configuration/server/management/manual-test guides refreshed
-- [ ] GitHub Wiki synchronization verified after push (managed docs/sync mapping updated)
-- [ ] Exact-candidate multiplatform CI verified after final push
+- [ ] GitHub Wiki synchronization verified after push (managed docs/sync mapping updated; release workflow Wiki sync not published)
+- [x] Exact-candidate multiplatform CI verified after push: 6ff617b, 25/25 PR #32 checks PASS; CI package artifact 20/20 SHA256SUMS verified locally
 
 ## Validation and release
 

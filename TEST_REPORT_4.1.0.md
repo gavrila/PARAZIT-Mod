@@ -176,3 +176,16 @@ logs/metrics remain local or in `docs/development/4.1.0-windows-validation.md`.
   produced; `project/info.db` remains `releaseChannel = experimental` and
   CHANGELOG is `4.1.0 (Development; unreleased)`. Stable publication is
   withheld until these gates are completed.
+
+
+## Exact-candidate CI at `6ff617b` (2026-12-27)
+
+- GitHub Actions PR #32 checks: **25/25 PASS**. Multi-Platform run
+  `52191671969` (success; includes Create Release Package), Quick Builds
+  `52191671691` / `52191671716` / `52191664538` (success), Build Documentation
+  `52191671830` (success).
+- Downloaded CI artifact `parazit-multiplatform-release` (221,924,822-byte
+  zip) and verified **20/20** entries in `SHA256SUMS.txt` locally; all
+  match, including `parazit-4.1.0.pk3`, Full, platform zips and Server-Configs.
+- No GitHub Release, tag or main merge was produced; Stable publication
+  remains withheld on the documented open gates.

@@ -31,9 +31,13 @@
   approved distressed wordmark texture (tricolor text fallback shipped);
   physical i7-3770/Debian 13 game-runtime staging; ET Legacy 2.86.2 startup
   exit code 11 on this host (ET 2.60b used).
-- Next action: push/verify exact-candidate CI, then keep 4.1.0 experimental
-  until the open gates are completed; do not publish Stable or touch
-  main/production until then.
+- Exact-candidate CI at `6ff617b`: **25/25 PR #32 checks PASS**
+  (Multi-Platform `52191671969` incl. Create Release Package, Quick
+  `52191671691`/`52191671716`/`52191664538`, Docs `52191671830`); CI package
+  artifact 221,924,822 bytes, 20/20 `SHA256SUMS.txt` verified locally.
+- Next action: keep 4.1.0 experimental until the open gates (audio/full visual,
+  wordmark texture, physical Debian/i7-3770 game runtime, ET Legacy host) are
+  completed; do not publish Stable or touch main/production until then.
 
 ---
 
