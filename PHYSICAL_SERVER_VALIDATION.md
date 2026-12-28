@@ -52,3 +52,23 @@ Until these are supplied, **4.1.0 must remain experimental/unreleased**.
 - Operator-provided physical service facts: `/opt/parazit-ai/`, `parazit-ai.service`, `http://127.0.0.1:11434/v1/chat/completions`, health `http://127.0.0.1:11434/health` OK, llama.cpp build 13760 commit 5f7397193 Ivy Bridge, Qwen3-4B-Q4_K_M.gguf, threads 2, CPUQuota 200%, MemoryHigh 4G, MemoryMax 5G, context 2048, parallel 1, Nice 15, RSS ~2.7 GiB, 5.80-6.22 tokens/s. These are operator-reported values, not independently re-measured here.
 - Security checks required from an authorized operator shell (read-only): `ss -lntp | grep 11434` must show `127.0.0.1:11434` only (not `0.0.0.0`/public), `curl -s http://127.0.0.1:11434/health`, `systemctl status parazit-ai.service`, `systemctl show parazit-ai.service -p CPUQuotaPerSecUSec -p MemoryHigh -p MemoryMax -p Nice`, and `sha256sum /opt/parazit-ai/Qwen3-4B-Q4_K_M.gguf`. Do not print private config or keys.
 - Deploy staging from an authorized shell with SSH port 5525, for example: `scp -P 5525 -r deploy/physical-validation <user>@parazit.ro:/tmp/` then run `audit-readonly.sh`; set `RELEASE_DIR`, `MEDIA_DIR`, `ET_ENGINE_DIR` and run `deploy-isolated-staging.sh`; verify UDP 27961 loopback only and production UDP 27960 untouched. Set `g_parazitAILlamaPort "11434"` in staging `parazit.cfg` (shipped default) and keep `g_parazitAIOllama` configured for hybrid fallback/detection.
+## Operator-confirmed physical AI results (2026-12-28)
+
+- PASS: llama.cpp Ivy Bridge compilation (build 13760, commit 5f7397193), Qwen3-4B-Q4_K_M loading, CPU inference without AVX2, systemd `parazit-ai.service` active/enabled, GET `/health` `{"status":"ok"}`, GET `/v1/models` metadata, POST `/v1/chat/completions` generation.
+- Exact model ID reported by operator: `/opt/parazit-ai/models/Qwen3-4B-Q4_K_M.gguf`; backend llama.cpp at `http://127.0.0.1:11434`; context 2048; 4,022,468,096 parameters; Q4_K_M; threads 2; parallel slots 1; RAM ~2.7 GiB; generation ~5.8-6.2 tokens/s; observed request latency ~8-21 s.
+- These are operator-confirmed physical results; this agent still cannot authenticate to `parazit.ro:5525` from the current host (BatchMode `Permission denied (publickey,password)`).
+
+## Corrected staging scripts and protections
+
+- `deploy-isolated-staging.sh`: detects `etlded.x86_64`, `etlded`, `etded.x86`, `etlded.x86`, `etlded.i686`; explicit allowlist copy (engine binary, top-level `lib*.so*`, clean `etmain`/`legacy` assets) never copies a production directory/config/log/db/password; validates required 4.1.0 files and optional SHA256SUMS before creating anything; fails loudly on every required copy; creates dedicated `parazit-stage` user and `/opt/parazit-staging-4.1.0`; launcher sets `net_ip 127.0.0.1` and `net_port 27961` on the engine command line before config/map; staging-only RCON mode 600; `staging-ai-off.cfg`/`staging-ai-on.cfg` latched profiles; `g_parazitAIHudScale 0.70`; no hardcoded qwen2.5:1.5b; llama port 11434 and `/v1/models` auto-detection in mod.
+- `benchmark-staging.sh`: verifies staging root/port loopback, starts mode OFF and waits for `Server: radar` with no AI mode=2, measures Test A; restarts mode ON and waits for `PARAZIT AI: mode=2`, measures Test B; then keeps AI ON for Tests C-E; aborts on high load/low memory. `report-percentiles.py` computes frame-time p95/p99 and answer counts.
+- Production UDP 27960, `/usr/local/games/enemy-territory`, `etserver.service` are never touched by staging scripts.
+
+## Safe remote client testing (no public staging exposure)
+
+1. Keep staging bound only to `127.0.0.1:27961` and do not open firewall/NAT ports.
+2. From the operator workstation open an SSH local tunnel:
+   `ssh -p 5525 -N -L 127.0.0.1:27961:127.0.0.1:27961 <user>@parazit.ro`
+3. Start local ET 2.60b/ET Legacy client and connect to `127.0.0.1:27961` (local tunnel endpoint). No remote public port is exposed; traffic runs inside SSH.
+4. For HUD screenshots use local client F11; keep the tunnel up only during tests; use separate client home directory and no production RCON.
+5. Verify `ss -lntp | grep 11434` on server shows `127.0.0.1:11434` only and no public listening port; AI port is never forwarded.

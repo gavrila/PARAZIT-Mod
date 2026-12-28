@@ -33,6 +33,23 @@ struct ClientState {
 };
 std::array<ClientState,MAX_CLIENTS> clients;
 SelectionCache selectionCache;
+struct ChatCacheEntry { std::string key,answer; std::uint32_t time=0; };
+struct ChatCache {
+    static constexpr std::size_t Capacity=16;
+    static constexpr std::uint32_t TtlMs=300000;
+    std::array<ChatCacheEntry,Capacity> entries{}; std::size_t next=0;
+    std::string Get(const std::string& key,std::uint32_t now) const {
+        for(const auto& e:entries) if(!e.key.empty()&&e.key==key&&now>=e.time&&now-e.time<TtlMs) return e.answer;
+        return {};
+    }
+    void Put(const std::string& key,const std::string& answer,std::uint32_t now){
+        if(key.empty()||answer.empty())return;
+        for(auto& e:entries) if(e.key==key){e.answer=answer;e.time=now;return;}
+        entries[next]={key,answer,now}; next=(next+1)%Capacity;
+    }
+    void Clear(){for(auto& e:entries) e=ChatCacheEntry{}; next=0;}
+};
+ChatCache chatCache;
 std::uint64_t mapEpoch=0, connectionEpoch=0;
 int mode=0, advertised=-1, globalLast=-1, healthyUntil=0, retryAt=0;
 int hudStart=-1;
@@ -116,7 +133,7 @@ void Init(){
         c.pendingPrompt.clear(); c.pendingQuestion.clear(); c.pendingGeneral=false;
         // Individual conversation memory survives map changes and clears on disconnect.
     }
-    selectionCache.Clear();
+    selectionCache.Clear(); chatCache.Clear();
     mode=g_parazitAIAssistant.integer; if(mode<0||mode>2)mode=0;
     std::string ollamaModel;
     if(g_parazitAIOllama.integer&&g_parazitAIOllamaModel.string[0])
@@ -126,7 +143,7 @@ void Init(){
     SyncHudInfo(true);
     if(mode==2) G_Printf("PARAZIT AI: mode=2 worker=%d ollama_fallback=%d\n",worker?1:0,ollamaModel.empty()?0:1);
 }
-void Shutdown(){State(0);SyncHudInfo(false);StopBridge();worker=false;mode=0;selectionCache.Clear();botReplies.clear();for(int i=0;i<MAX_CLIENTS;++i)ResetClient(i);}
+void Shutdown(){State(0);SyncHudInfo(false);StopBridge();worker=false;mode=0;selectionCache.Clear();chatCache.Clear();botReplies.clear();for(int i=0;i<MAX_CLIENTS;++i)ResetClient(i);}
 void Frame(){
     UpdateHudStart(); SyncHudInfo(false);
     if(!mode){State(0);return;}
@@ -148,7 +165,7 @@ void Frame(){
         }else{
             const std::string question=c.pendingQuestion; c.pendingQuestion.clear(); c.pendingPrompt.clear(); c.pendingGeneral=false;
             if(r.ok&&!r.choice.empty()){
-                healthyUntil=level.time+60000; AddMemory(c,question,r.choice); Send(r.slot,r.choice);
+                healthyUntil=level.time+60000; AddMemory(c,question,r.choice); chatCache.Put(Lower(question)+"/"+std::to_string(static_cast<int>(c.language)),r.choice,static_cast<std::uint32_t>(level.time)); Send(r.slot,r.choice);
             }else{
                 healthyUntil=0; retryAt=level.time+5000; Send(r.slot,OfflineGeneral(c.language,question,r.slot));
             }
@@ -204,6 +221,9 @@ bool HandleChat(int slot,const char* text){
             }
         }
         if(worker&&g_parazitAIChat.integer){
+            const std::string cacheKey=Lower(q.text)+"/"+std::to_string(static_cast<int>(q.language));
+            const std::string cached=chatCache.Get(cacheKey,static_cast<std::uint32_t>(level.time));
+            if(!cached.empty()){healthyUntil=level.time+60000;c.role=Role::None;c.fact=nullptr;AddMemory(c,q.text,cached);Send(slot,cached);return true;}
             std::string history[4]; int historyCount=0;
             for(int i=0;i<c.memoryCount;++i){
                 const int idx=(c.memoryNext-c.memoryCount+i+16)%4;

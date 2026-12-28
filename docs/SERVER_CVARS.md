@@ -271,8 +271,8 @@ Latched settings take effect after a restart.
 | `g_parazitAILearning` | `0` | `1` | Enable bounded local per-bot statistics adaptation; no upload or retraining (0 off, 1 on). |
 | `g_parazitAILlamaPort` | `8089` | `11434` (latched) |  |
 | `g_parazitAINaturalChat` | `0` | `1` | Enable short deterministic conversation prompts after events (0 off, 1 on); requires Funny Bot conversation. |
-| `g_parazitAIOllama` | `0` | `1` (latched) | Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched. |
-| `g_parazitAIOllamaModel` | `qwen2.5:1.5b` | `qwen2.5:1.5b` (latched) | Installed Ollama model name used only for constrained A-F selection (loopback 127.0.0.1:11434); latched. |
+| `g_parazitAIOllama` | `0` | `0` (latched) | Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched. |
+| `g_parazitAIOllamaModel` | `empty` | `empty` (latched) | Installed Ollama model name used only for constrained A-F selection (loopback 127.0.0.1:11434); latched. |
 | `g_parazitAIPersonalityEvolution` | `0` | `1` | Enable bounded resettable personality trait drift from gameplay (0 off, 1 on). |
 | `g_parazitAIProfile` | `0` | `1` | Enable local-only bot profile summaries in server status and intermission (0 off, 1 on). |
 | `g_parazitAIRecognition` | `0` | `1` | Enable session-local human greeting without personal data (0 off, 1 on). |

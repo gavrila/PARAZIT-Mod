@@ -131,6 +131,7 @@ def description(name):
     if name == "g_parazitAIHudScale": return "HUD panel and wordmark scale factor (0.50-1.50; default 0.70, i.e. 30% smaller)."
     if name == "g_parazitAIChat": return "Enable free-form local conversational AI for general questions (0 off, 1 Ollama/llama.cpp hybrid)."
     if name == "g_parazitAILlamaPort": return "Loopback port for llama.cpp OpenAI-compatible /v1/chat/completions endpoint (1024-65535; compiled default 8089, physical server shipped 11434; latched)."
+    if name == "g_parazitAIOllamaModel": return "Optional local Ollama model name (empty by default/shipped for llama.cpp-only hosts; set only when an Ollama service is actually available)."
     if name == "g_parazitFunnyBotAIChat": return "Optional AI-generated Funny Bot ambient chat in addition to deterministic Funny Bot AI (0 off, 1 enabled; ambient queue, human questions first, bounded interval/spam quota)."
     return text or "Server CVAR documented in the generated PARAZIT CVAR reference."
 
@@ -206,9 +207,9 @@ def build():
     canonical = {c.name.lower(): c.name for c in cvars}
     for key, value in {"g_parazitAIHud": "1", "g_parazitAIHudDuration": "60",
                        "g_parazitAIHudFadeTime": "1000", "g_parazitAIHudScale": "0.70",
-                       "g_parazitAIChat": "1", "g_parazitAILlamaPort": "11434"}.items():
-        if key not in settings:
-            settings[key] = value
+                       "g_parazitAIChat": "1", "g_parazitAILlamaPort": "11434",
+                       "g_parazitAIOllama": "0", "g_parazitAIOllamaModel": ""}.items():
+        settings[key] = value
     settings = {canonical.get(k, k): v for k, v in settings.items()}
     config = formatted_config(settings, version)
     default_lines = ["// Official PARAZIT-Mod " + version + " compiled defaults for public server CVARs.",

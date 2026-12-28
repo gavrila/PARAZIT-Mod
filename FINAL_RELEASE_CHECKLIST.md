@@ -12,7 +12,7 @@
 | Hybrid AI free-form + memory + calculator + RO/EN/HU/PL | PARTIAL | Live ET Legacy + Ollama verified; physical Linux not verified |
 | Optional ambient AI Funny Bot chat | PARTIAL | Code/CTest pass; live runtime validation pending |
 | Qwen 2.5 3B / Qwen 3 4B / 7B / Gemma 3 4B benchmarks | NOT VALIDATED | Not installed locally; exact availability/license/CPU check pending |
-| Physical Debian 13 i7-3770 audit + AVX2-free validation | PARTIAL / NOT INDEPENDENTLY VALIDATED | Operator reports functional llama.cpp service (5.80-6.22 tok/s, 2 threads, 11434 loopback, AVX2-free); SSH port 5525 auth denied from this host; scripts ready |
+| Physical Debian 13 i7-3770 audit + AVX2-free validation | AI SERVICE CONFIRMED BY OPERATOR; independent SSH still pending | llama.cpp 13760, Qwen3-4B-Q4_K_M, /health+/v1/models+/v1/chat/completions PASS, 5.8-6.2 tok/s, 2 threads, RAM ~2.7 GiB; staging scripts corrected |
 | Staging Tests A-E + frame-time + 60-min stability | NOT VALIDATED | Must run on isolated `/opt/parazit-staging-4.1.0` UDP 27961 via authorized SSH port 5525; production 27960 untouched |
 | Missing 21 Gavrila WAVs | KNOWN LIMITATION | Documented; no originals recovered; no silent replacement |
 | Release packages + SHA256SUMS + exact-commit CI | PENDING | Multi-platform CI artifacts must be verified for final commit |

@@ -25,6 +25,7 @@
 
 ### Fixed
 
+- Corrected physical server staging/deployment scripts: explicit engine executable allowlist (`etlded.x86_64`, `etlded`, `etded.x86`, variants), explicit clean-asset/library copy (never whole production directory or private configs/logs/DBs), preflight 4.1.0 release/SHA validation, staging user `/opt/parazit-staging-4.1.0`, loopback 127.0.0.1:27961 bound before startup, no hardcoded qwen2.5:1.5b, native llama.cpp `/v1/models` ID detection, Qwen3 thinking disabled, 5-minute general reply cache, ET color-code preservation with Markdown/JSON/reasoning stripping, synchronized AI OFF/ON benchmark and p95/p99 report tooling, documented SSH-tunnel remote client testing. Operator confirmed physical llama.cpp/Qwen3-4B inference without AVX2.
 - Local runtime Windows compatibility: auto-detect Visual Studio 17 2022 or 18 2026 through `vswhere` instead of requiring VS 2022; ASCII-escape benchmark JSON for legacy Windows console code pages; accept 1-8 threads for scaling measurements.
 - Assistant duplicate/fallback behavior: generated knowledge deduplicates case-insensitive CVAR registrations; curated FPS aliases resolve to the public CVAR fact before generic guide keys; Romanian/Hungarian/Polish role synonyms resolve deterministically in help-only mode.
 - Human support voice requests now reach deterministic bot reaction pools without changing existing bot voice behavior; Play Dead/timeout, command atomic sound+chat and NCS synchronization remain unchanged.

@@ -245,8 +245,8 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitAILearning` | `0` | `1` | Enable bounded local per-bot statistics adaptation; no upload or retraining (0 off, 1 on). |
 | `g_parazitAILlamaPort` | `8089` | `11434` | Loopback port for llama.cpp OpenAI-compatible /v1/chat/completions endpoint (1024-65535; compiled default 8089, physical server shipped 11434; latched). |
 | `g_parazitAINaturalChat` | `0` | `1` | Enable short deterministic conversation prompts after events (0 off, 1 on); requires Funny Bot conversation. |
-| `g_parazitAIOllama` | `0` | `1` | Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched. |
-| `g_parazitAIOllamaModel` | `qwen2.5:1.5b` | `qwen2.5:1.5b` | Installed Ollama model name used only for constrained A-F selection (loopback 127.0.0.1:11434); latched. |
+| `g_parazitAIOllama` | `0` | `0` | Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched. |
+| `g_parazitAIOllamaModel` | `` | `` | Optional local Ollama model name (empty by default/shipped for llama.cpp-only hosts; set only when an Ollama service is actually available). |
 | `g_parazitAIPersonalityEvolution` | `0` | `1` | Enable bounded resettable personality trait drift from gameplay (0 off, 1 on). |
 | `g_parazitAIProfile` | `0` | `1` | Enable local-only bot profile summaries in server status and intermission (0 off, 1 on). |
 | `g_parazitAIRecognition` | `0` | `1` | Enable session-local human greeting without personal data (0 off, 1 on). |

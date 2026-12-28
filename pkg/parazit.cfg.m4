@@ -2778,15 +2778,15 @@ set g_parazitAIHudScale "0.70"
 
 //
 // g_parazitAIOllama - Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched.
-// Default: 0 | Shipped: 1
+// Default: 0 | Shipped: 0
 //
-set g_parazitAIOllama "1"
+set g_parazitAIOllama "0"
 
 //
-// g_parazitAIOllamaModel - Installed Ollama model name used only for constrained A-F selection (loopback 127.0.0.1:11434); latched.
-// Default: qwen2.5:1.5b | Shipped: qwen2.5:1.5b
+// g_parazitAIOllamaModel - Optional local Ollama model name (empty by default/shipped for llama.cpp-only hosts; set only when an Ollama service is actually available).
+// Default:  | Shipped: 
 //
-set g_parazitAIOllamaModel "qwen2.5:1.5b"
+set g_parazitAIOllamaModel ""
 
 // ==================================================
 // 62. PARAZIT AI GAME ASSISTANT

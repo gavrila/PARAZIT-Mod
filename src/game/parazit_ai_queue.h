@@ -90,6 +90,13 @@ inline std::string DisplayText(const std::string& raw) {
             }
             if (!found) return {};
         } else {
+            // Preserve safe ET color codes (^0-^7) in game chat output.
+            if (c == '^' && i + 1 < raw.size() && raw[i + 1] >= '0' && raw[i + 1] <= '7') {
+                out += static_cast<char>(c);
+                out += raw[i + 1];
+                i += 2;
+                continue;
+            }
             const bool letter = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
             const bool digit = c >= '0' && c <= '9';
             if (!letter && !digit && c != ' ' && c != '.' && c != ',' && c != '?' &&
@@ -159,7 +166,7 @@ public:
             request.prompt.empty() || request.prompt.size() > PromptLimit ||
             request.prompt.find('\0') != std::string::npos ||
             request.maxTokens < 1 || request.maxTokens > 60 ||
-            request.ttl.count() < 1 || request.ttl.count() > 15000) return Admission::Invalid;
+            request.ttl.count() < 1 || request.ttl.count() > 30000) return Admission::Invalid;
         std::lock_guard<std::mutex> lock(mutex_);
         if (stopping_) return Admission::Stopped;
         auto duplicates = [&](const Pending& p) {

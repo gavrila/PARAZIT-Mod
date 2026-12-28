@@ -14,7 +14,8 @@ int main() {
     assert(DisplayText(u8"  Am nevoie de medic, mul\u021bumesc!  ") == "Am nevoie de medic, multumesc!");
     assert(DisplayText(u8"Orvosra van sz\u00fcks\u00e9gem!") == "Orvosra van szuksegem!");
     assert(DisplayText(u8"Potrzebuj\u0119 medyka!") == "Potrzebuje medyka!");
-    for (const auto* invalid : {"!rcon", "say \"x\"", "a;b", "^1x", "[n]", "a\nb", "a\\b", "   "})
+    assert(DisplayText("^1Red ^7text") == "^1Red ^7text");
+    for (const auto* invalid : {"!rcon", "say \"x\"", "a;b", "^x", "[n]", "a\nb", "a\\b", "   "})
         assert(DisplayText(invalid).empty());
     assert(DisplayText(std::string(121, 'x')).empty());
     assert(CleanModelText("**Hello** `world` [OK]") == "Hello world OK");

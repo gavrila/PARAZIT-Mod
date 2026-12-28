@@ -36,7 +36,7 @@ std::uint64_t SubmitSelection(std::uint64_t map,int slot,std::uint64_t connectio
 }
 std::uint64_t SubmitGeneral(std::uint64_t map,int slot,std::uint64_t connection,const std::string& prompt){
     if(!queue||prompt.empty()||prompt.size()>ai::PromptLimit)return 0;
-    ai::Request r; r.recipient={map,slot,connection}; r.priority=ai::Priority::PlayerQuestion; r.prompt=prompt; r.maxTokens=60; r.selectionOnly=false; std::uint64_t id=0;
+    ai::Request r; r.recipient={map,slot,connection}; r.priority=ai::Priority::PlayerQuestion; r.prompt=prompt; r.maxTokens=48; r.ttl=std::chrono::milliseconds(25000); r.selectionOnly=false; std::uint64_t id=0;
     return queue->submit(std::move(r),id)==ai::Admission::Accepted?id:0;
 }
 std::uint64_t SubmitAmbient(std::uint64_t map,int slot,std::uint64_t tag,const std::string& prompt){

@@ -31,3 +31,7 @@ The local run measured only cold/warm latency and short generation. Still requir
 - llama.cpp build 13760 commit 5f7397193, Ivy Bridge build, Qwen3-4B-Q4_K_M.gguf, 2 threads, CPUQuota 200%, MemoryHigh 4G / MemoryMax 5G, context 2048, parallel 1, Nice 15.
 - Reported throughput: **5.80-6.22 tokens/sec**; reported RSS **~2.7 GiB**; endpoint `http://127.0.0.1:11434/v1/chat/completions`; health OK; cost zero.
 - Still required: independent SSH verification on `parazit.ro:5525` (currently `Permission denied (publickey,password)` from this host), staging Tests A-E with frame-time p95/p99 and CPU/RAM, 60-minute stability, and real ET 2.60b/ET Legacy gameplay validation.
+## Confirmed physical AI observations (operator)
+
+- llama.cpp Ivy Bridge build 13760 (5f7397193), Qwen3-4B-Q4_K_M, model ID `/opt/parazit-ai/models/Qwen3-4B-Q4_K_M.gguf`, endpoint 127.0.0.1:11434, context 2048, params 4,022,468,096, Q4_K_M, 2 threads, parallel 1, RAM ~2.7 GiB, generation ~5.8-6.2 tok/s, latency ~8-21 s.
+- Health `/health` OK, `/v1/models` metadata OK, `/v1/chat/completions` generation OK. Game frame-time p95/p99 and 60-minute staging stability are still to be measured via corrected `benchmark-staging.sh` on isolated UDP 27961.

@@ -25,12 +25,14 @@ namespace {
 constexpr std::size_t MaxBody = 64 * 1024;
 constexpr const char* ModelAlias = "parazit-qwen";
 
-std::string Payload(const Request& request) {
+std::string Payload(const std::string& model, const Request& request) {
     Json::Value root;
-    root["model"] = ModelAlias;
+    root["model"] = model;
     root["stream"] = false;
     root["max_tokens"] = request.maxTokens;
-    root["temperature"] = request.selectionOnly ? 0.0 : 0.2;
+    root["temperature"] = request.selectionOnly ? 0.0 : 0.35;
+    // Disable Qwen3 thinking for short game chat; harmless to other backends.
+    root["chat_template_kwargs"]["enable_thinking"] = false;
     if (request.selectionOnly) {
         root["seed"] = 42;
         root["grammar"] = "root ::= \"A\" | \"B\" | \"C\" | \"D\" | \"E\" | \"F\"";
@@ -205,7 +207,7 @@ struct AsyncRequest {
     }
 };
 
-bool Post(int port, const std::string& path, const std::string& payload, Clock::time_point deadline,
+bool Http(bool get, int port, const std::string& path, const std::string& payload, Clock::time_point deadline,
           const std::atomic<bool>& cancelled, std::string& body) {
     Handle session(WinHttpOpen(L"PARAZIT Local AI", WINHTTP_ACCESS_TYPE_NO_PROXY,
         WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC));
@@ -216,7 +218,7 @@ bool Post(int port, const std::string& path, const std::string& payload, Clock::
     Completion completion;
     char buffer[8192];
     const std::wstring widePath(path.begin(), path.end());
-    AsyncRequest request{WinHttpOpenRequest(connection.value, L"POST", widePath.c_str(),
+    AsyncRequest request{WinHttpOpenRequest(connection.value, get ? L"GET" : L"POST", widePath.c_str(),
         nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, 0), completion};
     if (!request.value) return false;
     if (WinHttpSetStatusCallback(request.value, Completion::Callback,
@@ -232,9 +234,12 @@ bool Post(int port, const std::string& path, const std::string& payload, Clock::
     if (!WinHttpSetOption(request.value, WINHTTP_OPTION_DISABLE_FEATURE, &disable, sizeof(disable))) return false;
     const DWORD size = static_cast<DWORD>(payload.size());
     if (cancelled.load() || Clock::now() >= deadline) return false;
-    if (!WinHttpSendRequest(request.value, L"Content-Type: application/json\r\n",
-        static_cast<DWORD>(-1L), const_cast<char*>(payload.data()), size, size, context) ||
-        !completion.wait(WINHTTP_CALLBACK_STATUS_SENDREQUEST_COMPLETE, cancelled, deadline)) return false;
+    const bool sent = get
+        ? WinHttpSendRequest(request.value, WINHTTP_NO_ADDITIONAL_HEADERS, 0,
+            WINHTTP_NO_REQUEST_DATA, 0, 0, context)
+        : WinHttpSendRequest(request.value, L"Content-Type: application/json\r\n",
+            static_cast<DWORD>(-1L), const_cast<char*>(payload.data()), size, size, context);
+    if (!sent || !completion.wait(WINHTTP_CALLBACK_STATUS_SENDREQUEST_COMPLETE, cancelled, deadline)) return false;
     completion.reset();
     if (!WinHttpReceiveResponse(request.value, nullptr) ||
         !completion.wait(WINHTTP_CALLBACK_STATUS_HEADERS_AVAILABLE, cancelled, deadline)) return false;
@@ -277,7 +282,7 @@ int CheckProgress(void* context, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
     return state.cancelled.load() || Clock::now() >= state.deadline ? 1 : 0;
 }
 
-bool Post(int port, const std::string& path, const std::string& payload, Clock::time_point deadline,
+bool Http(bool get, int port, const std::string& path, const std::string& payload, Clock::time_point deadline,
           const std::atomic<bool>& cancelled, std::string& body) {
     static std::once_flag init;
     static CURLcode initialized = CURLE_FAILED_INIT;
@@ -299,10 +304,11 @@ bool Post(int port, const std::string& path, const std::string& payload, Clock::
         curl_easy_setopt(curl, CURLOPT_PROXY, "") != CURLE_OK ||
         curl_easy_setopt(curl, CURLOPT_NOPROXY, "*") != CURLE_OK ||
         curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L) != CURLE_OK ||
-        curl_easy_setopt(curl, CURLOPT_POST, 1L) != CURLE_OK ||
-        curl_easy_setopt(curl, CURLOPT_POSTFIELDS, payload.data()) != CURLE_OK ||
-        curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(payload.size())) != CURLE_OK ||
-        curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers.get()) != CURLE_OK ||
+        (get ? curl_easy_setopt(curl, CURLOPT_HTTPGET, 1L) != CURLE_OK
+             : (curl_easy_setopt(curl, CURLOPT_POST, 1L) != CURLE_OK ||
+                curl_easy_setopt(curl, CURLOPT_POSTFIELDS, payload.data()) != CURLE_OK ||
+                curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(payload.size())) != CURLE_OK ||
+                curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers.get()) != CURLE_OK)) ||
         curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, std::min(2000L, budget)) != CURLE_OK ||
         curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, budget) != CURLE_OK ||
         curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L) != CURLE_OK ||
@@ -318,6 +324,43 @@ bool Post(int port, const std::string& path, const std::string& payload, Clock::
 }
 #endif
 
+bool Post(int port, const std::string& path, const std::string& payload, Clock::time_point deadline,
+          const std::atomic<bool>& cancelled, std::string& body) {
+    return Http(false, port, path, payload, deadline, cancelled, body);
+}
+
+bool Get(int port, const std::string& path, Clock::time_point deadline,
+         const std::atomic<bool>& cancelled, std::string& body) {
+    return Http(true, port, path, std::string(), deadline, cancelled, body);
+}
+
+bool ParseModelList(const std::string& body, std::string& model) {
+    if (body.empty() || body.size() > MaxBody) return false;
+    Json::CharReaderBuilder builder;
+    builder["collectComments"] = false;
+    builder["allowComments"] = false;
+    builder["strictRoot"] = true;
+    builder["failIfExtra"] = true;
+    builder["rejectDupKeys"] = true;
+    builder["stackLimit"] = 32;
+    std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+    Json::Value root;
+    if (!reader->parse(body.data(), body.data() + body.size(), &root, nullptr) ||
+        !root.isObject() || !root["data"].isArray() || root["data"].empty()) return false;
+    for (const auto& item : root["data"]) {
+        if (!item.isObject() || !item["id"].isString()) continue;
+        const std::string id = item["id"].asString();
+        if (id.empty() || id.size() > 128) continue;
+        bool valid = true;
+        for (unsigned char c : id)
+            if (c < 32 || c == 127 || c == '"' || c == '\\' || c == '\n' || c == '\r') { valid = false; break; }
+        if (!valid) continue;
+        model = id;
+        return true;
+    }
+    return false;
+}
+
 } // namespace
 
 bool LocalCompletion(int port, const Request& request, Clock::time_point deadline,
@@ -326,9 +369,34 @@ bool LocalCompletion(int port, const Request& request, Clock::time_point deadlin
     if (port < 1024 || port > 65535 || request.prompt.empty() || request.prompt.size() > PromptLimit ||
         request.maxTokens < 1 || request.maxTokens > 60 || cancelled.load() || Clock::now() >= deadline)
         return false;
+    // Detect the native llama.cpp model ID from GET /v1/models; fall back to the
+    // safe local alias when the endpoint does not expose metadata.
+    static std::mutex modelMutex;
+    static std::string cachedModel;
+    static int cachedPort = 0;
+    static Clock::time_point cachedUntil{};
+    std::string model = ModelAlias;
+    {
+        std::lock_guard<std::mutex> lock(modelMutex);
+        if (cachedPort == port && Clock::now() < cachedUntil && !cachedModel.empty()) model = cachedModel;
+    }
+    if (model == ModelAlias) {
+        std::string listing;
+        if (Get(port, "/v1/models", std::min(deadline, Clock::now() + std::chrono::milliseconds(1200)), cancelled, listing)) {
+            std::string id;
+            if (ParseModelList(listing, id)) {
+                model = id;
+                std::lock_guard<std::mutex> lock(modelMutex);
+                cachedModel = id;
+                cachedPort = port;
+                cachedUntil = Clock::now() + std::chrono::minutes(10);
+            }
+        }
+    }
     std::string body;
-    if (!Post(port, "/v1/chat/completions", Payload(request),
-              std::min(deadline, Clock::now() + std::chrono::seconds(15)), cancelled, body))
+    const auto timeoutCap = request.selectionOnly ? std::chrono::seconds(15) : std::chrono::seconds(25);
+    if (!Post(port, "/v1/chat/completions", Payload(model, request),
+              std::min(deadline, Clock::now() + timeoutCap), cancelled, body))
         return false;
     if (!Parse(body, request.maxTokens, content)) { content.clear(); return false; }
     return !cancelled.load() && Clock::now() < deadline;
@@ -344,8 +412,9 @@ bool LocalOllamaCompletion(int port, const std::string& model, const Request& re
         cancelled.load() || Clock::now() >= deadline)
         return false;
     std::string body;
+    const auto timeoutCap = request.selectionOnly ? std::chrono::seconds(15) : std::chrono::seconds(25);
     if (!Post(port, "/api/generate", OllamaPayload(model, request),
-              std::min(deadline, Clock::now() + std::chrono::seconds(15)), cancelled, body))
+              std::min(deadline, Clock::now() + timeoutCap), cancelled, body))
         return false;
     if (!ParseOllama(body, request.selectionOnly, content)) { content.clear(); return false; }
     return !cancelled.load() && Clock::now() < deadline;

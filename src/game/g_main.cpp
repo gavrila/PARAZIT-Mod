@@ -970,7 +970,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitFunnyBots, "g_parazitFunnyBots", "0", CVAR_ARCHIVE },
     { &g_parazitAIAssistant, "g_parazitAIAssistant", "0", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIOllama, "g_parazitAIOllama", "0", CVAR_ARCHIVE | CVAR_LATCH },
-    { &g_parazitAIOllamaModel, "g_parazitAIOllamaModel", "qwen2.5:1.5b", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAIOllamaModel, "g_parazitAIOllamaModel", "", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIChat, "g_parazitAIChat", "0", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAILlamaPort, "g_parazitAILlamaPort", "8089", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitFunnyBotAIChat, "g_parazitFunnyBotAIChat", "0", CVAR_ARCHIVE },
