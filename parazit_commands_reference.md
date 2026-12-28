@@ -1,0 +1,31 @@
+# PARAZIT 4.1.0 command reference
+
+Public Funny Commands, assistant routes, administrative and client entry points.
+Commands are public; server/admin commands remain permission-checked.
+
+## PARAZIT AI and Funny Commands
+
+| Command | Description |
+| --- | --- |
+| `beer` | Funny command !beer: Announce beer time. Command requires commands.db. |
+| `afk` | Funny command !afk: Puts yourself in spectator with AFK message. Command requires commands.db. |
+| `brb` | Funny command !brb: Puts yourself in spectator with BRB message. Command requires commands.db. |
+| `coffee` | Funny command !coffee: Request coffee break. Command requires commands.db. |
+| `ss` | Funny command !ss: Takes screenshot from selected player (!ss name or !ss id). Command requires commands.db. |
+| `maxbots` | Funny command !maxbots: Sets the maximum number of bots on the server. Command requires commands.db. |
+| `minbots` | Funny command !minbots: Sets the minimum number of bots on the server. Command requires commands.db. |
+| `addbot` | Funny command !addbot: Adds a bot (!addbot team skill name). Command requires commands.db. |
+
+## Assistant and client console commands
+
+| Command | Purpose |
+| --- | --- |
+| `!ai [en/ro/hu/pl] <question>` | Private assistant question; deterministic facts first, optional local model selection. |
+| `!aihelp`, `!ask` | Private help route. |
+| `!aicvar <name>` | Show a public client/server CVAR; private values and unknown names are refused. |
+| `!aibind <key>`, `!aiconfig <setting>` | Show bind/configuration guidance. |
+| `!aimap [map]`, `!aiobjective`, `!aifunny <command>` | Map guidance, live objective status, Funny command help. |
+| `messagemodeai` | Client private assistant input. |
+| `parazit_aiask <question>` | Server-side private assistant client command (never public chat). |
+| `parazit_aiHud` | Read-only serverinfo string: `enabled duration fade start scaleMilli`. |
+| `!help`, `!admintest`, `!status`, `!listplayers`, `!time`, `!uptime` | Standard PARAZIT/ET administrative and status commands (permission checked). |

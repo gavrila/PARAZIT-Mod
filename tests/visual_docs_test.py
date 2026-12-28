@@ -96,7 +96,16 @@ class VisualDocumentationTest(unittest.TestCase):
         draw = (ROOT / "src/cgame/cg_draw.cpp").read_text(encoding="utf-8")
         self.assertIn('trap_R_RegisterShaderNoMip("gfx/parazit/ai_wordmark")', draw)
         self.assertIn('line("^1PA^3RAZ^4IT ^7AI", 15.f, .24f, title)', draw)
-        self.assertIn("CG_DrawPic(x + 6.f, y + 4.f, logoW, logoH, wordmark)", draw)
+        self.assertIn("constexpr float kMargin = 4.f;", draw)
+        self.assertIn("const float hudScale=ClampHudScaleMilli(hud.scaleMilli)/1000.f;", draw)
+        self.assertIn("const float panelW=PanelWidth*hudScale;", draw)
+        self.assertIn("const float panelH=PanelHeight*hudScale;", draw)
+        self.assertIn("const float x=Ccg_WideX(SCREEN_WIDTH)-kMargin-panelW;", draw)
+        self.assertIn("const float y=kMargin;", draw)
+        self.assertIn("CG_DrawPic(x + pad, y + 4.f * hudScale, logoW, logoH, wordmark)", draw)
+        self.assertIn("CG_DrawParazitAssistant();", draw)
+        self.assertNotIn("CG_DrawParazitAssistant(y+2.f)", draw)
+        self.assertIn('{ &g_parazitAIHudScale, "g_parazitAIHudScale", "0.70", CVAR_ARCHIVE }', (ROOT / "src/game/g_main.cpp").read_text(encoding="utf-8"))
         generator = (ROOT / "build-tools/generate_ai_wordmark.py").read_text(encoding="utf-8")
         for color in ("RED = (242, 33, 39)", "GOLD = (247, 198, 22)",
                       "BLUE = (28, 122, 240)", "ICE = (240, 250, 255)"):

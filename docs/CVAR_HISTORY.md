@@ -894,6 +894,10 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaicommentator` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaidynamicsound` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaihabits` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaihud` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaihudduration` | — | — | — | — | — | — | — | `60` |
+| `g_parazitaihudfadetime` | — | — | — | — | — | — | — | `1000` |
+| `g_parazitaihudscale` | — | — | — | — | — | — | — | `0.70` |
 | `g_parazitaihumangameplay` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaihumanreactions` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaiintermission` | — | — | — | — | — | — | — | `0` |
@@ -1151,6 +1155,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `omnibot_playing` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `p` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `parazit_aiassistant` | — | — | — | — | — | — | — | `0` |
+| `parazit_aihud` | — | — | — | — | — | — | — | `0 0 0 -1 700` |
 | `parazit_syncack` | — | — | — | — | — | — | — | `1` |
 | `pmove_fixed` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `pmove_msec` | `8` | `8` | `8` | `8` | `8` | `8` | `8` | `8` |
@@ -1476,6 +1481,10 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaicommentator` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaidynamicsound` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaihabits` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaihud` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaihudduration` | — | — | — | — | — | — | — | `60` |
+| `g_parazitaihudfadetime` | — | — | — | — | — | — | — | `1000` |
+| `g_parazitaihudscale` | — | — | — | — | — | — | — | `0.70` |
 | `g_parazitaihumangameplay` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaihumanreactions` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaiintermission` | — | — | — | — | — | — | — | `1` |

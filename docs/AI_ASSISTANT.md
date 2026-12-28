@@ -37,7 +37,12 @@ custom commands disable the assistant instead of overriding them.
 | `g_parazitAIAssistant` | `0` / `1` | `0` off, `1` verified private help, `2` optional local constrained class selection; latched, map restart required |
 | `g_parazitAIOllama` | `0` / `1` | `1` enables loopback Ollama fallback for constrained selection when llama.cpp on `127.0.0.1:8089` fails; latched |
 | `g_parazitAIOllamaModel` | `qwen2.5:1.5b` / `qwen2.5:1.5b` | Installed Ollama model name; set it to a model available on your server; latched |
-| `cg_parazitAIAssistantHUD` | `1` / client preference | Show the right-stack assistant status card when the server advertises a verified state |
+| `cg_parazitAIAssistantHUD` | `1` / client preference | Show the top-right assistant card when the server advertises a verified state and the server HUD timer is active |
+| `g_parazitAIHud` | `0` compiled / `1` shipped | Enable automatic server-controlled HUD visibility |
+| `g_parazitAIHudDuration` | `60` seconds (0 permanent) | Display duration from match start, including fade-out |
+| `g_parazitAIHudFadeTime` | `1000` ms (0 instant) | Fade-out during the final milliseconds |
+| `g_parazitAIHudScale` | `0.70` (0.50-1.50) | Proportional panel/wordmark/font scale; 4 HUD-unit top-right margin |
+| `parazit_aiHud` | read-only serverinfo | Synchronizes enabled/duration/fade/start/scale |
 | Server info `parazit_aiAssistant` | read-only | `0` off, `1` help-only, `2` verified model online; updated only on real state changes |
 
 The HUD card shows `PARAZIT AI`, `GAME ASSISTANT - ONLINE` or

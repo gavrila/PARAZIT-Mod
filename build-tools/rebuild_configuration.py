@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Rebuild the sectioned PARAZIT 4.1.0 configuration and CVAR audit artifacts.
+
+The generator preserves every active value in parazit/parazit.cfg, adds any
+registered public server CVAR omitted by an older profile, groups settings
+into the requested numbered sections, and emits the defaults, references,
+history, deprecated list and audit report. ``--check`` fails on drift.
+"""
+import argparse
+import ast
+import json
+import re
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import generate_server_configs as server
+import generate_client_reference as client
+import generate_cvar_history as history
+from stage_server_files import version as project_version
+
+CFG = ROOT / "parazit/parazit.cfg"
+DEFAULT_CFG = ROOT / "parazit/parazit_default.cfg"
+REFERENCE = ROOT / "parazit_cvars_reference.md"
+HISTORY = ROOT / "parazit_cvars_history.md"
+COMMANDS = ROOT / "parazit_commands_reference.md"
+DEPRECATED = ROOT / "parazit_deprecated_cvars.md"
+REPORT = ROOT / "CVAR_AUDIT_REPORT.md"
+
+SECTIONS = [
+    "Server General Settings", "PARAZIT-Mod General Settings", "Server Branding",
+    "Gameplay Settings", "Player Settings", "Class Settings", "Weapons Settings",
+    "Heavy Weapons Settings", "Weapon Charge Times", "Grenades and Explosives",
+    "Molotov Settings", "Kickable Grenades and Dynamite", "Weapon Drop", "Body Drag",
+    "Kill Cam", "Missile Cameras", "Panzerfaust Camera", "Rifle Grenade Camera",
+    "Mortar Camera", "Grenade Camera", "Landmine Camera", "Artillery Camera",
+    "Objective Camera", "Revenge System", "First Blood", "Bounty System",
+    "Attacker HP", "Bullet Whizz", "Underwater Oxygen", "XP Save", "Player Profile",
+    "Rank System", "Daily and Weekly Challenges", "Medals and Awards", "Funny Commands",
+    "Funny Sound Pack", "Gavrila Sounds 1, 2 and 3", "Funny End Game Awards",
+    "Ghost Mode", "Banana Trap", "Dance Mode", "Karma Kill", "Epic Fail",
+    "Serial Victim", "From Downtown", "Random Events", "Intermission Events",
+    "Omni-bot General Settings", "Funny Bot AI", "Bot Names and Personalities",
+    "Human Combat Behavior", "Dynamic Emotions", "Bot Memory and Rivalry",
+    "Tactical Commander", "Bot Conversations", "Player Recognition",
+    "Arguments and Drama", "Dynamic Sound Selection", "Advanced AIHuman Systems",
+    "Ollama AI Settings", "llama.cpp Settings", "PARAZIT AI Game Assistant",
+    "AI Knowledge Base", "AI Language Settings", "AI Cache and Performance",
+    "AI Timeout and Fallback", "PARAZIT AI HUD", "HUD and Client Settings",
+    "Shortcuts", "Voting Settings", "Administration", "PRZAC Anti-Cheat",
+    "Security Settings", "Network Settings", "Performance Settings",
+    "Live Server Statistics", "Web Admin Panel", "Debug and Logging",
+    "Compatibility Settings", "Additional PARAZIT Features",
+]
+
+# Ordered keyword rules; first match wins. Unmatched public settings fall into
+# section 80 (Additional PARAZIT Features), never silently dropped.
+RULES = [
+    (61, ("g_parazitAIAssistant", "g_parazitAIOllama", "g_parazitAIHud", "g_parazitAICache", "g_parazitAITimeout", "g_parazitAIRetry")),
+    (66, ("g_parazitAITimeout", "g_parazitAIRetry", "g_parazitAIFallback")),
+    (64, ("g_parazitAICache", "g_parazitAIPerf")),
+    (63, ("g_parazitAIKnowledge", "g_parazitAILanguage")),
+    (62, ("g_parazitAI",)),
+    (48, ("omnibot", "g_parazitBot", "bot_")),
+    (49, ("g_parazitFunnyBot",)),
+    (35, ("g_parazitFunny", "funnycommand", "commands.db")),
+    (34, ("medal", "award", "badge")),
+    (32, ("challenge", "daily", "weekly")),
+    (31, ("profile", "persistent", "database", "sqlite", "account")),
+    (30, ("xp", "rank", "level", "elo", "season")),
+    (73, ("przac", "cheat", "antitamper", "antivirus")),
+    (71, ("g_admin", "admin", "vote", "ballot", "referee")),
+    (70, ("vote_", "g_vote")),
+    (72, ("g_vpn", "vpn", "ipban", "ban", "security", "filter")),
+    (74, ("net_", "sv_", "rate", "ping", "connection", "packet", "antiwarp", "delay", "lag")),
+    (75, ("perf", "fps", "cpu", "memory", "thread", "optimization", "priority")),
+    (76, ("liveStats", "stat", "scoreboard")),
+    (77, ("web", "discord", "api", "http", "panel", "shoutcast")),
+    (78, ("debug", "log", "audit", "trace", "diag")),
+    (79, ("compat", "legacy", "fixedphysics", "protocol", "cvar", "server_autoconfig")),
+    (25, ("firstblood", "first_blood", "firstBlood")),
+    (26, ("bounty",)),
+    (24, ("revenge", "nemesis", "grudge")),
+    (27, ("attackerhp", "attacker_hp")),
+    (28, ("bulletwhizz", "whizz", "bulletmode", "tracer", "reticle")),
+    (29, ("oxygen", "underwater")),
+    (13, ("drop", "ammo", "weaponbank")),
+    (14, ("drag", "body")),
+    (15, ("killcam", "kill_cam")),
+    (16, ("missilecam", "missile_cam", "missile")),
+    (17, ("panzer", "faust")),
+    (18, ("riflegrenade", "rifle_grenade")),
+    (19, ("mortar",)),
+    (20, ("grenadecam", "grenade_cam", "grenadecamera")),
+    (21, ("landmine", "mine")),
+    (22, ("artillery",)),
+    (23, ("objective", "spawn", "maprecord", "maprating", "rotation", "mapvote", "campaign", "map")),
+    (12, ("kickable", "dynamite", "satchel", "detonator")),
+    (11, ("molotov",)),
+    (10, ("grenade", "explosive", "shellshock", "shrapnel")),
+    (9, ("chargetime", "chargetimes", "recharge")),
+    (8, ("heavy", "flak", "venom", "mg42", "mounted", "weaponrestriction")),
+    (7, ("weapon", "weapons", "ammo", "rifle", "smg", "mp40", "thompson", "sten", "kar98", "garand", "carbine", "k43", "silencer", "panzerfaust", "mortar", "mounted")),
+    (6, ("class", "soldier", "medic", "engineer", "covertops", "fieldops", "lt", "lieutenant", "spy", "disguise", "skill")),
+    (5, ("player", "team", "respawn", "spawn", "limbo", "spectator", "friendlyfire", "inactivity", "shove", "bleed", "injury", "sprint", "stamina")),
+    (4, ("gametype", "warmup", "timelimit", "fraglimit", "round", "stopwatch", "lms", "campaign", "gravity", "speed", "jump", "prone", "hitspeed", "damage", "headshot", "fastres", "instant", "balance", "ghost", "banana", "dance", "karma", "epicfail", "victim", "downtown", "random", "intermission", "endgame", "g_fear", "g_fastres")),
+    (3, ("hostname", "banner", "motd", "shoutcast", "branding", "website", "adminlog", "mapScript", "server", "g_log")),
+    (2, ("g_parazit",)),
+    (1, ("fraglimit", "g_", "sv_", "timelimit", "com_", "log_")),
+    (67, ("g_parazitAIHud", "cg_parazitAIAssistantHUD")),
+    (68, ("hud", "cg_", "ui_")),
+    (69, ("bind", "shortcut", "key")),
+]
+
+
+def section_index(name):
+    low = name.lower()
+    for index, words in RULES:
+        if any(word.lower() in low for word in words):
+            return index
+    return 80
+
+
+def description(name):
+    sources = {p.name.casefold(): p for p in (ROOT / "doc/cvar").glob("cvar.*.xml")}
+    text = server.description(name, sources)
+    if name == "g_parazitAIHud": return "Enable or disable the automatic PARAZIT AI HUD panel (0 disabled, 1 enabled)."
+    if name == "g_parazitAIHudDuration": return "HUD display duration in seconds (0 permanent, 1-86400; total visibility including fade-out)."
+    if name == "g_parazitAIHudFadeTime": return "HUD fade-out duration in milliseconds (0 instant, 0-60000)."
+    if name == "g_parazitAIHudScale": return "HUD panel and wordmark scale factor (0.50-1.50; default 0.70, i.e. 30% smaller)."
+    return text or "Server CVAR documented in the generated PARAZIT CVAR reference."
+
+
+def formatted_config(settings, version):
+    by_section = {i: [] for i in range(1, 81)}
+    for name in sorted(settings, key=str.lower):
+        by_section[section_index(name)].append((name, settings[name]))
+    now = {"g_parazitAIHud", "g_parazitAIHudDuration", "g_parazitAIHudFadeTime", "g_parazitAIHudScale"}
+    lines = [
+        "// PARAZIT-Mod " + version + " - complete sectioned server configuration",
+        "// Preserves every value from the previous public profile; generated by build-tools/rebuild_configuration.py",
+        "// Values are case-insensitive in ET; client-only CVARs stay in docs/CLIENT_CVARS.md.",
+        "",
+    ]
+    for index, title in enumerate(SECTIONS, 1):
+        lines += ["// ==================================================",
+                  f"// {index:02d}. {title.upper()}",
+                  f"// Generated: PARAZIT-Mod {version}",
+                  "// =================================================="]
+        entries = by_section[index]
+        if not entries:
+            lines += ["// No dedicated public server CVAR is assigned to this section.", ""]
+            continue
+        for name, value in entries:
+            desc = description(name)
+            lines += ["//", f"// {name} - {desc}", f"// Default: {defaults.get(name.lower(), '<native>')} | Shipped: {value}",
+                      f"// ==================================================" if False else "//"]
+            lines.append(f'set {name} "{value}"')
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def command_reference():
+    inc = (ROOT / "src/game/parazit_ai_knowledge_generated.inc").read_text(encoding="utf-8")
+    rows = []
+    for match in re.finditer(r'\{Topic::Command,\s*"([^"]+)",\s*\{\s*"((?:[^"\\]|\\.)*)"', inc):
+        key, text = match[1], match[2]
+        if len(text) > 180: text = text[:177].rstrip() + "..."
+        rows.append(f"| `{key}` | {text.replace('|', '\\|')} |")
+    lines = ["# PARAZIT 4.1.0 command reference", "",
+             "Public Funny Commands, assistant routes, administrative and client entry points.",
+             "Commands are public; server/admin commands remain permission-checked.", "",
+             "## PARAZIT AI and Funny Commands", "", "| Command | Description |", "| --- | --- |"]
+    lines.extend(rows)
+    lines += ["", "## Assistant and client console commands", "",
+              "| Command | Purpose |", "| --- | --- |",
+              "| `!ai [en/ro/hu/pl] <question>` | Private assistant question; deterministic facts first, optional local model selection. |",
+              "| `!aihelp`, `!ask` | Private help route. |",
+              "| `!aicvar <name>` | Show a public client/server CVAR; private values and unknown names are refused. |",
+              "| `!aibind <key>`, `!aiconfig <setting>` | Show bind/configuration guidance. |",
+              "| `!aimap [map]`, `!aiobjective`, `!aifunny <command>` | Map guidance, live objective status, Funny command help. |",
+              "| `messagemodeai` | Client private assistant input. |",
+              "| `parazit_aiask <question>` | Server-side private assistant client command (never public chat). |",
+              "| `parazit_aiHud` | Read-only serverinfo string: `enabled duration fade start scaleMilli`. |",
+              "| `!help`, `!admintest`, `!status`, `!listplayers`, `!time`, `!uptime` | Standard PARAZIT/ET administrative and status commands (permission checked). |",
+              ""]
+    return "\n".join(lines)
+
+
+def build():
+    global defaults
+    version = project_version()
+    cvars = server.registrations()
+    defaults = {c.name.lower(): c.default for c in cvars}
+    current = server.active_settings(CFG.read_text(encoding="utf-8"))
+    settings = dict(current)
+    for c in cvars:
+        key = c.name.lower()
+        if c.writable and key not in server.HOST_CVARS | server.PRIVATE_CVARS and key not in settings:
+            settings[key] = c.default
+    # Preserve original casing when available from registration.
+    canonical = {c.name.lower(): c.name for c in cvars}
+    for key, value in {"g_parazitAIHud": "1", "g_parazitAIHudDuration": "60",
+                       "g_parazitAIHudFadeTime": "1000", "g_parazitAIHudScale": "0.70"}.items():
+        if key not in settings:
+            settings[key] = value
+    settings = {canonical.get(k, k): v for k, v in settings.items()}
+    config = formatted_config(settings, version)
+    default_lines = ["// Official PARAZIT-Mod " + version + " compiled defaults for public server CVARs.",
+                     "// No host/private credentials. Generated by build-tools/rebuild_configuration.py.", ""]
+    for c in cvars:
+        if c.writable and c.name.lower() not in server.HOST_CVARS | server.PRIVATE_CVARS:
+            default_lines.append(f'set {c.name} "{c.default}"')
+    default_text = "\n".join(default_lines) + "\n"
+
+    snapshots = json.loads(history.SNAPSHOT.read_text(encoding="utf-8"))
+    current_server = {c.name.lower(): c for c in cvars}
+    current_client = {row[0].lower(): row for row in client.registrations(ROOT)}
+    current_policy = {name.lower(): name for name in client.policy()}
+    history_rows = []
+    first_seen = {}
+    for tag, entry in snapshots.items():
+        for kind, name, values in entry["rows"]:
+            first_seen.setdefault(name.lower(), tag)
+    for c in cvars:
+        key = c.name.lower()
+        history_rows.append(f"| `{c.name}` | Server | `{first_seen.get(key, version + ' (or earlier)')}` | `{c.default}` | `{settings.get(c.name, '<not in profile>')}` |")
+    for name, row in sorted(current_client.items()):
+        history_rows.append(f"| `{row[0]}` | Client | `{first_seen.get(name, version + ' (or earlier)')}` | `{row[1]}` | client preference |")
+    hist = ["# PARAZIT CVAR history (2.x-4.1.0)", "",
+            "Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.1.0 source registrations and the generated profile.",
+            "`4.1.0 (or earlier)` means the name was not present in the captured old snapshots; it is not a claim that the CVAR first appeared in 4.1.0.", "",
+            "| CVAR | Scope | First captured milestone | Compiled default | 4.1.0 shipped |", "| --- | --- | --- | --- | --- |"] + history_rows
+    all_old = set(first_seen)
+    current_names = set(current_server) | set(current_client) | set(current_policy)
+    removed = sorted(all_old - current_names)
+    dep = ["# Deprecated, removed or renamed CVARs", "",
+           "Historical names that appeared in captured 2.x/3.x source snapshots and are absent from the 4.1.0 server, client and policy registries.",
+           "No retired feature is re-enabled automatically; consult `docs/CHANGELOG.md` and the relevant subsystem guide before reusing a name.", "",
+           "| Historical name | Last captured snapshot | Status in 4.1.0 |", "| --- | --- | --- |"]
+    for name in removed:
+        last = max((tag for tag, entry in snapshots.items() if any(n.lower() == name for _, n, _ in entry["rows"])), key=lambda t: list(snapshots).index(t))
+        dep.append(f"| `{name}` | `{last}` | Removed/renamed or no longer registered; not accepted in `parazit.cfg` |")
+    reference = ["# PARAZIT 4.1.0 CVAR reference", "",
+                 f"Generated from {len(cvars)} server registrations, {len(current_client)} client registrations and {len(current_policy)} PRZAC policy entries.",
+                 "Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.", "",
+                 "## Public server CVARs", "", "| CVAR | Compiled default | 4.1.0 shipped | Description |", "| --- | --- | --- | --- |"]
+    for c in cvars:
+        if c.writable and c.name.lower() not in server.PRIVATE_CVARS:
+            reference.append(f"| `{c.name}` | `{c.default}` | `{settings.get(c.name, '<host/not in parazit.cfg>')}` | {description(c.name).replace('|','\\|')} |")
+    reference += ["", "## Client CVARs and policy", "", "| CVAR | Default | Source |", "| --- | --- | --- |"]
+    for row in client.registrations(ROOT):
+        reference.append(f"| `{row[0]}` | `{row[1]}` | `{row[3]}` |")
+    for key, (name, value) in client.policy().items():
+        reference.append(f"| `{name}` | `{value}` | PRZAC policy |")
+
+    # Auditing
+    active = server.active_settings(config)
+    duplicates = len(re.findall(r'^\s*set\s+', config, re.M)) - len(active)
+    allowed_native = ({k.lower() for k in server.NATIVE_NOTES} | {k.lower() for k in server.NOTES} |
+                      {f"g_banner{i}" for i in range(1, 7)} |
+                      {name.lower() for name in re.findall(r'set (\w+) \\"', (ROOT / "build-tools/generate_server_configs.py").read_text(encoding="utf-8"))})
+    unknown = sorted(k for k in active if k not in defaults and k not in allowed_native and k not in current_client)
+    expected = {c.name.lower() for c in cvars if c.writable and c.name.lower() not in server.HOST_CVARS | server.PRIVATE_CVARS}
+    missing = sorted(expected - set(active))
+    errors = duplicates + len(unknown) + len(missing)
+    report = ["# PARAZIT 4.1.0 CVAR audit report", "",
+              "Generated by `python build-tools/rebuild_configuration.py --check`.", "",
+              "| Metric | Count |", "| --- | --- |",
+              f"| Server registrations identified | {len(cvars)} |",
+              f"| Public server CVARs in parazit.cfg | {len(active)} |",
+              f"| Active public configurable server CVARs | {len(expected)} |",
+              f"| Client registrations | {len(current_client)} |",
+              f"| PRZAC client policy entries | {len(current_policy)} |",
+              f"| Documented in generated reference | {len(cvars) + len(current_client) + len(current_policy)} |",
+              f"| Public PARAZIT AI HUD CVARs recovered/added in 4.1.0 | {sum(1 for k in ('g_parazitaihud','g_parazitaihudduration','g_parazitaihudfadetime','g_parazitaihudscale') if k in active)} |",
+              f"| Historical names no longer registered (documented deprecated) | {len(removed)} |",
+              f"| Missing public server CVARs | {len(missing)} |",
+              f"| Duplicate active settings | {duplicates} |",
+              f"| Unknown active settings | {len(unknown)} |",
+              f"| Errors | {errors} |", "",
+              "Bitmask documentation is carried from the source description database (for example `g_weapons`, `g_parazitFunnyBots`, `g_parazitDiscordEvents`); boolean, range and enum semantics are documented in the generated comments and `docs/SERVER_CVARS.md`.",
+              "Credentials marked private are represented only by empty values in `pkg/server-private.cfg.m4` and are never emitted into this public profile.", ""]
+    if missing: report.append("Missing: " + ", ".join(missing))
+    if unknown: report.append("Unknown: " + ", ".join(unknown))
+    outputs = {
+        CFG: config,
+        DEFAULT_CFG: default_text,
+        ROOT / "pkg/parazit.cfg.m4": config,
+        REFERENCE: "\n".join(reference) + "\n",
+        HISTORY: "\n".join(hist) + "\n",
+        COMMANDS: command_reference(),
+        DEPRECATED: "\n".join(dep) + "\n",
+        REPORT: "\n".join(report).rstrip() + "\n",
+    }
+    return outputs, {"errors": errors, "server": len(cvars), "active": len(active), "client": len(current_client), "removed": len(removed)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    outputs, stats = build()
+    stale = []
+    for target, content in outputs.items():
+        if args.check:
+            if not target.exists() or target.read_text(encoding="utf-8") != content:
+                stale.append(str(target.relative_to(ROOT)))
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8", newline="\n")
+    if stale:
+        raise SystemExit("Stale generated configuration artifacts: " + ", ".join(stale))
+    if stats["errors"]:
+        raise SystemExit(f"CVAR audit failed with {stats['errors']} errors")
+    print(f"CVAR audit PASS: {stats['server']} server registrations, {stats['active']} active settings, "
+          f"{stats['client']} client registrations, {stats['removed']} documented deprecated names, 0 errors.")
+
+
+if __name__ == "__main__":
+    main()

@@ -5,6 +5,8 @@
 [TEST_REPORT.md](TEST_REPORT.md), [BUILD_REPORT.md](BUILD_REPORT.md),
 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+- Added and validated the final 4.1.0 AI HUD: top-right 4/4 HUD-unit anchor, `g_parazitAIHudScale` default 0.70, 60 s automatic visibility from match start, 1 s fade-out, late-join suppression, `map_restart` reset. Real ET Legacy captures cover 4:3, 16:9, ultrawide, ONLINE/HELP, fallback and expiry; CTest 39/39 x86/x64.
+- Rebuilt `parazit/parazit.cfg` into 80 sections and added `parazit_default.cfg`, references, `CVAR_AUDIT_REPORT.md` and `build-tools/rebuild_configuration.py` (0 errors; CI enforced). General free-form Hybrid AI, Qwen3 4B benchmark and physical i7-3770 Debian runtime remain open; 4.1.0 experimental.
 - Recovered uncommitted 2026-12-27/28 work after the host crash into a tracked
   checkpoint: original distressed PARAZIT AI wordmark generator/TGA/shader,
   cached HUD texture integration with tricolor fallback, PK3 SHA-256 checks,
@@ -434,3 +436,4 @@ Tactical Ping full and quick Linux runs 50611644343 / 50611644321 both passed at
 - [ ] CI results for exact commit must be verified before treating candidate artifacts as ready
 - [ ] Visual/gameplay and actual crash regression still pending
 - [ ] Latest published baseline independently verifiable in GitHub Releases
+- Real Sphinx docs build with `-n -W --keep-going` passed after adding the 4.1.0 HUD/configuration page to the toctree.

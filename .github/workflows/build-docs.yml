@@ -97,6 +97,7 @@ jobs:
       - name: Check public configuration templates
         run: |
           python build-tools/generate_server_configs.py --check
+          python build-tools/rebuild_configuration.py --check
           python build-tools/generate_client_reference.py --check
           python build-tools/generate_cvar_history.py --check
           python tests/configuration_release_test.py

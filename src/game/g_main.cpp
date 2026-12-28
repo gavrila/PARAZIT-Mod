@@ -623,6 +623,10 @@ vmCvar_t        g_parazitFunnyBots;
 vmCvar_t        g_parazitAIAssistant;
 vmCvar_t        g_parazitAIOllama;
 vmCvar_t        g_parazitAIOllamaModel;
+vmCvar_t        g_parazitAIHud;
+vmCvar_t        g_parazitAIHudDuration;
+vmCvar_t        g_parazitAIHudFadeTime;
+vmCvar_t        g_parazitAIHudScale;
 vmCvar_t        g_parazitAIHumanGameplay;
 vmCvar_t        g_parazitAITacticalCommander;
 vmCvar_t        g_parazitAINaturalChat;
@@ -964,7 +968,12 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitAIAssistant, "g_parazitAIAssistant", "0", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIOllama, "g_parazitAIOllama", "0", CVAR_ARCHIVE | CVAR_LATCH },
     { &g_parazitAIOllamaModel, "g_parazitAIOllamaModel", "qwen2.5:1.5b", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAIHud, "g_parazitAIHud", "0", CVAR_ARCHIVE },
+    { &g_parazitAIHudDuration, "g_parazitAIHudDuration", "60", CVAR_ARCHIVE },
+    { &g_parazitAIHudFadeTime, "g_parazitAIHudFadeTime", "1000", CVAR_ARCHIVE },
+    { &g_parazitAIHudScale, "g_parazitAIHudScale", "0.70", CVAR_ARCHIVE },
     { NULL, "parazit_aiAssistant", "0", CVAR_SERVERINFO | CVAR_ROM },
+    { NULL, "parazit_aiHud", "0 0 0 -1 700", CVAR_SERVERINFO | CVAR_ROM },
     { &g_parazitAIHumanGameplay, "g_parazitAIHumanGameplay", "0", CVAR_ARCHIVE },
     { &g_parazitAITacticalCommander, "g_parazitAITacticalCommander", "0", CVAR_ARCHIVE },
     { &g_parazitAINaturalChat, "g_parazitAINaturalChat", "0", CVAR_ARCHIVE },

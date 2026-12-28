@@ -992,37 +992,52 @@ static float CG_DrawParazitObjectiveProgress(float y) {
 
 // The right-hand stack owns this vertical slot. Never advertise missing/unknown
 // server capability, or paint over the existing timers, score and tactical map.
-static void CG_DrawParazitAssistant(float y) {
+// The approved PARAZIT AI panel is anchored at the extreme top-right corner
+// (4 HUD units from the top and right edges) and scaled by the synchronized
+// server setting g_parazitAIHudScale (default 0.70) so it stays clear of the
+// PRZ wordmark, round timer and lower right-hand stack.
+static void CG_DrawParazitAssistant() {
     using namespace parazit::assistant;
+    constexpr float kMargin = 4.f;
     if (!cg_parazitAIAssistantHUD.integer || cgs.aiAssistantState == 0 || !cg.snap ||
         cg.cameraMode || cg.demoPlayback || cg.showGameView || cg.showScores || cg.mvTotalClients ||
-        (trap_Key_GetCatcher() & KEYCATCH_UI) || cg.showFireteamMenu || !PanelFits(y)) return;
+        (trap_Key_GetCatcher() & KEYCATCH_UI) || cg.showFireteamMenu || !PanelFits(kMargin)) return;
     const auto& ps=cg.snap->ps;
     if(ps.clientNum!=cg.clientNum || ps.pm_type!=PM_NORMAL || ps.stats[STAT_HEALTH]<=0 ||
        (ps.pm_flags&(PMF_LIMBO|PMF_FOLLOW)) || ps.persistant[PERS_TEAM]==TEAM_SPECTATOR) return;
     const bool online=cgs.aiAssistantState==static_cast<int>(Availability::Online);
-    const float x=UPPERRIGHT_X-PanelWidth;
-    const float alpha=cg_hudAlpha.value<0.f?0.f:cg_hudAlpha.value>1.f?1.f:cg_hudAlpha.value;
+    HudInfo hud;
+    if(!ParseHudInfo(Info_ValueForKey(CG_ConfigString(CS_SERVERINFO),HudInfoKey),hud))return;
+    const float visibility=HudVisibilityAlpha(hud,cg.snap->serverTime);
+    if(visibility<=0.f)return;
+    const float hudScale=ClampHudScaleMilli(hud.scaleMilli)/1000.f;
+    const float panelW=PanelWidth*hudScale;
+    const float panelH=PanelHeight*hudScale;
+    const float pad=6.f*hudScale;
+    const float x=Ccg_WideX(SCREEN_WIDTH)-kMargin-panelW;
+    const float y=kMargin;
+    const float baseAlpha=cg_hudAlpha.value<0.f?0.f:cg_hudAlpha.value>1.f?1.f:cg_hudAlpha.value;
+    const float alpha=baseAlpha*visibility;
     if(alpha<=0.f)return;
     vec4_t bg={.035f,.045f,.055f,.85f*alpha}, accent={.17f,.82f,.83f,alpha};
     vec4_t title={1.f,1.f,1.f,alpha}, status={online?.35f:.92f,online?1.f:.77f,online?.48f:.28f,alpha};
-    CG_FillRect(x,y,PanelWidth,PanelHeight,bg); CG_FillRect(x,y,2,PanelHeight,accent);
+    CG_FillRect(x,y,panelW,panelH,bg); CG_FillRect(x,y,2.f*hudScale,panelH,accent);
     const auto line=[&](const char* text,float baseline,float scale,const float* color){
-        const float width=CG_Text_Width_Ext(text,scale,0,&cgs.media.limboFont1);
-        if(width>PanelWidth-12.f)scale*=(PanelWidth-12.f)/width;
+        const float width=CG_Text_Width_Ext(text,scale*hudScale,0,&cgs.media.limboFont1);
+        if(width>panelW-2.f*pad)scale*=(panelW-2.f*pad)/width;
         vec4_t tint={color[0],color[1],color[2],color[3]};
-        CG_Text_Paint_Ext(x+6,y+baseline,scale,scale,tint,text,0,0,ITEM_TEXTSTYLE_SHADOWED,&cgs.media.limboFont1);
+        CG_Text_Paint_Ext(x+pad,y+baseline*hudScale,scale*hudScale,scale*hudScale,tint,text,0,0,ITEM_TEXTSTYLE_SHADOWED,&cgs.media.limboFont1);
     };
     // Approved original distressed tricolor wordmark texture; the tricolor
     // text remains a compatibility fallback if the shader/texture is missing.
     static qhandle_t wordmark = 0;
     if (!wordmark) wordmark = trap_R_RegisterShaderNoMip("gfx/parazit/ai_wordmark");
     if (wordmark) {
-        const float logoW = PanelWidth - 12.f;
+        const float logoW = panelW - 2.f * pad;
         const float logoH = logoW * 96.f / 1024.f;
         vec4_t texTint = {1.f, 1.f, 1.f, alpha};
         trap_R_SetColor(texTint);
-        CG_DrawPic(x + 6.f, y + 4.f, logoW, logoH, wordmark);
+        CG_DrawPic(x + pad, y + 4.f * hudScale, logoW, logoH, wordmark);
         trap_R_SetColor(nullptr);
     } else {
         line("^1PA^3RAZ^4IT ^7AI", 15.f, .24f, title);
@@ -1147,7 +1162,7 @@ static void CG_DrawUpperRight( void ) {
 
 		y += iconSize + 6;
 	}
-    CG_DrawParazitAssistant(y+2.f);
+    CG_DrawParazitAssistant();
 }
 
 /*

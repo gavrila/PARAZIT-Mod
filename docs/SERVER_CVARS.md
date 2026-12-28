@@ -260,6 +260,10 @@ Latched settings take effect after a restart.
 | `g_parazitAICommentator` | `0` | `1` | Enable concise rate-limited match commentary (0 off, 1 on). |
 | `g_parazitAIDynamicSound` | `0` | `1` | Enable bounded allowlisted sound/command selection bias from bot traits (0 off, 1 on). |
 | `g_parazitAIHabits` | `0` | `1` | Enable deterministic human-like habit variation in bot reactions (0 off, 1 on). |
+| `g_parazitAIHud` | `0` | `1` |  |
+| `g_parazitAIHudDuration` | `60` | `60` |  |
+| `g_parazitAIHudFadeTime` | `1000` | `1000` |  |
+| `g_parazitAIHudScale` | `0.70` | `0.70` |  |
 | `g_parazitAIHumanGameplay` | `0` | `1` | Enable bounded rule-driven human-like gameplay variation (0 off, 1 on); never changes navigation or aim. |
 | `g_parazitAIHumanReactions` | `0` | `1` | Enable reactions to kills, deaths, medic, ammo and objective events (0 off, 1 on). |
 | `g_parazitAIIntermission` | `0` | `1` | Enable extended intermission profile/show lines (0 off, 1 on). |
@@ -490,6 +494,7 @@ Latched settings take effect after a restart.
 | `omnibot_playing` | `0` | Read-only |  |
 | `P` | `empty` | Engine or session state |  |
 | `parazit_aiAssistant` | `0` | Read-only | Read-only capability: 0 unavailable, 1 verified help, 2 recent model success. |
+| `parazit_aiHud` | `0 0 0 -1 700` | Read-only |  |
 | `parazit_syncAck` | `1` | Read-only |  |
 | `pmove_fixed` | `0` | `0` | Use fixed-step player movement; coordinate with matching clients. |
 | `pmove_msec` | `8` | `8` | Fixed movement step duration in milliseconds when fixed movement is active. |
@@ -583,45 +588,45 @@ Latched settings take effect after a restart.
 
 | CVAR | Shipped value | Description |
 | --- | --- | --- |
-| `g_parazitMapVote` | `0` | Enable experimental objective map voting. |
-| `g_parazitMapVoteTime` | `25` | Voting duration in seconds (10-60). |
-| `g_parazitMapVoteMaxMaps` | `6` | Maximum candidates (2-9). |
-| `g_parazitMapVoteMinAge` | `3` | Exclude maps in the most recent N distinct maps (0-12). |
-| `g_parazitMapVoteMaps` | `empty` | Space-separated administrator-approved objective maps. |
-| `g_parazitMapVoteExclude` | `empty` | Space-separated map exclusions. |
-| `g_parazitMapVoteResultTime` | `4` | Winner display time in seconds; nonpositive values use 4, capped at 15. |
-| `g_parazitMapVoteRandom` | `1` | Randomize eligible map vote candidates when enabled. |
-| `g_parazitMapVotePersistHistory` | `1` | Persist and load recent map history using the local server database. |
-| `g_parazitRotation` | `0` | Enable population-aware Objective fallback rotation; a valid map vote takes precedence. |
-| `g_parazitRotationThreshold` | `12` | Human player threshold separating small-map and large-map lists. |
-| `g_parazitRotationSmallMaps` | `empty` | Space-separated map list below the population threshold. |
-| `g_parazitRotationLargeMaps` | `empty` | Space-separated map list at or above the population threshold. |
-| `g_parazitRotationLimits` | `empty` | Per-map inclusive human player ranges, for example oasis:0-16. |
-| `g_parazitRotationFilterVotes` | `1` | Also apply rotation population rules to objective map vote candidates. |
-| `g_parazitRotationHours` | `empty` | Server-local opening and closing hours by map, for example oasis:18-06. |
-| `g_parazitRotationMinAge` | `3` | Minimum rotation age (0-12 recent maps). |
-| `g_parazitRotationWeights` | `empty` | Optional space-separated map:weight entries for weighted rotation. |
-| `g_parazitRotationPopularity` | `1` | Include stored map popularity in rotation weighting. |
-| `g_parazitBotTarget` | `12` | Target total playing clients to fill with Omni-Bot (0 disables). |
-| `g_parazitBotReserve` | `2` | Keep this many slots available to human connections (minimum 1). |
-| `g_parazitBotDifficulty` | `0` | Omni-Bot difficulty (0 unchanged, 1-6). |
-| `g_parazitBotMaps` | `empty` | Per-map overrides, map:target or map:target:difficulty (0–6). |
-| `g_parazitTeamBalance` | `2` | Human team balancing (0 off, 1 warmup, 2 warmup and limbo during play). |
-| `g_parazitBalanceCountBots` | `0` | Include bots in the numerical team population comparison when enabled. |
-| `g_parazitBalanceThreshold` | `2` | Minimum difference in team counts that triggers movement; clamped to 2–MAX_CLIENTS. |
-| `g_parazitBalanceSkill` | `1` | Optional warmup skill-balance difference threshold (0 off; 1–100). |
-| `g_parazitReconnectWindow` | `120` | Preserve team-change cooldown after reconnect for this many seconds (0-300). |
-| `g_parazitBackupInterval` | `0` | Retired compatibility setting; automatic game-thread backups are removed. Keep 0. Use manual backup. |
-| `g_parazitBackupRetention` | `7` | Number of completed backups to retain (1-100). |
-| `lua_modules` | `empty` | Space-separated Lua scripts. Native Antirush runs independently of Lua. |
-| `lua_allowedModules` | `empty` | Optional module-signature allow-list. Leave empty to permit configured modules. |
+| `g_parazitbackupinterval` | `0` |  |
+| `g_parazitbackupretention` | `7` |  |
+| `g_parazitreconnectwindow` | `120` |  |
+| `g_parazitbalancecountbots` | `0` |  |
+| `g_parazitbalancethreshold` | `2` |  |
+| `g_parazitteambalance` | `2` |  |
+| `g_parazitbalanceskill` | `1` |  |
+| `g_parazitrotation` | `0` |  |
+| `g_parazitrotationhours` | `empty` |  |
+| `g_parazitrotationlargemaps` | `empty` |  |
+| `g_parazitrotationlimits` | `empty` |  |
+| `g_parazitrotationminage` | `3` |  |
+| `g_parazitrotationpopularity` | `1` |  |
+| `g_parazitrotationsmallmaps` | `empty` |  |
+| `g_parazitrotationthreshold` | `12` |  |
+| `g_parazitrotationweights` | `empty` |  |
+| `g_parazitrankstep` | `100` |  |
+| `g_parazitpersistentstats` | `1` |  |
+| `g_parazitdailygoal` | `10` |  |
+| `g_parazitweeklygoal` | `40` |  |
+| `g_parazitbotdifficulty` | `0` |  |
+| `g_parazitbotmaps` | `empty` |  |
+| `g_parazitbotreserve` | `2` |  |
+| `g_parazitbottarget` | `12` |  |
+| `g_parazitmapvote` | `0` |  |
+| `g_parazitmapvoteexclude` | `empty` |  |
+| `g_parazitmapvotemaps` | `empty` |  |
+| `g_parazitmapvotemaxmaps` | `6` |  |
+| `g_parazitmapvoteminage` | `3` |  |
+| `g_parazitmapvotepersisthistory` | `1` |  |
+| `g_parazitmapvoterandom` | `1` |  |
+| `g_parazitmapvoteresulttime` | `4` |  |
+| `g_parazitmapvotetime` | `25` |  |
+| `g_parazitrotationfiltervotes` | `1` |  |
 | `g_banner1` | `^1PA^3RAZ^4IT^2-^4CLAN ^7PARAZIT-MOD ^0\| ^2WELCOME TO ^1WWW.^3PARAZIT^4.RO` |  |
 | `g_banner2` | `^3PLAY THE OBJECTIVE ^0\| ^7TEAMWORK WINS MATCHES ^0\| ^2NO SPAWNKILL` |  |
 | `g_banner3` | `^2PERSISTENT XP SAVE ^0\| ^7101 MAPS ^0& ^310 CUSTOM CAMPAIGNS` |  |
 | `g_banner4` | `^1CHEATS & SCRIPTS STRICTLY FORBIDDEN ^0\| ^7FAIR PLAY ONLY` |  |
 | `g_banner5` | `^7JOIN OUR COMMUNITY & DOWNLOADS AT ^3WWW.PARAZIT.RO` |  |
 | `g_banner6` | `^2USE ^3/VOTE ^2OR PRESS ^3ESC ^2FOR ^1PA^3RAZ^4IT ^7OPTIONS & RULES` |  |
-| `g_parazitPersistentStats` | `1` | Save authenticated human player totals in SQLite (0 off, 1 on); hourly during play and at round/shutdown boundaries. |
-| `g_parazitRankStep` | `100` | Eligible enemy kills per permanent rank. |
-| `g_parazitDailyGoal` | `10` | Eligible kills required for the daily challenge; nonpositive values use 10, capped at 1000. |
-| `g_parazitWeeklyGoal` | `40` | Eligible kills required for the weekly challenge; nonpositive values use 40, capped at 10000. |
+| `lua_allowedmodules` | `empty` |  |
+| `lua_modules` | `empty` | Space-separated Lua scripts. Native Antirush runs independently of Lua. |

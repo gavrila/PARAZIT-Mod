@@ -62,4 +62,20 @@ int main(){
     assert(ParseAvailability("")==Availability::Off&&ParseAvailability("20")==Availability::Off);
     assert(ParseAvailability("1")==Availability::Help&&ParseAvailability("2")==Availability::Online);
     assert(PanelFits(152)&&!PanelFits(300)&&!PanelFits(-1));
+    HudInfo hudInfo;
+    assert(!ParseHudInfo("",hudInfo));
+    assert(!ParseHudInfo("1 60 1000 1000",hudInfo));
+    assert(ParseHudInfo("0 60 1000 1000 700",hudInfo)&&!hudInfo.enabled&&HudVisibilityAlpha(hudInfo,2000)==0.f);
+    assert(ParseHudInfo("1 60 1000 1000 700",hudInfo)&&hudInfo.enabled&&hudInfo.scaleMilli==700);
+    assert(HudVisibilityAlpha(hudInfo,1000)==1.f);
+    assert(HudVisibilityAlpha(hudInfo,59000)==1.f);
+    assert(HudVisibilityAlpha(hudInfo,60500)>0.49f&&HudVisibilityAlpha(hudInfo,60500)<0.51f);
+    assert(HudVisibilityAlpha(hudInfo,61000)==0.f);
+    assert(HudVisibilityAlpha(hudInfo,121000)==0.f);
+    assert(ParseHudInfo("1 0 1000 1000 700",hudInfo)&&HudVisibilityAlpha(hudInfo,999999)==1.f);
+    assert(ParseHudInfo("1 60 0 1000 700",hudInfo)&&HudVisibilityAlpha(hudInfo,60999)==1.f&&HudVisibilityAlpha(hudInfo,61000)==0.f);
+    assert(ParseHudInfo("1 60 1000 -1 700",hudInfo)&&HudVisibilityAlpha(hudInfo,2000)==0.f);
+    assert(ParseHudInfo("1 -5 -5 1000 700",hudInfo)&&hudInfo.durationSeconds==0&&hudInfo.fadeMs==0);
+    assert(ParseHudInfo("1 999999 999999 1000 9999",hudInfo)&&hudInfo.durationSeconds==HudMaxDurationSeconds&&hudInfo.fadeMs==HudMaxFadeMs&&hudInfo.scaleMilli==HudMaxScaleMilli);
+    assert(ParseHudInfo("1 60 1000 1000 10",hudInfo)&&hudInfo.scaleMilli==HudMinScaleMilli);
 }

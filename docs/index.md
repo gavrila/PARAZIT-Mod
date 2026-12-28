@@ -96,5 +96,6 @@ development/4.1.0-benchmark
 development/4.1.0-windows-validation
 development/4.1.0-assistant-hud
 development/4.1.0-assistant-integration
+development/4.1.0-hud-configuration
 WIKI_NAVIGATION
 ```

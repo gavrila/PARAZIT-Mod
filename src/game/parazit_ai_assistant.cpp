@@ -4,10 +4,15 @@
 #include <game/parazit_ai_assistant.h>
 #include <game/parazit_ai_assistant_rules.h>
 #include <game/parazit_ai_bridge.h>
+#include <bgame/parazit_ai_hud.h>
 #include <cgame/parazit_objective_rules.h>
 extern vmCvar_t g_parazitAIAssistant;
 extern vmCvar_t g_parazitAIOllama;
 extern vmCvar_t g_parazitAIOllamaModel;
+extern vmCvar_t g_parazitAIHud;
+extern vmCvar_t g_parazitAIHudDuration;
+extern vmCvar_t g_parazitAIHudFadeTime;
+extern vmCvar_t g_parazitAIHudScale;
 
 namespace parazit { namespace assistant {
 namespace {
@@ -23,6 +28,8 @@ std::array<ClientState,MAX_CLIENTS> clients;
 SelectionCache selectionCache;
 std::uint64_t mapEpoch=0, connectionEpoch=0;
 int mode=0, advertised=-1, globalLast=-1, healthyUntil=0, retryAt=0;
+int hudStart=-1;
+std::string hudInfoAdvertised;
 bool worker=false;
 const char* routes[]={"ai","ask","aihelp","aicvar","aibind","aiconfig","aiobjective","aimap","aifunny"};
 bool Collision(){for(auto name:routes) if(cmd::registry.find(name)!=cmd::registry.end()) return true; return false;}
@@ -32,6 +39,19 @@ bool Eligible(int slot) {
         g_entities[slot].client->pers.connected==CON_CONNECTED && !::parazit::isClientMuted(slot);
 }
 void State(int value){if(advertised!=value){advertised=value;trap_Cvar_Set("parazit_aiAssistant",value==2?"2":value==1?"1":"0");}}
+void SyncHudInfo(bool force){
+    char value[64];
+    const int enabled=g_parazitAIHud.integer!=0?1:0;
+    const int duration=ClampHudDuration(g_parazitAIHudDuration.integer);
+    const int fade=ClampHudFade(g_parazitAIHudFadeTime.integer);
+    const float rawScale=g_parazitAIHudScale.value;
+    const int scale=ClampHudScaleMilli(static_cast<int>(rawScale*1000.f+(rawScale>=0.f?0.5f:-0.5f)));
+    Com_sprintf(value,sizeof(value),"%d %d %d %d %d",enabled,duration,fade,hudStart,scale);
+    if(force||hudInfoAdvertised!=value){hudInfoAdvertised=value;trap_Cvar_Set(HudInfoKey,value);}
+}
+void UpdateHudStart(){
+    if(hudStart<0&&cvars::gameState.ivalue==GS_PLAYING){hudStart=level.time;G_Printf("[PARAZIT-AI] HUD_START time=%d duration=%d fade=%d\n",hudStart,ClampHudDuration(g_parazitAIHudDuration.integer),ClampHudFade(g_parazitAIHudFadeTime.integer));}
+}
 void Send(int slot,const std::string& answer){
     if(!Eligible(slot)||answer.empty())return;
     // Existing tchat transport, sent only to the requesting human. No fake player identity,
@@ -78,10 +98,13 @@ void Init(){
     if(g_parazitAIOllama.integer&&g_parazitAIOllamaModel.string[0])
         ollamaModel=g_parazitAIOllamaModel.string;
     worker=mode==2&&StartBridge(ollamaModel); advertised=-1; globalLast=-1; healthyUntil=retryAt=0; State(0);
+    hudStart=-1; UpdateHudStart();
+    SyncHudInfo(true);
     if(mode==2) G_Printf("PARAZIT AI: mode=2 worker=%d ollama_fallback=%d\n",worker?1:0,ollamaModel.empty()?0:1);
 }
-void Shutdown(){State(0);StopBridge();worker=false;mode=0;selectionCache.Clear();for(int i=0;i<MAX_CLIENTS;++i)ResetClient(i);}
+void Shutdown(){State(0);SyncHudInfo(false);StopBridge();worker=false;mode=0;selectionCache.Clear();for(int i=0;i<MAX_CLIENTS;++i)ResetClient(i);}
 void Frame(){
+    UpdateHudStart(); SyncHudInfo(false);
     if(!mode){State(0);return;}
     const bool collision=Collision();
     if(worker)for(auto& r:PollBridge()){
