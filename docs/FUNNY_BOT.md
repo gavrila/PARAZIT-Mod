@@ -384,3 +384,36 @@ human-like extensions (`docs/HUMAN_AI.md`). The new server CVARs are listed in
 `docs/SERVER_CVARS.md` and the public `parazit/parazit.cfg` template; compiled
 defaults stay off/0 for existing configurations. `parazit_funnybot_status` now
 includes `AIHuman version=4.1.0` counters and per-bot profile lines.
+
+## 4.1.1 language, profanity, personalities and events
+
+- **Language indexing fix:** `g_parazitFunnyBotLanguage` is consistently
+  `0` disabled, `1` English, `2` Romanian, `3` Hungarian, `4` Polish,
+  `5` mixed across deterministic messages, AI ambient bot chat, AIHuman
+  commentator, emotional reactions, rivalries/arguments, tactical and
+  intermission output. The 4.1.0 ambient prompt array was shifted by one
+  index; this is fixed and covered by tests.
+- **Unified profanity:** `g_parazitAIProfanityMode` (`0` clean default,
+  `1` mild, `2` strong, `3` mixed), `g_parazitAIProfanityChance` (`0`-`100`)
+  and `g_parazitAIProfanityScope` (`127` all: 1 classic, 2 conversations,
+  4 commentator, 8 assistant/questions, 16 reactions, 32 tactical/objective,
+  64 end-game/intermission). Legacy `g_parazitFunnyBotProfanity*` keeps
+  working unchanged when the new mode is `0`; existing configs are not opted
+  in automatically. Factual data, CVAR names and commands are preserved.
+- **Ten AI personalities:** `g_parazitAIPersonalities`,
+  `g_parazitAIPersonalityRandomizer`, `g_parazitAIEmotionalVoice`,
+  `g_parazitAISarcasm`, `g_parazitAIRageMode`, `g_parazitAIFriendlyMode`.
+- **Funny AI events:** `g_parazitAIEventRevenge`, `g_parazitAIEventCamperHunter`,
+  `g_parazitAIEventNoobDetector`, `g_parazitAIEventLuckyKill`,
+  `g_parazitAIEventBetrayal`, `g_parazitAIEventRageQuit`,
+  `g_parazitAIEventCelebration`, `g_parazitAIEventSoundReaction`,
+  `g_parazitAIEventChance`, `g_parazitAIEventCooldown`. All event switches
+  default to `0`; Rage Quit only talks and Sound Reaction only uses existing
+  registered sounds.
+- **AI Commentator Advanced:** `g_parazitAICommentatorLive`,
+  `g_parazitAICommentatorHype`, `g_parazitAICommentatorFails`,
+  `g_parazitAICommentatorComeback`, `g_parazitAICommentatorPotm`,
+  `g_parazitAICommentatorSummary`, `g_parazitAICommentatorCooldown` add
+  First Blood, multikill, objective, dynamite, comeback, Player of the Match
+  and funny match summary commentary from real events. See
+  [AI_411_FEATURES.md](AI_411_FEATURES.md).

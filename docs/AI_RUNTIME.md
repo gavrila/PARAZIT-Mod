@@ -11,7 +11,8 @@ the game**. No live server is modified by any command in this guide.
 | Component | Selection |
 | --- | --- |
 | llama.cpp | [b6000](https://github.com/ggml-org/llama.cpp/tree/4762ad7316dcdec20016ab5985fb46a27902204d), commit `4762ad7316dcdec20016ab5985fb46a27902204d` (MIT) |
-| Model | [Qwen2.5 1.5B Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9), Q4_K_M (Apache-2.0) |
+| Model (recommended) | [Qwen3-1.7B GGUF Q4_K_M](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) (alternative: Qwen3-4B Q4_K_M, never loaded simultaneously) |
+| Legacy pinned baseline | [Qwen2.5 1.5B Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9), Q4_K_M (Apache-2.0) |
 | Model SHA-256 | `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e` |
 | Exact GGUF size | 1,117,320,736 bytes |
 | CPU profile | x86-64 AVX; AVX2, AVX512, FMA, F16C, BMI2 and native auto-optimization disabled |

@@ -1,0 +1,157 @@
+#ifndef PARAZIT_AI_PROFANITY_H
+#define PARAZIT_AI_PROFANITY_H
+// PARAZIT-Mod 4.1.1 - unified, deterministic profanity layer.
+// Pure rules: no engine state or network calls. Curated localized interjections
+// are added as a clause at the end of conversational text only; literal CVARs,
+// commands, URLs and factual values are never rewritten. No identity slurs or
+// real-world threats are generated.
+#include "parazit_ai_knowledge.h"
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <algorithm>
+
+namespace parazit { namespace ai {
+
+using knowledge::Language;
+
+enum class ProfanityTier : std::uint8_t { Clean = 0, Mild = 1, Strong = 2 };
+enum ProfanityScopeBits : int {
+    ScopeClassic = 1,
+    ScopeConversations = 2,
+    ScopeCommentator = 4,
+    ScopeAssistant = 8,
+    ScopeReactions = 16,
+    ScopeTactical = 32,
+    ScopeIntermission = 64,
+    ScopeAll = 127
+};
+
+inline int ClampProfanityMode(int value) { return value < 0 ? 0 : value > 3 ? 3 : value; }
+inline int ClampProfanityChance(int value) { return value < 0 ? 0 : value > 100 ? 100 : value; }
+inline int ClampProfanityScope(int value) { return value < 0 ? 0 : value > ScopeAll ? ScopeAll : value; }
+inline int ClampStyle(int value) { return value < 0 ? 0 : value > 5 ? 5 : value; }
+
+inline const char* ProfanityModeName(int mode) {
+    switch (ClampProfanityMode(mode)) {
+        case 0: return "clean";
+        case 1: return "mild";
+        case 2: return "strong";
+        default: return "mixed";
+    }
+}
+inline const char* ProfanityTierName(ProfanityTier tier) {
+    switch (tier) {
+        case ProfanityTier::Clean: return "CLEAN";
+        case ProfanityTier::Mild: return "MILD";
+        default: return "STRONG";
+    }
+}
+
+// Deterministic tier selection. Mode 0 is always clean; chance 0 is always
+// clean; chance 100 guarantees a non-clean tier when the mode permits it.
+// Mode 1 -> mild, mode 2 -> strong, mode 3 -> mixed mild/strong.
+inline ProfanityTier PickProfanityTier(int mode, int chance, std::uint32_t roll, std::uint32_t roll2) {
+    mode = ClampProfanityMode(mode);
+    chance = ClampProfanityChance(chance);
+    if (mode == 0 || chance == 0) return ProfanityTier::Clean;
+    const bool eligible = chance >= 100 || static_cast<int>(roll % 100u) < chance;
+    if (!eligible) return ProfanityTier::Clean;
+    if (mode == 1) return ProfanityTier::Mild;
+    if (mode == 2) return ProfanityTier::Strong;
+    return (roll2 & 1u) ? ProfanityTier::Strong : ProfanityTier::Mild;
+}
+
+// Backward-compatible precedence used by all conversational systems.
+// New unified settings apply only when g_parazitAIProfanityMode > 0 AND the
+// matching scope bit is enabled; otherwise the legacy Funny Bot tier behavior
+// stays authoritative and non-classic systems remain clean.
+inline bool ScopeEnabled(int scope, int bit) {
+    return (ClampProfanityScope(scope) & bit) != 0;
+}
+inline ProfanityTier PickScopedProfanity(int mode, int chance, int scope, int bit,
+                                         std::uint32_t roll, std::uint32_t roll2) {
+    if (!ScopeEnabled(scope, bit)) return ProfanityTier::Clean;
+    return PickProfanityTier(mode, chance, roll, roll2);
+}
+
+inline std::string LowerAscii(std::string_view input) {
+    std::string out(input);
+    for (char& c : out) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
+    return out;
+}
+
+struct SwearBank {
+    const char* mild[3];
+    const char* strong[3];
+};
+
+inline const SwearBank& Swears(Language lang) {
+    static constexpr SwearBank banks[] = {
+        {{"damn", "darn", "crap"}, {"hell", "damn it", "bloody hell"}},             // English
+        {{"la naiba", "naiba", "fir-ar sa fie"}, {"in pula mea", "la dracu", "dracu sa te ia"}}, // Romanian
+        {{"a francba", "a csudaba", "fenyeget"}, {"az istenit", "a fene egye meg", "rohadtul"}}, // Hungarian
+        {{"kurde", "cholera", "psiakrew"}, {"do cholery", "kurwa", "jasna cholera"}}, // Polish
+        {{"verdammt", "Mist", "Donnerwetter"}, {"Scheisse", "verflucht", "zum Teufel"}}, // German
+        {{"zut", "mince", "flute"}, {"merde", "putain", "bon sang"}},                // French
+        {{"accidenti", "cavolo", "mannaggia"}, {"merda", "cazzo", "porca miseria"}},  // Italian
+        {{"caramba", "demonios", "joder"}, {"mierda", "joder", "hostia"}}             // Spanish
+    };
+    const auto index = static_cast<std::size_t>(lang);
+    return banks[index < 8 ? index : 0];
+}
+
+inline const char* SwearWord(Language lang, ProfanityTier tier, std::uint32_t variant) {
+    if (tier == ProfanityTier::Clean) return "";
+    const auto& bank = Swears(lang);
+    return tier == ProfanityTier::Mild ? bank.mild[variant % 3u] : bank.strong[variant % 3u];
+}
+
+// Append a curated localized interjection while keeping the original factual
+// answer intact and fitting the existing 120-character chat limit.
+inline std::string ApplyProfanity(std::string_view text, Language lang, ProfanityTier tier,
+                                  std::uint32_t variant = 0, std::size_t maxLength = 120) {
+    if (text.empty() || tier == ProfanityTier::Clean) return std::string(text);
+    const auto lower = LowerAscii(text);
+    if (lower.find("pula mea") != std::string::npos || lower.find("dracu") != std::string::npos ||
+        lower.find("damn") != std::string::npos || lower.find("hell") != std::string::npos ||
+        lower.find("merde") != std::string::npos || lower.find("scheisse") != std::string::npos ||
+        lower.find("kurwa") != std::string::npos || lower.find("mierda") != std::string::npos ||
+        lower.find("cazzo") != std::string::npos || lower.find("francba") != std::string::npos)
+        return std::string(text);
+    const std::string suffix = std::string(", ") + SwearWord(lang, tier, variant) + "!";
+    std::string body(text);
+    while (!body.empty() && (body.back() == '.' || body.back() == '!' || body.back() == '?' || body.back() == ' '))
+        body.pop_back();
+    if (body.size() + suffix.size() > maxLength) {
+        if (maxLength <= suffix.size() + 4) return std::string(text);
+        const std::size_t room = maxLength - suffix.size();
+        const std::size_t cut = body.rfind(' ', room);
+        body.resize(cut == std::string::npos || cut < room / 2 ? room : cut);
+        while (!body.empty() && (body.back() == ' ' || body.back() == ',' || body.back() == ';' || body.back() == '-'))
+            body.pop_back();
+    }
+    return body + suffix;
+}
+
+// Compact prompt instruction so the model itself stays in the configured tier.
+inline std::string ProfanityPrompt(Language lang, ProfanityTier tier) {
+    if (tier == ProfanityTier::Clean) return std::string();
+    const char* langName = "English";
+    switch (lang) {
+        case Language::Romanian: langName = "Romanian"; break;
+        case Language::Hungarian: langName = "Hungarian"; break;
+        case Language::Polish: langName = "Polish"; break;
+        case Language::German: langName = "German"; break;
+        case Language::French: langName = "French"; break;
+        case Language::Italian: langName = "Italian"; break;
+        case Language::Spanish: langName = "Spanish"; break;
+        default: break;
+    }
+    if (tier == ProfanityTier::Mild)
+        return std::string("Use one mild ") + langName + " swear word naturally. ";
+    return std::string("Use one strong ") + langName + " swear word naturally. ";
+}
+
+} }
+#endif

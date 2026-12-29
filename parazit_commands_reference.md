@@ -1,4 +1,4 @@
-# PARAZIT 4.1.0 command reference
+# PARAZIT 4.1.1 command reference
 
 Public Funny Commands, assistant routes, administrative and client entry points.
 Commands are public; server/admin commands remain permission-checked.
@@ -20,11 +20,12 @@ Commands are public; server/admin commands remain permission-checked.
 
 | Command | Purpose |
 | --- | --- |
-| `!ai [en/ro/hu/pl] <question>` | Private assistant question; deterministic facts first, optional local model selection. |
+| `!ai [en/ro/hu/pl/de/fr/it/es] <question>` | Private assistant question; automatic language detection; deterministic facts first, optional local model selection. |
 | `!aihelp`, `!ask` | Private help route. |
 | `!aicvar <name>` | Show a public client/server CVAR; private values and unknown names are refused. |
 | `!aibind <key>`, `!aiconfig <setting>` | Show bind/configuration guidance. |
 | `!aimap [map]`, `!aiobjective`, `!aifunny <command>` | Map guidance, live objective status, Funny command help. |
+| `!aijoke`, `!airoast`, `!aistats`, `!airank`, `!aitactic`, `!aistory`, `!aibot`, `!aimatch`, `!aiabout` | 4.1.1 instant localized commands: joke, player roast, player statistics, rank info, tactical advice, funny match story, bot personality, match analysis, PARAZIT AI info. |
 | `messagemodeai` | Client private assistant input. |
 | `parazit_aiask <question>` | Server-side private assistant client command (never public chat). |
 | `parazit_aiHud` | Read-only serverinfo string: `enabled duration fade start scaleMilli`. |

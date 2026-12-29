@@ -247,6 +247,18 @@ public:
         return result;
     }
 
+    // Lightweight adaptive load signal for the game thread: true while the
+    // single worker is generating or another request is waiting. Ambient chat
+    // is skipped under load so player questions keep priority.
+    bool Busy() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return active_ || !pending_.empty();
+    }
+    std::size_t Depth() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return pending_.size() + (active_ ? 1 : 0) + results_.size();
+    }
+
     void stop() {
         std::lock_guard<std::mutex> stopLock(stopMutex_);
         {

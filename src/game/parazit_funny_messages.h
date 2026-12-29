@@ -65,6 +65,18 @@ inline const char* LanguageCode(Language language) {
     }
     return "??";
 }
+// Correct CVAR mapping for AI prompts: 0 disabled, 1 English, 2 Romanian,
+// 3 Hungarian, 4 Polish, 5 mixed (cycles deterministically by variant).
+inline const char* LanguagePromptName(int languageMode, unsigned int variant) {
+    const int mode = ClampLanguage(languageMode);
+    if (mode == 0) return "";
+    if (mode == 1) return "English";
+    if (mode == 2) return "Romanian";
+    if (mode == 3) return "Hungarian";
+    if (mode == 4) return "Polish";
+    static constexpr const char* mixed[] = {"English", "Romanian", "Hungarian", "Polish"};
+    return mixed[variant % 4u];
+}
 inline const char* LanguageName(Language language) {
     switch (language) {
         case Language::English: return "English";
@@ -689,11 +701,16 @@ public:
 
     Selection Select(FunnyEvent event, int languageMode, int profanityMode, int profanityChance,
                      int rotation, int noRepeat, Personality personality, bool personalityEnabled,
-                     Emotion emotion = Emotion::Neutral, bool emotionEnabled = false) {
+                     Emotion emotion = Emotion::Neutral, bool emotionEnabled = false,
+                     int forcedProfanity = -1) {
         Selection result;
         Language language = PickLanguage(languageMode);
         if (static_cast<int>(language) == 0) return result; // language 0 = disabled
-        Profanity profanity = PickProfanity(profanityMode, profanityChance);
+        // forcedProfanity lets the unified 4.1.1 profanity layer pick the exact
+        // tier while legacy callers keep the historical mixed selector logic.
+        Profanity profanity = forcedProfanity >= 0
+            ? static_cast<Profanity>(forcedProfanity > 2 ? 2 : forcedProfanity)
+            : PickProfanity(profanityMode, profanityChance);
         MessageCategory category = CategoryForEvent(event);
         if (personalityEnabled && EventAllowsPersonalityCategory(event)) {
             const MessageCategory preferred = PreferredCategory(personality);
@@ -744,11 +761,14 @@ public:
     ConversationChoice SelectConversation(int languageMode, int profanityMode, int profanityChance,
                                           int rotation, int noRepeat, Personality /*personality*/,
                                           bool /*personalityEnabled*/,
-                                          ConversationContext context = ConversationContext::General) {
+                                          ConversationContext context = ConversationContext::General,
+                                          int forcedProfanity = -1) {
         ConversationChoice result;
         Language language = PickLanguage(languageMode);
         if (static_cast<int>(language) == 0) return result;
-        const Profanity tier = PickProfanity(profanityMode, profanityChance);
+        const Profanity tier = forcedProfanity >= 0
+            ? static_cast<Profanity>(forcedProfanity > 2 ? 2 : forcedProfanity)
+            : PickProfanity(profanityMode, profanityChance);
         const auto& scripts = ConversationScripts();
         std::vector<int> pool;
         std::vector<int> contextual;

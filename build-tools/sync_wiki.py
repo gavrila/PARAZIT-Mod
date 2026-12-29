@@ -34,6 +34,7 @@ SOURCES = {
     "PARAZIT-AI-Assistant": "docs/AI_ASSISTANT.md",
     "PARAZIT-AI-Ollama": "docs/AI_OLLAMA.md",
     "PARAZIT-Human-AI": "docs/HUMAN_AI.md",
+    "PARAZIT-AI-4.1.1": "docs/AI_411_FEATURES.md",
     "PARAZIT-Gameplay": "docs/GAME_MODES.md",
     "PARAZIT-PRZAC": "docs/PRZAC.md",
     "PARAZIT-Build-Instructions": "docs/BUILD_CURRENT.md",

@@ -1,9 +1,9 @@
 # Deprecated, removed or renamed CVARs
 
 Historical names that appeared in captured 2.x/3.x source snapshots and are absent from the 4.1.0 server, client and policy registries.
-No retired feature is re-enabled automatically; consult `docs/CHANGELOG.md` and the relevant subsystem guide before reusing a name.
+No retired feature is re-enabled automatically; consult `CHANGELOG.md` and the relevant subsystem guide before reusing a name.
 
-| Historical name | Last captured snapshot | Status in 4.1.0 |
+| Historical name | Last captured snapshot | Status in 4.1.1 |
 | --- | --- | --- |
 | `cg_jxacantitamper` | `v2.3.5` | Removed/renamed or no longer registered; not accepted in `parazit.cfg` |
 | `cg_jxacenabled` | `v2.3.5` | Removed/renamed or no longer registered; not accepted in `parazit.cfg` |
