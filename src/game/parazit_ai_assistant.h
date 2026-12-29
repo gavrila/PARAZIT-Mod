@@ -7,6 +7,7 @@ namespace parazit { namespace assistant {
 struct BotReply { int slot = -1; std::string text; };
 void Init(); void Shutdown(); void Frame(); void ResetClient(int slot);
 bool HandleChat(int slot, const char* text);
+bool PlayerRecentlyActive(int windowMs);
 bool SubmitBotChat(int slot, const std::string& prompt);
 std::vector<BotReply> PollBotChat();
 } }

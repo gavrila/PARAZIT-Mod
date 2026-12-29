@@ -5370,10 +5370,9 @@ void G_ParazitFunnyBotTick() {
     for (auto& reply : parazit::assistant::PollBotChat()) {
         if (reply.slot < 0 || reply.slot >= MAX_CLIENTS || !FunnyCanSpeak(reply.slot)) continue;
         const int now = level.time;
-        const int globalInterval = FunnyGlobalInterval();
-        if (globalInterval > 0 && !funnyGlobalActionStamp.Ready(static_cast<std::uint32_t>(now), globalInterval)) continue;
-        unsigned int quota = 0;
-        if (!FunnyMinuteQuotaAvailable(static_cast<std::uint32_t>(now), quota)) continue;
+        // Ambient generation is already bounded to one request per 18 s. Deliver
+        // its sanitized reply even when deterministic bot chat used the global
+        // stamp or minute quota meanwhile; otherwise the request was wasted.
         FunnySendChat(reply.slot, reply.text, std::string(), nullptr);
         funnyRound.slots[reply.slot].chat.Mark(static_cast<std::uint32_t>(now));
         funnyGlobalActionStamp.Mark(static_cast<std::uint32_t>(now));
@@ -5384,7 +5383,8 @@ void G_ParazitFunnyBotTick() {
     }
     if (g_parazitFunnyBotAIChat.integer && g_parazitAIAssistant.integer == 2 && g_parazitAIChat.integer &&
         (modes & funny::LiveChat) && cvars::gameState.ivalue == GS_PLAYING && level.match_pause == PAUSE_NONE &&
-        FunnyHasHuman() && FunnyCountPlayingBots() >= 2 && level.time >= funnyAiNextTime) {
+        FunnyHasHuman() && FunnyCountPlayingBots() >= 2 && level.time >= funnyAiNextTime &&
+        !parazit::assistant::PlayerRecentlyActive(15000)) {
         funnyAiNextTime = level.time + 18000;
         const int bot = FunnyRandomSpeakingBot();
         if (bot >= 0 && FunnyCanSpeak(bot)) {

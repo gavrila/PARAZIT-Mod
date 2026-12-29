@@ -54,6 +54,7 @@ struct ChatCache {
 ChatCache chatCache;
 std::uint64_t mapEpoch=0, connectionEpoch=0;
 int mode=0, advertised=-1, globalLast=-1, healthyUntil=0, retryAt=0;
+int lastPlayerActivity=-1000000;
 int hudStart=-1;
 std::string hudInfoAdvertised;
 bool worker=false;
@@ -145,6 +146,7 @@ void Init(){
         // Individual conversation memory survives map changes and clears on disconnect.
     }
     selectionCache.Clear(); chatCache.Clear();
+    lastPlayerActivity=-1000000;
     mode=g_parazitAIAssistant.integer; if(mode<0||mode>2)mode=0;
     std::string ollamaModel;
     if(g_parazitAIOllama.integer&&g_parazitAIOllamaModel.string[0])
@@ -227,6 +229,7 @@ bool HandleChat(int slot,const char* text){
             const char cached=selectionCache.Get(cacheKey,static_cast<std::uint32_t>(level.time));
             if(cached){const auto role=SelectedRole(std::string(1,cached));if(role!=Role::None){healthyUntil=level.time+60000;c.role=role;c.fact=nullptr;Send(slot,RoleAnswer(role,q.language));return true;}}
             if(level.time>=retryAt){
+                lastPlayerActivity=level.time;
                 const auto id=SubmitSelection(mapEpoch,slot,c.connection,prompt);
                 if(id){
                     c.pending=id; c.pendingPrompt=cacheKey; c.pendingGeneral=false; c.pendingStart=std::chrono::steady_clock::now();
@@ -245,6 +248,7 @@ bool HandleChat(int slot,const char* text){
                 history[historyCount++]="User: "+c.memory[idx].user+"\nAssistant: "+c.memory[idx].assistant;
             }
             const std::string prompt=BuildGeneralPrompt(q.text,q.language,slot,history,historyCount);
+            lastPlayerActivity=level.time;
             const auto id=SubmitGeneral(mapEpoch,slot,c.connection,prompt);
             if(id){
                 c.pending=id; c.pendingGeneral=true; c.pendingQuestion=q.text; c.pendingPrompt.clear(); c.pendingStart=std::chrono::steady_clock::now();
@@ -255,6 +259,10 @@ bool HandleChat(int slot,const char* text){
         Send(slot,OfflineGeneral(q.language,q.text,slot));return true;
     }
     Send(slot,Unknown(q.language));return true;
+}
+bool PlayerRecentlyActive(int windowMs){
+    for(const auto& c:clients) if(c.pending) return true;
+    return windowMs>0&&lastPlayerActivity>=0&&level.time>=lastPlayerActivity&&level.time-lastPlayerActivity<windowMs;
 }
 bool SubmitBotChat(int slot,const std::string& prompt){
     if(!worker||mode!=2||slot<0||slot>=MAX_CLIENTS)return false;

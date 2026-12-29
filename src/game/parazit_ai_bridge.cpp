@@ -43,7 +43,7 @@ std::uint64_t SubmitAmbient(std::uint64_t map,int slot,std::uint64_t tag,const s
     if(!queue||prompt.empty()||prompt.size()>ai::PromptLimit)return 0;
     // Ambient bot chat is low priority: a short TTL lets an in-flight ambient
     // inference abort quickly when a player question is waiting in the queue.
-    ai::Request r; r.recipient={map,slot,tag}; r.priority=ai::Priority::Ambient; r.prompt=prompt; r.maxTokens=24; r.ttl=std::chrono::milliseconds(6000); r.selectionOnly=false; std::uint64_t id=0;
+    ai::Request r; r.recipient={map,slot,tag}; r.priority=ai::Priority::Ambient; r.prompt=prompt; r.maxTokens=24; r.ttl=std::chrono::milliseconds(3000); r.selectionOnly=false; std::uint64_t id=0;
     return queue->submit(std::move(r),id)==ai::Admission::Accepted?id:0;
 }
 std::vector<Reply> PollBridge(){
