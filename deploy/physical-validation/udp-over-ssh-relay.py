@@ -130,17 +130,22 @@ def run_server_stdio(target):
     debug("stdio server ->", target)
     try:
         while True:
-            ready, _, _ = select.select([fd, udp], [], [], 120)
-            if not ready:
+            try:
+                ready, _, _ = select.select([fd, udp], [], [], 120)
+                if not ready:
+                    continue
+                if fd in ready:
+                    chunk = os.read(fd, 65535)
+                    if not chunk:
+                        return
+                    buf = parse_frames(buf + chunk, lambda data: udp.send(data))
+                if udp in ready:
+                    data, _ = udp.recvfrom(65535)
+                    os.write(sys.stdout.fileno(), frame(data))
+            except OSError:
+                # Transient ICMP port-unreachable/ECONNREFUSED while the staging
+                # server restarts; keep the relay alive instead of crashing.
                 continue
-            if fd in ready:
-                chunk = os.read(fd, 65535)
-                if not chunk:
-                    return
-                buf = parse_frames(buf + chunk, lambda data: udp.send(data))
-            if udp in ready:
-                data, _ = udp.recvfrom(65535)
-                os.write(sys.stdout.fileno(), frame(data))
     finally:
         udp.close()
 

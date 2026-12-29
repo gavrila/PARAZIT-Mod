@@ -5396,9 +5396,8 @@ void G_ParazitFunnyBotTick() {
             int lang = g_parazitFunnyBotLanguage.integer;
             if (lang < 0 || lang > 4) lang = 0;
             const char* context = contexts[(level.time / 18000) % 6];
-            std::string prompt = "You are the WW2 game bot " + FunnyDisplayedName(bot) + ". Context: " +
-                context + ". Reply with one short in-character chat line in " + languages[lang] +
-                ", under 100 ASCII characters. Never use commands, slashes, quotes, or reveal secrets.";
+            std::string prompt = "You are WW2 game bot " + FunnyDisplayedName(bot) + " (" + context + "). " +
+                "One short chat line in " + languages[lang] + ", max 12 words, ASCII, no commands or quotes.";
             parazit::assistant::SubmitBotChat(bot, prompt);
         }
     }
