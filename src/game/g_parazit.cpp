@@ -3226,6 +3226,7 @@ std::array<std::uint32_t, 4> funnyLanguageCounts{};
 std::array<std::uint32_t, 3> funnyProfanityCounts{};
 parazit::ai::FunnyEventState funnyAiEventState;
 parazit::ai::CommentatorState aiCommentatorState;
+funny::Stamp funnyAuxGlobalStamp;
 
 struct FunnyConversationState {
     bool active = false;
@@ -4641,6 +4642,7 @@ void G_ParazitFunnyBotReset(int seed) {
     aiHumanGlobalStamp = funny::Stamp{};
     funnyAiEventState.Reset();
     aiCommentatorState.Reset();
+    funnyAuxGlobalStamp = funny::Stamp{};
     FunnyHumanStartMap(seed);
     if (FunnyDebug() >= 1) FunnyLog(1, "RESET SEED=%d", seed);
 }
@@ -5236,9 +5238,12 @@ bool FunnyAIAuxSend(int slot, const std::string& text, const char* tag) {
     const int speaker = FunnyHumanSpeaker(slot);
     if (speaker < 0) return false;
     const std::uint32_t now = static_cast<std::uint32_t>(level.time);
-    if (!aiHumanGlobalStamp.Ready(now, 3000)) return false;
+    // Events/commentary use their own 3 s delivery stamp so the always-busy
+    // AIHuman systems cannot starve them; the shared minute quota still caps
+    // total bot chat and the per-feature cooldowns prevent bursts.
+    if (!funnyAuxGlobalStamp.Ready(now, 3000)) return false;
     if (FunnyMaxMessagesPerMinute() > 0 && FunnyMinuteQuotaRemaining(now) <= 0) return false;
-    aiHumanGlobalStamp.Mark(now);
+    funnyAuxGlobalStamp.Mark(now);
     FunnyRecordMinute(now);
     ++aiHuman.bots[speaker].profile.chats;
     const std::string prefix = FunnyChatColorsEnabled() ? "^3[AI]^7 " : "[AI] ";
