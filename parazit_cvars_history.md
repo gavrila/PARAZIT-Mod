@@ -865,11 +865,13 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitKillCam` | Client | `v2.5.2` | `1` | client preference |
 | `cg_parazitKillCamCinematic` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitKillCamExtended` | Client | `4.2.0 (or earlier)` | `1` | client preference |
+| `cg_parazitKillCamPerspective` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitKillCamSkip` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitKillCamSlowMo` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitKillDetails` | Client | `v2.4.5` | `0` | client preference |
 | `cg_parazitKillFeedAnim` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitKillFeedAnimTime` | Client | `v3.1.0` | `200` | client preference |
+| `cg_parazitMedicIndicators` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitMissileCamTypes` | Client | `v2.5.2` | `47` | client preference |
 | `cg_parazitMuzzleFlash` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitObjectiveCam` | Client | `v2.5.2` | `1` | client preference |
@@ -886,6 +888,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitSniperBreath` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitSoundDebug` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitSpectatorInfo` | Client | `4.2.0 (or earlier)` | `0` | client preference |
+| `cg_parazitSpectatorSmoothing` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitSupportCam` | Client | `v2.5.3` | `0` | client preference |
 | `cg_parazitSuppression` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitSuppressionScale` | Client | `4.2.0 (or earlier)` | `100` | client preference |
@@ -893,6 +896,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitTracerHD` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitWeaponRecoil` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitWeaponStatsHUD` | Client | `4.2.0 (or earlier)` | `0` | client preference |
+| `cg_parazitWeaponStatsHUDAlign` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitWeaponStatsHUDOpacity` | Client | `4.2.0 (or earlier)` | `85` | client preference |
 | `cg_parazitWeaponStatsHUDScale` | Client | `4.2.0 (or earlier)` | `1.0` | client preference |
 | `cg_parazitWeaponStatsHUDX` | Client | `4.2.0 (or earlier)` | `4` | client preference |

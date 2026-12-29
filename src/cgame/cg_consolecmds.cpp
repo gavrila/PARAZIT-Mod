@@ -1148,6 +1148,10 @@ static void CG_ParazitCrosshairEdit_f( void ) {
 }
 static void CG_ParazitPotgSkip_f( void ) { CG_ParazitSkipPotg(); }
 static void CG_ParazitKillCamSkip_f( void ) { CG_ParazitSkipKillCam(); }
+static void CG_ParazitKillCamView_f( void ) {
+    trap_Cvar_Set("cg_parazitKillCamPerspective", cg_parazitKillCamPerspective.integer ? "0" : "1");
+    CG_Printf("Kill Cam perspective: %s\n", cg_parazitKillCamPerspective.integer ? "attacker" : "victim");
+}
 static void CG_ScoreboardPage_f( void ) {
     cg.parazitAdvancedScoreboardPage = (cg.parazitAdvancedScoreboardPage + 1) % 5;
     static const char* const pages[5] = {"STANDARD", "COMBAT", "ACCURACY", "TEAMWORK", "PROGRESSION"};
@@ -1208,6 +1212,7 @@ static consoleCommand_t	commands[] =
 	{ "parazit_crosshairedit", CG_ParazitCrosshairEdit_f },
 	{ "parazit_potg_skip", CG_ParazitPotgSkip_f },
 	{ "parazit_killcam_skip", CG_ParazitKillCamSkip_f },
+	{ "parazit_killcam_view", CG_ParazitKillCamView_f },
 	{ "reinfTimer", CG_ReinforcementTimer_f },
 	{ "testgun", CG_TestGun_f },
 	{ "testmodel", CG_TestModel_f },
@@ -1551,6 +1556,7 @@ void CG_InitConsoleCommands( void ) {
 	trap_AddCommand ("parazit_crosshairedit");
 	trap_AddCommand ("parazit_potg_skip");
 	trap_AddCommand ("parazit_killcam_skip");
+	trap_AddCommand ("parazit_killcam_view");
 	
 	// parazit authentication - like ETJump, "authenticate" is NOT registered here
 	// it's sent directly via trap_SendClientCommand and handled on server side

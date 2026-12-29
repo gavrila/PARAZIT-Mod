@@ -663,6 +663,7 @@ qboolean ReviveEntity(gentity_t *ent, gentity_t *traceEnt)
 
 	// React only after a successful revive, never while attempting one.
 	G_ParazitFunnyBotRevive(ent, traceEnt);
+	G_ParazitCompetitiveOnSupport(ent, 1, 1); // accurate 4.2.0 revive/support statistic
 
 	// Tell the caller if we actually used a syringe
 	return usedSyringe;

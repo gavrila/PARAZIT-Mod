@@ -967,13 +967,18 @@ typedef struct {
 	} potg;
 	struct {
 		bool valid; int accuracy; int headshots; int objectives; int revives;
-		int support; int prestige;
+		int support; int prestige; int assists; int rank; char title[40];
 	} parazitScoreExtra[MAX_CLIENTS];
 	int parazitAdvancedScoreboardPage;
 	struct {
 		int hudSelected; bool hudDragging; float hudDragDX; float hudDragDY;
 		int crosshairDrag; bool crosshairDown;
 	} parazitEditor;
+	struct {
+		int slot, health, maxHealth, distM, severity, canRevive, needsMedic;
+	} parazitMedicInd[4];
+	int parazitMedicIndCount;
+	int parazitMedicIndUpdated;
 	struct {
 		const char *label;
 		int sender;
@@ -2662,6 +2667,10 @@ extern vmCvar_t cg_parazitWeaponStatsHUDX;
 extern vmCvar_t cg_parazitWeaponStatsHUDY;
 extern vmCvar_t cg_parazitWeaponStatsHUDScale;
 extern vmCvar_t cg_parazitWeaponStatsHUDOpacity;
+extern vmCvar_t cg_parazitWeaponStatsHUDAlign;
+extern vmCvar_t cg_parazitMedicIndicators;
+extern vmCvar_t cg_parazitKillCamPerspective;
+extern vmCvar_t cg_parazitSpectatorSmoothing;
 extern vmCvar_t cg_parazitSuppressionScale;
 extern vmCvar_t cg_parazitDynamicBattlefieldQuality;
 extern vmCvar_t cg_parazitHudEditor;

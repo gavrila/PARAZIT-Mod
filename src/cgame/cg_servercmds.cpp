@@ -3418,19 +3418,57 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	// parazitSpecFollow: smooth handoff when cinematic spectator rotates target.
+	if ( !Q_stricmp( cmd, "parazitSpecFollow" ) ) {
+		if (cg_parazitSpectatorSmoothing.integer) {
+			CG_Fade(0, 0, 0, 255, 0, 0);
+			CG_Fade(0, 0, 0, 0, cg.time + 120, 480);
+		}
+		return;
+	}
+
+	// parazitMedicInd: team-only wounded/revive-eligibility indicators (4.2.0).
+	if ( !Q_stricmp( cmd, "parazitMedicInd" ) && trap_Argc() >= 2 ) {
+		const int count = (std::clamp)(atoi(CG_Argv(1)), 0, 4);
+		cg.parazitMedicIndCount = count;
+		cg.parazitMedicIndUpdated = cg.time;
+		for (int i = 0; i < count; ++i) {
+			const int base = 2 + i * 7;
+			if (base + 6 >= trap_Argc()) { cg.parazitMedicIndCount = i; break; }
+			auto& e = cg.parazitMedicInd[i];
+			e.slot = atoi(CG_Argv(base));
+			e.health = (std::max)(0, atoi(CG_Argv(base + 1)));
+			e.maxHealth = (std::max)(1, atoi(CG_Argv(base + 2)));
+			e.distM = (std::clamp)(atoi(CG_Argv(base + 3)), 0, 999);
+			e.severity = (std::clamp)(atoi(CG_Argv(base + 4)), 0, 2);
+			e.canRevive = atoi(CG_Argv(base + 5)) ? 1 : 0;
+			e.needsMedic = atoi(CG_Argv(base + 6)) ? 1 : 0;
+		}
+		return;
+	}
+
 	// parazitScoreExtra: extended 4.2.0 scoreboard stats for connected players.
-	if ( !Q_stricmp( cmd, "parazitScoreExtra" ) && trap_Argc() >= 8 ) {
-		for (int i = 1; i + 6 < trap_Argc(); i += 7) {
+	// Ten fields per slot: slot acc hs obj rev sup prestige assists rank titleToken.
+	if ( !Q_stricmp( cmd, "parazitScoreExtra" ) && trap_Argc() >= 12 ) {
+		int i = 1;
+		while (i + 9 < trap_Argc()) {
 			const int slot = atoi(CG_Argv(i));
-			if (slot < 0 || slot >= MAX_CLIENTS) continue;
-			auto& row = cg.parazitScoreExtra[slot];
-			row.valid = true;
-			row.accuracy = (std::clamp)(atoi(CG_Argv(i + 1)), 0, 100);
-			row.headshots = (std::max)(0, atoi(CG_Argv(i + 2)));
-			row.objectives = (std::max)(0, atoi(CG_Argv(i + 3)));
-			row.revives = (std::max)(0, atoi(CG_Argv(i + 4)));
-			row.support = (std::max)(0, atoi(CG_Argv(i + 5)));
-			row.prestige = (std::max)(0, atoi(CG_Argv(i + 6)));
+			if (slot >= 0 && slot < MAX_CLIENTS) {
+				auto& row = cg.parazitScoreExtra[slot];
+				row.valid = true;
+				row.accuracy = (std::clamp)(atoi(CG_Argv(i + 1)), 0, 100);
+				row.headshots = (std::max)(0, atoi(CG_Argv(i + 2)));
+				row.objectives = (std::max)(0, atoi(CG_Argv(i + 3)));
+				row.revives = (std::max)(0, atoi(CG_Argv(i + 4)));
+				row.support = (std::max)(0, atoi(CG_Argv(i + 5)));
+				row.prestige = (std::max)(0, atoi(CG_Argv(i + 6)));
+				row.assists = (std::max)(0, atoi(CG_Argv(i + 7)));
+				row.rank = (std::clamp)(atoi(CG_Argv(i + 8)), 0, 10);
+				Q_strncpyz(row.title, CG_Argv(i + 9), sizeof(row.title));
+				for (char* p = row.title; *p; ++p) if (*p == '_') *p = ' ';
+				if (!Q_stricmp(row.title, "none")) row.title[0] = '\0';
+			}
+			i += 10;
 		}
 		return;
 	}

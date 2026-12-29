@@ -895,6 +895,146 @@ bool Database::readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& r
     return step == SQLITE_DONE;
 }
 
+namespace {
+struct WebMasteryQueryState { bool ok = false; };
+}
+bool Database::readWeaponMasteryLeaders(std::vector<WebWeaponMasteryRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen) return false;
+    limit = (std::clamp)(limit, 1, 50);
+    const char* sql = "SELECT COALESCE(u.name,''), wm.weapon, wm.kills, wm.deaths, wm.shots, wm.hits, wm.headshots, wm.longshots, wm.usage_ms "
+        "FROM weapon_mastery wm JOIN users u ON u.id=wm.user_id "
+        "LEFT JOIN player_meta pm ON pm.user_id=u.id "
+        "WHERE COALESCE(pm.privacy_mask,0)&1=0 AND wm.kills>0 "
+        "ORDER BY (wm.kills*10 + wm.headshots*5 + wm.longshots*4 + wm.usage_ms/60000 + "
+        "CASE WHEN wm.shots>0 THEN (wm.hits*20)/wm.shots ELSE 0 END) DESC, wm.kills DESC, u.id LIMIT ?;";
+    sqlite3_stmt* st = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(st, 1, limit);
+    int step;
+    while ((step = sqlite3_step(st)) == SQLITE_ROW) {
+        WebWeaponMasteryRow row;
+        const char* name = reinterpret_cast<const char*>(sqlite3_column_text(st, 0));
+        const char* weapon = reinterpret_cast<const char*>(sqlite3_column_text(st, 1));
+        row.name = name ? name : "";
+        row.weapon = weapon ? weapon : "";
+        row.kills = sqlite3_column_int64(st, 2);
+        row.deaths = sqlite3_column_int64(st, 3);
+        row.shots = sqlite3_column_int64(st, 4);
+        row.hits = sqlite3_column_int64(st, 5);
+        row.headshots = sqlite3_column_int64(st, 6);
+        row.longshots = sqlite3_column_int64(st, 7);
+        row.usageMs = sqlite3_column_int64(st, 8);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(st);
+    return step == SQLITE_DONE;
+}
+
+bool Database::readClassMasteryLeaders(std::vector<WebClassMasteryRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen) return false;
+    limit = (std::clamp)(limit, 1, 50);
+    const char* sql = "SELECT COALESCE(u.name,''), cm.class_id, cm.combat, cm.revives, cm.healing, cm.ammo_support, cm.objectives, cm.defense, cm.recon "
+        "FROM class_mastery cm JOIN users u ON u.id=cm.user_id "
+        "LEFT JOIN player_meta pm ON pm.user_id=u.id "
+        "WHERE COALESCE(pm.privacy_mask,0)&1=0 "
+        "ORDER BY (cm.combat*8 + cm.revives*18 + cm.healing*2 + cm.ammo_support*10 + cm.objectives*25 + cm.defense*12 + cm.recon*8) DESC, "
+        "u.id LIMIT ?;";
+    sqlite3_stmt* st = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(st, 1, limit);
+    int step;
+    while ((step = sqlite3_step(st)) == SQLITE_ROW) {
+        WebClassMasteryRow row;
+        const char* name = reinterpret_cast<const char*>(sqlite3_column_text(st, 0));
+        row.name = name ? name : "";
+        row.classId = sqlite3_column_int(st, 1);
+        row.combat = sqlite3_column_int64(st, 2);
+        row.revives = sqlite3_column_int64(st, 3);
+        row.healing = sqlite3_column_int64(st, 4);
+        row.ammoSupport = sqlite3_column_int64(st, 5);
+        row.objectives = sqlite3_column_int64(st, 6);
+        row.defense = sqlite3_column_int64(st, 7);
+        row.recon = sqlite3_column_int64(st, 8);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(st);
+    return step == SQLITE_DONE;
+}
+
+bool Database::readPlayerProfilesForWeb(std::vector<WebPlayerProfileRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen) return false;
+    limit = (std::clamp)(limit, 1, 50);
+    const char* sql = "SELECT COALESCE(u.name,''), COALESCE(u.level,0), COALESCE(pm.prestige,0), "
+        "COALESCE(ps.kills,0), COALESCE(ps.deaths,0), COALESCE(ps.xp,0), COALESCE(ps.play_ms,0), "
+        "COALESCE(ps.wins,0), COALESCE(ps.losses,0), COALESCE(ps.objectives,0), "
+        "COALESCE(NULLIF(pc.title,''), NULLIF(u.title,''), '') "
+        "FROM player_stats ps JOIN users u ON u.id=ps.user_id "
+        "LEFT JOIN player_meta pm ON pm.user_id=u.id "
+        "LEFT JOIN player_cosmetics pc ON pc.player=u.id "
+        "WHERE COALESCE(pm.privacy_mask,0)&1=0 "
+        "ORDER BY ps.xp DESC, ps.kills DESC, u.id LIMIT ?;";
+    sqlite3_stmt* st = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(st, 1, limit);
+    int step;
+    while ((step = sqlite3_step(st)) == SQLITE_ROW) {
+        WebPlayerProfileRow row;
+        const char* name = reinterpret_cast<const char*>(sqlite3_column_text(st, 0));
+        const char* title = reinterpret_cast<const char*>(sqlite3_column_text(st, 10));
+        row.name = name ? name : "";
+        row.title = title ? title : "";
+        row.level = sqlite3_column_int(st, 1);
+        row.prestige = sqlite3_column_int(st, 2);
+        row.kills = sqlite3_column_int64(st, 3);
+        row.deaths = sqlite3_column_int64(st, 4);
+        row.xp = sqlite3_column_int64(st, 5);
+        row.playMs = sqlite3_column_int64(st, 6);
+        row.wins = sqlite3_column_int64(st, 7);
+        row.losses = sqlite3_column_int64(st, 8);
+        row.objectives = sqlite3_column_int64(st, 9);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(st);
+    return step == SQLITE_DONE;
+}
+
+bool Database::readRecentMatchesForWeb(std::vector<WebRecentMatchRow>& rows, int limit) {
+    rows.clear();
+    if (!isOpen) return false;
+    limit = (std::clamp)(limit, 1, 50);
+    const char* sql = "SELECT mh.map, COALESCE(u.name,''), mh.winning_team, mh.player_team, mh.kills, mh.deaths, "
+        "mh.headshots, mh.xp, mh.objectives, mh.ended_at "
+        "FROM match_history mh JOIN users u ON u.id=mh.user_id "
+        "LEFT JOIN player_meta pm ON pm.user_id=u.id "
+        "WHERE COALESCE(pm.privacy_mask,0)&1=0 "
+        "ORDER BY mh.ended_at DESC, mh.id DESC LIMIT ?;";
+    sqlite3_stmt* st = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &st, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(st, 1, limit);
+    int step;
+    while ((step = sqlite3_step(st)) == SQLITE_ROW) {
+        WebRecentMatchRow row;
+        const char* map = reinterpret_cast<const char*>(sqlite3_column_text(st, 0));
+        const char* player = reinterpret_cast<const char*>(sqlite3_column_text(st, 1));
+        row.map = map ? map : "";
+        row.player = player ? player : "";
+        row.winningTeam = sqlite3_column_int(st, 2);
+        row.playerTeam = sqlite3_column_int(st, 3);
+        row.kills = sqlite3_column_int(st, 4);
+        row.deaths = sqlite3_column_int(st, 5);
+        row.headshots = sqlite3_column_int(st, 6);
+        row.xp = sqlite3_column_int(st, 7);
+        row.objectives = sqlite3_column_int(st, 8);
+        row.endedAt = sqlite3_column_int64(st, 9);
+        rows.push_back(row);
+    }
+    sqlite3_finalize(st);
+    return step == SQLITE_DONE;
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 bool Database::executeSQL(const char* sql) {
@@ -2299,6 +2439,28 @@ bool Database::readWeaponMastery(int userId, const std::string& weapon, progress
     sqlite3_finalize(st);
     return ok;
 }
+bool Database::readBestWeaponMastery(int userId, std::string& weapon, progression::WeaponMasteryStats& out) {
+    weapon.clear(); out = {};
+    if (!isOpen || userId <= 0) return false;
+    sqlite3_stmt* st = nullptr;
+    const char* sql = "SELECT weapon,kills,deaths,shots,hits,headshots,longshots,usage_ms FROM weapon_mastery "
+        "WHERE user_id=? ORDER BY (kills*10 + headshots*5 + longshots*4 + usage_ms/60000 + "
+        "CASE WHEN shots>0 THEN (hits*20)/shots ELSE 0 END) DESC, weapon LIMIT 1;";
+    if (sqlite3_prepare_v2(db, sql, -1, &st, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_int(st, 1, userId);
+    bool ok = false;
+    if (sqlite3_step(st) == SQLITE_ROW) {
+        const char* w = reinterpret_cast<const char*>(sqlite3_column_text(st, 0));
+        weapon = w ? w : "";
+        out.kills = sqlite3_column_int64(st, 1); out.deaths = sqlite3_column_int64(st, 2);
+        out.shots = sqlite3_column_int64(st, 3); out.hits = sqlite3_column_int64(st, 4);
+        out.headshots = sqlite3_column_int64(st, 5); out.longshots = sqlite3_column_int64(st, 6);
+        out.usageMs = sqlite3_column_int64(st, 7);
+        ok = !weapon.empty();
+    }
+    sqlite3_finalize(st);
+    return ok;
+}
 bool Database::recordClassMastery(int userId, progression::PlayerClass cls, const progression::ClassMasteryStats& d) {
     if (!isOpen || userId <= 0) return false;
     const char* sql = "INSERT INTO class_mastery(user_id,class_id,combat,revives,healing,ammo_support,objectives,defense,recon,updated_at) "
@@ -2467,19 +2629,31 @@ bool Database::readRecentReport(int userId, std::string& out) {
     out.clear();
     if (!isOpen || userId <= 0) return false;
     sqlite3_stmt* st = nullptr;
-    const char* sql = "SELECT map,team,kills,deaths,assists,headshots,shots,hits,objectives,revives,heals,xp,mastery_points,ended_at FROM personal_match_reports WHERE user_id=? ORDER BY ended_at DESC, id DESC LIMIT 1;";
+    const char* sql = "SELECT r.map,r.kills,r.deaths,r.assists,r.headshots,r.shots,r.hits,r.objectives,r.revives,r.heals,r.xp,r.mastery_points,r.ended_at,"
+        "COALESCE(u.level,0),COALESCE(pm.prestige,0),COALESCE(NULLIF(pc.title,''), NULLIF(u.title,''), ''),"
+        "(SELECT COUNT(*) FROM player_achievements a WHERE a.user_id=r.user_id) "
+        "FROM personal_match_reports r LEFT JOIN users u ON u.id=r.user_id "
+        "LEFT JOIN player_meta pm ON pm.user_id=r.user_id "
+        "LEFT JOIN player_cosmetics pc ON pc.player=r.user_id "
+        "WHERE r.user_id=? ORDER BY r.ended_at DESC, r.id DESC LIMIT 1;";
     if (sqlite3_prepare_v2(db, sql, -1, &st, nullptr) != SQLITE_OK) return false;
     sqlite3_bind_int(st, 1, userId);
     bool ok = false;
     if (sqlite3_step(st) == SQLITE_ROW) {
-        char buf[420];
+        char buf[460];
         const char* map = reinterpret_cast<const char*>(sqlite3_column_text(st, 0));
-        std::snprintf(buf, sizeof(buf), "MATCH REPORT [%s]: K %d D %d A %d | shots %d hits %d HS %d | objectives %d revives %d heals %d | XP %d | mastery +%d | ended %lld",
-            map ? map : "unknown", sqlite3_column_int(st, 2), sqlite3_column_int(st, 3),
-            sqlite3_column_int(st, 4), sqlite3_column_int(st, 6), sqlite3_column_int(st, 7),
-            sqlite3_column_int(st, 5), sqlite3_column_int(st, 8), sqlite3_column_int(st, 9),
-            sqlite3_column_int(st, 10), sqlite3_column_int(st, 11), sqlite3_column_int(st, 12),
-            static_cast<long long>(sqlite3_column_int64(st, 13)));
+        const char* title = reinterpret_cast<const char*>(sqlite3_column_text(st, 15));
+        const int shots = sqlite3_column_int(st, 5), hits = sqlite3_column_int(st, 6);
+        const int acc = shots > 0 ? (std::clamp)(hits * 100 / shots, 0, 100) : -1;
+        char accBuf[16];
+        if (acc >= 0) std::snprintf(accBuf, sizeof(accBuf), "%d%%", acc); else std::snprintf(accBuf, sizeof(accBuf), "n/a");
+        std::snprintf(buf, sizeof(buf),
+            "MATCH REPORT [%s]: K %d D %d A %d | acc %s HS %d | objectives %d revives %d heals %d | XP %d | mastery +%d | rank level %d prestige %d | title %s | achievements %d",
+            map ? map : "unknown", sqlite3_column_int(st, 1), sqlite3_column_int(st, 2),
+            sqlite3_column_int(st, 3), accBuf, sqlite3_column_int(st, 4),
+            sqlite3_column_int(st, 7), sqlite3_column_int(st, 8), sqlite3_column_int(st, 9),
+            sqlite3_column_int(st, 10), sqlite3_column_int(st, 11), sqlite3_column_int(st, 13),
+            sqlite3_column_int(st, 14), (title && *title) ? title : "none", sqlite3_column_int(st, 16));
         out = buf;
         ok = true;
     }

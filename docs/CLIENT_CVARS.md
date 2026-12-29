@@ -237,11 +237,13 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitKillCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Private death camera; server authorization required. |
 | `cg_parazitKillCamCinematic` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Allow full-screen cinematic Kill Cam 3.0 rendering when server mode is 3 (0/1). |
 | `cg_parazitKillCamExtended` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show extended Kill Cam 3.0 metadata (weapon, hit location, distance, attacker HP). |
+| `cg_parazitKillCamPerspective` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitKillCamSkip` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | One-shot skip request used by parazit_killcam_skip (consumed automatically). |
 | `cg_parazitKillCamSlowMo` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Client Kill Cam 3.0 slow-motion preference (0/1). |
 | `cg_parazitKillDetails` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Kill details display. |
 | `cg_parazitKillFeedAnim` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Animated kill feed. |
 | `cg_parazitKillFeedAnimTime` | `200` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `200` | Kill feed animation duration in ms. |
+| `cg_parazitMedicIndicators` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitMissileCamTypes` | `47` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `47` | Projectile camera mask; server authorization required. |
 | `cg_parazitMuzzleFlash` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra muzzle lighting. |
 | `cg_parazitObjectiveCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Limbo objective camera; server authorization required. |
@@ -258,6 +260,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitSniperBreath` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitSoundDebug` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitSpectatorInfo` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show followed-player information overlay while spectating (0 off, 1 on). |
+| `cg_parazitSpectatorSmoothing` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitSupportCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Support request inset. |
 | `cg_parazitSuppression` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Visual suppression from nearby hostile impacts. |
 | `cg_parazitSuppressionScale` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Visual suppression accessibility scale percent (25-150). |
@@ -265,6 +268,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitTracerHD` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Optional original high-definition tracer gradient; stock tracer visibility rules and dimensions remain unchanged. |
 | `cg_parazitWeaponRecoil` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Enhanced local view recoil. |
 | `cg_parazitWeaponStatsHUD` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Enable server-authoritative weapon statistics HUD overlay (0/1). |
+| `cg_parazitWeaponStatsHUDAlign` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitWeaponStatsHUDOpacity` | `85` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Weapon statistics HUD opacity percent (0-100). |
 | `cg_parazitWeaponStatsHUDScale` | `1.0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Weapon statistics HUD scale (0.5-2.0). |
 | `cg_parazitWeaponStatsHUDX` | `4` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Weapon statistics HUD horizontal position percent (0-100, default 4). |

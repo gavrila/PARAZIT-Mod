@@ -589,7 +589,8 @@ void samplePlayerStatistics() {
     if (level.time < nextStatisticsSample) return;
     nextStatisticsSample = level.time + 1000;
     const bool playing = statisticsEnabled() && cvars::gameState.ivalue == GS_PLAYING;
-    for (int slot = 0; slot < level.maxclients; ++slot) samplePlayer(slot, playing);
+    const int maxSlots = (std::clamp)(level.maxclients, 0, MAX_CLIENTS);
+    for (int slot = 0; slot < maxSlots; ++slot) samplePlayer(slot, playing);
     // Keep counters in memory during combat; persist once an hour or at
     // explicit round/shutdown/manual-backup boundaries. Retry a failed batch
     // after one minute without dropping counters.
@@ -604,7 +605,8 @@ void finishPlayerStatistics(int winningTeam) {
         MatchRecord record;
     };
     std::vector<FinishedMatch> finished;
-    for (int slot = 0; slot < level.maxclients; ++slot) {
+    const int maxSlots = (std::clamp)(level.maxclients, 0, MAX_CLIENTS);
+    for (int slot = 0; slot < maxSlots; ++slot) {
         samplePlayer(slot, cvars::gameState.ivalue == GS_PLAYING);
         const int user = authenticatedPlayerId(slot);
         const auto& client = level.clients[slot];

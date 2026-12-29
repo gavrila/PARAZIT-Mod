@@ -429,7 +429,8 @@ void onMatchFinished(int winningTeam) {
         int elo[2][MAX_CLIENTS] = {};
         int playerCount[2] = {};
         int eloSum[2] = {};
-        for (int slot = 0; slot < level.maxclients; ++slot) {
+        const int maxSlots = (std::clamp)(level.maxclients, 0, MAX_CLIENTS);
+        for (int slot = 0; slot < maxSlots; ++slot) {
             const int user = authenticatedPlayerId(slot);
             if (!user) continue;
             const int team = level.clients[slot].sess.sessionTeam;
@@ -440,7 +441,7 @@ void onMatchFinished(int winningTeam) {
             eloSum[team] += eloValue;
             ++playerCount[team];
         }
-        for (int slot = 0; slot < level.maxclients; ++slot) {
+        for (int slot = 0; slot < maxSlots; ++slot) {
             const int user = authenticatedPlayerId(slot);
             if (!user) continue;
             const auto& client = level.clients[slot];

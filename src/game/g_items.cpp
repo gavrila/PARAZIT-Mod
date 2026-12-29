@@ -14,6 +14,7 @@
 #include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/parazit_ammo_drop_rules.h>
+#include <game/g_parazit.h>
 
 #include <omnibot/et/g_etbot_interface.h>
 
@@ -687,6 +688,8 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 		// if LT isn't giving ammo to self or another LT or the enemy, give him some props
 		if( other->client->ps.stats[STAT_PLAYER_CLASS] != PC_FIELDOPS ) {
 			if ( ent->parent && ent->parent->client && other->client->sess.sessionTeam == ent->parent->client->sess.sessionTeam ) {
+				if ( ent->parent != other )
+					G_ParazitCompetitiveOnSupport(ent->parent, 3, 1); // ammo pack provided to a teammate
 				if (!(ent->parent->client->PCSpecialPickedUpCount % LT_SPECIAL_PICKUP_MOD)) {
 					AddScore(ent->parent, WOLF_AMMO_UP);
 					if(ent->parent && ent->parent->client) {
@@ -927,10 +930,16 @@ int Pickup_Health (gentity_t *ent, gentity_t *other) {
 		return -1;
 	}
 
+	const int healthBefore = other->health;
 	// Credit healing only when the pack will actually restore health.
 	if (other->client->ps.stats[STAT_PLAYER_CLASS] != PC_MEDIC && ent->parent &&
 		ent->parent->client &&
 		other->client->sess.sessionTeam == ent->parent->client->sess.sessionTeam) {
+		if (ent->parent != other) {
+			const int healAmount = (std::max)(0, (std::min)(max, healthBefore + ent->item->quantity) - healthBefore);
+			if (healAmount > 0)
+				G_ParazitCompetitiveOnSupport(ent->parent, 2, healAmount); // health pack healing provided
+		}
 		if (!(ent->parent->client->PCSpecialPickedUpCount % MEDIC_SPECIAL_PICKUP_MOD)) {
 			AddScore(ent->parent, WOLF_HEALTH_UP);
 			G_LogPrintf("Health_Pack: %d %d\n", (int)(ent->parent - g_entities),

@@ -3,6 +3,7 @@
 #include "parazit_combat_rewards.h"
 #include "parazit_best_kill_rules.h"
 #include "parazit_roadmap_rules.h"
+#include <game/g_parazit.h>
 
 static void ParazitFormatCombatName(char *output, size_t outputSize, const char *input) {
 	Q_strncpyz(output, input ? input : "", outputSize);
@@ -539,6 +540,7 @@ void G_ProcessKillAssistance( gentity_t *victim, gentity_t *killer, int meansOfD
 
 		if (xpAward > 0) {
 			parazit::recordPlayerAssist(i);
+			G_ParazitCompetitiveOnAssist(i);
 		}
 
 		// Send notification to the assistant (using xassist command for top notification area)

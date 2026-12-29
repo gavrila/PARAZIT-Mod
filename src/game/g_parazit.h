@@ -300,13 +300,15 @@ bool G_ParazitCompetitiveChat(int slot, const char* text);
 void G_ParazitCompetitiveOnKill(gentity_t* attacker, gentity_t* victim, int mod, bool headshot, int distanceUnits);
 void G_ParazitCompetitiveOnObjective(gentity_t* actor, int objectiveEvent);
 void G_ParazitCompetitiveOnSupport(gentity_t* actor, int kind, int amount);
+void G_ParazitCompetitiveOnAssist(int slot);
 void G_ParazitCompetitiveRoundEnd(int winningTeam, int status);
 void G_ParazitCompetitiveInit();
 void G_ParazitCompetitiveStatus();
 void G_ParazitCompetitiveOnFrame();
 bool G_ParazitCompetitiveAllowEffect(bool highPriority);
 bool G_ParazitScoreExtraForSlot(int slot, int& accuracy, int& headshots, int& objectives,
-                                  int& revives, int& support, int& prestige);
+                                  int& revives, int& support, int& prestige,
+                                  int& assists, int& rank, std::string& title);
 void G_ParazitFunnyBotStatus();
 void G_ParazitFunnyBotTick();
 void G_ParazitFunnyBotRoundEnd(int winningTeam);

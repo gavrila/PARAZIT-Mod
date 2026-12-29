@@ -1832,10 +1832,11 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 	// update cvars
 	CG_UpdateCvars();
 
-	// PARAZIT-Mod 4.2.0: re-assert interactive editor event handling after the
-	// console/menu closes. Opening an editor from the console sets the client
-	// cvar while the console owns the key catcher; closing the console clears
-	// the catcher and would otherwise leave mouse buttons undelivered.
+	// PARAZIT-Mod 4.2.0: keep only our interactive editor event handling
+	// armed after the console/menu closes. Never touch the Cgame catcher for
+	// other Cgame events (notably the stock Limbo Menu, CGAME_EVENT_GAMEVIEW):
+	// clearing KEYCATCH_CGAME there breaks legacy Limbo mouse/keyboard input and
+	// ESC handling on ET Legacy clients.
 	{
 		const int catcher = trap_Key_GetCatcher();
 		if (!(catcher & (KEYCATCH_UI | KEYCATCH_CONSOLE | KEYCATCH_MESSAGE))) {
@@ -1847,13 +1848,9 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 				CG_ParazitHudEditorToggle(false);
 			} else if ((int)cgs.eventHandling == CGAME_EVENT_CROSSHAIREDITOR) {
 				CG_ParazitCrosshairEditorToggle(false);
-			} else if (catcher == KEYCATCH_CGAME) {
-				// Release a stale Cgame catcher after an editor closes so normal
-				// key binds (+scores etc.) work again.
-				trap_Key_SetCatcher(0);
 			}
 			// Console close clears the engine key catcher even though the client
-			// event stays active; re-arm it without disturbing the cursor position.
+			// editor event stays active; re-arm it without disturbing the cursor.
 			if (((int)cgs.eventHandling == CGAME_EVENT_HUDEDITOR ||
 			     (int)cgs.eventHandling == CGAME_EVENT_CROSSHAIREDITOR) &&
 			    !(catcher & KEYCATCH_CGAME)) {

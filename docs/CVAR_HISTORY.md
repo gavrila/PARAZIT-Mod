@@ -328,11 +328,13 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
 | `cg_parazitkillcamcinematic` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitkillcamextended` | — | — | — | — | — | — | — | `1` |
+| `cg_parazitkillcamperspective` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitkillcamskip` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitkillcamslowmo` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitkilldetails` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitkillfeedanim` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitkillfeedanimtime` | — | — | — | — | — | — | `200` | `200` |
+| `cg_parazitmedicindicators` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitmissilecamtypes` | — | — | `47` | `47` | `47` | `47` | `47` | `47` |
 | `cg_parazitmuzzleflash` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -350,6 +352,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitsniperbreath` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitsounddebug` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitspectatorinfo` | — | — | — | — | — | — | — | `0` |
+| `cg_parazitspectatorsmoothing` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitsupportcam` | — | — | — | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitsuppression` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitsuppressionscale` | — | — | — | — | — | — | — | `100` |
@@ -357,6 +360,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazittracerhd` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitweaponrecoil` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitweaponstatshud` | — | — | — | — | — | — | — | `0` |
+| `cg_parazitweaponstatshudalign` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitweaponstatshudopacity` | — | — | — | — | — | — | — | `85` |
 | `cg_parazitweaponstatshudscale` | — | — | — | — | — | — | — | `1.0` |
 | `cg_parazitweaponstatshudx` | — | — | — | — | — | — | — | `4` |

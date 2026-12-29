@@ -2899,6 +2899,25 @@ static parazit::HudLayout CG_EditorReadLayout(int element) {
     if (!parazit::ParseHudLayout(raw, l)) l = parazit::HudLayout{};
     return l;
 }
+static parazit::HudLayout CG_EditorReadEditableLayout(int element) {
+    auto l = CG_EditorReadLayout(element);
+    if (!l.custom() && element >= 0 && element < 7) {
+        l = parazit::HudLayout{};
+        l.position = 10;
+        l.x = static_cast<int>(std::lround(kHudEditorDefaultX[element]));
+        l.y = static_cast<int>(std::lround(kHudEditorDefaultY[element]));
+    }
+    return l;
+}
+static void CG_EditorWriteLayout(int element, parazit::HudLayout l) {
+    if (element < 0 || element >= 7) return;
+    l.position = 10;
+    l = parazit::NormalizeHudLayout(l);
+    char out[128];
+    Com_sprintf(out, sizeof(out), "%d %d %d %d %d %d %d %d %d %d",
+        l.position, l.x, l.y, l.scale, l.opacity, l.duration, l.maxLines, l.spacing, l.alignment, l.enabled);
+    trap_Cvar_Set(kHudEditorCvars[element], out);
+}
 static void CG_EditorGetAnchor(int element, float& xPct, float& yPct) {
     if (element == 7) {
         xPct = (std::clamp)(cg_parazitWeaponStatsHUDX.integer, 0, 100);
@@ -2917,13 +2936,42 @@ static void CG_EditorSetAnchor(int element, float xPct, float yPct) {
         trap_Cvar_Set("cg_parazitWeaponStatsHUDY", va("%d", static_cast<int>(yPct)));
         return;
     }
-    auto l = CG_EditorReadLayout(element);
+    auto l = CG_EditorReadEditableLayout(element);
     l.position = 10;
     l.x = static_cast<int>(xPct); l.y = static_cast<int>(yPct);
-    char out[128];
-    Com_sprintf(out, sizeof(out), "%d %d %d %d %d %d %d %d %d %d",
-        l.position, l.x, l.y, l.scale, l.opacity, l.duration, l.maxLines, l.spacing, l.alignment, l.enabled);
-    trap_Cvar_Set(kHudEditorCvars[element], out);
+    CG_EditorWriteLayout(element, l);
+}
+static int CG_EditorScaleMin(int element) { return element == 7 ? 50 : 25; }
+static void CG_EditorGetProps(int element, int& scale, int& opacity, int& alignment, int& enabled) {
+    if (element == 7) {
+        scale = (std::clamp)(static_cast<int>(std::lround(cg_parazitWeaponStatsHUDScale.value * 100.f)), 50, 200);
+        opacity = (std::clamp)(cg_parazitWeaponStatsHUDOpacity.integer, 0, 100);
+        alignment = (std::clamp)(cg_parazitWeaponStatsHUDAlign.integer, 0, 3);
+        enabled = cg_parazitWeaponStatsHUD.integer ? 1 : 0;
+        return;
+    }
+    const auto l = CG_EditorReadEditableLayout(element);
+    scale = (std::clamp)(l.scale, 25, 200);
+    opacity = (std::clamp)(l.opacity, 0, 100);
+    alignment = (std::clamp)(l.alignment, 0, 3);
+    enabled = l.enabled ? 1 : 0;
+}
+static void CG_EditorApplyProps(int element, int scale, int opacity, int alignment, int enabled) {
+    const int smin = CG_EditorScaleMin(element);
+    scale = (std::clamp)(scale, smin, 200);
+    opacity = (std::clamp)(opacity, 0, 100);
+    alignment = (std::clamp)(alignment, 0, 3);
+    if (element == 7) {
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDScale", va("%.2f", scale / 100.f));
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDOpacity", va("%d", opacity));
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDAlign", va("%d", alignment));
+        trap_Cvar_Set("cg_parazitWeaponStatsHUD", enabled ? "1" : "0");
+        return;
+    }
+    auto l = CG_EditorReadEditableLayout(element);
+    l.position = 10;
+    l.scale = scale; l.opacity = opacity; l.alignment = alignment; l.enabled = enabled ? 1 : 0;
+    CG_EditorWriteLayout(element, l);
 }
 static void CG_EditorResetAnchor(int element) {
     if (element == 7) {
@@ -2931,9 +2979,82 @@ static void CG_EditorResetAnchor(int element) {
         trap_Cvar_Set("cg_parazitWeaponStatsHUDY", "62");
         trap_Cvar_Set("cg_parazitWeaponStatsHUDScale", "1.0");
         trap_Cvar_Set("cg_parazitWeaponStatsHUDOpacity", "85");
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDAlign", "0");
+        trap_Cvar_Set("cg_parazitWeaponStatsHUD", "0");
         return;
     }
     if (element >= 0 && element < 7) trap_Cvar_Set(kHudEditorCvars[element], "");
+}
+static void CG_EditorResetAll(void) {
+    for (int i = 0; i < 8; ++i) CG_EditorResetAnchor(i);
+}
+static const char* CG_HudEditorSample(int element) {
+    switch (element) {
+        case 0: return "Kill feed: Enemy was killed by Ally's MP40";
+        case 1: return "Objective: Allies captured Forward Bunker";
+        case 2: return "Center print: You are wounded - waiting for a medic";
+        case 3: return "Notification: +10 XP";
+        case 4: return "Chat: [Allies] Player: Cover me!";
+        case 5: return "Announcement: Axis captured the Depot Yard";
+        case 6: return "Personal: You killed Enemy (HEADSHOT)";
+        case 7: return "MP40 | Bronze 10% | K 3 | Acc 42% | HS 1";
+        default: return "";
+    }
+}
+static const char* CG_HudEditorAlignName(int alignment) {
+    switch ((std::clamp)(alignment, 0, 3)) {
+        case 1: return "LEFT";
+        case 2: return "CENTER";
+        case 3: return "RIGHT";
+        default: return "AUTO";
+    }
+}
+static void CG_EditorCycleAlignment(int element) {
+    int scale = 0, opacity = 0, alignment = 0, enabled = 0;
+    CG_EditorGetProps(element, scale, opacity, alignment, enabled);
+    CG_EditorApplyProps(element, scale, opacity, (alignment + 1) % 4, enabled);
+}
+static void CG_EditorToggleVisible(int element) {
+    int scale = 0, opacity = 0, alignment = 0, enabled = 0;
+    CG_EditorGetProps(element, scale, opacity, alignment, enabled);
+    CG_EditorApplyProps(element, scale, opacity, alignment, enabled ? 0 : 1);
+}
+static void CG_HudEditorButtonRect(int id, float& x, float& y, float& w, float& h) {
+    switch (id) {
+        case 0: x = 52.f;  y = 388.f; w = 20.f;  h = 16.f; return;
+        case 1: x = 112.f; y = 388.f; w = 20.f;  h = 16.f; return;
+        case 2: x = 196.f; y = 388.f; w = 20.f;  h = 16.f; return;
+        case 3: x = 254.f; y = 388.f; w = 20.f;  h = 16.f; return;
+        case 4: x = 284.f; y = 388.f; w = 90.f;  h = 16.f; return;
+        case 5: x = 380.f; y = 388.f; w = 92.f;  h = 16.f; return;
+        case 6: x = 478.f; y = 388.f; w = 76.f;  h = 16.f; return;
+        case 7: x = 10.f;  y = 410.f; w = 140.f; h = 18.f; return;
+        case 8: x = 560.f; y = 388.f; w = 76.f;  h = 16.f; return;
+        default: x = y = w = h = 0.f; return;
+    }
+}
+static bool CG_HudEditorButtonAt(float cx, float cy, int& id) {
+    for (int i = 0; i <= 8; ++i) {
+        float x, y, w, h; CG_HudEditorButtonRect(i, x, y, w, h);
+        if (cx >= x && cx <= x + w && cy >= y && cy <= y + h) { id = i; return true; }
+    }
+    return false;
+}
+static void CG_HudEditorApplyButton(int id, int selected) {
+    int scale = 0, opacity = 0, alignment = 0, enabled = 0;
+    CG_EditorGetProps(selected, scale, opacity, alignment, enabled);
+    switch (id) {
+        case 0: CG_EditorApplyProps(selected, scale - 10, opacity, alignment, enabled); break;
+        case 1: CG_EditorApplyProps(selected, scale + 10, opacity, alignment, enabled); break;
+        case 2: CG_EditorApplyProps(selected, scale, opacity - 10, alignment, enabled); break;
+        case 3: CG_EditorApplyProps(selected, scale, opacity + 10, alignment, enabled); break;
+        case 4: CG_EditorCycleAlignment(selected); break;
+        case 5: CG_EditorToggleVisible(selected); break;
+        case 6: CG_EditorResetAll(); break;
+        case 7: CG_EditorResetAnchor(selected); break;
+        case 8: CG_ParazitHudEditorToggle(false); break;
+        default: break;
+    }
 }
 void CG_ParazitHudEditorToggle(bool enable) {
     trap_Cvar_Set("cg_parazitHudEditor", enable ? "1" : "0");
@@ -2966,20 +3087,55 @@ void CG_ParazitHudEditorKey(int key, qboolean down) {
     if (cgs.eventHandling != CGAME_EVENT_HUDEDITOR) return;
     if (key == K_ESCAPE && down) { CG_ParazitHudEditorToggle(false); return; }
     if (key == K_F11 && down) { trap_SendConsoleCommand("screenshot\n"); return; }
+    const int selected = (std::clamp)(cg.parazitEditor.hudSelected, 0, 7);
     if (key == K_TAB && down) {
         cg.parazitEditor.hudSelected = (cg.parazitEditor.hudSelected + 1) % 8;
         cg.parazitEditor.hudDragging = false;
         return;
     }
     if (key == 'r' || key == 'R') {
-        if (down) CG_EditorResetAnchor((std::clamp)(cg.parazitEditor.hudSelected, 0, 7));
+        if (down) CG_EditorResetAnchor(selected);
         return;
     }
-    const int selected = (std::clamp)(cg.parazitEditor.hudSelected, 0, 7);
+    if (key == 'x' || key == 'X') {
+        if (down) CG_EditorResetAll();
+        return;
+    }
+    if (key == 'a' || key == 'A') {
+        if (down) CG_EditorCycleAlignment(selected);
+        return;
+    }
+    if (key == 'v' || key == 'V') {
+        if (down) CG_EditorToggleVisible(selected);
+        return;
+    }
+    if (key == '[' || key == ']') {
+        if (down) {
+            int scale = 0, opacity = 0, alignment = 0, enabled = 0;
+            CG_EditorGetProps(selected, scale, opacity, alignment, enabled);
+            CG_EditorApplyProps(selected, scale + (key == ']' ? 10 : -10), opacity, alignment, enabled);
+        }
+        return;
+    }
+    if (key == '-' || key == '=') {
+        if (down) {
+            int scale = 0, opacity = 0, alignment = 0, enabled = 0;
+            CG_EditorGetProps(selected, scale, opacity, alignment, enabled);
+            CG_EditorApplyProps(selected, scale, opacity + (key == '=' ? 10 : -10), alignment, enabled);
+        }
+        return;
+    }
     if (key == K_MOUSE1) {
         if (down) {
             const float cursorX = static_cast<float>(cgs.cursorX) * 640.f / Ccg_WideX(640);
             const float cursorY = static_cast<float>(cgs.cursorY);
+            int button = -1;
+            if (CG_HudEditorButtonAt(cursorX, cursorY, button)) {
+                cg.parazitEditor.hudDragging = false;
+                CG_HudEditorApplyButton(button, selected);
+                return;
+            }
+            if (cursorY >= 382.f) return; // control panel owns clicks over this strip
             int hit = -1; float best = 1e9f;
             for (int i = 0; i < 8; ++i) {
                 float xPct, yPct; CG_EditorGetAnchor(i, xPct, yPct);
@@ -3003,7 +3159,7 @@ void CG_ParazitHudEditorKey(int key, qboolean down) {
     }
     if (!down) return;
     float xPct, yPct; CG_EditorGetAnchor(selected, xPct, yPct);
-    float step = 1.f;
+    const float step = 1.f;
     if (key == K_LEFTARROW) xPct -= step;
     else if (key == K_RIGHTARROW) xPct += step;
     else if (key == K_UPARROW) yPct -= step;
@@ -3022,8 +3178,8 @@ void CG_DrawParazitHudEditor(void) {
     vec4_t white = {0.94f, 0.96f, 1.f, 0.96f};
     vec4_t soft = {0.72f, 0.80f, 0.90f, 0.92f};
     CG_FillRectRGBA(0.f, 0.f, SCREEN_WIDTH, 24.f, 0.04f, 0.05f, 0.07f, 0.94f);
-    CG_DrawStringExt(10, 5, "PARAZIT HUD EDITOR 4.2.0  -  DRAG ELEMENTS (5% GRID)  -  TAB NEXT  -  R RESET  -  ESC CLOSE",
-        white, qfalse, qtrue, 6, 10, 86);
+    CG_DrawStringExt(10, 6, "PARAZIT HUD EDITOR 4.2.0  -  DRAG (5% GRID)  -  LIVE PREVIEW  -  TAB NEXT  -  ESC CLOSE",
+        white, qfalse, qtrue, 5, 9, 120);
     for (int i = 0; i < 8; ++i) {
         float xPct, yPct; CG_EditorGetAnchor(i, xPct, yPct);
         const float ax = xPct * 6.4f, ay = yPct * 4.8f;
@@ -3031,7 +3187,7 @@ void CG_DrawParazitHudEditor(void) {
         const bool selected = i == cg.parazitEditor.hudSelected;
         vec4_t box = {0.08f, 0.12f, 0.18f, selected ? 0.92f : 0.72f};
         const float boxX = (std::clamp)(ax - w * 0.5f, 4.f, SCREEN_WIDTH - w - 4.f);
-        const float boxY = (std::clamp)(ay - h * 0.5f, 28.f, SCREEN_HEIGHT - 34.f - h);
+        const float boxY = (std::clamp)(ay - h * 0.5f, 28.f, 378.f - h);
         CG_FillRect(boxX, boxY, w, h, box);
         CG_DrawRect_FixedBorder(boxX, boxY, w, h, selected ? 2 : 1, selected ? gold : soft);
         if (std::fabs(boxX - (ax - w * 0.5f)) > 1.f || std::fabs(boxY - (ay - h * 0.5f)) > 1.f) {
@@ -3039,18 +3195,88 @@ void CG_DrawParazitHudEditor(void) {
             CG_FillRect(ax - 3.f, ay - 3.f, 6.f, 6.f, anchorColor);
         }
         char label[96];
-        if (i == 7) Com_sprintf(label, sizeof(label), "%s (%d%%,%d%%)", kHudEditorNames[i], static_cast<int>(xPct), static_cast<int>(yPct));
-        else Com_sprintf(label, sizeof(label), "%s (%d%%,%d%%)", kHudEditorNames[i], static_cast<int>(xPct), static_cast<int>(yPct));
+        Com_sprintf(label, sizeof(label), "%s (%d%%,%d%%)", kHudEditorNames[i],
+            static_cast<int>(xPct), static_cast<int>(yPct));
         CG_DrawStringExt(static_cast<int>(boxX) + 5, static_cast<int>(boxY) + 8.f, label,
             selected ? gold : white, qfalse, qtrue, 5, 9, 30);
     }
-    CG_FillRectRGBA(0.f, SCREEN_HEIGHT - 28.f, SCREEN_WIDTH, 28.f, 0.04f, 0.05f, 0.07f, 0.94f);
-    CG_DrawStringExt(10, SCREEN_HEIGHT - 23.f,
-        "Drag elements with mouse (5% grid). TAB next, R reset, arrows nudge, ESC close. Local saved preferences.",
-        soft, qfalse, qtrue, 5, 8, 108);
-    CG_DrawStringExt(10, SCREEN_HEIGHT - 12.f,
-        "Editable: 7 HUD message layouts + weapon stats HUD. No server override, no aim assistance.",
-        soft, qfalse, qtrue, 5, 8, 108);
+    // Live preview of the selected element at its final HUD position using
+    // saved scale, opacity, alignment and visibility state.
+    for (int i = 0; i < 8; ++i) {
+        if (i != (std::clamp)(cg.parazitEditor.hudSelected, 0, 7)) continue;
+        float xPct, yPct; CG_EditorGetAnchor(i, xPct, yPct);
+        int scale = 0, opacity = 0, alignment = 0, enabled = 0;
+        CG_EditorGetProps(i, scale, opacity, alignment, enabled);
+        const float visAlpha = enabled ? 1.f : 0.30f;
+        if (i < 7) {
+            parazit::HudLayout pv{};
+            pv.position = 10;
+            pv.x = (std::clamp)(static_cast<int>(std::lround(xPct / 5.f)) * 5, 0, 100);
+            pv.y = (std::clamp)(static_cast<int>(std::lround(yPct / 5.f)) * 5, 0, 100);
+            pv.scale = scale; pv.opacity = opacity; pv.alignment = alignment; pv.enabled = 1;
+            CG_DrawHudRow(pv, CG_HudEditorSample(i), 0, visAlpha, 0, 1, 1.0f);
+        } else {
+            const float sc = (std::clamp)(scale / 100.f, 0.5f, 2.f);
+            const float op = (std::clamp)(opacity, 0, 100) / 100.f * visAlpha;
+            const int cw = (std::max)(5, static_cast<int>(6.f * sc + 0.5f));
+            const int ch = (std::max)(8, static_cast<int>(10.f * sc + 0.5f));
+            const char* sample = CG_HudEditorSample(7);
+            const int chars = (std::min)(120, CG_DrawStrlen(sample));
+            const float textW = chars * cw;
+            float px = xPct * 6.4f, py = yPct * 4.8f;
+            if (alignment == 2) px -= textW * 0.5f;
+            else if (alignment == 3) px -= textW;
+            px = (std::clamp)(px, 4.f, SCREEN_WIDTH - textW - 4.f);
+            py = (std::clamp)(py, 26.f, 378.f - ch);
+            vec4_t bg = {0.04f, 0.05f, 0.07f, 0.72f * op};
+            CG_FillRect(px - 3.f, py - 2.f, textW + 6.f, ch + 4.f, bg);
+            vec4_t color = {0.92f, 0.94f, 1.f, op};
+            CG_DrawStringExt(static_cast<int>(px), static_cast<int>(py), sample, color, qfalse, qtrue, cw, ch, 120);
+        }
+    }
+    // Bottom control panel.
+    CG_FillRectRGBA(0.f, 382.f, SCREEN_WIDTH, SCREEN_HEIGHT - 382.f, 0.04f, 0.05f, 0.07f, 0.95f);
+    CG_FillRectRGBA(0.f, 382.f, SCREEN_WIDTH, 1.f, 0.35f, 0.45f, 0.58f, 0.9f);
+    const int selected = (std::clamp)(cg.parazitEditor.hudSelected, 0, 7);
+    int scale = 0, opacity = 0, alignment = 0, enabled = 0;
+    CG_EditorGetProps(selected, scale, opacity, alignment, enabled);
+    for (int i = 0; i <= 8; ++i) {
+        float x, y, w, h; CG_HudEditorButtonRect(i, x, y, w, h);
+        CG_FillRectRGBA(x, y, w, h, 0.12f, 0.18f, 0.26f, 0.96f);
+        CG_DrawRect_FixedBorder(x, y, w, h, 1, i == 8 ? gold : soft);
+    }
+    CG_DrawStringExt(10, 392, "SCALE", soft, qfalse, qtrue, 4, 8, 10);
+    CG_DrawStringExt(55, 392, "-", white, qfalse, qtrue, 6, 9, 2);
+    CG_DrawStringExt(75, 392, va("%d%%", scale), gold, qfalse, qtrue, 4, 8, 6);
+    CG_DrawStringExt(115, 392, "+", white, qfalse, qtrue, 6, 9, 2);
+    CG_DrawStringExt(144, 392, "OPACITY", soft, qfalse, qtrue, 4, 8, 10);
+    CG_DrawStringExt(199, 392, "-", white, qfalse, qtrue, 6, 9, 2);
+    CG_DrawStringExt(221, 392, va("%d%%", opacity), gold, qfalse, qtrue, 4, 8, 6);
+    CG_DrawStringExt(257, 392, "+", white, qfalse, qtrue, 6, 9, 2);
+    {
+        char buf[64];
+        Com_sprintf(buf, sizeof(buf), "ALIGN %s", CG_HudEditorAlignName(alignment));
+        CG_DrawStringExt(292, 392, buf, white, qfalse, qtrue, 4, 8, 14);
+        Com_sprintf(buf, sizeof(buf), "VISIBLE %s", enabled ? "ON" : "OFF");
+        CG_DrawStringExt(388, 392, buf, enabled ? white : soft, qfalse, qtrue, 4, 8, 14);
+    }
+    CG_DrawStringExt(487, 392, "RESET ALL", white, qfalse, qtrue, 4, 8, 12);
+    CG_DrawStringExt(568, 392, "CLOSE", white, qfalse, qtrue, 4, 8, 8);
+    CG_DrawStringExt(18, 414, "RESET ELEMENT", white, qfalse, qtrue, 4, 8, 18);
+    CG_DrawStringExt(160, 415, "TAB next | ARROWS nudge | [ ] scale | - = opacity | A align | V visible | R reset | X reset all",
+        soft, qfalse, qtrue, 4, 7, 118);
+    {
+        float sx = 0.f, sy = 0.f; CG_EditorGetAnchor(selected, sx, sy);
+        char info[160];
+        Com_sprintf(info, sizeof(info), "SELECTED: %s | %d%%,%d%% | scale %d%% | opacity %d%% | align %s | %s",
+            kHudEditorNames[selected], static_cast<int>(sx + 0.5f), static_cast<int>(sy + 0.5f),
+            scale, opacity, CG_HudEditorAlignName(alignment), enabled ? "visible" : "hidden");
+        CG_DrawStringExt(10, 438, info, gold, qfalse, qtrue, 4, 8, 76);
+    }
+    CG_DrawStringExt(10, 454, "Live preview renders at each anchor. Edits save immediately to local client CVARs (5% grid).",
+        soft, qfalse, qtrue, 4, 7, 100);
+    CG_DrawStringExt(10, 466, "7 HUD message layouts + weapon stats HUD. ESC closes and restores gameplay input.",
+        soft, qfalse, qtrue, 4, 7, 100);
     CG_DrawPic(cgDC.cursorx - 12.f, cgDC.cursory - 12.f, 24.f, 24.f, cgs.media.cursorIcon);
 }
 
@@ -7216,7 +7442,8 @@ static void CG_DrawWeaponStatsHud( void ) {
         vec4_t info = {0.95f, 0.85f, 0.55f, 0.9f};
         CG_DrawStringExt(8, 8, "HUD EDITOR: cg_parazitWeaponStatsHUDX/Y (percent, 5% grid)", info, qfalse, qtrue, 6, 12, 64);
     }
-    if (!cg_parazitWeaponStatsHUD.integer || !cg_parazitWeaponHudText[0] || cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView) return;
+    if (!cg_parazitWeaponStatsHUD.integer || !cg_parazitWeaponHudText[0] ||
+        cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView || cg_parazitHudEditor.integer) return;
     float xPct = (std::clamp)(cg_parazitWeaponStatsHUDX.integer, 0, 100);
     float yPct = (std::clamp)(cg_parazitWeaponStatsHUDY.integer, 0, 100);
     if (cg_parazitHudEditor.integer) {
@@ -7228,14 +7455,77 @@ static void CG_DrawWeaponStatsHud( void ) {
     const int cw = (std::max)(4, static_cast<int>(6.f * scale + 0.5f));
     const int ch = (std::max)(8, static_cast<int>(12.f * scale + 0.5f));
     const int maxChars = 180 / (std::max)(1, cw / 6);
-    const int x = static_cast<int>(xPct * 6.4f);
-    const int y = static_cast<int>(yPct * 4.8f);
     const int textW = (std::min)(180, CG_DrawStrlen(cg_parazitWeaponHudText)) * cw;
+    float x = xPct * 6.4f;
+    const int y = static_cast<int>(yPct * 4.8f);
+    const int align = (std::clamp)(cg_parazitWeaponStatsHUDAlign.integer, 0, 3);
+    if (align == 2) x -= textW * 0.5f;
+    else if (align == 3) x -= static_cast<float>(textW);
+    x = (std::clamp)(x, 4.f, SCREEN_WIDTH - static_cast<float>(textW) - 4.f);
     vec4_t bg = {0.04f, 0.05f, 0.07f, 0.72f * opacity};
-    CG_FillRect(static_cast<float>(x) - 3.f, static_cast<float>(y) - 2.f,
+    CG_FillRect(x - 3.f, static_cast<float>(y) - 2.f,
         static_cast<float>(textW) + 6.f, static_cast<float>(ch) + 4.f, bg);
     vec4_t color = {0.92f, 0.94f, 1.f, opacity};
-    CG_DrawStringExt(x, y, cg_parazitWeaponHudText, color, qfalse, qtrue, cw, ch, maxChars);
+    CG_DrawStringExt(static_cast<int>(x), y, cg_parazitWeaponHudText, color, qfalse, qtrue, cw, ch, maxChars);
+}
+
+static void CG_DrawMedicIndicators( void ) {
+    if (!cg_parazitMedicIndicators.integer || cg_parazitHudEditor.integer || cg.showGameView ||
+        cg.demoPlayback || cg.mvTotalClients > 0 || !cg.snap) return;
+    const int updated = cg.parazitMedicIndUpdated;
+    if (updated <= 0 || cg.time < updated || cg.time - updated > 3000) return;
+    const auto& ps = cg.snap->ps;
+    if (ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
+        (ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) || ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) return;
+    const int count = (std::clamp)(cg.parazitMedicIndCount, 0, 4);
+    if (count <= 0) return;
+    const float screenWidth = Ccg_WideX(SCREEN_WIDTH);
+    float y = 210.f;
+    for (int i = 0; i < count; ++i) {
+        const auto& e = cg.parazitMedicInd[i];
+        if (e.slot < 0 || e.slot >= MAX_CLIENTS) continue;
+        const clientInfo_t& ci = cgs.clientinfo[e.slot];
+        if (!ci.infoValid || ci.team != ps.persistant[PERS_TEAM]) continue;
+        vec4_t color = {0.86f, 0.90f, 0.55f, 0.92f};
+        if (e.severity >= 2) { color[0] = 1.f; color[1] = 0.30f; color[2] = 0.26f; color[3] = 0.96f; }
+        else if (e.severity == 1) { color[0] = 1.f; color[1] = 0.68f; color[2] = 0.22f; color[3] = 0.96f; }
+        vec4_t bg = {0.03f, 0.05f, 0.08f, 0.72f};
+        CG_FillRect(10.f, y - 2.f, 230.f, 17.f, bg);
+        CG_FillRect(10.f, y - 2.f, 3.f, 17.f, color);
+        char line[128];
+        const char* name = ci.name[0] ? ci.name : "Teammate";
+        if (e.canRevive) {
+            Com_sprintf(line, sizeof(line), "REVIVE %s  %dm", name, e.distM);
+        } else {
+            Com_sprintf(line, sizeof(line), "%s  %d/%d HP  %s  %dm", name, e.health, e.maxHealth,
+                e.severity >= 1 ? "WOUNDED" : "LIGHT", e.distM);
+        }
+        CG_DrawSmallStringColor(16, y, line, color);
+        // Team-only on-screen marker for visible wounded/revivable teammates.
+        if (cg_entities[e.slot].currentValid) {
+            vec3_t pos;
+            VectorCopy(cg_entities[e.slot].lerpOrigin, pos);
+            pos[2] += 36.f;
+            vec2_t pt;
+            if (WorldToScreen(pos, pt) && cg.refdef.width > 0 && cg.refdef.height > 0) {
+                const float sx = pt[0] * screenWidth / cg.refdef.width;
+                const float sy = pt[1] * SCREEN_HEIGHT / cg.refdef.height;
+                if (sx > 10.f && sx < screenWidth - 10.f && sy > 10.f && sy < SCREEN_HEIGHT - 10.f) {
+                    vec4_t shadow = {0.f, 0.f, 0.f, 0.58f};
+                    CG_FillRect(sx - 9.f, sy - 9.f, 18.f, 18.f, shadow);
+                    CG_FillRect(sx - 9.f, sy - 9.f, 18.f, 2.f, color);
+                    CG_FillRect(sx - 9.f, sy + 7.f, 18.f, 2.f, color);
+                    CG_FillRect(sx - 9.f, sy - 7.f, 2.f, 14.f, color);
+                    CG_FillRect(sx + 7.f, sy - 7.f, 2.f, 14.f, color);
+                    char dist[24];
+                    if (e.canRevive) Com_sprintf(dist, sizeof(dist), "REVIVE %dm", e.distM);
+                    else Com_sprintf(dist, sizeof(dist), "%dHP %dm", e.health, e.distM);
+                    CG_DrawSmallStringColor(static_cast<int>(sx) + 11, static_cast<int>(sy) - 5, dist, color);
+                }
+            }
+        }
+        y += 20.f;
+    }
 }
 
 static void CG_Draw2D( void ) {
@@ -7320,6 +7610,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawObjectiveStatus();
 				CG_DrawObjectiveDynamiteCountdown();
 				CG_DrawSupportMarker();
+				CG_DrawMedicIndicators();
 				CG_DrawTacticalPing();
 				CG_DrawBleedingIndicator();
 				CG_DrawHitmarker();
@@ -8099,17 +8390,39 @@ bool CG_DrawKillCam( void ) {
     }
 
     const int mode = (std::clamp)(cg.killCam.mode <= 0 ? 1 : cg.killCam.mode, 1, 3);
+    const bool victimView = cg_parazitKillCamPerspective.integer == 1;
     vec3_t eye;
     VectorCopy(cent->lerpOrigin, eye);
     eye[2] += 40.f;
-    trace_t trace;
-    CG_Trace(&trace, cent->lerpOrigin, nullptr, nullptr, eye, killerNum, MASK_SOLID);
-    if (trace.startsolid || trace.allsolid) return false;
     vec3_t viewOrigin, angles;
-    VectorCopy(trace.endpos, viewOrigin);
-    VectorCopy(cent->lerpAngles, angles);
-    angles[PITCH] = PARAZIT_CombatCameraGroundPitch(AngleNormalize180(angles[PITCH]));
-    angles[ROLL] = 0;
+    if (victimView) {
+        // Victim perspective: camera behind the victim's body looking back at
+        // the attacker's currently authorized snapshot. Never reveals anyone
+        // outside the local player's own death context.
+        const auto& vps = cg.snap->ps;
+        VectorCopy(vps.origin, viewOrigin);
+        viewOrigin[2] += 34.f;
+        vec3_t away;
+        VectorSubtract(vps.origin, cent->lerpOrigin, away);
+        away[2] = 0.f;
+        const float len = VectorNormalize(away);
+        if (len > 1.f) VectorMA(viewOrigin, 28.f, away, viewOrigin);
+        vec3_t target;
+        VectorCopy(eye, target);
+        CG_ParazitLookAngles(viewOrigin, target, angles);
+        trace_t vtrace;
+        CG_Trace(&vtrace, vps.origin, nullptr, nullptr, viewOrigin, cg.clientNum, MASK_SOLID);
+        if (!vtrace.startsolid && !vtrace.allsolid && vtrace.fraction < 1.f)
+            VectorCopy(vtrace.endpos, viewOrigin);
+    } else {
+        trace_t trace;
+        CG_Trace(&trace, cent->lerpOrigin, nullptr, nullptr, eye, killerNum, MASK_SOLID);
+        if (trace.startsolid || trace.allsolid) return false;
+        VectorCopy(trace.endpos, viewOrigin);
+        VectorCopy(cent->lerpAngles, angles);
+        angles[PITCH] = PARAZIT_CombatCameraGroundPitch(AngleNormalize180(angles[PITCH]));
+        angles[ROLL] = 0;
+    }
 
     float progress = PARAZIT_DeathCameraProgress(cg.time, cg.killCam.start);
     if (cg_parazitKillCamSlowMo.integer) progress = (std::clamp)(progress * (mode >= 2 ? 0.55f : 0.65f), 0.f, 1.f);
@@ -8140,7 +8453,8 @@ bool CG_DrawKillCam( void ) {
         vec4_t gold = {0.95f, 0.74f, 0.22f, 0.96f};
         vec4_t white = {1.f, 1.f, 1.f, 0.96f};
         vec4_t soft = {0.82f, 0.87f, 0.93f, 0.9f};
-        CG_DrawStringExt(14, 9, "KILL CAM 3.0  //  CINEMATIC ATTACKER VIEW", white, qfalse, qtrue, 9, 14, 48);
+        CG_DrawStringExt(14, 9, victimView ? "KILL CAM 3.0  //  CINEMATIC VICTIM VIEW" : "KILL CAM 3.0  //  CINEMATIC ATTACKER VIEW",
+            white, qfalse, qtrue, 9, 14, 48);
         const char* killerName = cgs.clientinfo[killerNum].name;
         char line[256];
         Com_sprintf(line, sizeof(line), "KILLER: %s", killerName);
@@ -8168,7 +8482,8 @@ bool CG_DrawKillCam( void ) {
     vec4_t foreground = {1, 1, 1, .95f};
     vec4_t gold = {.95f, .74f, .22f, .95f};
     CG_DrawSmallStringColor(static_cast<int>(x) + 32, static_cast<int>(y) - 14, "KILL CAM", shade);
-    CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) - 15, "KILL CAM 3.0", foreground);
+    CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) - 15,
+        victimView ? "KILL CAM 3.0 - VICTIM VIEW" : "KILL CAM 3.0 - ATTACKER VIEW", foreground);
     if (cg_parazitKillCamExtended.integer) {
         CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) + 108, meta, foreground);
         CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) + 121,

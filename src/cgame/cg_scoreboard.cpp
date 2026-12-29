@@ -1,6 +1,7 @@
 // cg_scoreboard -- draw the scoreboard on top of the game screen
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <algorithm> 
 
 #include "parazit_score_rows.h"
 
@@ -118,6 +119,36 @@ static int CG_AdvancedScoreColumns( void ) {
     const int mode = CG_AdvancedScoreMode();
     return mode > 0 ? mode : -1;
 }
+static const char* CG_ScoreShortTitle(const char* title) {
+    if (!title || !*title) return "-";
+    char low[40];
+    int n = 0;
+    for (; title[n] && n < static_cast<int>(sizeof(low)) - 1; ++n) {
+        char c = title[n];
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
+        low[n] = c;
+    }
+    low[n] = '\0';
+    if (strstr(low, "legend")) return "LEGEND";
+    if (strstr(low, "headshot")) return "HSMAST";
+    if (strstr(low, "medic")) return "MEDIC";
+    if (strstr(low, "engineer")) return "ENG";
+    if (strstr(low, "sniper")) return "SNIPER";
+    if (strstr(low, "objective")) return "OBJ";
+    if (strstr(low, "veteran")) return "VETERAN";
+    if (strstr(low, "revenge")) return "REVNGE";
+    if (strstr(low, "support")) return "SUPPORT";
+    return title;
+}
+static const char* CG_ScoreClassShort(int cls) {
+    switch ((std::clamp)(cls, 0, 4)) {
+        case 1: return "MED";
+        case 2: return "ENG";
+        case 3: return "FDO";
+        case 4: return "CVT";
+        default: return "SLD";
+    }
+}
 static void WM_DrawAdvancedColumns( int tempx, int y, const score_t *score, clientInfo_t *ci, float fade,
                                     int cw, int ch, int rowH ) {
     const int mode = CG_AdvancedScoreColumns();
@@ -128,34 +159,44 @@ static void WM_DrawAdvancedColumns( int tempx, int y, const score_t *score, clie
     vec4_t gold = { 0.95f, 0.78f, 0.32f, fade };
     vec4_t green = { 0.35f, 0.88f, 0.42f, fade };
     vec4_t red = { 0.95f, 0.34f, 0.30f, fade };
-    char c1[24], c2[24], c3[24];
-    float* col1 = white; float* col2 = white; float* col3 = white;
+    vec4_t cyan = { 0.45f, 0.82f, 0.95f, fade };
+    char c1[24], c2[24], c3[24], c4[24];
+    float* col1 = white; float* col2 = white; float* col3 = white; float* col4 = white;
+    int ncols = 3;
+    const int* widths = nullptr;
+    static const int widthsDefault[3] = { INFO_KD_WIDTH, INFO_XP_WIDTH, INFO_LATENCY_WIDTH };
+    static const int widthsTeam[4] = { 28, 28, 28, 28 };
+    static const int widthsProg[3] = { 34, 34, 44 };
     if ( mode == 1 ) {
         Com_sprintf(c1, sizeof(c1), "%d", ci->kills);
         Com_sprintf(c2, sizeof(c2), "%d", ci->deaths);
         Com_sprintf(c3, sizeof(c3), "%d", ex.valid ? ex.headshots : 0);
         col1 = green; col2 = red; col3 = gold;
+        widths = widthsDefault;
     } else if ( mode == 2 ) {
         Com_sprintf(c1, sizeof(c1), "%d%%", ex.valid ? ex.accuracy : 0);
         Com_sprintf(c2, sizeof(c2), "%d", ex.valid ? ex.headshots : 0);
         Com_sprintf(c3, sizeof(c3), "%d", ci->kills);
-        col1 = gold; col2 = green;
-    } else if ( mode == 3 ) {
-        Com_sprintf(c1, sizeof(c1), "%d", ex.valid ? ex.objectives : 0);
-        Com_sprintf(c2, sizeof(c2), "%d", ex.valid ? ex.revives : 0);
-        Com_sprintf(c3, sizeof(c3), "%d", ex.valid ? ex.support : 0);
         col1 = gold; col2 = green; col3 = white;
+        widths = widthsDefault;
+    } else if ( mode == 3 ) {
+        ncols = 4;
+        Com_sprintf(c1, sizeof(c1), "A%d", ex.valid ? ex.assists : 0);
+        Com_sprintf(c2, sizeof(c2), "O%d", ex.valid ? ex.objectives : 0);
+        Com_sprintf(c3, sizeof(c3), "R%d", ex.valid ? ex.revives : 0);
+        Com_sprintf(c4, sizeof(c4), "S%d", ex.valid ? ex.support : 0);
+        col1 = gold; col2 = green; col3 = cyan; col4 = white;
+        widths = widthsTeam;
     } else {
-        Com_sprintf(c1, sizeof(c1), "P%d", ex.valid ? ex.prestige : 0);
-        Com_sprintf(c2, sizeof(c2), "%d", score->score);
-        if ( ci->botSkill > 0 ) Com_sprintf(c3, sizeof(c3), "BOT");
-        else Com_sprintf(c3, sizeof(c3), "%d", score->ping);
-        col1 = gold;
+        Com_sprintf(c1, sizeof(c1), "R%d", ex.valid ? ex.rank : 0);
+        Com_sprintf(c2, sizeof(c2), "P%d", ex.valid ? ex.prestige : 0);
+        Com_sprintf(c3, sizeof(c3), "%s", ex.valid && ex.title[0] ? CG_ScoreShortTitle(ex.title) : CG_ScoreClassShort(ci->cls));
+        col1 = gold; col2 = cyan; col3 = white;
+        widths = widthsProg;
     }
-    const int widths[3] = { INFO_KD_WIDTH, INFO_XP_WIDTH, INFO_LATENCY_WIDTH };
-    const char* values[3] = { c1, c2, c3 };
-    float** colors[3] = { &col1, &col2, &col3 };
-    for ( int i = 0; i < 3; ++i ) {
+    const char* values[4] = { c1, c2, c3, c4 };
+    float** colors[4] = { &col1, &col2, &col3, &col4 };
+    for ( int i = 0; i < ncols; ++i ) {
         const int w = CG_DrawStrlen(values[i]) * cw;
         CG_DrawStringExt( tempx + widths[i] - w - 2, yOff, values[i], *colors[i], qfalse, qtrue, cw, ch, 0 );
         tempx += widths[i];
@@ -1040,13 +1081,17 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 
 		const int adv = CG_AdvancedScoreColumns();
 		if( adv > 0 ) {
-			const char* labels[3] = { "K/D", "XP", "Ping" };
-			if( adv == 1 ) { labels[0] = "K"; labels[1] = "D"; labels[2] = "HS"; }
-			else if( adv == 2 ) { labels[0] = "Acc"; labels[1] = "HS"; labels[2] = "K"; }
-			else if( adv == 3 ) { labels[0] = "Obj"; labels[1] = "Rev"; labels[2] = "Sup"; }
-			else { labels[0] = "Prest"; labels[1] = "XP"; labels[2] = "Ping"; }
-			const int widths[3] = { INFO_KD_WIDTH, INFO_XP_WIDTH, INFO_LATENCY_WIDTH };
-			for( int c = 0; c < 3; ++c ) {
+			const char* labels[4] = { "K/D", "XP", "Ping", "" };
+			int ncols = 3;
+			const int* widths = nullptr;
+			static const int widthsDefault[3] = { INFO_KD_WIDTH, INFO_XP_WIDTH, INFO_LATENCY_WIDTH };
+			static const int widthsTeam[4] = { 28, 28, 28, 28 };
+			static const int widthsProg[3] = { 34, 34, 44 };
+			if( adv == 1 ) { labels[0] = "K"; labels[1] = "D"; labels[2] = "HS"; widths = widthsDefault; }
+			else if( adv == 2 ) { labels[0] = "Acc"; labels[1] = "HS"; labels[2] = "K"; widths = widthsDefault; }
+			else if( adv == 3 ) { ncols = 4; labels[0] = "Ast"; labels[1] = "Obj"; labels[2] = "Rev"; labels[3] = "Sup"; widths = widthsTeam; }
+			else { labels[0] = "Rank"; labels[1] = "Pres"; labels[2] = "Title"; widths = widthsProg; }
+			for( int c = 0; c < ncols; ++c ) {
 				hdrOff = (widths[c] - CG_DrawStrlen(labels[c]) * HEADER_CHAR_WIDTH) / 2;
 				CG_DrawStringExt( int(tempx + hdrOff), hdrYOff, labels[c], hdrColor, qfalse, qfalse, HEADER_CHAR_WIDTH, HEADER_CHAR_HEIGHT, 0 );
 				tempx += widths[c];

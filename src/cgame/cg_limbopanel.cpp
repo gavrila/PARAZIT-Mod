@@ -2638,6 +2638,15 @@ qboolean CG_LimboPanel_Draw( void ) {
 
 void CG_LimboPanel_KeyHandling( int key, qboolean down ) {
 	int b1, b2;
+
+	// PARAZIT-Mod 4.2.0: ESC closes the stock Limbo Menu cleanly and releases
+	// the Cgame key catcher so gameplay/spectator input resumes. The legacy
+	// open/close key binding below keeps working exactly as before.
+	if( key == K_ESCAPE && down ) {
+		CG_EventHandling( CGAME_EVENT_NONE, qfalse );
+		return;
+	}
+
 	if( BG_PanelButtonsKeyEvent( key, down, limboPanelButtons ) ) {
 		return;
 	}

@@ -135,6 +135,27 @@ struct UserData {
     time_t nospamLastChat = 0;
 };
 
+// Read-only aggregates for the 4.2.0 live web statistics snapshot.
+struct WebWeaponMasteryRow {
+    std::string name, weapon;
+    int64_t kills = 0, deaths = 0, shots = 0, hits = 0, headshots = 0, longshots = 0, usageMs = 0;
+};
+struct WebClassMasteryRow {
+    std::string name;
+    int classId = 0;
+    int64_t combat = 0, revives = 0, healing = 0, ammoSupport = 0, objectives = 0, defense = 0, recon = 0;
+};
+struct WebPlayerProfileRow {
+    std::string name, title;
+    int level = 0, prestige = 0;
+    int64_t kills = 0, deaths = 0, xp = 0, playMs = 0, wins = 0, losses = 0, objectives = 0;
+};
+struct WebRecentMatchRow {
+    std::string map, player;
+    int winningTeam = 0, playerTeam = 0, kills = 0, deaths = 0, headshots = 0, xp = 0, objectives = 0;
+    int64_t endedAt = 0;
+};
+
 struct MapRecords {
     int spreeRecord = 0;
     std::string spreePlayer;
@@ -202,6 +223,7 @@ public:
     // PARAZIT-Mod 4.2.0 competitive progression (schema v4, additive tables).
     bool recordWeaponMastery(int userId, const progression::MasteryUpdate& delta);
     bool readWeaponMastery(int userId, const std::string& weapon, progression::WeaponMasteryStats& out);
+    bool readBestWeaponMastery(int userId, std::string& weapon, progression::WeaponMasteryStats& out);
     bool recordClassMastery(int userId, progression::PlayerClass cls, const progression::ClassMasteryStats& delta);
     bool readClassMastery(int userId, progression::PlayerClass cls, progression::ClassMasteryStats& out);
     bool readAllClassMastery(int userId, std::vector<progression::ClassMasteryStats>& out);
@@ -236,6 +258,10 @@ public:
                           const std::string& target, const std::string& detail, int64_t now);
     bool quickCheck(std::string* detail = nullptr);
     bool readPlayerLeaders(std::vector<std::pair<std::string, int64_t>>& rows, std::vector<int64_t>* progress = nullptr);
+    bool readWeaponMasteryLeaders(std::vector<WebWeaponMasteryRow>& rows, int limit = 10);
+    bool readClassMasteryLeaders(std::vector<WebClassMasteryRow>& rows, int limit = 10);
+    bool readPlayerProfilesForWeb(std::vector<WebPlayerProfileRow>& rows, int limit = 10);
+    bool readRecentMatchesForWeb(std::vector<WebRecentMatchRow>& rows, int limit = 10);
     ReportInsert submitReport(PlayerReport& report) { return isOpen ? StorePlayerReport(db, report) : ReportInsert::Error; }
     bool readReports(int owner, int64_t before, int64_t now, std::vector<PlayerReport>& rows) { return isOpen && ReadPlayerReports(db, owner, before, now, rows); }
     bool readReportsForExport(int64_t since, std::vector<PlayerReport>& rows, int limit = 1000) {

@@ -43,10 +43,26 @@ static void G_SendParazitScoreExtra(gentity_t *ent) {
         const int slot = level.sortedClients[i];
         if (slot < 0 || slot >= MAX_CLIENTS) continue;
         if (level.clients[slot].pers.connected != CON_CONNECTED) continue;
-        int acc = 0, hs = 0, obj = 0, rev = 0, sup = 0, prestige = 0;
-        if (!G_ParazitScoreExtraForSlot(slot, acc, hs, obj, rev, sup, prestige)) continue;
-        char entry[128];
-        Com_sprintf(entry, sizeof(entry), "%d %d %d %d %d %d %d", slot, acc, hs, obj, rev, sup, prestige);
+        int acc = 0, hs = 0, obj = 0, rev = 0, sup = 0, prestige = 0, assists = 0, rank = 0;
+        std::string title;
+        if (!G_ParazitScoreExtraForSlot(slot, acc, hs, obj, rev, sup, prestige, assists, rank, title)) continue;
+        char titleToken[48];
+        int ti = 0;
+        if (title.empty()) title = "none";
+        for (char ch : title) {
+            if (ti >= 40) break;
+            const unsigned char uc = static_cast<unsigned char>(ch);
+            if ((uc >= 'a' && uc <= 'z') || (uc >= 'A' && uc <= 'Z') || (uc >= '0' && uc <= '9'))
+                titleToken[ti++] = static_cast<char>(uc);
+            else if (ti > 0 && titleToken[ti - 1] != '_')
+                titleToken[ti++] = '_';
+        }
+        while (ti > 0 && titleToken[ti - 1] == '_') --ti;
+        titleToken[ti] = '\0';
+        if (ti == 0) { titleToken[0] = 'n'; titleToken[1] = 'o'; titleToken[2] = 'n'; titleToken[3] = 'e'; titleToken[4] = '\0'; }
+        char entry[160];
+        Com_sprintf(entry, sizeof(entry), "%d %d %d %d %d %d %d %d %d %s",
+            slot, acc, hs, obj, rev, sup, prestige, assists, rank, titleToken);
         if (strlen(buffer) + strlen(entry) + 2 > sizeof(buffer) - 1) flush();
         if (buffer[0]) Q_strcat(buffer, sizeof(buffer), " ");
         Q_strcat(buffer, sizeof(buffer), entry);

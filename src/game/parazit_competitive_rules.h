@@ -708,15 +708,25 @@ inline std::string WebStatsPage(const std::string& title, const std::string& bod
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">";
     if (refreshSeconds > 0) html += "<meta http-equiv=\"refresh\" content=\"" + std::to_string(ClampInt(refreshSeconds, 5, 300)) + "\">";
     html += "<title>" + EscapeHtml(title) + "</title><style>"
-        "body{margin:0;font-family:system-ui,sans-serif;background:#0c0f14;color:#e9eef5}"
-        "header{background:linear-gradient(90deg,#b3222d,#f2b134,#2f7fd8);padding:12px 18px;color:#fff}"
-        "main{padding:18px;max-width:1200px;margin:auto}table{width:100%;border-collapse:collapse}"
-        "td,th{border:1px solid #2b3442;padding:6px 8px;text-align:left}th{background:#171e29}"
-        ".live{color:#57d68d}.hist{color:#ffc857}.badge{display:inline-block;padding:2px 7px;border-radius:9px;background:#1c2634}"
-        "@media(max-width:640px){table{font-size:12px}main{padding:8px}}"
-        "</style></head><body><header><strong>PARAZIT-Mod 4.2.0</strong> - "
-        + (admin ? "Authorized Web Statistics" : "Live Statistics") +
-        "</header><main>" + body + "</main></body></html>";
+        ":root{color-scheme:dark;--red:#d7333f;--gold:#f2b134;--blue:#2f7fd8;--panel:#121923;--line:#2a3544;--text:#e9eef5;--muted:#98a7ba}"
+        "*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,sans-serif;background:#0a0d12;color:var(--text)}"
+        "header{background:linear-gradient(100deg,#6c1118 0%,var(--red) 28%,#0d1320 55%,var(--blue) 100%);padding:18px 22px;color:#fff;border-bottom:3px solid var(--gold);box-shadow:0 4px 18px rgba(0,0,0,.45)}"
+        "header small{display:block;color:#ffd98a;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}"
+        "header h1{margin:0;font-size:22px;letter-spacing:.04em}"
+        "main{padding:20px;max-width:1320px;margin:auto}h2{margin:26px 0 8px;color:var(--gold);font-size:15px;letter-spacing:.08em;text-transform:uppercase;border-left:4px solid var(--red);padding-left:9px}"
+        ".cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}"
+        ".card{background:linear-gradient(160deg,#141d2a,#0e141d);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:8px;padding:11px 13px;min-height:72px}"
+        ".card span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.09em}"
+        ".card strong{display:block;margin-top:5px;font-size:15px;word-break:break-word}.card.gold{border-top-color:var(--gold)}.card.blue{border-top-color:var(--blue)}"
+        "table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}"
+        "td,th{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;font-size:13px}th{background:#182231;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}tr:nth-child(even) td{background:#0f1620}tr:hover td{background:#172231}"
+        ".live{color:#57d68d}.hist{color:#ffc857}.badge{display:inline-block;padding:2px 7px;border-radius:9px;background:#1c2634;color:#dfe8f3}"
+        "pre{background:#0d141e;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:6px;padding:10px;white-space:pre-wrap;color:#bfe3ff;font-size:12px;overflow:auto}"
+        "footer{color:var(--muted);font-size:12px;padding:8px 20px 22px;max-width:1320px;margin:auto}"
+        "@media(max-width:720px){table{font-size:11px;display:block;overflow-x:auto}main{padding:10px}h2{margin-top:18px}}"
+        "</style></head><body><header><small>PARAZIT-Clan // Enemy Territory</small><h1>PARAZIT-Mod 4.2.0 - "
+        + (admin ? "Authorized Web Statistics" : "Live Statistics") + "</h1></header><main>" + body +
+        "</main><footer>PARAZIT-Mod 4.2.0 Advanced Gameplay &amp; Competitive Experience - read-only server snapshot</footer></body></html>";
     return html;
 }
 inline std::string WebStatsTable(const std::string& heading, const std::vector<std::vector<std::string>>& rows) {

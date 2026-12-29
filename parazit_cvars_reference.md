@@ -1,6 +1,6 @@
 # PARAZIT 4.2.0 CVAR reference
 
-Generated from 652 server registrations, 532 client registrations and 87 PRZAC policy entries.
+Generated from 652 server registrations, 536 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
@@ -831,11 +831,13 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `cg_parazitKillCam` | `1` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillCamCinematic` | `1` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillCamExtended` | `1` | `src/cgame/cg_main.cpp` |
+| `cg_parazitKillCamPerspective` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillCamSkip` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillCamSlowMo` | `1` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillDetails` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillFeedAnim` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillFeedAnimTime` | `200` | `src/cgame/cg_main.cpp` |
+| `cg_parazitMedicIndicators` | `1` | `src/cgame/cg_main.cpp` |
 | `cg_parazitMissileCamTypes` | `47` | `src/cgame/cg_main.cpp` |
 | `cg_parazitMuzzleFlash` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitObjectiveCam` | `1` | `src/cgame/cg_main.cpp` |
@@ -852,6 +854,7 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `cg_parazitSniperBreath` | `0` | `src/cgame/static.cpp` |
 | `cg_parazitSoundDebug` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitSpectatorInfo` | `0` | `src/cgame/cg_main.cpp` |
+| `cg_parazitSpectatorSmoothing` | `1` | `src/cgame/cg_main.cpp` |
 | `cg_parazitSupportCam` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitSuppression` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitSuppressionScale` | `100` | `src/cgame/cg_main.cpp` |
@@ -859,6 +862,7 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `cg_parazitTracerHD` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitWeaponRecoil` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitWeaponStatsHUD` | `0` | `src/cgame/cg_main.cpp` |
+| `cg_parazitWeaponStatsHUDAlign` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitWeaponStatsHUDOpacity` | `85` | `src/cgame/cg_main.cpp` |
 | `cg_parazitWeaponStatsHUDScale` | `1.0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitWeaponStatsHUDX` | `4` | `src/cgame/cg_main.cpp` |
