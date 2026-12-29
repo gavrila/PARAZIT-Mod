@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 4.1.1 (Development; unreleased)
+## 4.1.1 (Stable)
 
 ### Added
 

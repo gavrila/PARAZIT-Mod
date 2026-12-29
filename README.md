@@ -91,9 +91,8 @@ navigation, weapons, XP, rewards or existing server security.
 ## Advanced AI feature presentation
 
 > **Image labeling:** the presentation images in `docs/images/4.1.1/` are
-> **original promotional illustrations / mockups** created for this release.
-> They are clearly labeled as generated artwork and are **not** presented as
-> test evidence. Real in-game captures (when available) are labeled
+> **original programmatic promotional illustrations / mockups** created for this release.
+> They are clearly labeled as artwork and are **not** presented as test evidence. Real in-game captures (when available) are labeled
 > **REAL SCREENSHOT** in the [in-game screenshot gallery](#in-game-screenshot-gallery).
 
 | 1. PARAZIT AI Game Assistant | 2. Automatic multilingual AI |
@@ -240,7 +239,25 @@ Real screenshots captured during validation are added here with the
 host it is not fabricated and the gap is documented in
 [TEST_REPORT_4.1.1.md](TEST_REPORT_4.1.1.md).
 
-<!-- REAL_SCREENSHOTS_411 -->
+**REAL SCREENSHOT - ET Legacy 2.86.2 on physical Debian 13 staging (1280x720):**
+clean top-right PARAZIT AI HUD panel after map change (`GAME ASSISTANT - HELP`,
+wordmark, no overlap with the PRZ crest watermark or round timer):
+
+![REAL SCREENSHOT: PARAZIT AI HUD top-right on staging](docs/images/4.1.1/real-411-hud.jpg)
+
+**REAL SCREENSHOT - intermission on staging:** AIHuman intermission profile,
+match story and Funny Bot recap/chat lines from the live session:
+
+![REAL SCREENSHOT: intermission intermission profile and match story](docs/images/4.1.1/real-411-intermission.jpg)
+
+Additional staging evidence captured in
+`C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-VALIDATION-EVIDENCE\staging-411-etconsole.log`:
+live masked-profane assistant answers (Romanian `!aiabout`, math `10*10`,
+Italian joke), AIHuman style/profanity lines, FunnyBot ambient `AI_CHAT`
+(English language CVAR fix), `AI_EVENT` reactions (camper_hunter, betrayal,
+lucky_kill, sound_reaction, celebration) and `AI_COMMENTARY` lines (dynamite,
+friendly fire, multikill, revenge). Items not captured live are recorded as
+NOT TESTED in [TEST_REPORT_4.1.1.md](TEST_REPORT_4.1.1.md).
 
 ### Preserved 4.0.0 in-game captures
 
