@@ -23,6 +23,6 @@ Release notes (in progress until final validation and publication).
 
 ## Validation summary
 
-See [TEST_REPORT_4.1.1.md](../TEST_REPORT_4.1.1.md) for exact builds, tests and
+See `TEST_REPORT_4.1.1.md` in the repository root for exact builds, tests and
 staging evidence. Unperformed checks are listed as NOT TESTED / BLOCKED and
 never claimed as PASS.
