@@ -1,7 +1,6 @@
 // cg_scoreboard -- draw the scoreboard on top of the game screen
 
-#include <bgame/impl.h>
-#include <algorithm> 
+#include <bgame/impl.h> 
 
 #include "parazit_score_rows.h"
 
@@ -141,7 +140,7 @@ static const char* CG_ScoreShortTitle(const char* title) {
     return title;
 }
 static const char* CG_ScoreClassShort(int cls) {
-    switch ((std::clamp)(cls, 0, 4)) {
+    switch (cls < 0 ? 0 : cls > 4 ? 4 : cls) {
         case 1: return "MED";
         case 2: return "ENG";
         case 3: return "FDO";
