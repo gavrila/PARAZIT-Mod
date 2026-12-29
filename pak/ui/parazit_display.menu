@@ -107,9 +107,6 @@ menuDef {
 
 	BUTTON( 6, 394, SUBWINDOW_WIDTH, 18, "^7COMBAT HUD", .25, 14, close parazit_display ; open parazit_display_combat )
 	BUTTON( 308, 394, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )
-	BUTTON( 6, 420, 148, 18, "^3HUD EDITOR", .20, 12, close parazit_display ; close parazit_options ; exec "parazit_hudedit" )
-	BUTTON( 158, 420, 146, 18, "^3CROSSHAIR EDITOR", .20, 12, close parazit_display ; close parazit_options ; exec "parazit_crosshairedit" )
-	YESNO( 308, 426, (SUBWINDOW_WIDTH)-4, 10, "^7Advanced scoreboard:", .2, 8, "cg_parazitAdvancedScoreboard", "Extended graphical scoreboard pages; bind scoreboardPage to cycle." )
 }
 
 #undef WINDOW_HEIGHT

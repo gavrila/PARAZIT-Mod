@@ -2938,10 +2938,15 @@ static void CG_EditorResetAnchor(int element) {
 void CG_ParazitHudEditorToggle(bool enable) {
     trap_Cvar_Set("cg_parazitHudEditor", enable ? "1" : "0");
     if (enable) {
+        if (cg_parazitCrosshairEditor.integer) {
+            trap_Cvar_Set("cg_parazitCrosshairEditor", "0");
+            cg.parazitEditor.crosshairDrag = -1;
+            cg.parazitEditor.crosshairDown = false;
+        }
         CG_EventHandling(CGAME_EVENT_HUDEDITOR, qfalse);
         cg.parazitEditor.hudSelected = 0;
         cg.parazitEditor.hudDragging = false;
-        cgs.cursorX = 320; cgs.cursorY = 240;
+        cgs.cursorX = static_cast<int>(Ccg_WideX(320.f)); cgs.cursorY = 240;
         trap_Cvar_Set("cl_bypassMouseInput", "0");
     } else {
         cg.parazitEditor.hudDragging = false;
@@ -2960,6 +2965,7 @@ void CG_ParazitHudEditorMouseMove(int, int) {
 void CG_ParazitHudEditorKey(int key, qboolean down) {
     if (cgs.eventHandling != CGAME_EVENT_HUDEDITOR) return;
     if (key == K_ESCAPE && down) { CG_ParazitHudEditorToggle(false); return; }
+    if (key == K_F11 && down) { trap_SendConsoleCommand("screenshot\n"); return; }
     if (key == K_TAB && down) {
         cg.parazitEditor.hudSelected = (cg.parazitEditor.hudSelected + 1) % 8;
         cg.parazitEditor.hudDragging = false;
@@ -3024,20 +3030,26 @@ void CG_DrawParazitHudEditor(void) {
         const float w = i == 7 ? 190.f : 150.f, h = 26.f;
         const bool selected = i == cg.parazitEditor.hudSelected;
         vec4_t box = {0.08f, 0.12f, 0.18f, selected ? 0.92f : 0.72f};
-        CG_FillRect(ax - w * 0.5f, ay - h * 0.5f, w, h, box);
-        CG_DrawRect_FixedBorder(ax - w * 0.5f, ay - h * 0.5f, w, h, selected ? 2 : 1, selected ? gold : soft);
+        const float boxX = (std::clamp)(ax - w * 0.5f, 4.f, SCREEN_WIDTH - w - 4.f);
+        const float boxY = (std::clamp)(ay - h * 0.5f, 28.f, SCREEN_HEIGHT - 34.f - h);
+        CG_FillRect(boxX, boxY, w, h, box);
+        CG_DrawRect_FixedBorder(boxX, boxY, w, h, selected ? 2 : 1, selected ? gold : soft);
+        if (std::fabs(boxX - (ax - w * 0.5f)) > 1.f || std::fabs(boxY - (ay - h * 0.5f)) > 1.f) {
+            vec4_t anchorColor = {gold[0], gold[1], gold[2], 0.9f};
+            CG_FillRect(ax - 3.f, ay - 3.f, 6.f, 6.f, anchorColor);
+        }
         char label[96];
         if (i == 7) Com_sprintf(label, sizeof(label), "%s (%d%%,%d%%)", kHudEditorNames[i], static_cast<int>(xPct), static_cast<int>(yPct));
         else Com_sprintf(label, sizeof(label), "%s (%d%%,%d%%)", kHudEditorNames[i], static_cast<int>(xPct), static_cast<int>(yPct));
-        CG_DrawStringExt(static_cast<int>(ax - w * 0.5f) + 5, static_cast<int>(ay - 4.f), label,
-            selected ? gold : white, qfalse, qtrue, 6, 10, 72);
+        CG_DrawStringExt(static_cast<int>(boxX) + 5, static_cast<int>(boxY) + 8.f, label,
+            selected ? gold : white, qfalse, qtrue, 5, 9, 30);
     }
     CG_FillRectRGBA(0.f, SCREEN_HEIGHT - 28.f, SCREEN_WIDTH, 28.f, 0.04f, 0.05f, 0.07f, 0.94f);
     CG_DrawStringExt(10, SCREEN_HEIGHT - 23.f,
-        "Tip: layouts map to live HUD messages (kill feed, objectives, center print, notifications, chat, announcements, personal kill feed) + weapon stats HUD. Preferences are local and saved.",
+        "Drag elements with mouse (5% grid). TAB next, R reset, arrows nudge, ESC close. Local saved preferences.",
         soft, qfalse, qtrue, 5, 8, 108);
     CG_DrawStringExt(10, SCREEN_HEIGHT - 12.f,
-        "Selected element can also be nudged with arrow keys; grid snaps every 5%. No server override or aim assistance.",
+        "Editable: 7 HUD message layouts + weapon stats HUD. No server override, no aim assistance.",
         soft, qfalse, qtrue, 5, 8, 108);
     CG_DrawPic(cgDC.cursorx - 12.f, cgDC.cursory - 12.f, 24.f, 24.f, cgs.media.cursorIcon);
 }
@@ -3085,10 +3097,14 @@ static void CG_CrosshairEditorReset(void) {
 void CG_ParazitCrosshairEditorToggle(bool enable) {
     trap_Cvar_Set("cg_parazitCrosshairEditor", enable ? "1" : "0");
     if (enable) {
+        if (cg_parazitHudEditor.integer) {
+            trap_Cvar_Set("cg_parazitHudEditor", "0");
+            cg.parazitEditor.hudDragging = false;
+        }
         CG_EventHandling(CGAME_EVENT_CROSSHAIREDITOR, qfalse);
         cg.parazitEditor.crosshairDrag = -1;
         cg.parazitEditor.crosshairDown = false;
-        cgs.cursorX = 240; cgs.cursorY = 200;
+        cgs.cursorX = static_cast<int>(Ccg_WideX(320.f)); cgs.cursorY = 240;
         trap_Cvar_Set("cl_bypassMouseInput", "0");
     } else {
         cg.parazitEditor.crosshairDrag = -1;
@@ -3105,7 +3121,23 @@ void CG_ParazitCrosshairEditorMouseMove(int, int) {
 void CG_ParazitCrosshairEditorKey(int key, qboolean down) {
     if (cgs.eventHandling != CGAME_EVENT_CROSSHAIREDITOR) return;
     if (key == K_ESCAPE && down) { CG_ParazitCrosshairEditorToggle(false); return; }
+    if (key == K_F11 && down) { trap_SendConsoleCommand("screenshot\n"); return; }
     if ((key == 'r' || key == 'R') && down) { CG_CrosshairEditorReset(); return; }
+    if (down && key >= '1' && key <= '4') { trap_Cvar_Set("cg_parazitCrosshairStyle", va("%d", key - '1')); return; }
+    if (down && (key == 'c' || key == 'C')) {
+        int next = 0;
+        for (int i = 0; i < 11; ++i) if (!Q_stricmp(cg_crosshairColor.string, kCrosshairColors[i])) { next = (i + 1) % 11; break; }
+        trap_Cvar_Set("cg_crosshairColor", kCrosshairColors[next]);
+        return;
+    }
+    if (down && (key == 'o' || key == 'O')) { trap_Cvar_Set("cg_parazitCrosshairOutline", cg_parazitCrosshairOutline.integer ? "0" : "1"); return; }
+    if (down && (key == 'd' || key == 'D')) { trap_Cvar_Set("cg_parazitCrosshairDot", cg_parazitCrosshairDot.integer ? "0" : "1"); return; }
+    if (down && (key == 'p' || key == 'P')) { trap_Cvar_Set("cg_crosshairPulse", cg_crosshairPulse.integer ? "0" : "1"); return; }
+    if (down && (key == '[' || key == ']')) {
+        const int delta = key == ']' ? 2 : -2;
+        trap_Cvar_Set("cg_crosshairSize", va("%d", (std::clamp)(static_cast<int>(cg_crosshairSize.value) + delta, 4, 80)));
+        return;
+    }
     if (key == K_MOUSE1) {
         if (!down) { cg.parazitEditor.crosshairDown = false; cg.parazitEditor.crosshairDrag = -1; return; }
         cg.parazitEditor.crosshairDown = true;
@@ -3193,7 +3225,7 @@ void CG_DrawParazitCrosshairEditor(void) {
     CG_FillRect(18.f, 18.f, 316.f, 444.f, panel);
     CG_DrawRect_FixedBorder(18.f, 18.f, 316.f, 444.f, 1, panelEdge);
     CG_DrawStringExt(28, 26, "ADVANCED CROSSHAIR EDITOR 4.2.0", white, qfalse, qtrue, 8, 12, 38);
-    CG_DrawStringExt(28, 44, "Click controls; drag sliders; R resets; ESC closes. No aim assistance.", soft, qfalse, qtrue, 5, 8, 58);
+    CG_DrawStringExt(28, 44, "Click controls; drag sliders. R reset, ESC close.", soft, qfalse, qtrue, 5, 8, 58);
     // Style buttons
     static const char* styleLabels[4] = {"CROSS", "LINES", "RING", "DOT"};
     for (int i = 0; i < 4; ++i) {
@@ -3254,9 +3286,9 @@ void CG_DrawParazitCrosshairEditor(void) {
     CG_FillRectRGBA(bx, by, bw, bh, 0.18f, 0.08f, 0.08f, 0.95f);
     { vec4_t rc = {0.85f, 0.35f, 0.35f, 1.f}; CG_DrawRect_FixedBorder(bx, by, bw, bh, 1, rc); }
     CG_DrawStringExt(static_cast<int>(bx) + 14, static_cast<int>(by) + 6, "CLOSE", white, qfalse, qtrue, 6, 9, 10);
-    CG_DrawStringExt(40, 360, "Preview (right) uses your live crosshair drawing.", soft, qfalse, qtrue, 5, 9, 56);
-    CG_DrawStringExt(40, 380, "Left/Right arrow nudge gap. No aim assistance, no gameplay effect.", soft, qfalse, qtrue, 5, 9, 56);
-    CG_DrawStringExt(40, 400, "Changes save immediately to client CVARs.", soft, qfalse, qtrue, 5, 9, 56);
+    CG_DrawStringExt(40, 360, "Preview uses live crosshair rendering.", soft, qfalse, qtrue, 5, 9, 56);
+    CG_DrawStringExt(40, 380, "ARROWS nudge gap; no aim assist.", soft, qfalse, qtrue, 5, 9, 56);
+    CG_DrawStringExt(40, 400, "Changes save to client CVARs.", soft, qfalse, qtrue, 5, 9, 56);
     // Live preview panel on the right
     CG_FillRectRGBA(350.f, 60.f, 270.f, 360.f, 0.02f, 0.03f, 0.05f, 0.72f);
     CG_DrawRect_FixedBorder(350.f, 60.f, 270.f, 360.f, 1, panelEdge);

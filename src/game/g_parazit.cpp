@@ -5984,7 +5984,15 @@ void G_ParazitFunnyBotStatus() {
 
 // PARAZIT-Mod 4.2.0 competitive runtime (game thread only).
 void G_ParazitCompetitiveInit() {
-    compRt = CompetitiveRuntime{};
+    // Reset members in place: never create a full CompetitiveRuntime temporary
+    // on the stack (the 64x anti-farm pair matrices exceed the 1 MB Win32 stack).
+    compRt.play.Reset();
+    for (auto& farm : compRt.farm) farm = parazit::progression::AntiFarmState{};
+    for (auto& perClient : compRt.classFarm)
+        for (auto& entry : perClient) entry = parazit::progression::ClassAntiFarm{};
+    for (auto& delta : compRt.weaponDelta) delta = parazit::progression::MasteryUpdate{};
+    for (auto& perClient : compRt.classDelta)
+        for (auto& entry : perClient) entry = parazit::progression::ClassMasteryStats{};
     compRt.joinTimeMs.fill(0);
     compRt.lastWeaponMod.fill(0);
     compRt.lastHitLocation.fill(0);
