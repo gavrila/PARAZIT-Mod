@@ -1138,6 +1138,22 @@ typedef struct {
 	void	(*function)(void);
 } consoleCommand_t;
 
+static void CG_ParazitHudEdit_f( void ) {
+    const bool active = cgs.eventHandling == CGAME_EVENT_HUDEDITOR && cg_parazitHudEditor.integer;
+    CG_ParazitHudEditorToggle(!active);
+}
+static void CG_ParazitCrosshairEdit_f( void ) {
+    const bool active = cgs.eventHandling == CGAME_EVENT_CROSSHAIREDITOR && cg_parazitCrosshairEditor.integer;
+    CG_ParazitCrosshairEditorToggle(!active);
+}
+static void CG_ParazitPotgSkip_f( void ) { CG_ParazitSkipPotg(); }
+static void CG_ParazitKillCamSkip_f( void ) { CG_ParazitSkipKillCam(); }
+static void CG_ScoreboardPage_f( void ) {
+    cg.parazitAdvancedScoreboardPage = (cg.parazitAdvancedScoreboardPage + 1) % 5;
+    static const char* const pages[5] = {"STANDARD", "COMBAT", "ACCURACY", "TEAMWORK", "PROGRESSION"};
+    CG_Printf("Advanced scoreboard page: %s (%d/5) - enable cg_parazitAdvancedScoreboard 1\n",
+        pages[cg.parazitAdvancedScoreboardPage], cg.parazitAdvancedScoreboardPage + 1);
+}
 static void CG_ScorePage_f() {
     if (!cg.showScores) {
         CG_CenterPrint("Hold your scoreboard key and press Next Page", 300, SMALLCHAR_WIDTH);
@@ -1187,6 +1203,11 @@ static consoleCommand_t	commands[] =
 //	{ "obj", CG_Obj_f },
 //	{ "setspawnpt", CG_Obj_f },
 	{ "scorePage", CG_ScorePage_f },
+	{ "scoreboardPage", CG_ScoreboardPage_f },
+	{ "parazit_hudedit", CG_ParazitHudEdit_f },
+	{ "parazit_crosshairedit", CG_ParazitCrosshairEdit_f },
+	{ "parazit_potg_skip", CG_ParazitPotgSkip_f },
+	{ "parazit_killcam_skip", CG_ParazitKillCamSkip_f },
 	{ "reinfTimer", CG_ReinforcementTimer_f },
 	{ "testgun", CG_TestGun_f },
 	{ "testmodel", CG_TestModel_f },
@@ -1525,6 +1546,11 @@ void CG_InitConsoleCommands( void ) {
     trap_AddCommand ("messagemodeai");
 	trap_AddCommand ("textshortcuts");
 	trap_AddCommand ("parazitinfo");
+	trap_AddCommand ("scoreboardPage");
+	trap_AddCommand ("parazit_hudedit");
+	trap_AddCommand ("parazit_crosshairedit");
+	trap_AddCommand ("parazit_potg_skip");
+	trap_AddCommand ("parazit_killcam_skip");
 	
 	// parazit authentication - like ETJump, "authenticate" is NOT registered here
 	// it's sent directly via trap_SendClientCommand and handled on server side

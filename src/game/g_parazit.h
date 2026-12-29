@@ -305,6 +305,8 @@ void G_ParazitCompetitiveInit();
 void G_ParazitCompetitiveStatus();
 void G_ParazitCompetitiveOnFrame();
 bool G_ParazitCompetitiveAllowEffect(bool highPriority);
+bool G_ParazitScoreExtraForSlot(int slot, int& accuracy, int& headshots, int& objectives,
+                                  int& revives, int& support, int& prestige);
 void G_ParazitFunnyBotStatus();
 void G_ParazitFunnyBotTick();
 void G_ParazitFunnyBotRoundEnd(int winningTeam);

@@ -2872,6 +2872,420 @@ void CG_FinishWeaponChange(int lastweap, int newweap); // JPW NERVE
 CG_DrawCrosshair
 =================
 */
+// ---------------------------------------------------------------------------
+// PARAZIT-Mod 4.2.0: Interactive HUD editor and Advanced Crosshair Editor.
+// All coordinates are 640x480 virtual HUD units; state lives in cg.parazitEditor.
+// ---------------------------------------------------------------------------
+static void CG_FillRectRGBA(float x, float y, float w, float h, float r, float g, float b, float a) {
+    vec4_t c = {r, g, b, a}; CG_FillRect(x, y, w, h, c);
+}
+static const char* const kHudEditorCvars[7] = {
+    "cg_hudKillFeedLayout", "cg_hudObjectiveLayout", "cg_hudCenterPrintLayout",
+    "cg_hudGameNotificationLayout", "cg_hudChatLayout", "cg_hudAnnouncementLayout",
+    "cg_hudPersonalKillLayout"
+};
+static const char* const kHudEditorNames[8] = {
+    "Kill feed / obituary", "Objective messages", "Center print", "Game notifications",
+    "Chat", "Announcements", "Personal kill feed", "Weapon stats HUD"
+};
+static const float kHudEditorDefaultX[8] = { 4.f, 50.f, 50.f, 50.f, 4.f, 50.f, 78.f, 4.f };
+static const float kHudEditorDefaultY[8] = { 28.f, 8.f, 46.f, 20.f, 72.f, 32.f, 64.f, 62.f };
+
+static parazit::HudLayout CG_EditorReadLayout(int element) {
+    parazit::HudLayout l{};
+    if (element < 0 || element >= 7) return l;
+    char raw[MAX_STRING_CHARS] = {};
+    trap_Cvar_VariableStringBuffer(kHudEditorCvars[element], raw, sizeof(raw));
+    if (!parazit::ParseHudLayout(raw, l)) l = parazit::HudLayout{};
+    return l;
+}
+static void CG_EditorGetAnchor(int element, float& xPct, float& yPct) {
+    if (element == 7) {
+        xPct = (std::clamp)(cg_parazitWeaponStatsHUDX.integer, 0, 100);
+        yPct = (std::clamp)(cg_parazitWeaponStatsHUDY.integer, 0, 100);
+        return;
+    }
+    const auto l = CG_EditorReadLayout(element);
+    if (l.custom()) { xPct = static_cast<float>(l.x); yPct = static_cast<float>(l.y); }
+    else { xPct = kHudEditorDefaultX[element]; yPct = kHudEditorDefaultY[element]; }
+}
+static void CG_EditorSetAnchor(int element, float xPct, float yPct) {
+    xPct = (std::clamp)(roundf(xPct / 5.f) * 5.f, 0.f, 100.f);
+    yPct = (std::clamp)(roundf(yPct / 5.f) * 5.f, 0.f, 100.f);
+    if (element == 7) {
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDX", va("%d", static_cast<int>(xPct)));
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDY", va("%d", static_cast<int>(yPct)));
+        return;
+    }
+    auto l = CG_EditorReadLayout(element);
+    l.position = 10;
+    l.x = static_cast<int>(xPct); l.y = static_cast<int>(yPct);
+    char out[128];
+    Com_sprintf(out, sizeof(out), "%d %d %d %d %d %d %d %d %d %d",
+        l.position, l.x, l.y, l.scale, l.opacity, l.duration, l.maxLines, l.spacing, l.alignment, l.enabled);
+    trap_Cvar_Set(kHudEditorCvars[element], out);
+}
+static void CG_EditorResetAnchor(int element) {
+    if (element == 7) {
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDX", "4");
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDY", "62");
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDScale", "1.0");
+        trap_Cvar_Set("cg_parazitWeaponStatsHUDOpacity", "85");
+        return;
+    }
+    if (element >= 0 && element < 7) trap_Cvar_Set(kHudEditorCvars[element], "");
+}
+void CG_ParazitHudEditorToggle(bool enable) {
+    trap_Cvar_Set("cg_parazitHudEditor", enable ? "1" : "0");
+    if (enable) {
+        CG_EventHandling(CGAME_EVENT_HUDEDITOR, qfalse);
+        cg.parazitEditor.hudSelected = 0;
+        cg.parazitEditor.hudDragging = false;
+        cgs.cursorX = 320; cgs.cursorY = 240;
+        trap_Cvar_Set("cl_bypassMouseInput", "0");
+    } else {
+        cg.parazitEditor.hudDragging = false;
+        if (cgs.eventHandling == CGAME_EVENT_HUDEDITOR) CG_EventHandling(CGAME_EVENT_NONE, qfalse);
+    }
+}
+void CG_ParazitHudEditorMouseMove(int, int) {
+    if (cgs.eventHandling != CGAME_EVENT_HUDEDITOR || !cg.parazitEditor.hudDragging) return;
+    const int selected = (std::clamp)(cg.parazitEditor.hudSelected, 0, 7);
+    const float cursorX = static_cast<float>(cgs.cursorX) * 640.f / Ccg_WideX(640);
+    const float cursorY = static_cast<float>(cgs.cursorY);
+    const float anchorX = (cursorX + cg.parazitEditor.hudDragDX) * 100.f / 640.f;
+    const float anchorY = (cursorY + cg.parazitEditor.hudDragDY) * 100.f / 480.f;
+    CG_EditorSetAnchor(selected, anchorX, anchorY);
+}
+void CG_ParazitHudEditorKey(int key, qboolean down) {
+    if (cgs.eventHandling != CGAME_EVENT_HUDEDITOR) return;
+    if (key == K_ESCAPE && down) { CG_ParazitHudEditorToggle(false); return; }
+    if (key == K_TAB && down) {
+        cg.parazitEditor.hudSelected = (cg.parazitEditor.hudSelected + 1) % 8;
+        cg.parazitEditor.hudDragging = false;
+        return;
+    }
+    if (key == 'r' || key == 'R') {
+        if (down) CG_EditorResetAnchor((std::clamp)(cg.parazitEditor.hudSelected, 0, 7));
+        return;
+    }
+    const int selected = (std::clamp)(cg.parazitEditor.hudSelected, 0, 7);
+    if (key == K_MOUSE1) {
+        if (down) {
+            const float cursorX = static_cast<float>(cgs.cursorX) * 640.f / Ccg_WideX(640);
+            const float cursorY = static_cast<float>(cgs.cursorY);
+            int hit = -1; float best = 1e9f;
+            for (int i = 0; i < 8; ++i) {
+                float xPct, yPct; CG_EditorGetAnchor(i, xPct, yPct);
+                const float ax = xPct * 6.4f, ay = yPct * 4.8f;
+                if (std::fabs(cursorX - ax) <= 78.f && std::fabs(cursorY - ay) <= 22.f) {
+                    const float d = std::fabs(cursorX - ax) + std::fabs(cursorY - ay);
+                    if (d < best) { best = d; hit = i; }
+                }
+            }
+            if (hit >= 0) {
+                cg.parazitEditor.hudSelected = hit;
+                float xPct, yPct; CG_EditorGetAnchor(hit, xPct, yPct);
+                cg.parazitEditor.hudDragDX = xPct * 6.4f - cursorX;
+                cg.parazitEditor.hudDragDY = yPct * 4.8f - cursorY;
+                cg.parazitEditor.hudDragging = true;
+            }
+        } else {
+            cg.parazitEditor.hudDragging = false;
+        }
+        return;
+    }
+    if (!down) return;
+    float xPct, yPct; CG_EditorGetAnchor(selected, xPct, yPct);
+    float step = 1.f;
+    if (key == K_LEFTARROW) xPct -= step;
+    else if (key == K_RIGHTARROW) xPct += step;
+    else if (key == K_UPARROW) yPct -= step;
+    else if (key == K_DOWNARROW) yPct += step;
+    else return;
+    CG_EditorSetAnchor(selected, xPct, yPct);
+}
+void CG_DrawParazitHudEditor(void) {
+    if (cgs.eventHandling != CGAME_EVENT_HUDEDITOR) return;
+    vec4_t dim = {0.02f, 0.03f, 0.05f, 0.72f};
+    CG_FillRect(0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, dim);
+    vec4_t grid = {0.35f, 0.72f, 1.f, 0.20f};
+    for (int i = 1; i < 20; ++i) CG_FillRect(i * 32.f, 0.f, 1.f, SCREEN_HEIGHT, grid);
+    for (int i = 1; i < 20; ++i) CG_FillRect(0.f, i * 24.f, SCREEN_WIDTH, 1.f, grid);
+    vec4_t gold = {0.96f, 0.74f, 0.20f, 1.f};
+    vec4_t white = {0.94f, 0.96f, 1.f, 0.96f};
+    vec4_t soft = {0.72f, 0.80f, 0.90f, 0.92f};
+    CG_FillRectRGBA(0.f, 0.f, SCREEN_WIDTH, 24.f, 0.04f, 0.05f, 0.07f, 0.94f);
+    CG_DrawStringExt(10, 5, "PARAZIT HUD EDITOR 4.2.0  -  DRAG ELEMENTS (5% GRID)  -  TAB NEXT  -  R RESET  -  ESC CLOSE",
+        white, qfalse, qtrue, 6, 10, 86);
+    for (int i = 0; i < 8; ++i) {
+        float xPct, yPct; CG_EditorGetAnchor(i, xPct, yPct);
+        const float ax = xPct * 6.4f, ay = yPct * 4.8f;
+        const float w = i == 7 ? 190.f : 150.f, h = 26.f;
+        const bool selected = i == cg.parazitEditor.hudSelected;
+        vec4_t box = {0.08f, 0.12f, 0.18f, selected ? 0.92f : 0.72f};
+        CG_FillRect(ax - w * 0.5f, ay - h * 0.5f, w, h, box);
+        CG_DrawRect_FixedBorder(ax - w * 0.5f, ay - h * 0.5f, w, h, selected ? 2 : 1, selected ? gold : soft);
+        char label[96];
+        if (i == 7) Com_sprintf(label, sizeof(label), "%s (%d%%,%d%%)", kHudEditorNames[i], static_cast<int>(xPct), static_cast<int>(yPct));
+        else Com_sprintf(label, sizeof(label), "%s (%d%%,%d%%)", kHudEditorNames[i], static_cast<int>(xPct), static_cast<int>(yPct));
+        CG_DrawStringExt(static_cast<int>(ax - w * 0.5f) + 5, static_cast<int>(ay - 4.f), label,
+            selected ? gold : white, qfalse, qtrue, 6, 10, 72);
+    }
+    CG_FillRectRGBA(0.f, SCREEN_HEIGHT - 28.f, SCREEN_WIDTH, 28.f, 0.04f, 0.05f, 0.07f, 0.94f);
+    CG_DrawStringExt(10, SCREEN_HEIGHT - 23.f,
+        "Tip: layouts map to live HUD messages (kill feed, objectives, center print, notifications, chat, announcements, personal kill feed) + weapon stats HUD. Preferences are local and saved.",
+        soft, qfalse, qtrue, 5, 8, 108);
+    CG_DrawStringExt(10, SCREEN_HEIGHT - 12.f,
+        "Selected element can also be nudged with arrow keys; grid snaps every 5%. No server override or aim assistance.",
+        soft, qfalse, qtrue, 5, 8, 108);
+    CG_DrawPic(cgDC.cursorx - 12.f, cgDC.cursory - 12.f, 24.f, 24.f, cgs.media.cursorIcon);
+}
+
+// Crosshair editor geometry (640x480 virtual coordinates).
+static const char* const kCrosshairColors[11] = {
+    "0xFFFFFF", "0xFF4D5A", "0xFFC857", "0x2D8CEB", "0x57D68D", "0xFF8C42",
+    "0xC77DFF", "0x00E5FF", "0xE6E6E6", "0xFF00FF", "0x000000"
+};
+static const char* const kCrosshairColorPreview[11] = {
+    "#FFFFFF", "#FF4D5A", "#FFC857", "#2D8CEB", "#57D68D", "#FF8C42",
+    "#C77DFF", "#00E5FF", "#E6E6E6", "#FF00FF", "#000000"
+};
+static void CG_CrosshairEditorRegion(int id, float& x, float& y, float& w, float& h) {
+    // id: 0-3 style buttons, 10-20 palette, 30-33 sliders, 40-42 toggles, 50 reset, 51 close
+    if (id >= 0 && id < 4) { x = 40.f + id * 66.f; y = 82.f; w = 58.f; h = 18.f; return; }
+    if (id >= 10 && id < 21) { x = 40.f + (id - 10) * 25.f; y = 118.f; w = 22.f; h = 22.f; return; }
+    if (id >= 30 && id < 34) { x = 150.f; y = 174.f + (id - 30) * 28.f; w = 150.f; h = 10.f; return; }
+    if (id >= 40 && id < 43) { x = 40.f + (id - 40) * 96.f; y = 286.f; w = 90.f; h = 18.f; return; }
+    if (id == 50) { x = 40.f; y = 326.f; w = 92.f; h = 20.f; return; }
+    if (id == 51) { x = 146.f; y = 326.f; w = 92.f; h = 20.f; return; }
+    x = y = w = h = 0.f;
+}
+static void CG_CrosshairEditorApplySlider(int slider, float cursorX) {
+    const float frac = (std::clamp)((cursorX - 150.f) / 150.f, 0.f, 1.f);
+    switch (slider) {
+        case 0: trap_Cvar_Set("cg_crosshairSize", va("%.0f", 4.f + frac * 76.f)); break;
+        case 1: trap_Cvar_Set("cg_parazitCrosshairGap", va("%.0f", frac * 40.f)); break;
+        case 2: trap_Cvar_Set("cg_parazitCrosshairThickness", va("%.0f", 25.f + frac * 275.f)); break;
+        case 3: trap_Cvar_Set("cg_crosshairAlpha", va("%.2f", 0.1f + frac * 0.9f)); break;
+        default: break;
+    }
+}
+static void CG_CrosshairEditorReset(void) {
+    trap_Cvar_Set("cg_crosshairSize", "48");
+    trap_Cvar_Set("cg_parazitCrosshairGap", "0");
+    trap_Cvar_Set("cg_parazitCrosshairThickness", "100");
+    trap_Cvar_Set("cg_crosshairAlpha", "1.0");
+    trap_Cvar_Set("cg_crosshairPulse", "1");
+    trap_Cvar_Set("cg_parazitCrosshairOutline", "0");
+    trap_Cvar_Set("cg_parazitCrosshairDot", "0");
+    trap_Cvar_Set("cg_crosshairColor", "White");
+    trap_Cvar_Set("cg_parazitCrosshairStyle", "0");
+}
+void CG_ParazitCrosshairEditorToggle(bool enable) {
+    trap_Cvar_Set("cg_parazitCrosshairEditor", enable ? "1" : "0");
+    if (enable) {
+        CG_EventHandling(CGAME_EVENT_CROSSHAIREDITOR, qfalse);
+        cg.parazitEditor.crosshairDrag = -1;
+        cg.parazitEditor.crosshairDown = false;
+        cgs.cursorX = 240; cgs.cursorY = 200;
+        trap_Cvar_Set("cl_bypassMouseInput", "0");
+    } else {
+        cg.parazitEditor.crosshairDrag = -1;
+        cg.parazitEditor.crosshairDown = false;
+        if (cgs.eventHandling == CGAME_EVENT_CROSSHAIREDITOR) CG_EventHandling(CGAME_EVENT_NONE, qfalse);
+    }
+}
+void CG_ParazitCrosshairEditorMouseMove(int, int) {
+    if (cgs.eventHandling != CGAME_EVENT_CROSSHAIREDITOR || !cg.parazitEditor.crosshairDown ||
+        cg.parazitEditor.crosshairDrag < 30 || cg.parazitEditor.crosshairDrag > 33) return;
+    const float cursorX = static_cast<float>(cgs.cursorX) * 640.f / Ccg_WideX(640);
+    CG_CrosshairEditorApplySlider(cg.parazitEditor.crosshairDrag - 30, cursorX);
+}
+void CG_ParazitCrosshairEditorKey(int key, qboolean down) {
+    if (cgs.eventHandling != CGAME_EVENT_CROSSHAIREDITOR) return;
+    if (key == K_ESCAPE && down) { CG_ParazitCrosshairEditorToggle(false); return; }
+    if ((key == 'r' || key == 'R') && down) { CG_CrosshairEditorReset(); return; }
+    if (key == K_MOUSE1) {
+        if (!down) { cg.parazitEditor.crosshairDown = false; cg.parazitEditor.crosshairDrag = -1; return; }
+        cg.parazitEditor.crosshairDown = true;
+        const float cx = static_cast<float>(cgs.cursorX) * 640.f / Ccg_WideX(640);
+        const float cy = static_cast<float>(cgs.cursorY);
+        for (int id = 0; id < 52; ++id) {
+            float x, y, w, h; CG_CrosshairEditorRegion(id, x, y, w, h);
+            if (w <= 0.f || cx < x || cx > x + w || cy < y || cy > y + h) continue;
+            if (id >= 0 && id < 4) trap_Cvar_Set("cg_parazitCrosshairStyle", va("%d", id));
+            else if (id >= 10 && id < 21) trap_Cvar_Set("cg_crosshairColor", kCrosshairColors[id - 10]);
+            else if (id >= 30 && id < 34) { cg.parazitEditor.crosshairDrag = id; CG_CrosshairEditorApplySlider(id - 30, cx); }
+            else if (id == 40) trap_Cvar_Set("cg_parazitCrosshairOutline", cg_parazitCrosshairOutline.integer ? "0" : "1");
+            else if (id == 41) trap_Cvar_Set("cg_parazitCrosshairDot", cg_parazitCrosshairDot.integer ? "0" : "1");
+            else if (id == 42) trap_Cvar_Set("cg_crosshairPulse", cg_crosshairPulse.integer ? "0" : "1");
+            else if (id == 50) CG_CrosshairEditorReset();
+            else if (id == 51) CG_ParazitCrosshairEditorToggle(false);
+            break;
+        }
+        return;
+    }
+    if (!down) return;
+    if (key == K_LEFTARROW || key == K_RIGHTARROW) {
+        const float dx = key == K_LEFTARROW ? -2.f : 2.f;
+        if (cg_parazitCrosshairStyle.integer >= 0) trap_Cvar_Set("cg_parazitCrosshairGap", va("%d", (std::clamp)(cg_parazitCrosshairGap.integer + static_cast<int>(dx), 0, 40)));
+        else trap_Cvar_Set("cg_parazitCrosshairGap", "0");
+    }
+}
+static void CG_ParazitCrosshairShape(float cx, float cy, float size, float gap, float thick,
+                                     bool outline, bool dot, int style, const vec4_t color) {
+    vec4_t outlineColor = {0.f, 0.f, 0.f, 0.72f * color[3]};
+    const float o = outline ? 2.f : 0.f;
+    const auto bar = [&](float bx, float by, float bw, float bh) {
+        if (bw <= 0.f || bh <= 0.f) return;
+        if (o > 0.f) CG_FillRect(bx - o, by - o, bw + 2.f * o, bh + 2.f * o, outlineColor);
+        CG_FillRect(bx, by, bw, bh, color);
+    };
+    const int st = (std::clamp)(style, 0, 3);
+    if (st == 0) {
+        const float arm = (std::max)(2.f, size * 0.35f);
+        bar(cx - gap - arm, cy - thick * 0.5f, arm, thick);
+        bar(cx + gap, cy - thick * 0.5f, arm, thick);
+        bar(cx - thick * 0.5f, cy - gap - arm, thick, arm);
+        bar(cx - thick * 0.5f, cy + gap, thick, arm);
+    } else if (st == 1) {
+        const float arm = (std::max)(4.f, size * 0.8f);
+        const float t = (std::max)(1.f, thick * 0.5f);
+        bar(cx - gap - arm, cy - t * 0.5f, arm, t);
+        bar(cx + gap, cy - t * 0.5f, arm, t);
+        bar(cx - t * 0.5f, cy - gap - arm, t, arm);
+        bar(cx - t * 0.5f, cy + gap, t, arm);
+    } else if (st == 2) {
+        const float radius = (std::max)(5.f, size * 0.36f);
+        const int segs = 28;
+        for (int i = 0; i < segs; ++i) {
+            const float a = (static_cast<float>(i) / segs) * 6.2831853f;
+            const float px = cx + cosf(a) * radius, py = cy + sinf(a) * radius;
+            const float seg = (std::max)(2.2f, thick * 1.2f);
+            bar(px - seg * 0.5f, py - seg * 0.5f, seg, seg);
+        }
+    }
+    if (dot || st == 3) {
+        const float d = (std::max)(2.f, st == 3 ? (std::max)(3.f, size * 0.12f) : thick);
+        bar(cx - d * 0.5f, cy - d * 0.5f, d, d);
+    }
+}
+static void CG_CrosshairEditorPreviewColor(vec4_t out) {
+    float c[3] = {1.f, 1.f, 1.f};
+    const char* s = cg_crosshairColor.string;
+    if (s && (s[0] == '0') && (s[1] == 'x' || s[1] == 'X')) {
+        unsigned int v = 0;
+        if (sscanf(s + 2, "%6x", &v) == 1) {
+            c[0] = ((v >> 16) & 0xff) / 255.f; c[1] = ((v >> 8) & 0xff) / 255.f; c[2] = (v & 0xff) / 255.f;
+        }
+    }
+    out[0] = c[0]; out[1] = c[1]; out[2] = c[2];
+    out[3] = (std::clamp)(cg_crosshairAlpha.value, 0.1f, 1.f);
+}
+void CG_DrawParazitCrosshairEditor(void) {
+    if (cgs.eventHandling != CGAME_EVENT_CROSSHAIREDITOR) return;
+    vec4_t panel = {0.03f, 0.05f, 0.08f, 0.90f};
+    vec4_t panelEdge = {0.30f, 0.42f, 0.56f, 0.9f};
+    vec4_t gold = {0.96f, 0.74f, 0.20f, 1.f};
+    vec4_t white = {0.94f, 0.96f, 1.f, 0.96f};
+    vec4_t soft = {0.72f, 0.80f, 0.90f, 0.92f};
+    CG_FillRect(18.f, 18.f, 316.f, 444.f, panel);
+    CG_DrawRect_FixedBorder(18.f, 18.f, 316.f, 444.f, 1, panelEdge);
+    CG_DrawStringExt(28, 26, "ADVANCED CROSSHAIR EDITOR 4.2.0", white, qfalse, qtrue, 8, 12, 38);
+    CG_DrawStringExt(28, 44, "Click controls; drag sliders; R resets; ESC closes. No aim assistance.", soft, qfalse, qtrue, 5, 8, 58);
+    // Style buttons
+    static const char* styleLabels[4] = {"CROSS", "LINES", "RING", "DOT"};
+    for (int i = 0; i < 4; ++i) {
+        float x, y, w, h; CG_CrosshairEditorRegion(i, x, y, w, h);
+        const bool active = cg_parazitCrosshairStyle.integer == i;
+        CG_FillRectRGBA(x, y, w, h, active ? 0.35f : 0.10f, active ? 0.26f : 0.14f, active ? 0.08f : 0.20f, active ? 0.95f : 0.9f);
+        CG_DrawRect_FixedBorder(x, y, w, h, 1, active ? gold : panelEdge);
+        CG_DrawStringExt(static_cast<int>(x) + 8, static_cast<int>(y) + 5, styleLabels[i], active ? gold : white, qfalse, qtrue, 5, 8, 10);
+    }
+    CG_DrawStringExt(40, 60, "Style", soft, qfalse, qtrue, 5, 8, 10);
+    // Palette
+    for (int i = 0; i < 11; ++i) {
+        float x, y, w, h; CG_CrosshairEditorRegion(10 + i, x, y, w, h);
+        unsigned int v = 0; sscanf(kCrosshairColors[i] + 2, "%6x", &v);
+        vec4_t c = {((v >> 16) & 0xff) / 255.f, ((v >> 8) & 0xff) / 255.f, (v & 0xff) / 255.f, 1.f};
+        CG_FillRect(x, y, w, h, c);
+        CG_DrawRect_FixedBorder(x, y, w, h, 1, colorBlack);
+    }
+    CG_DrawStringExt(40, 146, "Color palette (click)", soft, qfalse, qtrue, 5, 8, 24);
+    // Sliders
+    char val[64];
+    const float values[4] = { cg_crosshairSize.value, static_cast<float>(cg_parazitCrosshairGap.integer),
+        cg_parazitCrosshairThickness.value, cg_crosshairAlpha.value };
+    const char* labels[4] = {"Size", "Gap", "Thickness %", "Opacity"};
+    static const char* const sliderIds[4] = {"cg_crosshairSize", "cg_parazitCrosshairGap", "cg_parazitCrosshairThickness", "cg_crosshairAlpha"};
+    for (int i = 0; i < 4; ++i) {
+        float bx, by, bw, bh; CG_CrosshairEditorRegion(30 + i, bx, by, bw, bh);
+        CG_DrawStringExt(40, static_cast<int>(by) - 4, labels[i], white, qfalse, qtrue, 5, 8, 14);
+        CG_FillRectRGBA(bx, by, bw, bh, 0.12f, 0.16f, 0.22f, 0.95f);
+        float frac = 0.f;
+        if (i == 0) frac = (values[i] - 4.f) / 76.f;
+        else if (i == 1) frac = values[i] / 40.f;
+        else if (i == 2) frac = (values[i] - 25.f) / 275.f;
+        else frac = (values[i] - 0.1f) / 0.9f;
+        frac = (std::clamp)(frac, 0.f, 1.f);
+        CG_FillRect(bx, by, bw * frac, bh, gold);
+        CG_FillRect(bx + bw * frac - 2.f, by - 3.f, 4.f, bh + 6.f, white);
+        Com_sprintf(val, sizeof(val), "%.1f", values[i]);
+        CG_DrawStringExt(static_cast<int>(bx + bw + 8.f), static_cast<int>(by) - 4, val, gold, qfalse, qtrue, 5, 8, 10);
+        (void)sliderIds;
+    }
+    // Toggles
+    static const char* toggleLabels[3] = {"Outline", "Center dot", "Pulse"};
+    const bool toggles[3] = { cg_parazitCrosshairOutline.integer != 0, cg_parazitCrosshairDot.integer != 0, cg_crosshairPulse.integer != 0 };
+    for (int i = 0; i < 3; ++i) {
+        float x, y, w, h; CG_CrosshairEditorRegion(40 + i, x, y, w, h);
+        CG_FillRectRGBA(x, y, w, h, toggles[i] ? 0.16f : 0.10f, toggles[i] ? 0.34f : 0.14f, toggles[i] ? 0.20f : 0.20f, toggles[i] ? 0.95f : 0.9f);
+        { vec4_t tc = {0.45f, 0.85f, 0.55f, 1.f}; CG_DrawRect_FixedBorder(x, y, w, h, 1, toggles[i] ? tc : panelEdge); }
+        CG_DrawStringExt(static_cast<int>(x) + 8, static_cast<int>(y) + 5, toggleLabels[i], toggles[i] ? white : soft, qfalse, qtrue, 5, 8, 12);
+    }
+    // Buttons
+    float bx, by, bw, bh;
+    CG_CrosshairEditorRegion(50, bx, by, bw, bh);
+    CG_FillRectRGBA(bx, by, bw, bh, 0.22f, 0.16f, 0.06f, 0.95f);
+    CG_DrawRect_FixedBorder(bx, by, bw, bh, 1, gold);
+    CG_DrawStringExt(static_cast<int>(bx) + 12, static_cast<int>(by) + 6, "RESET", white, qfalse, qtrue, 6, 9, 10);
+    CG_CrosshairEditorRegion(51, bx, by, bw, bh);
+    CG_FillRectRGBA(bx, by, bw, bh, 0.18f, 0.08f, 0.08f, 0.95f);
+    { vec4_t rc = {0.85f, 0.35f, 0.35f, 1.f}; CG_DrawRect_FixedBorder(bx, by, bw, bh, 1, rc); }
+    CG_DrawStringExt(static_cast<int>(bx) + 14, static_cast<int>(by) + 6, "CLOSE", white, qfalse, qtrue, 6, 9, 10);
+    CG_DrawStringExt(40, 360, "Preview (right) uses your live crosshair drawing.", soft, qfalse, qtrue, 5, 9, 56);
+    CG_DrawStringExt(40, 380, "Left/Right arrow nudge gap. No aim assistance, no gameplay effect.", soft, qfalse, qtrue, 5, 9, 56);
+    CG_DrawStringExt(40, 400, "Changes save immediately to client CVARs.", soft, qfalse, qtrue, 5, 9, 56);
+    // Live preview panel on the right
+    CG_FillRectRGBA(350.f, 60.f, 270.f, 360.f, 0.02f, 0.03f, 0.05f, 0.72f);
+    CG_DrawRect_FixedBorder(350.f, 60.f, 270.f, 360.f, 1, panelEdge);
+    CG_DrawStringExt(364, 68, "LIVE PREVIEW", gold, qfalse, qtrue, 6, 10, 20);
+    vec4_t color; CG_CrosshairEditorPreviewColor(color);
+    const float psize = (std::clamp)(cg_crosshairSize.value, 4.f, 80.f);
+    const float pthick = (std::clamp)(psize * 0.08f * (cg_parazitCrosshairThickness.value / 100.f), 1.f, 8.f);
+    const float pgap = (std::clamp)(static_cast<float>(cg_parazitCrosshairGap.integer), 0.f, 40.f);
+    vec4_t previewBg = {0.16f, 0.20f, 0.24f, 0.95f};
+    CG_FillRect(400.f, 130.f, 170.f, 170.f, previewBg);
+    CG_DrawRect_FixedBorder(400.f, 130.f, 170.f, 170.f, 1, panelEdge);
+    CG_ParazitCrosshairShape(485.f, 215.f, psize, pgap, pthick,
+        cg_parazitCrosshairOutline.integer != 0, cg_parazitCrosshairDot.integer != 0,
+        cg_parazitCrosshairStyle.integer, color);
+    char info[128];
+    Com_sprintf(info, sizeof(info), "Size %.0f  Gap %d  Thick %.0f%%  Alpha %.2f",
+        cg_crosshairSize.value, cg_parazitCrosshairGap.integer, cg_parazitCrosshairThickness.value, cg_crosshairAlpha.value);
+    CG_DrawStringExt(364, 320, info, white, qfalse, qtrue, 5, 9, 52);
+    Com_sprintf(info, sizeof(info), "Style %d  Outline %d  Dot %d  Pulse %d",
+        cg_parazitCrosshairStyle.integer, cg_parazitCrosshairOutline.integer,
+        cg_parazitCrosshairDot.integer, cg_crosshairPulse.integer);
+    CG_DrawStringExt(364, 340, info, soft, qfalse, qtrue, 5, 9, 52);
+    CG_DrawStringExt(364, 360, "Color:", soft, qfalse, qtrue, 5, 9, 12);
+    CG_FillRect(410.f, 354.f, 40.f, 14.f, color);
+    CG_DrawRect_FixedBorder(410.f, 354.f, 40.f, 14.f, 1, white);
+    CG_DrawStringExt(364, 390, "PARAZIT-Mod 4.2.0 - client preference only", soft, qfalse, qtrue, 5, 8, 56);
+    CG_DrawPic(cgDC.cursorx - 12.f, cgDC.cursory - 12.f, 24.f, 24.f, cgs.media.cursorIcon);
+}
+
 static void CG_DrawCrosshair(void) {
 	float		w, h;
 	qhandle_t	hShader;
@@ -2993,26 +3407,14 @@ static void CG_DrawCrosshair(void) {
 		vec4_t color;
 		if (cg_crosshairHealth.integer) CG_ColorForHealth(color);
 		else { color[0] = cg.xhairColor[0]; color[1] = cg.xhairColor[1]; color[2] = cg.xhairColor[2]; color[3] = cg.xhairColor[3] > 0.f ? cg.xhairColor[3] : 1.f; }
-		const float size = (std::clamp)(cg_crosshairSize.value, 4.f, 80.f);
-		const float thick = (std::clamp)(size * 0.08f * (cg_parazitCrosshairThickness.value / 100.f), 1.f, 8.f);
-		const float gap = (std::clamp)(cg_parazitCrosshairGap.value, 0.f, 40.f);
-		const float arm = (std::max)(2.f, size * 0.35f);
+		const float psize = (std::clamp)(cg_crosshairSize.value, 4.f, 80.f);
+		const float pthick = (std::clamp)(psize * 0.08f * (cg_parazitCrosshairThickness.value / 100.f), 1.f, 8.f);
+		const float pgap = (std::clamp)(static_cast<float>(cg_parazitCrosshairGap.integer), 0.f, 40.f);
 		const float cx = 320.f + cg_crosshairX.integer * 0.5f;
 		const float cy = 240.f + cg_crosshairY.integer * 0.5f;
-		vec4_t outline = {0.f, 0.f, 0.f, 0.7f * color[3]};
-		const float o = cg_parazitCrosshairOutline.integer ? 2.f : 0.f;
-		const auto bar = [&](float bx, float by, float bw, float bh) {
-			if (o > 0.f) CG_FillRect(bx - o, by - o, bw + 2.f * o, bh + 2.f * o, outline);
-			CG_FillRect(bx, by, bw, bh, color);
-		};
-		bar(cx - gap - arm, cy - thick * 0.5f, arm, thick); // left
-		bar(cx + gap, cy - thick * 0.5f, arm, thick);       // right
-		bar(cx - thick * 0.5f, cy - gap - arm, thick, arm); // top
-		bar(cx - thick * 0.5f, cy + gap, thick, arm);       // bottom
-		if (cg_parazitCrosshairDot.integer) {
-			const float dot = (std::max)(2.f, thick);
-			bar(cx - dot * 0.5f, cy - dot * 0.5f, dot, dot);
-		}
+		CG_ParazitCrosshairShape(cx, cy, psize, pgap, pthick,
+			cg_parazitCrosshairOutline.integer != 0, cg_parazitCrosshairDot.integer != 0,
+			cg_parazitCrosshairStyle.integer, color);
 		trap_R_SetColor(NULL);
 		return;
 	}
@@ -4109,6 +4511,10 @@ static void CG_DrawIntermission( void )
 			doDemostop = 0;
 		}
 	}
+
+	// PARAZIT-Mod 4.2.0: Play of the Game cinematic replay takes priority
+	// during the opening seconds of intermission, then normal debriefing resumes.
+	if (CG_DrawParazitPotg()) return;
 
 	// Intermission view
 	CG_Debriefing_Draw();
@@ -6840,6 +7246,7 @@ static void CG_Draw2D( void ) {
 		CG_DrawFlashBlendBehindHUD();
 		CG_DrawShellShock();
 		CG_DrawSuppression();
+		CG_ParazitBattlefieldOverlay();
 
 		if ( cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR ) {
 			CG_DrawSpectator();
@@ -6971,6 +7378,8 @@ static void CG_Draw2D( void ) {
 	CG_DrawFlashBlend();
 
 	CG_DrawDemoRecording();
+	if (cgs.eventHandling == CGAME_EVENT_HUDEDITOR) CG_DrawParazitHudEditor();
+	else if (cgs.eventHandling == CGAME_EVENT_CROSSHAIREDITOR) CG_DrawParazitCrosshairEditor();
 }
 
 // NERVE - SMF
@@ -7254,6 +7663,148 @@ static void CG_RenderSnapshotInset( refdef_t *refdef, centity_t *supportTarget )
 	CG_SetupFrustum();
 }
 
+// PARAZIT-Mod 4.2.0 helpers for Kill Cam 3.0 and Play of the Game.
+static const char* CG_ParazitModName(int mod) {
+    switch (mod) {
+        case MOD_LUGER: case MOD_SILENCER: return "Luger";
+        case MOD_COLT: case MOD_SILENCED_COLT: return "Colt";
+        case MOD_AKIMBO_LUGER: case MOD_AKIMBO_SILENCEDLUGER: return "Akimbo Luger";
+        case MOD_AKIMBO_COLT: case MOD_AKIMBO_SILENCEDCOLT: return "Akimbo Colt";
+        case MOD_MP40: return "MP40";
+        case MOD_THOMPSON: return "Thompson";
+        case MOD_STEN: return "Sten";
+        case MOD_KAR98: return "Kar98";
+        case MOD_CARBINE: return "Carbine";
+        case MOD_K43: case MOD_K43_SCOPE: return "K43";
+        case MOD_GARAND: case MOD_GARAND_SCOPE: return "Garand";
+        case MOD_FG42: case MOD_FG42SCOPE: return "FG42";
+        case MOD_MOBILE_MG42: return "MG42";
+        case MOD_PANZERFAUST: return "Panzerfaust";
+        case MOD_GRENADE: case MOD_GRENADE_LAUNCHER: case MOD_GRENADE_PINEAPPLE: return "Grenade";
+        case MOD_DYNAMITE: return "Dynamite";
+        case MOD_MORTAR: return "Mortar";
+        case MOD_ARTY: return "Artillery";
+        case MOD_KNIFE: case MOD_THROWING_KNIFE: return "Knife";
+        default: return "Battlefield";
+    }
+}
+static const char* CG_ParazitClassName(int cls) {
+    switch ((std::clamp)(cls, 0, 4)) {
+        case 1: return "Medic";
+        case 2: return "Engineer";
+        case 3: return "Field Ops";
+        case 4: return "Covert Ops";
+        default: return "Soldier";
+    }
+}
+static void CG_ParazitLookAngles(const vec3_t from, const vec3_t to, vec3_t outAngles) {
+    vec3_t delta;
+    VectorSubtract(to, from, delta);
+    vectoangles(delta, outAngles);
+    outAngles[ROLL] = 0.f;
+}
+void CG_ParazitSkipPotg() {
+    cg.potg.active = false;
+    trap_Cvar_Set("cg_parazitPotgSkip", "0");
+}
+void CG_ParazitSkipKillCam() {
+    cg.killCam = {};
+    trap_Cvar_Set("cg_parazitKillCamSkip", "0");
+}
+bool CG_ParazitPotgActive() {
+    return cg.potg.active;
+}
+bool CG_DrawParazitPotg(void) {
+    if (!cg.potg.active) return false;
+    if (cg_parazitPotgSkip.integer) { CG_ParazitSkipPotg(); return false; }
+    if (!cg.snap || !cg_parazitPotgCinematic.integer || cg.demoPlayback || cg.mvTotalClients > 0 ||
+        (trap_Key_GetCatcher() & KEYCATCH_UI)) {
+        cg.potg.active = false;
+        return false;
+    }
+    const int elapsed = cg.time - cg.potg.start;
+    if (elapsed < 0 || elapsed >= cg.potg.duration || cg.potg.duration < 8000) {
+        cg.potg.active = false;
+        return false;
+    }
+    const float p = (std::clamp)(static_cast<float>(elapsed) / static_cast<float>(cg.potg.duration), 0.f, 1.f);
+    // Smooth cinematic camera: orbit the engagement midpoint, then blend to an
+    // over-the-shoulder attacker view aimed at the victim location.
+    vec3_t midpoint, target, orbitEye, shoulderEye, cam, angles;
+    VectorAdd(cg.potg.attackerOrigin, cg.potg.victimOrigin, midpoint);
+    VectorScale(midpoint, 0.5f, midpoint);
+    VectorCopy(cg.potg.victimOrigin, target);
+    target[2] += 24.f;
+    vec3_t delta;
+    VectorSubtract(cg.potg.victimOrigin, cg.potg.attackerOrigin, delta);
+    const float dist = VectorLength(delta);
+    const float radius = (std::clamp)(dist * 0.65f, 110.f, 360.f);
+    const float orbitAngle = DEG2RAD(cg.potg.yaw + 180.f + (p * 1.35f - 0.675f) * 130.f);
+    orbitEye[0] = midpoint[0] + cos(orbitAngle) * radius;
+    orbitEye[1] = midpoint[1] + sin(orbitAngle) * radius;
+    orbitEye[2] = midpoint[2] + 72.f + sin(p * 3.14159265f) * 30.f;
+    VectorCopy(cg.potg.attackerOrigin, shoulderEye);
+    shoulderEye[2] += 58.f;
+    const float yawRad = DEG2RAD(cg.potg.yaw);
+    shoulderEye[0] -= cos(yawRad) * 36.f;
+    shoulderEye[1] -= sin(yawRad) * 36.f;
+    const float blend = p < 0.62f ? 0.f : (p - 0.62f) / 0.38f;
+    const float smooth = blend * blend * (3.f - 2.f * blend);
+    for (int i = 0; i < 3; ++i) cam[i] = orbitEye[i] + (shoulderEye[i] - orbitEye[i]) * smooth;
+    // Keep the camera out of solid world geometry using the local snapshot's trace.
+    trace_t trace;
+    CG_Trace(&trace, midpoint, nullptr, nullptr, cam, cg.clientNum, MASK_SOLID);
+    if (!trace.startsolid && !trace.allsolid && trace.fraction < 1.f) {
+        VectorCopy(trace.endpos, cam);
+        VectorMA(cam, -14.f, trace.plane.normal, cam);
+    } else if (trace.startsolid || trace.allsolid) {
+        VectorCopy(midpoint, cam);
+        cam[2] += 150.f;
+    }
+    CG_ParazitLookAngles(cam, target, angles);
+    refdef_t refdef{};
+    refdef.x = 0; refdef.y = 0;
+    refdef.width = cgs.glconfig.vidWidth;
+    refdef.height = cgs.glconfig.vidHeight;
+    refdef.fov_x = 76.f - 10.f * sin(p * 3.14159265f);
+    refdef.fov_y = RAD2DEG(2.f * atan2(refdef.height * tan(DEG2RAD(refdef.fov_x / 2.f)), refdef.width));
+    refdef.time = cg.time;
+    VectorCopy(cam, refdef.vieworg);
+    AnglesToAxis(angles, refdef.viewaxis);
+    if (cg.snap) memcpy(refdef.areamask, cg.snap->areamask, sizeof(refdef.areamask));
+    CG_RenderSnapshotInset(&refdef);
+    // Letterbox and cinematic overlays.
+    vec4_t bar = {0.f, 0.f, 0.f, 0.92f};
+    const float barH = 34.f;
+    CG_FillRect(0.f, 0.f, SCREEN_WIDTH, barH, bar);
+    CG_FillRect(0.f, SCREEN_HEIGHT - barH, SCREEN_WIDTH, barH, bar);
+    vec4_t gold = {0.95f, 0.74f, 0.22f, 0.96f};
+    vec4_t white = {1.f, 1.f, 1.f, 0.96f};
+    vec4_t soft = {0.82f, 0.87f, 0.93f, 0.9f};
+    CG_FillRect(0.f, 0.f, SCREEN_WIDTH, 2.f, gold);
+    CG_DrawStringExt(14, 9, "PLAY OF THE GAME  //  CINEMATIC REPLAY", white, qfalse, qtrue, 9, 14, 48);
+    char sub[160];
+    const char* playerName = (cg.potg.slot >= 0 && cg.potg.slot < MAX_CLIENTS &&
+        cgs.clientinfo[cg.potg.slot].infoValid) ? cgs.clientinfo[cg.potg.slot].name : "Player";
+    const char* weapon = cg.potg.weapon[0] ? cg.potg.weapon : CG_ParazitModName(cg.potg.mod);
+    Com_sprintf(sub, sizeof(sub), "%s  ^7/  %s  /  %s", playerName, CG_ParazitClassName(cg.potg.classId), weapon);
+    CG_DrawStringExt(14, 32, sub, gold, qfalse, qtrue, 8, 13, 64);
+    const char* reason = cg.potg.reason[0] ? cg.potg.reason : "Key combat contribution";
+    CG_DrawStringExt(14, SCREEN_HEIGHT - 29, reason, white, qfalse, qtrue, 8, 13, 72);
+    char stats[192];
+    Com_sprintf(stats, sizeof(stats), "K %d  HS %d  OBJ %d  DIST %dm  %d PTS  -  PRESS ESC / parazit_potg_skip",
+        cg.potg.kills, cg.potg.headshots, cg.potg.objectives, cg.potg.distanceM, cg.potg.points);
+    CG_DrawStringExt(14, SCREEN_HEIGHT - 15, stats, soft, qfalse, qtrue, 6, 10, 78);
+    // Replay progress bar + position.
+    const float barW = 220.f * p;
+    CG_FillRect(SCREEN_WIDTH - 236.f, SCREEN_HEIGHT - 24.f, 220.f, 4.f, bar);
+    CG_FillRect(SCREEN_WIDTH - 236.f, SCREEN_HEIGHT - 24.f, barW, 4.f, gold);
+    char timeBuf[32];
+    Com_sprintf(timeBuf, sizeof(timeBuf), "REPLAY %d/%ds", elapsed / 1000, cg.potg.duration / 1000);
+    CG_DrawStringExt(SCREEN_WIDTH - 236, SCREEN_HEIGHT - 42, timeBuf, soft, qfalse, qtrue, 6, 10, 40);
+    return true;
+}
+
 void CG_DrawSupportCamera( void ) {
 	if ( !CG_CombatInsetAllowed() || !cg_parazitSupportCam.integer ||
 		cg.supportRequest.previewEnds <= cg.time ) {
@@ -7483,8 +8034,7 @@ bool CG_DrawSpectatorMultiView( void ) {
 bool CG_DrawKillCam( void ) {
     if (!cg.killCam.active) return false;
     if (cg_parazitKillCamSkip.integer) {
-        cg.killCam = {};
-        trap_Cvar_Set("cg_parazitKillCamSkip", "0");
+        CG_ParazitSkipKillCam();
         return false;
     }
     if (!cg.snap || !cg_parazitKillCam.integer ||
@@ -7516,48 +8066,87 @@ bool CG_DrawKillCam( void ) {
         return false;
     }
 
-    refdef_t refdef{};
-    const float x = CG_ConfigureCombatInset(refdef);
-    const float y = combatInsetTop;
+    const int mode = (std::clamp)(cg.killCam.mode <= 0 ? 1 : cg.killCam.mode, 1, 3);
     vec3_t eye;
     VectorCopy(cent->lerpOrigin, eye);
     eye[2] += 40.f;
     trace_t trace;
     CG_Trace(&trace, cent->lerpOrigin, nullptr, nullptr, eye, killerNum, MASK_SOLID);
     if (trace.startsolid || trace.allsolid) return false;
-    VectorCopy(trace.endpos, refdef.vieworg);
-    vec3_t angles;
+    vec3_t viewOrigin, angles;
+    VectorCopy(trace.endpos, viewOrigin);
     VectorCopy(cent->lerpAngles, angles);
     angles[PITCH] = PARAZIT_CombatCameraGroundPitch(AngleNormalize180(angles[PITCH]));
     angles[ROLL] = 0;
-    AnglesToAxis(angles, refdef.viewaxis);
 
-    // Optional presentation only: narrow the existing inset smoothly, never
-    // expand its field of view, extend the event or request more snapshots.
     float progress = PARAZIT_DeathCameraProgress(cg.time, cg.killCam.start);
-    if (cg_parazitKillCamSlowMo.integer) progress = (std::clamp)(progress * 0.65f, 0.f, 1.f);
-    if (cg_parazitCinematicDeathCam.integer) {
-        refdef.fov_x *= PARAZIT_DeathCameraFovScale(progress);
+    if (cg_parazitKillCamSlowMo.integer) progress = (std::clamp)(progress * (mode >= 2 ? 0.55f : 0.65f), 0.f, 1.f);
+    const bool cinematic = mode >= 3 && cg_parazitKillCamCinematic.integer;
+    char meta[256];
+    const char* weapon = CG_ParazitModName(cg.killCam.mod);
+    Com_sprintf(meta, sizeof(meta), "%s  |  %s%s  |  %dm  |  HP %d  |  %s",
+        weapon, cg.killCam.hitLocation == 1 ? "HEADSHOT" : "BODY", cg.killCam.headshot ? "" : "",
+        (std::max)(0, cg.killCam.distanceM), (std::max)(0, cg.killCam.attackerHP),
+        cg_parazitKillCamSlowMo.integer ? "SLOW-MO" : "REALTIME");
+
+    if (cinematic) {
+        refdef_t refdef{};
+        refdef.x = 0; refdef.y = 0;
+        refdef.width = cgs.glconfig.vidWidth;
+        refdef.height = cgs.glconfig.vidHeight;
+        const float fov = 78.f * (1.f - 0.16f * sin(progress * 3.14159265f));
+        refdef.fov_x = fov;
+        refdef.fov_y = RAD2DEG(2.f * atan2(refdef.height * tan(DEG2RAD(fov / 2.f)), refdef.width));
+        refdef.time = cg.time;
+        VectorCopy(viewOrigin, refdef.vieworg);
+        AnglesToAxis(angles, refdef.viewaxis);
+        memcpy(refdef.areamask, cg.snap->areamask, sizeof(refdef.areamask));
+        CG_RenderSnapshotInset(&refdef);
+        vec4_t bar = {0.f, 0.f, 0.f, 0.92f};
+        CG_FillRect(0.f, 0.f, SCREEN_WIDTH, 38.f, bar);
+        CG_FillRect(0.f, SCREEN_HEIGHT - 38.f, SCREEN_WIDTH, 38.f, bar);
+        vec4_t gold = {0.95f, 0.74f, 0.22f, 0.96f};
+        vec4_t white = {1.f, 1.f, 1.f, 0.96f};
+        vec4_t soft = {0.82f, 0.87f, 0.93f, 0.9f};
+        CG_DrawStringExt(14, 9, "KILL CAM 3.0  //  CINEMATIC ATTACKER VIEW", white, qfalse, qtrue, 9, 14, 48);
+        const char* killerName = cgs.clientinfo[killerNum].name;
+        char line[256];
+        Com_sprintf(line, sizeof(line), "KILLER: %s", killerName);
+        CG_DrawStringExt(14, 28, line, gold, qfalse, qtrue, 7, 12, 56);
+        CG_DrawStringExt(14, SCREEN_HEIGHT - 29, meta, white, qfalse, qtrue, 8, 13, 72);
+        CG_DrawStringExt(14, SCREEN_HEIGHT - 14, "SKIP: parazit_killcam_skip  |  ESC opens menu", soft, qfalse, qtrue, 6, 10, 78);
+        CG_FillRect(SCREEN_WIDTH - 236.f, SCREEN_HEIGHT - 23.f, 220.f, 4.f, bar);
+        CG_FillRect(SCREEN_WIDTH - 236.f, SCREEN_HEIGHT - 23.f, 220.f * (1.f - progress), 4.f, gold);
+        return true;
+    }
+
+    refdef_t refdef{};
+    const float x = CG_ConfigureCombatInset(refdef);
+    const float y = combatInsetTop;
+    VectorCopy(viewOrigin, refdef.vieworg);
+    AnglesToAxis(angles, refdef.viewaxis);
+    if (cg_parazitCinematicDeathCam.integer || mode >= 2) {
+        const float zoom = mode >= 2 ? (1.f - 0.15f * sin(progress * 3.14159265f)) : PARAZIT_DeathCameraFovScale(progress);
+        refdef.fov_x *= zoom;
         refdef.fov_y = RAD2DEG(2.f * atan2(refdef.height * tan(DEG2RAD(refdef.fov_x / 2.f)), refdef.width));
     }
     CG_RenderSnapshotInset(&refdef);
 
     vec4_t shade = {0, 0, 0, .8f};
     vec4_t foreground = {1, 1, 1, .95f};
+    vec4_t gold = {.95f, .74f, .22f, .95f};
     CG_DrawSmallStringColor(static_cast<int>(x) + 32, static_cast<int>(y) - 14, "KILL CAM", shade);
-    CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) - 15, "KILL CAM", foreground);
+    CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) - 15, "KILL CAM 3.0", foreground);
     if (cg_parazitKillCamExtended.integer) {
-        CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) + 108,
-            cg_parazitKillCamSlowMo.integer ? "KILL CAM 3.0 - ATTACKER VIEW - SLOW MOTION - SKIP" : "KILL CAM 3.0 - ATTACKER VIEW - SKIP", foreground);
+        CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) + 108, meta, foreground);
+        CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) + 121,
+            "SKIP: parazit_killcam_skip", gold);
     }
-    if (cg_parazitCinematicDeathCam.integer) {
-        vec4_t accent = {.92f, .68f, .28f, .95f};
-        CG_FillRect(x, y + 120.f, 160.f, 3.f, shade);
-        CG_FillRect(x, y + 120.f, 160.f * (1.f - progress), 3.f, accent);
-    }
+    vec4_t accent = {.92f, .68f, .28f, .95f};
+    CG_FillRect(x, y + 120.f, 160.f, 3.f, shade);
+    CG_FillRect(x, y + 120.f, 160.f * (1.f - progress), 3.f, accent);
     return true;
 }
-
 void CG_DrawActive( stereoFrame_t stereoView ) {
 	float		separation;
 	vec3_t		baseOrg;

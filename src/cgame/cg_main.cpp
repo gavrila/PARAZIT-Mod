@@ -306,6 +306,11 @@ vmCvar_t cg_parazitAIAssistantHUD;
 vmCvar_t cg_parazitKillCamExtended;
 vmCvar_t cg_parazitKillCamSlowMo;
 vmCvar_t cg_parazitKillCamSkip;
+vmCvar_t cg_parazitKillCamCinematic;
+vmCvar_t cg_parazitPotgCinematic;
+vmCvar_t cg_parazitPotgSkip;
+vmCvar_t cg_parazitCrosshairStyle;
+vmCvar_t cg_parazitAdvancedScoreboard;
 vmCvar_t cg_parazitDamageDirectionStyle;
 vmCvar_t cg_parazitDamageDirectionScale;
 vmCvar_t cg_parazitDamageDirectionFade;
@@ -681,13 +686,18 @@ cvarTable_t		cvarTable[] = {
     { &cg_parazitAIAssistantHUD, "cg_parazitAIAssistantHUD", "1", CVAR_ARCHIVE },
     { &cg_parazitKillCamExtended, "cg_parazitKillCamExtended", "1", CVAR_ARCHIVE },
     { &cg_parazitKillCamSlowMo, "cg_parazitKillCamSlowMo", "1", CVAR_ARCHIVE },
-    { &cg_parazitKillCamSkip, "cg_parazitKillCamSkip", "1", CVAR_ARCHIVE },
+    { &cg_parazitKillCamSkip, "cg_parazitKillCamSkip", "0", CVAR_ARCHIVE },
+    { &cg_parazitKillCamCinematic, "cg_parazitKillCamCinematic", "1", CVAR_ARCHIVE },
+    { &cg_parazitPotgCinematic, "cg_parazitPotgCinematic", "1", CVAR_ARCHIVE },
+    { &cg_parazitPotgSkip, "cg_parazitPotgSkip", "0", CVAR_ARCHIVE },
+    { &cg_parazitCrosshairStyle, "cg_parazitCrosshairStyle", "0", CVAR_ARCHIVE },
+    { &cg_parazitAdvancedScoreboard, "cg_parazitAdvancedScoreboard", "0", CVAR_ARCHIVE },
     { &cg_parazitDamageDirectionStyle, "cg_parazitDamageDirectionStyle", "1", CVAR_ARCHIVE },
     { &cg_parazitDamageDirectionScale, "cg_parazitDamageDirectionScale", "1.0", CVAR_ARCHIVE },
     { &cg_parazitDamageDirectionFade, "cg_parazitDamageDirectionFade", "300", CVAR_ARCHIVE },
     { &cg_parazitWeaponStatsHUD, "cg_parazitWeaponStatsHUD", "0", CVAR_ARCHIVE },
-    { &cg_parazitWeaponStatsHUDX, "cg_parazitWeaponStatsHUDX", "100", CVAR_ARCHIVE },
-    { &cg_parazitWeaponStatsHUDY, "cg_parazitWeaponStatsHUDY", "0", CVAR_ARCHIVE },
+    { &cg_parazitWeaponStatsHUDX, "cg_parazitWeaponStatsHUDX", "4", CVAR_ARCHIVE },
+    { &cg_parazitWeaponStatsHUDY, "cg_parazitWeaponStatsHUDY", "62", CVAR_ARCHIVE },
     { &cg_parazitWeaponStatsHUDScale, "cg_parazitWeaponStatsHUDScale", "1.0", CVAR_ARCHIVE },
     { &cg_parazitWeaponStatsHUDOpacity, "cg_parazitWeaponStatsHUDOpacity", "85", CVAR_ARCHIVE },
     { &cg_parazitSuppressionScale, "cg_parazitSuppressionScale", "100", CVAR_ARCHIVE },

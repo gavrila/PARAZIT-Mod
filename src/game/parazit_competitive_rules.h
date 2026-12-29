@@ -74,6 +74,10 @@ struct Highlight {
     int kills = 0;
     int headshots = 0;
     int objectives = 0;
+    float attackerOrigin[3]{};
+    float victimOrigin[3]{};
+    float attackerYaw = 0.f;
+    float attackerPitch = 0.f;
     std::string player;
     std::string weapon;
     std::string reason;
@@ -699,10 +703,11 @@ inline std::string EscapeJson(std::string_view input) {
     }
     return out;
 }
-inline std::string WebStatsPage(const std::string& title, const std::string& body, bool admin) {
+inline std::string WebStatsPage(const std::string& title, const std::string& body, bool admin, int refreshSeconds = 0) {
     std::string html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-        "<title>" + EscapeHtml(title) + "</title><style>"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">";
+    if (refreshSeconds > 0) html += "<meta http-equiv=\"refresh\" content=\"" + std::to_string(ClampInt(refreshSeconds, 5, 300)) + "\">";
+    html += "<title>" + EscapeHtml(title) + "</title><style>"
         "body{margin:0;font-family:system-ui,sans-serif;background:#0c0f14;color:#e9eef5}"
         "header{background:linear-gradient(90deg,#b3222d,#f2b134,#2f7fd8);padding:12px 18px;color:#fff}"
         "main{padding:18px;max-width:1200px;margin:auto}table{width:100%;border-collapse:collapse}"

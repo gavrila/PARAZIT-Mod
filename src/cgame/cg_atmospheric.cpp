@@ -862,18 +862,65 @@ void CG_EffectParse( const char *effectstr )
 	CG_EffectGust();
 }
 
-// PARAZIT 3.5.0 Dynamic Weather: server broadcasts parazitWeather <0|1|2>.
-// The effect reuses the existing atmospheric particle system and map trace
-// data; incompatible maps without a sky/tracemap remain unaffected.
+// PARAZIT 3.5.0 / 4.2.0 Dynamic Weather + Dynamic Battlefield.
+// The server sends a bounded plan; the client applies precipitation density,
+// dynamic global fog, drifting smoke puffs, lightning flashes, light mood
+// transitions and low-volume distant ambient battle sound. No new assets or
+// protocol extensions are required.
+static int parazitBattlefieldWeather = 0;
 static int parazitBattlefieldIntensity = 100;
+static int parazitBattlefieldFog = 0;
+static int parazitBattlefieldSmoke = 0;
 static int parazitBattlefieldQuality = 1;
-void CG_ParazitSetBattlefield( int weather, int intensity, int fog, int smoke, int quality ) {
-	(void)fog; (void)smoke; // ET static map fog/smoke are map-owned; plan values remain server-side
-	if( weather < 0 || weather > 2 ) weather = 0;
-	parazitBattlefieldIntensity = intensity < 0 ? 0 : intensity > 100 ? 100 : intensity;
-	parazitBattlefieldQuality = quality < 0 ? 0 : quality > 2 ? 2 : quality;
-	CG_ParazitSetWeather( weather );
+static int parazitBattlefieldThunder = 0;
+static int parazitBattlefieldAmbient = 0;
+static int parazitBattlefieldLight = 0;
+static int parazitBfNextLightning = 0;
+static int parazitBfLightningUntil = 0;
+static int parazitBfNextThunderSound = 0;
+static int parazitBfNextSmoke = 0;
+static int parazitBfNextAmbient = 0;
+static int parazitBfLastFogApplied = 0;
+
+static void CG_ParazitApplyBattlefieldFog( int fog ) {
+	fog = fog < 0 ? 0 : fog > 100 ? 100 : fog;
+	if( fog <= 0 ) {
+		if( parazitBfLastFogApplied > 0 ) {
+			trap_R_SetGlobalFog( qtrue, 600, 0.f, 0.f, 0.f, 0 );
+			parazitBfLastFogApplied = 0;
+		}
+		return;
+	}
+	if( fog == parazitBfLastFogApplied ) return;
+	const float depth = 2200.f - fog * 16.f; // 100 => 600 units opaque
+	trap_R_SetGlobalFog( qfalse, 900, 0.62f, 0.68f, 0.76f, depth );
+	parazitBfLastFogApplied = fog;
 }
+
+void CG_ParazitSetBattlefield( int weather, int intensity, int fog, int smoke, int quality ) {
+	if( weather < 0 || weather > 2 ) weather = 0;
+	parazitBattlefieldWeather = weather;
+	parazitBattlefieldIntensity = intensity < 0 ? 0 : intensity > 100 ? 100 : intensity;
+	parazitBattlefieldFog = fog < 0 ? 0 : fog > 100 ? 100 : fog;
+	parazitBattlefieldSmoke = smoke < 0 ? 0 : smoke > 100 ? 100 : smoke;
+	parazitBattlefieldQuality = quality < 0 ? 0 : quality > 2 ? 2 : quality;
+	// The remaining plan fields are parsed by the server command handler and
+	// forwarded through this helper's sibling setter below.
+	CG_ParazitApplyBattlefieldFog( parazitBattlefieldFog );
+	CG_ParazitSetWeather( weather );
+	parazitBfNextLightning = cg.time + 5000 + ( rand() & 8191 );
+	parazitBfNextSmoke = cg.time;
+	parazitBfNextAmbient = cg.time + 3000;
+}
+
+void CG_ParazitSetBattlefieldFull( int weather, int intensity, int fog, int smoke, int quality,
+                                   int thunder, int ambient, int light ) {
+	parazitBattlefieldThunder = thunder < 0 ? 0 : thunder > 100 ? 100 : thunder;
+	parazitBattlefieldAmbient = ambient ? 1 : 0;
+	parazitBattlefieldLight = light ? 1 : 0;
+	CG_ParazitSetBattlefield( weather, intensity, fog, smoke, quality );
+}
+
 void CG_ParazitSetWeather( int type ) {
 	if( type == 1 ) {
 		CG_EffectParse( "T=RAIN,B=5 10,C=0.5,G=0.5 2,BV=50 50,GV=200 200,W=1 2,D=1000" );
@@ -889,8 +936,76 @@ void CG_ParazitSetWeather( int type ) {
 ** Main render loop
 */
 
+void CG_ParazitBattlefieldEffects( void ) {
+	if( !cg.snap || cg.demoPlayback || cg.mvTotalClients > 0 ) return;
+	const bool raining = parazitBattlefieldWeather == 1;
+	const bool snowing = parazitBattlefieldWeather == 2;
+	if( raining && parazitBattlefieldThunder > 0 && cg.time >= parazitBfNextLightning ) {
+		parazitBfNextLightning = cg.time + 6500 + ( rand() % 12000 );
+		if( (rand() % 100) < parazitBattlefieldThunder ) {
+			parazitBfLightningUntil = cg.time + 240;
+			if( cg.time >= parazitBfNextThunderSound && cgs.media.sfx_artilleryExp[0] ) {
+				parazitBfNextThunderSound = cg.time + 1800;
+				trap_S_StartSoundVControl( cg.refdef.vieworg, cg.clientNum, CHAN_AUTO,
+					cgs.media.sfx_artilleryExp[rand() % 3], 72 );
+			}
+		}
+	}
+	if( parazitBattlefieldAmbient && ( raining || snowing ) && cg.time >= parazitBfNextAmbient ) {
+		parazitBfNextAmbient = cg.time + 9000 + ( rand() % 10000 );
+		if( cgs.media.sfx_artilleryDist )
+			trap_S_StartSoundVControl( cg.refdef.vieworg, cg.clientNum, CHAN_AUTO,
+				cgs.media.sfx_artilleryDist, 28 );
+	}
+	if( parazitBattlefieldSmoke > 0 && cg.time >= parazitBfNextSmoke &&
+	    cgs.media.smokeParticleShader ) {
+		parazitBfNextSmoke = cg.time + 260 - parazitBattlefieldSmoke;
+		if( parazitBfNextSmoke < cg.time + 90 ) parazitBfNextSmoke = cg.time + 90;
+		vec3_t origin, vel;
+		const float forward = 120.f + ( rand() % 220 );
+		const float side = ( ( rand() % 400 ) - 200 );
+		VectorMA( cg.refdef.vieworg, forward, cg.refdef.viewaxis[0], origin );
+		VectorMA( origin, side, cg.refdef.viewaxis[1], origin );
+		origin[2] += -10.f + ( rand() % 60 );
+		VectorScale( cg.refdef.viewaxis[1], ( ( rand() % 60 ) - 30 ) * 0.15f, vel );
+		vel[2] = 4.f + ( rand() % 10 );
+		const float radius = 26.f + parazitBattlefieldSmoke * 0.45f;
+		const float alpha = 0.035f + parazitBattlefieldSmoke * 0.0013f;
+		CG_SmokePuff( origin, vel, radius, 0.62f, 0.66f, 0.72f, alpha,
+			2600 + ( rand() % 1600 ), cg.time, 500, 0, cgs.media.smokeParticleShader );
+	}
+}
+
+void CG_ParazitBattlefieldOverlay( void ) {
+	if( !cg.snap || cg.demoPlayback || cg.mvTotalClients > 0 || cg_draw2D.integer == 0 ) return;
+	const bool active = parazitBattlefieldWeather || parazitBattlefieldFog || parazitBattlefieldSmoke ||
+		parazitBfLightningUntil > cg.time;
+	if( !active ) return;
+	if( parazitBattlefieldFog > 0 ) {
+		vec4_t fogTint = {0.62f, 0.68f, 0.76f, 0.16f * parazitBattlefieldFog / 100.f};
+		CG_FillRect( 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, fogTint );
+	}
+	if( parazitBattlefieldSmoke > 0 ) {
+		const float pulse = 0.85f + 0.15f * sin( cg.time * 0.0013f );
+		vec4_t smokeTint = {0.42f, 0.45f, 0.48f, 0.11f * parazitBattlefieldSmoke / 100.f * pulse};
+		CG_FillRect( 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, smokeTint );
+	}
+	if( parazitBattlefieldLight && ( parazitBattlefieldWeather || parazitBattlefieldFog ) ) {
+		const float mood = 0.06f + 0.04f * sin( cg.time * 0.0007f );
+		vec4_t shade = {0.02f, 0.04f, 0.09f, mood};
+		CG_FillRect( 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, shade );
+	}
+	if( parazitBfLightningUntil > cg.time ) {
+		const float remain = ( parazitBfLightningUntil - cg.time ) / 240.f;
+		const float flicker = 0.75f + 0.25f * ((cg.time / 35) & 1);
+		vec4_t flash = {0.88f, 0.92f, 1.f, Com_Clamp(0.f, 1.f, remain) * 0.30f * flicker};
+		CG_FillRect( 0.f, 0.f, SCREEN_WIDTH, SCREEN_HEIGHT, flash );
+	}
+}
+
 void CG_AddAtmosphericEffects()
 {
+	CG_ParazitBattlefieldEffects();
 	// Add atmospheric effects (e.g. rain, snow etc.) to view
 
 	int curr, max, currnum;

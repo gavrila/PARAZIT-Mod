@@ -955,7 +955,25 @@ typedef struct {
 	int			deathNotifyTime;         // Time when death notification was shown
 	char		deathNotifyText[256];    // Death notification text
 	qboolean	deathNotifyIsRevenged;   // Did enemy get revenge on me?
-	struct { int clientNum; int start; int team; int spawn; bool active; } killCam;
+	struct {
+		int clientNum; int start; int team; int spawn; bool active;
+		int mod; int hitLocation; int mode; int distanceM; int attackerHP; int headshot;
+	} killCam;
+	struct {
+		bool active; int start; int duration; int slot; int classId; int mod;
+		int distanceM; int points; int kills; int headshots; int objectives;
+		vec3_t attackerOrigin; vec3_t victimOrigin; float yaw; float pitch;
+		char reason[64]; char weapon[40];
+	} potg;
+	struct {
+		bool valid; int accuracy; int headshots; int objectives; int revives;
+		int support; int prestige;
+	} parazitScoreExtra[MAX_CLIENTS];
+	int parazitAdvancedScoreboardPage;
+	struct {
+		int hudSelected; bool hudDragging; float hudDragDX; float hudDragDY;
+		int crosshairDrag; bool crosshairDown;
+	} parazitEditor;
 	struct {
 		const char *label;
 		int sender;
@@ -2630,6 +2648,11 @@ extern vmCvar_t cg_parazitAIAssistantHUD;
 extern vmCvar_t cg_parazitKillCamExtended;
 extern vmCvar_t cg_parazitKillCamSlowMo;
 extern vmCvar_t cg_parazitKillCamSkip;
+extern vmCvar_t cg_parazitKillCamCinematic;
+extern vmCvar_t cg_parazitPotgCinematic;
+extern vmCvar_t cg_parazitPotgSkip;
+extern vmCvar_t cg_parazitCrosshairStyle;
+extern vmCvar_t cg_parazitAdvancedScoreboard;
 extern vmCvar_t cg_parazitDamageDirectionStyle;
 extern vmCvar_t cg_parazitDamageDirectionScale;
 extern vmCvar_t cg_parazitDamageDirectionFade;
@@ -2917,6 +2940,15 @@ bool CG_DrawArtilleryCamera();
 bool CG_DrawMissileCamera( void );
 int CG_MissileCameraBitForWeapon( weapon_t weapon );
 bool CG_DrawKillCam( void );
+void CG_ParazitHudEditorMouseMove(int dx, int dy);
+void CG_ParazitHudEditorKey(int key, qboolean down);
+void CG_DrawParazitHudEditor(void);
+void CG_ParazitCrosshairEditorMouseMove(int dx, int dy);
+void CG_ParazitCrosshairEditorKey(int key, qboolean down);
+void CG_DrawParazitCrosshairEditor(void);
+void CG_ParazitBattlefieldEffects(void);
+void CG_ParazitBattlefieldOverlay(void);
+bool CG_DrawParazitPotg(void);
 bool CG_DrawSpectatorMultiView( void );
 void CG_BeginMultiViewSceneCapture();
 void CG_EndMultiViewSceneCapture();
@@ -3386,6 +3418,12 @@ void CG_EffectParse( const char *effectstr );
 void CG_AddAtmosphericEffects();
 void CG_ParazitSetWeather( int type );
 void CG_ParazitSetBattlefield( int weather, int intensity, int fog, int smoke, int quality );
+void CG_ParazitSetBattlefieldFull( int weather, int intensity, int fog, int smoke, int quality, int thunder, int ambient, int light );
+bool CG_ParazitPotgActive();
+void CG_ParazitSkipPotg();
+void CG_ParazitSkipKillCam();
+void CG_ParazitHudEditorToggle(bool enable);
+void CG_ParazitCrosshairEditorToggle(bool enable);
 
 //===============================================
 

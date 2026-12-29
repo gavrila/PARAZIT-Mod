@@ -300,6 +300,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazit_repolcdate` | — | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` | `<PARAZIT_repoLCDate>` |
 | `cg_parazit_repolcrev` | — | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` | `<PARAZIT_repoLCRev>` |
 | `cg_parazit_repouuid` | — | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` | `<PARAZIT_repoUUID>` |
+| `cg_parazitadvancedscoreboard` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitaiassistanthud` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitammoinfo` | — | — | — | `1` | `1` | `1` | `1` | `1` |
 | `cg_parazitannouncer` | — | — | — | — | — | — | `0` | `0` |
@@ -310,6 +311,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitcrosshaireditor` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitcrosshairgap` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitcrosshairoutline` | — | — | — | — | — | — | — | `0` |
+| `cg_parazitcrosshairstyle` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitcrosshairthickness` | — | — | — | — | — | — | — | `100` |
 | `cg_parazitdamagedirectionfade` | — | — | — | — | — | — | — | `300` |
 | `cg_parazitdamagedirectionscale` | — | — | — | — | — | — | — | `1.0` |
@@ -324,8 +326,9 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazithudeditor` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitimpacteffects` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitkillcam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
+| `cg_parazitkillcamcinematic` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitkillcamextended` | — | — | — | — | — | — | — | `1` |
-| `cg_parazitkillcamskip` | — | — | — | — | — | — | — | `1` |
+| `cg_parazitkillcamskip` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitkillcamslowmo` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitkilldetails` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitkillfeedanim` | — | — | — | — | — | — | `0` | `0` |
@@ -334,6 +337,8 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitmuzzleflash` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
 | `cg_parazitobjectiveprogress` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazitpotgcinematic` | — | — | — | — | — | — | — | `1` |
+| `cg_parazitpotgskip` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitrecoilmaxangle` | — | — | — | — | — | — | `12` | `12` |
 | `cg_parazitrecoilrecovery` | — | — | — | — | — | — | `100` | `100` |
 | `cg_parazitrecoilscale` | — | — | — | — | — | — | `100` | `100` |
@@ -354,8 +359,8 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitweaponstatshud` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitweaponstatshudopacity` | — | — | — | — | — | — | — | `85` |
 | `cg_parazitweaponstatshudscale` | — | — | — | — | — | — | — | `1.0` |
-| `cg_parazitweaponstatshudx` | — | — | — | — | — | — | — | `100` |
-| `cg_parazitweaponstatshudy` | — | — | — | — | — | — | — | `0` |
+| `cg_parazitweaponstatshudx` | — | — | — | — | — | — | — | `4` |
+| `cg_parazitweaponstatshudy` | — | — | — | — | — | — | — | `62` |
 | `cg_parazitwoundeffects` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitwoundintensity` | — | — | — | — | — | — | `100` | `100` |
 | `cg_parazitwoundmininterval` | — | — | — | — | — | — | `80` | `80` |

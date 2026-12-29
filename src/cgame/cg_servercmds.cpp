@@ -3009,6 +3009,7 @@ static void CG_ServerCommand( void ) {
 	}
 
 	if ( !strcmp( cmd, "sc0" ) ) {
+		memset(cg.parazitScoreExtra, 0, sizeof(cg.parazitScoreExtra));
 		CG_ParseScore(TEAM_AXIS);
 		return;
 	} else if ( !strncmp( cmd, "sc", 2 ) && cmd[2] >= '1' && cmd[2] <= '7' && cmd[3] == '\0' ) {
@@ -3312,6 +3313,10 @@ static void CG_ServerCommand( void ) {
 		qboolean wasRevenged = (qboolean)(atoi(CG_Argv(2)) != 0);
 		int attackerHP = atoi(CG_Argv(3));
         const bool allowKillCam = trap_Argc() >= 5 && !strcmp(CG_Argv(4), "1");
+		const int killDist = trap_Argc() > 5 ? atoi(CG_Argv(5)) : -1;
+		const int killMod = trap_Argc() > 6 ? atoi(CG_Argv(6)) : 0;
+		const int killHeadshot = trap_Argc() > 7 ? atoi(CG_Argv(7)) : 0;
+		const int killMode = trap_Argc() > 8 ? atoi(CG_Argv(8)) : 1;
 		
 		if( killerNum >= 0 && killerNum < MAX_CLIENTS && cgs.clientinfo[killerNum].infoValid ) {
 			CG_SetDeathNotification( cgs.clientinfo[killerNum].name, wasRevenged, attackerHP );
@@ -3336,7 +3341,18 @@ static void CG_ServerCommand( void ) {
                     (team == TEAM_AXIS || team == TEAM_ALLIES) && old.persistant[PERS_TEAM] == team &&
                     old.persistant[PERS_SPAWN_COUNT] == dead.persistant[PERS_SPAWN_COUNT] &&
                     (killerTeam == TEAM_AXIS || killerTeam == TEAM_ALLIES) && killerTeam != team) {
-                    cg.killCam = {killerNum, cg.time, team, dead.persistant[PERS_SPAWN_COUNT], true};
+                    cg.killCam = {};
+                    cg.killCam.clientNum = killerNum;
+                    cg.killCam.start = cg.time;
+                    cg.killCam.team = team;
+                    cg.killCam.spawn = dead.persistant[PERS_SPAWN_COUNT];
+                    cg.killCam.active = true;
+                    cg.killCam.mod = killMod;
+                    cg.killCam.hitLocation = killHeadshot ? 1 : 0;
+                    cg.killCam.mode = killMode;
+                    cg.killCam.distanceM = killDist;
+                    cg.killCam.attackerHP = attackerHP;
+                    cg.killCam.headshot = killHeadshot;
                 }
             }
 		}
@@ -3372,12 +3388,62 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	// parazitPotg: server-authoritative Play of the Game cinematic replay descriptor.
+	if ( !Q_stricmp( cmd, "parazitPotg" ) && trap_Argc() >= 20 ) {
+		memset(&cg.potg, 0, sizeof(cg.potg));
+		cg.potg.slot = atoi(CG_Argv(1));
+		cg.potg.classId = atoi(CG_Argv(2));
+		cg.potg.mod = atoi(CG_Argv(3));
+		cg.potg.distanceM = atoi(CG_Argv(4));
+		cg.potg.points = atoi(CG_Argv(5));
+		cg.potg.kills = atoi(CG_Argv(6));
+		cg.potg.headshots = atoi(CG_Argv(7));
+		cg.potg.objectives = atoi(CG_Argv(8));
+		cg.potg.duration = (std::clamp)(atoi(CG_Argv(9)), 8, 12) * 1000;
+		cg.potg.attackerOrigin[0] = static_cast<float>(atof(CG_Argv(10)));
+		cg.potg.attackerOrigin[1] = static_cast<float>(atof(CG_Argv(11)));
+		cg.potg.attackerOrigin[2] = static_cast<float>(atof(CG_Argv(12)));
+		cg.potg.victimOrigin[0] = static_cast<float>(atof(CG_Argv(13)));
+		cg.potg.victimOrigin[1] = static_cast<float>(atof(CG_Argv(14)));
+		cg.potg.victimOrigin[2] = static_cast<float>(atof(CG_Argv(15)));
+		cg.potg.yaw = static_cast<float>(atof(CG_Argv(16)));
+		cg.potg.pitch = static_cast<float>(atof(CG_Argv(17)));
+		Q_strncpyz(cg.potg.reason, CG_Argv(18), sizeof(cg.potg.reason));
+		Q_strncpyz(cg.potg.weapon, CG_Argv(19), sizeof(cg.potg.weapon));
+		for (char* p = cg.potg.reason; *p; ++p) if (*p == '_') *p = ' ';
+		for (char* p = cg.potg.weapon; *p; ++p) if (*p == '_') *p = ' ';
+		cg.potg.start = cg.time;
+		cg.potg.active = true;
+		trap_Cvar_Set("cg_parazitPotgSkip", "0");
+		return;
+	}
+
+	// parazitScoreExtra: extended 4.2.0 scoreboard stats for connected players.
+	if ( !Q_stricmp( cmd, "parazitScoreExtra" ) && trap_Argc() >= 8 ) {
+		for (int i = 1; i + 6 < trap_Argc(); i += 7) {
+			const int slot = atoi(CG_Argv(i));
+			if (slot < 0 || slot >= MAX_CLIENTS) continue;
+			auto& row = cg.parazitScoreExtra[slot];
+			row.valid = true;
+			row.accuracy = (std::clamp)(atoi(CG_Argv(i + 1)), 0, 100);
+			row.headshots = (std::max)(0, atoi(CG_Argv(i + 2)));
+			row.objectives = (std::max)(0, atoi(CG_Argv(i + 3)));
+			row.revives = (std::max)(0, atoi(CG_Argv(i + 4)));
+			row.support = (std::max)(0, atoi(CG_Argv(i + 5)));
+			row.prestige = (std::max)(0, atoi(CG_Argv(i + 6)));
+		}
+		return;
+	}
+
 	// parazitBattlefield: 4.2.0 dynamic battlefield plan (weather intensity fog smoke quality thunder light).
 	if( !Q_stricmp( cmd, "parazitBattlefield" )) {
 		if( trap_Argc() >= 6 ) {
 			const int weather = atoi( CG_Argv(1) );
-			CG_ParazitSetBattlefield( weather, atoi( CG_Argv(2) ), atoi( CG_Argv(3) ),
-				atoi( CG_Argv(4) ), atoi( CG_Argv(5) ) );
+			const int thunder = trap_Argc() >= 7 ? atoi( CG_Argv(6) ) : 0;
+			const int ambient = trap_Argc() >= 8 ? atoi( CG_Argv(7) ) : 0;
+			const int light = trap_Argc() >= 9 ? atoi( CG_Argv(8) ) : 0;
+			CG_ParazitSetBattlefieldFull( weather, atoi( CG_Argv(2) ), atoi( CG_Argv(3) ),
+				atoi( CG_Argv(4) ), atoi( CG_Argv(5) ), thunder, ambient, light );
 		} else {
 			CG_ParazitSetBattlefield( 0, 0, 0, 0, 1 );
 		}

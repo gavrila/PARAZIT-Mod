@@ -34,6 +34,13 @@ int main() {
     assert(PlayOfGameReplayAllowed(true, true, false));
     assert(!PlayOfGameReplayAllowed(false, true, true));
 
+    // 1b. Play of the Game cinematic keyframe data bounds (recorded origins).
+    best.attackerOrigin[0] = 100.f; best.attackerOrigin[1] = 50.f; best.attackerOrigin[2] = 20.f;
+    best.victimOrigin[0] = 220.f; best.victimOrigin[1] = 80.f; best.victimOrigin[2] = 24.f;
+    best.attackerYaw = 90.f; best.attackerPitch = 5.f;
+    assert(best.attackerOrigin[0] == 100.f && best.victimOrigin[1] == 80.f);
+    assert(PlayOfGameText(best, 10).find("replay 10s") != std::string::npos);
+
     // 2. Kill Cam 3.0 metadata, fallback, replay buffer and progress.
     ReplayBuffer rb;
     for (int i = 0; i < 100; ++i) {
@@ -217,7 +224,9 @@ int main() {
     // 19. Web statistics escaping and SVG/JSON generation.
     assert(EscapeHtml("<script>alert('x')</script>") == "&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;");
     assert(EscapeJson("a\"b\\c") == "a\\\"b\\\\c");
-    const auto page = WebStatsPage("PARAZIT", WebStatsTable("Top", {{"Name", "K"}, {"<b>x</b>", "10"}}), true);
+    const auto page = WebStatsPage("PARAZIT", WebStatsTable("Top", {{"Name", "K"}, {"<b>x</b>", "10"}}), true, 15);
+    assert(page.find("http-equiv=\"refresh\" content=\"15\"") != std::string::npos);
+    assert(WebStatsPage("PARAZIT", "ok", false, 0).find("http-equiv") == std::string::npos);
     assert(page.find("PARAZIT-Mod 4.2.0") != std::string::npos && page.find("&lt;b&gt;x&lt;/b&gt;") != std::string::npos);
     assert(page.find("<script>alert") == std::string::npos);
     const auto svg = SparklineSvg("cpu", {1, 2, 3, 4});

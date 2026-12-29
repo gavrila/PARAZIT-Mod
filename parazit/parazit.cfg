@@ -3917,31 +3917,31 @@ set g_parazitAIStyle "0"
 // Generated: PARAZIT-Mod 4.2.0
 // ==================================================
 //
-// g_parazitBattlefieldAmbientSounds - Enable ambient battlefield sound plan flag (0/1; uses existing audio system only).
+// g_parazitBattlefieldAmbientSounds - Enable low-volume distant battlefield ambient sound while weather is active (0/1; existing audio only).
 // Default: 0 | Shipped: 0
 //
 set g_parazitBattlefieldAmbientSounds "0"
 
 //
-// g_parazitBattlefieldFog - Dynamic battlefield fog plan value 0-100 (map-support bounded; static ET map fog remains).
+// g_parazitBattlefieldFog - Dynamic battlefield fog strength 0-100 applied on clients via dynamic global fog (restored when disabled).
 // Default: 0 | Shipped: 0
 //
 set g_parazitBattlefieldFog "0"
 
 //
-// g_parazitBattlefieldLightTransitions - Enable dynamic light transition plan flag on supported maps (0/1).
+// g_parazitBattlefieldLightTransitions - Enable client light mood transitions and lightning flash lighting (0/1).
 // Default: 0 | Shipped: 0
 //
 set g_parazitBattlefieldLightTransitions "0"
 
 //
-// g_parazitBattlefieldSmoke - Dynamic battlefield smoke plan value 0-100 (map-support bounded).
+// g_parazitBattlefieldSmoke - Dynamic battlefield smoke density 0-100 driving drifting client smoke puffs and haze.
 // Default: 0 | Shipped: 0
 //
 set g_parazitBattlefieldSmoke "0"
 
 //
-// g_parazitBattlefieldThunder - Dynamic battlefield thunder chance percent during rain (0-100).
+// g_parazitBattlefieldThunder - Dynamic battlefield thunder chance percent during rain; lightning flash and distant thunder sound (0-100).
 // Default: 0 | Shipped: 0
 //
 set g_parazitBattlefieldThunder "0"
@@ -3953,13 +3953,13 @@ set g_parazitBattlefieldThunder "0"
 set g_parazitCrashProtection "1"
 
 //
-// g_parazitDynamicBattlefield - Broadcast bounded dynamic battlefield weather/effect plan to clients (0 off, 1 on).
+// g_parazitDynamicBattlefield - Broadcast bounded dynamic battlefield plan; client applies rain/snow, fog, smoke, thunder, ambient/light effects (0 off, 1 on).
 // Default: 0 | Shipped: 0
 //
 set g_parazitDynamicBattlefield "0"
 
 //
-// g_parazitKillCamMode - Kill Cam 3.0 mode threshold: 0 disables, 1 attacker view, 2 extended metadata, 3 cinematic when load allows.
+// g_parazitKillCamMode - Kill Cam 3.0 mode: 0 disables, 1 inset attacker view, 2 extended inset with metadata/zoom, 3 full-screen cinematic attacker view (clamped 1-3, load fallback).
 // Default: 1 | Shipped: 1
 //
 set g_parazitKillCamMode "1"
@@ -4019,7 +4019,7 @@ set g_parazitPerformanceWarnFrameUs "50000"
 set g_parazitPerformanceWarnRssKb "900000"
 
 //
-// g_parazitPlayOfTheGame - Record match highlights and announce Play of the Game summary/replay plan (0 off, 1 on).
+// g_parazitPlayOfTheGame - Record match highlights and broadcast Play of the Game; clients render the full-screen cinematic replay plan (0 off, 1 on).
 // Default: 0 | Shipped: 0
 //
 set g_parazitPlayOfTheGame "0"
@@ -4037,7 +4037,7 @@ set g_parazitReplayDuration "10"
 set g_parazitWeatherIntensity "50"
 
 //
-// g_parazitWebStatsAdvanced - Write escaped static parazit-webstats.html snapshot every 15s for webadmin /stats (0 off, 1 on).
+// g_parazitWebStatsAdvanced - Write escaped HTML+JSON snapshots every 15s for webadmin public /stats and /stats.json (0 off, 1 on).
 // Default: 0 | Shipped: 0
 //
 set g_parazitWebStatsAdvanced "0"
@@ -4139,13 +4139,13 @@ set g_parazitMedicIndicatorRange "1500"
 // Generated: PARAZIT-Mod 4.2.0
 // ==================================================
 //
-// g_parazitAdvancedScoreboard - Enable server-side !scoreboard [standard|combat|accuracy|teamwork|progression] sorted pages (0 off, 1 on).
+// g_parazitAdvancedScoreboard - Enable graphical Advanced Scoreboard pages and extended score data; client cg_parazitAdvancedScoreboard displays them (0 off, 1 on).
 // Default: 0 | Shipped: 0
 //
 set g_parazitAdvancedScoreboard "0"
 
 //
-// g_parazitCrosshairEditor - Server flag documenting client crosshair editor availability; no aim assistance (client cvar cg_parazitCrosshairEditor).
+// g_parazitCrosshairEditor - Server flag documenting interactive client crosshair editor (command parazit_crosshairedit); no aim assistance.
 // Default: 0 | Shipped: 0
 //
 set g_parazitCrosshairEditor "0"

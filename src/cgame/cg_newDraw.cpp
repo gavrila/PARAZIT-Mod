@@ -789,6 +789,15 @@ void CG_MouseEvent(int x, int y) {
 			}
 
 			break;
+		case CGAME_EVENT_HUDEDITOR:
+		case CGAME_EVENT_CROSSHAIREDITOR:
+			cgs.cursorX += x;
+			if( cgs.cursorX < 0 ) cgs.cursorX = 0; else if( cgs.cursorX > maxCursorX ) cgs.cursorX = maxCursorX;
+			cgs.cursorY += y;
+			if( cgs.cursorY < 0 ) cgs.cursorY = 0; else if( cgs.cursorY > 480 ) cgs.cursorY = 480;
+			if( (cgameEvent_e)cgs.eventHandling == CGAME_EVENT_HUDEDITOR ) CG_ParazitHudEditorMouseMove(x, y);
+			else CG_ParazitCrosshairEditorMouseMove(x, y);
+			break;
 		case CGAME_EVENT_DEMO:
 			cgs.cursorX += x;
 			if( cgs.cursorX < 0 ) {
@@ -842,7 +851,21 @@ void CG_EventHandling( int type, qboolean fForced )
 		trap_Cvar_Set( "cl_bypassMouseInput", 0 );
 	}
 
+	if( ((int)cgs.eventHandling == CGAME_EVENT_HUDEDITOR || (int)cgs.eventHandling == CGAME_EVENT_CROSSHAIREDITOR) &&
+	    (int)cgs.eventHandling != type ) {
+		if( (int)cgs.eventHandling == CGAME_EVENT_HUDEDITOR ) trap_Cvar_Set("cg_parazitHudEditor", "0");
+		else trap_Cvar_Set("cg_parazitCrosshairEditor", "0");
+		cg.parazitEditor.hudDragging = false;
+		cg.parazitEditor.crosshairDown = false;
+		cg.parazitEditor.crosshairDrag = -1;
+		cgs.cursorUpdate = 0;
+	}
 	switch( type ) {
+		case CGAME_EVENT_HUDEDITOR:
+		case CGAME_EVENT_CROSSHAIREDITOR:
+			cg.showScores = qfalse;
+			trap_Cvar_Set("cl_bypassMouseInput", "0");
+			break;
 		// OSP - Demo support
 		case CGAME_EVENT_DEMO:
 			cgs.fResize = qfalse;
@@ -939,6 +962,14 @@ void CG_KeyEvent(int key, qboolean down) {
 
 		case CGAME_EVENT_SPEAKEREDITOR:
 			CG_SpeakerEditor_KeyHandling( key, down );
+			break;
+
+		case CGAME_EVENT_HUDEDITOR:
+			CG_ParazitHudEditorKey( key, down );
+			break;
+
+		case CGAME_EVENT_CROSSHAIREDITOR:
+			CG_ParazitCrosshairEditorKey( key, down );
 			break;
 
 		default:

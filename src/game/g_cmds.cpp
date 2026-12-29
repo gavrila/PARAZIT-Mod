@@ -27,6 +27,34 @@ G_SendScore
 Sends current scoreboard information
 ==================
 */
+static void G_SendParazitScoreExtra(gentity_t *ent) {
+    if (!ent || !ent->client || trap_Cvar_VariableIntegerValue("g_parazitAdvancedScoreboard") == 0) return;
+    char buffer[900];
+    int count = 0;
+    auto flush = [&]() {
+        if (count > 0) {
+            trap_SendServerCommand(ent - g_entities, va("parazitScoreExtra %s", buffer));
+            buffer[0] = '\0';
+            count = 0;
+        }
+    };
+    buffer[0] = '\0';
+    for (int i = 0; i < level.numConnectedClients && i < MAX_CLIENTS; ++i) {
+        const int slot = level.sortedClients[i];
+        if (slot < 0 || slot >= MAX_CLIENTS) continue;
+        if (level.clients[slot].pers.connected != CON_CONNECTED) continue;
+        int acc = 0, hs = 0, obj = 0, rev = 0, sup = 0, prestige = 0;
+        if (!G_ParazitScoreExtraForSlot(slot, acc, hs, obj, rev, sup, prestige)) continue;
+        char entry[128];
+        Com_sprintf(entry, sizeof(entry), "%d %d %d %d %d %d %d", slot, acc, hs, obj, rev, sup, prestige);
+        if (strlen(buffer) + strlen(entry) + 2 > sizeof(buffer) - 1) flush();
+        if (buffer[0]) Q_strcat(buffer, sizeof(buffer), " ");
+        Q_strcat(buffer, sizeof(buffer), entry);
+        ++count;
+    }
+    flush();
+}
+
 void G_SendScore( gentity_t *ent ) {
     // Bots do not render the scoreboard. Keep them in the rows sent to
     // real clients, but do not build/send human HUD packets to bot slots.
@@ -154,6 +182,7 @@ if (!(cvars::g_test.ivalue & G_TEST_SKIP_SC))
 			trap_SendServerCommand( ent-g_entities, va("%s %i%s", startbuffer, count, buffer));
 		}
 	}
+	if (!(cvars::g_test.ivalue & G_TEST_SKIP_SC)) G_SendParazitScoreExtra(ent);
 }
 
 /*

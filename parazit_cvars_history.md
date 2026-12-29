@@ -838,6 +838,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazit_repoLCDate` | Client | `v2.4.5` | `<PARAZIT_repoLCDate>` | client preference |
 | `cg_parazit_repoLCRev` | Client | `v2.4.5` | `<PARAZIT_repoLCRev>` | client preference |
 | `cg_parazit_repoUUID` | Client | `v2.4.5` | `<PARAZIT_repoUUID>` | client preference |
+| `cg_parazitAdvancedScoreboard` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitAIAssistantHUD` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitAmmoInfo` | Client | `v2.5.3` | `1` | client preference |
 | `cg_parazitAnnouncer` | Client | `v3.1.0` | `0` | client preference |
@@ -847,6 +848,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitCrosshairEditor` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitCrosshairGap` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitCrosshairOutline` | Client | `4.2.0 (or earlier)` | `0` | client preference |
+| `cg_parazitCrosshairStyle` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitCrosshairThickness` | Client | `4.2.0 (or earlier)` | `100` | client preference |
 | `cg_parazitDamageDirectionFade` | Client | `4.2.0 (or earlier)` | `300` | client preference |
 | `cg_parazitDamageDirectionScale` | Client | `4.2.0 (or earlier)` | `1.0` | client preference |
@@ -861,8 +863,9 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitHudEditor` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitImpactEffects` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitKillCam` | Client | `v2.5.2` | `1` | client preference |
+| `cg_parazitKillCamCinematic` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitKillCamExtended` | Client | `4.2.0 (or earlier)` | `1` | client preference |
-| `cg_parazitKillCamSkip` | Client | `4.2.0 (or earlier)` | `1` | client preference |
+| `cg_parazitKillCamSkip` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitKillCamSlowMo` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitKillDetails` | Client | `v2.4.5` | `0` | client preference |
 | `cg_parazitKillFeedAnim` | Client | `v3.1.0` | `0` | client preference |
@@ -871,6 +874,8 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitMuzzleFlash` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitObjectiveCam` | Client | `v2.5.2` | `1` | client preference |
 | `cg_parazitObjectiveProgress` | Client | `v3.1.0` | `0` | client preference |
+| `cg_parazitPotgCinematic` | Client | `4.2.0 (or earlier)` | `1` | client preference |
+| `cg_parazitPotgSkip` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitRecoilMaxAngle` | Client | `v3.1.0` | `12` | client preference |
 | `cg_parazitRecoilRecovery` | Client | `v3.1.0` | `100` | client preference |
 | `cg_parazitRecoilScale` | Client | `v3.1.0` | `100` | client preference |
@@ -890,8 +895,8 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitWeaponStatsHUD` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitWeaponStatsHUDOpacity` | Client | `4.2.0 (or earlier)` | `85` | client preference |
 | `cg_parazitWeaponStatsHUDScale` | Client | `4.2.0 (or earlier)` | `1.0` | client preference |
-| `cg_parazitWeaponStatsHUDX` | Client | `4.2.0 (or earlier)` | `100` | client preference |
-| `cg_parazitWeaponStatsHUDY` | Client | `4.2.0 (or earlier)` | `0` | client preference |
+| `cg_parazitWeaponStatsHUDX` | Client | `4.2.0 (or earlier)` | `4` | client preference |
+| `cg_parazitWeaponStatsHUDY` | Client | `4.2.0 (or earlier)` | `62` | client preference |
 | `cg_parazitWoundEffects` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitWoundIntensity` | Client | `v3.1.0` | `100` | client preference |
 | `cg_parazitWoundMinInterval` | Client | `v3.1.0` | `80` | client preference |

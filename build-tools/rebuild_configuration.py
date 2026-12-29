@@ -169,9 +169,9 @@ def description(name):
     if name == "g_parazitAIOllamaModel": return "Optional local Ollama model name (empty by default/shipped for llama.cpp-only hosts; set only when an Ollama service is actually available)."
     if name == "g_parazitFunnyBotAIChat": return "Optional AI-generated Funny Bot ambient chat in addition to deterministic Funny Bot AI (0 off, 1 enabled; ambient queue, human questions first, bounded interval/spam quota)."
     notes = {
-        "g_parazitPlayOfTheGame": "Record match highlights and announce Play of the Game summary/replay plan (0 off, 1 on).",
+        "g_parazitPlayOfTheGame": "Record match highlights and broadcast Play of the Game; clients render the full-screen cinematic replay plan (0 off, 1 on).",
         "g_parazitReplayDuration": "Bounded highlight replay duration in seconds (8-12; default 10).",
-        "g_parazitKillCamMode": "Kill Cam 3.0 mode threshold: 0 disables, 1 attacker view, 2 extended metadata, 3 cinematic when load allows.",
+        "g_parazitKillCamMode": "Kill Cam 3.0 mode: 0 disables, 1 inset attacker view, 2 extended inset with metadata/zoom, 3 full-screen cinematic attacker view (clamped 1-3, load fallback).",
         "g_parazitCrashProtection": "Enable intermission entry/exit diagnostics and hardened transition guards (0 off, 1 on; default 1).",
         "g_parazitNetworkOptimization": "Enable reliable reply rate limiting and non-essential effect budgets (0 off, 1 on; does not change engine snapshot rate).",
         "g_parazitNetworkEffectBudget": "Maximum non-essential effect broadcasts per second under network optimization (1-200; default 40).",
@@ -190,10 +190,10 @@ def description(name):
         "g_parazitCinematicInterval": "Cinematic spectator rotation interval in seconds (5-60; default 12).",
         "g_parazitCinematicObjectiveFocus": "Bias cinematic spectator target rotation toward objective activity (0 off, 1 on).",
         "g_parazitDamageDirection": "Server-side enable flag/documentation for client damage direction indicator settings (0 off, 1 on).",
-        "g_parazitAdvancedScoreboard": "Enable server-side !scoreboard [standard|combat|accuracy|teamwork|progression] sorted pages (0 off, 1 on).",
+        "g_parazitAdvancedScoreboard": "Enable graphical Advanced Scoreboard pages and extended score data; client cg_parazitAdvancedScoreboard displays them (0 off, 1 on).",
         "g_parazitWeaponStatsHUD": "Send server-authoritative weapon mastery HUD line to authenticated players (0 off, 1 on).",
         "g_parazitHudEditor": "Server flag for client HUD editor preview/grid mode (client cvar cg_parazitHudEditor also required).",
-        "g_parazitCrosshairEditor": "Server flag documenting client crosshair editor availability; no aim assistance (client cvar cg_parazitCrosshairEditor).",
+        "g_parazitCrosshairEditor": "Server flag documenting interactive client crosshair editor (command parazit_crosshairedit); no aim assistance.",
         "g_parazitMatchTimeline": "Record bounded chronological match timeline events for !timeline (0 off, 1 on).",
         "g_parazitMatchReport": "Store and display personal match report summaries at round end and via !report (0 off, 1 on).",
         "g_parazitPerformanceMonitor": "Sample bounded server performance ring and log summaries/warnings (0 off, 1 on).",
@@ -201,14 +201,14 @@ def description(name):
         "g_parazitPerformanceRetention": "Requested performance retention samples (30-120; default 120).",
         "g_parazitPerformanceWarnFrameUs": "Performance warning threshold for frame p95 in microseconds (default 50000).",
         "g_parazitPerformanceWarnRssKb": "Performance warning threshold for process RSS in kilobytes (default 900000).",
-        "g_parazitWebStatsAdvanced": "Write escaped static parazit-webstats.html snapshot every 15s for webadmin /stats (0 off, 1 on).",
-        "g_parazitDynamicBattlefield": "Broadcast bounded dynamic battlefield weather/effect plan to clients (0 off, 1 on).",
+        "g_parazitWebStatsAdvanced": "Write escaped HTML+JSON snapshots every 15s for webadmin public /stats and /stats.json (0 off, 1 on).",
+        "g_parazitDynamicBattlefield": "Broadcast bounded dynamic battlefield plan; client applies rain/snow, fog, smoke, thunder, ambient/light effects (0 off, 1 on).",
         "g_parazitWeatherIntensity": "Dynamic battlefield precipitation intensity percent (0-100; default 50).",
-        "g_parazitBattlefieldFog": "Dynamic battlefield fog plan value 0-100 (map-support bounded; static ET map fog remains).",
-        "g_parazitBattlefieldSmoke": "Dynamic battlefield smoke plan value 0-100 (map-support bounded).",
-        "g_parazitBattlefieldThunder": "Dynamic battlefield thunder chance percent during rain (0-100).",
-        "g_parazitBattlefieldAmbientSounds": "Enable ambient battlefield sound plan flag (0/1; uses existing audio system only).",
-        "g_parazitBattlefieldLightTransitions": "Enable dynamic light transition plan flag on supported maps (0/1).",
+        "g_parazitBattlefieldFog": "Dynamic battlefield fog strength 0-100 applied on clients via dynamic global fog (restored when disabled).",
+        "g_parazitBattlefieldSmoke": "Dynamic battlefield smoke density 0-100 driving drifting client smoke puffs and haze.",
+        "g_parazitBattlefieldThunder": "Dynamic battlefield thunder chance percent during rain; lightning flash and distant thunder sound (0-100).",
+        "g_parazitBattlefieldAmbientSounds": "Enable low-volume distant battlefield ambient sound while weather is active (0/1; existing audio only).",
+        "g_parazitBattlefieldLightTransitions": "Enable client light mood transitions and lightning flash lighting (0/1).",
     }
     if name in notes: return notes[name]
     return text or "Server CVAR documented in the generated PARAZIT CVAR reference."
@@ -422,7 +422,11 @@ def command_reference():
               "| `!report`, `!matchreport` | 4.2.0 personal match report (live summary or last stored report). |",
               "| `!scoreboard [standard|combat|accuracy|teamwork|progression]` | 4.2.0 server-side advanced sorted scoreboard pages (g_parazitAdvancedScoreboard). |",
               "| `!medic` | 4.2.0 request nearby same-team medics with severity/distance notification (5s cooldown, g_parazitAdvancedMedic). |",
-              "| `!hudedit`, `!hud`; `!crosshair` | 4.2.0 private client editor guidance (client cvars cg_parazitHudEditor / cg_parazitCrosshairEditor, no aim assistance). |",
+              "| `!hudedit`, `!hud`; `!crosshair` | 4.2.0 private client editor guidance (client commands parazit_hudedit / parazit_crosshairedit open the interactive editors; no aim assistance). |",
+              "| `parazit_hudedit` | Open/close the interactive drag-and-drop HUD editor in cgame (8 configurable HUD elements, 5% grid snapping, Tab/R/ESC, mouse and arrow keys). |",
+              "| `parazit_crosshairedit` | Open/close the interactive Advanced Crosshair Editor (style, 11-color palette, 4 sliders, outline/dot/pulse toggles, live preview, reset/close). |",
+              "| `scoreboardPage` | Cycle the graphical Advanced Scoreboard page: Standard, Combat, Accuracy, Teamwork, Progression. |",
+              "| `parazit_potg_skip`, `parazit_killcam_skip` | Skip the active Play of the Game cinematic replay or Kill Cam 3.0 presentation. |",
               ""]
     return "\n".join(lines)
 

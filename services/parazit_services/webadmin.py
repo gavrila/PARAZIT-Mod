@@ -68,7 +68,8 @@ class WebAdminConfig:
                  bind_port: int = 8080, users: dict | None = None,
                  audit_path: Path | None = None, backup_retention: int = 10,
                  session_ttl: int = 1800, tls_cert: Path | None = None,
-                 tls_key: Path | None = None, stats_file: Path | None = None):
+                 tls_key: Path | None = None, stats_file: Path | None = None,
+                 stats_json_file: Path | None = None):
         self.db_path = Path(db_path)
         self.backup_dir = Path(backup_dir)
         self.cfg_path = Path(cfg_path)
@@ -84,6 +85,7 @@ class WebAdminConfig:
         self.tls_cert = Path(tls_cert) if tls_cert else None
         self.tls_key = Path(tls_key) if tls_key else None
         self.stats_file = Path(stats_file) if stats_file else self.db_path.parent / "parazit-webstats.html"
+        self.stats_json_file = Path(stats_json_file) if stats_json_file else self.db_path.parent / "parazit-webstats.json"
 
     @classmethod
     def from_env(cls, environ=None, base_dir: Path | None = None):
@@ -126,7 +128,8 @@ class WebAdminConfig:
                    backup_retention=int(env.get("PARAZIT_BACKUP_RETENTION", "10") or 10),
                    tls_cert=Path(env["PARAZIT_WEBADMIN_TLS_CERT"]) if env.get("PARAZIT_WEBADMIN_TLS_CERT") else None,
                    tls_key=Path(env["PARAZIT_WEBADMIN_TLS_KEY"]) if env.get("PARAZIT_WEBADMIN_TLS_KEY") else None,
-                   stats_file=Path(env.get("PARAZIT_WEB_STATS_FILE", base / "parazit-webstats.html")))
+                   stats_file=Path(env.get("PARAZIT_WEB_STATS_FILE", base / "parazit-webstats.html")),
+                   stats_json_file=Path(env.get("PARAZIT_WEB_STATS_JSON", base / "parazit-webstats.json")))
 
 
 class AdminStore:
@@ -832,6 +835,23 @@ class WebAdminHandler(BaseHTTPRequestHandler):
                 return
             self._headers(200, "text/html; charset=utf-8", body, {
                 "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+                "Cache-Control": "no-store"})
+            return
+        if path == "/stats.json":
+            # Live Web Statistics 2.0 JSON snapshot: public, read-only, escaped by
+            # the game server, bounded size and strict no-script CSP.
+            try:
+                stats_path = Path(self.app.config.stats_json_file)
+                if not stats_path.is_file() or stats_path.stat().st_size > 2_000_000:
+                    self._json(404, {"ok": False, "error": "statistics unavailable"})
+                    return
+                body = stats_path.read_bytes()
+                json.loads(body.decode("utf-8"))
+            except (OSError, ValueError, UnicodeDecodeError):
+                self._json(404, {"ok": False, "error": "statistics unavailable"})
+                return
+            self._headers(200, "application/json; charset=utf-8", body, {
+                "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
                 "Cache-Control": "no-store"})
             return
         if path in ("/login", "/"):

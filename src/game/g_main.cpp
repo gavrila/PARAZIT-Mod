@@ -4352,34 +4352,51 @@ void BeginIntermission( void ) {
 		G_Printf("[PARAZIT-CRASH] BeginIntermission enter map=%s state=%d time=%d clients=%d\n",
 			level.rawmapname ? level.rawmapname : "unknown", cvars::gameState.ivalue, level.time, level.numConnectedClients);
 	}
+	if (level.maxclients < 0 || level.maxclients > MAX_CLIENTS) {
+		G_Printf("[PARAZIT-CRASH] BeginIntermission invalid maxclients=%d guarded\n", level.maxclients);
+	}
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=finishPlayerStatistics\n");
 	parazit::finishPlayerStatistics(winningTeam);
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=onMatchFinished\n");
 	parazit::roadmap::onMatchFinished(winningTeam);
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=setState\n");
     cvars::gameState.set( GS_INTERMISSION );
 	if (g_parazitCrashProtection.integer)
 		G_Printf("[PARAZIT-CRASH] BeginIntermission state=%d map=%s\n", cvars::gameState.ivalue,
 			level.rawmapname ? level.rawmapname : "unknown");
 
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=findIntermissionPoint\n");
 	FindIntermissionPoint();
 
 	// move all clients to the intermission point
-	for (i=0 ; i< level.maxclients ; i++) {
+	const int maxClients = level.maxclients < 0 ? 0 : level.maxclients > MAX_CLIENTS ? MAX_CLIENTS : level.maxclients;
+	for (i=0 ; i< maxClients ; i++) {
 		client = g_entities + i;
-		if (!client->inuse)
+		if (!client->inuse || !client->client)
 			continue;
 		MoveClientToIntermission( client );
 	}
 
 	// send the current scoring to all clients
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=sendScoreboard\n");
 	SendScoreboardMessageToAllClients();
 
 	// Display some final statistics
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=binocWar\n");
 	G_BinocWar( qtrue );		// Binocular War
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=lastKill\n");
 	G_DisplayLastKill();		// Last kill of the map
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=lsFinalize\n");
 	G_LSFinalizeMap();			// Killing spree record
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=funnyRoundEnd\n");
 	G_ParazitFunnyBotRoundEnd(winningTeam);
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=funnyRecap\n");
 	G_ParazitFunnyBotRecap();
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=competitiveRoundEnd\n");
 	G_ParazitCompetitiveRoundEnd(winningTeam, 0);
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] phase=mapVote\n");
 	MVBegin();
+	if (g_parazitCrashProtection.integer) G_Printf("[PARAZIT-CRASH] BeginIntermission complete\n");
 }
 
 

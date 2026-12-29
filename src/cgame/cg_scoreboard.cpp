@@ -109,6 +109,60 @@ WM_DrawObjectives
 #define INFO_RIGHT_PAD			5	// right padding after last column
 #define INFO_TOTAL_WIDTH		(INFO_FLAG_WIDTH + INFO_SPACING + INFO_CLASS_WIDTH + INFO_SPACING + INFO_PLAYER_WIDTH + INFO_KD_WIDTH + INFO_XP_WIDTH + INFO_LATENCY_WIDTH + INFO_RIGHT_PAD)
 
+static int CG_AdvancedScoreMode( void ) {
+    if ( !cg_parazitAdvancedScoreboard.integer ) return -1;
+    const int p = cg.parazitAdvancedScoreboardPage;
+    return p < 0 ? 0 : p > 4 ? 4 : p;
+}
+static int CG_AdvancedScoreColumns( void ) {
+    const int mode = CG_AdvancedScoreMode();
+    return mode > 0 ? mode : -1;
+}
+static void WM_DrawAdvancedColumns( int tempx, int y, const score_t *score, clientInfo_t *ci, float fade,
+                                    int cw, int ch, int rowH ) {
+    const int mode = CG_AdvancedScoreColumns();
+    if ( mode < 0 ) return;
+    const auto &ex = cg.parazitScoreExtra[score->client];
+    const int yOff = y + ( rowH - ch ) / 2;
+    vec4_t white = { 1.f, 1.f, 1.f, fade };
+    vec4_t gold = { 0.95f, 0.78f, 0.32f, fade };
+    vec4_t green = { 0.35f, 0.88f, 0.42f, fade };
+    vec4_t red = { 0.95f, 0.34f, 0.30f, fade };
+    char c1[24], c2[24], c3[24];
+    float* col1 = white; float* col2 = white; float* col3 = white;
+    if ( mode == 1 ) {
+        Com_sprintf(c1, sizeof(c1), "%d", ci->kills);
+        Com_sprintf(c2, sizeof(c2), "%d", ci->deaths);
+        Com_sprintf(c3, sizeof(c3), "%d", ex.valid ? ex.headshots : 0);
+        col1 = green; col2 = red; col3 = gold;
+    } else if ( mode == 2 ) {
+        Com_sprintf(c1, sizeof(c1), "%d%%", ex.valid ? ex.accuracy : 0);
+        Com_sprintf(c2, sizeof(c2), "%d", ex.valid ? ex.headshots : 0);
+        Com_sprintf(c3, sizeof(c3), "%d", ci->kills);
+        col1 = gold; col2 = green;
+    } else if ( mode == 3 ) {
+        Com_sprintf(c1, sizeof(c1), "%d", ex.valid ? ex.objectives : 0);
+        Com_sprintf(c2, sizeof(c2), "%d", ex.valid ? ex.revives : 0);
+        Com_sprintf(c3, sizeof(c3), "%d", ex.valid ? ex.support : 0);
+        col1 = gold; col2 = green; col3 = white;
+    } else {
+        Com_sprintf(c1, sizeof(c1), "P%d", ex.valid ? ex.prestige : 0);
+        Com_sprintf(c2, sizeof(c2), "%d", score->score);
+        if ( ci->botSkill > 0 ) Com_sprintf(c3, sizeof(c3), "BOT");
+        else Com_sprintf(c3, sizeof(c3), "%d", score->ping);
+        col1 = gold;
+    }
+    const int widths[3] = { INFO_KD_WIDTH, INFO_XP_WIDTH, INFO_LATENCY_WIDTH };
+    const char* values[3] = { c1, c2, c3 };
+    float** colors[3] = { &col1, &col2, &col3 };
+    for ( int i = 0; i < 3; ++i ) {
+        const int w = CG_DrawStrlen(values[i]) * cw;
+        CG_DrawStringExt( tempx + widths[i] - w - 2, yOff, values[i], *colors[i], qfalse, qtrue, cw, ch, 0 );
+        tempx += widths[i];
+    }
+}
+
+
 int WM_DrawObjectives( int x, int y, int width, float fade ) {
 	const char *s;
 	int rows;
@@ -486,6 +540,18 @@ static void WM_DrawClientScore( int x, int y, score_t *score, float *color, floa
 
 	tempx += playerWidth - offset;
 
+	if ( CG_AdvancedScoreColumns() > 0 ) {
+		if ( score->ping < 0 || (ci->team == TEAM_SPECTATOR && ci->shoutcaster) ) {
+			const char* s = CG_TranslateString( (ci->team == TEAM_SPECTATOR && ci->shoutcaster) ? "^3SHOUTCASTER" : "^2CONNECTING" );
+			const int tw = INFO_KD_WIDTH + INFO_XP_WIDTH + INFO_LATENCY_WIDTH - 8;
+			const int w = CG_DrawStrlen(s) * SCORE_CHAR_WIDTH;
+			CG_DrawStringExt(int(tempx + tw - w), y + (SMALLCHAR_HEIGHT - SCORE_CHAR_HEIGHT) / 2, s, hcolor, qfalse, qtrue, SCORE_CHAR_WIDTH, SCORE_CHAR_HEIGHT, 0);
+			return;
+		}
+		WM_DrawAdvancedColumns(int(tempx), y, score, ci, fade, SCORE_CHAR_WIDTH, SCORE_CHAR_HEIGHT, SMALLCHAR_HEIGHT);
+		return;
+	}
+
 	if ( score->ping < 0 || (ci->team == TEAM_SPECTATOR && ci->shoutcaster)) {
         // Simpler box for connecting and shoutcasters
 		const char *s;
@@ -721,6 +787,18 @@ static void WM_DrawClientScore_Small( int x, int y, score_t *score, float *color
 	hcolor[0] = hcolor[1] = hcolor[2] = 1;
 
 	tempx += playerWidth - offset;
+
+	if ( CG_AdvancedScoreColumns() > 0 ) {
+		if ( score->ping < 0 || (ci->team == TEAM_SPECTATOR && ci->shoutcaster) ) {
+			const char* s = CG_TranslateString( (ci->team == TEAM_SPECTATOR && ci->shoutcaster) ? "^3SHOUTCASTER" : "^2CONNECTING" );
+			const int tw = INFO_KD_WIDTH + INFO_XP_WIDTH + INFO_LATENCY_WIDTH - 8;
+			const int w = CG_DrawStrlen(s) * SCORE_MINI_WIDTH;
+			CG_DrawStringExt(int(tempx + tw - w), y + (MINICHAR_HEIGHT - SCORE_MINI_HEIGHT) / 2, s, hcolor, qfalse, qtrue, SCORE_MINI_WIDTH, SCORE_MINI_HEIGHT, 0);
+			return;
+		}
+		WM_DrawAdvancedColumns(int(tempx), y, score, ci, fade, SCORE_MINI_WIDTH, SCORE_MINI_HEIGHT, MINICHAR_HEIGHT);
+		return;
+	}
 
 	if ( score->ping < 0 || (ci->team == TEAM_SPECTATOR && ci->shoutcaster)) {
 		const char *s;
@@ -960,7 +1038,20 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 		CG_DrawStringExt( int(tempx), hdrYOff, CG_TranslateString( "Name" ), hdrColor, qfalse, qfalse, HEADER_CHAR_WIDTH, HEADER_CHAR_HEIGHT, 0 );
 		tempx += INFO_FLAG_WIDTH + INFO_SPACING + INFO_CLASS_WIDTH + INFO_SPACING + INFO_PLAYER_WIDTH;
 
-		if( cgs.gametype == GT_WOLF_LMS ) {
+		const int adv = CG_AdvancedScoreColumns();
+		if( adv > 0 ) {
+			const char* labels[3] = { "K/D", "XP", "Ping" };
+			if( adv == 1 ) { labels[0] = "K"; labels[1] = "D"; labels[2] = "HS"; }
+			else if( adv == 2 ) { labels[0] = "Acc"; labels[1] = "HS"; labels[2] = "K"; }
+			else if( adv == 3 ) { labels[0] = "Obj"; labels[1] = "Rev"; labels[2] = "Sup"; }
+			else { labels[0] = "Prest"; labels[1] = "XP"; labels[2] = "Ping"; }
+			const int widths[3] = { INFO_KD_WIDTH, INFO_XP_WIDTH, INFO_LATENCY_WIDTH };
+			for( int c = 0; c < 3; ++c ) {
+				hdrOff = (widths[c] - CG_DrawStrlen(labels[c]) * HEADER_CHAR_WIDTH) / 2;
+				CG_DrawStringExt( int(tempx + hdrOff), hdrYOff, labels[c], hdrColor, qfalse, qfalse, HEADER_CHAR_WIDTH, HEADER_CHAR_HEIGHT, 0 );
+				tempx += widths[c];
+			}
+		} else if( cgs.gametype == GT_WOLF_LMS ) {
 			hdrOff = (INFO_SCORE_WIDTH - CG_DrawStrlen( CG_TranslateString( "Score" ) ) * HEADER_CHAR_WIDTH) / 2;
 			CG_DrawStringExt( int(tempx + hdrOff), hdrYOff, CG_TranslateString( "Score" ), hdrColor, qfalse, qfalse, HEADER_CHAR_WIDTH, HEADER_CHAR_HEIGHT, 0 );
 			tempx += INFO_SCORE_WIDTH;
@@ -972,11 +1063,11 @@ static int WM_TeamScoreboard( int x, int y, team_t team, float fade, int maxrows
 			hdrOff = INFO_XP_WIDTH - CG_DrawStrlen( CG_TranslateString( "XP" ) ) * HEADER_CHAR_WIDTH;
 			CG_DrawStringExt( int(tempx + hdrOff), hdrYOff, CG_TranslateString( "XP" ), hdrColor, qfalse, qfalse, HEADER_CHAR_WIDTH, HEADER_CHAR_HEIGHT, 0 );
 			tempx += INFO_XP_WIDTH;
-		}
 
-		hdrOff = INFO_LATENCY_WIDTH - CG_DrawStrlen( CG_TranslateString( "Ping" ) ) * HEADER_CHAR_WIDTH;
-		CG_DrawStringExt( int(tempx + hdrOff), hdrYOff, CG_TranslateString( "Ping" ), hdrColor, qfalse, qfalse, HEADER_CHAR_WIDTH, HEADER_CHAR_HEIGHT, 0 );
-		tempx += INFO_LATENCY_WIDTH;
+			hdrOff = INFO_LATENCY_WIDTH - CG_DrawStrlen( CG_TranslateString( "Ping" ) ) * HEADER_CHAR_WIDTH;
+			CG_DrawStringExt( int(tempx + hdrOff), hdrYOff, CG_TranslateString( "Ping" ), hdrColor, qfalse, qfalse, HEADER_CHAR_WIDTH, HEADER_CHAR_HEIGHT, 0 );
+			tempx += INFO_LATENCY_WIDTH;
+		}
 	}
 	
 	// CHRUKER: b076 - The math says char height + 2 * border width (1 pixel)
@@ -1128,7 +1219,8 @@ qboolean CG_DrawScoreboard( void ) {
 	// Center point = 320, each team starts at center - gap/2 - team_width (for left) or center + gap/2 (for right)
 	width = 2 * INFO_TOTAL_WIDTH + gap;
 	x = (640 - width) / 2;
-	y = 10;
+	const int advMode = CG_AdvancedScoreMode();
+	y = advMode >= 0 ? 24 : 10;
 	x_right = x + INFO_TOTAL_WIDTH + gap;
 	
 	// Add widescreen offset to both x positions
@@ -1200,6 +1292,19 @@ qboolean CG_DrawScoreboard( void ) {
 	borderColor[3] = 0.8f * fade;
 	CG_FillRect( x - 10, 0, width + 15, 480, bgColor );
 	CG_DrawRect_FixedBorder( x - 10, 0, width + 15, 480, 2, borderColor );
+
+	if ( advMode >= 0 ) {
+		static const char* const tabs[5] = { "1 STANDARD", "2 COMBAT", "3 ACCURACY", "4 TEAMWORK", "5 PROGRESSION" };
+		vec4_t tabDim = { 0.72f, 0.78f, 0.86f, 0.85f * fade };
+		vec4_t tabGold = { 0.96f, 0.78f, 0.28f, fade };
+		char tabLine[160];
+		Com_sprintf(tabLine, sizeof(tabLine), "ADVANCED SCOREBOARD:  %s  %s  %s  %s  %s   [bind scoreboardPage]",
+			tabs[0], tabs[1], tabs[2], tabs[3], tabs[4]);
+		int tx = 320 + cgs.wideXoffset - (CG_DrawStrlen(tabLine) * 6) / 2;
+		CG_DrawStringExt(tx, 4, tabLine, advMode > 0 ? tabGold : tabDim, qfalse, qtrue, 6, 10, 96);
+		const int activeX = 320 + cgs.wideXoffset + cg.parazitAdvancedScoreboardPage * 24 - 168;
+		CG_FillRect(static_cast<float>(activeX), 22.f, 120.f, 2.f, tabGold);
+	}
 
 	y = WM_DrawObjectives( x, y, width, fade );
 

@@ -132,3 +132,74 @@
 
 // Show the Game Assistant HUD when the server advertises availability; personal preference, not forced.
 // seta cg_parazitAIAssistantHUD "1"
+// Show extended Kill Cam 3.0 metadata (weapon, hit location, distance, attacker HP).
+// seta cg_parazitKillCamExtended "1"
+
+// Client Kill Cam 3.0 slow-motion preference (0/1).
+// seta cg_parazitKillCamSlowMo "1"
+
+// One-shot skip request used by parazit_killcam_skip (consumed automatically).
+// seta cg_parazitKillCamSkip "0"
+
+// Allow full-screen cinematic Kill Cam 3.0 rendering when server mode is 3 (0/1).
+// seta cg_parazitKillCamCinematic "1"
+
+// Play the server-played Play of the Game cinematic replay at intermission (0/1).
+// seta cg_parazitPotgCinematic "1"
+
+// One-shot skip request used by parazit_potg_skip (consumed automatically).
+// seta cg_parazitPotgSkip "0"
+
+// Enable procedural Advanced Crosshair Editor rendering and interactive editor (parazit_crosshairedit).
+// seta cg_parazitCrosshairEditor "0"
+
+// Crosshair editor shape: 0 cross, 1 lines, 2 ring, 3 dot.
+// seta cg_parazitCrosshairStyle "0"
+
+// Crosshair editor outline; no aim assistance (0/1).
+// seta cg_parazitCrosshairOutline "0"
+
+// Crosshair editor center gap in HUD units (0-40).
+// seta cg_parazitCrosshairGap "0"
+
+// Crosshair editor bar thickness percent (clamped 1-8 px).
+// seta cg_parazitCrosshairThickness "100"
+
+// Crosshair editor center dot (0/1).
+// seta cg_parazitCrosshairDot "0"
+
+// Enable graphical Advanced Scoreboard pages (use scoreboardPage to cycle).
+// seta cg_parazitAdvancedScoreboard "0"
+
+// Enable server-authoritative weapon statistics HUD overlay (0/1).
+// seta cg_parazitWeaponStatsHUD "0"
+
+// Weapon statistics HUD horizontal position percent (0-100, default 4).
+// seta cg_parazitWeaponStatsHUDX "4"
+
+// Weapon statistics HUD vertical position percent (0-100, default 62).
+// seta cg_parazitWeaponStatsHUDY "62"
+
+// Weapon statistics HUD scale (0.5-2.0).
+// seta cg_parazitWeaponStatsHUDScale "1.0"
+
+// Weapon statistics HUD opacity percent (0-100).
+// seta cg_parazitWeaponStatsHUDOpacity "85"
+
+// Interactive drag-and-drop HUD editor mode and 5% grid snapping (0/1).
+// seta cg_parazitHudEditor "0"
+
+// Damage direction indicator style: 2 off, 0 four-direction, 1 eight-direction.
+// seta cg_parazitDamageDirectionStyle "1"
+
+// Damage direction indicator scale (0.25-2.0).
+// seta cg_parazitDamageDirectionScale "1.0"
+
+// Damage direction indicator fade duration in milliseconds (0-2000).
+// seta cg_parazitDamageDirectionFade "300"
+
+// Visual suppression accessibility scale percent (25-150).
+// seta cg_parazitSuppressionScale "100"
+
+// Dynamic battlefield particle quality: 0 low, 1 medium, 2 high.
+// seta cg_parazitDynamicBattlefieldQuality "1"
