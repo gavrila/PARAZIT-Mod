@@ -4,8 +4,8 @@
 
 - Bundle directory: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX`
 - Bundle archive: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`
-- Archive size: `154749245` bytes
-- Archive SHA-256: `0bf22896fe298392c7d2be463526343a93ac0689800bb4859bb898a516dae248`
+- Archive size: `157666377` bytes
+- Archive SHA-256: `21a4500452c12f6c600ddf6cfa52866e2f7b4bbf83846a40f71f25122d8bcf84`
 - Contains: release/ Linux modules + PK3 + cfg + SHA256SUMS, media/, client Windows modules, scripts/ including WireGuard UDP setup, and root `SHA256SUMS.txt` (23 files hashed).
 
 ## Contents and verified hashes
@@ -15,7 +15,7 @@
 | `release/qagame.mp.x86_64.so` | 6,507,176 | `90e5b6d0dda686c774dd99cdf1a4e20d46145bcb5dd5960f186b649255636400` |
 | `release/cgame.mp.x86_64.so` | 1,755,296 | `eeec308d821546decf4ffefaefd100600d753af1e20e5271ac1374b1dbdf5f2b` |
 | `release/ui.mp.x86_64.so` | 545,128 | `05d0549542c5d44bee30537d576a66712cdda46bede1271912bca1bb42a759c9` |
-| `release/parazit-4.1.0.pk3` | 14,277,705 | `2ba84a03fbe28e1f39d2b8ec879f228b273b03ab0b5b71b0f990a8f8193418e3` |
+| `release/parazit-4.1.0.pk3` | 17,221,664 | `b07f11b3568a148225c27938c1d1a5c2a58e3fd812b1b83c86ce97a94d571557` |
 | `release/parazit.cfg` | 102,165 | `9d6992f189cb11f8e960c868c38513fcde1dfdcd5321b3d6f5f3134cdd929381` |
 | `media/z_prz_2027_sound.pk3` | 53,709,971 | unchanged external media |
 | `media/z_parazit_media.3.2.6.pk3` | 77,459,057 | unchanged external media |
@@ -35,13 +35,13 @@ scp -P $Port $Bundle "${User}@${HostName}:/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ssh -p $Port "${User}@${HostName}" "sha256sum /tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ```
 
-Expected archive SHA-256: `0bf22896fe298392c7d2be463526343a93ac0689800bb4859bb898a516dae248`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
+Expected archive SHA-256: `21a4500452c12f6c600ddf6cfa52866e2f7b4bbf83846a40f71f25122d8bcf84`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
 
 ## Exact Debian commands (staging only; production 27960 untouched)
 
 ```bash
 ZIP=/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip
-sha256sum "$ZIP"   # must be 0bf22896fe298392c7d2be463526343a93ac0689800bb4859bb898a516dae248
+sha256sum "$ZIP"   # must be 21a4500452c12f6c600ddf6cfa52866e2f7b4bbf83846a40f71f25122d8bcf84
 export BUNDLE=/tmp/PARAZIT-4.1.0-STAGING-LINUX
 sudo rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE"
@@ -109,3 +109,13 @@ The bundle also includes exact-commit Windows client artifacts under `client/win
 - `deploy-isolated-staging.sh`: `.so` modules installed 0755, PK3/media/public cfg 0644, staging RC config 0600, strict SHA validation and fail-loud copies.
 - Added deterministic `scripts/build_staging_pk3.py`; regenerated PK3 hash equals `2ba84a03fbe28e1f39d2b8ec879f228b273b03ab0b5b71b0f990a8f8193418e3`.
 - All `.sh` in repo (9) and bundle (14) pass LF-only + `bash -n`; archive regenerated after fixes.
+
+## Physical staging validation results (2026-12-29)
+
+- SSH root authentication succeeded via dedicated key after interactive bootstrap; production `etserver.service` (UDP 27960, PID remained unchanged) and `parazit-ai.service` stayed active. No `sv_pure 0` was used.
+- First staging start failed pure-server check because the assets-only PK3 lacked `cgame.mp.x86_64.so`. Permanent fix: `build-tools/build_staging_pk3.py` now requires Linux `cgame.mp.x86_64.so` and `ui.mp.x86_64.so`, embeds available Windows x86/x64 cgame/ui modules too (6 modules), and produces `parazit-4.1.0.pk3` 17,221,664 bytes / SHA-256 `b07f11b3...`; fresh deploy then started cleanly with `sv_pure` intact.
+- Staging deployed at `/opt/parazit-staging-4.1.0`, loopback `127.0.0.1:27961`, engine `etlded.x86_64`, dedicated `parazit-stage`, isolated Omni-bot copy; manifest verified.
+- Benchmark A (AI OFF, 16 active bots incl. Omni-bot MinBots=12/MaxBots=16): 60 samples/60s, CPU avg 7.26% max 25.98%, RSS max 127,452 KB, load1 max 1.15.
+- Benchmark B (AI ON idle, verified log `PARAZIT AI: mode=2 worker=1`): 60 samples/60s, CPU avg 6.96% max 21.98%, RSS max 136,872 KB, load1 max 0.71.
+- Direct physical loopback llama.cpp benchmark (`/v1/models` exact ID `/opt/parazit-ai/models/Qwen3-4B-Q4_K_M.gguf`): EN 6.24s, RO 9.59s, HU 4.77s, PL 7.44s, math 8.26s, translation 4.48s; all 6 answered correctly; tokens/s 0.48-4.27 (short outputs), thinking disabled.
+- Stability monitor started 2026-12-29 00:54:21 UTC for 3600s (`stability-20261229T005421Z.csv`); at 01:03 UTC still healthy, 50+ samples, prod_alive=1 staging_alive=1; completion status appended after 60 minutes.

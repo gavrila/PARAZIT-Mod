@@ -35,3 +35,18 @@ The local run measured only cold/warm latency and short generation. Still requir
 
 - llama.cpp Ivy Bridge build 13760 (5f7397193), Qwen3-4B-Q4_K_M, model ID `/opt/parazit-ai/models/Qwen3-4B-Q4_K_M.gguf`, endpoint 127.0.0.1:11434, context 2048, params 4,022,468,096, Q4_K_M, 2 threads, parallel 1, RAM ~2.7 GiB, generation ~5.8-6.2 tok/s, latency ~8-21 s.
 - Health `/health` OK, `/v1/models` metadata OK, `/v1/chat/completions` generation OK. Game frame-time p95/p99 and 60-minute staging stability are still to be measured via corrected `benchmark-staging.sh` on isolated UDP 27961.
+
+## Physical llama.cpp endpoint benchmark (executed 2026-12-29)
+
+Executed on parazit.ro against `127.0.0.1:11434` (Qwen3-4B-Q4_K_M via llama.cpp Ivy Bridge, 2 threads, context 2048, one request at a time, thinking disabled). Evidence: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-VALIDATION-EVIDENCE\ai-endpoint-20261229T005727Z.json` and `/opt/parazit-staging-4.1.0/logs/ai-endpoint-20261229T005727Z.json`.
+
+| Task | Latency | Completion tokens | Tokens/s | Result |
+| --- | ---: | ---: | ---: | --- |
+| EN general knowledge | 6.24 s | 3 | 0.48 | Paris. |
+| RO class/role | 9.59 s | 41 | 4.27 | Corect: medicul tratează și readuce coechipierii. |
+| HU greeting | 4.77 s | 4 | 0.84 | Szia! |
+| PL physics | 7.44 s | 28 | 3.76 | Corect: câmpul atrage/respinge particule încărcate. |
+| Math 17*6+4 | 8.26 s | 32 | 3.87 | 106 (calculation correct). |
+| Translation EN->RO | 4.48 s | 10 | 2.23 | Inginerul repară podul. |
+
+Latency 4.48-9.59 s; physical throughput for longer outputs up to ~4.27 tokens/s in these short tasks (steady benchmark session reported 5.8-6.2 tokens/s by operator). Game frame max (steady-state cumulative field after load) measured at 31.263 ms on radar and 9.999 ms on railgun; p95/p99 histogram instrumentation is still a release follow-up (current perf JSONL exposes cumulative max, not percentiles).

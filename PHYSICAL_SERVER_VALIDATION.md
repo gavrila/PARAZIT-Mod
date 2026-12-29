@@ -75,3 +75,12 @@ Until these are supplied, **4.1.0 must remain experimental/unreleased**.
 5. Start local ET 2.60b / ET Legacy and connect to **`10.77.0.1:27961`**. Traffic to other internet hosts is unaffected.
 6. Verify on server: `sudo wg show`, `sudo ss -lunp | grep -E ':(27960|27961|11434|51820)\b'` (27961 and 11434 loopback only), `sudo iptables -t nat -S PREROUTING | grep 27961` (only `-i wg-staging` DNAT).
 7. If UDP 51820 cannot be allowed, an OpenSSH `-w` IP tunnel can carry UDP inside TCP 5525 but requires `PermitTunnel yes`, TUN drivers and host routing changes; see alternative in wireguard README. Never use plain `ssh -L` for UDP.
+
+## Execution log 2026-12-29 (authorized staging validation)
+
+- Dedicated automation key installed after one interactive password bootstrap; no password stored. All later SSH/scp used `parazit_staging_ed25519` key on port 5525.
+- Read-only audit captured on server (`/var/tmp/parazit-audit-before-staging.txt`): Debian 13.8, kernel 6.12.118+deb13-amd64, Intel i7-3770 (flags include avx, f16c; no avx2/fma/bmi2), 15,914 MB RAM, 1.2 TB free; production `etserver.service` active on 192.168.1.9:27960; `parazit-ai.service` active on 127.0.0.1:11434.
+- Staging `/opt/parazit-staging-4.1.0` deployed isolated with explicit allowlist (engine binary/libs, clean etmain paks, 4.1.0 PK3/modules/config/media, explicit Omni-bot copy, staging-only RCON). No production config/database/log copied. Production `etlded.x86_64` PID 1772713 stayed running throughout.
+- Staging pure server (`sv_pure` intact) starts cleanly after fixing PK3 to embed client modules; loopback 127.0.0.1:27961.
+- Benchmarks A/B completed (results in `STAGING_PACKAGE_REPORT.md`); AI endpoint benchmark completed; 60-minute stability monitor started 00:54:21 UTC after AI ON run.
+- Live ET client through local UDP-over-SSH relay was not completed; remote client requires the documented WireGuard UDP tunnel (SSH `-L` is TCP-only). ET 2.60b/ET Legacy HUD live validation on physical staging remains pending.

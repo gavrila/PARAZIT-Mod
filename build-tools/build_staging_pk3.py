@@ -18,9 +18,21 @@ import package_ci
 from stage_server_files import version
 
 
-def build(output):
+def build(output, modules):
     release_version = version()
     entries = []
+    allowed_modules = {
+        "cgame.mp.x86_64.so", "ui.mp.x86_64.so",
+        "cgame_mp_x86.dll", "ui_mp_x86.dll", "cgame_mp_x64.dll", "ui_mp_x64.dll",
+    }
+    module_names = set()
+    for module in modules:
+        if module.name not in allowed_modules or module.name in module_names or not module.is_file():
+            raise ValueError(f"Unsupported, duplicate or missing module: {module}")
+        module_names.add(module.name)
+        entries.append((module.name, module))
+    if not {"cgame.mp.x86_64.so", "ui.mp.x86_64.so"}.issubset(module_names):
+        raise ValueError("Linux staging PK3 requires cgame.mp.x86_64.so and ui.mp.x86_64.so for pure server mode")
     for path in sorted((ROOT / "pak").rglob("*")):
         if not path.is_file():
             continue
@@ -58,4 +70,7 @@ def build(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", nargs="?", type=pathlib.Path, default=ROOT / "parazit-4.1.0.pk3")
-    build(parser.parse_args().output)
+    parser.add_argument("--module", action="append", type=pathlib.Path, default=[],
+                        help="Client module to embed in PK3 root (repeatable)")
+    args = parser.parse_args()
+    build(args.output, args.module)

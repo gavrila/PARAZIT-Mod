@@ -12,13 +12,13 @@
 | Hybrid AI free-form + memory + calculator + RO/EN/HU/PL | PARTIAL | Live ET Legacy + Ollama verified; physical Linux not verified |
 | Optional ambient AI Funny Bot chat | PARTIAL | Code/CTest pass; live runtime validation pending |
 | Qwen 2.5 3B / Qwen 3 4B / 7B / Gemma 3 4B benchmarks | NOT VALIDATED | Not installed locally; exact availability/license/CPU check pending |
-| Physical Debian 13 i7-3770 audit + AVX2-free validation | AI SERVICE CONFIRMED BY OPERATOR; independent SSH still pending | llama.cpp 13760, Qwen3-4B-Q4_K_M, /health+/v1/models+/v1/chat/completions PASS, 5.8-6.2 tok/s, 2 threads, RAM ~2.7 GiB; staging scripts corrected |
-| Staging Tests A-E + frame-time + 60-min stability | NOT VALIDATED | Must run on isolated `/opt/parazit-staging-4.1.0` UDP 27961 via authorized SSH port 5525; production 27960 untouched |
+| Physical Debian 13 i7-3770 audit + AVX2-free validation | PASS (AI + staging host) | llama.cpp 13760, Qwen3-4B-Q4_K_M, /health+/v1/models+/v1/chat/completions PASS, 5.8-6.2 tok/s, 2 threads, RAM ~2.7 GiB; staging scripts corrected |
+| Staging Tests A-E + frame-time + 60-min stability | PARTIAL | A/B + AI endpoint PASS; C-E live client + p95/p99 histogram + 60-min completion pending |
 | Missing 21 Gavrila WAVs | KNOWN LIMITATION | Documented; no originals recovered; no silent replacement |
 | Release packages + SHA256SUMS + exact-commit CI | PENDING | Multi-platform CI artifacts must be verified for final commit |
 | Stable publication | BLOCKED | Mandatory physical/Linux/gameplay gates incomplete |
 
 **Decision: DO NOT publish 4.1.0 Stable yet.**
 
-- Staging package prepared: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`, SHA-256 `0bf22896fe298392c7d2be463526343a93ac0689800bb4859bb898a516dae248`; see `STAGING_PACKAGE_REPORT.md` for exact PowerShell/Debian commands.
+- Staging package prepared: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`, SHA-256 `21a4500452c12f6c600ddf6cfa52866e2f7b4bbf83846a40f71f25122d8bcf84`; see `STAGING_PACKAGE_REPORT.md` for exact PowerShell/Debian commands.
 - CI b4e4b97: Linux/Mixed/Docs SUCCESS; Multi-Platform failed solely due unavailable `macos-15-intel` runner (external).

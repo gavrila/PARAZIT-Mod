@@ -27,7 +27,7 @@ stage_pid() {
 }
 run_stage() { if [ "$(id -u)" = "0" ]; then runuser -u "$STAGE_USER" -- "$STAGE_ROOT/run-staging.sh" "$1"; else "$STAGE_ROOT/run-staging.sh" "$1"; fi; }
 stop_stage() {
-  local pid; pid="$(stage_pid)"
+  local pid; pid="$(stage_pid || true)"
   [ -n "$pid" ] || return 0
   # Safety: verify cwd is exactly the staging server directory before stopping.
   [ "$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)" = "$STAGE_ROOT/server" ] || die "PID $pid is not staging cwd; refusing to stop"
@@ -64,7 +64,7 @@ start_synced() {
   fi
   sleep 2
   verify_bound
-  PID="$(stage_pid)"; [ -n "$PID" ] || die "Staging process not running"
+  PID="$(stage_pid || true)"; [ -n "$PID" ] || die "Staging process not running"
   echo "SYNCED mode=$mode expected=$expected pid=$PID port=$PORT loopback=yes" | tee "$OUT/sync-$mode.txt"
 }
 sample() {

@@ -10,6 +10,7 @@ PROD_ROOT="/usr/local/games/enemy-territory"
 RELEASE_DIR="${RELEASE_DIR:?Set RELEASE_DIR to extracted 4.1.0 Linux release package}"
 MEDIA_DIR="${MEDIA_DIR:?Set MEDIA_DIR containing the two unchanged external media PK3s}"
 ET_ENGINE_DIR="${ET_ENGINE_DIR:-$PROD_ROOT}"
+OMNIBOT_DIR="${OMNIBOT_DIR:-$PROD_ROOT/parazit/omni-bot}"
 LLAMA_PORT="${LLAMA_PORT:-11434}"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -34,6 +35,7 @@ QAGAME="$(resolve_release qagame.mp.x86_64.so)" || die "qagame.mp.x86_64.so not 
 CGAME="$(resolve_release cgame.mp.x86_64.so)" || die "cgame.mp.x86_64.so not found in release"
 UIMOD="$(resolve_release ui.mp.x86_64.so || resolve_release ui_mp.x86_64.so)" || die "ui.mp.x86_64.so not found in release"
 for f in "$PARAZIT_CFG" "$PK3" "$QAGAME" "$CGAME" "$UIMOD"; do need_file "$f"; done
+need_file "$OMNIBOT_DIR/omnibot_et.x86_64.so"
 if [ -f "$RELEASE_DIR/SHA256SUMS.txt" ]; then
   (cd "$RELEASE_DIR" && sha256sum -c SHA256SUMS.txt) || die "Release SHA256SUMS verification failed"
 fi
@@ -90,6 +92,11 @@ for media in z_prz_2027_sound.pk3 z_parazit_media.3.2.6.pk3; do
   install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$MEDIA_DIR/$media" "$STAGE_ROOT/server/parazit/$media"
   install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$MEDIA_DIR/$media" "$STAGE_ROOT/client/parazit/$media"
 done
+# Explicit Omni-bot runtime allowlist directory (needed for 12-bot staging);
+# never copy the production parazit root, logs, databases or private configs.
+install -d -m 0750 -o "$STAGE_USER" -g "$STAGE_USER" "$STAGE_ROOT/server/parazit/omni-bot"
+cp -a "$OMNIBOT_DIR/." "$STAGE_ROOT/server/parazit/omni-bot/"
+chown -R "$STAGE_USER:$STAGE_USER" "$STAGE_ROOT/server/parazit/omni-bot"
 # Exact public 4.1.0 configuration (no production private configs).
 install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$PARAZIT_CFG" "$STAGE_ROOT/server/parazit/parazit.cfg"
 
@@ -116,6 +123,7 @@ set g_parazitAIHudDuration "60"
 set g_parazitAIHudFadeTime "1000"
 set g_parazitAIHudScale "0.70"
 set g_parazitAILlamaPort "$LLAMA_PORT"
+set omnibot_path "$STAGE_ROOT/server/parazit/omni-bot"
 set g_parazitPerfStats "1"
 // Native llama.cpp is the physical backend; Ollama model is intentionally empty
 // to avoid the old hardcoded qwen2.5:1.5b default. Set g_parazitAIOllama 1 and a

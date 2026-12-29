@@ -1,43 +1,66 @@
 #!/usr/bin/env python3
-"""Compute frame-time p95/p99 and AI request latency from staging evidence.
+"""Compute staging frame-time p95/p99, CPU/RSS and AI answer counts.
 
-Usage: report-percentiles.py <benchmark_out_dir> <parazit-perf.jsonl> <server console log>
-Writes percentiles.json in the benchmark output directory. Missing inputs are
-reported explicitly, never treated as PASS.
+Usage: report-percentiles.py <out_dir> <parazit-perf.jsonl> <server console log>
+Writes percentiles.json. Missing inputs are reported explicitly, never PASS.
+Frame samples are the per-interval maxima recorded by g_parazitPerfStats
+(frameGapMaxMs/frameMaxMs); p95/p99 are upper-bound percentiles over those windows.
 """
 import json
 import pathlib
 import re
-import statistics
 import sys
 
+
 def percentile(values, p):
-    if not values: return None
+    if not values:
+        return None
     s = sorted(values)
     k = (len(s) - 1) * (p / 100.0)
     a, b = int(k), min(int(k) + 1, len(s) - 1)
     return round(s[a] + (s[b] - s[a]) * (k - a), 3)
 
-out = pathlib.Path(sys.argv[1]); perf = pathlib.Path(sys.argv[2]); log = pathlib.Path(sys.argv[3])
-frames = []
-if perf.exists():
-    for line in perf.read_text(encoding="utf-8", errors="replace").splitlines():
-        try: row = json.loads(line)
-        except json.JSONDecodeError: continue
-        for key in ("frame_ms", "frameTimeMs", "frame_time_ms", "frame_ms_p95"):
-            if isinstance(row.get(key), (int, float)): frames.append(float(row[key])); break
-latencies = []
-if log.exists():
-    pending = {}
-    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
-        m = re.match(r"\s*(\d+)\s+\[PARAZIT-AI\] ANSWER SLOT=(\d+) TEXT=\"(.*)\"", line)
-        if m and "Thinking locally" not in line and "Checking verified class help" not in line:
-            latencies.append({"at_ms": int(m.group(1)), "slot": int(m.group(2)), "text": m.group(3)[:80]})
-result = {
-    "frame_samples": len(frames),
-    "frame_ms_p95": percentile(frames, 95), "frame_ms_p99": percentile(frames, 99),
-    "answer_count": len(latencies),
-    "note": "AI request latency requires client send timestamps; answer timestamps are recorded from server console."
-}
-(out / "percentiles.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-print(json.dumps(result, indent=2))
+
+def main():
+    out = pathlib.Path(sys.argv[1]); perf = pathlib.Path(sys.argv[2]); log = pathlib.Path(sys.argv[3])
+    gap_max, frame_max, cpu, rss, clients, uptime = [], [], [], [], [], []
+    if perf.exists():
+        for line in perf.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(row.get("frameGapMaxMs"), (int, float)): gap_max.append(float(row["frameGapMaxMs"]))
+            if isinstance(row.get("frameMaxMs"), (int, float)): frame_max.append(float(row["frameMaxMs"]))
+            if isinstance(row.get("cpuPercent"), (int, float)): cpu.append(float(row["cpuPercent"]))
+            if isinstance(row.get("rssMb"), (int, float)): rss.append(float(row["rssMb"]))
+            if isinstance(row.get("clients"), int) and row.get("frames", 0) > 1: clients.append(int(row["clients"]))
+            if isinstance(row.get("processUptime"), (int, float)): uptime.append(float(row["processUptime"]))
+    answers = []
+    if log.exists():
+        for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(r"\s*(\d+)\s+\[PARAZIT-AI\] ANSWER SLOT=(\d+) TEXT=\"(.*)\"", line)
+            if m and "Thinking locally" not in line and "Checking verified class help" not in line:
+                answers.append({"at_ms": int(m.group(1)), "slot": int(m.group(2)), "text": m.group(3)[:100]})
+    result = {
+        "frame_windows": len(gap_max),
+        "frame_gap_max_ms_p95": percentile(gap_max, 95),
+        "frame_gap_max_ms_p99": percentile(gap_max, 99),
+        "frame_gap_max_ms_max": round(max(gap_max), 3) if gap_max else None,
+        "frame_max_ms_p95": percentile(frame_max, 95),
+        "frame_max_ms_p99": percentile(frame_max, 99),
+        "cpu_percent_avg": round(sum(cpu) / len(cpu), 2) if cpu else None,
+        "cpu_percent_max": round(max(cpu), 2) if cpu else None,
+        "rss_mb_max": round(max(rss), 2) if rss else None,
+        "clients_max": max(clients) if clients else None,
+        "process_uptime_max_s": max(uptime) if uptime else None,
+        "ai_answer_count": len(answers),
+        "ai_answers": answers[-20:],
+        "note": "Frame p95/p99 are computed from g_parazitPerfStats per-window maxima; AI latency requires client send timestamps plus server answer timestamps.",
+    }
+    (out / "percentiles.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
