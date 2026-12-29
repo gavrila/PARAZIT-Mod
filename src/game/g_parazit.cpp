@@ -3308,8 +3308,13 @@ bool CompReliableAllowed() {
 }
 void CompPrint(int slot, const std::string& text) {
     if (!CompReliableAllowed()) return;
-    const std::string safe = CompSafe(text, 230);
-    trap_SendServerCommand(slot, va("print \"^3[PARAZIT] ^7%s\n\"", safe.c_str()));
+    // ET client print formatting treats '%' as a format marker; double it so
+    // percentages (mastery/accuracy) survive the client console formatter.
+    std::string safe = CompSafe(text, 230);
+    std::string escaped;
+    escaped.reserve(safe.size() + 8);
+    for (char c : safe) { if (c == '%') escaped += "%%"; else escaped += c; }
+    trap_SendServerCommand(slot, va("print \"^3[PARAZIT] ^7%s\n\"", escaped.c_str()));
 }
 void CompBroadcast(const std::string& text) {
     if (!CompReliableAllowed()) return;
