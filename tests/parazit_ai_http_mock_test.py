@@ -111,7 +111,9 @@ def run(probe):
         check((200, {"choices": [{"message": {"content": "!rcon"}, "finish_reason": "stop"}],
                      "usage": {"completion_tokens": 4}}, 0))
         check((200, {"choices": [{"message": {"content": "Medic please!"}, "finish_reason": "length"}],
-                     "usage": {"completion_tokens": 24}}, 0))
+                     "usage": {"completion_tokens": 24}}, 0), True)
+        check((200, {"choices": [{"message": {"content": "Medic please!"}, "finish_reason": "length"}],
+                     "usage": {"completion_tokens": 25}}, 0))
         check((200, good, 0.6), budget=100)
         print("PASS: native loopback HTTP, no proxy/redirects, size, malformed JSON, unsafe text, expiry")
     finally:

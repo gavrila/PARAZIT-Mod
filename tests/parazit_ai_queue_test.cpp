@@ -28,6 +28,8 @@ int main() {
     assert(CleanModelText(std::string("\x80\xff hi", 5)) == "hi");
     assert(DisplayText(CleanModelText(u8"Rom\u00e2n\u0103 \u0219tiin\u021b\u0103 \U0001f604")) == "Romana stiinta");
     assert(DisplayText(CleanModelText(u8"\U0001f604")).empty());
+    const std::string longReply = CleanModelText(std::string("word ") + std::string(200, 'x'));
+    assert(!longReply.empty() && longReply.size() <= ResponseLimit);
 
     std::atomic<bool> release{false}, entered{false};
     Queue queue([&](const Request& req, Clock::time_point deadline,

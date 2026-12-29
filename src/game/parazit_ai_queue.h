@@ -178,6 +178,15 @@ inline std::string CleanModelText(std::string raw) {
         ++i;
     }
     if (!out.empty() && out.back() == ' ') out.pop_back();
+    // Token-capped replies arrive with finish_reason "length"; keep the useful
+    // prefix at a word boundary instead of rejecting the whole answer.
+    if (out.size() > ResponseLimit) {
+        std::size_t cut = out.rfind(' ', ResponseLimit);
+        if (cut == std::string::npos || cut < ResponseLimit / 3) cut = ResponseLimit;
+        out.resize(cut);
+        while (!out.empty() && (out.back() == ' ' || out.back() == ',' || out.back() == ';' || out.back() == '-')) out.pop_back();
+    }
+    if (!out.empty() && out.back() == ' ') out.pop_back();
     return out;
 }
 

@@ -69,8 +69,10 @@ bool Parse(const std::string& body, int tokenLimit, std::string& content) {
     if (!choice.isObject() || !choice["message"].isObject() ||
         !choice["message"]["content"].isString() || !usage.isInt() ||
         usage.asInt() < 1 || usage.asInt() > tokenLimit) return false;
-    // Refuse truncated output and tool/function calls. This is chat only.
-    if (!choice["finish_reason"].isString() || choice["finish_reason"].asString() != "stop" ||
+    // Accept a token-capped reply ("length") and let the display sanitizer keep a
+    // clean prefix; tool/function calls and over-budget usage stay rejected.
+    if (!choice["finish_reason"].isString() ||
+        (choice["finish_reason"].asString() != "stop" && choice["finish_reason"].asString() != "length") ||
         choice["message"].isMember("tool_calls") || choice["message"].isMember("function_call")) return false;
     content = choice["message"]["content"].asString();
     return !content.empty() && content.size() <= ResponseLimit * 3;
