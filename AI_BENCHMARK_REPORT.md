@@ -60,3 +60,9 @@ Latency 4.48-9.59 s; physical throughput for longer outputs up to ~4.27 tokens/s
 | AI ON + direct llama load, 16 bots | 2393 | 2.500 ms | 3.500 ms | 4.500 ms | 49.767 ms | 5010 ms |
 
 These are real per-frame gameplay samples excluding warmup/map loading/intermission (1 ms histogram buckets). Under direct llama.cpp load, staging CPU avg 6.96%/max 7.94%, RSS max 134.5 MB, all endpoint answers OK (0.676-6.172 s). The earlier 60-minute stability run (359 samples, CPU 9.4% avg, RSS 151.2 MB max, 0 errors) used the preceding module without the histogram field; the histogram itself was validated with the A/B/load runs above.
+
+## Model output sanitization after emoji rejection (4b5d3c5)
+
+- Physical staging probe against the live local Qwen3-4B endpoint (exact game payload) showed replies such as `Spune ceva? ... 😄` and `Why don't skeletons fight each other? They don't have the guts! 😄`: finish_reason `stop`, 18-36 tokens, 3.2-11.2 s, but unsupported emoji caused `DisplayText` to reject the entire reply (State::UnsafeOutput) and fall back offline.
+- `CleanModelText` now strips unsupported UTF-8 code points (emoji/smart punctuation/stray bytes) and keeps supported Romanian/Hungarian/Polish accents for transliteration; unit tests cover these cases. The Linux/WinHTTP transfer cap was raised from 15 s to 25 s to honor the general chat deadline.
+- The fixed staging module (SHA-256 `95a0a033816dafd55fec61ef547d940dc171bed36f6b1c5d274e3cacba4619e9`) is deployed; however a complete post-fix live gameplay Test C-E capture over the physical staging tunnel is still pending (console forwarding/limbo overlay automation was intermittent), so the live model-answer gate is NOT marked PASS.
