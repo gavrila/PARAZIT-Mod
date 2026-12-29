@@ -40,7 +40,7 @@ check not executed is marked NOT TESTED or BLOCKED and is never claimed as PASS.
 | Physical multi-client captures of 4.2.0 features | NOT TESTED | no 4.2.0 client screenshot fabricated; `docs/images/4.2.0/*.svg` are explicitly labeled mockups |
 | Physical ET 2.60b runtime | NOT TESTED | compatibility code preserved; ET Legacy 2.86.2 remains reference |
 | Historical `BeginIntermission` signal 11 / exit 139 root cause | NOT CONFIRMED | production logs/backtrace not reproduced; diagnostics/guards added, no confirmed fix claimed |
-| GitHub Actions Linux/macOS/Android/WASM/sanitizer builds | PENDING CI | only local MSVC x64/x86 executed before commit; CI results will be linked in the PR |
+| GitHub Actions PR #35 CI matrix (commit `238df43`) | PASS | all checks green: Windows MSVC x86/x64 build, Linux qagame 64-bit, Quick Test Build Linux 64-bit, Linux x86_64/i386/ARM64, Alpine musl x86_64, macOS Intel + Apple Silicon + Universal package, glibc load tests (Debian 12, Fedora 44, Ubuntu 24.04), Android arm64/armeabi-v7a/x86/x86_64, WebAssembly cgame/game/ui, Sphinx docs (`-n -W`), and Create Release Package |
 
 ## Production safety
 
