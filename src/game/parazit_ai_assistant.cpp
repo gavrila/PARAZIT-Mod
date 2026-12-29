@@ -162,7 +162,7 @@ void Frame(){
     if(!mode){State(0);return;}
     const bool collision=Collision();
     if(worker)for(auto& r:PollBridge()){
-        if((r.connection&0xFF00000000000000ULL)==BotChatTag){
+        if((r.connection&~0xFFULL)==BotChatTag){
             if(r.ok&&!r.choice.empty()&&r.slot>=0&&r.slot<MAX_CLIENTS)botReplies.push_back({r.slot,r.choice});
             continue;
         }
