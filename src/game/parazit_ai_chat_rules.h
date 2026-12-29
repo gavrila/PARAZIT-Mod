@@ -141,6 +141,7 @@ inline std::string LanguageLabel(Language lang) {
 
 inline std::string BuildGeneralPrompt(std::string_view question, Language lang, int slot,
                                       const std::string history[], int historyCount) {
+    (void)slot;
     // Keep prompts compact so prompt prefill stays short on CPU-only hosts and the
     // constant prefix maximizes llama.cpp prompt-cache hits between questions.
     std::string prompt = "Answer in " + LanguageLabel(lang) + ", at most 25 words, friendly and accurate. ";
