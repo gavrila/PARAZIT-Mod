@@ -79,10 +79,7 @@ void UpdateHudStart(){
     if(hudStart<0&&cvars::gameState.ivalue==GS_PLAYING){hudStart=level.time;G_Printf("[PARAZIT-AI] HUD_START time=%d duration=%d fade=%d\n",hudStart,ClampHudDuration(g_parazitAIHudDuration.integer),ClampHudFade(g_parazitAIHudFadeTime.integer));}
 }
 void Send(int slot,const std::string& answer){
-    if(!Eligible(slot)||answer.empty()){
-        G_Printf("[PARAZIT-AI-DBG] Send skipped slot=%d eligible=%d len=%u\n",slot,Eligible(slot)?1:0,(unsigned)answer.size());
-        return;
-    }
+    if(!Eligible(slot)||answer.empty())return;
     // Existing tchat transport, sent only to the requesting human. No fake player identity,
     // chat shortcuts, public broadcast, admin parsing, Omni-Bot hook or question log.
     trap_SendServerCommand(slot,ParazitChatCommand("tchat",prefix,answer," -1 0 -1").c_str());
@@ -156,8 +153,6 @@ void Frame(){
             if(r.ok&&!r.choice.empty()&&r.slot>=0&&r.slot<MAX_CLIENTS)botReplies.push_back({r.slot,r.choice});
             continue;
         }
-        G_Printf("[PARAZIT-AI-DBG] PollBridge id=%llu slot=%d map=%llu conn=%llx ok=%d sel=%d choice=\"%s\"\n",
-            (unsigned long long)r.id,r.slot,(unsigned long long)r.map,(unsigned long long)r.connection,r.ok?1:0,r.selectionOnly?1:0,r.choice.c_str());
         if(r.slot<0||r.slot>=MAX_CLIENTS||r.map!=mapEpoch)continue;
         auto& c=clients[r.slot];if(c.connection!=r.connection||c.pending!=r.id)continue;
         c.pending=0;
@@ -179,17 +174,13 @@ void Frame(){
     State(collision?0:worker&&healthyUntil>level.time?2:1);
 }
 bool HandleChat(int slot,const char* text){
-    G_Printf("[PARAZIT-AI-DBG] HandleChat slot=%d mode=%d worker=%d collision=%d text=\"%s\"\n",
-        slot,mode,worker?1:0,Collision()?1:0,text?text:"(null)");
     if(!mode||!text||slot<0||slot>=MAX_CLIENTS||Collision())return false;
     auto& c=clients[slot];const auto q=Parse(text,c.language);if(q.route==Route::None)return false;
-    G_Printf("[PARAZIT-AI-DBG] parsed route=%d qtext=\"%s\" lang=%d eligible=%d c.last=%d globalLast=%d level.time=%d pending=%llu\n",
-        (int)q.route,q.text.c_str(),(int)q.language,Eligible(slot)?1:0,c.last,globalLast,level.time,(unsigned long long)c.pending);
     // Recognized private routes are consumed even on rate-limit, never forwarded to chat/admin.
     if(!Eligible(slot))return true;
-    if((c.last>=0&&level.time>=c.last&&level.time-c.last<2000)||(globalLast>=0&&level.time>=globalLast&&level.time-globalLast<160)){G_Printf("[PARAZIT-AI-DBG] rate limited\n");return true;}
+    if((c.last>=0&&level.time>=c.last&&level.time-c.last<2000)||(globalLast>=0&&level.time>=globalLast&&level.time-globalLast<160))return true;
     c.last=globalLast=level.time;
-    if(c.pending){G_Printf("[PARAZIT-AI-DBG] pending reply\n");Send(slot,Local(c.language,{{"Your previous AI question is pending.","Intrebarea anterioara este in asteptare.","Az elozo kerdes feldolgozas alatt.","Poprzednie pytanie jest w toku."}}));return true;}
+    if(c.pending){Send(slot,Local(c.language,{{"Your previous AI question is pending.","Intrebarea anterioara este in asteptare.","Az elozo kerdes feldolgozas alatt.","Poprzednie pytanie jest w toku."}}));return true;}
     c.language=q.language;const auto s=Lower(q.text);
     if(q.route==Route::Help||(q.route==Route::Ask&&s.empty())){Send(slot,Help(q.language));return true;}
     if(q.route==Route::Map||(q.route==Route::Ask&&(Word(s,"map")||Word(s,"harta")||Word(s,"terkep")||Word(s,"mapa")))){

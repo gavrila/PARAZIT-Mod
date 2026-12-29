@@ -1728,8 +1728,6 @@ void G_SayTo( gentity_t *ent, gentity_t *other, int mode, int color, const strin
 }
 
 void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) {
-    G_Printf("[PARAZIT-SAY-DBG] enter slot=%d target=%d mode=%d text=\"%s\"\n",
-        ent ? (int)(ent - g_entities) : -1, target ? 1 : 0, mode, chatText ? chatText : "(null)");
     if (!chatText || !*chatText || !::parazit::checkClientNospam(ent - g_entities)) return;
 	int			color;
 

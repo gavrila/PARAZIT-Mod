@@ -20,6 +20,14 @@ int main() {
     assert(DisplayText(std::string(121, 'x')).empty());
     assert(CleanModelText("**Hello** `world` [OK]") == "Hello world OK");
     assert(CleanModelText("a\nb") == "a b");
+    // Unsupported model symbols (emoji, smart punctuation, stray bytes) are
+    // dropped without discarding the reply; supported accents still transliterate.
+    assert(CleanModelText(u8"Why don't skeletons fight? They don't have the guts! \U0001f604") ==
+           "Why don't skeletons fight? They don't have the guts!");
+    assert(CleanModelText(u8"spune ceva \u2014 chiar asa") == "spune ceva chiar asa");
+    assert(CleanModelText(std::string("\x80\xff hi", 5)) == "hi");
+    assert(DisplayText(CleanModelText(u8"Rom\u00e2n\u0103 \u0219tiin\u021b\u0103 \U0001f604")) == "Romana stiinta");
+    assert(DisplayText(CleanModelText(u8"\U0001f604")).empty());
 
     std::atomic<bool> release{false}, entered{false};
     Queue queue([&](const Request& req, Clock::time_point deadline,

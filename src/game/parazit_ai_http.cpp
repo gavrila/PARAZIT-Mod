@@ -212,7 +212,7 @@ bool Http(bool get, int port, const std::string& path, const std::string& payloa
     Handle session(WinHttpOpen(L"PARAZIT Local AI", WINHTTP_ACCESS_TYPE_NO_PROXY,
         WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC));
     if (!session.value) return false;
-    if (!WinHttpSetTimeouts(session.value, 2000, 2000, 2000, 15000)) return false;
+    if (!WinHttpSetTimeouts(session.value, 2000, 2000, 2000, 25000)) return false;
     Handle connection(WinHttpConnect(session.value, L"127.0.0.1", static_cast<INTERNET_PORT>(port), 0));
     if (!connection.value) return false;
     Completion completion;
@@ -290,7 +290,7 @@ bool Http(bool get, int port, const std::string& path, const std::string& payloa
     if (initialized != CURLE_OK || cancelled.load()) return false;
     const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - Clock::now()).count();
     if (remaining <= 0) return false;
-    const long budget = static_cast<long>(std::min<std::int64_t>(remaining, 15000));
+    const long budget = static_cast<long>(std::min<std::int64_t>(remaining, 25000));
     std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> handle(curl_easy_init(), curl_easy_cleanup);
     if (!handle) return false;
     std::unique_ptr<curl_slist, decltype(&curl_slist_free_all)> headers(

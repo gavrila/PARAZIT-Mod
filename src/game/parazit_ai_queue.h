@@ -61,28 +61,30 @@ inline bool CanDeliver(const Response& response, const Identity& current,
     return response.state == State::Ok && response.recipient == current && now < response.deadline;
 }
 
+// Supported accented Latin letters that are transliterated to ASCII for game chat.
+inline constexpr std::pair<const char*, char> Utf8AsciiMap[] = {
+    {u8"\u0103",'a'},{u8"\u00e2",'a'},{u8"\u00ee",'i'},{u8"\u0219",'s'},{u8"\u015f",'s'},{u8"\u021b",'t'},{u8"\u0163",'t'},
+    {u8"\u0102",'A'},{u8"\u00c2",'A'},{u8"\u00ce",'I'},{u8"\u0218",'S'},{u8"\u015e",'S'},{u8"\u021a",'T'},{u8"\u0162",'T'},
+    {u8"\u00e1",'a'},{u8"\u00e9",'e'},{u8"\u00ed",'i'},{u8"\u00f3",'o'},{u8"\u00f6",'o'},{u8"\u0151",'o'},{u8"\u00fa",'u'},{u8"\u00fc",'u'},{u8"\u0171",'u'},
+    {u8"\u00c1",'A'},{u8"\u00c9",'E'},{u8"\u00cd",'I'},{u8"\u00d3",'O'},{u8"\u00d6",'O'},{u8"\u0150",'O'},{u8"\u00da",'U'},{u8"\u00dc",'U'},{u8"\u0170",'U'},
+    {u8"\u0105",'a'},{u8"\u0107",'c'},{u8"\u0119",'e'},{u8"\u0142",'l'},{u8"\u0144",'n'},{u8"\u015b",'s'},{u8"\u017a",'z'},{u8"\u017c",'z'},
+    {u8"\u0104",'A'},{u8"\u0106",'C'},{u8"\u0118",'E'},{u8"\u0141",'L'},{u8"\u0143",'N'},{u8"\u015a",'S'},{u8"\u0179",'Z'},{u8"\u017b",'Z'},
+};
+
 // Only ASCII display text reaches the game. Map the supported languages'
 // accented letters; reject unsupported UTF-8/control bytes, command delimiters,
 // potentially active color/shortcut syntax, double quotes and backslashes.
 // Return empty on invalid or oversized output instead of truncating a message.
 inline std::string DisplayText(const std::string& raw) {
     if (raw.empty() || raw.size() > ResponseLimit * 3) return {};
-    static constexpr struct { const char* utf8; char ascii; } replacements[] = {
-        {u8"\u0103",'a'},{u8"\u00e2",'a'},{u8"\u00ee",'i'},{u8"\u0219",'s'},{u8"\u015f",'s'},{u8"\u021b",'t'},{u8"\u0163",'t'},
-        {u8"\u0102",'A'},{u8"\u00c2",'A'},{u8"\u00ce",'I'},{u8"\u0218",'S'},{u8"\u015e",'S'},{u8"\u021a",'T'},{u8"\u0162",'T'},
-        {u8"\u00e1",'a'},{u8"\u00e9",'e'},{u8"\u00ed",'i'},{u8"\u00f3",'o'},{u8"\u00f6",'o'},{u8"\u0151",'o'},{u8"\u00fa",'u'},{u8"\u00fc",'u'},{u8"\u0171",'u'},
-        {u8"\u00c1",'A'},{u8"\u00c9",'E'},{u8"\u00cd",'I'},{u8"\u00d3",'O'},{u8"\u00d6",'O'},{u8"\u0150",'O'},{u8"\u00da",'U'},{u8"\u00dc",'U'},{u8"\u0170",'U'},
-        {u8"\u0105",'a'},{u8"\u0107",'c'},{u8"\u0119",'e'},{u8"\u0142",'l'},{u8"\u0144",'n'},{u8"\u015b",'s'},{u8"\u017a",'z'},{u8"\u017c",'z'},
-        {u8"\u0104",'A'},{u8"\u0106",'C'},{u8"\u0118",'E'},{u8"\u0141",'L'},{u8"\u0143",'N'},{u8"\u015a",'S'},{u8"\u0179",'Z'},{u8"\u017b",'Z'},
-    };
     std::string out;
     for (std::size_t i = 0; i < raw.size();) {
         const auto c = static_cast<unsigned char>(raw[i]);
         if (c >= 128) {
             bool found = false;
-            for (const auto& pair : replacements) {
-                if (raw.compare(i, 2, pair.utf8) == 0) {
-                    out += pair.ascii;
+            for (const auto& pair : Utf8AsciiMap) {
+                if (raw.compare(i, 2, pair.first) == 0) {
+                    out += pair.second;
                     i += 2;
                     found = true;
                     break;
@@ -132,14 +134,48 @@ inline std::string CleanModelText(std::string raw) {
     std::string out;
     out.reserve(raw.size());
     bool space = false;
-    for (unsigned char c : raw) {
-        if (c == '\r' || c == '\n' || c == '\t' || c == ' ') { space = !out.empty(); continue; }
+    for (std::size_t i = 0; i < raw.size();) {
+        const auto c = static_cast<unsigned char>(raw[i]);
+        if (c >= 128) {
+            // Keep supported accented letters for DisplayText to transliterate;
+            // drop unsupported UTF-8 code points (emoji, smart punctuation and
+            // other symbols) instead of rejecting the whole reply.
+            if (i + 1 < raw.size()) {
+                bool supported = false;
+                for (const auto& pair : Utf8AsciiMap) {
+                    if (raw.compare(i, 2, pair.first) == 0) {
+                        if (space) { out += ' '; space = false; }
+                        out.append(raw, i, 2);
+                        i += 2;
+                        supported = true;
+                        break;
+                    }
+                }
+                if (supported) {
+                    if (out.size() > ResponseLimit * 3) return {};
+                    continue;
+                }
+            }
+            std::size_t n = 1;
+            if ((c & 0xE0) == 0xC0) n = 2;
+            else if ((c & 0xF0) == 0xE0) n = 3;
+            else if ((c & 0xF8) == 0xF0) n = 4;
+            if (i + n > raw.size()) n = raw.size() - i;
+            bool valid = n > 1;
+            for (std::size_t k = 1; valid && k < n; ++k)
+                if ((static_cast<unsigned char>(raw[i + k]) & 0xC0) != 0x80) valid = false;
+            i += valid ? n : 1;
+            space = !out.empty();
+            continue;
+        }
+        if (c == '\r' || c == '\n' || c == '\t' || c == ' ') { space = !out.empty(); ++i; continue; }
         // Drop Markdown/JSON/code punctuation that is never useful in game chat.
         if (c == '*' || c == '#' || c == '`' || c == '_' || c == '{' || c == '}' ||
-            c == '[' || c == ']' || c == '"' || c == '\\' || c == '|' || c == '~') { space = !out.empty(); continue; }
+            c == '[' || c == ']' || c == '"' || c == '\\' || c == '|' || c == '~') { space = !out.empty(); ++i; continue; }
         if (space) { out += ' '; space = false; }
         out += static_cast<char>(c);
         if (out.size() > ResponseLimit * 3) return {};
+        ++i;
     }
     if (!out.empty() && out.back() == ' ') out.pop_back();
     return out;
