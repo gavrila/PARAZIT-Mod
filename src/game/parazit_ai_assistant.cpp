@@ -415,11 +415,14 @@ bool HandleChat(int slot,const char* text){
     }
     if(query.route==Route::Map||(query.route==Route::Ask&&(Word(s,"map")||Word(s,"harta")||Word(s,"terkep")||Word(s,"mapa")||Word(s,"karte")||Word(s,"carte")||Word(s,"mappa")))){
         if(query.route==Route::Map) { Send(slot,MapAnswer(query.language,query.text)); return true; }
-        if(const auto* fact=FindFact(query)){c.fact=fact;c.role=Role::None;Send(slot,ai::knowledge::Answer(fact->topic,fact->key,query.language));return true;}
-        if(const auto* map=FindMap(s)){c.fact=map;c.role=Role::None;Send(slot,ai::knowledge::Answer(map->topic,map->key,query.language));return true;}
-        Send(slot,MapAnswer(query.language,query.text));return true;
+        if(const auto* fact=FindFact(query)){c.fact=fact;c.role=Role::None;Send(slot,InstantReply(slot, query, ai::knowledge::Answer(fact->topic,fact->key,query.language), ScopeAssistant, true));return true;}
+        if(const auto* map=FindMap(s)){c.fact=map;c.role=Role::None;Send(slot,InstantReply(slot, query, ai::knowledge::Answer(map->topic,map->key,query.language), ScopeAssistant, true));return true;}
+        Send(slot,InstantReply(slot, query, MapAnswer(query.language,query.text), ScopeAssistant, true));return true;
     }
-    if(query.route==Route::Objective||(query.route==Route::Ask&&(Word(s,"objective")||Word(s,"obiectiv")||Word(s,"celok")||Word(s,"obiettivo")||Word(s,"objectif")||Word(s,"ziel")))){Send(slot,Objective(slot,query.language));return true;}
+    if(query.route==Route::Objective||(query.route==Route::Ask&&(Word(s,"objective")||Word(s,"obiectiv")||Word(s,"celok")||Word(s,"obiettivo")||Word(s,"objectif")||Word(s,"ziel")))){
+        Send(slot, query.route==Route::Ask ? InstantReply(slot, query, Objective(slot,query.language), ScopeAssistant, true) : Objective(slot,query.language));
+        return true;
+    }
     if(query.route==Route::Funny){
         if(const auto* fact=FindFact(query)){c.fact=fact;c.role=Role::None;Send(slot,ai::knowledge::Answer(fact->topic,fact->key,query.language));return true;}
         Send(slot,LocalWide(query.language,{{
@@ -432,7 +435,12 @@ bool HandleChat(int slot,const char* text){
             "Le reazioni Funny Bot dipendono dal server. !aicvar g_parazitFunnyBots o !aifunny <comando>.",
             "Las reacciones Funny Bot dependen del servidor. !aicvar g_parazitFunnyBots o !aifunny <comando>."}}));return true;
     }
-    if(const auto* fact=FindFact(query)){c.fact=fact;c.role=Role::None;Send(slot,ai::knowledge::Answer(fact->topic,fact->key,query.language));return true;}
+    if(const auto* fact=FindFact(query)){
+        c.fact=fact;c.role=Role::None;
+        const std::string answer=ai::knowledge::Answer(fact->topic,fact->key,query.language);
+        Send(slot, query.route==Route::Ask ? InstantReply(slot, query, answer, ScopeAssistant, true) : answer);
+        return true;
+    }
     if(query.route==Route::Ask){
         bool calculated=false;
         const auto calc=CalculateAnswer(query.text,query.language,calculated);
@@ -440,7 +448,7 @@ bool HandleChat(int slot,const char* text){
             // Mathematics is conversational: profanity/style apply, facts stay correct.
             Send(slot,InstantReply(slot, query, calc, ScopeAssistant, true));return true;
         }
-        if(const auto* map=FindMap(s)){c.fact=map;c.role=Role::None;Send(slot,ai::knowledge::Answer(map->topic,map->key,query.language));return true;}
+        if(const auto* map=FindMap(s)){c.fact=map;c.role=Role::None;Send(slot,InstantReply(slot, query, ai::knowledge::Answer(map->topic,map->key,query.language), ScopeAssistant, true));return true;}
         if(auto role=DetectRole(s);role!=Role::None){c.role=role;c.fact=nullptr;Send(slot,InstantReply(slot, query, RoleAnswer(role,query.language), ScopeAssistant, true));return true;}
         if(s=="again"||s=="repeta"||s=="repeat"||s=="ismetel"||s=="powtorz"||s=="nochmal"||s=="encore"||s=="ancora"||s=="otra"||
            (c.fact&&(Word(s,"disable")||Word(s,"off")||Word(s,"opresc")||Word(s,"dezactivez")||Word(s,"kikapcsol")||Word(s,"wylaczyc")))){
