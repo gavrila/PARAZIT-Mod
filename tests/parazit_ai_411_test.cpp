@@ -381,12 +381,18 @@ static void TestAdvancedCommentator() {
     assert(CommentatorPickPotm(inter) == 21);
     const auto potm = OnCommentatorIntermission(inter, interCfg, 5, 3, 10000);
     assert(potm.fire && potm.event == CommentaryEvent::PlayerOfMatch && potm.slot == 21);
-    const auto tooSoon = OnCommentatorIntermission(inter, interCfg, 5, 3, 11000);
+    // Uncommitted delivery retries instead of losing the line.
+    const auto retryPotm = OnCommentatorIntermission(inter, interCfg, 5, 3, 11000);
+    assert(retryPotm.fire && retryPotm.event == CommentaryEvent::PlayerOfMatch);
+    CommitCommentatorIntermission(inter, interCfg, retryPotm, 11000);
+    const auto tooSoon = OnCommentatorIntermission(inter, interCfg, 5, 3, 12000);
     assert(!tooSoon.fire);
     const auto summary = OnCommentatorIntermission(inter, interCfg, 5, 3, 15000);
     assert(summary.fire && summary.event == CommentaryEvent::Summary && summary.value == 5 && summary.value2 == 3);
+    CommitCommentatorIntermission(inter, interCfg, summary, 15000);
     const auto result = OnCommentatorIntermission(inter, interCfg, 5, 3, 20000);
     assert(result.fire && result.event == CommentaryEvent::MatchResult);
+    CommitCommentatorIntermission(inter, interCfg, result, 20000);
     const auto done = OnCommentatorIntermission(inter, interCfg, 5, 3, 30000);
     assert(!done.fire);
     // Localized text for every commentator event; uses actual values.

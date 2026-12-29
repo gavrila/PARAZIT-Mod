@@ -260,26 +260,31 @@ inline Commentary OnCommentatorIntermission(CommentatorState& state, Commentator
     if (!cfg.live) return out;
     if (state.potmSlot < 0) state.potmSlot = CommentatorPickPotm(state);
     if (cfg.potm && !state.potmDone && state.potmSlot >= 0 && CommentaryReady(state, cfg, now, 4000)) {
-        state.potmDone = true;
-        CommentaryMark(state, cfg, now);
         out.fire = true; out.event = CommentaryEvent::PlayerOfMatch; out.slot = state.potmSlot;
         const auto& s = state.slots[static_cast<std::size_t>(state.potmSlot)];
         out.value = s.kills; out.value2 = s.objectives;
         return out;
     }
     if (cfg.summary && state.potmDone && !state.summaryDone && CommentaryReady(state, cfg, now, 4000)) {
-        state.summaryDone = true;
-        CommentaryMark(state, cfg, now);
         out.fire = true; out.event = CommentaryEvent::Summary; out.value = allies; out.value2 = axis;
         return out;
     }
     if (cfg.summary && state.summaryDone && !state.resultDone && CommentaryReady(state, cfg, now, 4000)) {
-        state.resultDone = true;
-        CommentaryMark(state, cfg, now);
         out.fire = true; out.event = CommentaryEvent::MatchResult; out.value = allies; out.value2 = axis;
         return out;
     }
     return out;
+}
+// Commit only after the engine actually delivered the intermission line, so a
+// temporary spam-quota collision retries instead of silently losing the event.
+inline void CommitCommentatorIntermission(CommentatorState& state, CommentatorConfig& cfg,
+                                          const Commentary& out, std::uint32_t now) {
+    if (!out.fire) return;
+    if (out.event == CommentaryEvent::PlayerOfMatch) state.potmDone = true;
+    else if (out.event == CommentaryEvent::Summary) state.summaryDone = true;
+    else if (out.event == CommentaryEvent::MatchResult) state.resultDone = true;
+    else return;
+    CommentaryMark(state, cfg, now);
 }
 
 inline std::string CommentaryText(CommentaryEvent event, Language lang, const std::string& who,

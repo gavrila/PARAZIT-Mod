@@ -22,7 +22,7 @@
 #include <game/przac/przac_server.h>
 #include <bgame/chat_text.h>
 #include <omnibot/et/g_etbot_interface.h>
-bool FunnyAIAuxSend(int slot, const std::string& text, const char* tag);
+bool FunnyAIAuxSend(int slot, const std::string& text, const char* tag, bool priority = false);
 void FunnyAIEmitCommentary(const parazit::ai::Commentary& c);
 
 std::string G_HudMessagePolicy();
@@ -5232,7 +5232,7 @@ bool FunnyHumanSend(parazit::aihuman::System system, int preferredSlot, const st
         parazit::aihuman::SystemKey(system), speaker, aiHuman.enabledCount, outText.c_str());
     return true;
 }
-bool FunnyAIAuxSend(int slot, const std::string& text, const char* tag) {
+bool FunnyAIAuxSend(int slot, const std::string& text, const char* tag, bool priority) {
     if (text.empty() || text.size() > 230) return false;
     if (!FunnyHasHuman()) return false;
     const int speaker = FunnyHumanSpeaker(slot);
@@ -5242,7 +5242,7 @@ bool FunnyAIAuxSend(int slot, const std::string& text, const char* tag) {
     // AIHuman systems cannot starve them; the shared minute quota still caps
     // total bot chat and the per-feature cooldowns prevent bursts.
     if (!funnyAuxGlobalStamp.Ready(now, 3000)) return false;
-    if (FunnyMaxMessagesPerMinute() > 0 && FunnyMinuteQuotaRemaining(now) <= 0) return false;
+    if (!priority && FunnyMaxMessagesPerMinute() > 0 && FunnyMinuteQuotaRemaining(now) <= 0) return false;
     funnyAuxGlobalStamp.Mark(now);
     FunnyRecordMinute(now);
     ++aiHuman.bots[speaker].profile.chats;
@@ -5425,7 +5425,8 @@ void FunnyHumanTick() {
             std::string text = parazit::ai::CommentaryText(c.event, lang, name, c.value, c.value2);
             if (!text.empty()) {
                 text = FunnyAIDecorate(speakerSlot, lang, text, FunnyAICommentaryScope(c.event), true);
-                FunnyAIAuxSend(speakerSlot, text, "AI_COMMENTARY");
+                if (FunnyAIAuxSend(speakerSlot, text, "AI_COMMENTARY", true))
+                    parazit::ai::CommitCommentatorIntermission(aiCommentatorState, ccfg, c, now);
             }
         }
     }
