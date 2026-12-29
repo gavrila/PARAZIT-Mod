@@ -1,5 +1,23 @@
 # PARAZIT-Mod changelog
 
+## 4.2.0 (Stable)
+
+### Added
+
+- **Advanced Gameplay & Competitive Experience** systems driven by pure deterministic rules (`src/game/parazit_progression_rules.h`, `src/game/parazit_competitive_rules.h`) and wired into server/client runtime: Play of the Game highlight scoring and bounded intermission summary, Kill Cam 3.0 slow-motion/skip/extended metadata on the existing Kill Cam camera, Weapon Mastery (six levels, configurable thresholds, anti-farm, SQLite persistence), Class Mastery (five classes, affinity weighting, per-minute caps), Prestige 2.0 status/badge tiers, earned-only Player Titles with protected-name rejection, Daily Login Rewards (UTC day, active-play requirement, streak, 7-day cosmetic cycle, duplicate/rollback guards).
+- **Competitive combat and spectator features**: Advanced Suppression accessibility scale and bounded smooth curve; Advanced Medic `!medic` request routing to nearby same-team medics with severity/distance cooldowns; Cinematic Spectator server-side auto-follow rotation; Damage Direction Indicator 4/8 direction style, scale and fade; Match Timeline bounded ring and `!timeline`; Personal Match Report storage and `!report`; Advanced Scoreboard server-sorted pages via `!scoreboard`; Weapon Statistics HUD overlay with server-authoritative weapon mastery data; Interactive HUD Editor grid/preview/5% snapping and Advanced Crosshair Editor CVAR-driven procedural crosshair without aim assistance.
+- **Operations and infrastructure**: Advanced Crash Protection intermission diagnostics (`[PARAZIT-CRASH]` BeginIntermission enter/exit) and guarded transition order; Network Optimization 2.0 server reliable reply rate limit (20/s) and non-essential effect budget; Server Performance Monitor bounded samples with frame p95/CPU/RSS warnings; Live Web Statistics 2.0 escaped `parazit-webstats.html` snapshot and webadmin public read-only `/stats` route; Dynamic Battlefield bounded plan with client rain/snow density and quality scaling.
+- **Database schema v4**: additive `weapon_mastery`, `class_mastery`, `daily_login`, `player_titles`, `personal_match_reports` tables, indexes and delete trigger; transactional daily claims, bounded recent-report pruning, backward-compatible upgrade from Profile 2.0 schema v3.
+- **Configuration and tests**: sectioned `parazit.cfg` adds sections 90-93 with per-CVAR descriptions and four 4.2.0 example configurations (Standard Competitive, Full Experience, Low Resource, Competitive Scrim); regenerated `SERVER_CVARS.md`, `CLIENT_CVARS.md`, `CVAR_HISTORY.md`, commands reference, AI knowledge catalog, README 4.2.0 homepage and labeled mockups in `docs/images/4.2.0/`; new `parazit_420_rules_test` suite and extended Profile 2.0 schema v4 tests.
+- New chat commands: `!mastery`/`!weaponmastery`, `!classmastery`, `!prestige`, `!titles`, `!daily`/`!dailyreward`, `!medic`, `!timeline`/`!matchtimeline`, `!report`/`!matchreport`, `!scoreboard`/`!sb`, `!hudedit`/`!hud`, `!crosshair`.
+
+### Known limitations and honest partials
+
+- Play of the Game is a bounded highlight summary/replay plan, not a rendered 3D video clip; Kill Cam 3.0 reuses the existing camera. Advanced Scoreboard is delivered through server chat pages rather than replacing the stock scoreboard UI. Advanced Medic notifications are text messages, not a new world icon renderer. Live Web Statistics 2.0 is a 15-second static escaped snapshot, not a real-time socket feed. Dynamic Battlefield's fog/smoke plan values are map-support bounded and ET map-static fog/smoke, thunder, ambient sound and light transitions are not new renderers. HUD/crosshair editors are CVAR-driven with preview/grid snapping, not full drag-and-drop menu editors.
+- Historical production `BeginIntermission` signal 11 / exit 139 root cause could not be confirmed from this environment; 4.2.0 adds diagnostics, guarded order and regression tests without claiming a confirmed fix.
+- Long-duration staging checks (100+ map transitions, 60-minute 30-bot load, physical multi-client captures) and physical ET 2.60b are only claimed if actually performed and recorded in `TEST_REPORT_4.2.0.md`.
+
+
 ## 4.1.1 (Stable)
 
 ### Added

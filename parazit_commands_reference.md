@@ -1,4 +1,4 @@
-# PARAZIT 4.1.1 command reference
+# PARAZIT 4.2.0 command reference
 
 Public Funny Commands, assistant routes, administrative and client entry points.
 Commands are public; server/admin commands remain permission-checked.
@@ -30,3 +30,13 @@ Commands are public; server/admin commands remain permission-checked.
 | `parazit_aiask <question>` | Server-side private assistant client command (never public chat). |
 | `parazit_aiHud` | Read-only serverinfo string: `enabled duration fade start scaleMilli`. |
 | `!help`, `!admintest`, `!status`, `!listplayers`, `!time`, `!uptime` | Standard PARAZIT/ET administrative and status commands (permission checked). |
+| `!mastery [weapon]`, `!weaponmastery [weapon]` | 4.2.0 private weapon mastery stats (server-authoritative, authenticated, persistent DB). |
+| `!classmastery` | 4.2.0 private per-class mastery stats for all five classes. |
+| `!prestige` | 4.2.0 private Prestige 2.0 status and cosmetic badge text (claim still uses existing parazit_profile_prestige). |
+| `!titles [set <key>|clear]` | 4.2.0 earned-only cosmetic titles; protected staff/system names refused. |
+| `!daily`, `!dailyreward` | 4.2.0 UTC daily cosmetic reward claim with active-play requirement, streak and 7-day cycle. |
+| `!timeline`, `!matchtimeline` | 4.2.0 private recent bounded chronological match timeline. |
+| `!report`, `!matchreport` | 4.2.0 personal match report (live summary or last stored report). |
+| `!scoreboard [standard|combat|accuracy|teamwork|progression]` | 4.2.0 server-side advanced sorted scoreboard pages (g_parazitAdvancedScoreboard). |
+| `!medic` | 4.2.0 request nearby same-team medics with severity/distance notification (5s cooldown, g_parazitAdvancedMedic). |
+| `!hudedit`, `!hud`; `!crosshair` | 4.2.0 private client editor guidance (client cvars cg_parazitHudEditor / cg_parazitCrosshairEditor, no aim assistance). |

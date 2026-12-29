@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="PARAZIT-MOD 4.2.0 - clearly labeled mockup">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101722"/><stop offset="1" stop-color="#1a2636"/></linearGradient></defs>
+<rect width="1200" height="360" fill="url(#g)"/>
+<rect x="0" y="0" width="1200" height="10" fill="#f2b134"/>
+<rect x="870" y="28" width="300" height="34" rx="6" fill="#5a1f24" stroke="#ff6b6b"/>
+<text x="1020" y="51" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#ffd6d6">MOCKUP - NOT A GAMEPLAY SCREENSHOT</text>
+<text x="50" y="86" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="800" fill="#ffffff">PARAZIT-MOD 4.2.0</text>
+<text x="50" y="124" font-family="Segoe UI,Arial,sans-serif" font-size="20" fill="#f2b134">ADVANCED GAMEPLAY & COMPETITIVE EXPERIENCE</text>
+<rect x="36" y="150" width="1128" height="176" rx="10" fill="#0b1119" stroke="#2b3a4d"/>
+<text x="50" y="190" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#dce7f5">Play of the Game  |  Kill Cam 3.0  |  Weapon & Class Mastery  |  Prestige 2.0 & Titles</text><text x="50" y="224" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#dce7f5">Daily Rewards  |  Advanced Medic & Suppression  |  Cinematic Spectator  |  Match Timeline</text><text x="50" y="258" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#dce7f5">Damage Indicator  |  Advanced Scoreboard  |  Weapon HUD  |  HUD & Crosshair Editors</text><text x="50" y="292" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#dce7f5">Performance Monitor  |  Live Web Statistics 2.0  |  Dynamic Battlefield  |  Crash Protection</text>
+<text x="50" y="346" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#8fa3ba">PARAZIT-Mod 4.2.0 - Advanced Gameplay &amp; Competitive Experience - promotional mockup, not test evidence</text>
+</svg>

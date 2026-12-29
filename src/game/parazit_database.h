@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <sqlite3.h>
 #include "parazit_report_store.h"
+#include "parazit_progression_rules.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 // SQLite-based database for parazit authentication and user management
@@ -198,6 +199,22 @@ public:
     bool unlockAchievements(int userId, const std::vector<std::string>& ids, int64_t now);
     bool readAchievements(int userId, std::vector<std::pair<std::string, int64_t>>& rows);
     int schemaVersion() const;
+    // PARAZIT-Mod 4.2.0 competitive progression (schema v4, additive tables).
+    bool recordWeaponMastery(int userId, const progression::MasteryUpdate& delta);
+    bool readWeaponMastery(int userId, const std::string& weapon, progression::WeaponMasteryStats& out);
+    bool recordClassMastery(int userId, progression::PlayerClass cls, const progression::ClassMasteryStats& delta);
+    bool readClassMastery(int userId, progression::PlayerClass cls, progression::ClassMasteryStats& out);
+    bool readAllClassMastery(int userId, std::vector<progression::ClassMasteryStats>& out);
+    bool claimDailyLogin(int userId, int64_t nowSeconds, int playedSecondsToday,
+                         progression::DailyClaimResult& out);
+    bool readDailyLogin(int userId, progression::DailyLoginState& out);
+    bool unlockTitle(int userId, const std::string& titleKey, int64_t nowSeconds);
+    bool readTitles(int userId, std::vector<std::string>& titleKeys);
+    bool selectTitle(int userId, const std::string& titleKey);
+    bool recordPersonalReport(int userId, const std::string& map, int team, int kills, int deaths,
+                              int assists, int headshots, int shots, int hits, int objectives,
+                              int revives, int heals, int xp, int masteryPoints, int64_t endedAt);
+    bool readRecentReport(int userId, std::string& out);
     // 3.5.0 map rating system (1-5 stars; checked in caller and storage).
     bool rateMap(int userId, const std::string& map, int rating, int64_t now);
     bool readMapRating(const std::string& map, double& average, int& votes);

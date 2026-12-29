@@ -26,6 +26,7 @@ int main()
     parazit::Database database;
     check(database.open(":memory:"), "open in-memory Profile 2.0 database");
     check(database.quickCheck(), "database quick_check passes after migration");
+    check(database.schemaVersion() == 4, "schema upgrades additively to user_version 4");
     check(database.addUser(std::string(40, 'a'), std::string(40, 'b'), "PlayerA"), "seed user A");
     check(database.addUser(std::string(40, 'c'), std::string(40, 'd'), "PlayerB"), "seed user B");
     parazit::UserData a{}, b{};
@@ -131,6 +132,46 @@ int main()
           "bounded export query returns sanitized recent report history");
     check(database.readReportsForExport(report.created + 10, exportRows, 10) && exportRows.empty(),
           "export query honors retention window");
+    // PARAZIT-Mod 4.2.0 schema v4 tables (weapon/class mastery, titles, daily
+    // rewards, bounded personal reports) with rollback/duplicate/delete guards.
+    parazit::progression::MasteryUpdate wu;
+    wu.weapon = "MP40"; wu.kills = 7; wu.headshots = 3; wu.longshots = 1; wu.usageMs = 180000;
+    check(database.recordWeaponMastery(a.id, wu), "record weapon mastery");
+    wu.kills = 2; wu.headshots = 0; wu.longshots = 0; wu.usageMs = 60000;
+    check(database.recordWeaponMastery(a.id, wu), "accumulate weapon mastery");
+    parazit::progression::WeaponMasteryStats ws;
+    check(database.readWeaponMastery(a.id, "MP40", ws) && ws.kills == 9 && ws.headshots == 3 &&
+          ws.longshots == 1 && ws.usageMs == 240000, "weapon mastery persisted with caps");
+    parazit::progression::ClassMasteryStats cd; cd.revives = 2; cd.healing = 10;
+    check(database.recordClassMastery(a.id, parazit::progression::PlayerClass::Medic, cd), "record class mastery");
+    cd.revives = 1; cd.healing = 0;
+    check(database.recordClassMastery(a.id, parazit::progression::PlayerClass::Medic, cd), "accumulate class mastery");
+    parazit::progression::ClassMasteryStats cs;
+    check(database.readClassMastery(a.id, parazit::progression::PlayerClass::Medic, cs) && cs.revives == 3 && cs.healing == 10,
+          "class mastery persisted");
+    std::vector<parazit::progression::ClassMasteryStats> allClasses;
+    check(database.readAllClassMastery(a.id, allClasses) && allClasses.size() == 5, "read all five classes");
+    check(database.unlockTitle(a.id, "veteran", monday), "unlock title idempotently");
+    check(database.unlockTitle(a.id, "veteran", monday + 1), "unlock title duplicate ignored");
+    std::vector<std::string> titles;
+    check(database.readTitles(a.id, titles) && titles.size() == 1 && titles[0] == "veteran", "title listed once");
+    check(database.selectTitle(a.id, "Veteran"), "select title");
+    const int64_t day0 = 20000LL * 86400LL + 100;
+    parazit::progression::DailyClaimResult claim;
+    check(database.claimDailyLogin(a.id, day0, 0, claim) && !claim.claimed, "daily reward requires active playtime");
+    check(database.claimDailyLogin(a.id, day0, 300, claim) && claim.claimed && claim.streak == 1, "daily reward claimed once");
+    check(database.claimDailyLogin(a.id, day0 + 100, 500, claim) && !claim.claimed && claim.duplicate, "daily duplicate rejected");
+    check(database.claimDailyLogin(a.id, day0 - 86400, 500, claim) && !claim.claimed && claim.rollbackRejected, "daily rollback rejected");
+    check(database.claimDailyLogin(a.id, day0 + 86400, 300, claim) && claim.claimed && claim.streak == 2 && claim.cycleDay == 2,
+          "daily consecutive streak advances");
+    parazit::progression::DailyLoginState dls;
+    check(database.readDailyLogin(a.id, dls) && dls.streak == 2 && dls.cycleDay == 2, "daily state persisted");
+    check(database.recordPersonalReport(a.id, "radar", 2, 12, 3, 4, 5, 100, 50, 2, 1, 4, 400, 120, day0 + 86400),
+          "record personal report");
+    std::string recent;
+    check(database.readRecentReport(a.id, recent) && recent.find("MATCH REPORT [radar]") != std::string::npos &&
+          recent.find("K 12 D 3 A 4") != std::string::npos, "recent report readable and bounded");
+    check(database.quickCheck(), "quick_check passes with schema v4 tables");
     std::puts("PASS: Profile 2.0 schema, prestige, weapon stats, match history, records, assists, achievements, privacy, report export and integrity");
     return 0;
 }

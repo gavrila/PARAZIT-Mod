@@ -3372,6 +3372,29 @@ static void CG_ServerCommand( void ) {
 		return;
 	}
 
+	// parazitBattlefield: 4.2.0 dynamic battlefield plan (weather intensity fog smoke quality thunder light).
+	if( !Q_stricmp( cmd, "parazitBattlefield" )) {
+		if( trap_Argc() >= 6 ) {
+			const int weather = atoi( CG_Argv(1) );
+			CG_ParazitSetBattlefield( weather, atoi( CG_Argv(2) ), atoi( CG_Argv(3) ),
+				atoi( CG_Argv(4) ), atoi( CG_Argv(5) ) );
+		} else {
+			CG_ParazitSetBattlefield( 0, 0, 0, 0, 1 );
+		}
+		return;
+	}
+
+	// parazitWeaponHud: server-authoritative weapon mastery HUD line.
+	if( !Q_stricmp( cmd, "parazitWeaponHud" )) {
+		if( trap_Argc() >= 2 ) {
+			Q_strncpyz( cg_parazitWeaponHudText, CG_Argv(1), sizeof(cg_parazitWeaponHudText) );
+			for( char* p = cg_parazitWeaponHudText; *p; ++p ) if( *p == '_' ) *p = ' ';
+		} else {
+			cg_parazitWeaponHudText[0] = 0;
+		}
+		return;
+	}
+
 	// parazitWeather: dynamic weather for compatible maps (0 off, 1 rain, 2 snow).
 	if( !Q_stricmp( cmd, "parazitWeather" )) {
 		if( trap_Argc() >= 2 ) {

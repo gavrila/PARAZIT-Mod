@@ -3,19 +3,19 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/4.1.1/promo-banner.png" alt="PARAZIT-MOD 4.1.1 - Advanced AI &amp; Funny Experience - Local AI - Human-Like Bots">
+  <img src="docs/images/4.2.0/promo-banner.svg" alt="PARAZIT-MOD 4.2.0 - Advanced Gameplay &amp; Competitive Experience">
 </p>
 
-<h1 align="center">PARAZIT-MOD 4.1.1</h1>
-<h3 align="center">ADVANCED AI &amp; FUNNY EXPERIENCE</h3>
-<p align="center"><strong>LOCAL AI &bull; HUMAN-LIKE BOTS &bull; WOLFENSTEIN: ENEMY TERRITORY</strong></p>
+<h1 align="center">PARAZIT-MOD 4.2.0</h1>
+<h3 align="center">ADVANCED GAMEPLAY &amp; COMPETITIVE EXPERIENCE</h3>
+<p align="center"><strong>PARAZIT-CLAN &bull; COMPETITIVE PROGRESSION &bull; WOLFENSTEIN: ENEMY TERRITORY</strong></p>
 
 <p align="center">
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/github/v/release/gavrila/PARAZIT-Mod?label=stable&color=ffc857" alt="Latest stable release"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/actions/workflows/build-multiplatform.yml"><img src="https://img.shields.io/github/actions/workflow/status/gavrila/PARAZIT-Mod/build-multiplatform.yml?branch=main&label=cross-platform%20build&color=57d68d" alt="Cross-platform build status"></a>
-  <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/badge/download-latest%20stable%20release-orange" alt="Download latest stable release"></a>
-  <img src="https://img.shields.io/badge/PARAZIT--Mod-4.1.1-red" alt="Version 4.1.1">
-  <img src="https://img.shields.io/badge/AI-local%20CPU%20only-2f81f7" alt="Local CPU-only AI">
+  <img src="https://img.shields.io/badge/PARAZIT--Mod-4.2.0-red" alt="Version 4.2.0">
+  <img src="https://img.shields.io/badge/competitive-gameplay%20%26%20progression-f2b134" alt="Competitive gameplay and progression">
+  <img src="https://img.shields.io/badge/download-latest%20stable%20release-orange" alt="Download latest stable release">
   <img src="https://img.shields.io/badge/license-Apache%202.0%20%2F%20CC%20BY%204.0-blue" alt="License">
 </p>
 
@@ -27,27 +27,18 @@
   <img src="https://img.shields.io/badge/platform-WebAssembly%20cgame%20%7C%20ui%20%7C%20game-654ff0" alt="WebAssembly">
 </p>
 
-> **Current release:** **PARAZIT-Mod 4.1.1 Stable - Advanced AI & Funny Experience**.
-> Recommended local model: **Qwen3-1.7B Q4_K_M** on the CPU-only llama.cpp runtime
-> (Qwen3-4B Q4_K_M remains a configurable quality alternative; never loaded
-> simultaneously). Official live validation client: **ET Legacy 2.86.2**.
-> Original ET 2.60b compatibility code is preserved but ET 2.60b was not
-> physically re-tested in this version (no PASS claimed).
-
-> **Local, free and private:** no cloud API, no API keys, no paid subscription
-> and no new AI service are required. The assistant and Funny Bot run on the
-> existing game server with the existing CPU thread configuration.
+> **Current release:** **PARAZIT-Mod 4.2.0 Stable - Advanced Gameplay & Competitive Experience**.
+> Builds on published 4.1.1 Stable without modifying production `etserver.service`,
+> `parazit-ai.service` or the live `parazit.ro` web deployment. All 4.2.0 server
+> features default off except `g_parazitCrashProtection "1"`; rewards are
+> cosmetic only and no aim assistance is added.
 
 <p align="center">
-  <a href="#whats-new-in-411"><b>What's New</b></a> &bull;
-  <a href="#advanced-ai-feature-presentation"><b>AI Features</b></a> &bull;
-  <a href="#automatic-language-detection"><b>Language Detection</b></a> &bull;
-  <a href="#full-profanity-ai"><b>Profanity AI</b></a> &bull;
-  <a href="#funny-bot-personalities-and-emotions"><b>Funny Bot</b></a> &bull;
-  <a href="#ai-commentator-advanced"><b>Commentator</b></a> &bull;
-  <a href="#ai-game-assistant-commands"><b>Commands</b></a> &bull;
-  <a href="#local-ai-performance-benchmarks"><b>Benchmarks</b></a> &bull;
-  <a href="#in-game-screenshot-gallery"><b>Screenshots</b></a> &bull;
+  <a href="#whats-new-in-420"><b>What's New</b></a> &bull;
+  <a href="#competitive-feature-mockups"><b>Feature Mockups</b></a> &bull;
+  <a href="#competitive-progression-and-gameplay"><b>Progression</b></a> &bull;
+  <a href="#match-experience-and-client-hud"><b>Match Experience</b></a> &bull;
+  <a href="#operations-performance-and-web-statistics"><b>Operations</b></a> &bull;
   <a href="#installation-and-configuration"><b>Install</b></a> &bull;
   <a href="#documentation-and-wiki"><b>Docs &amp; Wiki</b></a>
 </p>
@@ -59,11 +50,86 @@
 | Package | Purpose |
 | --- | --- |
 | [Latest GitHub Release](https://github.com/gavrila/PARAZIT-Mod/releases/latest) | Official Windows/Linux/macOS/Android/WebAssembly builds, server configs, documentation, PK3 and `SHA256SUMS.txt` |
-| `PARAZIT-Mod-Shipped-Configuration` | Ready `parazit.cfg` with all 4.1.1 AI sections and examples |
-| [docs/AI_411_FEATURES.md](docs/AI_411_FEATURES.md) | Complete 4.1.1 AI feature, CVAR and command guide |
-| [docs/FUNNY_BOT.md](docs/FUNNY_BOT.md) | Funny Bot, language mapping, profanity, personalities, events |
-| [docs/AI_ASSISTANT.md](docs/AI_ASSISTANT.md) | Assistant commands, language detection, security and HUD |
-| [docs/AI_RUNTIME.md](docs/AI_RUNTIME.md) | Local Qwen3 llama.cpp runtime installation and benchmarks |
+| [docs/ADVANCED_GAMEPLAY_4.2.0.md](docs/ADVANCED_GAMEPLAY_4.2.0.md) | Complete 4.2.0 feature, CVAR, command, migration, security and honest-limitations guide |
+| [docs/RELEASE_NOTES_4.2.0.md](docs/RELEASE_NOTES_4.2.0.md) | 4.2.0 release notes and validation summary |
+| [docs/development/4.2.0-status.md](docs/development/4.2.0-status.md) | 4.2.0 development status and explicitly unclaimed checks |
+| [docs/FUNNY_BOT.md](docs/FUNNY_BOT.md) | Preserved 4.1.1 Funny Bot, language, profanity, personalities, events |
+| [docs/AI_411_FEATURES.md](docs/AI_411_FEATURES.md) | Preserved 4.1.1 AI features, CVARs and commands |
+
+---
+
+## What's New in 4.2.0
+
+**PARAZIT-Mod 4.2.0 - Advanced Gameplay & Competitive Experience** adds 22
+server/client feature areas on top of 4.1.1. Every gameplay feature is opt-in
+and backward compatible with 2.x/3.x/4.x configurations, profiles, XP, ranks,
+campaign, Omni-Bot and PRZAC.
+
+| Area | 4.2.0 highlights |
+| --- | --- |
+| **Play of the Game** | Deterministic highlight scoring, bounded history and intermission summary broadcast (summary/replay plan, not a 3D video clip). |
+| **Kill Cam 3.0** | Extended Kill Cam with slow-motion progress, skip, extended label and attacker HP/distance/hit metadata in `xdeath`. |
+| **Weapon Mastery** | Per-weapon kills/headshots/longshots/accuracy/usage, six levels, configurable thresholds, anti-farm and SQLite persistence; `!mastery`. |
+| **Class Mastery** | Five classes with role affinity, per-minute anti-farm caps and `!classmastery`. |
+| **Prestige 2.0** | Cosmetic prestige status, badge tiers and `!prestige`; claim uses existing `parazit_profile_prestige`. |
+| **Player Titles** | Nine earned-only catalog titles, `!titles`, protected staff/system names rejected. |
+| **Daily Login Rewards** | UTC-day claim, active-play requirement, streak, 7-day cosmetic cycle, duplicate/rollback guards; `!daily`. |
+| **Advanced Medic** | `!medic` request routing to nearby same-team medics with cooldown, severity and distance. |
+| **Advanced Suppression** | Existing visual suppression plus bounded smooth rules and 25-150% accessibility scale; no gameplay penalty. |
+| **Cinematic Spectator** | Server auto-follow rotation among alive players with interval and objective-focus options. |
+| **Match Timeline** | Bounded 256-event chronological ring and `!timeline`. |
+| **Damage Direction Indicator** | 4/8 direction style, scale and fade on the existing damage indicator. |
+| **Advanced Scoreboard** | Server-sorted `!scoreboard [standard|combat|accuracy|teamwork|progression]` pages. |
+| **Weapon Statistics HUD** | Server-authoritative weapon mastery HUD overlay with X/Y percent, scale and opacity. |
+| **Personal Match Report** | Bounded DB report storage and `!report` live/last-match summary. |
+| **Server Performance Monitor** | Frame p95, CPU, RSS, entities, players/bots and reliable queue samples with warning thresholds. |
+| **Live Web Statistics 2.0** | Escaped 15-second `parazit-webstats.html` snapshot and webadmin public `/stats`. |
+| **Dynamic Battlefield** | Bounded weather/effect plan and client rain/snow density/quality (fog/smoke/thunder/light remain honest partials). |
+| **Interactive HUD Editor** | Client preview grid and 5% snapping for weapon HUD positioning. |
+| **Advanced Crosshair Editor** | Procedural crosshair with gap, thickness, dot and outline; no aim assistance. |
+| **Network Optimization 2.0** | Reliable reply rate limit and non-essential effect budget; engine snapshot rate untouched. |
+| **Advanced Crash Protection** | Intermission diagnostics and guarded transition order; historical signal 11/139 root cause not confirmed. |
+
+> **Image labeling:** all images in `docs/images/4.2.0/` are **clearly labeled
+> programmatic mockups** (`MOCKUP - NOT A GAMEPLAY SCREENSHOT`). They are
+> promotional illustrations, not test evidence. Real 4.1.1 gameplay captures
+> remain in `docs/images/4.1.1/` and are labeled as real screenshots.
+
+---
+
+## Competitive feature mockups
+
+| 1. Play of the Game & Kill Cam 3.0 | 2. Mastery, Prestige 2.0 & Titles |
+| --- | --- |
+| ![Mockup: Play of the Game and Kill Cam 3.0](docs/images/4.2.0/01-play-of-the-game-killcam.svg) | ![Mockup: Mastery, Prestige 2.0 and Titles](docs/images/4.2.0/02-mastery-progression.svg) |
+| **3. Advanced Medic, Suppression & Damage Direction** | **4. Scoreboard, Report & Live Web Stats** |
+| ![Mockup: Advanced Medic, Suppression and Damage Direction](docs/images/4.2.0/03-medic-suppression-hud.svg) | ![Mockup: Scoreboard, Match Report and Live Web Stats](docs/images/4.2.0/04-scoreboard-report-web.svg) |
+| **5. Dynamic Battlefield** | **6. Crash Protection & Network Safety** |
+| ![Mockup: Dynamic Battlefield](docs/images/4.2.0/05-dynamic-battlefield.svg) | ![Mockup: Crash Protection and Network Safety](docs/images/4.2.0/06-crash-protection.svg) |
+
+---
+
+## Competitive progression and gameplay
+
+- `!mastery [weapon]`, `!classmastery`, `!prestige`, `!titles [set <key>|clear]` and `!daily` are private controls that work even when AI is disabled.
+- Progression is stored additively in SQLite schema v4 (`weapon_mastery`, `class_mastery`, `daily_login`, `player_titles`, `personal_match_reports`) with automatic migration from schema v3.
+- Anti-farm rejects self-kills, warmup/spectator events, same-team kills, bot-involved kills unless `g_parazitMasteryBotProgress 1`, repeated victim pairs and artificial class-utility repetition. Daily rewards are cosmetic and never paid, random or gambling-based.
+- Titles are earned only; protected names such as admin/rcon/owner/server are rejected; display sanitization strips control characters and ET color codes.
+
+## Match experience and client HUD
+
+- Match timeline events for kills, multikills, revenge, streaks, objectives, support, last-minute actions, match finish and Play of the Game.
+- `!scoreboard [page]` prints sorted pages; `!report` returns the live or stored personal report; `!timeline` prints the latest bounded events.
+- Client overlay and editor CVARs: `cg_parazitWeaponStatsHUD`, `cg_parazitWeaponStatsHUDX/Y/Scale/Opacity`, `cg_parazitHudEditor`, `cg_parazitCrosshairEditor`, `cg_parazitCrosshairOutline/Dot/Gap/Thickness`, `cg_parazitDamageDirectionStyle/Scale/Fade`, `cg_parazitSuppressionScale`, `cg_parazitKillCamExtended/SlowMo/Skip`.
+- Weapon HUD data is sent only when both `g_parazitWeaponStatsHUD 1` and `cg_parazitWeaponStatsHUD 1` are enabled and the player is authenticated.
+
+## Operations, performance and web statistics
+
+- `g_parazitCrashProtection 1` (default) logs `[PARAZIT-CRASH]` BeginIntermission enter/exit lines and guards transition ordering; it does not claim a confirmed historical signal 11/139 root-cause fix.
+- `g_parazitPerformanceMonitor 1` logs bounded `[PARAZIT-PERF]` summaries and threshold warnings.
+- `g_parazitWebStatsAdvanced 1` writes `parazit-webstats.html` in the mod directory every 15 seconds; `webadmin.py` serves it publicly read-only at `/stats` (2 MB cap, no-store, CSP/nosniff headers).
+- `g_parazitNetworkOptimization 1` applies a 20/s reliable reply cap and configurable non-essential effect budget without altering ET engine snapshots.
+- Dynamic battlefield sends `parazitBattlefield` plans; rain/snow density and quality apply through the existing atmospheric system.
 
 ---
 

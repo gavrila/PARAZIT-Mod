@@ -23,7 +23,7 @@ int main() {
     Engine::ptr = syscallStub;
     parazit::Database db;
     check(db.open(":memory:"), "open in-memory database");
-    check(db.schemaVersion() == 3, "schema upgraded to version 3");
+    check(db.schemaVersion() == 4, "schema upgraded to version 4");
     check(db.quickCheck(), "quick_check after roadmap schema");
     const std::string guidA(40, 'a'), guidB(40, 'c');
     check(db.addUser(guidA, std::string(40, 'b'), "PlayerA"), "seed A");
@@ -133,7 +133,7 @@ int main() {
     {
         parazit::Database upgraded;
         check(upgraded.open(temp.string()), "upgrade legacy database");
-        check(upgraded.schemaVersion() == 3, "legacy database version bumped");
+        check(upgraded.schemaVersion() == 4, "legacy database version bumped");
         check(upgraded.quickCheck(), "upgraded database quick_check");
         parazit::UserData legacyUser{};
         check(upgraded.getUserData("legacy-guid", legacyUser) && legacyUser.name == "LegacyPlayer" &&

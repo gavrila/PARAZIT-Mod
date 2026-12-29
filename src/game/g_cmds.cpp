@@ -1742,6 +1742,9 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
         text.resize(MAX_SAY_TEXT - 1);
     }
 
+    // Competitive progression/gameplay commands are private and consumed
+    // before broadcast; they work even when the AI assistant is disabled.
+    if (!target && G_ParazitCompetitiveChat(ent - g_entities, text.c_str())) return;
     // Private read-only assistant commands are consumed before broadcast,
     // shortcuts and admin dispatch. The existing no-spam check above still applies.
     if (!target && parazit::assistant::HandleChat(ent - g_entities, text.c_str())) return;

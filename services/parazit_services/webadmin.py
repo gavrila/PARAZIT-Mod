@@ -68,7 +68,7 @@ class WebAdminConfig:
                  bind_port: int = 8080, users: dict | None = None,
                  audit_path: Path | None = None, backup_retention: int = 10,
                  session_ttl: int = 1800, tls_cert: Path | None = None,
-                 tls_key: Path | None = None):
+                 tls_key: Path | None = None, stats_file: Path | None = None):
         self.db_path = Path(db_path)
         self.backup_dir = Path(backup_dir)
         self.cfg_path = Path(cfg_path)
@@ -83,6 +83,7 @@ class WebAdminConfig:
         self.session_ttl = max(60, int(session_ttl))
         self.tls_cert = Path(tls_cert) if tls_cert else None
         self.tls_key = Path(tls_key) if tls_key else None
+        self.stats_file = Path(stats_file) if stats_file else self.db_path.parent / "parazit-webstats.html"
 
     @classmethod
     def from_env(cls, environ=None, base_dir: Path | None = None):
@@ -124,7 +125,8 @@ class WebAdminConfig:
                                            base / "webadmin-audit.jsonl")),
                    backup_retention=int(env.get("PARAZIT_BACKUP_RETENTION", "10") or 10),
                    tls_cert=Path(env["PARAZIT_WEBADMIN_TLS_CERT"]) if env.get("PARAZIT_WEBADMIN_TLS_CERT") else None,
-                   tls_key=Path(env["PARAZIT_WEBADMIN_TLS_KEY"]) if env.get("PARAZIT_WEBADMIN_TLS_KEY") else None)
+                   tls_key=Path(env["PARAZIT_WEBADMIN_TLS_KEY"]) if env.get("PARAZIT_WEBADMIN_TLS_KEY") else None,
+                   stats_file=Path(env.get("PARAZIT_WEB_STATS_FILE", base / "parazit-webstats.html")))
 
 
 class AdminStore:
@@ -764,9 +766,11 @@ class WebAdminHandler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy",
-                         "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
-        for key, value in (extra or {}).items():
+        extra_headers = dict(extra or {})
+        if not any(key.lower() == "content-security-policy" for key in extra_headers):
+            extra_headers["Content-Security-Policy"] = (
+                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
+        for key, value in extra_headers.items():
             self.send_header(key, value)
         self.end_headers()
         if self.command != "HEAD":
@@ -813,6 +817,22 @@ class WebAdminHandler(BaseHTTPRequestHandler):
             return
         if path == "/healthz":
             self._json(200, {"status": "ok"})
+            return
+        if path == "/stats":
+            # Live Web Statistics 2.0: public, read-only snapshot escaped by the
+            # game server (no session, no RCON, bounded size, no script allowed).
+            try:
+                stats_path = Path(self.app.config.stats_file)
+                if not stats_path.is_file() or stats_path.stat().st_size > 2_000_000:
+                    self._html(404, "<!doctype html><html><body><h1>Statistics unavailable</h1></body></html>")
+                    return
+                body = stats_path.read_bytes()
+            except OSError:
+                self._html(404, "<!doctype html><html><body><h1>Statistics unavailable</h1></body></html>")
+                return
+            self._headers(200, "text/html; charset=utf-8", body, {
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+                "Cache-Control": "no-store"})
             return
         if path in ("/login", "/"):
             if path == "/":

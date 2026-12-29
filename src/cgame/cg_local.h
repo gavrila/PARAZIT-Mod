@@ -2627,6 +2627,26 @@ extern vmCvar_t cg_hitmarkerThickness;
 extern vmCvar_t cg_parazitHeadshotLabel;
 extern vmCvar_t cg_parazitSpectatorInfo;
 extern vmCvar_t cg_parazitAIAssistantHUD;
+extern vmCvar_t cg_parazitKillCamExtended;
+extern vmCvar_t cg_parazitKillCamSlowMo;
+extern vmCvar_t cg_parazitKillCamSkip;
+extern vmCvar_t cg_parazitDamageDirectionStyle;
+extern vmCvar_t cg_parazitDamageDirectionScale;
+extern vmCvar_t cg_parazitDamageDirectionFade;
+extern char cg_parazitWeaponHudText[192];
+extern vmCvar_t cg_parazitWeaponStatsHUD;
+extern vmCvar_t cg_parazitWeaponStatsHUDX;
+extern vmCvar_t cg_parazitWeaponStatsHUDY;
+extern vmCvar_t cg_parazitWeaponStatsHUDScale;
+extern vmCvar_t cg_parazitWeaponStatsHUDOpacity;
+extern vmCvar_t cg_parazitSuppressionScale;
+extern vmCvar_t cg_parazitDynamicBattlefieldQuality;
+extern vmCvar_t cg_parazitHudEditor;
+extern vmCvar_t cg_parazitCrosshairEditor;
+extern vmCvar_t cg_parazitCrosshairOutline;
+extern vmCvar_t cg_parazitCrosshairGap;
+extern vmCvar_t cg_parazitCrosshairThickness;
+extern vmCvar_t cg_parazitCrosshairDot;
 extern vmCvar_t cg_damageIndicator;
 extern vmCvar_t cg_damageIndicatorPalette;
 extern vmCvar_t cg_damageIndicatorOpacity;
@@ -3365,6 +3385,7 @@ void CG_GenerateTracemap( void );
 void CG_EffectParse( const char *effectstr );
 void CG_AddAtmosphericEffects();
 void CG_ParazitSetWeather( int type );
+void CG_ParazitSetBattlefield( int weather, int intensity, int fog, int smoke, int quality );
 
 //===============================================
 

@@ -3,9 +3,11 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <bgame/ncs_transport.h>
 #include <bgame/impl.h>
 #include <game/parazit_database.h>
+#include <game/parazit_globals.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_projectile_rules.h>
 #include <game/parazit_funny_bot_rules.h>
@@ -16,6 +18,10 @@
 #include <game/parazit_ai_personality.h>
 #include <game/parazit_ai_events.h>
 #include <game/parazit_ai_commentator.h>
+#include <game/parazit_progression_rules.h>
+#include <game/parazit_competitive_rules.h>
+#include <game/parazit_perf_rules.h>
+#include <game/parazit_sysinfo.h>
 #include <cgame/parazit_objective_rules.h>
 #include <game/cmd/CustomCommand.h>
 #include <game/g_weaponscripts.h>
@@ -3224,6 +3230,125 @@ unsigned int funnyVoiceStep = 0;
 std::array<std::uint32_t, static_cast<std::size_t>(funny::FunnyEvent::Count)> funnyEventCounts{};
 std::array<std::uint32_t, 4> funnyLanguageCounts{};
 std::array<std::uint32_t, 3> funnyProfanityCounts{};
+namespace {
+struct CompetitiveRuntime {
+    parazit::comp::PlayOfGameState play;
+    std::array<parazit::progression::AntiFarmState, MAX_CLIENTS> farm{};
+    std::array<std::array<parazit::progression::ClassAntiFarm, 5>, MAX_CLIENTS> classFarm{};
+    std::array<parazit::progression::MasteryUpdate, MAX_CLIENTS> weaponDelta{};
+    std::array<std::array<parazit::progression::ClassMasteryStats, 5>, MAX_CLIENTS> classDelta{};
+    std::array<int, MAX_CLIENTS> lastWeaponMod{};
+    std::array<int, MAX_CLIENTS> lastHitLocation{};
+    std::array<int, MAX_CLIENTS> lastAttackerHealth{};
+    std::array<int, MAX_CLIENTS> lastDistanceM{};
+    std::array<int, MAX_CLIENTS> joinTimeMs{};
+    std::array<std::uint32_t, MAX_CLIENTS> lastMasteryCredit{};
+    std::array<std::string, MAX_CLIENTS> lastWeaponName{};
+    std::array<int, MAX_CLIENTS> lastMedicRequest{};
+    parazit::comp::PerfMonitor perf;
+    parazit::comp::NetworkPolicy net;
+    int reliableInWindow = 0;
+    std::uint32_t reliableWindowMs = 0;
+    int effectUsed = 0;
+    std::uint32_t effectWindowMs = 0;
+    std::uint32_t nextPerfMs = 0;
+    std::uint32_t nextBattlefieldMs = 0;
+    std::uint32_t nextCinematicMs = 0;
+    std::uint32_t nextWeaponHudMs = 0;
+    std::uint32_t nextWebStatsMs = 0;
+    std::uint32_t cinematicSeed = 1;
+    std::uint32_t lastBattlefieldSig = 0xffffffffu;
+    std::uint32_t lastBattlefieldSentMs = 0;
+    bool battlefieldDisabledSent = false;
+};
+CompetitiveRuntime compRt;
+const char* CompetitiveWeaponName(int mod) {
+    switch (mod) {
+        case MOD_LUGER: case MOD_SILENCER: return "Luger";
+        case MOD_COLT: case MOD_SILENCED_COLT: return "Colt";
+        case MOD_AKIMBO_LUGER: case MOD_AKIMBO_SILENCEDLUGER: return "Akimbo Luger";
+        case MOD_AKIMBO_COLT: case MOD_AKIMBO_SILENCEDCOLT: return "Akimbo Colt";
+        case MOD_MP40: return "MP40";
+        case MOD_THOMPSON: return "Thompson";
+        case MOD_STEN: return "Sten";
+        case MOD_KAR98: return "Kar98";
+        case MOD_CARBINE: return "Carbine";
+        case MOD_K43: case MOD_K43_SCOPE: return "K43";
+        case MOD_GARAND: case MOD_GARAND_SCOPE: return "Garand";
+        case MOD_FG42: case MOD_FG42SCOPE: return "FG42";
+        case MOD_MOBILE_MG42: return "MG42";
+        case MOD_PANZERFAUST: return "Panzerfaust";
+        case MOD_GRENADE: case MOD_GRENADE_LAUNCHER: return "Grenade";
+        case MOD_DYNAMITE: return "Dynamite";
+        case MOD_MORTAR: return "Mortar";
+        case MOD_ARTY: return "Artillery";
+        default: return "Battlefield";
+    }
+}
+std::string CompSafe(const std::string& input, size_t maxLen = 200) {
+    std::string out;
+    for (char c : input) {
+        if (out.size() >= maxLen) break;
+        if (c == '"' || c == '\\' || c == ';' || c == '\n' || c == '\r' || static_cast<unsigned char>(c) < 32) out += ' ';
+        else out += c;
+    }
+    return out;
+}
+bool CompReliableAllowed() {
+    if (!g_parazitNetworkOptimization.integer) return true;
+    return parazit::comp::AllowReliableCommand(compRt.net, compRt.reliableInWindow,
+        static_cast<std::uint32_t>(trap_Milliseconds()), compRt.reliableWindowMs);
+}
+void CompPrint(int slot, const std::string& text) {
+    if (!CompReliableAllowed()) return;
+    const std::string safe = CompSafe(text, 230);
+    trap_SendServerCommand(slot, va("print \"^3[PARAZIT] ^7%s\n\"", safe.c_str()));
+}
+void CompBroadcast(const std::string& text) {
+    if (!CompReliableAllowed()) return;
+    const std::string safe = CompSafe(text, 220);
+    trap_SendServerCommand(-1, va("chat \"^3[PARAZIT] ^7%s\"", safe.c_str()));
+}
+int CompClassId(int slot) {
+    if (slot < 0 || slot >= level.maxclients || !level.clients[slot].sess.sessionTeam) return 0;
+    return (std::clamp)(static_cast<int>(g_entities[slot].client ? g_entities[slot].client->sess.playerType : 0), 0, 4);
+}
+void CompTimelinePush(parazit::comp::TimelineType type, int slot, int victim, int value, int value2, const std::string& detail) {
+    if (!g_parazitMatchTimeline.integer) return;
+    parazit::comp::TimelineEvent ev;
+    ev.timeMs = static_cast<std::uint32_t>(level.time > 0 ? level.time : 0);
+    ev.type = type; ev.slot = slot; ev.victim = victim; ev.value = value; ev.value2 = value2;
+    if (slot >= 0 && slot < MAX_CLIENTS && g_entities[slot].client) {
+        ev.actor = g_entities[slot].client->pers.netname;
+        ev.team = g_entities[slot].client->sess.sessionTeam;
+    }
+    ev.detail = detail.substr(0, 80);
+    compRt.play.timeline.Push(ev);
+}
+parazit::progression::MasteryThresholds CompThresholds() {
+    parazit::progression::MasteryThresholds out;
+    char raw[128] = {};
+    trap_Cvar_VariableStringBuffer("g_parazitMasteryThresholds", raw, sizeof(raw));
+    std::array<int64_t, 6> parsed{{250, 1000, 3000, 8000, 18000, 40000}};
+    const char* cursor = raw;
+    for (int i = 0; i < 6 && cursor && *cursor; ++i) {
+        char* end = nullptr;
+        const long long value = strtoll(cursor, &end, 10);
+        if (end == cursor) break;
+        parsed[static_cast<std::size_t>(i)] = value;
+        cursor = end;
+        while (*cursor == ',' || *cursor == ' ') ++cursor;
+    }
+    return parazit::progression::ClampThresholds(parsed);
+}
+}
+bool CompAllowEffectInternal(bool highPriority) {
+    if (!g_parazitNetworkOptimization.integer) return true;
+    compRt.net.effectBudgetPerSecond = g_parazitNetworkEffectBudget.integer;
+    return parazit::comp::AllowNonEssentialEffect(compRt.net, compRt.effectUsed, compRt.net.effectBudgetPerSecond,
+        static_cast<std::uint32_t>(trap_Milliseconds()), compRt.effectWindowMs, highPriority,
+        level.numConnectedClients > 16);
+}
 parazit::ai::FunnyEventState funnyAiEventState;
 parazit::ai::CommentatorState aiCommentatorState;
 funny::Stamp funnyAuxGlobalStamp;
@@ -4514,6 +4639,8 @@ void FunnySetClientName(int clientNum, const std::string& name, const std::strin
 std::array<bool, MAX_CLIENTS> funnyApplyingName{};
 } // namespace
 
+bool G_ParazitCompetitiveAllowEffect(bool highPriority) { return CompAllowEffectInternal(highPriority); }
+
 // 4.1.0 deterministic human-like AI extension hooks (defined later in this
 // translation unit; forward declarations keep event hooks readable).
 void FunnyHumanStartMap(int seed);
@@ -4640,6 +4767,7 @@ void G_ParazitFunnyBotReset(int seed) {
     funnyMapEnded = false;
     funnyMapEndNextTry = 0;
     aiHumanGlobalStamp = funny::Stamp{};
+    G_ParazitCompetitiveInit();
     funnyAiEventState.Reset();
     aiCommentatorState.Reset();
     funnyAuxGlobalStamp = funny::Stamp{};
@@ -4904,6 +5032,7 @@ void G_ParazitFunnyBotRevive(gentity_t* medic, gentity_t* patient) {
     if (medicBot != patientBot && (modes & funny::Gestures))
         FunnyTryQueueGesture(moment.bot, funny::Gesture::Salute, "revive");
     FunnyHumanOnRevive(medic, patient);
+    G_ParazitCompetitiveOnSupport(medic, 1, 1);
     if (!(modes & funny::LiveChat) || medicBot == patientBot) return;
     auto* teammate = medicBot ? patient : medic;
     FunnyEmitEvent(funny::FunnyEvent::MedicRevive, moment.bot, teammate, "revive");
@@ -4919,6 +5048,7 @@ void G_ParazitFunnyBotVoiceRequest(gentity_t* ent, const char* id) {
     if (!medic && !ammo) return;
     // Human support requests reach the verified deterministic reaction pool.
     FunnyHumanOnVoice(ent, medic);
+    G_ParazitCompetitiveOnSupport(ent, medic ? 2 : 3, 1);
     if (!FunnyIsBot(ent)) return;
     FunnySetBotEmotion(ent->s.number, medic ? funny::Emotion::Scared : funny::Emotion::Angry,
         medic ? "voice_medic" : "voice_ammo");
@@ -4949,6 +5079,7 @@ void G_ParazitFunnyBotObjective(gentity_t* actor, int objectiveEvent, const char
     if (!funnyConversation.active && FunnyHasHuman())
         FunnyTryStartConversation(speaker, "objective");
     FunnyHumanOnObjective(actor);
+    G_ParazitCompetitiveOnObjective(actor, objectiveEvent);
 }
 
 void G_ParazitAICommentatorDynamite(gentity_t* actor, int action) {
@@ -5830,5 +5961,646 @@ void G_ParazitFunnyBotStatus() {
             FunnyRemaining(funnySoundStamps[static_cast<std::size_t>(i)], now, 60000),
             FunnyRemaining(funnyPlayDeadStamps[static_cast<std::size_t>(i)], now, 30000));
     }
+    G_ParazitCompetitiveStatus();
     G_ParazitAIHumanStatus();
+}
+
+
+// PARAZIT-Mod 4.2.0 competitive runtime (game thread only).
+void G_ParazitCompetitiveInit() {
+    compRt = CompetitiveRuntime{};
+    compRt.joinTimeMs.fill(0);
+    compRt.lastWeaponMod.fill(0);
+    compRt.lastHitLocation.fill(0);
+    compRt.lastAttackerHealth.fill(0);
+    compRt.lastDistanceM.fill(0);
+    compRt.lastMasteryCredit.fill(0);
+    compRt.lastMedicRequest.fill(0);
+    compRt.perf.Reset();
+    compRt.net = parazit::comp::NetworkPolicy{};
+    compRt.reliableInWindow = 0; compRt.reliableWindowMs = 0;
+    compRt.effectUsed = 0; compRt.effectWindowMs = 0;
+    compRt.nextPerfMs = 0; compRt.nextBattlefieldMs = 0; compRt.nextCinematicMs = 0;
+    compRt.nextWeaponHudMs = 0; compRt.nextWebStatsMs = 0; compRt.cinematicSeed = 1;
+    compRt.lastBattlefieldSig = 0xffffffffu; compRt.lastBattlefieldSentMs = 0; compRt.battlefieldDisabledSent = false;
+}
+void G_ParazitCompetitiveOnKill(gentity_t* attacker, gentity_t* victim, int mod, bool headshot, int distanceUnits) {
+    if (!attacker || !victim || !attacker->client || !victim->client) return;
+    const int a = attacker - g_entities;
+    const int v = victim - g_entities;
+    if (a < 0 || a >= MAX_CLIENTS || v < 0 || v >= MAX_CLIENTS) return;
+    const std::uint32_t now = static_cast<std::uint32_t>(level.time > 0 ? level.time : 0);
+    const int distanceM = (std::clamp)(distanceUnits / 39, 0, 999);
+    const std::string weapon = CompetitiveWeaponName(mod);
+    compRt.lastWeaponMod[a] = mod;
+    compRt.lastHitLocation[a] = headshot ? 1 : 0;
+    compRt.lastAttackerHealth[a] = (std::clamp)(attacker->health, 0, 1000);
+    compRt.lastDistanceM[a] = distanceM;
+    compRt.lastWeaponName[a] = weapon;
+    if (!g_parazitPlayOfTheGame.integer && !g_parazitMatchTimeline.integer &&
+        !g_parazitWeaponMastery.integer && !g_parazitClassMastery.integer) return;
+    const bool sameTeam = OnSameTeam(attacker, victim);
+    const bool killerBot = (attacker->r.svFlags & SVF_BOT) != 0;
+    const bool victimBot = (victim->r.svFlags & SVF_BOT) != 0;
+    const bool eligibleMastery = parazit::progression::MasteryKillEligible(
+        compRt.farm[a], a, v, attacker->client->sess.sessionTeam, killerBot, victimBot,
+        g_parazitMasteryBotProgress.integer != 0, cvars::gameState.ivalue != GS_PLAYING,
+        false, sameTeam, level.time - level.startTime, level.time);
+    int streak = 0;
+    if (compRt.play.killTimes[a] && now >= compRt.play.killTimes[a] && now - compRt.play.killTimes[a] <= 5000u)
+        streak = (std::min)(15, compRt.play.recentKills[a] + 1);
+    else
+        streak = 1;
+    compRt.play.killTimes[a] = now ? now : 1u;
+    compRt.play.recentKills[a] = streak;
+    const int multikill = streak;
+    const bool revenge = funnyRound.IsRival(a, v);
+    if (g_parazitPlayOfTheGame.integer && cvars::gameState.ivalue == GS_PLAYING && !sameTeam) {
+        parazit::comp::Highlight h;
+        h.timeMs = now; h.slot = a; h.team = attacker->client->sess.sessionTeam;
+        h.classId = CompClassId(a); h.mod = mod; h.distanceM = distanceM;
+        h.attackerHealth = compRt.lastAttackerHealth[a]; h.hitLocation = headshot ? 1 : 0;
+        h.headshot = headshot; h.revenge = revenge; h.kills = multikill;
+        h.headshots = headshot ? 1 : 0;
+        h.lastMinute = false;
+        h.player = attacker->client->pers.netname; h.weapon = weapon;
+        h.points = parazit::comp::PlayOfGameScore(multikill, distanceM, headshot, false, false, revenge, streak, false, false, h.classId);
+        h.reason = parazit::comp::PlayOfGameReason(h);
+        if (h.points > 0) compRt.play.Add(h);
+        CompTimelinePush(multikill >= 2 ? parazit::comp::TimelineType::Multikill : parazit::comp::TimelineType::Kill,
+            a, v, distanceM, headshot ? 1 : 0, weapon);
+        if (revenge) CompTimelinePush(parazit::comp::TimelineType::Revenge, a, v, 0, 0, weapon);
+        if (streak >= 3) CompTimelinePush(parazit::comp::TimelineType::Streak, a, v, streak, 0, weapon);
+        if (h.points > 0 && compRt.play.Best() == &compRt.play.highlights[static_cast<std::size_t>(compRt.play.bestIndex)])
+            CompTimelinePush(parazit::comp::TimelineType::PlayOfGame, a, v, h.points, 0, h.reason);
+    }
+    if (eligibleMastery && g_parazitWeaponMastery.integer && !killerBot) {
+        auto& d = compRt.weaponDelta[a];
+        if (d.weapon != weapon) { if (!d.weapon.empty()) { /* prior weapon recorded below on next flush */ } d = {}; d.weapon = weapon; }
+        d.kills += 1; if (headshot) d.headshots += 1; if (distanceM >= 40) d.longshots += 1;
+        const uint32_t last = compRt.lastMasteryCredit[a];
+        d.usageMs += (last && now > last && now - last < 5000u) ? (now - last) : 1000;
+        compRt.lastMasteryCredit[a] = now;
+    }
+    if (eligibleMastery && g_parazitClassMastery.integer && !killerBot) {
+        const int c = CompClassId(a);
+        const int64_t pts = parazit::progression::ClassMasteryCredit(compRt.classFarm[a][c],
+            static_cast<parazit::progression::PlayerClass>(c), {0, 1}, now, true, false);
+        if (pts > 0) ++compRt.classDelta[a][c].combat;
+    }
+}
+void G_ParazitCompetitiveOnObjective(gentity_t* actor, int objectiveEvent) {
+    if (!actor || !actor->client) return;
+    const int slot = actor - g_entities;
+    if (slot < 0 || slot >= MAX_CLIENTS) return;
+    const std::uint32_t now = static_cast<std::uint32_t>(level.time > 0 ? level.time : 0);
+    const bool bot = (actor->r.svFlags & SVF_BOT) != 0;
+    (void)bot;
+    const bool defense = objectiveEvent == PARAZIT_FUNNY_OBJECTIVE_CAPTURE;
+    const bool lastMinuteObjective = g_timelimit.integer > 0 &&
+        (level.time - level.startTime) / 1000 >= g_timelimit.integer * 60 - 60;
+    if (g_parazitPlayOfTheGame.integer && cvars::gameState.ivalue == GS_PLAYING) {
+        parazit::comp::Highlight h;
+        h.timeMs = now; h.slot = slot; h.team = actor->client->sess.sessionTeam;
+        h.classId = CompClassId(slot); h.objectives = 1; h.defense = defense;
+        h.lastMinute = lastMinuteObjective; h.objective = true;
+        h.player = actor->client->pers.netname; h.action = objectiveEvent == PARAZIT_FUNNY_OBJECTIVE_DESTROYED ? "objective destruction" :
+            objectiveEvent == PARAZIT_FUNNY_OBJECTIVE_CAPTURE ? "objective capture" : "objective pickup";
+        h.weapon = h.action;
+        h.points = parazit::comp::PlayOfGameScore(0, 0, false, true, defense, false, 0, false, lastMinuteObjective, h.classId);
+        h.reason = parazit::comp::PlayOfGameReason(h);
+        if (h.points > 0) compRt.play.Add(h);
+        CompTimelinePush(lastMinuteObjective ? parazit::comp::TimelineType::LastMinuteObjective :
+            parazit::comp::TimelineType::Objective, slot, -1, h.points, objectiveEvent, h.action);
+    }
+    if (g_parazitClassMastery.integer && !bot) {
+        const int c = CompClassId(slot);
+        const int64_t pts = parazit::progression::ClassMasteryCredit(compRt.classFarm[slot][c],
+            static_cast<parazit::progression::PlayerClass>(c), {4, 1}, now, true, false);
+        if (pts > 0) ++compRt.classDelta[slot][c].objectives;
+    }
+}
+void G_ParazitCompetitiveOnSupport(gentity_t* actor, int kind, int amount) {
+    if (!actor || !actor->client) return;
+    const int slot = actor - g_entities;
+    if (slot < 0 || slot >= MAX_CLIENTS || amount <= 0) return;
+    const std::uint32_t now = static_cast<std::uint32_t>(level.time > 0 ? level.time : 0);
+    if (g_parazitMatchTimeline.integer)
+        CompTimelinePush(parazit::comp::TimelineType::Support, slot, -1, kind, amount,
+            kind == 1 ? "revive" : kind == 2 ? "healing" : "support");
+    if (g_parazitClassMastery.integer && !(actor->r.svFlags & SVF_BOT)) {
+        const int c = CompClassId(slot);
+        const int64_t pts = parazit::progression::ClassMasteryCredit(compRt.classFarm[slot][c],
+            static_cast<parazit::progression::PlayerClass>(c), {kind, amount}, now, true, false);
+        if (pts > 0) {
+            if (kind == 1) compRt.classDelta[slot][c].revives += amount;
+            else if (kind == 2) compRt.classDelta[slot][c].healing += amount;
+            else compRt.classDelta[slot][c].ammoSupport += amount;
+        }
+    }
+}
+void G_ParazitCompetitiveRoundEnd(int winningTeam, int status) {
+    (void)winningTeam; (void)status;
+    if (parazit::g_database && parazit::g_database->isOpened() && trap_Cvar_VariableIntegerValue("g_parazitPersistentStats")) {
+        for (int slot = 0; slot < level.maxclients && slot < MAX_CLIENTS; ++slot) {
+            const int user = parazit::authenticatedPlayerId(slot);
+            if (!user) continue;
+            auto& wd = compRt.weaponDelta[slot];
+            if (g_parazitWeaponMastery.integer && !wd.weapon.empty() &&
+                (wd.kills || wd.deaths || wd.headshots || wd.longshots || wd.usageMs)) {
+                parazit::progression::MasteryUpdate update;
+                update.weapon = wd.weapon; update.kills = wd.kills; update.deaths = wd.deaths;
+                update.headshots = wd.headshots; update.longshots = wd.longshots; update.usageMs = wd.usageMs;
+                parazit::g_database->recordWeaponMastery(user, update);
+            }
+            if (g_parazitClassMastery.integer) {
+                for (int c = 0; c < 5; ++c) {
+                    const auto& cd = compRt.classDelta[slot][c];
+                    if (cd.combat || cd.revives || cd.healing || cd.ammoSupport || cd.objectives || cd.defense || cd.recon)
+                        parazit::g_database->recordClassMastery(user, static_cast<parazit::progression::PlayerClass>(c), cd);
+                }
+            }
+            if (g_parazitMatchReport.integer) {
+                const auto* cl = g_entities[slot].client;
+                if (cl) {
+                    int shots = 0, hits = 0;
+                    for (int w = 0; w < WS_MAX; ++w) { shots += cl->sess.aWeaponStats[w].atts; hits += cl->sess.aWeaponStats[w].hits; }
+                    parazit::g_database->recordPersonalReport(user, level.rawmapname ? level.rawmapname : "",
+                        cl->sess.sessionTeam, cl->sess.kills, cl->sess.deaths, 0, cl->sess.headshots,
+                        shots, hits, cl->pers.roundAwards.engineerObjectives, 0, 0, 0,
+                        wd.kills * 10, static_cast<int64_t>(time(nullptr)));
+                }
+            }
+        }
+    }
+    if (g_parazitMatchTimeline.integer) CompTimelinePush(parazit::comp::TimelineType::MatchFinish, -1, -1, 0, 0, level.rawmapname ? level.rawmapname : "");
+    if (g_parazitPlayOfTheGame.integer) {
+        const auto* best = compRt.play.Best();
+        if (best) {
+            const int replay = parazit::comp::ClampReplayDuration(g_parazitReplayDuration.integer);
+            const std::string text = parazit::comp::PlayOfGameText(*best, replay);
+            G_Printf("[PARAZIT-4.2] %s\n", text.c_str());
+            CompBroadcast(text);
+            CompTimelinePush(parazit::comp::TimelineType::PlayOfGame, best->slot, -1, best->points, 0, parazit::comp::PlayOfGameReason(*best));
+        }
+    }
+    if (g_parazitMatchReport.integer) {
+        for (int slot = 0; slot < level.maxclients && slot < MAX_CLIENTS; ++slot) {
+            if (!g_entities[slot].client || (g_entities[slot].r.svFlags & SVF_BOT)) continue;
+            const int user = parazit::authenticatedPlayerId(slot);
+            if (!user || !parazit::g_database) continue;
+            std::string report;
+            if (parazit::g_database->readRecentReport(user, report)) CompPrint(slot, report);
+        }
+    }
+}
+void G_ParazitCompetitiveStatus() {
+    const auto* best = compRt.play.Best();
+    G_Printf("[PARAZIT-4.2] features POTG=%d replay=%d mode=%d wm=%d cm=%d timeline=%d events=%d potg=%s report=%d perf=%d web=%d battlefield=%d\n",
+        g_parazitPlayOfTheGame.integer, parazit::comp::ClampReplayDuration(g_parazitReplayDuration.integer),
+        g_parazitKillCamMode.integer, g_parazitWeaponMastery.integer, g_parazitClassMastery.integer,
+        g_parazitMatchTimeline.integer, compRt.play.timeline.count,
+        best ? parazit::comp::PlayOfGameReason(*best).c_str() : "none",
+        g_parazitMatchReport.integer, g_parazitPerformanceMonitor.integer, g_parazitWebStatsAdvanced.integer,
+        g_parazitDynamicBattlefield.integer);
+}
+
+
+bool G_ParazitCompetitiveChat(int slot, const char* text) {
+    if (!text || slot < 0 || slot >= MAX_CLIENTS) return false;
+    std::string cmd(text);
+    while (!cmd.empty() && (cmd.front() == ' ' || cmd.front() == '\t')) cmd.erase(cmd.begin());
+    if (cmd.empty() || cmd[0] != '!') return false;
+    std::string name = cmd, args;
+    const auto sp = cmd.find(' ');
+    if (sp != std::string::npos) { name = cmd.substr(0, sp); args = cmd.substr(sp + 1); }
+    for (char& c : name) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + ('a' - 'A'));
+    const bool masteryCmd = name == "!mastery" || name == "!weaponmastery";
+    const bool classCmd = name == "!classmastery";
+    const bool prestigeCmd = name == "!prestige";
+    const bool titlesCmd = name == "!titles";
+    const bool dailyCmd = name == "!daily" || name == "!dailyreward";
+    const bool timelineCmd = name == "!timeline" || name == "!matchtimeline";
+    const bool reportCmd = name == "!matchreport" || name == "!report";
+    const bool hudCmd = name == "!hudedit" || name == "!hud";
+    const bool crossCmd = name == "!crosshair";
+    const bool medicCmd = name == "!medic";
+    const bool scoreCmd = name == "!scoreboard" || name == "!sb";
+    if (!masteryCmd && !classCmd && !prestigeCmd && !titlesCmd && !dailyCmd && !timelineCmd &&
+        !reportCmd && !hudCmd && !crossCmd && !medicCmd && !scoreCmd) return false;
+    if (!g_entities[slot].client) return true;
+    const int user = parazit::authenticatedPlayerId(slot);
+    // Register first activity timestamp for daily active-play requirement.
+    if (!compRt.joinTimeMs[slot]) compRt.joinTimeMs[slot] = level.time;
+    if (cmd.empty()) return true;
+    if (masteryCmd) {
+        if (!g_parazitWeaponMastery.integer) { CompPrint(slot, "Weapon Mastery is disabled (g_parazitWeaponMastery)."); return true; }
+        if (!user || !parazit::g_database) { CompPrint(slot, "Weapon Mastery needs an authenticated player and persistent statistics."); return true; }
+        std::string weapon = args.empty() ? compRt.lastWeaponName[slot] : args;
+        if (weapon.empty()) weapon = "MP40";
+        parazit::progression::WeaponMasteryStats stats;
+        parazit::g_database->readWeaponMastery(user, weapon, stats);
+        std::vector<parazit::WeaponStatRow> rows;
+        if (parazit::g_database->readWeaponStats(user, rows, 64)) {
+            for (const auto& row : rows) if (!Q_stricmp(row.weapon.c_str(), weapon.c_str())) {
+                stats.kills = (std::max)(stats.kills, row.kills);
+                stats.headshots = (std::max)(stats.headshots, row.headshots);
+                stats.hits = (std::max)(stats.hits, row.hits);
+                stats.shots = (std::max)(stats.shots, row.shots);
+            }
+        }
+        CompPrint(slot, parazit::progression::WeaponMasteryText(weapon, stats, CompThresholds()));
+        return true;
+    }
+    if (classCmd) {
+        if (!g_parazitClassMastery.integer) { CompPrint(slot, "Class Mastery is disabled (g_parazitClassMastery)."); return true; }
+        if (!user || !parazit::g_database) { CompPrint(slot, "Class Mastery needs an authenticated player and persistent statistics."); return true; }
+        std::vector<parazit::progression::ClassMasteryStats> all;
+        parazit::g_database->readAllClassMastery(user, all);
+        const int current = CompClassId(slot);
+        for (int c = 0; c < static_cast<int>(parazit::progression::PlayerClass::Count); ++c)
+            CompPrint(slot, parazit::progression::ClassMasteryText(static_cast<parazit::progression::PlayerClass>(c), all[static_cast<std::size_t>(c)]));
+        CompPrint(slot, std::string("Current class: ") + parazit::progression::ClassName(static_cast<parazit::progression::PlayerClass>(current)));
+        return true;
+    }
+    if (prestigeCmd) {
+        if (!g_parazitPrestige.integer) { CompPrint(slot, "Prestige 2.0 display is disabled (g_parazitPrestige)."); return true; }
+        if (!user || !parazit::g_database) { CompPrint(slot, "Prestige requires an authenticated player."); return true; }
+        parazit::PlayerTotals totals; parazit::PlayerMeta meta;
+        parazit::g_database->readPlayerTotals(user, totals); parazit::g_database->readPlayerMeta(user, meta);
+        parazit::progression::PrestigeState state;
+        state.current = meta.prestige;
+        state.maxLevel = (std::clamp)(g_parazitPrestigeMaxLevel.integer, 1, 99);
+        state.progressPoints = totals.values[parazit::PlayerTotals::Kills];
+        int step = trap_Cvar_VariableIntegerValue("g_parazitRankStep");
+        if (step <= 0) step = 100;
+        CompPrint(slot, parazit::progression::PrestigeText(state, step));
+        CompPrint(slot, "Claim with parazit_profile_prestige when a cycle is complete (cosmetic only).");
+        return true;
+    }
+    if (titlesCmd) {
+        if (!g_parazitPlayerTitles.integer) { CompPrint(slot, "Player Titles are disabled (g_parazitPlayerTitles)."); return true; }
+        if (!user || !parazit::g_database) { CompPrint(slot, "Player Titles require an authenticated player."); return true; }
+        parazit::PlayerTotals totals; parazit::PlayerMeta meta; parazit::PlayerRecords records;
+        parazit::g_database->readPlayerTotals(user, totals); parazit::g_database->readPlayerMeta(user, meta);
+        parazit::g_database->readPlayerRecords(user, records);
+        parazit::progression::TitleUnlockFacts facts;
+        facts.prestige = meta.prestige;
+        facts.kills = totals.values[parazit::PlayerTotals::Kills];
+        facts.headshots = totals.values[parazit::PlayerTotals::Headshots];
+        facts.playMs = totals.values[parazit::PlayerTotals::PlayMs];
+        facts.objectives = totals.values[parazit::PlayerTotals::Objectives];
+        facts.revenges = records.bestKillstreak;
+        std::vector<parazit::progression::ClassMasteryStats> cms;
+        parazit::g_database->readAllClassMastery(user, cms);
+        for (const auto& cm : cms) {
+            facts.revives += cm.revives;
+            facts.supportActions += cm.ammoSupport + cm.healing;
+            facts.engineerObjectives += cm.objectives;
+            facts.longshots += 0; (void)cm.recon;
+        }
+        if (!args.empty()) {
+            std::string sub = args;
+            while (!sub.empty() && sub.front() == ' ') sub.erase(sub.begin());
+            if (sub == "clear") { parazit::g_database->selectTitle(user, ""); CompPrint(slot, "Title cleared."); return true; }
+            if (sub.rfind("set ", 0) == 0) sub = sub.substr(4);
+            const auto id = parazit::progression::TitleFromKey(sub);
+            if (id == parazit::progression::TitleId::None) { CompPrint(slot, "Unknown title key. Use !titles list."); return true; }
+            if (!parazit::progression::ValidateTitleSelection(id, facts)) { CompPrint(slot, "Title not earned or not allowed."); return true; }
+            parazit::g_database->unlockTitle(user, parazit::progression::TitleKey(id), static_cast<int64_t>(time(nullptr)));
+            parazit::g_database->selectTitle(user, parazit::progression::TitleText(id));
+            CompPrint(slot, std::string("Selected title: ") + parazit::progression::TitleText(id));
+            return true;
+        }
+        CompPrint(slot, "Player titles (earned only; select with !titles set <key> or !titles clear):");
+        for (int i = 1; i < static_cast<int>(parazit::progression::TitleId::Count); ++i) {
+            const auto id = static_cast<parazit::progression::TitleId>(i);
+            CompPrint(slot, std::string(parazit::progression::TitleEarned(id, facts) ? "[EARNED] " : "[locked] ") +
+                parazit::progression::TitleKey(id) + " - " + parazit::progression::TitleText(id));
+        }
+        return true;
+    }
+    if (scoreCmd) {
+        if (!g_parazitAdvancedScoreboard.integer) { CompPrint(slot, "Advanced scoreboard is disabled (g_parazitAdvancedScoreboard)."); return true; }
+        parazit::comp::ScoreboardPage page = parazit::comp::ScoreboardPage::Standard;
+        std::string pageArg = args;
+        while (!pageArg.empty() && pageArg.front() == ' ') pageArg.erase(pageArg.begin());
+        for (int p = 0; p < static_cast<int>(parazit::comp::ScoreboardPage::Count); ++p) {
+            const auto candidate = static_cast<parazit::comp::ScoreboardPage>(p);
+            if (pageArg == parazit::comp::ScoreboardPageName(candidate)) { page = candidate; break; }
+        }
+        const int viewerTeam = g_entities[slot].client ? g_entities[slot].client->sess.sessionTeam : 0;
+        std::vector<parazit::comp::ScoreboardRow> rows;
+        for (int i = 0; i < level.maxclients && i < MAX_CLIENTS; ++i) {
+            const auto* cl = g_entities[i].client;
+            if (!cl || !g_entities[i].inuse) continue;
+            const int team = cl->sess.sessionTeam;
+            if (team != parazit::progression::TeamAxis && team != parazit::progression::TeamAllies) continue;
+            parazit::comp::ScoreboardRow row;
+            row.slot = i; row.name = cl->pers.netname; row.kills = cl->sess.kills; row.deaths = cl->sess.deaths;
+            row.headshots = cl->sess.headshots; row.classId = CompClassId(i);
+            row.objectives = cl->pers.roundAwards.engineerObjectives;
+            row.revives = compRt.classDelta[i][static_cast<std::size_t>(row.classId)].revives;
+            int hits = 0, shots = 0;
+            for (int w = 0; w < WS_MAX; ++w) { hits += cl->sess.aWeaponStats[w].hits; shots += cl->sess.aWeaponStats[w].atts; }
+            row.accuracy = shots > 0 ? (std::clamp)(hits * 100 / shots, 0, 100) : 0;
+            if (parazit::g_database && parazit::g_database->isOpened()) {
+                const int user = parazit::authenticatedPlayerId(i);
+                if (user) {
+                    parazit::PlayerMeta meta;
+                    if (parazit::g_database->readPlayerMeta(user, meta)) row.prestige = meta.prestige;
+                }
+            }
+            rows.push_back(row);
+        }
+        parazit::comp::SortScoreboard(rows, viewerTeam, page);
+        CompPrint(slot, std::string("Advanced scoreboard - page ") + parazit::comp::ScoreboardPageName(page) +
+            " (" + std::to_string(rows.size()) + " players)");
+        for (std::size_t i = 0; i < rows.size() && i < 10; ++i) {
+            const auto& r = rows[i];
+            char buf[220];
+            std::snprintf(buf, sizeof(buf), "%d. %s^7  K %d D %d A %d  Acc %d%%  HS %d  Obj %d  Rev %d  Prestige %d",
+                static_cast<int>(i + 1), CompSafe(r.name, 28).c_str(), r.kills, r.deaths, r.assists,
+                r.accuracy, r.headshots, r.objectives, r.revives, r.prestige);
+            CompPrint(slot, buf);
+        }
+        return true;
+    }
+    if (medicCmd) {
+        if (!g_parazitAdvancedMedic.integer) { CompPrint(slot, "Advanced Medic indicators are disabled (g_parazitAdvancedMedic)."); return true; }
+        auto* self = &g_entities[slot];
+        const auto* cl = self->client;
+        const int team = cl->sess.sessionTeam;
+        if (cvars::gameState.ivalue != GS_PLAYING || (team != parazit::progression::TeamAxis && team != parazit::progression::TeamAllies) ||
+            (self->r.svFlags & SVF_BOT) || self->health <= 0) {
+            CompPrint(slot, "Medic request is available only to living human players in a live round.");
+            return true;
+        }
+        if (compRt.lastMedicRequest[slot] > 0 && level.time - compRt.lastMedicRequest[slot] < 5000) {
+            CompPrint(slot, "Medic request cooldown active (5s).");
+            return true;
+        }
+        compRt.lastMedicRequest[slot] = level.time;
+        const int maxHealth = 100;
+        const int rangeUnits = (std::clamp)(g_parazitMedicIndicatorRange.integer, 200, 5000);
+        int notified = 0;
+        for (int i = 0; i < level.maxclients && i < MAX_CLIENTS; ++i) {
+            auto* other = &g_entities[i];
+            if (!other->inuse || !other->client || i == slot) continue;
+            if (other->client->sess.sessionTeam != team || other->client->sess.playerType != 1 || other->health <= 0) continue;
+            const int dist = static_cast<int>(Distance(self->r.currentOrigin, other->r.currentOrigin));
+            if (dist > rangeUnits) continue;
+            const auto indicator = parazit::comp::EvaluateMedicIndicator(self->health, maxHealth, dist, true, true, false, true, true);
+            if (!indicator.valid) continue;
+            char buf[220];
+            std::snprintf(buf, sizeof(buf), "MEDIC REQUEST: %s is %s (%d HP) at %dm", cl->pers.netname,
+                parazit::comp::MedicSeverityName(indicator.severity), (std::clamp)(self->health, 0, 999),
+                indicator.distanceM);
+            CompPrint(i, buf);
+            ++notified;
+        }
+        const int state = self->health <= 25 ? 2 : self->health <= 50 ? 1 : 0;
+        CompPrint(slot, std::string("Medic request sent (") + parazit::comp::MedicSeverityName(state) + "), " +
+            std::to_string(notified) + " nearby medic(s) notified.");
+        return true;
+    }
+    if (dailyCmd) {
+        if (!g_parazitDailyLoginRewards.integer) { CompPrint(slot, "Daily login rewards are disabled (g_parazitDailyLoginRewards)."); return true; }
+        if (!user || !parazit::g_database) { CompPrint(slot, "Daily rewards require an authenticated player."); return true; }
+        const int64_t now = static_cast<int64_t>(time(nullptr));
+        const int minSeconds = (std::clamp)(g_parazitDailyMinPlaySeconds.integer, 0, 86400);
+        const int played = (std::max)(0, (level.time - compRt.joinTimeMs[slot]) / 1000);
+        parazit::progression::DailyClaimResult out;
+        const bool ok = parazit::g_database->claimDailyLogin(user, now, played, out);
+        if (!ok) { CompPrint(slot, "Daily reward claim unavailable."); return true; }
+        if (out.claimed) {
+            CompPrint(slot, "Daily reward claimed: " + out.rewardText + " | streak " + std::to_string(out.streak) +
+                " | cycle day " + std::to_string(out.cycleDay) + "/7 (cosmetic only)");
+        } else if (out.duplicate) {
+            CompPrint(slot, "Daily reward already claimed today (UTC). Streak " + std::to_string(out.streak));
+        } else if (out.rollbackRejected) {
+            CompPrint(slot, "Daily reward rejected: clock rollback detected.");
+        } else {
+            CompPrint(slot, "Daily reward needs " + std::to_string(minSeconds) + "s active playtime today (current " + std::to_string(played) + "s).");
+        }
+        return true;
+    }
+    if (timelineCmd) {
+        if (!g_parazitMatchTimeline.integer) { CompPrint(slot, "Match timeline is disabled (g_parazitMatchTimeline)."); return true; }
+        const auto events = compRt.play.timeline.Ordered();
+        CompPrint(slot, "Match timeline (" + std::to_string(events.size()) + " events, newest last; showing up to 8):");
+        const size_t start = events.size() > 8 ? events.size() - 8 : 0;
+        for (size_t i = start; i < events.size(); ++i) {
+            const auto& e = events[i];
+            char buf[220];
+            std::snprintf(buf, sizeof(buf), "%u.%03u %s %s %s", e.timeMs / 1000, e.timeMs % 1000,
+                parazit::comp::TimelineName(e.type), e.actor.c_str(), e.detail.c_str());
+            CompPrint(slot, buf);
+        }
+        return true;
+    }
+    if (reportCmd) {
+        if (!g_parazitMatchReport.integer) { CompPrint(slot, "Personal match reports are disabled (g_parazitMatchReport)."); return true; }
+        if (!user || !parazit::g_database) { CompPrint(slot, "Match report requires an authenticated player."); return true; }
+        std::string report;
+        if (parazit::g_database->readRecentReport(user, report)) CompPrint(slot, report);
+        else {
+            const auto* cl = g_entities[slot].client;
+            parazit::comp::PersonalMatchReport r;
+            r.map = level.rawmapname ? level.rawmapname : "unknown";
+            r.team = cl->sess.sessionTeam; r.kills = cl->sess.kills; r.deaths = cl->sess.deaths;
+            r.headshots = cl->sess.headshots; r.classId = CompClassId(slot);
+            for (int w = 0; w < WS_MAX; ++w) { r.shots += cl->sess.aWeaponStats[w].atts; r.hits += cl->sess.aWeaponStats[w].hits; }
+            CompPrint(slot, parazit::comp::PersonalReportText(r));
+        }
+        return true;
+    }
+    if (hudCmd) {
+        CompPrint(slot, "HUD Editor (optional, local): use client cvars cg_parazitHudEditor 1, existing g_hud* position/scale/opacity/alignment cvars, reset per element or all; client-side only, never forced by PRZAC.");
+        CompPrint(slot, "Elements: health, xp, ammo, weaponstats, killfeed, chat, objectives, compass, notifications, damagedirection, aibanner, crosshair; safe bounds and grid snapping apply.");
+        return true;
+    }
+    if (crossCmd) {
+        CompPrint(slot, "Crosshair Editor (optional, local): cg_parazitCrosshairEditor 1 plus cg_crosshairSize/Alpha/Color/Health, cg_parazitCrosshairThickness/Outline/Gap/Dot; no aim assistance.");
+        return true;
+    }
+    return true;
+}
+
+
+// PARAZIT-Mod 4.2.0 per-frame server systems: performance monitor, dynamic
+// battlefield broadcasts, cinematic spectator rotation and weapon HUD updates.
+void G_ParazitCompetitiveOnFrame() {
+    const std::uint32_t now = static_cast<std::uint32_t>(level.time > 0 ? level.time : trap_Milliseconds());
+
+    // Performance monitor: bounded ring, never allocates on the hot path.
+    if (g_parazitPerformanceMonitor.integer && now >= compRt.nextPerfMs) {
+        const int interval = (std::clamp)(g_parazitPerformanceIntervalMs.integer, 1000, 60000);
+        compRt.nextPerfMs = now + static_cast<std::uint32_t>(interval);
+        const auto metrics = parazit::ReadProcessMetrics();
+        const auto& pd = parazit::perf::Data();
+        parazit::comp::PerfSample sample;
+        sample.timeMs = now;
+        sample.frameTimeUs = static_cast<int>(pd.gameplayFrame.percentileMs(95) * 1000.0);
+        sample.cpuPermille = static_cast<int>(metrics.cpuPercent * 10.0);
+        sample.rssKb = static_cast<int>(metrics.rssMb * 1024.0);
+        sample.snapshotBytes = static_cast<int>((std::min)(pd.network.intervalBytes, static_cast<uint64_t>(0x7fffffff)));
+        sample.players = level.numConnectedClients;
+        int bots = 0;
+        for (int i = 0; i < level.maxclients && i < MAX_CLIENTS; ++i)
+            if (g_entities[i].inuse && (g_entities[i].r.svFlags & SVF_BOT)) ++bots;
+        sample.bots = bots;
+        sample.entities = level.num_entities;
+        sample.reliableQueued = compRt.reliableInWindow;
+        sample.dbQueue = 0;
+        sample.aiBusy = false;
+        if (g_parazitPerformanceRetention.integer > 0 && g_parazitPerformanceRetention.integer < parazit::comp::PerfMonitor::Capacity) {
+            // Bounded ring keeps the most recent Capacity samples regardless; smaller
+            // retention is honoured by the summary command window.
+            (void)g_parazitPerformanceRetention.integer;
+        }
+        compRt.perf.Add(sample);
+        const std::string summary = compRt.perf.Summary();
+        G_Printf("[PARAZIT-PERF] %s\n", summary.c_str());
+        if (sample.frameTimeUs > g_parazitPerformanceWarnFrameUs.integer * 1000 ||
+            sample.rssKb > g_parazitPerformanceWarnRssKb.integer)
+            G_Printf("[PARAZIT-PERF] WARNING frame_p95=%dus rss=%dKB threshold frame=%dus rss=%dKB\n",
+                sample.frameTimeUs, sample.rssKb, g_parazitPerformanceWarnFrameUs.integer * 1000,
+                g_parazitPerformanceWarnRssKb.integer);
+    }
+
+    // Dynamic battlefield: deterministic plan clamped to map support and budget.
+    if (g_parazitDynamicBattlefield.integer) {
+        if (now >= compRt.nextBattlefieldMs) {
+            compRt.nextBattlefieldMs = now + 5000;
+            parazit::comp::BattlefieldConfig cfg;
+            cfg.weatherMode = (std::clamp)(trap_Cvar_VariableIntegerValue("g_parazitWeather"), 0, 2);
+            cfg.intensity = g_parazitWeatherIntensity.integer;
+            cfg.fog = g_parazitBattlefieldFog.integer;
+            cfg.smoke = g_parazitBattlefieldSmoke.integer;
+            cfg.thunderChance = g_parazitBattlefieldThunder.integer;
+            cfg.ambientSounds = g_parazitBattlefieldAmbientSounds.integer ? 1 : 0;
+            cfg.lightTransitions = g_parazitBattlefieldLightTransitions.integer ? 1 : 0;
+            cfg.quality = 1;
+            const auto plan = parazit::comp::PlanBattlefield(cfg);
+            const int weather = plan.rain ? 1 : plan.snow ? 2 : 0;
+            const std::uint32_t sig = static_cast<std::uint32_t>(weather * 1000000 + plan.intensity * 10000 +
+                plan.fog * 100 + plan.smoke) ^ (static_cast<std::uint32_t>(plan.thunderChance) << 24) ^
+                (plan.lightTransitions ? 0x80000000u : 0u);
+            if (sig != compRt.lastBattlefieldSig || compRt.lastBattlefieldSentMs == 0 ||
+                now - compRt.lastBattlefieldSentMs >= 15000u || now < compRt.lastBattlefieldSentMs) {
+                if (G_ParazitCompetitiveAllowEffect(true)) {
+                    trap_SendServerCommand(-1, va("parazitBattlefield %d %d %d %d %d %d %d",
+                        weather, plan.intensity, plan.fog, plan.smoke, cfg.quality, plan.thunderChance,
+                        plan.lightTransitions ? 1 : 0));
+                    compRt.lastBattlefieldSig = sig;
+                    compRt.lastBattlefieldSentMs = now;
+                    compRt.battlefieldDisabledSent = false;
+                }
+            }
+        }
+    } else if (!compRt.battlefieldDisabledSent) {
+        trap_SendServerCommand(-1, "parazitBattlefield 0 0 0 0 1 0 0");
+        compRt.lastBattlefieldSig = 0xffffffffu;
+        compRt.battlefieldDisabledSent = true;
+    }
+
+    // Cinematic spectator: server-side rotation among alive players.
+    if (g_parazitCinematicSpectator.integer && now >= compRt.nextCinematicMs) {
+        const int interval = (std::clamp)(g_parazitCinematicInterval.integer, 5, 60);
+        compRt.nextCinematicMs = now + static_cast<std::uint32_t>(interval * 1000);
+        std::array<int, 64> candidates{};
+        int count = 0;
+        for (int i = 0; i < level.maxclients && i < MAX_CLIENTS; ++i) {
+            const auto* cl = g_entities[i].client;
+            if (!cl || !g_entities[i].inuse || g_entities[i].health <= 0) continue;
+            const int team = cl->sess.sessionTeam;
+            if (team != parazit::progression::TeamAxis && team != parazit::progression::TeamAllies) continue;
+            if (count < 64) candidates[static_cast<std::size_t>(count++)] = i;
+        }
+        if (count > 0) {
+            for (int i = 0; i < level.maxclients && i < MAX_CLIENTS; ++i) {
+                auto* cl = g_entities[i].client;
+                if (!cl || !g_entities[i].inuse || (g_entities[i].r.svFlags & SVF_BOT)) continue;
+                if (cl->sess.sessionTeam != TEAM_SPECTATOR) continue;
+                const int current = cl->sess.spectatorState == SPECTATOR_FOLLOW ? cl->sess.spectatorClient : -1;
+                const int target = parazit::comp::PickCinematicTarget(candidates, count, current,
+                    compRt.cinematicSeed++, g_parazitCinematicObjectiveFocus.integer != 0);
+                if (target < 0 || target == current) continue;
+                if (!parazit::comp::SpectatorTargetAllowed(i, target, g_entities[target].client->sess.sessionTeam,
+                        TEAM_SPECTATOR, g_entities[target].health > 0, true, false, false, false)) continue;
+                cl->sess.spectatorState = SPECTATOR_FOLLOW;
+                cl->sess.spectatorClient = target;
+                CompPrint(i, std::string("Cinematic spectator: following ") + g_entities[target].client->pers.netname +
+                    " (auto-rotate " + std::to_string(interval) + "s)");
+            }
+        }
+    } else if (!g_parazitCinematicSpectator.integer) {
+        compRt.nextCinematicMs = 0;
+    }
+
+    // Weapon statistics HUD: server-authoritative values sent periodically.
+    // Live Web Statistics 2.0: escaped static snapshot refreshed every 15s.
+    if (g_parazitWebStatsAdvanced.integer && now >= compRt.nextWebStatsMs) {
+        compRt.nextWebStatsMs = now + 15000;
+        char home[512] = {};
+        char game[128] = {};
+        trap_Cvar_VariableStringBuffer("fs_homepath", home, sizeof(home));
+        trap_Cvar_VariableStringBuffer("fs_game", game, sizeof(game));
+        if (home[0]) {
+            std::string dir = home;
+            if (game[0]) dir += std::string("/") + game;
+            std::vector<std::vector<std::string>> rows;
+            rows.push_back({"Player", "Team", "Class", "Kills", "Deaths", "Accuracy", "Prestige"});
+            for (int i = 0; i < level.maxclients && i < MAX_CLIENTS; ++i) {
+                const auto* cl = g_entities[i].client;
+                if (!cl || !g_entities[i].inuse) continue;
+                const int team = cl->sess.sessionTeam;
+                if (team != parazit::progression::TeamAxis && team != parazit::progression::TeamAllies) continue;
+                int hits = 0, shots = 0;
+                for (int w = 0; w < WS_MAX; ++w) { hits += cl->sess.aWeaponStats[w].hits; shots += cl->sess.aWeaponStats[w].atts; }
+                const int acc = shots > 0 ? (std::clamp)(hits * 100 / shots, 0, 100) : 0;
+                int prestige = 0;
+                const int user = parazit::authenticatedPlayerId(i);
+                if (user && parazit::g_database && parazit::g_database->isOpened()) {
+                    parazit::PlayerMeta meta;
+                    if (parazit::g_database->readPlayerMeta(user, meta)) prestige = meta.prestige;
+                }
+                rows.push_back({CompSafe(cl->pers.netname, 32),
+                    team == parazit::progression::TeamAxis ? "Axis" : "Allies",
+                    parazit::progression::ClassName(static_cast<parazit::progression::PlayerClass>(CompClassId(i))),
+                    std::to_string(cl->sess.kills), std::to_string(cl->sess.deaths), std::to_string(acc) + "%",
+                    std::to_string(prestige)});
+            }
+            char header[256];
+            std::snprintf(header, sizeof(header), "XPSave status / %s / %d connected",
+                level.rawmapname ? level.rawmapname : "unknown", level.numConnectedClients);
+            const std::string html = parazit::comp::WebStatsPage("PARAZIT-Mod Live Statistics",
+                parazit::comp::WebStatsTable(header, rows), false);
+            std::ofstream out(dir + "/parazit-webstats.html", std::ios::binary | std::ios::trunc);
+            if (out) out << html;
+        }
+    }
+
+    if (g_parazitWeaponStatsHUD.integer && now >= compRt.nextWeaponHudMs) {
+        compRt.nextWeaponHudMs = now + 2000;
+        if (parazit::g_database && parazit::g_database->isOpened()) {
+            const auto thresholds = CompThresholds();
+            for (int slot = 0; slot < level.maxclients && slot < MAX_CLIENTS; ++slot) {
+                const auto* cl = g_entities[slot].client;
+                if (!cl || !(g_entities[slot].inuse) || (g_entities[slot].r.svFlags & SVF_BOT)) continue;
+                const int user = parazit::authenticatedPlayerId(slot);
+                if (!user) continue;
+                std::vector<parazit::WeaponStatRow> rows;
+                if (!parazit::g_database->readWeaponStats(user, rows, 1) || rows.empty()) continue;
+                parazit::progression::WeaponMasteryStats stats;
+                parazit::g_database->readWeaponMastery(user, rows[0].weapon, stats);
+                stats.kills = rows[0].kills; stats.headshots = rows[0].headshots;
+                stats.hits = rows[0].hits; stats.shots = rows[0].shots;
+                std::string text = parazit::comp::WeaponStatsHudText(rows[0].weapon, stats, thresholds);
+                for (char& c : text) if (c == ' ') c = '_';
+                trap_SendServerCommand(slot, va("parazitWeaponHud \"%s\"", CompSafe(text, 180).c_str()));
+            }
+        }
+    }
 }

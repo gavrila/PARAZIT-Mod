@@ -865,6 +865,15 @@ void CG_EffectParse( const char *effectstr )
 // PARAZIT 3.5.0 Dynamic Weather: server broadcasts parazitWeather <0|1|2>.
 // The effect reuses the existing atmospheric particle system and map trace
 // data; incompatible maps without a sky/tracemap remain unaffected.
+static int parazitBattlefieldIntensity = 100;
+static int parazitBattlefieldQuality = 1;
+void CG_ParazitSetBattlefield( int weather, int intensity, int fog, int smoke, int quality ) {
+	(void)fog; (void)smoke; // ET static map fog/smoke are map-owned; plan values remain server-side
+	if( weather < 0 || weather > 2 ) weather = 0;
+	parazitBattlefieldIntensity = intensity < 0 ? 0 : intensity > 100 ? 100 : intensity;
+	parazitBattlefieldQuality = quality < 0 ? 0 : quality > 2 ? 2 : quality;
+	CG_ParazitSetWeather( weather );
+}
 void CG_ParazitSetWeather( int type ) {
 	if( type == 1 ) {
 		CG_EffectParse( "T=RAIN,B=5 10,C=0.5,G=0.5 2,BV=50 50,GV=200 200,W=1 2,D=1000" );
@@ -897,6 +906,12 @@ void CG_AddAtmosphericEffects()
 #endif // ATM_NEW
 
 	max = cg_atmosphericEffects.value < 1 ? (int)(cg_atmosphericEffects.value * cg_atmFx.numDrops) : cg_atmFx.numDrops;
+	{
+		const float qualityScale = parazitBattlefieldQuality == 0 ? 0.5f : parazitBattlefieldQuality == 1 ? 0.75f : 1.0f;
+		const float density = (parazitBattlefieldIntensity / 100.f) * qualityScale;
+		max = (int)(max * density);
+		if (max < 0) max = 0;
+	}
 	if( CG_EffectGustCurrent( currvec, &currweight, &currnum ) )
 		CG_EffectGust();			// Recalculate gust parameters
 

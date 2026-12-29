@@ -215,14 +215,27 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitAnnouncer` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Original round-ready announcer; requires announcer enabled. |
 | `cg_parazitArtilleryAlert` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Friendly artillery warning banner. |
 | `cg_parazitCinematicDeathCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Cinematic death camera styling. |
+| `cg_parazitCrosshairDot` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitCrosshairEditor` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitCrosshairGap` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitCrosshairOutline` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitCrosshairThickness` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitDamageDirectionFade` | `300` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitDamageDirectionScale` | `1.0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitDamageDirectionStyle` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitDisguiseStatus` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Own disguise active/lost label. |
+| `cg_parazitDynamicBattlefieldQuality` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitDynamiteVariant` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | 0 stock, 1 brown bundle, 2 red-brown bundle; unarmed only. |
 | `cg_parazitExplosionDetail` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra explosion detail. |
 | `cg_parazitHeadshotLabel` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show a text label on headshot hit markers (0 off, 1 on). |
 | `cg_parazitHeadshotSound` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Headshot sound preference. |
 | `cg_parazitHelmetPhysics` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Optional cosmetic helmet tumble and damped bounce (0: stock, 1: enhanced). |
+| `cg_parazitHudEditor` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitImpactEffects` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra bullet impact detail. |
 | `cg_parazitKillCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Private death camera; server authorization required. |
+| `cg_parazitKillCamExtended` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitKillCamSkip` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitKillCamSlowMo` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitKillDetails` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Kill details display. |
 | `cg_parazitKillFeedAnim` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Animated kill feed. |
 | `cg_parazitKillFeedAnimTime` | `200` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `200` | Kill feed animation duration in ms. |
@@ -242,9 +255,15 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitSpectatorInfo` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show followed-player information overlay while spectating (0 off, 1 on). |
 | `cg_parazitSupportCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Support request inset. |
 | `cg_parazitSuppression` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Visual suppression from nearby hostile impacts. |
+| `cg_parazitSuppressionScale` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitTacticalPing` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Display authorized friendly tactical ping markers and their chat notices (0: off, 1: on). |
 | `cg_parazitTracerHD` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Optional original high-definition tracer gradient; stock tracer visibility rules and dimensions remain unchanged. |
 | `cg_parazitWeaponRecoil` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Enhanced local view recoil. |
+| `cg_parazitWeaponStatsHUD` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitWeaponStatsHUDOpacity` | `85` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitWeaponStatsHUDScale` | `1.0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitWeaponStatsHUDX` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
+| `cg_parazitWeaponStatsHUDY` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitWoundEffects` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Enhanced wound visuals; requires cg_showblood. |
 | `cg_parazitWoundIntensity` | `100` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `100` | Wound intensity 25-200 percent. |
 | `cg_parazitWoundMinInterval` | `80` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `80` | Wound throttle 40-500 ms. |

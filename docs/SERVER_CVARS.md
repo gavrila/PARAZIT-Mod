@@ -253,6 +253,8 @@ Latched settings take effect after a restart.
 | `g_parazitAchPlaytimeHours` | `10` | `10` | Profile 2.0 achievement threshold: lifetime playtime hours (1-100000). |
 | `g_parazitAchPrestige` | `1` | `1` | Profile 2.0 achievement threshold: claimed prestige levels (1-100). |
 | `g_parazitAchWins` | `25` | `25` | Profile 2.0 achievement threshold: lifetime match wins (1-1000000). |
+| `g_parazitAdvancedMedic` | `0` | `0` | Enable !medic request routing to nearby same-team medics with severity/distance indicators (0 off, 1 on). |
+| `g_parazitAdvancedScoreboard` | `0` | `0` | Enable server-side !scoreboard sorted pages (0 off, 1 on). |
 | `g_parazitAIAdmin` | `0` | `1` | Enable read-only AI status and reset console commands (0 off, 1 on); never model-issued commands. |
 | `g_parazitAIArguments` | `0` | `1` | Enable rate-limited rival banter/drama reactions (0 off, 1 on). |
 | `g_parazitAIAssistant` | `0` | `1` (latched) | Private Game Assistant: 0 off, 1 verified help, 2 experimental bounded local model selection (loopback only); map restart required. |
@@ -318,6 +320,11 @@ Latched settings take effect after a restart.
 | `g_parazitAuditLog` | `0` | `0` | Append structured audit records to parazit-audit.jsonl and SQLite (0 off, 1 on). |
 | `g_parazitBalanceMinPlayers` | `2` | `2` | Minimum human players before smart team balance acts (2-64). |
 | `g_parazitBalanceUseElo` | `0` | `0` | Use ranked ELO instead of session K/D for warmup skill balance (0 off, 1 on). |
+| `g_parazitBattlefieldAmbientSounds` | `0` | `0` | Enable ambient battlefield sound plan flag (0/1; uses existing audio system only). |
+| `g_parazitBattlefieldFog` | `0` | `0` | Dynamic battlefield fog plan value 0-100 (map-support bounded; static ET map fog remains). |
+| `g_parazitBattlefieldLightTransitions` | `0` | `0` | Enable dynamic light transition plan flag on supported maps (0/1). |
+| `g_parazitBattlefieldSmoke` | `0` | `0` | Dynamic battlefield smoke plan value 0-100 (map-support bounded). |
+| `g_parazitBattlefieldThunder` | `0` | `0` | Dynamic battlefield thunder chance percent during rain (0-100). |
 | `g_parazitBestKill` | `0` | `1` | Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay. |
 | `g_parazitBestKillCriteria` | `3` | `3` | Best Kill score: 1 distance in approximate metres, 2 confirmed headshot (100 points), 3 both. Other values select no winner. Changing settings resets the highlight. |
 | `g_parazitBleedDamage` | `2` | `2` | Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer. |
@@ -329,9 +336,18 @@ Latched settings take effect after a restart.
 | `g_parazitBounty` | `0` | `1` | Optional live human kill-streak bounty announcements and rewards (0: off, 1: on). |
 | `g_parazitBountyMinStreak` | `5` | `5` | Minimum human kill streak for becoming a bounty target (1-100). |
 | `g_parazitBountyXP` | `5` | `5` | Battle Sense points for claiming a bounty (0-100). |
+| `g_parazitCinematicInterval` | `12` | `12` | Cinematic spectator rotation interval in seconds (5-60; default 12). |
+| `g_parazitCinematicObjectiveFocus` | `1` | `1` | Bias cinematic spectator target rotation toward objective activity (0 off, 1 on). |
+| `g_parazitCinematicSpectator` | `0` | `0` | Enable server-side cinematic spectator rotation among alive players (0 off, 1 on). |
 | `g_parazitClans` | `0` | `0` | Record clan tag match statistics for authenticated players (0 off, 1 on). |
+| `g_parazitClassMastery` | `0` | `0` | Track per-class mastery activities for all five classes (0 off, 1 on). |
 | `g_parazitCPR` | `0` | `1` | Enable /cpr for Medics to revive eligible teammates at the cost of a full class charge (0: off, 1: on). |
+| `g_parazitCrashProtection` | `1` | `1` | Enable intermission entry/exit diagnostics and hardened transition guards (0 off, 1 on; default 1). |
+| `g_parazitCrosshairEditor` | `0` | `0` | Server flag documenting client crosshair editor availability; no aim assistance. |
+| `g_parazitDailyLoginRewards` | `0` | `0` | Enable UTC daily login cosmetic rewards with streak and 7-day cycle (0 off, 1 on). |
+| `g_parazitDailyMinPlaySeconds` | `300` | `300` | Active playtime required before claiming the daily reward (0-86400; default 300). |
 | `g_parazitDailyReward` | `0` | `0` | Battle Sense XP reward for claiming a completed daily challenge (0-100). |
+| `g_parazitDamageDirection` | `0` | `0` | Server-side enable flag for client damage direction indicator settings (0 off, 1 on). |
 | `g_parazitDestructibles` | `0` | `0` | Enable/repair damage handling for compatible destructible map props (0 off, 1 on). |
 | `g_parazitDiscordEvents` | `0` | `0` | Bitmask of events sent to the Discord webhook (1 kill, 2 join, 4 leave, 8 match start, 16 match end, 32 chat, 64 audit). |
 | `g_parazitDiscordMaxRetries` | `3` | `3` | Maximum Discord webhook retries for rate limits and transient failures (0-10). |
@@ -339,6 +355,7 @@ Latched settings take effect after a restart.
 | `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
 | `g_parazitDiscordThreadName` | `empty` | `empty` | Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters). |
 | `g_parazitDiscordWebhook` | `empty` | `server-private.cfg` | Private Discord webhook URL. Leave empty in the public template; set only in server-private.cfg. |
+| `g_parazitDynamicBattlefield` | `0` | `0` | Broadcast bounded dynamic battlefield weather/effect plan to clients (0 off, 1 on). |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
 | `g_parazitEloK` | `32` | `32` | ELO K-factor (1-128). |
 | `g_parazitEventLog` | `0` | `0` | Append structured event records to parazit-events.jsonl (0 off, 1 on). |
@@ -380,11 +397,13 @@ Latched settings take effect after a restart.
 | `g_parazitFunnyBotState` | `empty` | Engine or session state | Internal Funny Bot selector persistence state (recent history, last selections and PRNG continuation) used across map reloads; do not edit manually. |
 | `g_parazitGrenadeKickCooldown` | `500` | `500` | Minimum milliseconds between kicks of the same hand grenade (0-5000). |
 | `g_parazitGrenadeThrowback` | `0` | `1` | Enable the throwback command for live hand grenades in reach and line of sight. Requires g_canisterKick. |
+| `g_parazitHudEditor` | `0` | `0` | Server flag for client HUD editor preview/grid mode (client cvar cg_parazitHudEditor required). |
 | `g_parazitInjuries` | `0` | `1` | Master enable for optional arm/leg hit injuries (0: off, 1: on). Off by default. |
 | `g_parazitInjuryDuration` | `10000` | `10000` | Body-injury duration in milliseconds (clamped to 1000-30000). |
 | `g_parazitInjuryMaxDuration` | `30000` | `30000` | Per-injury maximum duration despite repeated hits (clamped to 1000-60000 and never below g_parazitInjuryDuration). |
 | `g_parazitInjuryMinDamage` | `20` | `20` | Minimum post-mitigation direct arm/leg hit damage that can cause an injury (clamped to 1-100). |
 | `g_parazitKillCam` | `1` | `1` | Enable a short private post-death camera from the attacker's client-visible snapshot (0: off, 1: on). No historic replay or spectator view is sent. |
+| `g_parazitKillCamMode` | `1` | `1` | Kill Cam 3.0 mode threshold: 0 disables, 1 attacker view, 2 extended metadata, 3 cinematic when load allows. |
 | `g_parazitKillstreakEvery` | `5` | `5` | Killstreak interval for configured bonus XP (1-100). |
 | `g_parazitKillstreakXP` | `0` | `0` | Bonus Battle Sense XP at each killstreak interval; 0 disables. |
 | `g_parazitLastStand` | `0` | `1` | Optional once-per-spawn survival at 1 HP after an eligible lethal firearm body hit (0: off, 1: on). No invulnerability. |
@@ -394,25 +413,42 @@ Latched settings take effect after a restart.
 | `g_parazitLMSAnnounce` | `0` | `0` | Announce the Last Man Standing survivor and optionally reward XP (0 off, 1 on). |
 | `g_parazitLMSRewardXP` | `5` | `5` | Battle Sense XP reward for surviving as Last Man Standing (0-100). |
 | `g_parazitMapRating` | `0` | `0` | Enable per-player map ratings via rate/maprating commands (0 off, 1 on). |
+| `g_parazitMasteryBotProgress` | `0` | `0` | Allow mastery progress from bot-involved kills (0 off default, 1 on; anti-farm pair limits always apply). |
+| `g_parazitMasteryThresholds` | `250,1000,3000,8000,18000,40000` | `250,1000,3000,8000,18000,40000` | Six ascending comma-separated mastery point thresholds for Silver..PARAZIT Master. |
 | `g_parazitMatchHistoryLimit` | `200` | `200` | Maximum latest finished matches retained per authenticated account; nonpositive uses 200, clamped to 10-2000. |
+| `g_parazitMatchReport` | `0` | `0` | Store and display personal match report summaries at round end and via !report (0 off, 1 on). |
+| `g_parazitMatchTimeline` | `0` | `0` | Record bounded chronological match timeline events for !timeline (0 off, 1 on). |
+| `g_parazitMedicIndicatorRange` | `1500` | `1500` | Medic request notification range in world units (200-5000; default 1500). |
 | `g_parazitMultiView` | `0` | `1` | Enable optional private spectator MultiView (0: off, 1: on). Free spectators with permission to view both teams; maximum four views, slots 0-31. |
 | `g_parazitMultiViewAuto` | `0` | `1` | Automatically maintain up to four private cameras for each authorized human free spectator (0: manual, 1: persistent automatic). Requires g_parazitMultiView 1. Refills vacant views once per second; global maximum 32; manual removal refills while enabled. |
 | `g_parazitMVP` | `0` | `1` | Announce the highest-scoring human player at live match end (0: off, 1: on). |
 | `g_parazitNemesis` | `0` | `1` | Optional repeated-opponent kill announcements and rewards (0: off, 1: on). |
 | `g_parazitNemesisKills` | `3` | `3` | Human kills of the same opponent that trigger nemesis status (2-100 per map). |
 | `g_parazitNemesisXP` | `2` | `2` | Battle Sense points for reaching the nemesis threshold (0-100). |
+| `g_parazitNetworkEffectBudget` | `40` | `40` | Maximum non-essential effect broadcasts per second under network optimization (1-200; default 40). |
+| `g_parazitNetworkOptimization` | `0` | `0` | Enable reliable reply rate limiting and non-essential effect budgets (0 off, 1 on). |
 | `g_parazitNotifyAssist` | `1` | `1` | Show kill-assist notifications to eligible assistants while retaining XP and statistics (1: on, 0: notifications off). |
 | `g_parazitNotifyFirstBlood` | `1` | `1` | Show the first-blood announcement/sound while retaining first-blood state (1: on, 0: announcement off). |
 | `g_parazitNotifyMultikill` | `1` | `1` | Show existing multikill announcements/stats while retaining tracking (1: on, 0: announcement off). |
 | `g_parazitNotifyStreak` | `1` | `1` | Show existing kill-streak announcements while retaining streak tracking and map records (1: on, 0: announcement off). |
 | `g_parazitObjectiveCam` | `1` | `1` | Enable the native Limbo objective camera (0: off, 1: on). Clients also control this view with cg_parazitObjectiveCam. |
+| `g_parazitPerformanceIntervalMs` | `5000` | `5000` | Performance sample interval in milliseconds (1000-60000; default 5000). |
+| `g_parazitPerformanceMonitor` | `0` | `0` | Sample bounded server performance ring and log summaries/warnings (0 off, 1 on). |
+| `g_parazitPerformanceRetention` | `120` | `120` | Requested performance retention samples (30-120; default 120). |
+| `g_parazitPerformanceWarnFrameUs` | `50000` | `50000` | Performance warning threshold for frame p95 in microseconds (default 50000). |
+| `g_parazitPerformanceWarnRssKb` | `900000` | `900000` | Performance warning threshold for process RSS in kilobytes (default 900000). |
 | `g_parazitPerfStats` | `0` | `0` | Write periodic process/server performance samples to parazit-perf.jsonl (0 off, 1 on). |
 | `g_parazitPlayerReports` | `0` | `1` | Enable authenticated player reports with private review, persistent rate limits and 90-day history (0: off, 1: on). Grant B/reportReview only to trusted moderators. |
+| `g_parazitPlayerTitles` | `0` | `0` | Enable earned-only cosmetic player titles (0 off, 1 on). |
+| `g_parazitPlayOfTheGame` | `0` | `0` | Record match highlights and announce Play of the Game summary/replay plan (0 off, 1 on). |
+| `g_parazitPrestige` | `0` | `0` | Enable Prestige 2.0 status display and badge text in competitive commands (0 off, 1 on; cosmetic only). |
+| `g_parazitPrestigeMaxLevel` | `99` | `99` | Maximum Prestige level shown/accepted by 4.2.0 commands (1-99; default 99). |
 | `g_parazitRandomEventDuration` | `30` | `30` | Duration of each random event in seconds, clamped to 5-300. |
 | `g_parazitRandomEventInterval` | `180` | `180` | Seconds between random events, clamped to 60-3600. |
 | `g_parazitRandomEvents` | `0` | `0` | Enable timed random events; 0 disables and 1 enables. |
 | `g_parazitRandomEventTypes` | `1023` | `0` | Bitmask 1-1023: 1 low gravity, 2 speed, 4 combined, 8 knife party, 16 sniper war, 32 panzer madness, 64 unlimited ammo, 128 headshot only, 256 random weapon, 512 double XP; default 1023 enables all. |
 | `g_parazitRanked` | `0` | `0` | Record ELO changes from completed matches for authenticated players (0 off, 1 on). |
+| `g_parazitReplayDuration` | `10` | `10` | Bounded highlight replay duration in seconds (8-12; default 10). |
 | `g_parazitRevengeXP` | `1` | `1` | Battle Sense points for a revenge kill (0-100). |
 | `g_parazitRotationUseRating` | `0` | `0` | Include player map ratings in weighted automatic rotation (0 off, 1 on). |
 | `g_parazitSandbags` | `0` | `1` | Allow living Engineers to deploy limited temporary destructible sandbags on open ground (0: off, 1: on). |
@@ -428,8 +464,12 @@ Latched settings take effect after a restart.
 | `g_parazitSquadXP` | `2` | `2` | Battle Sense XP awarded to nearby squadmates (0-100). |
 | `g_parazitSuspiciousStats` | `0` | `1` | Enable private, non-punitive classic SMG review statistics (0: off, 1: on). Grant B/evidenceReview to trusted moderators; no automatic actions. |
 | `g_parazitTacticalPing` | `0` | `1` | Enable team-only tactical pings from server-traced map surfaces using the voice chat system (0: off, 1: on). |
+| `g_parazitWeaponMastery` | `0` | `0` | Track per-weapon mastery points, kills, headshots, longshots, accuracy and usage (0 off, 1 on). |
 | `g_parazitWeaponMelee` | `0` | `1` | Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics. |
+| `g_parazitWeaponStatsHUD` | `0` | `0` | Send server-authoritative weapon mastery HUD line to authenticated players (0 off, 1 on). |
 | `g_parazitWeather` | `0` | `0` | Broadcast dynamic weather to compatible maps (0 off, 1 rain, 2 snow). |
+| `g_parazitWeatherIntensity` | `50` | `50` | Dynamic battlefield precipitation intensity percent (0-100; default 50). |
+| `g_parazitWebStatsAdvanced` | `0` | `0` | Write escaped static parazit-webstats.html snapshot every 15s for webadmin /stats (0 off, 1 on). |
 | `g_parazitWeeklyReward` | `0` | `0` | Battle Sense XP reward for claiming a completed weekly challenge (0-100). |
 | `g_password` | `none` | `server-private.cfg` | set password for connecting clients. |
 | `g_pickAnyWeapon` | `0` | `1` | allow players to pick up any weapon regardless of class. |

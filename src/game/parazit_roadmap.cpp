@@ -34,6 +34,7 @@
 #include <game/parazit_globals.h>
 #include <game/parazit_roadmap.h>
 #include <game/parazit_roadmap_rules.h>
+#include <game/g_parazit.h>
 #include <game/parazit_discord.h>
 #include <game/parazit_discord_rules.h>
 #include <game/parazit_sysinfo.h>
@@ -260,12 +261,14 @@ void onFrame() {
     ++frameCount;
     ReportEventLogFailures();
     const int now = level.time;
+    const bool dynamicBattlefield = CvarInt("g_parazitDynamicBattlefield") != 0;
     const int weather = parazit::roadmap::WeatherType(CvarInt("g_parazitWeather"));
-    if ((weather != lastWeatherSent || now >= nextWeatherSend) && g_gametype.integer >= 0) {
-        if (weather != lastWeatherSent || weather != 0) {
+    if (!dynamicBattlefield && (weather != lastWeatherSent || now >= nextWeatherSend) && g_gametype.integer >= 0) {
+        const bool changed = weather != lastWeatherSent;
+        if ((changed || weather != 0) && (!changed || G_ParazitCompetitiveAllowEffect(false))) {
             trap_SendServerCommand(-1, va("parazitWeather %d", weather));
+            lastWeatherSent = weather;
         }
-        lastWeatherSent = weather;
         nextWeatherSend = now + 15000;
     }
     if (discordService) {
@@ -324,8 +327,10 @@ void onClientSpawn(gentity_t* ent) {
     if (!ent || !ent->client || (ent->r.svFlags & SVF_BOT)) return;
     const int slot = ent - g_entities;
     if (slot < 0 || slot >= level.maxclients) return;
-    const int weather = parazit::roadmap::WeatherType(CvarInt("g_parazitWeather"));
-    trap_SendServerCommand(slot, va("parazitWeather %d", weather));
+    if (CvarInt("g_parazitDynamicBattlefield") == 0) {
+        const int weather = parazit::roadmap::WeatherType(CvarInt("g_parazitWeather"));
+        trap_SendServerCommand(slot, va("parazitWeather %d", weather));
+    }
 }
 
 void onPlayerKilled(gentity_t* attacker, gentity_t* victim, int mod) {

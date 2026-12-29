@@ -719,6 +719,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			G_UpdateLastKill(attacker);
 			G_AddMultiKill(attacker);
 			G_ParazitCombatKill(attacker, self);
+			G_ParazitCompetitiveOnKill(attacker, self, meansOfDeath, headshot != qfalse,
+				static_cast<int>(Distance(attacker->r.currentOrigin, self->r.currentOrigin)));
 			G_ParazitRecordBestKill(attacker, self, inflictor, meansOfDeath, headshot);
 			if (cvars::gameState.ivalue == GS_PLAYING && (attacker->r.svFlags & SVF_BOT) == 0) {
 				auto& awards = attacker->client->pers.roundAwards;
@@ -763,7 +765,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 			
 			// Send custom death notification to victim (includes if they were revenged and attacker's HP)
 			int attackerHP = attacker->health;
-			const qboolean allowKillCam = (qboolean)(g_parazitKillCam.integer &&
+			const qboolean allowKillCam = (qboolean)(g_parazitKillCam.integer && g_parazitKillCamMode.integer > 0 &&
                 cvars::gameState.ivalue == GS_PLAYING &&
                 self->client->pers.connected == CON_CONNECTED &&
                 attacker->client->pers.connected == CON_CONNECTED && attacker->health > 0 &&
@@ -772,9 +774,10 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
                 (attacker->client->sess.sessionTeam == TEAM_AXIS || attacker->client->sess.sessionTeam == TEAM_ALLIES) &&
                 !OnSameTeam(attacker, self));
 			trap_SendServerCommand(self->s.number,
-				va("xdeath %d %d %d %d %d", attacker->s.number, isRevenge ? 1 : 0, attackerHP,
+				va("xdeath %d %d %d %d %d %d %d %d", attacker->s.number, isRevenge ? 1 : 0, attackerHP,
 					allowKillCam ? 1 : 0,
-					OnSameTeam(attacker, self) ? -1 : (int)(Distance(attacker->r.currentOrigin, self->r.currentOrigin) * 0.0254f + 0.5f)));
+					OnSameTeam(attacker, self) ? -1 : (int)(Distance(attacker->r.currentOrigin, self->r.currentOrigin) * 0.0254f + 0.5f),
+					meansOfDeath, headshot ? 1 : 0, g_parazitKillCamMode.integer));
 
 			if( g_gametype.integer == GT_WOLF_LMS ) {
 				if( level.firstbloodTeam == -1 )

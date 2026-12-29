@@ -662,6 +662,46 @@ vmCvar_t        g_parazitAICommentatorComeback;
 vmCvar_t        g_parazitAICommentatorPotm;
 vmCvar_t        g_parazitAICommentatorSummary;
 vmCvar_t        g_parazitAICommentatorCooldown;
+vmCvar_t        g_parazitPlayOfTheGame;
+vmCvar_t        g_parazitReplayDuration;
+vmCvar_t        g_parazitKillCamMode;
+vmCvar_t        g_parazitWeaponMastery;
+vmCvar_t        g_parazitClassMastery;
+vmCvar_t        g_parazitMasteryBotProgress;
+vmCvar_t        g_parazitMasteryThresholds;
+vmCvar_t        g_parazitCrashProtection;
+vmCvar_t        g_parazitNetworkOptimization;
+vmCvar_t        g_parazitNetworkEffectBudget;
+vmCvar_t        g_parazitAdvancedMedic;
+vmCvar_t        g_parazitMedicIndicatorRange;
+vmCvar_t        g_parazitCinematicSpectator;
+vmCvar_t        g_parazitCinematicInterval;
+vmCvar_t        g_parazitCinematicObjectiveFocus;
+vmCvar_t        g_parazitMatchTimeline;
+vmCvar_t        g_parazitPrestige;
+vmCvar_t        g_parazitPrestigeMaxLevel;
+vmCvar_t        g_parazitPlayerTitles;
+vmCvar_t        g_parazitDailyLoginRewards;
+vmCvar_t        g_parazitDailyMinPlaySeconds;
+vmCvar_t        g_parazitDamageDirection;
+vmCvar_t        g_parazitAdvancedScoreboard;
+vmCvar_t        g_parazitWeaponStatsHUD;
+vmCvar_t        g_parazitMatchReport;
+vmCvar_t        g_parazitWebStatsAdvanced;
+vmCvar_t        g_parazitPerformanceMonitor;
+vmCvar_t        g_parazitPerformanceIntervalMs;
+vmCvar_t        g_parazitPerformanceRetention;
+vmCvar_t        g_parazitPerformanceWarnFrameUs;
+vmCvar_t        g_parazitPerformanceWarnRssKb;
+vmCvar_t        g_parazitDynamicBattlefield;
+vmCvar_t        g_parazitWeatherIntensity;
+vmCvar_t        g_parazitBattlefieldFog;
+vmCvar_t        g_parazitBattlefieldSmoke;
+vmCvar_t        g_parazitBattlefieldThunder;
+vmCvar_t        g_parazitBattlefieldAmbientSounds;
+vmCvar_t        g_parazitBattlefieldLightTransitions;
+vmCvar_t        g_parazitHudEditor;
+vmCvar_t        g_parazitCrosshairEditor;
 vmCvar_t        g_parazitAIHumanGameplay;
 vmCvar_t        g_parazitAITacticalCommander;
 vmCvar_t        g_parazitAINaturalChat;
@@ -1042,6 +1082,46 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitAICommentatorPotm, "g_parazitAICommentatorPotm", "1", CVAR_ARCHIVE },
     { &g_parazitAICommentatorSummary, "g_parazitAICommentatorSummary", "1", CVAR_ARCHIVE },
     { &g_parazitAICommentatorCooldown, "g_parazitAICommentatorCooldown", "8000", CVAR_ARCHIVE },
+    { &g_parazitPlayOfTheGame, "g_parazitPlayOfTheGame", "0", CVAR_ARCHIVE },
+    { &g_parazitReplayDuration, "g_parazitReplayDuration", "10", CVAR_ARCHIVE },
+    { &g_parazitKillCamMode, "g_parazitKillCamMode", "1", CVAR_ARCHIVE },
+    { &g_parazitWeaponMastery, "g_parazitWeaponMastery", "0", CVAR_ARCHIVE },
+    { &g_parazitClassMastery, "g_parazitClassMastery", "0", CVAR_ARCHIVE },
+    { &g_parazitMasteryBotProgress, "g_parazitMasteryBotProgress", "0", CVAR_ARCHIVE },
+    { &g_parazitMasteryThresholds, "g_parazitMasteryThresholds", "250,1000,3000,8000,18000,40000", CVAR_ARCHIVE },
+    { &g_parazitCrashProtection, "g_parazitCrashProtection", "1", CVAR_ARCHIVE },
+    { &g_parazitNetworkOptimization, "g_parazitNetworkOptimization", "0", CVAR_ARCHIVE },
+    { &g_parazitNetworkEffectBudget, "g_parazitNetworkEffectBudget", "40", CVAR_ARCHIVE },
+    { &g_parazitAdvancedMedic, "g_parazitAdvancedMedic", "0", CVAR_ARCHIVE },
+    { &g_parazitMedicIndicatorRange, "g_parazitMedicIndicatorRange", "1500", CVAR_ARCHIVE },
+    { &g_parazitCinematicSpectator, "g_parazitCinematicSpectator", "0", CVAR_ARCHIVE },
+    { &g_parazitCinematicInterval, "g_parazitCinematicInterval", "12", CVAR_ARCHIVE },
+    { &g_parazitCinematicObjectiveFocus, "g_parazitCinematicObjectiveFocus", "1", CVAR_ARCHIVE },
+    { &g_parazitMatchTimeline, "g_parazitMatchTimeline", "0", CVAR_ARCHIVE },
+    { &g_parazitPrestige, "g_parazitPrestige", "0", CVAR_ARCHIVE },
+    { &g_parazitPrestigeMaxLevel, "g_parazitPrestigeMaxLevel", "99", CVAR_ARCHIVE },
+    { &g_parazitPlayerTitles, "g_parazitPlayerTitles", "0", CVAR_ARCHIVE },
+    { &g_parazitDailyLoginRewards, "g_parazitDailyLoginRewards", "0", CVAR_ARCHIVE },
+    { &g_parazitDailyMinPlaySeconds, "g_parazitDailyMinPlaySeconds", "300", CVAR_ARCHIVE },
+    { &g_parazitDamageDirection, "g_parazitDamageDirection", "0", CVAR_ARCHIVE },
+    { &g_parazitAdvancedScoreboard, "g_parazitAdvancedScoreboard", "0", CVAR_ARCHIVE },
+    { &g_parazitWeaponStatsHUD, "g_parazitWeaponStatsHUD", "0", CVAR_ARCHIVE },
+    { &g_parazitMatchReport, "g_parazitMatchReport", "0", CVAR_ARCHIVE },
+    { &g_parazitWebStatsAdvanced, "g_parazitWebStatsAdvanced", "0", CVAR_ARCHIVE },
+    { &g_parazitPerformanceMonitor, "g_parazitPerformanceMonitor", "0", CVAR_ARCHIVE },
+    { &g_parazitPerformanceIntervalMs, "g_parazitPerformanceIntervalMs", "5000", CVAR_ARCHIVE },
+    { &g_parazitPerformanceRetention, "g_parazitPerformanceRetention", "120", CVAR_ARCHIVE },
+    { &g_parazitPerformanceWarnFrameUs, "g_parazitPerformanceWarnFrameUs", "50000", CVAR_ARCHIVE },
+    { &g_parazitPerformanceWarnRssKb, "g_parazitPerformanceWarnRssKb", "900000", CVAR_ARCHIVE },
+    { &g_parazitDynamicBattlefield, "g_parazitDynamicBattlefield", "0", CVAR_ARCHIVE },
+    { &g_parazitWeatherIntensity, "g_parazitWeatherIntensity", "50", CVAR_ARCHIVE },
+    { &g_parazitBattlefieldFog, "g_parazitBattlefieldFog", "0", CVAR_ARCHIVE },
+    { &g_parazitBattlefieldSmoke, "g_parazitBattlefieldSmoke", "0", CVAR_ARCHIVE },
+    { &g_parazitBattlefieldThunder, "g_parazitBattlefieldThunder", "0", CVAR_ARCHIVE },
+    { &g_parazitBattlefieldAmbientSounds, "g_parazitBattlefieldAmbientSounds", "0", CVAR_ARCHIVE },
+    { &g_parazitBattlefieldLightTransitions, "g_parazitBattlefieldLightTransitions", "0", CVAR_ARCHIVE },
+    { &g_parazitHudEditor, "g_parazitHudEditor", "0", CVAR_ARCHIVE },
+    { &g_parazitCrosshairEditor, "g_parazitCrosshairEditor", "0", CVAR_ARCHIVE },
     { NULL, "parazit_aiAssistant", "0", CVAR_SERVERINFO | CVAR_ROM },
     { NULL, "parazit_aiHud", "0 0 0 -1 700", CVAR_SERVERINFO | CVAR_ROM },
     { &g_parazitAIHumanGameplay, "g_parazitAIHumanGameplay", "0", CVAR_ARCHIVE },
@@ -4268,9 +4348,16 @@ void BeginIntermission( void ) {
 	const char* winner = Info_ValueForKey(winnerInfo, "winner");
 	const int winningTeam = !strcmp(winner, "0") ? TEAM_AXIS :
 	                        !strcmp(winner, "1") ? TEAM_ALLIES : TEAM_FREE;
+	if (g_parazitCrashProtection.integer) {
+		G_Printf("[PARAZIT-CRASH] BeginIntermission enter map=%s state=%d time=%d clients=%d\n",
+			level.rawmapname ? level.rawmapname : "unknown", cvars::gameState.ivalue, level.time, level.numConnectedClients);
+	}
 	parazit::finishPlayerStatistics(winningTeam);
 	parazit::roadmap::onMatchFinished(winningTeam);
     cvars::gameState.set( GS_INTERMISSION );
+	if (g_parazitCrashProtection.integer)
+		G_Printf("[PARAZIT-CRASH] BeginIntermission state=%d map=%s\n", cvars::gameState.ivalue,
+			level.rawmapname ? level.rawmapname : "unknown");
 
 	FindIntermissionPoint();
 
@@ -4291,6 +4378,7 @@ void BeginIntermission( void ) {
 	G_LSFinalizeMap();			// Killing spree record
 	G_ParazitFunnyBotRoundEnd(winningTeam);
 	G_ParazitFunnyBotRecap();
+	G_ParazitCompetitiveRoundEnd(winningTeam, 0);
 	MVBegin();
 }
 
@@ -5537,6 +5625,7 @@ void G_RunFrame( int levelTime ) {
         parazit::perf::Scope timing(parazit::perf::Roadmap);
         parazit::roadmap::onFrame();
     }
+    { G_ParazitCompetitiveOnFrame(); }
 
     if (process.pendingReload) {
         // clear

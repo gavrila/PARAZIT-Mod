@@ -303,6 +303,26 @@ vmCvar_t cg_hitmarkerThickness;
 vmCvar_t cg_parazitHeadshotLabel;
 vmCvar_t cg_parazitSpectatorInfo;
 vmCvar_t cg_parazitAIAssistantHUD;
+vmCvar_t cg_parazitKillCamExtended;
+vmCvar_t cg_parazitKillCamSlowMo;
+vmCvar_t cg_parazitKillCamSkip;
+vmCvar_t cg_parazitDamageDirectionStyle;
+vmCvar_t cg_parazitDamageDirectionScale;
+vmCvar_t cg_parazitDamageDirectionFade;
+char cg_parazitWeaponHudText[192] = {0};
+vmCvar_t cg_parazitWeaponStatsHUD;
+vmCvar_t cg_parazitWeaponStatsHUDX;
+vmCvar_t cg_parazitWeaponStatsHUDY;
+vmCvar_t cg_parazitWeaponStatsHUDScale;
+vmCvar_t cg_parazitWeaponStatsHUDOpacity;
+vmCvar_t cg_parazitSuppressionScale;
+vmCvar_t cg_parazitDynamicBattlefieldQuality;
+vmCvar_t cg_parazitHudEditor;
+vmCvar_t cg_parazitCrosshairEditor;
+vmCvar_t cg_parazitCrosshairOutline;
+vmCvar_t cg_parazitCrosshairGap;
+vmCvar_t cg_parazitCrosshairThickness;
+vmCvar_t cg_parazitCrosshairDot;
 vmCvar_t cg_damageIndicator;
 vmCvar_t cg_damageIndicatorPalette;
 vmCvar_t cg_damageIndicatorOpacity;
@@ -659,6 +679,25 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitHeadshotLabel, "cg_parazitHeadshotLabel", "0", CVAR_ARCHIVE },
 	{ &cg_parazitSpectatorInfo, "cg_parazitSpectatorInfo", "0", CVAR_ARCHIVE },
     { &cg_parazitAIAssistantHUD, "cg_parazitAIAssistantHUD", "1", CVAR_ARCHIVE },
+    { &cg_parazitKillCamExtended, "cg_parazitKillCamExtended", "1", CVAR_ARCHIVE },
+    { &cg_parazitKillCamSlowMo, "cg_parazitKillCamSlowMo", "1", CVAR_ARCHIVE },
+    { &cg_parazitKillCamSkip, "cg_parazitKillCamSkip", "1", CVAR_ARCHIVE },
+    { &cg_parazitDamageDirectionStyle, "cg_parazitDamageDirectionStyle", "1", CVAR_ARCHIVE },
+    { &cg_parazitDamageDirectionScale, "cg_parazitDamageDirectionScale", "1.0", CVAR_ARCHIVE },
+    { &cg_parazitDamageDirectionFade, "cg_parazitDamageDirectionFade", "300", CVAR_ARCHIVE },
+    { &cg_parazitWeaponStatsHUD, "cg_parazitWeaponStatsHUD", "0", CVAR_ARCHIVE },
+    { &cg_parazitWeaponStatsHUDX, "cg_parazitWeaponStatsHUDX", "100", CVAR_ARCHIVE },
+    { &cg_parazitWeaponStatsHUDY, "cg_parazitWeaponStatsHUDY", "0", CVAR_ARCHIVE },
+    { &cg_parazitWeaponStatsHUDScale, "cg_parazitWeaponStatsHUDScale", "1.0", CVAR_ARCHIVE },
+    { &cg_parazitWeaponStatsHUDOpacity, "cg_parazitWeaponStatsHUDOpacity", "85", CVAR_ARCHIVE },
+    { &cg_parazitSuppressionScale, "cg_parazitSuppressionScale", "100", CVAR_ARCHIVE },
+    { &cg_parazitDynamicBattlefieldQuality, "cg_parazitDynamicBattlefieldQuality", "1", CVAR_ARCHIVE },
+    { &cg_parazitHudEditor, "cg_parazitHudEditor", "0", CVAR_ARCHIVE },
+    { &cg_parazitCrosshairEditor, "cg_parazitCrosshairEditor", "0", CVAR_ARCHIVE },
+    { &cg_parazitCrosshairOutline, "cg_parazitCrosshairOutline", "0", CVAR_ARCHIVE },
+    { &cg_parazitCrosshairGap, "cg_parazitCrosshairGap", "0", CVAR_ARCHIVE },
+    { &cg_parazitCrosshairThickness, "cg_parazitCrosshairThickness", "100", CVAR_ARCHIVE },
+    { &cg_parazitCrosshairDot, "cg_parazitCrosshairDot", "0", CVAR_ARCHIVE },
 	{ &cg_damageIndicator, "cg_damageIndicator", "0", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorPalette, "cg_damageIndicatorPalette", "0", CVAR_ARCHIVE },
 	{ &cg_damageIndicatorOpacity, "cg_damageIndicatorOpacity", "80", CVAR_ARCHIVE },

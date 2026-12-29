@@ -38,6 +38,7 @@ AI_OLLAMA
 AI_HYBRID
 HUMAN_AI
 AI_411_FEATURES
+ADVANCED_GAMEPLAY_4.2.0
 RELEASE_NOTES_4.1.1
 development/4.1.1-status
 development/4.0.1-hud-messages
@@ -66,6 +67,7 @@ _generated/registered-cvars
 :caption: Release history
 
 RELEASE_NOTES_4_0_0
+RELEASE_NOTES_4.2.0
 VISUAL_OVERVIEW_4_0_0
 _generated/changelog
 ```
@@ -101,5 +103,6 @@ development/4.1.0-windows-validation
 development/4.1.0-assistant-hud
 development/4.1.0-assistant-integration
 development/4.1.0-hud-configuration
+development/4.2.0-status
 WIKI_NAVIGATION
 ```

@@ -2989,6 +2989,34 @@ static void CG_DrawCrosshair(void) {
 	y = cg_crosshairY.integer;
 	CG_AdjustFrom640( &x, &y, &w, &h );
 
+	if (cg_parazitCrosshairEditor.integer) {
+		vec4_t color;
+		if (cg_crosshairHealth.integer) CG_ColorForHealth(color);
+		else { color[0] = cg.xhairColor[0]; color[1] = cg.xhairColor[1]; color[2] = cg.xhairColor[2]; color[3] = cg.xhairColor[3] > 0.f ? cg.xhairColor[3] : 1.f; }
+		const float size = (std::clamp)(cg_crosshairSize.value, 4.f, 80.f);
+		const float thick = (std::clamp)(size * 0.08f * (cg_parazitCrosshairThickness.value / 100.f), 1.f, 8.f);
+		const float gap = (std::clamp)(cg_parazitCrosshairGap.value, 0.f, 40.f);
+		const float arm = (std::max)(2.f, size * 0.35f);
+		const float cx = 320.f + cg_crosshairX.integer * 0.5f;
+		const float cy = 240.f + cg_crosshairY.integer * 0.5f;
+		vec4_t outline = {0.f, 0.f, 0.f, 0.7f * color[3]};
+		const float o = cg_parazitCrosshairOutline.integer ? 2.f : 0.f;
+		const auto bar = [&](float bx, float by, float bw, float bh) {
+			if (o > 0.f) CG_FillRect(bx - o, by - o, bw + 2.f * o, bh + 2.f * o, outline);
+			CG_FillRect(bx, by, bw, bh, color);
+		};
+		bar(cx - gap - arm, cy - thick * 0.5f, arm, thick); // left
+		bar(cx + gap, cy - thick * 0.5f, arm, thick);       // right
+		bar(cx - thick * 0.5f, cy - gap - arm, thick, arm); // top
+		bar(cx - thick * 0.5f, cy + gap, thick, arm);       // bottom
+		if (cg_parazitCrosshairDot.integer) {
+			const float dot = (std::max)(2.f, thick);
+			bar(cx - dot * 0.5f, cy - dot * 0.5f, dot, dot);
+		}
+		trap_R_SetColor(NULL);
+		return;
+	}
+
 	hShader = cgs.media.crosshairShader[ cg_drawCrosshair.integer % NUM_CROSSHAIRS ];
 	if (!hShader) {
 		trap_R_SetColor(NULL);
@@ -6563,7 +6591,7 @@ static void CG_DrawHitmarker() {
 // Asset-free, eight-sector incoming-damage cue. No attacker identity, position
 // or new network data: display only the existing local damage direction.
 static void CG_DrawDamageIndicator() {
-    if (!cg_damageIndicator.integer || !cg.damageIndicator.damage || cg.cameraMode ||
+    if (!cg_damageIndicator.integer || cg_parazitDamageDirectionStyle.integer == 2 || !cg.damageIndicator.damage || cg.cameraMode ||
         cg.renderingThirdPerson || cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView || cg.zoomedBinoc) return;
     const auto &ps = cg.snap->ps;
     if (ps.clientNum != cg.clientNum || ps.pm_type != PM_NORMAL || ps.stats[STAT_HEALTH] <= 0 ||
@@ -6573,7 +6601,13 @@ static void CG_DrawDamageIndicator() {
     const int age = cg.time - cg.damageIndicator.time;
     if (age < 0 || age >= duration) { cg.damageIndicator = {}; return; }
     const float opacity = parazit_hud::DamageIndicatorPercent(cg_damageIndicatorOpacity.integer, 0, 100) / 100.f;
-    const float alpha = opacity * Com_Clamp(0.f, 1.f, 2.f * (duration - age) / duration);
+    const int fadeMs = (std::clamp)(cg_parazitDamageDirectionFade.integer, 0, 2000);
+    float fadeAlpha = 2.f * (duration - age) / duration;
+    if (fadeMs > 0) {
+        if (age <= duration - fadeMs) fadeAlpha = 1.f;
+        else fadeAlpha = static_cast<float>(duration - age) / static_cast<float>(fadeMs);
+    }
+    const float alpha = opacity * Com_Clamp(0.f, 1.f, fadeAlpha);
     if (alpha <= 0.f) return;
     vec4_t color = {1.f, .28f, .22f, alpha};
     switch (cg_damageIndicatorPalette.integer) {
@@ -6584,7 +6618,8 @@ static void CG_DrawDamageIndicator() {
     }
     const float intensity = parazit_hud::DamageIndicatorPercent(cg_damageIndicatorIntensity.integer, 50, 200) / 100.f;
     const float strength = .8f + parazit_hud::DamageIndicatorPercent(cg.damageIndicator.damage, 1, 60) / 100.f;
-    const float size = intensity * strength;
+    const float distanceScale = (std::clamp)(cg_parazitDamageDirectionScale.value, 0.25f, 2.f);
+    const float size = intensity * strength * distanceScale;
     const int viewYaw = ANGLE2SHORT(cg.refdefViewAngles[YAW]) >> 8;
     const int sector = parazit_hud::DamageSector(cg.damageIndicator.sourceYaw, viewYaw);
     constexpr float dx[8] = {0.f, -.7071f, -1.f, -.7071f, 0.f, .7071f, 1.f, .7071f};
@@ -6595,6 +6630,7 @@ static void CG_DrawDamageIndicator() {
     constexpr float radius = 112.f;
     vec4_t outline = {0.f, 0.f, 0.f, alpha * .85f};
     for (int i = 0; i < 8; ++i) {
+        if (cg_parazitDamageDirectionStyle.integer == 0 && (i & 1) != 0) continue;
         if (sector >= 0 ? i != sector : (i & 1) != 0) continue;
         // Unknown/vertical damage appears as four equal dots, not a false direction.
         const int steps = sector >= 0 ? 2 : 0;
@@ -6679,7 +6715,9 @@ static void CG_DrawShellShock() {
 
 static void CG_DrawSuppression() {
     if (!CG_LocalSuppressionEligible()) { cg.suppression = {}; return; }
-    const float level = parazit::SuppressionLevel(cg.time, cg.suppression.time, cg.suppression.strength);
+    const float rawLevel = parazit::SuppressionLevel(cg.time, cg.suppression.time, cg.suppression.strength);
+    const float scale = (std::clamp)(cg_parazitSuppressionScale.value / 100.f, 0.25f, 1.5f);
+    const float level = (std::clamp)(rawLevel * scale, 0.f, 1.f);
     if (level <= 0.f) { cg.suppression = {}; return; }
     // Never stack two full edge effects during active shell shock.
     if ((cg_shellShockEffects.integer & 1) && cg.shellShock.expires > cg.time &&
@@ -6727,6 +6765,39 @@ static void CG_DrawSpectatorInfo( void ) {
 	CG_FillRect(x - 4, y - 3, width + 8, SMALLCHAR_HEIGHT + 6, background);
 	CG_FillRect(x - 4, y - 3, 2, SMALLCHAR_HEIGHT + 6, accent);
 	CG_DrawSmallStringColor(x, y, line, accent);
+}
+
+// PARAZIT-Mod 4.2.0 Weapon Statistics HUD + interactive HUD editor preview.
+// Position is normalized 0..100 (percent of the 640x480 HUD canvas), snapped to
+// a 5% grid while cg_parazitHudEditor is active.
+static void CG_DrawWeaponStatsHud( void ) {
+    if (cg_parazitHudEditor.integer) {
+        vec4_t grid = {0.35f, 0.75f, 1.f, 0.16f};
+        for (int i = 1; i < 20; ++i) CG_FillRect(i * 32.f, 0.f, 1.f, 480.f, grid);
+        for (int i = 1; i < 12; ++i) CG_FillRect(0.f, i * 40.f, 640.f, 1.f, grid);
+        vec4_t info = {0.95f, 0.85f, 0.55f, 0.9f};
+        CG_DrawStringExt(8, 8, "HUD EDITOR: cg_parazitWeaponStatsHUDX/Y (percent, 5% grid)", info, qfalse, qtrue, 6, 12, 64);
+    }
+    if (!cg_parazitWeaponStatsHUD.integer || !cg_parazitWeaponHudText[0] || cg.demoPlayback || cg.mvTotalClients > 0 || cg.showGameView) return;
+    float xPct = (std::clamp)(cg_parazitWeaponStatsHUDX.integer, 0, 100);
+    float yPct = (std::clamp)(cg_parazitWeaponStatsHUDY.integer, 0, 100);
+    if (cg_parazitHudEditor.integer) {
+        xPct = (std::round)(xPct / 5.f) * 5.f;
+        yPct = (std::round)(yPct / 5.f) * 5.f;
+    }
+    const float scale = (std::clamp)(cg_parazitWeaponStatsHUDScale.value, 0.5f, 2.f);
+    const float opacity = (std::clamp)(cg_parazitWeaponStatsHUDOpacity.integer, 0, 100) / 100.f;
+    const int cw = (std::max)(4, static_cast<int>(6.f * scale + 0.5f));
+    const int ch = (std::max)(8, static_cast<int>(12.f * scale + 0.5f));
+    const int maxChars = 180 / (std::max)(1, cw / 6);
+    const int x = static_cast<int>(xPct * 6.4f);
+    const int y = static_cast<int>(yPct * 4.8f);
+    const int textW = (std::min)(180, CG_DrawStrlen(cg_parazitWeaponHudText)) * cw;
+    vec4_t bg = {0.04f, 0.05f, 0.07f, 0.72f * opacity};
+    CG_FillRect(static_cast<float>(x) - 3.f, static_cast<float>(y) - 2.f,
+        static_cast<float>(textW) + 6.f, static_cast<float>(ch) + 4.f, bg);
+    vec4_t color = {0.92f, 0.94f, 1.f, opacity};
+    CG_DrawStringExt(x, y, cg_parazitWeaponHudText, color, qfalse, qtrue, cw, ch, maxChars);
 }
 
 static void CG_Draw2D( void ) {
@@ -6814,6 +6885,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawBleedingIndicator();
 				CG_DrawHitmarker();
 				CG_DrawDamageIndicator();
+				CG_DrawWeaponStatsHud();
 				CG_DrawPlayerStats();
 			}
 
@@ -7410,6 +7482,11 @@ bool CG_DrawSpectatorMultiView( void ) {
 
 bool CG_DrawKillCam( void ) {
     if (!cg.killCam.active) return false;
+    if (cg_parazitKillCamSkip.integer) {
+        cg.killCam = {};
+        trap_Cvar_Set("cg_parazitKillCamSkip", "0");
+        return false;
+    }
     if (!cg.snap || !cg_parazitKillCam.integer ||
         !PARAZIT_DeathCameraLive(cg.time, cg.killCam.start) ||
         cg.killCam.clientNum < 0 || cg.killCam.clientNum >= MAX_CLIENTS ||
@@ -7457,7 +7534,8 @@ bool CG_DrawKillCam( void ) {
 
     // Optional presentation only: narrow the existing inset smoothly, never
     // expand its field of view, extend the event or request more snapshots.
-    const float progress = PARAZIT_DeathCameraProgress(cg.time, cg.killCam.start);
+    float progress = PARAZIT_DeathCameraProgress(cg.time, cg.killCam.start);
+    if (cg_parazitKillCamSlowMo.integer) progress = (std::clamp)(progress * 0.65f, 0.f, 1.f);
     if (cg_parazitCinematicDeathCam.integer) {
         refdef.fov_x *= PARAZIT_DeathCameraFovScale(progress);
         refdef.fov_y = RAD2DEG(2.f * atan2(refdef.height * tan(DEG2RAD(refdef.fov_x / 2.f)), refdef.width));
@@ -7468,6 +7546,10 @@ bool CG_DrawKillCam( void ) {
     vec4_t foreground = {1, 1, 1, .95f};
     CG_DrawSmallStringColor(static_cast<int>(x) + 32, static_cast<int>(y) - 14, "KILL CAM", shade);
     CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) - 15, "KILL CAM", foreground);
+    if (cg_parazitKillCamExtended.integer) {
+        CG_DrawSmallStringColor(static_cast<int>(x) + 33, static_cast<int>(y) + 108,
+            cg_parazitKillCamSlowMo.integer ? "KILL CAM 3.0 - ATTACKER VIEW - SLOW MOTION - SKIP" : "KILL CAM 3.0 - ATTACKER VIEW - SKIP", foreground);
+    }
     if (cg_parazitCinematicDeathCam.integer) {
         vec4_t accent = {.92f, .68f, .28f, .95f};
         CG_FillRect(x, y + 120.f, 160.f, 3.f, shade);

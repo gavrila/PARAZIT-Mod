@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="PLAY OF THE GAME & KILL CAM 3.0 - clearly labeled mockup">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101722"/><stop offset="1" stop-color="#1a2636"/></linearGradient></defs>
+<rect width="1200" height="360" fill="url(#g)"/>
+<rect x="0" y="0" width="1200" height="10" fill="#f2b134"/>
+<rect x="870" y="28" width="300" height="34" rx="6" fill="#5a1f24" stroke="#ff6b6b"/>
+<text x="1020" y="51" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#ffd6d6">MOCKUP - NOT A GAMEPLAY SCREENSHOT</text>
+<text x="50" y="86" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="800" fill="#ffffff">PLAY OF THE GAME & KILL CAM 3.0</text>
+<text x="50" y="124" font-family="Segoe UI,Arial,sans-serif" font-size="20" fill="#f2b134">Bounded highlights, intermission summary and extended attacker feedback</text>
+<rect x="36" y="150" width="1128" height="176" rx="10" fill="#0b1119" stroke="#2b3a4d"/>
+<text x="50" y="190" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#dce7f5">PLAY OF THE GAME: Hero | Medic | MP40 | Last-minute objective completion | K 3 HS 2 OBJ 1 | 12s</text><text x="50" y="224" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#dce7f5">KILL CAM 3.0: K98 | headshot | 65m | attacker HP 42 | attacker | slow-motion | skip</text><text x="50" y="258" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#dce7f5">Kill Cam 3.0 extends the existing client Kill Cam with optional slow-motion and skip.</text><text x="50" y="292" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#dce7f5">Highlight replay is a bounded summary/plan; no fabricated 3D video engine is claimed.</text>
+<text x="50" y="346" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#8fa3ba">PARAZIT-Mod 4.2.0 - Advanced Gameplay &amp; Competitive Experience - promotional mockup, not test evidence</text>
+</svg>
