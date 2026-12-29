@@ -68,7 +68,7 @@ int main() {
     assert(WeaponLevelForPoints(th.points[5] + 1) == MasteryLevel::ParazitMaster);
     assert(MasteryProgressPercent(th.points[5]) == 100);
     const auto wmText = WeaponMasteryText("MP40", ws);
-    assert(wmText.find("mastery") != std::string::npos && wmText.find("Acc 50%") != std::string::npos);
+    assert(wmText.find("mastery") != std::string::npos && wmText.find("Acc 50 pct") != std::string::npos);
     AntiFarmState farm;
     assert(!MasteryKillEligible(farm, 1, 1, TeamAxis, false, false, false, false, false, false, 60000, 1000)); // self kill
     assert(!MasteryKillEligible(farm, 1, 2, TeamAxis, false, false, false, false, true, false, 60000, 1000)); // spectator/warmup
@@ -201,7 +201,7 @@ int main() {
     const auto report = PersonalReportText(pr);
     assert(report.find("MATCH REPORT [radar]") != std::string::npos && report.find("acc n/a") != std::string::npos);
     pr.shots = 100; pr.hits = 55;
-    assert(PersonalReportText(pr).find("acc 55%") != std::string::npos);
+    assert(PersonalReportText(pr).find("acc 55 pct") != std::string::npos);
 
     // 20. Dynamic battlefield plan respects map capability, quality budgets.
     BattlefieldConfig bc; bc.weatherMode = 1; bc.intensity = 80; bc.fog = 70; bc.smoke = 50;

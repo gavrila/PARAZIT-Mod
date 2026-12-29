@@ -3316,12 +3316,13 @@ bool CompReliableAllowed() {
 }
 void CompPrint(int slot, const std::string& text) {
     if (!CompReliableAllowed()) return;
-    // ET client print formatting treats '%' as a format marker; double it so
-    // percentages (mastery/accuracy) survive the client console formatter.
-    std::string safe = CompSafe(text, 230);
-    std::string escaped;
-    escaped.reserve(safe.size() + 8);
-    for (char c : safe) { if (c == '%') escaped += "%%"; else escaped += c; }
+    // ET Legacy sanitizes percent signs in server-to-client command text to
+    // dots before client display; spell out "pct" for readable percentages.
+    std::string escaped = CompSafe(text, 230);
+    for (size_t pos = 0; (pos = escaped.find('%', pos)) != std::string::npos; ) {
+        escaped.replace(pos, 1, " pct");
+        pos += 4;
+    }
     trap_SendServerCommand(slot, va("print \"^3[PARAZIT] ^7%s\n\"", escaped.c_str()));
 }
 void CompBroadcast(const std::string& text) {
@@ -6450,7 +6451,7 @@ bool G_ParazitCompetitiveChat(int slot, const char* text) {
         for (std::size_t i = 0; i < rows.size() && i < 10; ++i) {
             const auto& r = rows[i];
             char buf[220];
-            std::snprintf(buf, sizeof(buf), "%d. %s^7  K %d D %d A %d  Acc %d%%  HS %d  Obj %d  Rev %d  Prestige %d",
+            std::snprintf(buf, sizeof(buf), "%d. %s^7  K %d D %d A %d  Acc %d pct  HS %d  Obj %d  Rev %d  Prestige %d",
                 static_cast<int>(i + 1), CompSafe(r.name, 28).c_str(), r.kills, r.deaths, r.assists,
                 r.accuracy, r.headshots, r.objectives, r.revives, r.prestige);
             CompPrint(slot, buf);

@@ -2646,7 +2646,7 @@ bool Database::readRecentReport(int userId, std::string& out) {
         const int shots = sqlite3_column_int(st, 5), hits = sqlite3_column_int(st, 6);
         const int acc = shots > 0 ? (std::clamp)(hits * 100 / shots, 0, 100) : -1;
         char accBuf[16];
-        if (acc >= 0) std::snprintf(accBuf, sizeof(accBuf), "%d%%", acc); else std::snprintf(accBuf, sizeof(accBuf), "n/a");
+        if (acc >= 0) std::snprintf(accBuf, sizeof(accBuf), "%d pct", acc); else std::snprintf(accBuf, sizeof(accBuf), "n/a");
         std::snprintf(buf, sizeof(buf),
             "MATCH REPORT [%s]: K %d D %d A %d | acc %s HS %d | objectives %d revives %d heals %d | XP %d | mastery +%d | rank level %d prestige %d | title %s | achievements %d",
             map ? map : "unknown", sqlite3_column_int(st, 1), sqlite3_column_int(st, 2),

@@ -135,7 +135,7 @@ inline std::string WeaponMasteryText(const std::string& weapon, const WeaponMast
     const auto level = WeaponLevelForPoints(pts, thresholds);
     char buf[220];
     std::snprintf(buf, sizeof(buf),
-        "%s mastery: %s (%lld pts, %d%% to next) | K %lld D %lld HS %lld Acc %d%% Long %lld Time %lldm",
+        "%s mastery: %s (%lld pts, %d pct to next) | K %lld D %lld HS %lld Acc %d pct Long %lld Time %lldm",
         weapon.size() > 24 ? weapon.substr(0, 24).c_str() : (weapon.empty() ? "weapon" : weapon.c_str()),
         MasteryName(level), static_cast<long long>(pts), MasteryProgressPercent(pts, thresholds),
         static_cast<long long>(stats.kills), static_cast<long long>(stats.deaths),
@@ -240,7 +240,7 @@ inline std::string ClassMasteryText(PlayerClass cls, const ClassMasteryStats& st
     const int64_t pts = stats.points();
     char buf[200];
     std::snprintf(buf, sizeof(buf),
-        "%s mastery: %s (%lld pts, %d%%) | combat %lld revives %lld heal %lld support %lld objectives %lld defense %lld recon %lld",
+        "%s mastery: %s (%lld pts, %d pct) | combat %lld revives %lld heal %lld support %lld objectives %lld defense %lld recon %lld",
         ClassName(cls), MasteryName(ClassLevelForPoints(pts, thresholds)),
         static_cast<long long>(pts), MasteryProgressPercent(pts, thresholds),
         static_cast<long long>(stats.combat), static_cast<long long>(stats.revives),

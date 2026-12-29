@@ -487,7 +487,7 @@ inline std::string WeaponStatsHudText(const std::string& weapon, const progressi
     const int64_t pts = stats.points();
     const auto level = progression::WeaponLevelForPoints(pts, thresholds);
     char buf[160];
-    std::snprintf(buf, sizeof(buf), "%s | %s %d%% | K %lld | Acc %d%% | HS %lld",
+    std::snprintf(buf, sizeof(buf), "%s | %s %d pct | K %lld | Acc %d pct | HS %lld",
         weapon.empty() ? "weapon" : weapon.c_str(), progression::MasteryName(level),
         progression::MasteryProgressPercent(pts, thresholds),
         static_cast<long long>(stats.kills), stats.accuracyPercent(),
@@ -546,7 +546,7 @@ struct PersonalMatchReport {
 inline std::string PersonalReportText(const PersonalMatchReport& r) {
     const int acc = r.shots > 0 ? ClampInt(r.hits * 100 / r.shots, 0, 100) : -1;
     char accText[16];
-    if (acc >= 0) std::snprintf(accText, sizeof(accText), "%d%%", acc); else std::snprintf(accText, sizeof(accText), "n/a");
+    if (acc >= 0) std::snprintf(accText, sizeof(accText), "%d pct", acc); else std::snprintf(accText, sizeof(accText), "n/a");
     char buf[400];
     std::snprintf(buf, sizeof(buf),
         "MATCH REPORT [%s]: K %d D %d A %d | acc %s | HS %d | best weapon %s (%d) | class %s | obj %d | revives %d | heals %d | XP %d | mastery +%d | rank %d prestige %d | title %s | awards %d",
