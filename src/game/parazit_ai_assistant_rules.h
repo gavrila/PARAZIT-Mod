@@ -185,5 +185,39 @@ struct SelectionCache {
     }
     void Clear(){for(auto& e:entries) e=SelectionCacheEntry{}; next=0;}
 };
+// Normalized Smart Response Cache key: lowercase, collapsed whitespace, no trailing punctuation.
+inline std::string ChatCacheKey(std::string_view question, Language lang) {
+    std::string out;
+    bool space = false;
+    for (char c : question) {
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') { space = !out.empty(); continue; }
+        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+        if (space) { out += ' '; space = false; }
+        out += c;
+    }
+    while (!out.empty() && (out.back() == '?' || out.back() == '!' || out.back() == '.')) out.pop_back();
+    return out + "/" + std::to_string(static_cast<int>(lang));
+}
+// Fast Response Engine: detect explicit recall of the player's own stored memory.
+inline bool AsksMemoryRecall(const std::string& lower) {
+    static constexpr const char* keys[] = {
+        "what did i ask", "what did i say", "what did i tell you", "what word did i",
+        "do you remember", "remember what", "what should you remember",
+        "ce ti am spus", "ce am spus", "ce cuvant", "iti amintesti", "iti mai amintesti", "ce trebuia sa tii minte",
+        "emlekszel", "mit mondtam", "mire emlekezz", "milyen szot",
+        "pamietasz", "co mowilem", "co mialem zapamietac", "jaki wyraz", "jakie slowo"
+    };
+    for (const char* key : keys) if (lower.find(key) != std::string::npos) return true;
+    return false;
+}
+inline std::string ExtractRememberedWord(const std::string& user) {
+    std::string value = user;
+    const auto colon = value.rfind(':');
+    if (colon != std::string::npos) value = value.substr(colon + 1);
+    while (!value.empty() && (value.front() == ' ' || value.front() == '\t')) value.erase(value.begin());
+    while (!value.empty() && (value.back() == ' ' || value.back() == '\t' || value.back() == '.' || value.back() == '!' || value.back() == '?')) value.pop_back();
+    if (value.size() > 60) value.resize(60);
+    return value;
+}
 } }
 #endif

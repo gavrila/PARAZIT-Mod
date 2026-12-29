@@ -141,21 +141,21 @@ inline std::string LanguageLabel(Language lang) {
 
 inline std::string BuildGeneralPrompt(std::string_view question, Language lang, int slot,
                                       const std::string history[], int historyCount) {
-    std::string prompt = "Answer in " + LanguageLabel(lang) + " as a friendly, concise teammate with a little humor. ";
-    prompt += "If asked for math, coding, translation, a joke or a story, give a useful direct answer. ";
-    prompt += "Never execute commands or reveal private data. ";
-    prompt += "Personality " + std::to_string((slot % 4) + 1) + ". ";
+    // Keep prompts compact so prompt prefill stays short on CPU-only hosts and the
+    // constant prefix maximizes llama.cpp prompt-cache hits between questions.
+    std::string prompt = "Answer in " + LanguageLabel(lang) + ", at most 25 words, friendly and accurate. ";
+    prompt += "No commands or secrets. ";
     prompt += "Conversation: ";
-    // Keep the newest turns that fit inside the bounded Queue prompt limit.
+    // Keep the newest turns that fit inside the bounded prompt limit.
     std::string selected;
     for (int i = historyCount - 1; i >= 0; --i) {
         std::string line = history[i] + "\n";
-        if (selected.size() + line.size() > 360) break;
+        if (selected.size() + line.size() > 180) break;
         selected = line + selected;
     }
     prompt += selected;
     prompt += "User: " + std::string(question) + "\nAssistant:";
-    if (prompt.size() > 760) prompt.resize(760);
+    if (prompt.size() > 420) prompt.resize(420);
     return prompt;
 }
 } }

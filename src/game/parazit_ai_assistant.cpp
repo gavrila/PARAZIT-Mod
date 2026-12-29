@@ -2,6 +2,7 @@
 #include <bgame/chat_text.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_ai_assistant.h>
+#include <chrono>
 #include <game/parazit_ai_assistant_rules.h>
 #include <game/parazit_ai_chat_rules.h>
 #include <game/parazit_ai_bridge.h>
@@ -22,6 +23,7 @@ namespace {
 struct ChatTurn { std::string user, assistant; };
 struct ClientState {
     std::uint64_t connection=0, pending=0;
+    std::chrono::steady_clock::time_point pendingStart{};
     int last=-1;
     Language language=Language::English;
     const ai::knowledge::Fact* fact=nullptr;
@@ -35,8 +37,8 @@ std::array<ClientState,MAX_CLIENTS> clients;
 SelectionCache selectionCache;
 struct ChatCacheEntry { std::string key,answer; std::uint32_t time=0; };
 struct ChatCache {
-    static constexpr std::size_t Capacity=16;
-    static constexpr std::uint32_t TtlMs=300000;
+    static constexpr std::size_t Capacity=32;
+    static constexpr std::uint32_t TtlMs=900000;
     std::array<ChatCacheEntry,Capacity> entries{}; std::size_t next=0;
     std::string Get(const std::string& key,std::uint32_t now) const {
         for(const auto& e:entries) if(!e.key.empty()&&e.key==key&&now>=e.time&&now-e.time<TtlMs) return e.answer;
@@ -114,6 +116,15 @@ std::string Objective(int slot,Language lang){
     if(!known)return Local(lang,{{"This map does not report verified objective progress. Check the command map.","Harta nu raporteaza progres verificat. Consulta harta tactica.","A palya nem jelent ellenorzott celallapotot. Nezd a taktikai terkepet.","Mapa nie zglasza sprawdzonego postepu celow. Sprawdz mape taktyczna."}})+(guide.empty()?std::string():" "+guide);
     return Local(lang,{{"Your team's completed objectives: ","Obiective finalizate de echipa ta: ","Csapatod teljesitett celjai: ","Ukonczone cele twojej druzyny: "}})+std::to_string(complete)+"/"+std::to_string(count)+". "+Local(lang,{{"Check command map for details.","Consulta harta tactica pentru detalii.","Reszletek a taktikai terkepen.","Szczegoly na mapie taktycznej."}})+(guide.empty()?std::string():" "+guide);
 }
+// Fast Response Engine: explicit recall questions are answered directly from the
+// player's own bounded memory without spending an LLM inference.
+std::string MemoryRecallAnswer(Language lang,const std::string& question,const ClientState& c){
+    if(!c.memoryCount||!AsksMemoryRecall(Lower(question)))return {};
+    const int idx=(c.memoryNext-1+static_cast<int>(c.memory.size()))%static_cast<int>(c.memory.size());
+    const std::string remembered=ExtractRememberedWord(c.memory[idx].user);
+    if(remembered.empty())return {};
+    return Local(lang,{{"I remember: ","Imi amintesc: ","Emlkszem: ","Pamietam: "}})+remembered+".";
+}
 }
 void AddMemory(ClientState& c,const std::string& user,const std::string& answer){
     if(user.empty()||answer.empty())return;
@@ -155,6 +166,9 @@ void Frame(){
         }
         if(r.slot<0||r.slot>=MAX_CLIENTS||r.map!=mapEpoch)continue;
         auto& c=clients[r.slot];if(c.connection!=r.connection||c.pending!=r.id)continue;
+        const long long elapsedMs=c.pendingStart.time_since_epoch().count()
+            ? std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-c.pendingStart).count() : 0;
+        G_Printf("[PARAZIT-AI-PERF] slot=%d ok=%d selection=%d total_ms=%lld\n",r.slot,r.ok?1:0,r.selectionOnly?1:0,elapsedMs);
         c.pending=0;
         if(collision||!Eligible(r.slot)){c.pendingPrompt.clear();c.pendingQuestion.clear();c.pendingGeneral=false;continue;}
         if(r.selectionOnly){
@@ -165,7 +179,7 @@ void Frame(){
         }else{
             const std::string question=c.pendingQuestion; c.pendingQuestion.clear(); c.pendingPrompt.clear(); c.pendingGeneral=false;
             if(r.ok&&!r.choice.empty()){
-                healthyUntil=level.time+60000; AddMemory(c,question,r.choice); chatCache.Put(Lower(question)+"/"+std::to_string(static_cast<int>(c.language)),r.choice,static_cast<std::uint32_t>(level.time)); Send(r.slot,r.choice);
+                healthyUntil=level.time+60000; AddMemory(c,question,r.choice); chatCache.Put(ChatCacheKey(question,c.language),r.choice,static_cast<std::uint32_t>(level.time)); Send(r.slot,r.choice);
             }else{
                 healthyUntil=0; retryAt=level.time+5000; Send(r.slot,OfflineGeneral(c.language,question,r.slot));
             }
@@ -206,6 +220,7 @@ bool HandleChat(int slot,const char* text){
             if(c.fact){Send(slot,ai::knowledge::Answer(c.fact->topic,c.fact->key,q.language));return true;}
             if(c.role!=Role::None){Send(slot,RoleAnswer(c.role,q.language));return true;}
         }
+        if(const auto remembered=MemoryRecallAnswer(q.language,q.text,c);!remembered.empty()){c.role=Role::None;c.fact=nullptr;Send(slot,remembered);return true;}
         if(worker&&NeedsClassSelection(s)){
             const std::string prompt=SelectionPrompt(q.text);
             const std::string cacheKey=Lower(prompt);
@@ -214,14 +229,14 @@ bool HandleChat(int slot,const char* text){
             if(level.time>=retryAt){
                 const auto id=SubmitSelection(mapEpoch,slot,c.connection,prompt);
                 if(id){
-                    c.pending=id; c.pendingPrompt=cacheKey; c.pendingGeneral=false;
+                    c.pending=id; c.pendingPrompt=cacheKey; c.pendingGeneral=false; c.pendingStart=std::chrono::steady_clock::now();
                     Send(slot,Local(q.language,{{"Checking verified class help...","Verific ajutorul despre clase...","Osztalyinformacio ellenorzese...","Sprawdzam informacje o klasach..."}}));
                     return true;
                 }
             }
         }
         if(worker&&g_parazitAIChat.integer){
-            const std::string cacheKey=Lower(q.text)+"/"+std::to_string(static_cast<int>(q.language));
+            const std::string cacheKey=ChatCacheKey(q.text,q.language);
             const std::string cached=chatCache.Get(cacheKey,static_cast<std::uint32_t>(level.time));
             if(!cached.empty()){healthyUntil=level.time+60000;c.role=Role::None;c.fact=nullptr;AddMemory(c,q.text,cached);Send(slot,cached);return true;}
             std::string history[4]; int historyCount=0;
@@ -232,8 +247,8 @@ bool HandleChat(int slot,const char* text){
             const std::string prompt=BuildGeneralPrompt(q.text,q.language,slot,history,historyCount);
             const auto id=SubmitGeneral(mapEpoch,slot,c.connection,prompt);
             if(id){
-                c.pending=id; c.pendingGeneral=true; c.pendingQuestion=q.text; c.pendingPrompt.clear();
-                Send(slot,Local(q.language,{{"Thinking locally...","Gandesc local...","Helyi gondolkodas...","Mysle lokalnie..."}}));
+                c.pending=id; c.pendingGeneral=true; c.pendingQuestion=q.text; c.pendingPrompt.clear(); c.pendingStart=std::chrono::steady_clock::now();
+                Send(slot,Local(q.language,{{"Thinking...","Gandesc...","Gondolkodom...","Mysle..."}}));
                 return true;
             }
         }
@@ -243,6 +258,9 @@ bool HandleChat(int slot,const char* text){
 }
 bool SubmitBotChat(int slot,const std::string& prompt){
     if(!worker||mode!=2||slot<0||slot>=MAX_CLIENTS)return false;
+    // Smart queue management: never spend worker time on ambient bot chat while
+    // a real player's question is pending.
+    for(const auto& c:clients) if(c.pending) return false;
     const std::uint64_t tag=BotChatTag|static_cast<std::uint64_t>(slot&0xFF);
     const auto id=SubmitAmbient(mapEpoch,slot,tag,prompt);
     return id!=0;

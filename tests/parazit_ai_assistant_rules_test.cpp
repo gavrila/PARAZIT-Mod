@@ -72,7 +72,16 @@ int main(){
     assert(!ChatFallback(Language::Romanian, "hello").empty());
     std::string hist[4] = {"User: hi\nAssistant: hello", "User: who are you\nAssistant: PARAZIT AI"};
     const auto prompt = BuildGeneralPrompt("and a joke?", Language::English, 2, hist, 2);
-    assert(prompt.find("Answer in English") == 0 && prompt.find("who are you") != std::string::npos && prompt.size() <= 768);
+    assert(prompt.find("Answer in English") == 0 && prompt.find("who are you") != std::string::npos && prompt.size() <= 420);
+    assert(ChatCacheKey("  Tell  ME a joke? ", Language::English) == ChatCacheKey("tell me a joke", Language::English));
+    assert(ChatCacheKey("tell me a joke", Language::English) != ChatCacheKey("tell me a joke", Language::Romanian));
+    assert(AsksMemoryRecall(Lower("What word did I ask you to remember?")));
+    assert(AsksMemoryRecall(Lower("Iti amintesti ce cuvant?")));
+    assert(AsksMemoryRecall(Lower("Emlkszel mit mondtam?")));
+    assert(AsksMemoryRecall(Lower("Pamietasz co mowilem?")));
+    assert(!AsksMemoryRecall(Lower("remember this word: bluefalcon")));
+    assert(ExtractRememberedWord("remember this word: bluefalcon") == "bluefalcon");
+    assert(ExtractRememberedWord("my lucky number is 77.") == "my lucky number is 77");
     assert(ParseAvailability("")==Availability::Off&&ParseAvailability("20")==Availability::Off);
     assert(ParseAvailability("1")==Availability::Help&&ParseAvailability("2")==Availability::Online);
     assert(PanelFits(152)&&!PanelFits(300)&&!PanelFits(-1));

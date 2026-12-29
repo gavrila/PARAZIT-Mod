@@ -39,7 +39,7 @@ std::string Payload(const std::string& model, const Request& request) {
     }
     Json::Value system;
     system["role"] = "system";
-    system["content"] = request.selectionOnly ? "Select exactly one permitted answer ID, never output other text." : "You are PARAZIT AI, a friendly concise WW2 game teammate. Answer in the user's language in under 110 ASCII characters. Never claim to execute commands, never reveal passwords or private data. Help with general knowledge, math, coding, translation, jokes and stories.";
+    system["content"] = request.selectionOnly ? "Select exactly one permitted answer ID, never output other text." : "You are PARAZIT AI, a concise WW2 game helper. Reply in the user's language, under 25 words, plain ASCII, friendly and accurate. Never claim to run commands or reveal secrets.";
     Json::Value message;
     message["role"] = "user";
     message["content"] = request.prompt;
@@ -92,7 +92,7 @@ std::string OllamaPayload(const std::string& model, const Request& request) {
         root["prompt"] = "Reply with exactly one letter A-F. " + request.prompt;
         options["temperature"] = 0.0;
     } else {
-        root["system"] = "You are PARAZIT AI, a friendly concise WW2 game teammate. Answer in the user's language, under 110 ASCII characters. Never claim to run commands, never reveal secrets or passwords. Help with general knowledge, math, coding, translation, jokes and stories.";
+        root["system"] = "You are PARAZIT AI, a concise WW2 game helper. Reply in the user's language, under 25 words, plain ASCII, friendly and accurate. Never claim to run commands or reveal secrets.";
         root["prompt"] = request.prompt;
         options["temperature"] = 0.4;
         options["top_p"] = 0.9;
