@@ -446,3 +446,5 @@ Tactical Ping full and quick Linux runs 50611644343 / 50611644321 both passed at
 - [ ] Visual/gameplay and actual crash regression still pending
 - [ ] Latest published baseline independently verifiable in GitHub Releases
 - Real Sphinx docs build with `-n -W --keep-going` passed after adding the 4.1.0 HUD/configuration page to the toctree.
+
+- 60-min physical stability completed 2026-12-29 (00:54:32-01:54:24 UTC, 359 samples, CPU avg 9.40%, RSS max 151.2MB, 0 errors, 1132 kills, map/HUD transitions; staging stopped cleanly; production and AI service active). Production systemd restart at 01:42:13 UTC (NRestarts=29) was independent of staging scripts and should be reviewed by operator. Live human C-E/WireGuard ET clients and raw p95/p99 histogram remain pending; Stable not published.

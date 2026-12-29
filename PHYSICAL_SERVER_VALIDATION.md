@@ -84,3 +84,9 @@ Until these are supplied, **4.1.0 must remain experimental/unreleased**.
 - Staging pure server (`sv_pure` intact) starts cleanly after fixing PK3 to embed client modules; loopback 127.0.0.1:27961.
 - Benchmarks A/B completed (results in `STAGING_PACKAGE_REPORT.md`); AI endpoint benchmark completed; 60-minute stability monitor started 00:54:21 UTC after AI ON run.
 - Live ET client through local UDP-over-SSH relay was not completed; remote client requires the documented WireGuard UDP tunnel (SSH `-L` is TCP-only). ET 2.60b/ET Legacy HUD live validation on physical staging remains pending.
+
+## 60-minute result (2026-12-29)
+
+- Staging stayed up for the full 3600 s monitor (359 samples, 00:54:32-01:54:24 UTC), CPU avg 9.40% / max 13.95%, RSS avg 144.3 MB / max 151.2 MB, load1 max 1.45, zero ERROR/FATAL/crash console lines, 1132 kills, repeated map transitions with HUD_START events. Staging process was stopped cleanly afterward; production UDP 27960 and `parazit-ai.service` remain active.
+- Production PID changed during the window by an independent systemd restart (`ExecMainStartTimestamp` 01:42:13 UTC, `NRestarts=29`); neither staging scripts nor agent commands targeted production. Verify production service policy with the operator.
+- Live human client Tests C-E and ET 2.60b/ET Legacy client gameplay over WireGuard remain pending; direct llama.cpp endpoint 6/6 multilingual/math/translation passed (4.48-9.59 s). Frame-time p95/p99 histogram precision is pending instrumentation.

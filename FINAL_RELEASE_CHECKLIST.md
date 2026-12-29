@@ -13,7 +13,7 @@
 | Optional ambient AI Funny Bot chat | PARTIAL | Code/CTest pass; live runtime validation pending |
 | Qwen 2.5 3B / Qwen 3 4B / 7B / Gemma 3 4B benchmarks | NOT VALIDATED | Not installed locally; exact availability/license/CPU check pending |
 | Physical Debian 13 i7-3770 audit + AVX2-free validation | PASS (AI + staging host) | llama.cpp 13760, Qwen3-4B-Q4_K_M, /health+/v1/models+/v1/chat/completions PASS, 5.8-6.2 tok/s, 2 threads, RAM ~2.7 GiB; staging scripts corrected |
-| Staging Tests A-E + frame-time + 60-min stability | PARTIAL | A/B + AI endpoint PASS; C-E live client + p95/p99 histogram + 60-min completion pending |
+| Staging Tests A-E + frame-time + 60-min stability | PARTIAL/PASS subset | A/B PASS, AI endpoint 6/6 PASS, 60-min stability PASS (359 samples, 0 errors, CPU 9.4% avg, RSS 151MB max); live human C-E + raw p95/p99 histogram + ET client WireGuard pending |
 | Missing 21 Gavrila WAVs | KNOWN LIMITATION | Documented; no originals recovered; no silent replacement |
 | Release packages + SHA256SUMS + exact-commit CI | PENDING | Multi-platform CI artifacts must be verified for final commit |
 | Stable publication | BLOCKED | Mandatory physical/Linux/gameplay gates incomplete |

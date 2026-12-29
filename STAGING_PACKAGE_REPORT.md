@@ -119,3 +119,13 @@ The bundle also includes exact-commit Windows client artifacts under `client/win
 - Benchmark B (AI ON idle, verified log `PARAZIT AI: mode=2 worker=1`): 60 samples/60s, CPU avg 6.96% max 21.98%, RSS max 136,872 KB, load1 max 0.71.
 - Direct physical loopback llama.cpp benchmark (`/v1/models` exact ID `/opt/parazit-ai/models/Qwen3-4B-Q4_K_M.gguf`): EN 6.24s, RO 9.59s, HU 4.77s, PL 7.44s, math 8.26s, translation 4.48s; all 6 answered correctly; tokens/s 0.48-4.27 (short outputs), thinking disabled.
 - Stability monitor started 2026-12-29 00:54:21 UTC for 3600s (`stability-20261229T005421Z.csv`); at 01:03 UTC still healthy, 50+ samples, prod_alive=1 staging_alive=1; completion status appended after 60 minutes.
+
+## 60-minute stability result (2026-12-29)
+
+- Monitor: `/opt/parazit-staging-4.1.0/logs/stability-20261229T005421Z.csv` + summary; local evidence `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-VALIDATION-EVIDENCE`.
+- Duration: 3600 s requested; 359 samples at 10 s interval spanning 00:54:32-01:54:24 UTC (3592 s); staging process alive in all samples; production service alive in all samples.
+- CPU: avg 9.40%, max 13.95% (staging process only); RSS: avg 144.3 MB, max 151.2 MB; host load1 avg 0.61, max 1.45.
+- Console: 0 `ERROR`/`FATAL`/crash lines in final staging log; 1132 kills; map changes/HUD_START verified at 609700 ms, 1963550 ms, 3822800 ms; Omni-bot/Funny events active.
+- Production remained active on UDP 27960 throughout; note: systemd reports production `ExecMainStartTimestamp` 01:42:13 UTC and `NRestarts=29` (independent service restart during the window; staging scripts never target `/usr/local/games/enemy-territory` or `etserver.service` and did not stop/restart it). Staging was stopped cleanly after the run; production and `parazit-ai.service` remain active.
+- Frame stats: `parazit-perf.jsonl` exposes cumulative per-window maxima, not raw frame histogram; steady cumulative `frameMaxMs` reached 31.263 ms on radar and 9.999 ms on railgun; map-load `frameGapMaxMs` spikes 4006-4947 ms dominate p95/p99 of the current cumulative-max metric (`frame_max_ms_p95` 71.384 ms, `p99` 580.203 ms; `frame_gap_max_ms_p95` 3640.74 ms, `p99` 4006.54 ms). Raw per-frame p95/p99 histogram instrumentation is a follow-up and is not claimed as measured.
+- Live human client Tests C-E (chat/memory/Funny AI multi-player latency) and ET 2.60b/ET Legacy live client via WireGuard remain pending; direct endpoint benchmark passed 6/6 prompts.

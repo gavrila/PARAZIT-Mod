@@ -835,3 +835,5 @@ Updated: 2026-10-09 · Unreleased
 
 - **Removed:**
   - Obsolete bomb models replaced by the new models.
+
+- Physical i7-3770 staging validation (2026-12-29): audit PASS Debian 13.8/AVX/no-AVX2/15.9GB; isolated `/opt/parazit-staging-4.1.0` loopback 27961 with pure-server PK3 modules (17,221,664 bytes), explicit engine/assets/Omni-bot allowlist, production untouched; benchmark A AI OFF CPU avg 7.26%/RSS 127MB, B AI ON idle CPU avg 6.96%/RSS 137MB; direct llama.cpp endpoint 6/6 multilingual/math/translation 4.48-9.59s; 60-minute stability PASS (359 samples, CPU avg 9.40%, RSS max 151.2MB, load max 1.45, 0 ERROR/FATAL/crash, 1132 kills, repeated map changes/HUD_START). Staging stopped cleanly; production AI/game services active. Live human client C-E over WireGuard and raw frame histogram p95/p99 remain pending; Stable not published.
