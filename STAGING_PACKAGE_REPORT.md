@@ -4,8 +4,8 @@
 
 - Bundle directory: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX`
 - Bundle archive: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`
-- Archive size: `154747564` bytes
-- Archive SHA-256: `cd095c6ba621b326292f9d4f75ebf92ef521ebf244191d1a1122b5564fcb3d29`
+- Archive size: `154749245` bytes
+- Archive SHA-256: `0bf22896fe298392c7d2be463526343a93ac0689800bb4859bb898a516dae248`
 - Contains: release/ Linux modules + PK3 + cfg + SHA256SUMS, media/, client Windows modules, scripts/ including WireGuard UDP setup, and root `SHA256SUMS.txt` (23 files hashed).
 
 ## Contents and verified hashes
@@ -35,13 +35,13 @@ scp -P $Port $Bundle "${User}@${HostName}:/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ssh -p $Port "${User}@${HostName}" "sha256sum /tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ```
 
-Expected archive SHA-256: `cd095c6ba621b326292f9d4f75ebf92ef521ebf244191d1a1122b5564fcb3d29`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
+Expected archive SHA-256: `0bf22896fe298392c7d2be463526343a93ac0689800bb4859bb898a516dae248`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
 
 ## Exact Debian commands (staging only; production 27960 untouched)
 
 ```bash
 ZIP=/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip
-sha256sum "$ZIP"   # must be cd095c6ba621b326292f9d4f75ebf92ef521ebf244191d1a1122b5564fcb3d29
+sha256sum "$ZIP"   # must be 0bf22896fe298392c7d2be463526343a93ac0689800bb4859bb898a516dae248
 export BUNDLE=/tmp/PARAZIT-4.1.0-STAGING-LINUX
 sudo rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE"
@@ -102,3 +102,10 @@ The bundle also includes exact-commit Windows client artifacts under `client/win
 - All tracked `*.sh` files were normalized to LF and `.gitattributes` now enforces `*.sh text eol=lf` (with existing `* text=auto` kept).
 - `build-tools/check_shell_scripts.py` checks every tracked bundle/repo `.sh` for CR bytes and runs `bash -n`; it is wired into `build-quick-test.yml` and `build-docs.yml` CI and copied into the bundle as `scripts/check_shell_scripts.py`.
 - Regenerated bundle and manifest preserve LF: `python build-tools/check_shell_scripts.py C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX` reports 14 shell scripts LF-only and passing `bash -n`; archive size/hash above are post-fix.
+
+## PID/sync and permissions fixes
+
+- `benchmark-staging.sh`: PID detection now verifies `/proc/<pid>/cwd` equals `$STAGE_ROOT/server` and matches `etlded`/`etded` even when cmdline is `./etlded.x86_64`; AI OFF/ON synchronization reads `etconsole.log` (not `g_log`) and waits for `Server: radar` plus absence/presence of `PARAZIT AI: mode=2`; Synced PID/port verified before each measurement.
+- `deploy-isolated-staging.sh`: `.so` modules installed 0755, PK3/media/public cfg 0644, staging RC config 0600, strict SHA validation and fail-loud copies.
+- Added deterministic `scripts/build_staging_pk3.py`; regenerated PK3 hash equals `2ba84a03fbe28e1f39d2b8ec879f228b273b03ab0b5b71b0f990a8f8193418e3`.
+- All `.sh` in repo (9) and bundle (14) pass LF-only + `bash -n`; archive regenerated after fixes.

@@ -12,20 +12,32 @@ CONSOLE="$STAGE_ROOT/server/parazit/etconsole.log"
 mkdir -p "$OUT"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
-stage_pid() { pgrep -f "$STAGE_ROOT/server/.*et[ld]*ded" | head -n1 || true; }
+stage_pid() {
+  # Run-staging execs ./etlded.x86_64 with cwd=$STAGE_ROOT/server; cmdline may
+  # not contain the absolute path, so verify /proc/<pid>/cwd explicitly.
+  local p pid cwd cmd
+  for p in /proc/[0-9]*; do
+    [ -r "$p/cmdline" ] || continue
+    cwd="$(readlink -f "$p/cwd" 2>/dev/null || true)"
+    [ "$cwd" = "$STAGE_ROOT/server" ] || continue
+    cmd="$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null || true)"
+    case "$cmd" in *etlded*|*etded*) pid="${p#/proc/}"; echo "$pid"; return 0;; esac
+  done
+  return 1
+}
 run_stage() { if [ "$(id -u)" = "0" ]; then runuser -u "$STAGE_USER" -- "$STAGE_ROOT/run-staging.sh" "$1"; else "$STAGE_ROOT/run-staging.sh" "$1"; fi; }
 stop_stage() {
   local pid; pid="$(stage_pid)"
   [ -n "$pid" ] || return 0
-  # Safety: verify the process executable/command belongs to the staging root.
-  tr '\0' ' ' < "/proc/$pid/cmdline" | grep -q "$STAGE_ROOT/server/" || die "PID $pid is not staging; refusing to stop"
+  # Safety: verify cwd is exactly the staging server directory before stopping.
+  [ "$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)" = "$STAGE_ROOT/server" ] || die "PID $pid is not staging cwd; refusing to stop"
   kill "$pid" 2>/dev/null || true
   for _ in $(seq 1 30); do [ -d "/proc/$pid" ] || return 0; sleep 0.2; done
   die "Staging PID $pid did not stop cleanly"
 }
 verify_bound() {
-  (ss -lunp 2>/dev/null || true) | grep -qE "127\.0\.0\.1:${PORT}\b" || die "Staging not bound to 127.0.0.1:$PORT"
-  if (ss -lunp 2>/dev/null || true) | grep -E ":${PORT}\b" | grep -vq "127\.0\.0\.1:${PORT}"; then die "Staging port $PORT bound beyond loopback"; fi
+  (ss -lunp 2>/dev/null || true) | grep -qE "127\.0\.0\.1[^ ]*:${PORT}\b" || die "Staging not bound to 127.0.0.1:$PORT"
+  if (ss -lunp 2>/dev/null || true) | grep -E ":${PORT}\b" | grep -vq "127\.0\.0\.1[^ ]*:${PORT}\b"; then die "Staging port $PORT bound beyond loopback"; fi
 }
 start_synced() {
   local mode="$1" expected="$2"
@@ -37,14 +49,19 @@ start_synced() {
     nohup "$STAGE_ROOT/run-staging.sh" "$mode" > "$OUT/launch-$mode.log" 2>&1 &
   fi
   local ok=0
-  for _ in $(seq 1 80); do
-    if [ -f "$LOG" ]; then
-      if [ "$expected" = "off" ] && grep -q 'Server: radar' "$LOG" && ! grep -q 'PARAZIT AI: mode=2' "$LOG"; then ok=1; break; fi
-      if [ "$expected" = "on" ] && grep -q 'Server: radar' "$LOG" && grep -q 'PARAZIT AI: mode=2' "$LOG"; then ok=1; break; fi
+  for _ in $(seq 1 120); do
+    # Engine G_Printf/Server lines go to etconsole.log; g_log may hold game log only.
+    if [ -f "$CONSOLE" ]; then
+      if [ "$expected" = "off" ] && grep -q 'Server: radar' "$CONSOLE" && ! grep -q 'PARAZIT AI: mode=2' "$CONSOLE"; then ok=1; break; fi
+      if [ "$expected" = "on" ] && grep -q 'Server: radar' "$CONSOLE" && grep -q 'PARAZIT AI: mode=2' "$CONSOLE"; then ok=1; break; fi
     fi
     sleep 0.5
   done
-  [ "$ok" = "1" ] || die "AI state $mode did not synchronize before measurement (expected $expected)"
+  if [ "$ok" != "1" ]; then
+    tail -n 40 "$CONSOLE" 2>/dev/null || true
+    tail -n 40 "$OUT/launch-$mode.log" 2>/dev/null || true
+    die "AI state $mode did not synchronize before measurement (expected $expected)"
+  fi
   sleep 2
   verify_bound
   PID="$(stage_pid)"; [ -n "$PID" ] || die "Staging process not running"

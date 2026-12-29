@@ -79,19 +79,19 @@ shopt -u nullglob
 for asset in "${CLEAN_ASSETS[@]}"; do
   install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$ET_ENGINE_DIR/$asset" "$STAGE_ROOT/server/$asset"
 done
-install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$PK3" "$STAGE_ROOT/server/parazit/parazit-4.1.0.pk3"
-install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$QAGAME" "$STAGE_ROOT/server/parazit/qagame.mp.x86_64.so"
-install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$CGAME" "$STAGE_ROOT/server/parazit/cgame.mp.x86_64.so"
-install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$UIMOD" "$STAGE_ROOT/server/parazit/ui_mp.x86_64.so"
-install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$PK3" "$STAGE_ROOT/client/parazit/parazit-4.1.0.pk3"
-install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$CGAME" "$STAGE_ROOT/client/parazit/cgame.mp.x86_64.so"
-install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$UIMOD" "$STAGE_ROOT/client/parazit/ui_mp.x86_64.so"
+install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$PK3" "$STAGE_ROOT/server/parazit/parazit-4.1.0.pk3"
+install -m 0755 -o "$STAGE_USER" -g "$STAGE_USER" "$QAGAME" "$STAGE_ROOT/server/parazit/qagame.mp.x86_64.so"
+install -m 0755 -o "$STAGE_USER" -g "$STAGE_USER" "$CGAME" "$STAGE_ROOT/server/parazit/cgame.mp.x86_64.so"
+install -m 0755 -o "$STAGE_USER" -g "$STAGE_USER" "$UIMOD" "$STAGE_ROOT/server/parazit/ui_mp.x86_64.so"
+install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$PK3" "$STAGE_ROOT/client/parazit/parazit-4.1.0.pk3"
+install -m 0755 -o "$STAGE_USER" -g "$STAGE_USER" "$CGAME" "$STAGE_ROOT/client/parazit/cgame.mp.x86_64.so"
+install -m 0755 -o "$STAGE_USER" -g "$STAGE_USER" "$UIMOD" "$STAGE_ROOT/client/parazit/ui_mp.x86_64.so"
 for media in z_prz_2027_sound.pk3 z_parazit_media.3.2.6.pk3; do
-  install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$MEDIA_DIR/$media" "$STAGE_ROOT/server/parazit/$media"
-  install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$MEDIA_DIR/$media" "$STAGE_ROOT/client/parazit/$media"
+  install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$MEDIA_DIR/$media" "$STAGE_ROOT/server/parazit/$media"
+  install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$MEDIA_DIR/$media" "$STAGE_ROOT/client/parazit/$media"
 done
 # Exact public 4.1.0 configuration (no production private configs).
-install -m 0640 -o "$STAGE_USER" -g "$STAGE_USER" "$PARAZIT_CFG" "$STAGE_ROOT/server/parazit/parazit.cfg"
+install -m 0644 -o "$STAGE_USER" -g "$STAGE_USER" "$PARAZIT_CFG" "$STAGE_ROOT/server/parazit/parazit.cfg"
 
 # ---- 5. Staging-only RCON and mode-specific latched configuration ----------
 umask 027
