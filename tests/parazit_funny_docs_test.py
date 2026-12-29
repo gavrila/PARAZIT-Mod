@@ -72,14 +72,22 @@ class FunnyBotDocsTest(unittest.TestCase):
 
     def test_release_metadata_and_history(self):
         info = (ROOT / "project/info.db").read_text(encoding="utf-8")
-        self.assertRegex(info, r"(?m)^versionPoint\s*=\s*5$")
+        self.assertRegex(info, r"(?m)^versionMajor\s*=\s*4$")
+        self.assertRegex(info, r"(?m)^versionMinor\s*=\s*1$")
+        self.assertRegex(info, r"(?m)^versionPoint\s*=\s*0$")
         self.assertRegex(info, r"(?m)^releaseChannel\s*=\s*stable$")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## 4.1.0 (Stable)", changelog)
         self.assertIn("## 4.0.5 (Stable)", changelog)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("4.1.0", readme)
         self.assertIn("4.0.5", readme)
         self.assertIn("docs/FUNNY_BOT.md", readme)
-        self.assertIn("development/4.0.5-status", (ROOT / "docs/index.md").read_text(encoding="utf-8"))
+        index = (ROOT / "docs/index.md").read_text(encoding="utf-8")
+        self.assertIn("development/4.1.0-status", index)
+        self.assertIn("AI_ASSISTANT", index)
+        self.assertIn("HUMAN_AI", index)
+        self.assertIn("development/4.0.5-status", index)
 
 
 if __name__ == "__main__":

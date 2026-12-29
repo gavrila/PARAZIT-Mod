@@ -1056,6 +1056,14 @@ qboolean	ConsoleCommand( void ) {
         G_ParazitFunnyBotStatus();
         return qtrue;
     }
+    if (!Q_stricmp(cmd, "parazit_ai_status")) {
+        G_ParazitAIHumanStatus();
+        return qtrue;
+    }
+    if (!Q_stricmp(cmd, "parazit_ai_reset")) {
+        G_ParazitAIHumanResetProfiles();
+        return qtrue;
+    }
     if (!Q_stricmp(cmd, "parazit_netdiag")) {
         parazit::roadmap::printNetworkDiagnostics();
         return qtrue;

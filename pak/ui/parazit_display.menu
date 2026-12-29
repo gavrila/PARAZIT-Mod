@@ -146,5 +146,7 @@ menuDef {
 
 	YESNO( LEFT_X+2, 108, (SUBWINDOW_WIDTH)-4, 10, "^7Objective progress:", .2, 8, "cg_parazitObjectiveProgress", "Own team map objectives: + complete, - open, X failed, ? not reported. Uses map script status." )
 
+    YESNO( RIGHT_X+2, 108, (SUBWINDOW_WIDTH)-4, 10, "^7Game Assistant HUD:", .2, 8, "cg_parazitAIAssistantHUD", "Show the server-verified AI/help status. Personal preference." )
+
     BUTTON( 6, 134, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display_combat ; open parazit_display )
 }

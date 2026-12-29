@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build-tools"))
 from check_generated_combat_media import ASSETS
-from package_ci import WATERMARK_MEDIA, WATERMARK_SHA256, verify_combat_media
+from package_ci import AI_WORDMARK_MEDIA, AI_WORDMARK_SHA256, WATERMARK_MEDIA, WATERMARK_SHA256, verify_combat_media
 
 
 class CombatMediaPackageTest(unittest.TestCase):
@@ -22,6 +22,7 @@ class CombatMediaPackageTest(unittest.TestCase):
         paths = [asset for group in ASSETS.values() for asset in group]
         paths.append("pak/scripts/parazit_charges.shader")
         paths.extend(WATERMARK_MEDIA)
+        paths.extend(AI_WORDMARK_MEDIA)
         cls.payloads = {path.removeprefix("pak/"): (ROOT / path).read_bytes() for path in paths}
 
     def verify_payloads(self, payloads):
@@ -200,6 +201,21 @@ class CombatMediaPackageTest(unittest.TestCase):
                     if line.lstrip().startswith("BIND(") and f'"{command}"' in line]
             self.assertEqual(len(rows), 1, command)
             self.assertEqual(len(re.findall(r'\{\s*"' + re.escape(command) + r'"\s*,', registry)), 1, command)
+
+    def test_ai_wordmark_uses_transparent_shader_and_expected_hash(self):
+        import hashlib
+        logo = self.payloads["gfx/parazit/ai_wordmark.tga"]
+        self.assertEqual(hashlib.sha256(logo).hexdigest(), AI_WORDMARK_SHA256)
+        self.assertEqual(struct.unpack_from("<HHB", logo, 12), (1024, 96, 32))
+        self.assertEqual(logo[2], 2)
+        self.assertEqual(logo[17] & 15, 8)
+        shade = self.payloads["scripts/parazit_ai.shader"].decode()
+        self.assertIn("clampmap gfx/parazit/ai_wordmark.tga", shade)
+        self.assertIn("blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", shade)
+        self.assertIn("alphaGen vertex", shade)
+        draw = (ROOT / "src/cgame/cg_draw.cpp").read_text(encoding="utf-8")
+        self.assertIn('trap_R_RegisterShaderNoMip("gfx/parazit/ai_wordmark")', draw)
+        self.assertIn('line("^1PA^3RAZ^4IT ^7AI", 15.f, .24f, title)', draw)
 
     def test_accepts_complete_pk3(self):
         self.verify_payloads(self.payloads)

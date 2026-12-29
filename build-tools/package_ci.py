@@ -59,12 +59,15 @@ def create_tar_gz(target, entries):
 
 WATERMARK_MEDIA = ("pak/watermark/parazit.tga", "pak/scripts/parazit_watermark.shader")
 WATERMARK_SHA256 = "627477c7940f8fbead0f51eef708ae9917f7f2141ceec89c49786d919e0d6a1c"
+AI_WORDMARK_MEDIA = ("pak/gfx/parazit/ai_wordmark.tga", "pak/scripts/parazit_ai.shader")
+AI_WORDMARK_SHA256 = "77abca8cb0f9490595402bc1024cb8d9664ee7773bee0b4c4de5ae780cbd9443"
 
 
 def verify_combat_media(pk3):
     media = [path for paths in ASSETS.values() for path in paths]
     media.append("pak/scripts/parazit_charges.shader")
     media.extend(WATERMARK_MEDIA)
+    media.extend(AI_WORDMARK_MEDIA)
     retired_media = re.compile(
         r"(?:^|/)(?:bazooka|panzerschreck|ppsh|iconw_ppsh|stg44|mp34|bar[._/]|bulletwhizz|alarm_trap|parazit_alarm_hint|"
         r"bangalore_?cam|landmine_?cam|gun_?game|zombie_?mode)[^/]*"
@@ -122,6 +125,8 @@ def verify_combat_media(pk3):
                 raise ValueError(f"{pk3.name} has unexpected bytes for {name}")
             if path == WATERMARK_MEDIA[0] and hashlib.sha256(payload).hexdigest() != WATERMARK_SHA256:
                 raise ValueError(f"{pk3.name} does not contain the approved PARAZIT watermark")
+            if path == AI_WORDMARK_MEDIA[0] and hashlib.sha256(payload).hexdigest() != AI_WORDMARK_SHA256:
+                raise ValueError(f"{pk3.name} does not contain the approved PARAZIT AI wordmark")
             if name.startswith("sound/parazit/arsenal/") and name.endswith(".wav"):
                 with wave.open(io.BytesIO(payload), "rb") as sound:
                     if (sound.getnchannels(), sound.getsampwidth(), sound.getframerate()) != (1, 2, 22050):

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Wolfenstein: Enemy Territory mod · PARAZIT-Clan identity · built for 64-player servers</strong><br>
-  <sub>Original 3.2.6 Stable menus and interface preserved · gameplay, competitive, security and server-management systems extended through 4.0.5</sub>
+  <sub>Original 3.2.6 Stable menus and interface preserved · gameplay, competitive, security and server-management systems extended through 4.1.0</sub>
 </p>
 
 <p align="center">
@@ -24,11 +24,39 @@
   <img src="https://img.shields.io/badge/platform-WebAssembly%20cgame%20%7C%20ui%20%7C%20game-654ff0" alt="WebAssembly platforms">
 </p>
 
-> **Release status (2026-12-27):** PARAZIT-Mod **4.0.5 Stable** is the current stable release line (`releaseChannel = stable`, [tag `v4.0.5`](https://github.com/gavrila/PARAZIT-Mod/releases/tag/v4.0.5)): Advanced Multilingual Funny Bot AI with 2400 messages (2000 obscene), 16 personalities, individual memory/rivalries/emotions, 400 interactive contextual conversations, 119 colored names, safe public commands/sounds, Gavrila Sounds #1/#2/#3 voice menus and repaired Play Dead. The **4.0.0 Stable** release remains available, and the original **3.2.6 Stable** release, original 3.2.6 menus/UI/assets and the production server remain untouched. Evidence and limitations are in [TEST_REPORT_4.0.5.md](TEST_REPORT_4.0.5.md), [STATUS_4.0.5.md](STATUS_4.0.5.md) and [docs/FUNNY_BOT.md](docs/FUNNY_BOT.md).
+> **Release status (2026-12-29):** PARAZIT-Mod **4.1.0 Stable** is the current stable release line (`releaseChannel = stable`, tag `v4.1.0`). Live reference client: ET Legacy 2.86.2. Original ET 2.60b compatibility code is preserved; ET 2.60b was not physically re-tested in this version.
+
+> **4.1.0 — Advanced Human-Like AI:** local CPU-only llama.cpp/Qwen2.5 runtime, optional loopback Ollama fallback, private verified Game Assistant routes (`!ai`, `!ask`, `!aihelp`, `!aicvar`, `!aibind`, `!aiconfig`, `!aiobjective`, `!aimap`, `!aifunny`), top-right auto-hiding assistant HUD with 0.70 server-controlled scale, free-form local Hybrid AI chat (`g_parazitAIChat`, Ollama primary + llama.cpp alternative, player memory, calculator, language detection, bounded async routing; see `docs/AI_HYBRID.md`) with configurable llama.cpp port (`g_parazitAILlamaPort`, shipped 11434 for physical `parazit.ro`) and backend auto-detection plus optional ambient AI Funny Bot chat (`g_parazitFunnyBotAIChat`), 20 independently configurable deterministic human-like AI extensions, and source-generated multilingual knowledge base. The public configuration was rebuilt into 80 documented sections with automated CVAR audit. See [AI Assistant](docs/AI_ASSISTANT.md), [Ollama](docs/AI_OLLAMA.md), [Human AI](docs/HUMAN_AI.md), [runtime](docs/AI_RUNTIME.md) and [Windows validation](docs/development/4.1.0-windows-validation.md). The 4.0.5 Stable release remains the published baseline until the 4.1.0 release gate is complete.
 
 > **4.0.4 Experimental:** Historical checkpoint for contextual Funny Bot chat, personalities, idle gestures and public sound effects (superseded by 4.0.5). See the [4.0.4 checkpoint](docs/development/4.0.4-status.md).
 
-**Quick links:** [What's New](#whats-new-in-parazit-mod-405) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
+**Quick links:** [What's New in 4.1.0](#whats-new-in-parazit-mod-410) · [What's New in 4.0.5](#whats-new-in-parazit-mod-405) · [Performance & Stability](#performance--stability) · [Network Optimization](#network-optimization) · [Server Memory Stability](#server-memory-stability) · [Security & PRZAC Protection](#security--przac-protection) · [Gameplay Features](#gameplay-features) · [Player Progression & Competitive Systems](#player-progression--competitive-systems) · [Discord Integration](#discord-integration) · [Live Web Admin](#live-web-admin) · [In-game Screenshot Gallery](#in-game-screenshot-gallery) · [Multi-Platform Compatibility](#multi-platform-compatibility) · [Downloads & Documentation](#downloads--documentation)
+
+---
+
+## What's New in PARAZIT-Mod 4.1.0
+
+> **4.1.0 final notes (2026-12-29):** Recommended local model: **Qwen3-1.7B Q4_K_M** on the physical i7-3770 server (live 1.69-3.83 s, ~1.34 GiB RAM, 2 threads, thinking disabled); **Qwen3-4B Q4_K_M** remains a configurable quality alternative (one model loaded at a time). AI latency work adds compact prompts, 32-token replies, Smart Response Cache, instant memory-recall fast path, immediate `PARAZIT AI: Thinking...`, human-priority queue and reliable FunnyBot AI ambient chat. ET Legacy 2.86.2 is the official live validation client; ET 2.60b compatibility is preserved but not physically validated in this version.
+
+PARAZIT-Mod 4.1.0 is the **Advanced Human-Like AI** release. It keeps the
+4.0.5 Funny Bot chat/audio/commands and all prior gameplay systems, media
+packages and platforms, and adds optional local AI infrastructure plus
+deterministic, independently switchable extensions.
+
+| Area | Highlights in 4.1.0 |
+| --- | --- |
+| **Local AI runtime** | Pinned llama.cpp b6000 / Qwen2.5-1.5B-Instruct Q4_K_M, CPU-only AVX baseline for Intel Ivy Bridge / i7-3770 (no AVX2/FMA/F16C/BMI2/AVX512 requirement), loopback-only `127.0.0.1:8089`, portable Windows/Debian CLI, exact GGUF size/SHA-256 verification, bounded async queue, timeout, cancellation and fail-closed behavior. See [docs/AI_RUNTIME.md](docs/AI_RUNTIME.md). |
+| **Game Assistant** | Private read-only chat routes `!ai`, `!ask`, `!aihelp`, `!aicvar`, `!aibind`, `!aiconfig`, `!aiobjective`, `!aimap`, `!aifunny` in EN/RO/HU/PL; real own-team objective progress; source-generated help catalog with over 1,100 verified entries built from public CVAR registrations, templates, bindings, commands sample, map scripts, README/docs/Wiki metadata and version. No free-form model chat or command execution. See [docs/AI_ASSISTANT.md](docs/AI_ASSISTANT.md). |
+| **Optional Ollama fallback** | Loopback-only `127.0.0.1:11434` constrained A-F selection fallback after llama.cpp failure; availability detection, 30 s retry/reconnect, cache, rate limit, timeout and fail-closed behavior; configured by `g_parazitAIOllama` and `g_parazitAIOllamaModel`. See [docs/AI_OLLAMA.md](docs/AI_OLLAMA.md). |
+| **20 human-like systems** | Individual bounded traits, human-like gameplay variation, dynamic emotions, memory/rivalries, tactical commander, natural conversation prompts, player recognition, arguments/drama, dynamic allowlisted sound selection, Game Assistant, match commentator, intermission show, human reactions, local learning/adaptation, dynamic challenges, human habits, personality evolution, AI player profile, admin status controls and match story; each independently switchable by CVAR. See [docs/HUMAN_AI.md](docs/HUMAN_AI.md). |
+| **Assistant HUD** | `cg_parazitAIAssistantHUD` client preference, Display > Combat HUD checkbox and right-stack card gated by server `parazit_aiAssistant` state (off/help/online); private `messagemodeai` input via Key Bindings (unassigned by default). The approved distressed wordmark texture remains pending; colored title text fallback is shipped. |
+| **Configuration and docs** | New server CVARs, public `parazit.cfg` template, generated server/client CVAR references, CVAR history, regeneration scripts, knowledge generator, Wiki mappings and AI/upgrade/troubleshooting documentation. Compiled defaults stay off; the public template opts in. |
+| **Validation** | Windows x64 real llama.cpp/Qwen runtime, 1/2/4-thread benchmarks, fault recovery, WinHTTP/Ollama mock tests, x86/x64 module builds and CTest 39/39, and a final 904.4 s isolated ET 2.60b run with 12 bots (6/6), real client, two map transitions, AIHuman 20/20, primary model restart/recovery and HUD screenshots. Mandatory audio/full-visual, wordmark texture and physical Debian/i7-3770 game-runtime gates remain open, so 4.1.0 stays experimental. Full evidence and limitations: [docs/development/4.1.0-windows-validation.md](docs/development/4.1.0-windows-validation.md). |
+
+Unrestricted model chat is intentionally not exposed: the pinned small model
+failed free-form Romanian/Hungarian naturalness and invented game facts in
+Windows validation. The assistant therefore uses verified local facts and
+constrained selection only; deterministic fallback works without any model.
 
 ---
 
@@ -370,4 +398,4 @@ See [CHANGELOG.md](CHANGELOG.md), [docs/WIKI_NAVIGATION.md](docs/WIKI_NAVIGATION
 
 ---
 
-<p align="center"><sub>Maintained by <strong>{PRZ}Gavrila</strong> · <a href="https://www.parazit.ro">parazit.ro</a> · PARAZIT-Mod 4.0.0 Stable · 3.2.6 Stable preserved untouched</sub></p>
+<p align="center"><sub>Maintained by <strong>{PRZ}Gavrila</strong> · <a href="https://www.parazit.ro">parazit.ro</a> · PARAZIT-Mod 4.1.0 development candidate · 4.0.5 Stable published · 3.2.6 Stable preserved untouched</sub></p>

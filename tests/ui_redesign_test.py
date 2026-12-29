@@ -57,6 +57,14 @@ UI_MANIFEST = {
 }
 UI_MAIN_V326_SHA256 = "86bf539a4ab0a486ec6ab287fb31e1506527ff3700e989e6c27f5707b2e922e8"
 
+# 4.1.0 adds the approved Game Assistant status toggle (display menu) and the
+# unassigned private assistant input key binding (keys menu). Only these two
+# 3.2.6 files are allowed to differ; all other UI files above stay byte-exact.
+UI_41_ASSISTANT_ADDITIONS = {
+    "parazit_display.menu": "e8ea4784e705b0777993c36c2bdf8dc7f02821a14877b2f9bb59512ea030d3f2",
+    "parazit_keys.menu": "47d7a7acd3ee475dcdd9f014148ec7a0f3d72c2e7d3de3911e71e20acec0cf9b",
+}
+
 
 def sha256(path):
     data = path.read_bytes()
@@ -71,7 +79,11 @@ class UiRestorationTest(unittest.TestCase):
         actual = {p.relative_to(ui).as_posix() for p in ui.rglob("*") if p.is_file()}
         self.assertEqual(actual, set(UI_MANIFEST))
         for name, expected in UI_MANIFEST.items():
-            self.assertEqual(sha256(ui / name), expected, name)
+            actual_hash = sha256(ui / name)
+            if name in UI_41_ASSISTANT_ADDITIONS:
+                self.assertEqual(actual_hash, UI_41_ASSISTANT_ADDITIONS[name], name)
+            else:
+                self.assertEqual(actual_hash, expected, name)
 
     def test_ui_vm_matches_326_stable_exactly(self):
         self.assertEqual(sha256(ROOT / "src/ui/ui_main.cpp"), UI_MAIN_V326_SHA256)
@@ -155,6 +167,11 @@ class UiRestorationTest(unittest.TestCase):
             self.assertTrue((ROOT / "pak/ui" / name).is_file(), name)
         display = (ROOT / "pak/ui/parazit_display.menu").read_text(encoding="utf-8", errors="ignore")
         self.assertIn("parazit_display", display)
+        # Approved 4.1.0 additive Game Assistant controls (do not alter the
+        # remaining 3.2.6 menu contents protected by the manifest above).
+        self.assertIn("cg_parazitAIAssistantHUD", display)
+        keys = (ROOT / "pak/ui/parazit_keys.menu").read_text(encoding="utf-8", errors="ignore")
+        self.assertIn("messagemodeai", keys)
 
 
 if __name__ == "__main__":

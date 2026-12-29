@@ -485,3 +485,14 @@ These checks are planned, not recorded as passed.
 - [ ] PRZAC: with `przac_enable 0` verify ForceCvar still enforced; verify `przac_logRetentionDays` prunes only timestamped lines; verify server-authoritative `securitypanel` returns only own data to regular players and aggregate data only with `evidenceReview`; verify `adminpanel` rejects non-admin and never exposes credentials/raw logs; verify `reportexport` command CSV output.
 - [ ] Notifications: with each `g_parazitNotify*` cvar at 0 verify announcement is suppressed while XP/streak/record/first-blood state remains; with 1 verify stock behavior.
 - [ ] Existing regression smoke: Panzerfaust/PANZER CAM, Molotov, corpse pose, sandbags, team-only tactical ping with two clients, reconnect, SQLite restart and no external media package loading.
+
+
+## 4.1.0 AI assistant and human-like AI checks
+
+- [ ] Server starts with compiled defaults off; enabling `g_parazitAIAssistant 1` before map load advertises `parazit_aiAssistant 1` and `!aihelp`, `!aicvar`, `!aibind`, `!aiconfig`, `!aimap`, `!aiobjective`, `!aifunny`, `!ai`/`!ask` reply privately to the requesting client in EN/RO/HU/PL.
+- [ ] Mode `2` with local llama.cpp on `127.0.0.1:8089` answers a class-ID selection; stopping the backend degrades to help state `1` without blocking the game, and restarting recovers within the retry window.
+- [ ] Optional Ollama (`g_parazitAIOllama 1`, installed model) works only via loopback, fails closed when offline and recovers on a later request.
+- [ ] Unknown/unsafe questions fail closed; `!ai write a poem` or questions about RCON/passwords never invent commands or expose private data.
+- [ ] `parazit_ai_status` / `parazit_funnybot_status` show `AIHuman enabled=20/20` when all switches are on; toggling individual `g_parazitAI*` switches changes only the matching system.
+- [ ] Observe `[PARAZIT-FUNNY] AIHUMAN` lines for tactical commander, commentator, human reactions and challenge start/completion; verify profiles update and `parazit_ai_reset` clears them.
+- [ ] Client HUD checkbox `cg_parazitAIAssistantHUD` hides/shows the right-stack card without overlapping timer/objective/statistics; menus/scoreboard/spectator hide it.

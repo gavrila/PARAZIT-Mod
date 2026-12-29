@@ -372,3 +372,15 @@ Diagnostics at these last values are intentionally verbose; use them only on an 
 3. Update `parazit.cfg` using the 4.0.5 Funny Bot section; `parazit.cfg` template sets `g_parazitFunnyBots 63`. If upgrading from 4.0.4, note that `g_parazitFunnyBotInterval` is now the per-bot cooldown and `g_parazitFunnyBotGlobalInterval` is the global message interval.
 4. Restart the server and clients (a map restart is not enough to load new native modules on all setups). Verify `parazit_funnybot_status` reports `FunnyBot version=4.0.5`, `messages=2400`, `obscene=2000`, `conversations=400`, `languages=4`, `names_count=119` and `sounds_count=122` with a valid `commands.db`/sound PK3 (or a lower count without them).
 5. Optional: keep `g_parazitFunnyBotDebug 1` for one map on staging, then return it to `0`.
+
+
+## 4.1.0 AI extensions (optional)
+
+PARAZIT-Mod 4.1.0 keeps the 4.0.5 Funny Bot message, command, audio and NCS
+behavior unchanged while adding the optional verified Game Assistant
+(`docs/AI_ASSISTANT.md`), optional loopback Ollama selection fallback
+(`docs/AI_OLLAMA.md`) and 20 independently configurable deterministic
+human-like extensions (`docs/HUMAN_AI.md`). The new server CVARs are listed in
+`docs/SERVER_CVARS.md` and the public `parazit/parazit.cfg` template; compiled
+defaults stay off/0 for existing configurations. `parazit_funnybot_status` now
+includes `AIHuman version=4.1.0` counters and per-bot profile lines.

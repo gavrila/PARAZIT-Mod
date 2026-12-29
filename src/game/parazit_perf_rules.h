@@ -52,6 +52,32 @@ struct Timing {
     }
 };
 
+// Fixed 1 ms resolution histogram for real per-frame gameplay percentiles.
+// Map init/warmup frames are intentionally not added; perf::Reset() clears it.
+struct GameplayFrameHistogram {
+    static constexpr std::size_t Buckets = 2048;
+    std::array<uint32_t, Buckets> counts{};
+    uint64_t samples = 0, total = 0, maximum = 0;
+    void add(uint64_t us) {
+        ++samples; total += us;
+        maximum = std::max(maximum, us);
+        const std::size_t bucket = static_cast<std::size_t>(us / 1000);
+        ++counts[bucket < Buckets ? bucket : Buckets - 1];
+    }
+    double percentileMs(int percent) const {
+        if (!samples) return 0;
+        const uint64_t target = (samples * static_cast<uint64_t>(percent) + 99) / 100;
+        uint64_t seen = 0;
+        for (std::size_t i = 0; i < Buckets; ++i) {
+            seen += counts[i];
+            if (seen >= target) return double(i) + 0.5;
+        }
+        return maxMs();
+    }
+    double averageMs() const { return samples ? double(total) / double(samples) / 1000.0 : 0; }
+    double maxMs() const { return double(maximum) / 1000.0; }
+};
+
 struct ClientArrival {
     Clock::time_point last{};
     Timing gaps;
@@ -104,6 +130,7 @@ struct State {
     std::array<Timing, StageCount> stages{};
     std::array<ClientArrival, 64> clients{};
     Clock::time_point previousFrame{};
+    GameplayFrameHistogram gameplayFrame;
     bool clientSampling = false;
     NetworkTraffic network;
     void beginFrame(Clock::time_point now, uint64_t budget) {

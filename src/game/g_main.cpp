@@ -15,6 +15,7 @@
 #include <game/vpn_globals.h>
 #include <game/parazit_roadmap.h>
 #include <game/parazit_perf_rules.h>
+#include <game/parazit_ai_assistant.h>
 
 // Forward declaration for Bot_Event_EntityCreated (defined in g_etbot_interface.cpp)
 void Bot_Event_EntityCreated(gentity_t *pEnt);
@@ -619,6 +620,32 @@ vmCvar_t        g_parazitRotationUseRating;
 vmCvar_t        g_parazitMapRating;
 vmCvar_t        g_parazitPerfStats;
 vmCvar_t        g_parazitFunnyBots;
+vmCvar_t        g_parazitAIAssistant;
+vmCvar_t        g_parazitAIOllama;
+vmCvar_t        g_parazitAIOllamaModel;
+vmCvar_t        g_parazitAIChat;
+vmCvar_t        g_parazitAILlamaPort;
+vmCvar_t        g_parazitFunnyBotAIChat;
+vmCvar_t        g_parazitAIHud;
+vmCvar_t        g_parazitAIHudDuration;
+vmCvar_t        g_parazitAIHudFadeTime;
+vmCvar_t        g_parazitAIHudScale;
+vmCvar_t        g_parazitAIHumanGameplay;
+vmCvar_t        g_parazitAITacticalCommander;
+vmCvar_t        g_parazitAINaturalChat;
+vmCvar_t        g_parazitAIRecognition;
+vmCvar_t        g_parazitAIArguments;
+vmCvar_t        g_parazitAIDynamicSound;
+vmCvar_t        g_parazitAICommentator;
+vmCvar_t        g_parazitAIIntermission;
+vmCvar_t        g_parazitAIHumanReactions;
+vmCvar_t        g_parazitAILearning;
+vmCvar_t        g_parazitAIChallenges;
+vmCvar_t        g_parazitAIHabits;
+vmCvar_t        g_parazitAIPersonalityEvolution;
+vmCvar_t        g_parazitAIProfile;
+vmCvar_t        g_parazitAIAdmin;
+vmCvar_t        g_parazitAIStory;
 vmCvar_t        g_parazitFunnyBotChance;
 vmCvar_t        g_parazitFunnyBotInterval;
 vmCvar_t        g_parazitFunnyBotLanguage;
@@ -941,6 +968,34 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitMapRating, "g_parazitMapRating", "0", CVAR_ARCHIVE },
     { &g_parazitPerfStats, "g_parazitPerfStats", "0", CVAR_ARCHIVE },
     { &g_parazitFunnyBots, "g_parazitFunnyBots", "0", CVAR_ARCHIVE },
+    { &g_parazitAIAssistant, "g_parazitAIAssistant", "0", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAIOllama, "g_parazitAIOllama", "0", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAIOllamaModel, "g_parazitAIOllamaModel", "", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAIChat, "g_parazitAIChat", "0", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitAILlamaPort, "g_parazitAILlamaPort", "8089", CVAR_ARCHIVE | CVAR_LATCH },
+    { &g_parazitFunnyBotAIChat, "g_parazitFunnyBotAIChat", "0", CVAR_ARCHIVE },
+    { &g_parazitAIHud, "g_parazitAIHud", "0", CVAR_ARCHIVE },
+    { &g_parazitAIHudDuration, "g_parazitAIHudDuration", "60", CVAR_ARCHIVE },
+    { &g_parazitAIHudFadeTime, "g_parazitAIHudFadeTime", "1000", CVAR_ARCHIVE },
+    { &g_parazitAIHudScale, "g_parazitAIHudScale", "0.70", CVAR_ARCHIVE },
+    { NULL, "parazit_aiAssistant", "0", CVAR_SERVERINFO | CVAR_ROM },
+    { NULL, "parazit_aiHud", "0 0 0 -1 700", CVAR_SERVERINFO | CVAR_ROM },
+    { &g_parazitAIHumanGameplay, "g_parazitAIHumanGameplay", "0", CVAR_ARCHIVE },
+    { &g_parazitAITacticalCommander, "g_parazitAITacticalCommander", "0", CVAR_ARCHIVE },
+    { &g_parazitAINaturalChat, "g_parazitAINaturalChat", "0", CVAR_ARCHIVE },
+    { &g_parazitAIRecognition, "g_parazitAIRecognition", "0", CVAR_ARCHIVE },
+    { &g_parazitAIArguments, "g_parazitAIArguments", "0", CVAR_ARCHIVE },
+    { &g_parazitAIDynamicSound, "g_parazitAIDynamicSound", "0", CVAR_ARCHIVE },
+    { &g_parazitAICommentator, "g_parazitAICommentator", "0", CVAR_ARCHIVE },
+    { &g_parazitAIIntermission, "g_parazitAIIntermission", "0", CVAR_ARCHIVE },
+    { &g_parazitAIHumanReactions, "g_parazitAIHumanReactions", "0", CVAR_ARCHIVE },
+    { &g_parazitAILearning, "g_parazitAILearning", "0", CVAR_ARCHIVE },
+    { &g_parazitAIChallenges, "g_parazitAIChallenges", "0", CVAR_ARCHIVE },
+    { &g_parazitAIHabits, "g_parazitAIHabits", "0", CVAR_ARCHIVE },
+    { &g_parazitAIPersonalityEvolution, "g_parazitAIPersonalityEvolution", "0", CVAR_ARCHIVE },
+    { &g_parazitAIProfile, "g_parazitAIProfile", "0", CVAR_ARCHIVE },
+    { &g_parazitAIAdmin, "g_parazitAIAdmin", "0", CVAR_ARCHIVE },
+    { &g_parazitAIStory, "g_parazitAIStory", "0", CVAR_ARCHIVE },
     { &g_parazitFunnyBotChance, "g_parazitFunnyBotChance", "25", CVAR_ARCHIVE },
     { &g_parazitFunnyBotInterval, "g_parazitFunnyBotInterval", "20000", CVAR_ARCHIVE },
     { &g_parazitFunnyBotLanguage, "g_parazitFunnyBotLanguage", "5", CVAR_ARCHIVE },
@@ -1344,12 +1399,16 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
         parazit::perf::Data().network.setEnabled(g_parazitPerfStats.integer != 0);
         const int fps = trap_Cvar_VariableIntegerValue("sv_fps");
         const uint64_t budget = 1000000ULL / (fps > 0 ? fps : 20);
-        parazit::perf::Data().beginFrame(parazit::perf::Clock::now(), budget);
+        const auto frameStart = parazit::perf::Clock::now();
+        parazit::perf::Data().beginFrame(frameStart, budget);
         parazit::perf::Scope frame(parazit::perf::Frame, true, budget);
         G_RunFrame(arg0);
         {
             parazit::perf::Scope bots(parazit::perf::Bots);
             Bot_Interface_Update();
+        }
+        if (cvars::gameState.ivalue == GS_PLAYING && !level.intermissiontime && !level.intermissionQueued) {
+            parazit::perf::Data().gameplayFrame.add(parazit::perf::Micros(parazit::perf::Clock::now() - frameStart));
         }
         return 0;
     }
@@ -3031,6 +3090,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
     G_InitMapRecords();
     antirush::init();
     parazit::roadmap::onGameInit();
+    parazit::assistant::Init();
     G_ParazitFunnyBotPrepareSounds();
 
 	// Clear NCS dirty flags from init-time model/sound/shader registration.
@@ -3056,6 +3116,7 @@ G_ShutdownGame
 =================
 */
 void G_ShutdownGame( int restart ) {
+    parazit::assistant::Shutdown();
 	G_ParazitFunnyBotSaveState();
 	G_ParazitEndRandomEvent();
     parazit::roadmap::onGameShutdown();
@@ -5498,6 +5559,7 @@ void G_RunFrame( int levelTime ) {
 	
 	// get any cvar changes
 	G_UpdateCvars();
+    parazit::assistant::Frame();
 	G_ParazitRandomEventsFrame();
 	vpnblocker::frame();
 	antirush::frame();

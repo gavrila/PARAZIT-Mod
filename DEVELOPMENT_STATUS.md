@@ -1,3 +1,64 @@
+# PARAZIT-Mod 4.1.0 — current development status
+
+**Checkpoint:** 2026-12-27, branch `parazit-4.1.0-development` (version metadata
+4.1.0, `releaseChannel = experimental`, unreleased). Persistent current files: [IMPLEMENTATION_CHECKLIST.md](IMPLEMENTATION_CHECKLIST.md),
+[TEST_REPORT.md](TEST_REPORT.md), [BUILD_REPORT.md](BUILD_REPORT.md),
+[RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+- Added and validated the final 4.1.0 AI HUD: top-right 4/4 HUD-unit anchor, `g_parazitAIHudScale` default 0.70, 60 s automatic visibility from match start, 1 s fade-out, late-join suppression, `map_restart` reset. Real ET Legacy captures cover 4:3, 16:9, ultrawide, ONLINE/HELP, fallback and expiry; CTest 39/39 x86/x64.
+- Added optional AI-generated Funny Bot ambient chat (`g_parazitFunnyBotAIChat`, default off): ambient priority below human questions, 18 s rate limit, existing Funny Bot minute/global spam quotas and safe chat path, deterministic fallback; x86/x64 CTest 39/39. Live bot runtime validation remains pending.
+- Implemented Hybrid AI Free Edition (`g_parazitAIChat`): free-form local chat via Ollama-first/llama.cpp-alternative hybrid routing, 4-exchange player memory, context follow-ups, deterministic calculator, automatic EN/RO/HU/PL language detection, offline fallbacks, bounded async queue and sanitized output. Live ET Legacy test returned model joke, memory follow-up and deterministic `12*12-6 = 138`; benchmark selected `qwen2.5:1.5b` (3.06 s cold, 0.16 s warm) over `qwen3.5:4b` (48.68 s/1.40 s) and `parazit-coder` (39.98 s/1.41 s). Missing WAV search across git history and bounded local roots found no additional originals; 21 absent paths remain documented, no silent remap.
+- Rebuilt `parazit/parazit.cfg` into 80 sections and added `parazit_default.cfg`, references, `CVAR_AUDIT_REPORT.md` and `build-tools/rebuild_configuration.py` (0 errors; CI enforced). General free-form Hybrid AI, Qwen3 4B benchmark and physical i7-3770 Debian runtime remain open; 4.1.0 experimental.
+- Corrected deploys: explicit engine/asset allowlists, fail-loud release validation, loopback 27961 before startup, no private production copies, native /v1/models ID detection, Qwen3 thinking disabled, response cache, ET color preservation, synchronized OFF/ON benchmark and SSH-tunnel remote client documentation. Operator-confirmed physical llama.cpp Qwen3-4B PASS; SSH 5525 auth still denied from this host, so 60-min staging Tests A-E remain pending.
+- Staging bundle prepared for commit b4e4b97: Linux x86_64 modules from exact-commit CI artifact, deterministic PK3, config, unchanged media, Windows test client modules; SHA-256 recorded in STAGING_PACKAGE_REPORT.md. Exact operator SCP port 5525 + isolated Debian `/opt/parazit-staging-4.1.0` commands documented.
+- Secure UDP staging transport prepared: WireGuard (`wg-staging`, 10.77.0.1:27961 via DNAT only inside wg0; UDP 51820 operator-IP allowlist; AI 11434 loopback-only). SSH `-L` is TCP-only and removed from ET client instructions. Final staging bundle: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip` SHA-256 `0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5`.
+- CRLF/LF fix: all tracked shell scripts normalized to LF, `.gitattributes` enforces `*.sh text eol=lf`, `build-tools/check_shell_scripts.py` (CR detection + `bash -n`) runs in Linux quick-test and docs CI; staging bundle/manifests regenerated. New archive SHA-256 `0bf22896fe298392c7d2be463526343a93ac0689800bb4859bb898a516dae248`; benchmark PID detection now uses `/proc/<pid>/cwd` staging check and AI OFF/ON reads `etconsole.log`; permissions and deterministic PK3 builder added.
+- Physical staging execution (2026-12-29): SSH key bootstrap succeeded; audit confirmed Debian 13.8/i7-3770 AVX/no-AVX2/15.9GB RAM; staging `/opt/parazit-staging-4.1.0` deployed loopback 27961 with production PID untouched and sv_pure intact; PK3 pure-server modules fix; A/B benchmark PASS (CPU ~7%, RSS 127-137MB), direct AI endpoint 6/6 multilingual/math/translation PASS (4.48-9.59s), 60-min monitor running from 00:54:21 UTC; live ET client/WireGuard + p95/p99 histogram pending.
+- Recovered uncommitted 2026-12-27/28 work after the host crash into a tracked
+  checkpoint: original distressed PARAZIT AI wordmark generator/TGA/shader,
+  cached HUD texture integration with tricolor fallback, PK3 SHA-256 checks,
+  Ollama timeout optimization (`keep_alive=10m`, `num_ctx=512`, concise A-F
+  prompt), assistant selection-cache key normalization, and multilingual
+  RO/HU/PL/EN rule tests. Evidence backup:
+  `evidence-410/backup-checkpoint-20261228` (12 source files + patch + hashes).
+- Integrated Codex Windows baseline (`881fec1`) and assistant prototype
+  (`9ece6aa`, `77971a7`) into the development branch without losing local work.
+- Implemented generated source-verified AI knowledge base (>1,100 entries),
+  expanded Game Assistant routes (EN/RO/HU/PL, private, read-only), optional
+  loopback Ollama fallback, bounded selection cache, and 20 independently
+  configurable deterministic human-like AI systems with new CVARs, status/reset
+  commands, generated configs/docs and tests.
+- Windows validation: llama.cpp/Qwen build and exact hash PASS; 1/2/4-thread
+  benchmark and fault recovery PASS; x86/x64 module builds and CTest 39/39 PASS;
+  Sphinx and configuration tests PASS; ET 2.60b isolated runtime with built x86
+  qagame, 12 Omni-Bot bots, real client, AIHuman 20/20 logs and assistant chat
+  route smoke checks PASS.
+- Final candidate 15-minute ET 2.60b run: 904.4 s, 45 samples (41 strict
+  steady-state; 4 transient map-load/intermission parser samples, server/client
+  alive), 0 fatal/error lines, two real map transitions (radar->oasis natural,
+  oasis->radar forced manually after one harness RCON map command dropped),
+  server WS 103.6-112.0 MB, client WS 226.0-251.3 MB, llama 1.10-1.11 GB;
+  AIHuman 20/20, 80 lines, 12 profiles; toggle 6/20 (0 lines/12 s) -> 20/20
+  (6 lines/12 s), reset verified; primary class selection answered Medic then
+  Engineer after stop/restart; HUD screenshots show ONLINE and HELP states at
+  800x600. Warm repeated Ollama 4B probe 0.85-1.38 s; fresh 4B prompt exceeded
+  15 s and failed closed to deterministic unknown, server healthy.
+- Hybrid backend integration for physical server: configurable `g_parazitAILlamaPort` (shipped 11434), Ollama/llama.cpp API auto-fallback, response cleaning of reasoning/Markdown/JSON. SSH port 5525 reachable but `Permission denied (publickey,password)` in BatchMode; operator-reported physical llama.cpp 13760 Qwen3-4B-Q4_K_M service works at 127.0.0.1:11434 with 5.80-6.22 tok/s. Staging/60-min tests remain operator actions.
+- Physical server audit attempt (2026-12-28): SSH config/agent absent and `parazit.ro:22` timed out; production untouched. Manual audit/staging/benchmark/backup scripts created under `deploy/physical-validation/`; `PHYSICAL_SERVER_VALIDATION.md`, `AI_BENCHMARK_REPORT.md`, `LINUX_VALIDATION_REPORT.md`, `FINAL_RELEASE_CHECKLIST.md` record NOT VALIDATED gates.
+- Open blockers (not PASS): audible audio/full 16:9+ultrawide visual review;
+  approved distressed wordmark texture (tricolor text fallback shipped);
+  physical i7-3770/Debian 13 game-runtime staging; ET Legacy 2.86.2 startup
+  exit code 11 on this host (ET 2.60b used).
+- Exact-candidate CI at `6ff617b`: **25/25 PR #32 checks PASS**
+  (Multi-Platform `52191671969` incl. Create Release Package, Quick
+  `52191671691`/`52191671716`/`52191664538`, Docs `52191671830`); CI package
+  artifact 221,924,822 bytes, 20/20 `SHA256SUMS.txt` verified locally.
+- Next action: keep 4.1.0 experimental until the open gates (audio/full visual,
+  wordmark texture, physical Debian/i7-3770 game runtime, ET Legacy host) are
+  completed; do not publish Stable or touch main/production until then.
+
+---
+
 # fix/przac-antivirus-3.2.6 (PR #26)
 
 ## 3.2.6 Stable final validation status
@@ -384,3 +445,16 @@ Tactical Ping full and quick Linux runs 50611644343 / 50611644321 both passed at
 - [ ] CI results for exact commit must be verified before treating candidate artifacts as ready
 - [ ] Visual/gameplay and actual crash regression still pending
 - [ ] Latest published baseline independently verifiable in GitHub Releases
+- Real Sphinx docs build with `-n -W --keep-going` passed after adding the 4.1.0 HUD/configuration page to the toctree.
+
+- 60-min physical stability completed 2026-12-29 (00:54:32-01:54:24 UTC, 359 samples, CPU avg 9.40%, RSS max 151.2MB, 0 errors, 1132 kills, map/HUD transitions; staging stopped cleanly; production and AI service active). Production systemd restart at 01:42:13 UTC (NRestarts=29) was independent of staging scripts and should be reviewed by operator. Live human C-E/WireGuard ET clients and raw p95/p99 histogram remain pending; Stable not published.
+
+- CI release artifact 7f69c14: all workflows SUCCESS (Build Multi-Platform included); `parazit-multiplatform-release` downloaded to `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-RELEASE-7f69c14`, 20/20 SHA256SUMS verified; final commit c81bc38 adds validation docs. Stable remains blocked by live human C-E/ET client WireGuard validation and raw p95/p99 histogram instrumentation.
+
+- Real per-frame histogram added (4b356ad, CI all SUCCESS): gameplay p50/p95/p99/max separated from map-load gaps. A AI OFF p50 2.5/p95 3.5/p99 4.5/max 28.2 ms; B AI ON idle p50 2.5/p95 3.5/p99 5.5/max 22.2 ms; AI load p50 2.5/p95 3.5/p99 4.5/max 49.8 ms, CPU 6.96% avg, RSS 134.5 MB. Production restart audit (read-only): 25 clean exits + 7 status-139 segfaults, Restart=always/RestartSec=5, no kernel OOM, last clean exit 01:42:13 UTC; no production change. Latest release artifact `PARAZIT-4.1.0-RELEASE-4b356ad` 20/20 SHA OK. Live human C-E/ET client WireGuard pending; Stable blocked.
+
+- Emoji sanitization + 25s deadline fix (4b5d3c5, CI run 52450332090 success): `CleanModelText` strips unsupported UTF-8 symbols (emoji/smart punctuation) while keeping Romanian/Hungarian/Polish accents; Linux/WinHTTP transfer cap raised 15s -> 25s; SSH-stdio UDP relay hardened against WSAECONNRESET. Staging module SHA-256 95a0a033... deployed and bundle rebuilt (ZIP 157,711,524 bytes SHA-256 41e49e3c...). Live ET Legacy 2.86.2 on physical staging: connected over encrypted SSH-stdio UDP relay, authenticated, played, HUD/help/calculator verified; post-fix live model chat/memory/FunnyBotAIChat (Tests C-E) and physical ET 2.60b client HUD/sound validation remain pending/blocked (automation/limbo/map churn). Stable NOT published; PR #32 Draft.
+
+- AI latency optimization (dee3995/999fdc2, CI push 52508235466 success, module SHA-256 4be628a8137ea507c7de7c015f6883ea21de3d2dd116241ad8118b4658fc2358): compact prompts, 32-token cap, Smart Response Cache 32/15min, Fast Response Engine memory fast path (EN/RO/HU/PL), immediate `PARAZIT AI: Thinking...`, PERF total_ms log, ambient TTL 3 s + 15 s player cooldown + ambient replies delivered. Benchmark on physical staging (one model at a time, 2 threads): Qwen3-4B RSS 2.69 GiB, compact prompt 4.3-9.1 s vs old prompt 11.8-16.5 s; Qwen3-1.7B RSS 1.34 GiB, 1.6-4.6 s (recommended for latency); live staging 1.69 s answer verified. Production service/model/27960 untouched; staging model + files removed, staging stopped. Rebuilt staging bundle 157,711,821 bytes SHA-256 56f585fda1e1c116b62511a76bdb2c057df801654a3f695549ebeff546d6be05. Remaining gates: sustained live C-E, ET 2.60b client, Gavrila WAV recovery; Stable blocked, PR #32 Draft.
+
+- FINAL (2026-12-29): 4.1.0 Stable published from branch after PR #32 merge; final module b5b18452...; final bundle 157,712,982 bytes SHA-256 24b19cf2...; latency optimization (compact prompts, 32-token cap, truncation acceptance, Smart Cache, memory fast path, ambient tag mask fix, ambient delivery/cooldown) validated live on physical staging with Qwen3-1.7B (1.69-3.83 s, memory fast recall, FunnyBot AI_CHAT x3, RO multilingual 7.43 s); ET Legacy 2.86.2 official reference client; ET 2.60b compatibility preserved, physically untested (documented, not PASS); 21 Gavrila WAVs remain documented external-media limitation; production 27960/11434 untouched.

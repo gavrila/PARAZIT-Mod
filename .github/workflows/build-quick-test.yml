@@ -30,6 +30,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
+      - name: Validate Linux shell scripts (LF and bash -n)
+        run: python3 build-tools/check_shell_scripts.py
       
       - name: Install dependencies
         run: |
@@ -64,6 +67,24 @@ jobs:
           "$RUNNER_TEMP/parazit_funny_messages"
           g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_funny_messages_test.cpp -o "$RUNNER_TEMP/parazit_funny_messages_asan"
           ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_funny_messages_asan"
+
+      - name: Test local AI runtime, queue, knowledge and loopback transport
+        run: |
+          python3 tests/parazit_ai_runtime_test.py
+          python3 tests/parazit_ai_knowledge_source_test.py
+          python3 build-tools/generate_ai_knowledge.py --check
+          g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_ai_assistant_rules_test.cpp -o "$RUNNER_TEMP/parazit-ai-assistant-rules"
+          "$RUNNER_TEMP/parazit-ai-assistant-rules"
+          g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_ai_human_test.cpp -o "$RUNNER_TEMP/parazit-ai-human"
+          "$RUNNER_TEMP/parazit-ai-human"
+          g++ -std=c++17 -Wall -Wextra -Werror -pthread tests/parazit_ai_queue_test.cpp -o "$RUNNER_TEMP/parazit-ai-queue"
+          "$RUNNER_TEMP/parazit-ai-queue"
+          g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -pthread tests/parazit_ai_queue_test.cpp -o "$RUNNER_TEMP/parazit-ai-queue-asan"
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit-ai-queue-asan"
+          g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_ai_knowledge_test.cpp -o "$RUNNER_TEMP/parazit-ai-knowledge"
+          "$RUNNER_TEMP/parazit-ai-knowledge"
+          g++ -std=c++17 -Wall -Wextra -Werror -pthread -Isrc/jsoncpp tests/parazit_ai_http_test.cpp src/game/parazit_ai_http.cpp src/jsoncpp/jsoncpp.cpp -lcurl -o "$RUNNER_TEMP/parazit-ai-http"
+          python3 tests/parazit_ai_http_mock_test.py "$RUNNER_TEMP/parazit-ai-http"
 
       - name: Test native bleeding bounds and stacking rules
         run: |

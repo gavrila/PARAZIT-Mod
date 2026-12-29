@@ -96,7 +96,9 @@ jobs:
         run: python -m pip install -r docs/requirements.txt
       - name: Check public configuration templates
         run: |
+          python build-tools/check_shell_scripts.py
           python build-tools/generate_server_configs.py --check
+          python build-tools/rebuild_configuration.py --check
           python build-tools/generate_client_reference.py --check
           python build-tools/generate_cvar_history.py --check
           python tests/configuration_release_test.py
