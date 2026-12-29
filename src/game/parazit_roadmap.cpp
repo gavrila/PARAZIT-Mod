@@ -294,7 +294,13 @@ void onFrame() {
             ",\"processUptime\":" + std::to_string(metrics.processUptimeSeconds) +
             ",\"frameMaxMs\":" + std::to_string(perf::Data().stages[perf::Frame].maxMs()) +
             ",\"frameGapMaxMs\":" + std::to_string(perf::Data().stages[perf::FrameGap].maxMs()) +
-            ",\"frameOverBudget\":" + std::to_string(perf::Data().stages[perf::Frame].overBudget) + "}";
+            ",\"frameOverBudget\":" + std::to_string(perf::Data().stages[perf::Frame].overBudget) +
+            ",\"gameplayFrames\":" + std::to_string(perf::Data().gameplayFrame.samples) +
+            ",\"frameGameplayAvgMs\":" + std::to_string(perf::Data().gameplayFrame.averageMs()) +
+            ",\"frameGameplayP50Ms\":" + std::to_string(perf::Data().gameplayFrame.percentileMs(50)) +
+            ",\"frameGameplayP95Ms\":" + std::to_string(perf::Data().gameplayFrame.percentileMs(95)) +
+            ",\"frameGameplayP99Ms\":" + std::to_string(perf::Data().gameplayFrame.percentileMs(99)) +
+            ",\"frameGameplayMaxMs\":" + std::to_string(perf::Data().gameplayFrame.maxMs()) + "}";
         AppendJsonLine("parazit-perf.jsonl", line);
     }
 }

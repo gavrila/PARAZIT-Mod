@@ -1399,12 +1399,16 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
         parazit::perf::Data().network.setEnabled(g_parazitPerfStats.integer != 0);
         const int fps = trap_Cvar_VariableIntegerValue("sv_fps");
         const uint64_t budget = 1000000ULL / (fps > 0 ? fps : 20);
-        parazit::perf::Data().beginFrame(parazit::perf::Clock::now(), budget);
+        const auto frameStart = parazit::perf::Clock::now();
+        parazit::perf::Data().beginFrame(frameStart, budget);
         parazit::perf::Scope frame(parazit::perf::Frame, true, budget);
         G_RunFrame(arg0);
         {
             parazit::perf::Scope bots(parazit::perf::Bots);
             Bot_Interface_Update();
+        }
+        if (cvars::gameState.ivalue == GS_PLAYING && !level.intermissiontime && !level.intermissionQueued) {
+            parazit::perf::Data().gameplayFrame.add(parazit::perf::Micros(parazit::perf::Clock::now() - frameStart));
         }
         return 0;
     }

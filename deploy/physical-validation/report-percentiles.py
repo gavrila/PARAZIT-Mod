@@ -24,18 +24,25 @@ def percentile(values, p):
 def main():
     out = pathlib.Path(sys.argv[1]); perf = pathlib.Path(sys.argv[2]); log = pathlib.Path(sys.argv[3])
     gap_max, frame_max, cpu, rss, clients, uptime = [], [], [], [], [], []
+    rows = []
     if perf.exists():
         for line in perf.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
                 row = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            rows.append(row)
             if isinstance(row.get("frameGapMaxMs"), (int, float)): gap_max.append(float(row["frameGapMaxMs"]))
             if isinstance(row.get("frameMaxMs"), (int, float)): frame_max.append(float(row["frameMaxMs"]))
             if isinstance(row.get("cpuPercent"), (int, float)): cpu.append(float(row["cpuPercent"]))
             if isinstance(row.get("rssMb"), (int, float)): rss.append(float(row["rssMb"]))
             if isinstance(row.get("clients"), int) and row.get("frames", 0) > 1: clients.append(int(row["clients"]))
             if isinstance(row.get("processUptime"), (int, float)): uptime.append(float(row["processUptime"]))
+    gameplay = [r for r in rows if isinstance(r.get("gameplayFrames"), (int, float)) and r.get("gameplayFrames", 0) > 0]
+    p50 = [float(r["frameGameplayP50Ms"]) for r in gameplay if isinstance(r.get("frameGameplayP50Ms"), (int, float))]
+    p95 = [float(r["frameGameplayP95Ms"]) for r in gameplay if isinstance(r.get("frameGameplayP95Ms"), (int, float))]
+    p99 = [float(r["frameGameplayP99Ms"]) for r in gameplay if isinstance(r.get("frameGameplayP99Ms"), (int, float))]
+    gmax = [float(r["frameGameplayMaxMs"]) for r in gameplay if isinstance(r.get("frameGameplayMaxMs"), (int, float))]
     answers = []
     if log.exists():
         for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -49,6 +56,12 @@ def main():
         "frame_gap_max_ms_max": round(max(gap_max), 3) if gap_max else None,
         "frame_max_ms_p95": percentile(frame_max, 95),
         "frame_max_ms_p99": percentile(frame_max, 99),
+        "frame_gameplay_windows": len(gameplay),
+        "frame_gameplay_p50_ms_max": round(max(p50), 3) if p50 else None,
+        "frame_gameplay_p95_ms_max": round(max(p95), 3) if p95 else None,
+        "frame_gameplay_p99_ms_max": round(max(p99), 3) if p99 else None,
+        "frame_gameplay_max_ms_max": round(max(gmax), 3) if gmax else None,
+        "frame_gameplay_last_by_map": {r.get("map", "?"): {k: r.get(k) for k in ("gameplayFrames", "frameGameplayP50Ms", "frameGameplayP95Ms", "frameGameplayP99Ms", "frameGameplayMaxMs", "clients")} for r in gameplay},
         "cpu_percent_avg": round(sum(cpu) / len(cpu), 2) if cpu else None,
         "cpu_percent_max": round(max(cpu), 2) if cpu else None,
         "rss_mb_max": round(max(rss), 2) if rss else None,

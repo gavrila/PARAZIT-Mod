@@ -9,6 +9,7 @@ SAMPLE_SECONDS="${SAMPLE_SECONDS:-60}"
 OUT="${OUT:-$STAGE_ROOT/logs/benchmark-$(date -u +%Y%m%dT%H%M%SZ)}"
 LOG="$STAGE_ROOT/server/parazit/staging-4.1.0.log"
 CONSOLE="$STAGE_ROOT/server/parazit/etconsole.log"
+PERF="$STAGE_ROOT/server/parazit/parazit-perf.jsonl"
 mkdir -p "$OUT"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -42,7 +43,7 @@ verify_bound() {
 start_synced() {
   local mode="$1" expected="$2"
   stop_stage
-  rm -f "$CONSOLE" "$LOG"
+  rm -f "$CONSOLE" "$LOG" "$PERF"
   if [ "$(id -u)" = "0" ]; then
     runuser -u "$STAGE_USER" -- nohup "$STAGE_ROOT/run-staging.sh" "$mode" > "$OUT/launch-$mode.log" 2>&1 &
   else
