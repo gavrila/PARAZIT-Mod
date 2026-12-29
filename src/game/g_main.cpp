@@ -630,6 +630,38 @@ vmCvar_t        g_parazitAIHud;
 vmCvar_t        g_parazitAIHudDuration;
 vmCvar_t        g_parazitAIHudFadeTime;
 vmCvar_t        g_parazitAIHudScale;
+vmCvar_t        g_parazitAILanguageDetection;
+vmCvar_t        g_parazitAILanguageFallback;
+vmCvar_t        g_parazitAILanguageMemory;
+vmCvar_t        g_parazitAIProfanityMode;
+vmCvar_t        g_parazitAIProfanityChance;
+vmCvar_t        g_parazitAIProfanityScope;
+vmCvar_t        g_parazitAIStyle;
+vmCvar_t        g_parazitAIPersonalities;
+vmCvar_t        g_parazitAIPersonalityRandomizer;
+vmCvar_t        g_parazitAIEmotionalVoice;
+vmCvar_t        g_parazitAISarcasm;
+vmCvar_t        g_parazitAIRageMode;
+vmCvar_t        g_parazitAIFriendlyMode;
+vmCvar_t        g_parazitAILoadProtection;
+vmCvar_t        g_parazitAIInstantAnswers;
+vmCvar_t        g_parazitAIEventRevenge;
+vmCvar_t        g_parazitAIEventCamperHunter;
+vmCvar_t        g_parazitAIEventNoobDetector;
+vmCvar_t        g_parazitAIEventLuckyKill;
+vmCvar_t        g_parazitAIEventBetrayal;
+vmCvar_t        g_parazitAIEventRageQuit;
+vmCvar_t        g_parazitAIEventCelebration;
+vmCvar_t        g_parazitAIEventSoundReaction;
+vmCvar_t        g_parazitAIEventChance;
+vmCvar_t        g_parazitAIEventCooldown;
+vmCvar_t        g_parazitAICommentatorLive;
+vmCvar_t        g_parazitAICommentatorHype;
+vmCvar_t        g_parazitAICommentatorFails;
+vmCvar_t        g_parazitAICommentatorComeback;
+vmCvar_t        g_parazitAICommentatorPotm;
+vmCvar_t        g_parazitAICommentatorSummary;
+vmCvar_t        g_parazitAICommentatorCooldown;
 vmCvar_t        g_parazitAIHumanGameplay;
 vmCvar_t        g_parazitAITacticalCommander;
 vmCvar_t        g_parazitAINaturalChat;
@@ -978,6 +1010,38 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitAIHudDuration, "g_parazitAIHudDuration", "60", CVAR_ARCHIVE },
     { &g_parazitAIHudFadeTime, "g_parazitAIHudFadeTime", "1000", CVAR_ARCHIVE },
     { &g_parazitAIHudScale, "g_parazitAIHudScale", "0.70", CVAR_ARCHIVE },
+    { &g_parazitAILanguageDetection, "g_parazitAILanguageDetection", "1", CVAR_ARCHIVE },
+    { &g_parazitAILanguageFallback, "g_parazitAILanguageFallback", "2", CVAR_ARCHIVE },
+    { &g_parazitAILanguageMemory, "g_parazitAILanguageMemory", "1", CVAR_ARCHIVE },
+    { &g_parazitAIProfanityMode, "g_parazitAIProfanityMode", "0", CVAR_ARCHIVE },
+    { &g_parazitAIProfanityChance, "g_parazitAIProfanityChance", "100", CVAR_ARCHIVE },
+    { &g_parazitAIProfanityScope, "g_parazitAIProfanityScope", "127", CVAR_ARCHIVE },
+    { &g_parazitAIStyle, "g_parazitAIStyle", "0", CVAR_ARCHIVE },
+    { &g_parazitAIPersonalities, "g_parazitAIPersonalities", "0", CVAR_ARCHIVE },
+    { &g_parazitAIPersonalityRandomizer, "g_parazitAIPersonalityRandomizer", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEmotionalVoice, "g_parazitAIEmotionalVoice", "0", CVAR_ARCHIVE },
+    { &g_parazitAISarcasm, "g_parazitAISarcasm", "0", CVAR_ARCHIVE },
+    { &g_parazitAIRageMode, "g_parazitAIRageMode", "0", CVAR_ARCHIVE },
+    { &g_parazitAIFriendlyMode, "g_parazitAIFriendlyMode", "0", CVAR_ARCHIVE },
+    { &g_parazitAILoadProtection, "g_parazitAILoadProtection", "1", CVAR_ARCHIVE },
+    { &g_parazitAIInstantAnswers, "g_parazitAIInstantAnswers", "1", CVAR_ARCHIVE },
+    { &g_parazitAIEventRevenge, "g_parazitAIEventRevenge", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEventCamperHunter, "g_parazitAIEventCamperHunter", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEventNoobDetector, "g_parazitAIEventNoobDetector", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEventLuckyKill, "g_parazitAIEventLuckyKill", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEventBetrayal, "g_parazitAIEventBetrayal", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEventRageQuit, "g_parazitAIEventRageQuit", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEventCelebration, "g_parazitAIEventCelebration", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEventSoundReaction, "g_parazitAIEventSoundReaction", "0", CVAR_ARCHIVE },
+    { &g_parazitAIEventChance, "g_parazitAIEventChance", "25", CVAR_ARCHIVE },
+    { &g_parazitAIEventCooldown, "g_parazitAIEventCooldown", "15000", CVAR_ARCHIVE },
+    { &g_parazitAICommentatorLive, "g_parazitAICommentatorLive", "0", CVAR_ARCHIVE },
+    { &g_parazitAICommentatorHype, "g_parazitAICommentatorHype", "1", CVAR_ARCHIVE },
+    { &g_parazitAICommentatorFails, "g_parazitAICommentatorFails", "1", CVAR_ARCHIVE },
+    { &g_parazitAICommentatorComeback, "g_parazitAICommentatorComeback", "1", CVAR_ARCHIVE },
+    { &g_parazitAICommentatorPotm, "g_parazitAICommentatorPotm", "1", CVAR_ARCHIVE },
+    { &g_parazitAICommentatorSummary, "g_parazitAICommentatorSummary", "1", CVAR_ARCHIVE },
+    { &g_parazitAICommentatorCooldown, "g_parazitAICommentatorCooldown", "8000", CVAR_ARCHIVE },
     { NULL, "parazit_aiAssistant", "0", CVAR_SERVERINFO | CVAR_ROM },
     { NULL, "parazit_aiHud", "0 0 0 -1 700", CVAR_SERVERINFO | CVAR_ROM },
     { &g_parazitAIHumanGameplay, "g_parazitAIHumanGameplay", "0", CVAR_ARCHIVE },

@@ -1,5 +1,29 @@
 # PARAZIT-Mod changelog
 
+## 4.1.1 (Stable)
+
+### Added
+
+- **Automatic AI language detection** (EN/RO/HU/PL/DE/FR/IT/ES) for `!ai`, `!ask`, `!aijoke`, `!airoast`, `!aistats`, `!airank`, `!aitactic`, `!aistory`, `!aibot`, `!aimatch` and `!aiabout`: lightweight local heuristics, Romanian without diacritics, Hungarian without accents, per-player remembered language, natural switching, ambiguous/math fallback to memory or `g_parazitAILanguageFallback`, optional explicit prefixes preserved. No extra LLM request or external service; language is part of cache keys. New CVARs: `g_parazitAILanguageDetection` (default 1), `g_parazitAILanguageFallback` (default 2 = Romanian), `g_parazitAILanguageMemory` (default 1).
+- **Full Profanity AI system**: unified `g_parazitAIProfanityMode` (0 clean, 1 mild, 2 strong, 3 mixed), `g_parazitAIProfanityChance` (0-100) and `g_parazitAIProfanityScope` (bitmask 1 classic Funny Bot, 2 AI bot conversations, 4 AI Commentator, 8 AI Assistant/player questions, 16 kill/death/revenge/emotional reactions, 32 tactical/objective commentary, 64 end-game/intermission; 127 all) with deterministic localized enforcement, factual/CVAR/command/URL preservation, no identity slurs or threats, and no extra LLM request. Backward compatible: compiled default mode 0 leaves legacy `g_parazitFunnyBotProfanity` behavior untouched for existing configurations.
+- **AI personalities and emotional systems**: ten configurable conversational personalities (Friendly, Aggressive, Sarcastic, Funny, Tactical, Nervous, Arrogant, Calm, Competitive, Raging) influencing chat style, profanity bias, reactions, conversations and existing Gavrila voice category selection; per-bot deterministic/randomized assignment; sarcasm/rage/friendly flavor chances. New CVARs: `g_parazitAIPersonalities`, `g_parazitAIPersonalityRandomizer`, `g_parazitAIEmotionalVoice`, `g_parazitAISarcasm`, `g_parazitAIRageMode`, `g_parazitAIFriendlyMode`.
+- **Funny AI events**: AI Revenge Talk, Camper Hunter, Noob Detector, Lucky Kill, Betrayal/Friendly Fire, Rage Quit Simulation (text only, never disconnects/removes bots), Celebration and Sound Reaction, driven by real gameplay events with individual switches (`g_parazitAIEventRevenge`, `g_parazitAIEventCamperHunter`, `g_parazitAIEventNoobDetector`, `g_parazitAIEventLuckyKill`, `g_parazitAIEventBetrayal`, `g_parazitAIEventRageQuit`, `g_parazitAIEventCelebration`, `g_parazitAIEventSoundReaction`), `g_parazitAIEventChance` and `g_parazitAIEventCooldown`.
+- **AI Commentator Advanced**: live commentary for First Blood, multikills, revenge, kill streaks, objective captures, dynamite planting/defusing/failed objectives, friendly fire, funny deaths, comebacks, last-minute swings and match result; intermission Player of the Match and funny match summary based strictly on actual server statistics. New CVARs: `g_parazitAICommentatorLive`, `g_parazitAICommentatorHype`, `g_parazitAICommentatorFails`, `g_parazitAICommentatorComeback`, `g_parazitAICommentatorPotm`, `g_parazitAICommentatorSummary`, `g_parazitAICommentatorCooldown`.
+- **Advanced AI Game Assistant**: `!aijoke`, `!airoast`, `!aistats`, `!airank`, `!aitactic`, `!aistory`, `!aibot`, `!aimatch`, `!aiabout` (instant localized deterministic answers using real session/match facts), response styles `g_parazitAIStyle` (0 Normal, 1 Friendly, 2 Funny, 3 Sarcastic, 4 Tactical, 5 Aggressive), `g_parazitAIInstantAnswers` (default 1), adaptive load protection `g_parazitAILoadProtection` (ambient AI skipped while the inference worker is busy).
+- Dedicated `parazit.cfg` AI sections (AI Core, Language Detection, Profanity, AI Personalities, Emotional Reactions, Funny Bot, Funny AI Events, AI Commentator, AI Game Assistant, AI Performance, AI Anti-Spam, AI Sound System, Memory and Rivalries, AI Response Styles) with per-CVAR descriptions/defaults/ranges/dependencies/performance notes and six example configurations (Clean AI, Romanian Funny AI, Romanian FULL PROFANITY, Multilingual AI, Low Resource AI, Full Features AI).
+- New README 4.1.1 homepage with PARAZIT-Clan branding, promotional images and in-game AI screenshot gallery in `docs/images/4.1.1/` (generated illustrations/mockups are explicitly labeled).
+- New unit test suite `parazit_ai_411_test` covering detection, no-diacritics RO/HU, language switching/isolation, profanity modes/chances/scopes, personalities, events, commentator, all commands, cache keys, fallback and adaptive queue protection.
+
+### Fixed
+
+- Fixed the confirmed Funny Bot AI ambient language indexing bug: `g_parazitFunnyBotLanguage` now maps 1=English, 2=Romanian, 3=Hungarian, 4=Polish, 5=mixed for both deterministic Funny Bot messages and AI-generated ambient bot chat; 0 disables language output. All AIHuman systems (tactical commander, commentator, emotional reactions, rivalries/arguments, natural chat, intermission) honor the configured language.
+- Language detection no longer depends on the model: deterministic calculator, role facts, memory recall, fallback and all new instant commands reply in the detected/remembered language.
+
+### Modified
+
+- Compact model prompts include style and profanity directives while keeping the 420-character limit; Smart Response Cache keys now include language, style, mode, chance and scope. Ambient AI requests are skipped under inference load; deterministic event logic is used instead of sending game events to the LLM.
+- HUD behavior preserved and verified: top-right, approved reduced 0.70 scale, 60-second lifetime from real match start with configurable fade and map-restart reset.
+
 ## 4.1.0 (Stable)
 
 ### 4.1.0 final validation

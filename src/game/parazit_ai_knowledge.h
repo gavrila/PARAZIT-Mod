@@ -11,7 +11,7 @@ namespace parazit {
 namespace ai {
 namespace knowledge {
 
-enum class Language { English = 0, Romanian, Hungarian, Polish };
+enum class Language { English = 0, Romanian, Hungarian, Polish, German, French, Italian, Spanish, Count };
 enum class Topic {
     ClientCvar, ServerCvar, Bind, Config, Class, Weapon, Map, Command, Feature, Guide, Version
 };
@@ -129,17 +129,20 @@ inline const Fact* Find(Topic topic, std::string_view key) {
 }
 
 inline std::string Answer(Topic topic, std::string_view key, Language language) {
+    // Curated facts are translated in EN/RO/HU/PL; other detected languages
+    // safely receive the English source-grounded entry instead of failing.
     const auto index = static_cast<std::size_t>(language);
-    if (index >= 4) return {};
+    if (index >= static_cast<std::size_t>(Language::Count)) return {};
+    const auto tableIndex = index < 4 ? index : 0;
     auto fact = Find(topic, key);
-    if (fact) return fact->answer[index];
+    if (fact) return fact->answer[tableIndex];
     static constexpr std::array<const char*, 4> unknown = {
         "No verified public help entry for that setting.",
         "Nu exista o intrare publica verificata pentru aceasta setare.",
         "Ehhez a beallitashoz nincs ellenorzott nyilvanos leiras.",
         "Brak zweryfikowanego publicznego opisu tego ustawienia."
     };
-    return unknown[index];
+    return unknown[tableIndex];
 }
 
 } // namespace knowledge

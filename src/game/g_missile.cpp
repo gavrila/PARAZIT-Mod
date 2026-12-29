@@ -1511,6 +1511,7 @@ void DynaFree( gentity_t* self ) {
 			continue;
 		}
 
+		G_ParazitAICommentatorDynamite(NULL, 1);
 		G_Script_ScriptEvent( hit, "defused", "" );
 	}
 }

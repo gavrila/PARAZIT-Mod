@@ -111,3 +111,25 @@ section 12. Free-form model chat remains disabled because its unrestricted
 language quality is not acceptable. Open release blockers (audio/full visual
 review, distressed wordmark texture, physical Debian/i7-3770 game runtime)
 are tracked in `RELEASE_CHECKLIST.md`; 4.1.0 remains experimental/unreleased.
+
+## 4.1.1 advanced assistant
+
+- Automatic local language detection (EN/RO/HU/PL/DE/FR/IT/ES) with no extra
+  model call: `g_parazitAILanguageDetection`, `g_parazitAILanguageFallback`,
+  `g_parazitAILanguageMemory`. Romanian and Hungarian are detected without
+  diacritics; each player has isolated remembered language; explicit
+  `en/ro/hu/pl/de/fr/it/es` prefixes still override.
+- New commands: `!aijoke`, `!airoast`, `!aistats`, `!airank`, `!aitactic`,
+  `!aistory`, `!aibot`, `!aimatch`, `!aiabout` (all included in `!aihelp`).
+  They use actual session/match data and are instant local answers; dynamic
+  player/match statistics are never cached.
+- Response style `g_parazitAIStyle` (0 Normal, 1 Friendly, 2 Funny,
+  3 Sarcastic, 4 Tactical, 5 Aggressive) is included in prompts and cache keys.
+- Unified profanity `g_parazitAIProfanityMode`/`Chance`/`Scope` applies to
+  conversational assistant replies when explicitly enabled (scope bit 8);
+  literal CVARs, commands and URLs are preserved. Default mode 0 keeps
+  existing configurations clean.
+- `g_parazitAIInstantAnswers` gives instant localized answers for greetings,
+  jokes, statistics, rank, tactics, story, bot, match, about, math, verified
+  facts and memory recall; `g_parazitAILoadProtection` skips ambient bot AI
+  while the inference worker is busy. See [AI_411_FEATURES.md](AI_411_FEATURES.md).

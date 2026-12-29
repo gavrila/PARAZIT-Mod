@@ -52,6 +52,9 @@ std::vector<Reply> PollBridge(){
     for(auto& r:queue->poll()) replies.push_back({r.id,r.recipient.map,r.recipient.connection,r.recipient.slot,ai::CanDeliver(r,r.recipient),r.selectionOnly,std::move(r.text)});
     return replies;
 }
+bool BridgeBusy(){return queue&&queue->Busy();}
+std::size_t BridgeDepth(){return queue?queue->Depth():0;}
+
 } }
 #else
 namespace parazit { namespace assistant {
@@ -60,5 +63,7 @@ std::uint64_t SubmitSelection(std::uint64_t,int,std::uint64_t,const std::string&
 std::uint64_t SubmitGeneral(std::uint64_t,int,std::uint64_t,const std::string&){return 0;}
 std::uint64_t SubmitAmbient(std::uint64_t,int,std::uint64_t,const std::string&){return 0;}
 std::vector<Reply> PollBridge(){return {};}
+bool BridgeBusy(){return false;}
+std::size_t BridgeDepth(){return 0;}
 } }
 #endif

@@ -1,11 +1,11 @@
-# PARAZIT 4.1.0 CVAR reference
+# PARAZIT 4.1.1 CVAR reference
 
-Generated from 580 server registrations, 508 client registrations and 87 PRZAC policy entries.
+Generated from 612 server registrations, 508 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
 
-| CVAR | Compiled default | 4.1.0 shipped | Description |
+| CVAR | Compiled default | Shipped | Description |
 | --- | --- | --- | --- |
 | `fraglimit` | `0` | `0` | Kill limit for game modes that use it; 0 disables the limit. |
 | `g_admin` | `` | `1` | Admin command system; set to 1 to enable (!help, !levedit, etc.). |
@@ -233,7 +233,26 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitAIChallenges` | `0` | `1` | Enable local dynamic challenges with progress only and no invented rewards (0 off, 1 on). |
 | `g_parazitAIChat` | `0` | `1` | Enable free-form local conversational AI for general questions (0 off, 1 Ollama/llama.cpp hybrid). |
 | `g_parazitAICommentator` | `0` | `1` | Enable concise rate-limited match commentary (0 off, 1 on). |
+| `g_parazitAICommentatorComeback` | `1` | `1` | Enable comeback, close match and last-minute victory commentary based on real team scores (0 off, 1 on default). Range: 0-1. Dependencies: live commentator. |
+| `g_parazitAICommentatorCooldown` | `8000` | `8000` | Minimum milliseconds between AI commentator lines (2000-60000; default 8000). Range: 2000-60000. Prevents chat spam and CPU overhead. |
+| `g_parazitAICommentatorFails` | `1` | `1` | Enable Epic Fail / funny death / friendly fire commentary (0 off, 1 on default). Range: 0-1. Dependencies: live commentator. |
+| `g_parazitAICommentatorHype` | `1` | `1` | Enable live hype commentary for First Blood, multikills, revenge and kill streaks (0 off, 1 on default). Range: 0-1. Dependencies: g_parazitAICommentator + g_parazitAICommentatorLive. |
+| `g_parazitAICommentatorLive` | `0` | `0` | Enable advanced live AI commentator features together with g_parazitAICommentator (0 off default, 1 on). Range: 0-1. Uses actual server events/statistics only. Dependencies: g_parazitAICommentator. |
+| `g_parazitAICommentatorPotm` | `1` | `1` | Announce the Player of the Match during intermission using real kills/objective statistics (0 off, 1 on default). Range: 0-1. Dependencies: live commentator. Chat only; never interrupts awards or replay cameras. |
+| `g_parazitAICommentatorSummary` | `1` | `1` | Present a funny match summary and final result during intermission using real scores (0 off, 1 on default). Range: 0-1. Dependencies: live commentator. Chat only, spaced by cooldown. |
 | `g_parazitAIDynamicSound` | `0` | `1` | Enable bounded allowlisted sound/command selection bias from bot traits (0 off, 1 on). |
+| `g_parazitAIEmotionalVoice` | `0` | `0` | Bias existing Gavrila voice category selection by the speaking bot personality/emotion (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitFunnyBots custom sounds (32), g_parazitFunnyBotSounds, existing commands.db; never invents sound IDs. Performance: no extra audio requests. |
+| `g_parazitAIEventBetrayal` | `0` | `0` | Enable AI Betrayal reaction on friendly fire / team kills (0 off default, 1 on). Range: 0-1. Never punishes players automatically. Dependencies: event chance/cooldown. |
+| `g_parazitAIEventCamperHunter` | `0` | `0` | Enable AI Camper Hunter event when a Camper-personality bot is involved in a kill (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitFunnyBots LiveChat, event chance/cooldown. |
+| `g_parazitAIEventCelebration` | `0` | `0` | Enable AI Celebration event on objective events or kill streaks (0 off default, 1 on). Range: 0-1. Dependencies: event chance/cooldown. |
+| `g_parazitAIEventChance` | `25` | `25` | Chance percentage for each eligible Funny AI event (0-100; default 25). Range: 0-100. Dependencies: individual g_parazitAIEvent* switches. |
+| `g_parazitAIEventCooldown` | `15000` | `15000` | Minimum cooldown in milliseconds per Funny AI event type (1000-300000; default 15000). Range: 1000-300000. Prevents excessive chat/sound spam. |
+| `g_parazitAIEventLuckyKill` | `0` | `0` | Enable AI Lucky Kill event on headshot kills (0 off default, 1 on). Range: 0-1. Dependencies: event chance/cooldown. |
+| `g_parazitAIEventNoobDetector` | `0` | `0` | Enable AI Noob Detector event when a Noob-personality bot dies (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitFunnyBots LiveChat, event chance/cooldown. |
+| `g_parazitAIEventRageQuit` | `0` | `0` | Enable AI Rage Quit Simulation chat line after bot deaths (0 off default, 1 on). Range: 0-1. Text only: never disconnects players or removes bots, never changes gameplay balance. |
+| `g_parazitAIEventRevenge` | `0` | `0` | Enable AI Revenge Talk contextual event when a rival kills (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitFunnyBots LiveChat, g_parazitAIEventChance/Cooldown. Performance: deterministic text only. |
+| `g_parazitAIEventSoundReaction` | `0` | `0` | Enable AI Sound Reaction: a contextual line plus an existing registered public Funny/Gavrila sound when available (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitFunnyBotSounds, commands.db; never invents sound IDs. |
+| `g_parazitAIFriendlyMode` | `0` | `0` | Chance percentage to force friendly style flavor (0-100; default 0 off). Range: 0-100. Dependencies: g_parazitAIPersonalities. Performance: local only. |
 | `g_parazitAIHabits` | `0` | `1` | Enable deterministic human-like habit variation in bot reactions (0 off, 1 on). |
 | `g_parazitAIHud` | `0` | `1` | Enable or disable the automatic PARAZIT AI HUD panel (0 disabled, 1 enabled). |
 | `g_parazitAIHudDuration` | `60` | `60` | HUD display duration in seconds (0 permanent, 1-86400; total visibility including fade-out). |
@@ -241,16 +260,29 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitAIHudScale` | `0.70` | `0.70` | HUD panel and wordmark scale factor (0.50-1.50; default 0.70, i.e. 30% smaller). |
 | `g_parazitAIHumanGameplay` | `0` | `1` | Enable bounded rule-driven human-like gameplay variation (0 off, 1 on); never changes navigation or aim. |
 | `g_parazitAIHumanReactions` | `0` | `1` | Enable reactions to kills, deaths, medic, ammo and objective events (0 off, 1 on). |
+| `g_parazitAIInstantAnswers` | `1` | `1` | Enable deterministic local instant answers for greetings, jokes, stats, rank, tactics, story, bot, match, about, calculator, maps, objectives, memory recall and verified facts before calling the local model (0 off, 1 on; default 1). Range: 0-1. Performance: saves CPU/LLM calls. |
 | `g_parazitAIIntermission` | `0` | `1` | Enable extended intermission profile/show lines (0 off, 1 on). |
+| `g_parazitAILanguageDetection` | `1` | `1` | Auto-detect the question language locally for !ai/!ask/!aijoke/!airoast/!aistats/!airank/!aitactic/!aistory/!aibot/!aimatch/!aiabout (0 off, 1 on; default 1). Values: 0-1. Dependencies: en/ro/hu/pl/de/fr/it/es local heuristics; no extra LLM request. Performance: negligible CPU, no network. |
+| `g_parazitAILanguageFallback` | `2` | `2` | Fallback language when detection is ambiguous and the player has no remembered language (1 English, 2 Romanian, 3 Hungarian, 4 Polish, 5 German, 6 French, 7 Italian, 8 Spanish; default 2). Range: 1-8; invalid values fall back to English. Dependencies: g_parazitAILanguageDetection. Performance: none. |
+| `g_parazitAILanguageMemory` | `1` | `1` | Remember each player's last confidently detected language independently per client slot and clear it on disconnect (0 off, 1 on; default 1). Short/ambiguous questions use the remembered language; explicit prefixes still override. Range: 0-1. Performance: negligible (bounded per-slot state). |
 | `g_parazitAILearning` | `0` | `1` | Enable bounded local per-bot statistics adaptation; no upload or retraining (0 off, 1 on). |
 | `g_parazitAILlamaPort` | `8089` | `11434` | Loopback port for llama.cpp OpenAI-compatible /v1/chat/completions endpoint (1024-65535; compiled default 8089, physical server shipped 11434; latched). |
+| `g_parazitAILoadProtection` | `1` | `1` | Adaptive CPU/load protection: skip low-priority ambient bot AI chat while the single inference worker is busy or a player question is pending, keeping bounded queues and player priority (0 off, 1 on; default 1). Range: 0-1. Dependencies: worker mode 2. Performance: reduces queue contention; no extra threads. |
 | `g_parazitAINaturalChat` | `0` | `1` | Enable short deterministic conversation prompts after events (0 off, 1 on); requires Funny Bot conversation. |
 | `g_parazitAIOllama` | `0` | `0` | Optional Ollama fallback for constrained assistant selection (0 off, 1 loopback fallback after llama.cpp failure); latched. |
 | `g_parazitAIOllamaModel` | `` | `` | Optional local Ollama model name (empty by default/shipped for llama.cpp-only hosts; set only when an Ollama service is actually available). |
+| `g_parazitAIPersonalities` | `0` | `0` | Enable the ten conversational AI personalities for AIHuman/Funny AI output (Friendly, Aggressive, Sarcastic, Funny, Tactical, Nervous, Arrogant, Calm, Competitive, Raging): 0 off (default), 1 on. Range: 0-1. Dependencies: existing g_parazitFunnyBots/AIHuman systems. Performance: deterministic decoration, no LLM; emotional voice uses existing Gavrila sound packs only. |
 | `g_parazitAIPersonalityEvolution` | `0` | `1` | Enable bounded resettable personality trait drift from gameplay (0 off, 1 on). |
+| `g_parazitAIPersonalityRandomizer` | `0` | `0` | Randomize per-bot personality assignment per round seed instead of the stable slot persona (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitAIPersonalities. Performance: negligible. |
+| `g_parazitAIProfanityChance` | `100` | `100` | Percentage of eligible conversational replies that must contain profanity when the unified mode is enabled (0-100; default 100). At 100 every eligible scoped reply contains at least one appropriate localized swear word. Range: 0-100. Dependencies: g_parazitAIProfanityMode > 0 and scope bits. |
+| `g_parazitAIProfanityMode` | `0` | `0` | Unified profanity mode for g_parazitAIProfanityScope systems (0 disabled/clean default, 1 mild, 2 strong, 3 mixed mild and strong). Range: 0-3. Backward compatibility: mode 0 leaves legacy g_parazitFunnyBotProfanity behavior untouched; opt in by setting 1-3. Performance: deterministic local text only, no extra LLM call. |
+| `g_parazitAIProfanityScope` | `127` | `127` | Bitmask selecting systems for unified profanity: 1 classic Funny Bot, 2 AI bot conversations, 4 AI Commentator, 8 AI Assistant/player questions, 16 kill/death/revenge/emotional reactions, 32 tactical/objective commentary, 64 end-game/intermission; 127 all (default). Range: 0-127. Dependencies: g_parazitAIProfanityMode. Literal commands, CVAR names, URLs and factual values are preserved. |
 | `g_parazitAIProfile` | `0` | `1` | Enable local-only bot profile summaries in server status and intermission (0 off, 1 on). |
+| `g_parazitAIRageMode` | `0` | `0` | Chance percentage to force aggressive/raging style flavor (0-100; default 0 off). Range: 0-100. Dependencies: g_parazitAIPersonalities. Never disconnects players or removes bots. Performance: local only. |
 | `g_parazitAIRecognition` | `0` | `1` | Enable session-local human greeting without personal data (0 off, 1 on). |
+| `g_parazitAISarcasm` | `0` | `0` | Chance percentage to add sarcastic style flavor to AIHuman lines when personalities are enabled (0-100; default 0 off). Range: 0-100. Dependencies: g_parazitAIPersonalities. Performance: local only. |
 | `g_parazitAIStory` | `0` | `1` | Enable brief event-grounded match story summaries without fictional outcomes (0 off, 1 on). |
+| `g_parazitAIStyle` | `0` | `0` | AI Assistant response style: 0 Normal (default), 1 Friendly, 2 Funny, 3 Sarcastic, 4 Tactical, 5 Aggressive. Range: 0-5; invalid values clamp. Included in the Smart Response Cache key and model prompt. Performance: compact prompt suffix, negligible. |
 | `g_parazitAITacticalCommander` | `0` | `1` | Enable team-aware objective guidance from real map-script status (0 off, 1 on). |
 | `g_parazitAmmoDrop` | `0` | `1` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `20` | Lifetime of a dropped player magazine in seconds (3-30). |

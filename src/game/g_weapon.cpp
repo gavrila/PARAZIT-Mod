@@ -2382,6 +2382,7 @@ evilbanigoto:
 							}
 
 							G_Script_ScriptEvent( hit, "dynamited", "" );
+							G_ParazitAICommentatorDynamite(ent, 0);
 
 							// notify omni-bot framework of planted dynamite
 							hit->numPlanted += 1;							

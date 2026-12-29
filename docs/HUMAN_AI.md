@@ -62,3 +62,14 @@ challenge completion, cache/selection helpers, cooldown logic and ASCII/local
 text bounds in all four languages. Windows ET 2.60b runtime verified all 20
 systems enabled, profile updates, challenge start/completion, tactical
 commander objective counts and localized log lines.
+
+## 4.1.1 extensions
+
+The 20 AIHuman systems are extended with language CVAR consistency
+(1 EN, 2 RO, 3 HU, 4 PL, 5 mixed), ten conversational personalities
+(`g_parazitAIPersonalities`), emotional voice selection
+(`g_parazitAIEmotionalVoice`), scoped profanity, eight Funny AI events and
+advanced live/intermission commentary (`g_parazitAICommentatorLive` and
+related CVARs). Real gameplay hooks feed deterministic rules; no event is sent
+to the LLM and no invented statistic, sound or reward is produced. Details are
+in [AI_411_FEATURES.md](AI_411_FEATURES.md).

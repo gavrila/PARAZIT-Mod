@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the sectioned PARAZIT 4.1.0 configuration and CVAR audit artifacts.
+"""Rebuild the sectioned PARAZIT 4.1.1 configuration and CVAR audit artifacts.
 
 The generator preserves every active value in parazit/parazit.cfg, adds any
 registered public server CVAR omitted by an older profile, groups settings
@@ -41,22 +41,39 @@ SECTIONS = [
     "Funny Sound Pack", "Gavrila Sounds 1, 2 and 3", "Funny End Game Awards",
     "Ghost Mode", "Banana Trap", "Dance Mode", "Karma Kill", "Epic Fail",
     "Serial Victim", "From Downtown", "Random Events", "Intermission Events",
-    "Omni-bot General Settings", "Funny Bot AI", "Bot Names and Personalities",
-    "Human Combat Behavior", "Dynamic Emotions", "Bot Memory and Rivalry",
+    "Omni-bot General Settings", "Funny Bot", "Bot Names and Personalities",
+    "Human Combat Behavior", "Emotional Reactions", "Memory and Rivalries",
     "Tactical Commander", "Bot Conversations", "Player Recognition",
     "Arguments and Drama", "Dynamic Sound Selection", "Advanced AIHuman Systems",
-    "Ollama AI Settings", "llama.cpp Settings", "PARAZIT AI Game Assistant",
-    "AI Knowledge Base", "AI Language Settings", "AI Cache and Performance",
+    "Ollama AI Settings", "llama.cpp Settings", "AI Game Assistant",
+    "AI Knowledge Base", "Language Detection", "AI Cache and Performance",
     "AI Timeout and Fallback", "PARAZIT AI HUD", "HUD and Client Settings",
     "Shortcuts", "Voting Settings", "Administration", "PRZAC Anti-Cheat",
     "Security Settings", "Network Settings", "Performance Settings",
     "Live Server Statistics", "Web Admin Panel", "Debug and Logging",
     "Compatibility Settings", "Additional PARAZIT Features",
+    "AI Core", "Profanity", "AI Personalities", "Funny AI Events", "AI Commentator",
+    "AI Performance", "AI Anti-Spam", "AI Sound System", "AI Response Styles",
 ]
 
 # Ordered keyword rules; first match wins. Unmatched public settings fall into
 # section 80 (Additional PARAZIT Features), never silently dropped.
 RULES = [
+    # PARAZIT 4.1.1 dedicated AI sections (evaluated before legacy keyword rules).
+    (89, ("g_parazitAIStyle",)),
+    (88, ("g_parazitFunnyBotSound", "g_parazitAIDynamicSound", "g_parazitAIEmotionalVoice")),
+    (87, ("g_parazitFunnyBotGlobalInterval", "g_parazitFunnyBotMaxMessagesPerMinute")),
+    (86, ("g_parazitAILoadProtection",)),
+    (85, ("g_parazitAICommentator",)),
+    (84, ("g_parazitAIEvent",)),
+    (83, ("g_parazitAIPersonalities", "g_parazitAIPersonalityRandomizer", "g_parazitAISarcasm",
+          "g_parazitAIRageMode", "g_parazitAIFriendlyMode")),
+    (82, ("g_parazitAIProfanity",)),
+    (81, ("g_parazitAIAssistant", "g_parazitAIChat", "g_parazitAIOllama", "g_parazitAILlamaPort")),
+    (62, ("g_parazitAIInstantAnswers", "g_parazitAIKnowledge", "g_parazitAIAdmin", "g_parazitAIProfile")),
+    (64, ("g_parazitAILanguage",)),
+    (52, ("g_parazitFunnyBotEmotions", "g_parazitAIHumanReactions")),
+    (53, ("g_parazitFunnyBotMemory",)),
     (61, ("g_parazitAIAssistant", "g_parazitAIOllama", "g_parazitAIHud", "g_parazitAICache", "g_parazitAITimeout", "g_parazitAIRetry")),
     (66, ("g_parazitAITimeout", "g_parazitAIRetry", "g_parazitAIFallback")),
     (64, ("g_parazitAICache", "g_parazitAIPerf")),
@@ -137,7 +154,7 @@ def description(name):
 
 
 def formatted_config(settings, version):
-    by_section = {i: [] for i in range(1, 81)}
+    by_section = {i: [] for i in range(1, len(SECTIONS) + 1)}
     for name in sorted(settings, key=str.lower):
         by_section[section_index(name)].append((name, settings[name]))
     now = {"g_parazitAIHud", "g_parazitAIHudDuration", "g_parazitAIHudFadeTime", "g_parazitAIHudScale"}
@@ -162,6 +179,73 @@ def formatted_config(settings, version):
                       f"// ==================================================" if False else "//"]
             lines.append(f'set {name} "{value}"')
             lines.append("")
+    lines += [
+        "// ==================================================",
+        "// EXAMPLE CONFIGURATIONS (comment only; choose values and apply deliberately)",
+        "// ==================================================",
+        "//",
+        "// --- Clean AI (no profanity, English/auto language) ---",
+        "// set g_parazitAIProfanityMode \"0\"",
+        "// set g_parazitFunnyBotProfanity \"0\"",
+        "// set g_parazitFunnyBotProfanityChance \"0\"",
+        "// set g_parazitAIStyle \"0\"",
+        "//",
+        "// --- Romanian Funny AI (legacy Funny Bot language + personalities, clean tone) ---",
+        "// set g_parazitFunnyBotLanguage \"2\"",
+        "// set g_parazitFunnyBotProfanity \"0\"",
+        "// set g_parazitAIPersonalities \"1\"",
+        "// set g_parazitAILanguageFallback \"2\"",
+        "// set g_parazitAIStyle \"2\"",
+        "//",
+        "// --- Romanian FULL PROFANITY (all supported conversational systems) ---",
+        "// set g_parazitFunnyBotLanguage \"2\"",
+        "// set g_parazitAIProfanityMode \"3\"",
+        "// set g_parazitAIProfanityChance \"100\"",
+        "// set g_parazitAIProfanityScope \"127\"",
+        "// set g_parazitAIPersonalities \"1\"",
+        "// set g_parazitAIEventRevenge \"1\"",
+        "// set g_parazitAIEventBetrayal \"1\"",
+        "// set g_parazitAICommentatorLive \"1\"",
+        "//",
+        "// --- Multilingual AI (automatic detection, mixed Funny Bot languages) ---",
+        "// set g_parazitFunnyBotLanguage \"5\"",
+        "// set g_parazitAILanguageDetection \"1\"",
+        "// set g_parazitAILanguageMemory \"1\"",
+        "// set g_parazitAILanguageFallback \"1\"",
+        "//",
+        "// --- Low Resource AI (instant local answers, ambient AI disabled, load protection) ---",
+        "// set g_parazitFunnyBotAIChat \"0\"",
+        "// set g_parazitAILoadProtection \"1\"",
+        "// set g_parazitAIInstantAnswers \"1\"",
+        "// set g_parazitAICommentatorLive \"0\"",
+        "// set g_parazitFunnyBots \"3\"",
+        "//",
+        "// --- Full Features AI (advanced assistant, events, commentator, personalities) ---",
+        "// set g_parazitFunnyBots \"63\"",
+        "// set g_parazitAIAssistant \"2\"",
+        "// set g_parazitAIChat \"1\"",
+        "// set g_parazitFunnyBotAIChat \"1\"",
+        "// set g_parazitAIHud \"1\"",
+        "// set g_parazitAIPersonalities \"1\"",
+        "// set g_parazitAIPersonalityRandomizer \"1\"",
+        "// set g_parazitAIEmotionalVoice \"1\"",
+        "// set g_parazitAIEventRevenge \"1\"",
+        "// set g_parazitAIEventCamperHunter \"1\"",
+        "// set g_parazitAIEventNoobDetector \"1\"",
+        "// set g_parazitAIEventLuckyKill \"1\"",
+        "// set g_parazitAIEventBetrayal \"1\"",
+        "// set g_parazitAIEventRageQuit \"1\"",
+        "// set g_parazitAIEventCelebration \"1\"",
+        "// set g_parazitAIEventSoundReaction \"1\"",
+        "// set g_parazitAICommentator \"1\"",
+        "// set g_parazitAICommentatorLive \"1\"",
+        "// set g_parazitAICommentatorHype \"1\"",
+        "// set g_parazitAICommentatorFails \"1\"",
+        "// set g_parazitAICommentatorComeback \"1\"",
+        "// set g_parazitAICommentatorPotm \"1\"",
+        "// set g_parazitAICommentatorSummary \"1\"",
+        "//",
+    ]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -172,18 +256,19 @@ def command_reference():
         key, text = match[1], match[2]
         if len(text) > 180: text = text[:177].rstrip() + "..."
         rows.append(f"| `{key}` | {text.replace('|', '\\|')} |")
-    lines = ["# PARAZIT 4.1.0 command reference", "",
+    lines = [f"# PARAZIT {project_version()} command reference", "",
              "Public Funny Commands, assistant routes, administrative and client entry points.",
              "Commands are public; server/admin commands remain permission-checked.", "",
              "## PARAZIT AI and Funny Commands", "", "| Command | Description |", "| --- | --- |"]
     lines.extend(rows)
     lines += ["", "## Assistant and client console commands", "",
               "| Command | Purpose |", "| --- | --- |",
-              "| `!ai [en/ro/hu/pl] <question>` | Private assistant question; deterministic facts first, optional local model selection. |",
+              "| `!ai [en/ro/hu/pl/de/fr/it/es] <question>` | Private assistant question; automatic language detection; deterministic facts first, optional local model selection. |",
               "| `!aihelp`, `!ask` | Private help route. |",
               "| `!aicvar <name>` | Show a public client/server CVAR; private values and unknown names are refused. |",
               "| `!aibind <key>`, `!aiconfig <setting>` | Show bind/configuration guidance. |",
               "| `!aimap [map]`, `!aiobjective`, `!aifunny <command>` | Map guidance, live objective status, Funny command help. |",
+              "| `!aijoke`, `!airoast`, `!aistats`, `!airank`, `!aitactic`, `!aistory`, `!aibot`, `!aimatch`, `!aiabout` | 4.1.1 instant localized commands: joke, player roast, player statistics, rank info, tactical advice, funny match story, bot personality, match analysis, PARAZIT AI info. |",
               "| `messagemodeai` | Client private assistant input. |",
               "| `parazit_aiask <question>` | Server-side private assistant client command (never public chat). |",
               "| `parazit_aiHud` | Read-only serverinfo string: `enabled duration fade start scaleMilli`. |",
@@ -233,8 +318,8 @@ def build():
         history_rows.append(f"| `{c.name}` | Server | `{first_seen.get(key, version + ' (or earlier)')}` | `{c.default}` | `{settings.get(c.name, '<not in profile>')}` |")
     for name, row in sorted(current_client.items()):
         history_rows.append(f"| `{row[0]}` | Client | `{first_seen.get(name, version + ' (or earlier)')}` | `{row[1]}` | client preference |")
-    hist = ["# PARAZIT CVAR history (2.x-4.1.0)", "",
-            "Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.1.0 source registrations and the generated profile.",
+    hist = [f"# PARAZIT CVAR history (2.x-{version})", "",
+            f"Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current {version} source registrations and the generated profile.",
             "`4.1.0 (or earlier)` means the name was not present in the captured old snapshots; it is not a claim that the CVAR first appeared in 4.1.0.", "",
             "| CVAR | Scope | First captured milestone | Compiled default | 4.1.0 shipped |", "| --- | --- | --- | --- | --- |"] + history_rows
     all_old = set(first_seen)
@@ -242,15 +327,15 @@ def build():
     removed = sorted(all_old - current_names)
     dep = ["# Deprecated, removed or renamed CVARs", "",
            "Historical names that appeared in captured 2.x/3.x source snapshots and are absent from the 4.1.0 server, client and policy registries.",
-           "No retired feature is re-enabled automatically; consult `docs/CHANGELOG.md` and the relevant subsystem guide before reusing a name.", "",
-           "| Historical name | Last captured snapshot | Status in 4.1.0 |", "| --- | --- | --- |"]
+           "No retired feature is re-enabled automatically; consult `CHANGELOG.md` and the relevant subsystem guide before reusing a name.", "",
+           f"| Historical name | Last captured snapshot | Status in {version} |", "| --- | --- | --- |"]
     for name in removed:
         last = max((tag for tag, entry in snapshots.items() if any(n.lower() == name for _, n, _ in entry["rows"])), key=lambda t: list(snapshots).index(t))
         dep.append(f"| `{name}` | `{last}` | Removed/renamed or no longer registered; not accepted in `parazit.cfg` |")
-    reference = ["# PARAZIT 4.1.0 CVAR reference", "",
+    reference = [f"# PARAZIT {version} CVAR reference", "",
                  f"Generated from {len(cvars)} server registrations, {len(current_client)} client registrations and {len(current_policy)} PRZAC policy entries.",
                  "Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.", "",
-                 "## Public server CVARs", "", "| CVAR | Compiled default | 4.1.0 shipped | Description |", "| --- | --- | --- | --- |"]
+                 "## Public server CVARs", "", "| CVAR | Compiled default | Shipped | Description |", "| --- | --- | --- | --- |"]
     for c in cvars:
         if c.writable and c.name.lower() not in server.PRIVATE_CVARS:
             reference.append(f"| `{c.name}` | `{c.default}` | `{settings.get(c.name, '<host/not in parazit.cfg>')}` | {description(c.name).replace('|','\\|')} |")
@@ -270,7 +355,7 @@ def build():
     expected = {c.name.lower() for c in cvars if c.writable and c.name.lower() not in server.HOST_CVARS | server.PRIVATE_CVARS}
     missing = sorted(expected - set(active))
     errors = duplicates + len(unknown) + len(missing)
-    report = ["# PARAZIT 4.1.0 CVAR audit report", "",
+    report = [f"# PARAZIT {version} CVAR audit report", "",
               "Generated by `python build-tools/rebuild_configuration.py --check`.", "",
               "| Metric | Count |", "| --- | --- |",
               f"| Server registrations identified | {len(cvars)} |",
