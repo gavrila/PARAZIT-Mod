@@ -3,6 +3,13 @@
 // PARAZIT-Mod 4.2.0 - pure deterministic rules for competitive/gameplay systems.
 // No engine calls, no file/network I/O and no unbounded containers.
 #include "parazit_progression_rules.h"
+// q_shared.h defines min/max macros; protect standard headers on all platforms.
+#pragma push_macro("min")
+#pragma push_macro("max")
+#pragma push_macro("byte")
+#undef min
+#undef max
+#undef byte
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -750,4 +757,7 @@ inline std::string WebMatchJson(const std::string& map, int allies, int axis, in
 }
 
 } }
+#pragma pop_macro("byte")
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #endif

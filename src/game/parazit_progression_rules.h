@@ -4,6 +4,13 @@
 // weapon mastery, class mastery, prestige 2.0, cosmetic player titles and
 // daily login rewards. No engine calls, no network and no paid/gambling
 // mechanics. Rewards are cosmetic only and never modify weapon gameplay.
+// q_shared.h defines min/max macros; protect standard headers on all platforms.
+#pragma push_macro("min")
+#pragma push_macro("max")
+#pragma push_macro("byte")
+#undef min
+#undef max
+#undef byte
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -452,4 +459,7 @@ inline DailyClaimResult ClaimDailyReward(DailyLoginState& state, int64_t nowSeco
 }
 
 } }
+#pragma pop_macro("byte")
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #endif
