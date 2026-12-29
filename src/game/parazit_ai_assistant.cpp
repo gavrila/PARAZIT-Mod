@@ -1,8 +1,8 @@
+#include <chrono>
 #include <bgame/impl.h>
 #include <bgame/chat_text.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_ai_assistant.h>
-#include <chrono>
 #include <game/parazit_ai_assistant_rules.h>
 #include <game/parazit_ai_chat_rules.h>
 #include <game/parazit_ai_bridge.h>
