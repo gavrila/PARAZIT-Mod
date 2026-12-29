@@ -15,7 +15,7 @@
 | Physical Debian 13 i7-3770 audit + AVX2-free validation | PASS (AI + staging host) | llama.cpp 13760, Qwen3-4B-Q4_K_M, /health+/v1/models+/v1/chat/completions PASS, 5.8-6.2 tok/s, 2 threads, RAM ~2.7 GiB; staging scripts corrected |
 | Staging Tests A-E + frame-time + 60-min stability | PARTIAL/PASS subset | A/B PASS, AI endpoint 6/6 PASS, 60-min stability PASS (359 samples, 0 errors, CPU 9.4% avg, RSS 151MB max); live human C-E + raw p95/p99 histogram + ET client WireGuard pending |
 | Missing 21 Gavrila WAVs | KNOWN LIMITATION | Documented; no originals recovered; no silent replacement |
-| Release packages + SHA256SUMS + exact-commit CI | PENDING | Multi-platform CI artifacts must be verified for final commit |
+| Release packages + SHA256SUMS + exact-commit CI | PASS for 7f69c14 | All CI jobs SUCCESS; `parazit-multiplatform-release` downloaded; 20/20 SHA-256 OK; docs-only commit c81bc38 follows |
 | Stable publication | BLOCKED | Mandatory physical/Linux/gameplay gates incomplete |
 
 **Decision: DO NOT publish 4.1.0 Stable yet.**

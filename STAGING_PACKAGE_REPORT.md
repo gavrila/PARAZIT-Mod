@@ -129,3 +129,9 @@ The bundle also includes exact-commit Windows client artifacts under `client/win
 - Production remained active on UDP 27960 throughout; note: systemd reports production `ExecMainStartTimestamp` 01:42:13 UTC and `NRestarts=29` (independent service restart during the window; staging scripts never target `/usr/local/games/enemy-territory` or `etserver.service` and did not stop/restart it). Staging was stopped cleanly after the run; production and `parazit-ai.service` remain active.
 - Frame stats: `parazit-perf.jsonl` exposes cumulative per-window maxima, not raw frame histogram; steady cumulative `frameMaxMs` reached 31.263 ms on radar and 9.999 ms on railgun; map-load `frameGapMaxMs` spikes 4006-4947 ms dominate p95/p99 of the current cumulative-max metric (`frame_max_ms_p95` 71.384 ms, `p99` 580.203 ms; `frame_gap_max_ms_p95` 3640.74 ms, `p99` 4006.54 ms). Raw per-frame p95/p99 histogram instrumentation is a follow-up and is not claimed as measured.
 - Live human client Tests C-E (chat/memory/Funny AI multi-player latency) and ET 2.60b/ET Legacy live client via WireGuard remain pending; direct endpoint benchmark passed 6/6 prompts.
+
+## CI release artifact download (7f69c14)
+
+- GitHub Actions run `52422087649` (commit `7f69c14`) all jobs SUCCESS, including Build Multi-Platform and artifact `parazit-multiplatform-release` (222,971,571 bytes).
+- Downloaded to `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-RELEASE-7f69c14`; 21 files; `SHA256SUMS.txt` verified **20/20 OK**.
+- Main archives: `PARAZIT-Mod-4.1.0-Full.zip` (104,847,136), `PARAZIT-Mod-4.1.0-Linux.tar.gz` (14,572,634), `PARAZIT-Mod-4.1.0-Windows.zip` (6,264,476), `parazit-4.1.0.pk3` (27,750,389), Documentation/Server-Configs/WebAssembly/Android/macOS split packages.
