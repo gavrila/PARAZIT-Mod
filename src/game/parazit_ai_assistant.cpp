@@ -1,4 +1,13 @@
 #include <chrono>
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <utility>
+#include <vector>
 #include <bgame/impl.h>
 #include <bgame/chat_text.h>
 #include <game/parazit_globals.h>
