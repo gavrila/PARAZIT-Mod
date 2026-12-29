@@ -1,6 +1,16 @@
 # PARAZIT-Mod changelog
 
-## 4.1.0 (Development; unreleased)
+## 4.1.0 (Stable)
+
+### 4.1.0 final validation
+
+- Final AI model recommendation: **Qwen3-1.7B Q4_K_M** (live 1.69-3.83 s, RSS ~1.34 GiB, -50% RAM, 2 threads, thinking disabled) with **Qwen3-4B Q4_K_M** preserved as configurable quality alternative; both never loaded simultaneously by the shipped configuration and unmodified production service.
+- Token-capped model replies (`finish_reason = length`) are accepted and truncated cleanly at a word boundary to the 120-character display limit instead of falling back (fixes truncated/empty multilingual answers).
+- Ambient FunnyBot AI replies are delivered reliably (correct bot tag mask; shorter ambient prompt, 16-token cap, 10 s TTL, 15 s player-activity cooldown, skipped while a human question is pending). Live staging `[PARAZIT-FUNNY] AI_CHAT` replies verified.
+- Remote SSH-stdio UDP relay survives transient ICMP/ECONNREFUSED during staging restarts.
+- Revised release criteria: **ET Legacy 2.86.2 is the official reference client for live validation**; original ET 2.60b compatibility code is preserved, but physical ET 2.60b validation is **not claimed** (documented as not physically tested in this version). 21 Gavrila WAV paths remain a documented external-media limitation (no fabricated replacements).
+- Final staging module `qagame.mp.x86_64.so` SHA-256 `b5b18452ab03e3981c9656dc191924b184194e1e191a8cb685e7d60ce2822beb`; rebuilt staging bundle 157,712,982 bytes SHA-256 `24b19cf207e2be1a575fe26f6c0f27e294ef2d8264e4e7cda4207f4a6c192143`.
+- Production `etserver.service` (UDP 27960) and `parazit-ai.service` (127.0.0.1:11434) were never modified or restarted by this work; staging ran isolated on 127.0.0.1:27961 and was stopped cleanly, temporary staging model files removed.
 
 ### Added
 
