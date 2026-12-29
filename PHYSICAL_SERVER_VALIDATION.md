@@ -90,3 +90,15 @@ Until these are supplied, **4.1.0 must remain experimental/unreleased**.
 - Staging stayed up for the full 3600 s monitor (359 samples, 00:54:32-01:54:24 UTC), CPU avg 9.40% / max 13.95%, RSS avg 144.3 MB / max 151.2 MB, load1 max 1.45, zero ERROR/FATAL/crash console lines, 1132 kills, repeated map transitions with HUD_START events. Staging process was stopped cleanly afterward; production UDP 27960 and `parazit-ai.service` remain active.
 - Production PID changed during the window by an independent systemd restart (`ExecMainStartTimestamp` 01:42:13 UTC, `NRestarts=29`); neither staging scripts nor agent commands targeted production. Verify production service policy with the operator.
 - Live human client Tests C-E and ET 2.60b/ET Legacy client gameplay over WireGuard remain pending; direct llama.cpp endpoint 6/6 multilingual/math/translation passed (4.48-9.59 s). Frame-time p95/p99 histogram precision is pending instrumentation.
+
+## Read-only production restart investigation (2026-12-29)
+
+- `etserver.service`: `Restart=always`, `RestartSec=5`, `ExecStart=/usr/local/games/enemy-territory/start_et.sh` (execs `etlded.x86_64` directly; no wrapper loop).
+- `journalctl -u etserver.service --since 2026-12-20`: 25 clean exits (`Deactivated successfully`) and 7 crash exits `status=139/n/a` (SIGSEGV), followed by systemd automatic restarts every 5 s; `NRestarts=29` cumulative. No kernel OOM/killed-process entries found.
+- The last restart relevant to our window was a clean exit at 20:42:08 EST / 01:42:13 UTC; no restart command was executed by staging scripts or agent (only read-only status checks). No production file/service was modified.
+- Recommendation: operator should identify external clean-exit triggers (manual/web control/cron) and separately investigate the historical status-139 crashes; do not change production from staging automation.
+
+## Real per-frame gameplay validation (4b356ad)
+
+- Staging deployed with new `qagame.mp.x86_64.so` (SHA-256 `23674ca10f80587c439b5e8e1404111b3ed852e76c9f3979bfb4676ad0d15bfc`) and validated A/B/load; gameplay p50 2.5 ms / p95 3.5 ms / p99 4.5-5.5 ms / max 22.2-49.8 ms; map-load gaps 5.0-5.7 s kept separate; 16 bots active, production alive, staging stopped cleanly. See `STAGING_PACKAGE_REPORT.md` and evidence directories.
+- Live human ET clients C-E over WireGuard and ET 2.60b/ET Legacy client HUD on physical staging remain pending; stable publication blocked.

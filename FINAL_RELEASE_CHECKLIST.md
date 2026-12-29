@@ -13,12 +13,12 @@
 | Optional ambient AI Funny Bot chat | PARTIAL | Code/CTest pass; live runtime validation pending |
 | Qwen 2.5 3B / Qwen 3 4B / 7B / Gemma 3 4B benchmarks | NOT VALIDATED | Not installed locally; exact availability/license/CPU check pending |
 | Physical Debian 13 i7-3770 audit + AVX2-free validation | PASS (AI + staging host) | llama.cpp 13760, Qwen3-4B-Q4_K_M, /health+/v1/models+/v1/chat/completions PASS, 5.8-6.2 tok/s, 2 threads, RAM ~2.7 GiB; staging scripts corrected |
-| Staging Tests A-E + frame-time + 60-min stability | PARTIAL/PASS subset | A/B PASS, AI endpoint 6/6 PASS, 60-min stability PASS (359 samples, 0 errors, CPU 9.4% avg, RSS 151MB max); live human C-E + raw p95/p99 histogram + ET client WireGuard pending |
+| Staging Tests A-E + frame-time + 60-min stability | PARTIAL/PASS subset | A/B + load PASS with real p50/p95/p99 (2.5/3.5/4.5-5.5 ms, max 22-49.8 ms), 60-min stability PASS, AI endpoint 6/6 PASS; live human C-E and ET client WireGuard/HUD pending |
 | Missing 21 Gavrila WAVs | KNOWN LIMITATION | Documented; no originals recovered; no silent replacement |
-| Release packages + SHA256SUMS + exact-commit CI | PASS for 7f69c14 | All CI jobs SUCCESS; `parazit-multiplatform-release` downloaded; 20/20 SHA-256 OK; docs-only commit c81bc38 follows |
+| Release packages + SHA256SUMS + exact-commit CI | PASS for 4b356ad | All CI jobs SUCCESS; artifact in `PARAZIT-4.1.0-RELEASE-4b356ad`; 20/20 SHA-256 OK |
 | Stable publication | BLOCKED | Mandatory physical/Linux/gameplay gates incomplete |
 
 **Decision: DO NOT publish 4.1.0 Stable yet.**
 
-- Staging package prepared: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`, SHA-256 `21a4500452c12f6c600ddf6cfa52866e2f7b4bbf83846a40f71f25122d8bcf84`; see `STAGING_PACKAGE_REPORT.md` for exact PowerShell/Debian commands.
+- Staging package prepared: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`, SHA-256 `3eb1240cc66e0baf61156188ddd3678eccbd5f9c9522ff4ea2811567c687bda1`; see `STAGING_PACKAGE_REPORT.md` for exact PowerShell/Debian commands.
 - CI b4e4b97: Linux/Mixed/Docs SUCCESS; Multi-Platform failed solely due unavailable `macos-15-intel` runner (external).

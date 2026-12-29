@@ -53,8 +53,8 @@ start_synced() {
   for _ in $(seq 1 120); do
     # Engine G_Printf/Server lines go to etconsole.log; g_log may hold game log only.
     if [ -f "$CONSOLE" ]; then
-      if [ "$expected" = "off" ] && grep -q 'Server: radar' "$CONSOLE" && ! grep -q 'PARAZIT AI: mode=2' "$CONSOLE"; then ok=1; break; fi
-      if [ "$expected" = "on" ] && grep -q 'Server: radar' "$CONSOLE" && grep -q 'PARAZIT AI: mode=2' "$CONSOLE"; then ok=1; break; fi
+      if [ "$expected" = "off" ] && grep -q 'Server: radar' "$CONSOLE" && grep -q 'HUD_START' "$CONSOLE" && ! grep -q 'PARAZIT AI: mode=2' "$CONSOLE"; then ok=1; break; fi
+      if [ "$expected" = "on" ] && grep -q 'Server: radar' "$CONSOLE" && grep -q 'PARAZIT AI: mode=2' "$CONSOLE" && grep -q 'HUD_START' "$CONSOLE"; then ok=1; break; fi
     fi
     sleep 0.5
   done
@@ -119,9 +119,11 @@ echo "Sequential benchmark output: $OUT"
 # Test A: 12 Omni-bot bots expected in staging configuration; AI genuinely OFF.
 start_synced ai-off off
 sample "A-ai-disabled" "$SAMPLE_SECONDS"
+cp -f "$PERF" "$OUT/A-ai-disabled-perf.jsonl" 2>/dev/null || true
 # Test B: AI genuinely ON (worker started, no player requests).
 start_synced ai-on on
 sample "B-ai-idle" "$SAMPLE_SECONDS"
+cp -f "$PERF" "$OUT/B-ai-idle-perf.jsonl" 2>/dev/null || true
 # Tests C-E: keep AI ON and synchronize with real client requests using the
 # remote-client WireGuard UDP tunnel documented in PHYSICAL_SERVER_VALIDATION.md / wireguard/README.md.
 echo "AI ON synchronized for Tests C-E (active human chat, Funny Bot AI, multiple players)."

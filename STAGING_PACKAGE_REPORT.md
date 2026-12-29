@@ -4,15 +4,15 @@
 
 - Bundle directory: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX`
 - Bundle archive: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`
-- Archive size: `157666377` bytes
-- Archive SHA-256: `21a4500452c12f6c600ddf6cfa52866e2f7b4bbf83846a40f71f25122d8bcf84`
+- Archive size: `157710171` bytes
+- Archive SHA-256: `3eb1240cc66e0baf61156188ddd3678eccbd5f9c9522ff4ea2811567c687bda1`
 - Contains: release/ Linux modules + PK3 + cfg + SHA256SUMS, media/, client Windows modules, scripts/ including WireGuard UDP setup, and root `SHA256SUMS.txt` (23 files hashed).
 
 ## Contents and verified hashes
 
 | File | Size | SHA-256 |
 | --- | ---: | --- |
-| `release/qagame.mp.x86_64.so` | 6,507,176 | `90e5b6d0dda686c774dd99cdf1a4e20d46145bcb5dd5960f186b649255636400` |
+| `release/qagame.mp.x86_64.so` | 6,576,800 | `23674ca10f80587c439b5e8e1404111b3ed852e76c9f3979bfb4676ad0d15bfc` |
 | `release/cgame.mp.x86_64.so` | 1,755,296 | `eeec308d821546decf4ffefaefd100600d753af1e20e5271ac1374b1dbdf5f2b` |
 | `release/ui.mp.x86_64.so` | 545,128 | `05d0549542c5d44bee30537d576a66712cdda46bede1271912bca1bb42a759c9` |
 | `release/parazit-4.1.0.pk3` | 17,221,664 | `b07f11b3568a148225c27938c1d1a5c2a58e3fd812b1b83c86ce97a94d571557` |
@@ -35,13 +35,13 @@ scp -P $Port $Bundle "${User}@${HostName}:/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ssh -p $Port "${User}@${HostName}" "sha256sum /tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ```
 
-Expected archive SHA-256: `21a4500452c12f6c600ddf6cfa52866e2f7b4bbf83846a40f71f25122d8bcf84`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
+Expected archive SHA-256: `3eb1240cc66e0baf61156188ddd3678eccbd5f9c9522ff4ea2811567c687bda1`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
 
 ## Exact Debian commands (staging only; production 27960 untouched)
 
 ```bash
 ZIP=/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip
-sha256sum "$ZIP"   # must be 21a4500452c12f6c600ddf6cfa52866e2f7b4bbf83846a40f71f25122d8bcf84
+sha256sum "$ZIP"   # must be 3eb1240cc66e0baf61156188ddd3678eccbd5f9c9522ff4ea2811567c687bda1
 export BUNDLE=/tmp/PARAZIT-4.1.0-STAGING-LINUX
 sudo rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE"
@@ -135,3 +135,12 @@ The bundle also includes exact-commit Windows client artifacts under `client/win
 - GitHub Actions run `52422087649` (commit `7f69c14`) all jobs SUCCESS, including Build Multi-Platform and artifact `parazit-multiplatform-release` (222,971,571 bytes).
 - Downloaded to `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-RELEASE-7f69c14`; 21 files; `SHA256SUMS.txt` verified **20/20 OK**.
 - Main archives: `PARAZIT-Mod-4.1.0-Full.zip` (104,847,136), `PARAZIT-Mod-4.1.0-Linux.tar.gz` (14,572,634), `PARAZIT-Mod-4.1.0-Windows.zip` (6,264,476), `parazit-4.1.0.pk3` (27,750,389), Documentation/Server-Configs/WebAssembly/Android/macOS split packages.
+
+## Real per-frame gameplay percentiles (4b356ad)
+
+- Instrumentation: `GameplayFrameHistogram` 1 ms buckets records only frames while `gameState == GS_PLAYING` and not intermission; map-load gap stays separate in `frameGapMaxMs`. CI artifact `parazit-linux64-quick` / `qagame.mp.x86_64.so` 6,576,800 bytes SHA-256 `23674ca1...`.
+- Test A AI OFF (16 bots, radar, 1193 gameplay frames): **p50 2.500 ms, p95 3.500 ms, p99 4.500 ms, max 28.153 ms**; map-load gap 5735 ms separated; CPU avg 7.24% max 16.99%, RSS max 135 MB.
+- Test B AI ON idle (16 bots, radar, 1193 gameplay frames): **p50 2.500 ms, p95 3.500 ms, p99 5.500 ms, max 22.189 ms**; map-load gap 5010 ms separated; CPU avg 7.23% max 16.99%, RSS max 137.7 MB.
+- AI ON under direct llama.cpp inference load (6 sequential endpoint prompts concurrently with 16 bots; 2393 gameplay frames): **p50 2.500 ms, p95 3.500 ms, p99 4.500 ms, max 49.767 ms**; staging CPU avg 6.96%, max 7.94%, RSS max 134.5 MB, staging/prod alive in all samples; endpoint latencies 0.676-6.172 s, all 6 answers OK.
+- Evidence: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-VALIDATION-EVIDENCE\bench-perf-A-B` and `bench-perf-load`.
+- CI 4b356ad: all workflows SUCCESS. Final release artifact downloaded to `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-RELEASE-4b356ad`; 20/20 SHA-256 OK (`Full.zip` 104,873,588; `Linux.tar.gz` 14,577,693; `Windows.zip` 6,266,007; `parazit-4.1.0.pk3` 27,750,297).

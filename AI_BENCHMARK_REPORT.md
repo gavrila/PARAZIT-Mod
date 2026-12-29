@@ -50,3 +50,13 @@ Executed on parazit.ro against `127.0.0.1:11434` (Qwen3-4B-Q4_K_M via llama.cpp 
 | Translation EN->RO | 4.48 s | 10 | 2.23 | Inginerul repară podul. |
 
 Latency 4.48-9.59 s; physical throughput for longer outputs up to ~4.27 tokens/s in these short tasks (steady benchmark session reported 5.8-6.2 tokens/s by operator). Game frame max (steady-state cumulative field after load) measured at 31.263 ms on radar and 9.999 ms on railgun; p95/p99 histogram instrumentation is still a release follow-up (current perf JSONL exposes cumulative max, not percentiles).
+
+## Real gameplay frame-time percentiles (4b356ad, physical i7-3770)
+
+| Scenario | Gameplay frames | p50 | p95 | p99 | max | Map-load gap (separate) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AI OFF, 16 bots | 1193 | 2.500 ms | 3.500 ms | 4.500 ms | 28.153 ms | 5735 ms |
+| AI ON idle, 16 bots | 1193 | 2.500 ms | 3.500 ms | 5.500 ms | 22.189 ms | 5010 ms |
+| AI ON + direct llama load, 16 bots | 2393 | 2.500 ms | 3.500 ms | 4.500 ms | 49.767 ms | 5010 ms |
+
+These are real per-frame gameplay samples excluding warmup/map loading/intermission (1 ms histogram buckets). Under direct llama.cpp load, staging CPU avg 6.96%/max 7.94%, RSS max 134.5 MB, all endpoint answers OK (0.676-6.172 s). The earlier 60-minute stability run (359 samples, CPU 9.4% avg, RSS 151.2 MB max, 0 errors) used the preceding module without the histogram field; the histogram itself was validated with the A/B/load runs above.
