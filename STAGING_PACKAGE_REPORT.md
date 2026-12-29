@@ -4,15 +4,15 @@
 
 - Bundle directory: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX`
 - Bundle archive: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`
-- Archive size: `157711524` bytes
-- Archive SHA-256: `41e49e3ca9e7541fb09b185b98aaeec23400decbd83048fb938c19d0e26b9ad8`
+- Archive size: `157711821` bytes
+- Archive SHA-256: `56f585fda1e1c116b62511a76bdb2c057df801654a3f695549ebeff546d6be05`
 - Contains: release/ Linux modules + PK3 + cfg + SHA256SUMS, media/, client Windows modules, scripts/ including WireGuard UDP setup, and root `SHA256SUMS.txt` (23 files hashed).
 
 ## Contents and verified hashes
 
 | File | Size | SHA-256 |
 | --- | ---: | --- |
-| `release/qagame.mp.x86_64.so` | 6,576,800 | `95a0a033816dafd55fec61ef547d940dc171bed36f6b1c5d274e3cacba4619e9` |
+| `release/qagame.mp.x86_64.so` | 6,576,832 | `4be628a8137ea507c7de7c015f6883ea21de3d2dd116241ad8118b4658fc2358` |
 | `release/cgame.mp.x86_64.so` | 1,755,296 | `eeec308d821546decf4ffefaefd100600d753af1e20e5271ac1374b1dbdf5f2b` |
 | `release/ui.mp.x86_64.so` | 545,128 | `05d0549542c5d44bee30537d576a66712cdda46bede1271912bca1bb42a759c9` |
 | `release/parazit-4.1.0.pk3` | 17,221,664 | `b07f11b3568a148225c27938c1d1a5c2a58e3fd812b1b83c86ce97a94d571557` |
@@ -35,13 +35,13 @@ scp -P $Port $Bundle "${User}@${HostName}:/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ssh -p $Port "${User}@${HostName}" "sha256sum /tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ```
 
-Expected archive SHA-256: `41e49e3ca9e7541fb09b185b98aaeec23400decbd83048fb938c19d0e26b9ad8`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
+Expected archive SHA-256: `56f585fda1e1c116b62511a76bdb2c057df801654a3f695549ebeff546d6be05`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
 
 ## Exact Debian commands (staging only; production 27960 untouched)
 
 ```bash
 ZIP=/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip
-sha256sum "$ZIP"   # must be 41e49e3ca9e7541fb09b185b98aaeec23400decbd83048fb938c19d0e26b9ad8
+sha256sum "$ZIP"   # must be 56f585fda1e1c116b62511a76bdb2c057df801654a3f695549ebeff546d6be05
 export BUNDLE=/tmp/PARAZIT-4.1.0-STAGING-LINUX
 sudo rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE"
@@ -151,5 +151,12 @@ The bundle also includes exact-commit Windows client artifacts under `client/win
 - Fix: `CleanModelText` now keeps supported accented letters (Romanian/Hungarian/Polish) for transliteration and drops unsupported UTF-8 symbols (emoji, smart punctuation, stray bytes) instead of rejecting the whole reply; tests added in `tests/parazit_ai_queue_test.cpp` (x86/x64 CTest 39/39).
 - Fix: Linux native HTTP transfer budget and Windows WinHTTP receive timeout now allow the full 25 s general chat deadline (previously capped at 15 s, causing fallback on slower CPU generations).
 - Fix: `udp-over-ssh-relay.py` tolerates Windows WSAECONNRESET on the bound UDP socket and ignores ICMP-unreachable races, keeping the encrypted SSH-stdio UDP tunnel alive.
-- Staging module: `qagame.mp.x86_64.so` 6,576,800 bytes, SHA-256 `95a0a033816dafd55fec61ef547d940dc171bed36f6b1c5d274e3cacba4619e9`, CI run 52450332090 success. Rebuilt bundle archive 157,711,524 bytes, SHA-256 `41e49e3ca9e7541fb09b185b98aaeec23400decbd83048fb938c19d0e26b9ad8`.
+- Staging module: `qagame.mp.x86_64.so` 6,576,800 bytes, SHA-256 `95a0a033816dafd55fec61ef547d940dc171bed36f6b1c5d274e3cacba4619e9`, CI run 52450332090 success. Rebuilt bundle archive 157,711,524 bytes, SHA-256 `56f585fda1e1c116b62511a76bdb2c057df801654a3f695549ebeff546d6be05`.
 - After deploying the fixed module, a live ET Legacy 2.86.2 session connected through the encrypted SSH-stdio UDP relay (127.0.0.1:27965 -> SSH 5525 -> 127.0.0.1:27961), authenticated, joined Allies and played on physical staging; `!aihelp` and deterministic calculator answered live. A complete post-fix live model answer (Tests C-E) was not captured in this window because ET Legacy console command forwarding/UI limbo overlays proved intermittent under automated input; this remains an open validation gate (not a PASS).
+
+## AI latency optimization module (dee3995 / 999fdc2)
+
+- Staging module `qagame.mp.x86_64.so`: 6,576,832 bytes, SHA-256 `4be628a8137ea507c7de7c015f6883ea21de3d2dd116241ad8118b4658fc2358` (CI push run 52508235466 success; code commits dee3995 + 999fdc2, chrono include fix 27c969b).
+- Rebuilt bundle: 157,711,821 bytes, SHA-256 `56f585fda1e1c116b62511a76bdb2c057df801654a3f695549ebeff546d6be05`.
+- Changes: compact system/user prompts (system ~165 chars vs 262; general prompt cap 420 chars vs 760, history budget 180 vs 360), general reply cap 32 tokens (20-30 words), "Thinking..." immediate notification, Smart Response Cache 32 entries / 15 min with normalized keys, Fast Response Engine memory recall (EN/RO/HU/PL, answered from player memory without LLM), ambient bot AI TTL 3 s and 15 s player-activity cooldown, FunnyBot AI ambient replies delivered instead of dropped. Details and benchmarks: `AI_BENCHMARK_REPORT.md`.
+- Staging test used the temporary measured Qwen3-1.7B Q4_K_M model on loopback 127.0.0.1:11435 (staging only, one model at a time, `nice 19 taskset -c 2,3`, identical llama.cpp flags `-t 2 -tb 2 -c 2048 -np 1 -ngl 0`); production `parazit-ai.service` (Qwen3-4B, 127.0.0.1:11434) and production game UDP 27960 were never modified. The temporary staging model server and `/var/tmp/staging-models` were removed after tests; staging was stopped cleanly.

@@ -66,3 +66,30 @@ These are real per-frame gameplay samples excluding warmup/map loading/intermiss
 - Physical staging probe against the live local Qwen3-4B endpoint (exact game payload) showed replies such as `Spune ceva? ... 😄` and `Why don't skeletons fight each other? They don't have the guts! 😄`: finish_reason `stop`, 18-36 tokens, 3.2-11.2 s, but unsupported emoji caused `DisplayText` to reject the entire reply (State::UnsafeOutput) and fall back offline.
 - `CleanModelText` now strips unsupported UTF-8 code points (emoji/smart punctuation/stray bytes) and keeps supported Romanian/Hungarian/Polish accents for transliteration; unit tests cover these cases. The Linux/WinHTTP transfer cap was raised from 15 s to 25 s to honor the general chat deadline.
 - The fixed staging module (SHA-256 `95a0a033816dafd55fec61ef547d940dc171bed36f6b1c5d274e3cacba4619e9`) is deployed; however a complete post-fix live gameplay Test C-E capture over the physical staging tunnel is still pending (console forwarding/limbo overlay automation was intermittent), so the live model-answer gate is NOT marked PASS.
+
+## Latency investigation and optimization (dee3995 / 999fdc2)
+
+### Root cause of 20 s responses
+- Prompt prefill dominated: the previous system+user prompt was ~260 chars system plus up to 760 chars conversation, with a 48-token reply cap. On the physical i7-3770 with Qwen3-4B (2 threads) the old prompt produced TTFT 7.3-11.5 s and total 11.8-16.5 s in direct single-model benchmarks, versus TTFT 1.7-6.3 s and total 4.3-9.1 s with the compact prompt on the same model/threads.
+- Ambient bot chat (`g_parazitFunnyBotAIChat`) submitted an LLM request every 18 s on the same single-worker queue; a human question waited behind an in-flight ambient inference, and ambient replies were then dropped by the global/minute Funny Bot stamp/quota (wasted CPU). With 4B this pushed live responses to ~20.9 s.
+- Explicit memory-recall questions still invoked the LLM instead of using stored player memory.
+
+### Implemented (commits dee3995, 999fdc2, 27c969b)
+- Compact prompts: system message ~165 chars; general prompt <= 420 chars with history budget 180 chars; explicit "at most 25 words" instruction.
+- General reply cap 32 tokens (20-30 words), ambient 24 tokens; general TTL 25 s, ambient TTL 3 s.
+- Immediate colored `PARAZIT AI: Thinking...` message; `[PARAZIT-AI-PERF] slot=... ok=... selection=... total_ms=...` latency log.
+- Fast Response Engine memory recall: "what did I ask/say/remember" style questions in EN/RO/HU/PL are answered directly from the player's own stored memory (per-player memory unchanged, survives maps, cleared on disconnect) without an LLM call; unit-tested.
+- Smart Response Cache: 32 entries, 15 min TTL, normalized keys (case/whitespace/trailing punctuation), only successful sanitized answers cached.
+- Smart queue: `SubmitBotChat` skips ambient while any player question is pending; ambient is suppressed for 15 s after a player model question (`PlayerRecentlyActive`); ambient replies are delivered instead of dropped.
+- Thinking mode disabled is confirmed effective: identical request with `chat_template_kwargs.enable_thinking=false` returns `content` and 0 reasoning chars; without it Qwen3 returns empty content and 82-84 chars of `reasoning_content`.
+
+### Single-model benchmark on physical Debian staging (i7-3770, 2 threads, ctx 2048, 1 slot, one model at a time on 127.0.0.1:11435)
+| Model | RSS | New prompt+32 tok total (EN/RO/HU/PL joke, EN/RO capital) | Old prompt+48 tok total | New TTFT |
+| --- | ---: | --- | --- | --- |
+| Qwen3-4B Q4_K_M (current production) | 2,819,568 KB (2.69 GiB) | 4.27 / 8.04 / 8.46 / 9.11 / 9.03 / 7.78 s | 14.87 / 11.80 / 15.43 / 13.92 / 16.46 / 14.28 s | 1.72-6.34 s |
+| Qwen3-1.7B Q4_K_M (downloaded to /var/tmp, removed) | 1,404,112 KB (1.34 GiB) | 1.61 / 4.63 / 4.27 / 4.13 / 2.41 / 2.35 s | 5.78 / 6.48 / 7.25 / 7.56 / 4.16 / 3.57 s | 0.67-1.91 s |
+
+- Raw data: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-VALIDATION-EVIDENCE\bench-qwen3-4b.jsonl` and `bench-qwen3-1.7b.jsonl`.
+- Selection: **Qwen3-1.7B Q4_K_M** recommended for latency targets (simple questions 1.6-2.4 s for EN/capitals, complex multilingual <= 4.6 s; -50% RAM; same 2 threads, no CPU increase). Quality note: Qwen3-1.7B answers are shorter and multilingual jokes can be weaker/truncated; Qwen3-4B remains the higher-quality fallback and is still what the unmodified production service runs. Changing the production model requires operator action (replace GGUF / unit), which was not performed.
+- Live staging over the encrypted SSH-stdio UDP relay (ET Legacy 2.86.2 client, staging module 4be628a8, temporary 1.7B on 11435): `!ai tell me a joke` -> immediate `Thinking...`, model answer "Why did the tomato turn red? Because it was angry!" at `total_ms=1688` (1.69 s) with emoji stripped, state ONLINE (2), ASCII-clean. Earlier in the same window, memory "remember this word: bluefalcon" -> model answer "Bluefalcon remembered...", follow-up -> model answer "Bluefalcon. Next time you need help, just say parazit!" (live memory PASS). Multilingual live answers with the previous 4B module included RO/HU real model answers (20.8 s / ~20.4 s, the latency problem that motivated this optimization).
+- Target check: simple EN 1.69 s (1-3 s target met); multilingual 1.7B 2.4-4.6 s (within 3-8 s complex band for RO/HU/PL jokes/capitals); memory fast path < 1 s by design/unit test (no model call); reflexive tests for full live C-E after the fix and physical ET 2.60b remain pending.
