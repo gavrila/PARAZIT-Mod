@@ -30,6 +30,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
+      - name: Validate Linux shell scripts (LF and bash -n)
+        run: python3 build-tools/check_shell_scripts.py
       
       - name: Install dependencies
         run: |

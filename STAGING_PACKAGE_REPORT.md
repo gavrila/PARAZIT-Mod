@@ -4,8 +4,8 @@
 
 - Bundle directory: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX`
 - Bundle archive: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`
-- Archive size: `154746451` bytes
-- Archive SHA-256: `0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5`
+- Archive size: `154747564` bytes
+- Archive SHA-256: `cd095c6ba621b326292f9d4f75ebf92ef521ebf244191d1a1122b5564fcb3d29`
 - Contains: release/ Linux modules + PK3 + cfg + SHA256SUMS, media/, client Windows modules, scripts/ including WireGuard UDP setup, and root `SHA256SUMS.txt` (23 files hashed).
 
 ## Contents and verified hashes
@@ -35,13 +35,13 @@ scp -P $Port $Bundle "${User}@${HostName}:/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ssh -p $Port "${User}@${HostName}" "sha256sum /tmp/PARAZIT-4.1.0-STAGING-LINUX.zip"
 ```
 
-Expected archive SHA-256: `0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
+Expected archive SHA-256: `cd095c6ba621b326292f9d4f75ebf92ef521ebf244191d1a1122b5564fcb3d29`. If the operator already has the updated scripts in `/tmp/physical-validation/`, only `release/` and `media/` need to be copied; the archive is self-contained.
 
 ## Exact Debian commands (staging only; production 27960 untouched)
 
 ```bash
 ZIP=/tmp/PARAZIT-4.1.0-STAGING-LINUX.zip
-sha256sum "$ZIP"   # must be 0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5
+sha256sum "$ZIP"   # must be cd095c6ba621b326292f9d4f75ebf92ef521ebf244191d1a1122b5564fcb3d29
 export BUNDLE=/tmp/PARAZIT-4.1.0-STAGING-LINUX
 sudo rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE"
@@ -95,3 +95,10 @@ The bundle also includes exact-commit Windows client artifacts under `client/win
 - Quick Build Mixed Platforms: SUCCESS
 - Build Documentation: SUCCESS
 - Build Multi-Platform: FAILED only because both `macos-15-intel` jobs were never assigned a runner (cancelled after 15 minutes, no steps, runner_name empty); all Linux/Windows/Android/WASM jobs succeeded. macOS runner availability is an external infrastructure blocker; staging Linux modules were taken from the exact-commit successful artifacts.
+
+## CRLF/LF compatibility fix (4.1.0)
+
+- Physical Debian found `benchmark-staging.sh: line 17: syntax error near unexpected token $'{\r'` caused by CRLF line endings in copied shell scripts.
+- All tracked `*.sh` files were normalized to LF and `.gitattributes` now enforces `*.sh text eol=lf` (with existing `* text=auto` kept).
+- `build-tools/check_shell_scripts.py` checks every tracked bundle/repo `.sh` for CR bytes and runs `bash -n`; it is wired into `build-quick-test.yml` and `build-docs.yml` CI and copied into the bundle as `scripts/check_shell_scripts.py`.
+- Regenerated bundle and manifest preserve LF: `python build-tools/check_shell_scripts.py C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX` reports 14 shell scripts LF-only and passing `bash -n`; archive size/hash above are post-fix.

@@ -20,5 +20,5 @@
 
 **Decision: DO NOT publish 4.1.0 Stable yet.**
 
-- Staging package prepared: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`, SHA-256 `0ee9128c7985eaf64fcc4082f20da437dd5b3b354d2fd0688733acb4f615bfc5`; see `STAGING_PACKAGE_REPORT.md` for exact PowerShell/Debian commands.
+- Staging package prepared: `C:\Users\Gavrila\Desktop\PARAZIT-4.1.0-STAGING-LINUX.zip`, SHA-256 `cd095c6ba621b326292f9d4f75ebf92ef521ebf244191d1a1122b5564fcb3d29`; see `STAGING_PACKAGE_REPORT.md` for exact PowerShell/Debian commands.
 - CI b4e4b97: Linux/Mixed/Docs SUCCESS; Multi-Platform failed solely due unavailable `macos-15-intel` runner (external).
