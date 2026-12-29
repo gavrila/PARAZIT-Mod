@@ -5248,7 +5248,7 @@ bool FunnyAIAuxSend(int slot, const std::string& text, const char* tag) {
 }
 void FunnyAIEmitCommentary(const parazit::ai::Commentary& c) {
     if (!c.fire) return;
-    auto& cfg = FunnyAICommentatorConfig();
+    auto cfg = FunnyAICommentatorConfig();
     if (!parazit::ai::CommentaryReady(aiCommentatorState, cfg, static_cast<std::uint32_t>(level.time))) return;
     const int speakerSlot = c.slot;
     const std::string name = (speakerSlot >= 0 && speakerSlot < MAX_CLIENTS && g_entities[speakerSlot].client)
