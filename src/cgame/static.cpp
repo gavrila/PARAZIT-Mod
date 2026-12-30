@@ -86,6 +86,12 @@ namespace objects {
     Cvar g_noReload         ( "cg_noReload",           "0",   CVAR_ROM );
     Cvar g_noCharge         ( "cg_noCharge",           "0",   CVAR_ROM );
 
+    // 4.2.0 Dual Weapons server policy synced from PARAZITINFO2 for prediction
+    Cvar parazitDualWeapons     ( "cg_parazitDualWeapons",     "0",  CVAR_ROM );
+    Cvar parazitDualWeaponTypes ( "cg_parazitDualWeaponTypes", "31", CVAR_ROM );
+    Cvar parazitDualAllClasses  ( "cg_parazitDualAllClasses",  "0",  CVAR_ROM );
+    Cvar parazitDualFireMode    ( "cg_parazitDualFireMode",    "0",  CVAR_ROM );
+
     // PRZAC enabled status - synced from server (default: disabled until server confirms)
     Cvar bg_przacEnabled     ( "cg_przacEnabled",        "0",   CVAR_ROM );
     Cvar bg_przacModuleScan  ( "cg_przacModuleScan",     "0",   CVAR_ROM );

@@ -1,5 +1,6 @@
 #include <game/parazit_antiwarp_rules.h>
 #include <bgame/impl.h>
+#include <bgame/parazit_dual.h>
 #include <game/g_antirush.h>
 #include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
@@ -1193,6 +1194,14 @@ void ClientEvents( gentity_t *ent, int oldEventSequence ) {
 			FireWeapon( ent );
 			break;
 
+		case EV_PARAZIT_DUAL_FIRE:
+			// PARAZIT 4.2.0 Dual Weapons: one stock fire dispatch per accepted hand.
+			if (g_noAttackInvul.integer && ent->client->ps.powerups[PW_INVULNERABLE] > level.time) {
+				ent->client->ps.powerups[PW_INVULNERABLE] = 0;
+			}
+			G_DualFire( ent, eventParm & parazit::dual::Both );
+			break;
+
 		case EV_THROW_KNIFE:
 			// g_noAttackInvul: Remove spawn invulnerability when player attacks
 			if (g_noAttackInvul.integer && ent->client->ps.powerups[PW_INVULNERABLE] > level.time) {
@@ -1858,11 +1867,13 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 		if( level.gameManager->s.modelindex && client->sess.sessionTeam == TEAM_AXIS ) {
 			if( G_SweepForLandmines( ent, 256.f, TEAM_AXIS ) ) {
 				client->pers.lastHQMineReportTime = level.timeCurrent;
+                G_420Marker(ent, 18);
 				trap_SendServerCommand(ent-g_entities, "cp \"Mines have been reported in this area.\" 1");
 			}
 		} else if( level.gameManager->s.modelindex2 && client->sess.sessionTeam == TEAM_ALLIES ) {
 			if( G_SweepForLandmines( ent, 256.f, TEAM_ALLIES ) ) {
 				client->pers.lastHQMineReportTime = level.timeCurrent;
+                G_420Marker(ent, 18);
 				trap_SendServerCommand(ent-g_entities, "cp \"Mines have been reported in this area.\" 1");
 			}
 		}

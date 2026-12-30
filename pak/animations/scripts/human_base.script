@@ -17,25 +17,17 @@ DEFINES
 
 // weapons
 set weapons pistols = Luger AND Colt AND sp5 pistol AND Silenced Colt
-
 set weapons akimbo_pistols = Akimbo Luger AND Silenced Akimbo Luger AND Akimbo Colt AND Silenced Akimbo Colt
-
 set weapons machineguns = MP40 AND Thompson AND Sten AND Flamethrower AND panzerfaust AND Mobile MG42
-
-set weapons rifles = K43 AND gpg40 AND gpg40a AND m1 garand AND FG42 Paratroop Rifle AND K43 Rifle AND K43 Rifle Scope AND M1 Garand Scope AND FG42 Scope AND M97
-
-set weapons throwables = dynamite weapon AND pineapple AND grenade AND Smoke Bomb AND Tripmine AND Poison Gas AND Molotov AND Axis Bomb AND Allied Bomb
+set weapons rifles = K43 AND gpg40 AND gpg40a AND m1 garand AND FG42 Paratroop Rifle AND K43 Rifle AND K43 Rifle Scope AND M1 Garand Scope AND FG42 Scope
+set weapons throwables = dynamite weapon AND pineapple AND grenade AND Smoke Bomb AND Tripmine
 
 set weapons one_handed_weapons = Luger AND Colt AND sp5 pistol AND Silenced Colt
+set weapons two_handed_weapons = MP40 AND Thompson AND Sten AND flamethrower AND panzerfaust AND K43 AND gpg40 AND gpg40a AND m1 garand AND FG42 Paratroop Rifle AND Garand AND Mobile MG42 AND K43 Rifle AND K43 Rifle Scope AND M1 Garand Scope AND FG42 Scope
 
-set weapons two_handed_weapons = MP40 AND Thompson AND Sten AND flamethrower AND panzerfaust AND K43 AND gpg40 AND gpg40a AND m1 garand AND FG42 Paratroop Rifle AND Garand AND Mobile MG42 AND K43 Rifle AND K43 Rifle Scope AND M1 Garand Scope AND FG42 Scope AND M97
-
-set weapons all = Luger AND Colt AND sp5 pistol AND Silenced Colt AND Binoculars AND special AND Ammo Pack AND knife AND dynamite weapon AND pineapple AND grenade AND smokeGrenade AND Smoke Bomb AND Landmine AND Satchel Charge AND Tripmine AND MP40 AND Thompson AND Sten AND flamethrower AND panzerfaust AND Ammo Pack AND Medicheal AND gpg40 AND gpg40a AND m1 garand AND FG42 Paratroop Rifle AND Garand AND Mobile MG42 AND K43 Rifle AND K43 Rifle Scope AND M1 Garand Scope AND FG42 Scope AND Mortar AND Mounted Mortar AND Satchel Charge AND Satchel Charge Detonator AND M97 AND Poison Gas AND Landmine BBetty AND Landmine PGas AND Molotov AND Axis Bomb AND Allied Bomb
-
-set weapons all_one_handed_weapons = Luger AND Colt AND sp5 pistol AND Silenced Colt AND Binoculars AND special AND Ammo Pack AND knife AND dynamite weapon AND pineapple AND grenade AND smokeGrenade AND Smoke Bomb AND Landmine AND Satchel Charge AND Tripmine AND Poison Gas AND Landmine BBetty AND Landmine PGas AND Molotov AND Axis Bomb AND Allied Bomb
-
-set weapons all_two_handed_weapons = MP40 AND Thompson AND Sten AND flamethrower AND panzerfaust AND Ammo Pack AND Medicheal AND gpg40 AND gpg40a AND m1 garand AND FG42 Paratroop Rifle AND Garand AND Landmine AND Mobile MG42 AND K43 Rifle AND K43 Rifle Scope AND M1 Garand Scope AND FG42 Scope AND Mortar AND Mounted Mortar AND Satchel Charge AND Satchel Charge Detonator AND M97 AND Landmine BBetty AND Landmine PGas
-
+set weapons all = Luger AND Colt AND sp5 pistol AND Silenced Colt AND Binoculars AND special AND Ammo Pack AND knife AND dynamite weapon AND pineapple AND grenade AND smokeGrenade AND Smoke Bomb AND Landmine AND Satchel Charge AND Tripmine AND MP40 AND Thompson AND Sten AND flamethrower AND panzerfaust AND Ammo Pack AND Medicheal AND gpg40 AND gpg40a AND m1 garand AND FG42 Paratroop Rifle AND Garand AND Satchel Charge AND Landmine AND Mobile MG42 AND K43 Rifle AND K43 Rifle Scope AND M1 Garand Scope AND FG42 Scope AND Mortar AND Mounted Mortar AND Satchel Charge AND Satchel Charge Detonator
+set weapons all_one_handed_weapons = Luger AND Colt AND sp5 pistol AND Silenced Colt AND Binoculars AND special AND Ammo Pack AND knife AND dynamite weapon AND pineapple AND grenade AND smokeGrenade AND Smoke Bomb AND Landmine AND Satchel Charge AND Tripmine
+set weapons all_two_handed_weapons = MP40 AND Thompson AND Sten AND flamethrower AND panzerfaust AND Ammo Pack AND Medicheal AND gpg40 AND gpg40a AND m1 garand AND FG42 Paratroop Rifle AND Garand AND Satchel Charge AND Landmine AND Mobile MG42 AND K43 Rifle AND K43 Rifle Scope AND M1 Garand Scope AND FG42 Scope AND Mortar AND Mounted Mortar AND Satchel Charge AND Satchel Charge Detonator
 // movetypes
 set movetype moving = walk AND walkcr AND walkcrbk AND walkbk AND run AND runbk AND straferight AND strafeleft
 set movetype crouching = idlecr AND walkcr AND walkcrbk
@@ -98,6 +90,14 @@ STATE COMBAT
 {
 	idle
 	{
+		weapons Baseball Bat, firing
+		{
+			torso parazit_bat_attack
+		}
+		weapons Baseball Bat
+		{
+			legs stand_grenade torso parazit_bat_idle
+		}
 		weapons mortar
 		{
 			legs stand_panzer torso e_mortar_stand
@@ -138,14 +138,18 @@ STATE COMBAT
 		{
 			both stand_grenade
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			both stand_knife
 		}
-		weapons Ammo Pack AND Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Ammo Pack AND Landmine
 		{
 			both stand_medpack
 		}
+		//weapons Landmine
+		//{
+		//	both stand_grenade
+		//}
 		weapons Satchel Charge
 		{
 			both stand_medpack
@@ -220,10 +224,6 @@ STATE COMBAT
 		{
 			both stand_rifle
 		}
-		weapons M97
-		{
-			both stand_srifle
-		}
 		weapons M1 Garand Scope
 		{
 			both stand_rifle
@@ -255,6 +255,10 @@ STATE COMBAT
 	}
 	idlecr
 	{
+		weapons Baseball Bat
+		{
+			legs alert_crchidle_1h torso parazit_bat_crouch
+		}
 		weapons mortar
 		{
 			legs alert_crchidle_2h torso e_mortar_stand
@@ -283,7 +287,7 @@ STATE COMBAT
 		{
 			legs alert_crchidle_1h torso stand_grenade
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			legs alert_crchidle_1h torso stand_knife
 		}
@@ -291,7 +295,7 @@ STATE COMBAT
 		{
 			legs alert_crchidle_1h torso stand_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			legs alert_crchidle_1h torso stand_grenade
 		}
@@ -314,10 +318,6 @@ STATE COMBAT
 		weapons one_handed_weapons
 		{
 			legs alert_crchidle_1h torso stand_pistolB
-		}
-		weapons M97
-		{
-			both alert_crchidle_srifle
 		}
 		weapons Garand
 		{
@@ -382,6 +382,10 @@ STATE COMBAT
 	}
 	walk
 	{
+		weapons Baseball Bat
+		{
+			legs relaxed_walk_1h_1 torso parazit_bat_walk
+		}
 		weapons mortar
 		{
 			legs relaxed_walk_1h_1 torso e_mortar_run
@@ -410,7 +414,7 @@ STATE COMBAT
 		{
 			both relaxed_walk_1h_1
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			both relaxed_walk_1h_1
 		}
@@ -418,7 +422,7 @@ STATE COMBAT
 		{
 			legs relaxed_walk_1h_1 torso stand_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			both relaxed_walk_1h_1
 		}
@@ -441,10 +445,6 @@ STATE COMBAT
 		weapons one_handed_weapons
 		{
 			legs relaxed_walk_1h_1 torso stand_pistolB
-		}
-		weapons M97
-		{
-			legs relaxed_walk_1h_1 torso stand_srifle
 		}
 		weapons Garand
 		{
@@ -505,6 +505,10 @@ STATE COMBAT
 	}
 	walkbk
 	{
+		weapons Baseball Bat
+		{
+			legs alert_bk_1h torso parazit_bat_walk
+		}
 		weapons mortar
 		{
 			legs alert_bk_2h torso e_mortar_run
@@ -537,7 +541,7 @@ STATE COMBAT
 		{
 			both alert_bk_1h
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			both alert_bk_1h
 		}
@@ -545,7 +549,7 @@ STATE COMBAT
 		{
 			legs alert_bk_1h torso stand_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			both alert_bk_1h
 		}
@@ -564,10 +568,6 @@ STATE COMBAT
 		weapons throwables
 		{
 			both alert_bk_1h
-		}
-		weapons M97
-		{
-			both alert_bk_srifle
 		}
 		weapons Garand
 		{
@@ -628,6 +628,10 @@ STATE COMBAT
 	}
 	walkcr
 	{
+		weapons Baseball Bat
+		{
+			legs alert_crch_1h torso parazit_bat_crouch
+		}
 		weapons mortar
 		{
 			legs alert_crch_2h torso e_mortar_run
@@ -660,7 +664,7 @@ STATE COMBAT
 		{
 			both alert_crch_1h
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			both alert_crch_1h
 		}
@@ -668,7 +672,7 @@ STATE COMBAT
 		{
 			legs alert_crch_2h torso stand_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			both alert_crch_1h
 		}
@@ -687,10 +691,6 @@ STATE COMBAT
 		weapons throwables
 		{
 			both alert_crch_1h
-		}
-		weapons M97
-		{
-			both alert_crch_srifle
 		}
 		weapons Garand
 		{
@@ -752,6 +752,10 @@ STATE COMBAT
 
 	walkcrbk
 	{
+		weapons Baseball Bat
+		{
+			legs alert_crbk_1h torso parazit_bat_crouch
+		}
 		weapons mortar
 		{
 			legs alert_crbk_2h torso e_mortar_run
@@ -784,7 +788,7 @@ STATE COMBAT
 		{
 			both alert_crbk_1h
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			both alert_crbk_1h
 		}
@@ -792,7 +796,7 @@ STATE COMBAT
 		{
 			legs alert_crbk_2h torso stand_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			both alert_crbk_1h
 		}
@@ -811,10 +815,6 @@ STATE COMBAT
 		weapons throwables
 		{
 			both alert_crbk_1h
-		}
-		weapons M97
-		{
-			both alert_crbk_srifle
 		}
 		weapons Garand
 		{
@@ -875,6 +875,10 @@ STATE COMBAT
 	}
 	run
 	{
+		weapons Baseball Bat
+		{
+			legs alert_run_no torso parazit_bat_run
+		}
 		weapons mortar
 		{
 			legs alert_run_1h torso e_mortar_run
@@ -903,7 +907,7 @@ STATE COMBAT
 		{
 			both alert_run_no
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			both alert_run_1h
 		}
@@ -911,7 +915,7 @@ STATE COMBAT
 		{
 			both run_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			both alert_run_no
 		}
@@ -934,10 +938,6 @@ STATE COMBAT
 		weapons one_handed_weapons
 		{
 			legs alert_run_1h torso stand_pistolb
-		}
-		weapons M97
-		{
-			both alert_run_srifle
 		}
 		weapons Garand
 		{
@@ -998,6 +998,10 @@ STATE COMBAT
 	}
 	runbk
 	{
+		weapons Baseball Bat
+		{
+			legs alert_bk_1h torso parazit_bat_run
+		}
 		weapons mortar
 		{
 			legs alert_bk_2h torso e_mortar_run
@@ -1030,7 +1034,7 @@ STATE COMBAT
 		{
 			both alert_bk_1h
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			legs alert_bk_1h
 		}
@@ -1038,7 +1042,7 @@ STATE COMBAT
 		{
 			legs alert_bk_2h torso stand_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			both alert_bk_1h
 		}
@@ -1061,10 +1065,6 @@ STATE COMBAT
 		weapons throwables
 		{
 			both alert_bk_1h
-		}
-		weapons M97
-		{
-			both alert_bk_srifle
 		}
 		weapons Garand
 		{
@@ -1125,6 +1125,10 @@ STATE COMBAT
 	}
 	straferight
 	{
+		weapons Baseball Bat
+		{
+			legs alert_run_no torso parazit_bat_run
+		}
 		weapons mortar
 		{
 			legs alert_run_2h torso e_mortar_run
@@ -1157,7 +1161,7 @@ STATE COMBAT
 		{
 			both alert_run_no
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			both alert_run_1h
 		}
@@ -1165,7 +1169,7 @@ STATE COMBAT
 		{
 			both run_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			both alert_run_no
 		}
@@ -1184,10 +1188,6 @@ STATE COMBAT
 		weapons throwables
 		{
 			both alert_run_no
-		}
-		weapons M97
-		{
-			both alert_run_srifle
 		}
 		weapons Garand
 		{
@@ -1248,6 +1248,10 @@ STATE COMBAT
 	}
 	strafeleft
 	{
+		weapons Baseball Bat
+		{
+			legs alert_run_no torso parazit_bat_run
+		}
 		weapons mortar
 		{
 			legs alert_run_2h torso e_mortar_run
@@ -1280,7 +1284,7 @@ STATE COMBAT
 		{
 			torso stand_binoculars legs alert_run_1h
 		}
-		weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+		weapons syringe AND Adrenaline Syringe
 		{
 			both alert_run_1h
 		}
@@ -1288,7 +1292,7 @@ STATE COMBAT
 		{
 			both run_medpack
 		}
-		weapons Landmine AND Landmine BBetty AND Landmine PGas
+		weapons Landmine
 		{
 			both alert_run_no
 		}
@@ -1307,10 +1311,6 @@ STATE COMBAT
 		weapons throwables
 		{
 			both alert_run_no
-		}
-		weapons M97
-		{
-			both alert_run_srifle
 		}
 		weapons Garand
 		{
@@ -1475,7 +1475,7 @@ STATE COMBAT
 			{
 				legs prone_legs torso prone_grenade_idle
 			}
-			weapons Landmine AND Landmine BBetty AND Landmine PGas
+			weapons Landmine
 			{
 				legs prone_legs torso prone_grenade_idle
 			}
@@ -1487,7 +1487,7 @@ STATE COMBAT
 			{
 				legs prone_legs torso prone_poke_idle
 			}
-			weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+			weapons syringe AND Adrenaline Syringe
 			{
 				legs prone_legs torso prone_poke_idle
 			}
@@ -1506,10 +1506,6 @@ STATE COMBAT
 			weapons akimbo_pistols
 			{
 				legs prone_legs torso e_prone_pistols_idle	// FIXME
-			}
-			weapons M97
-			{
-				legs prone_legs torso prone_rifle_idle
 			}
 			weapons Garand
 			{
@@ -1636,137 +1632,12 @@ STATE COMBAT
 
 EVENTS
 
-//SHOTGUN RELOADS - Meyer
-reloadprone_sg_begin 
-{
-	weapons M97
-		{
-		torso prone_sg_reload_start
-		}
-}
-
-reloadprone_sg_loop
-{
-	weapons M97
-		{
-		torso prone_sg_reload_loop
-		}
-}
-
-reloadprone_sg_end
-{
-	weapons M97
-		{
-		torso prone_sg_reload_end
-		}
-}
-
-reload_sg_begin 
-{
-	weapons M97
-		{
-		torso reload_sg_start
-		}
-}
-
-reload_sg_loop
-{
-	weapons M97
-		{
-		torso reload_sg_loop
-		}
-}
-
-reload_sg_end 
-{
-	weapons M97
-		{
-		torso reload_sg_end
-		}
-}
-
-overhand_0
-{
-    weapons all
-    {
-        torso overhand_0
-    }
-}
-
-overhand_1
-{
-    weapons all
-    {
-        torso overhand_1
-    }
-}
-
-overhand_2
-{
-    weapons all
-    {
-        torso overhand_2
-    }
-}
-
-overhand_3
-{
-    weapons all
-    {
-        torso overhand_3
-    }
-}
-
-overhand_4
-{
-    weapons all
-    {
-        torso overhand_4
-    }
-}
-
-overhand_5
-{
-    weapons all
-    {
-        torso overhand_5
-    }
-}
-
-overhand_6
-{
-    weapons all
-    {
-        torso overhand_6
-    }
-}
-
-overhand_7
-{
-    weapons all
-    {
-        torso overhand_7
-    }
-}
-
-overhand_8
-{
-    weapons all
-    {
-        torso overhand_8
-    }
-}
-
-overhand_9
-{
-    weapons all
-    {
-        torso overhand_9
-    }
-}
-
 fireweapon
 {
+	weapons Baseball Bat
+	{
+		torso parazit_bat_attack
+	}
 // ADRENALINE SYRINGE
 	weapons Adrenaline Syringe, movetype walk AND turnleft AND turnright AND idlecr AND idle AND crouching AND run AND swim AND backstep AND swimbk
 	{
@@ -1811,12 +1682,12 @@ fireweapon
 		torso satchel_remote_fire
 	}
 // AMMOPACK
-	weapons Ammo Pack AND Landmine AND Landmine BBetty AND Landmine PGas
+	weapons Ammo Pack AND Landmine
 	{
 		torso firing_grenadeB
 	}
 // LANDMINE
-//	weapons Landmine AND Landmine BBetty AND Landmine PGas
+//	weapons Landmine
 //	{
 //		torso firing_grenadeB
 //	}
@@ -1849,50 +1720,6 @@ fireweapon
 		torso firing_syringe
 	}
 	weapons syringe
-	{
-		torso firing_syringe
-	}
-	
-// POISON SYRINGE
-	weapons poison, movetype walk AND turnleft AND turnright AND idlecr AND idle
-	{
-		torso firing_syringe
-	}
-	weapons poison, movetype crouching
-	{
-		torso firing_syringe
-	}
-	weapons poison, movetype run AND swim
-	{
-		torso firing_syringe
-	}
-	weapons poison, movetype backstep AND swimbk
-	{
-		torso firing_syringe
-	}
-	weapons poison
-	{
-		torso firing_syringe
-	}
-
-// ADRENALINE_SHARE
-	weapons adrenaline_share, movetype walk AND turnleft AND turnright AND idlecr AND idle
-	{
-		torso firing_syringe
-	}
-	weapons adrenaline_share, movetype crouching
-	{
-		torso firing_syringe
-	}
-	weapons adrenaline_share, movetype run AND swim
-	{
-		torso firing_syringe
-	}
-	weapons adrenaline_share, movetype backstep AND swimbk
-	{
-		torso firing_syringe
-	}
-	weapons adrenaline_share
 	{
 		torso firing_syringe
 	}
@@ -2038,6 +1865,7 @@ fireweapon
 	{
 		torso firing_mobilemg42 duration 50
 	}
+
 // MACHINEGUNS
 	weapons machineguns, movetype straferight
 	{
@@ -2072,26 +1900,6 @@ fireweapon
 		torso firing_machinegun duration 50
 	}
 // RIFLES
-	weapons M97, movetype walk AND turnleft AND turnright AND idlecr AND idle
-	{
-		torso firing_srifle 
-	}
-	weapons M97, movetype crouching
-	{
-		torso firing_crch_srifle 
-	}
-	weapons M97, movetype run AND swim
-	{
-		torso firing_run_srifle
-	}
-	weapons M97, movetype backstep AND swimbk
-	{
-		torso firing_bk_srifle
-	}
-	weapons M97
-	{
-		torso firing_srifle
-	}
 	weapons Garand, movetype walk AND turnleft AND turnright AND idlecr AND idle
 	{
 		torso firing_srifle
@@ -2357,7 +2165,7 @@ fireweaponprone
 	{
 		torso prone_grenade_fire
 	}
-	weapons Landmine AND Landmine BBetty AND Landmine PGas
+	weapons Landmine
 	{
 		torso prone_grenade_fire
 	}
@@ -2373,7 +2181,7 @@ fireweaponprone
 	{
 		torso prone_poke_fire
 	}
-	weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+	weapons syringe AND Adrenaline Syringe
 	{
 		torso prone_poke_fire
 	}
@@ -2408,10 +2216,6 @@ fireweaponprone
 	weapons machineguns
 	{
 		torso prone_mg_fire
-	}
-	weapons M97
-	{
-		torso prone_rifle_fire
 	}
 	weapons Garand
 	{
@@ -2489,7 +2293,7 @@ raiseweaponprone
 	{
 		torso prone_grenade_switch
 	}
-	weapons Landmine AND Landmine BBetty AND Landmine PGas
+	weapons Landmine
 	{
 		torso prone_grenade_switch
 	}
@@ -2505,7 +2309,7 @@ raiseweaponprone
 	{
 		torso prone_poke_switch
 	}
-	weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+	weapons syringe AND Adrenaline Syringe
 	{
 		torso prone_poke_switch
 	}
@@ -2536,10 +2340,6 @@ raiseweaponprone
 	weapons machineguns
 	{
 		torso prone_mg_switch
-	}
-	weapons M97
-	{
-		torso prone_rifle_switch
 	}
 	weapons Garand
 	{
@@ -2594,7 +2394,7 @@ reloadprone
 	{
 		torso prone_grenade_switch
 	}
-	weapons Landmine AND Landmine BBetty AND Landmine PGas
+	weapons Landmine
 	{
 		torso prone_grenade_switch
 	}
@@ -2610,7 +2410,7 @@ reloadprone
 	{
 		torso prone_poke_switch
 	}
-	weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+	weapons syringe AND Adrenaline Syringe
 	{
 		torso prone_poke_switch
 	}
@@ -2647,10 +2447,6 @@ reloadprone
 		torso prone_mg_reload
 	}
 	weapons Garand
-	{
-		torso prone_rifle_reload
-	}
-	weapons M97
 	{
 		torso prone_rifle_reload
 	}
@@ -2692,6 +2488,14 @@ reloadprone
 	}
 }
 
+dropweapon
+{
+	weapons Baseball Bat
+	{
+		torso parazit_bat_throw
+	}
+}
+
 raiseweapon
 {
 	weapons mortar
@@ -2710,7 +2514,7 @@ raiseweapon
 	{
 		torso raise_grenade
 	}
-	weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+	weapons syringe AND Adrenaline Syringe
 	{
 		torso raise_knife
 	}
@@ -2718,7 +2522,7 @@ raiseweapon
 	{
 		torso raise_medpack
 	}
-	weapons Landmine AND Landmine BBetty AND Landmine PGas
+	weapons Landmine
 	{
 		torso raise_grenade
 	}
@@ -2755,10 +2559,6 @@ raiseweapon
 		torso raise_mobilemg42
 	}
 	weapons machineguns
-	{
-		torso raise_machinegun
-	}
-	weapons M97
 	{
 		torso raise_machinegun
 	}
@@ -2822,7 +2622,7 @@ reload
 	{
 		torso raise_grenade
 	}
-	weapons syringe AND Adrenaline Syringe AND adrenaline_share AND poison
+	weapons syringe AND Adrenaline Syringe
 	{
 		torso raise_knife
 	}
@@ -2830,7 +2630,7 @@ reload
 	{
 		torso raise_medpack
 	}
-	weapons Landmine AND Landmine BBetty AND Landmine PGas
+	weapons Landmine
 	{
 		torso raise_grenade
 	}
@@ -2875,10 +2675,6 @@ reload
 		torso reload_machinegun_cr
 	}
 	weapons machineguns
-	{
-		torso reload_machinegun
-	}
-	weapons M97
 	{
 		torso reload_machinegun
 	}
@@ -2950,14 +2746,6 @@ jump
 //	{
 //		legs jump_nostep_1h torso stand_rifle
 //	}
-	weapons M97, movetype run
-	{
-		legs jump_1step_2h
-	}
-	weapons M97,
-	{
-		legs jump_nostep_1h
-	}
 	weapons Garand, movetype run
 	{
 		legs jump_1step_2h
@@ -3122,10 +2910,6 @@ jumpbk
 	weapons m1 garand, movetype run
 	{
 		legs jump_1step_2h
-	}
-	weapons M97
-	{
-		legs jump_nostep_1h
 	}
 	weapons m1 garand
 	{

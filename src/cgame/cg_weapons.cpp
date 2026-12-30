@@ -7,6 +7,8 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_dual.h>
+#include <bgame/parazit_dual_view.h>
 #include <bgame/parazit_melee_rules.h>
 #include <bgame/parazit_molotov_rules.h>
 #include "parazit_weapon_recoil_rules.h"
@@ -1637,7 +1639,7 @@ weaponInfo_t *CG_ArsenalWeaponMedia(int id) {
 }
 
 weaponInfo_t *CG_WeaponMediaForPlayer(int weapon, int clientNum) {
-	if (weapon > WP_NONE && clientNum >= 0 && clientNum < MAX_CLIENTS) {
+	if (weapon > WP_NONE && weapon < WP_NUM_WEAPONS && clientNum >= 0 && clientNum < MAX_CLIENTS) {
 		const int id = cg.snap && cg.snap->ps.clientNum == clientNum
 		               ? cg.snap->ps.stats[STAT_PARAZIT_ARSENAL] : cgs.clientinfo[clientNum].arsenalWeapon;
 		if (BG_ArsenalCarrier(id) == weapon) {
@@ -1678,6 +1680,7 @@ void CG_RegisterWeapon( int weaponNum, qboolean force ) {
 
 	switch( weaponNum ) {
 		case WP_KNIFE:					filename = "knife.weap"; break;
+		case WP_PARAZIT_BAT:			filename = "parazit_bat.weap"; break;
 		case WP_LUGER:					filename = "luger.weap"; break;
 		case WP_COLT:					filename = "colt.weap"; break;
 		case WP_MP40:					filename = "mp40.weap"; break;
@@ -2350,6 +2353,8 @@ static void CG_AddWeaponWithPowerups( refEntity_t *gun, int powerups, playerStat
 	trap_R_AddRefEntityToScene( gun );
 }
 
+#include "parazit_dual_client.inc"
+
 /*
 =============
 CG_AddPlayerWeapon
@@ -2458,6 +2463,21 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 		// Gordon: FIXME: alternate for other clients, store flip-flop on cent or smuffin
 	}
 
+	// PARAZIT 4.2.0 Dual Weapons: third-person body shows both real weapon
+	// models attached to the stock right/left weapon tags.
+	if( !ps ) {
+		const int dualClient = cent->currentState.clientNum;
+		const int dualId = CG_DualVariantForClientForWeapon( dualClient, weaponNum );
+		if( dualId > 0 ) {
+			const auto dv = parazit::dual::variantFromId( dualId );
+			weaponInfo_t *dualMedia = CG_DualMediaForFeed( parazit::dual::feedWeapon( dv ), dualClient );
+			if( dualMedia && dualMedia->weaponModel[W_TP_MODEL].model ) {
+				CG_DualAddThirdPersonWeapons( cent, parent, dualMedia, dualId, nullptr );
+				return;
+			}
+		}
+	}
+
 
 	// add the weapon
 	memset( &gun, 0, sizeof( gun ) );
@@ -2540,6 +2560,10 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 			CG_PositionEntityOnTag( &gun, parent, "tag_weapon", 0, NULL);
 		}
 
+		if( !ps && weaponNum == WP_PARAZIT_BAT ) {
+			CG_420BatPoseTP( cent, &gun, parent );
+		}
+
 
 /*	playerScaled = (qboolean)(cgs.clientinfo[ cent->currentState.clientNum ].playermodelScale[0] != 0);
 	if(!ps && playerScaled) {	// don't "un-scale" weap up in 1st person
@@ -2551,7 +2575,8 @@ void CG_AddPlayerWeapon( refEntity_t *parent, playerState_t *ps, centity_t *cent
 	}*/
 
 	if(ps) {
-		drawpart = CG_GetPartFramesFromWeap(cent, &gun, parent, W_MAX_PARTS, weapon);	// W_MAX_PARTS specifies this as the primary view model
+		drawpart = CG_GetPartFramesFromWeap(cent, &gun, parent, W_MAX_PARTS, weapon);
+	// W_MAX_PARTS specifies this as the primary view model
 	} else {
 		drawpart = qtrue;
 	}
@@ -3045,6 +3070,52 @@ CG_AddViewWeapon
 Add the weapon, and flash for the player's view
 ==============
 */
+// PARAZIT 4.2.0 dedicated Baseball Bat viewmodel (full bat + two hands).
+// The approved BatterStance models are authored in camera-local coordinates
+// (+X forward, +Y left, +Z up) and carry their own 39-frame baked swing.
+static qhandle_t cg_420BatViewAllies = 0;
+static qhandle_t cg_420BatViewAxis = 0;
+
+static qhandle_t CG_420BatViewHandle(team_t team) {
+    qhandle_t &handle = (team == TEAM_AXIS) ? cg_420BatViewAxis : cg_420BatViewAllies;
+    if (!handle) {
+        const char *path = (team == TEAM_AXIS)
+            ? "models/parazit/baseball/bat_view_axis.md3"
+            : "models/parazit/baseball/bat_view_allies.md3";
+        handle = trap_R_RegisterModel(path);
+        if (!handle) {
+            CG_Printf(S_COLOR_RED "PARAZIT 4.2.0 ERROR: missing Baseball Bat viewmodel %s\n", path);
+        }
+    }
+    return handle;
+}
+
+static void CG_420AddBatViewEntity(const vec3_t origin, const vec3_t axis[3], int clientNum, team_t team) {
+    const qhandle_t model = CG_420BatViewHandle(team == TEAM_AXIS ? TEAM_AXIS : TEAM_ALLIES);
+    if (!model) return;
+    refEntity_t bat;
+    memset(&bat, 0, sizeof(bat));
+    bat.reType = RT_MODEL;
+    bat.hModel = model;
+    bat.renderfx = RF_DEPTHHACK | RF_FIRST_PERSON | RF_MINLIGHT;
+    // Rigid whole-assembly framing for the weapon FOV: uniform scale only, no
+    // per-axis stretch (keeps fingers/hand proportions intact) and a small
+    // downward offset so the raised bat tip stays inside the screen.
+    static const float kBatViewScale = 0.90f;
+    static const float kBatViewDrop = 2.6f;
+    VectorMA(origin, -kBatViewDrop, axis[2], bat.origin);
+    VectorScale(axis[0], kBatViewScale, bat.axis[0]);
+    VectorScale(axis[1], kBatViewScale, bat.axis[1]);
+    VectorScale(axis[2], kBatViewScale, bat.axis[2]);
+    int frame = 0, oldframe = 0;
+    float backlerp = 0.0f;
+    CG_420BatAnim(clientNum, cg.time, &frame, &oldframe, &backlerp);
+    bat.frame = frame;
+    bat.oldframe = oldframe;
+    bat.backlerp = backlerp;
+    trap_R_AddRefEntityToScene(&bat);
+}
+
 // Read-only first-person approximation for a remote snapshot. No predicted
 // player state, local weapon animation, sound, input or brass effects.
 void CG_AddSpectatorViewWeapon(const centity_t& target, const refdef_t& view) {
@@ -3057,6 +3128,17 @@ void CG_AddSpectatorViewWeapon(const centity_t& target, const refdef_t& view) {
     const auto& ci = cgs.clientinfo[es.clientNum];
     if (!ci.infoValid || (ci.team != TEAM_AXIS && ci.team != TEAM_ALLIES)) return;
     CG_RegisterWeapon(es.weapon, qfalse);
+    if (es.weapon == WP_PARAZIT_BAT) {
+        team_t team = ci.team;
+        if (es.powerups & (1 << PW_OPS_DISGUISED))
+            team = team == TEAM_AXIS ? TEAM_ALLIES : TEAM_AXIS;
+        CG_420AddBatViewEntity(view.vieworg, view.viewaxis, es.clientNum, team);
+        return;
+    }
+    if (CG_DualVariantForClientForWeapon(es.clientNum, es.weapon) > 0) {
+        CG_DualAddSpectatorViewWeapon(target, view);
+        return;
+    }
     const auto* media = CG_WeaponMediaForPlayer(es.weapon, es.clientNum);
     if (!media || !media->handsModel || !media->weaponModel[W_FP_MODEL].model) return;
 
@@ -3301,6 +3383,69 @@ void CG_AddViewWeapon( playerState_t *ps ) {
 		return;
 	}
 
+	{
+		static int cg_420BatLastWeapon = WP_NONE;
+		if (ps->clientNum == cg.clientNum) {
+			const bool batVisible = ps->weapon == WP_PARAZIT_BAT &&
+				ps->pm_type == PM_NORMAL && ps->stats[STAT_HEALTH] > 0 &&
+				(ps->pm_flags & (PMF_LIMBO | PMF_FOLLOW)) == 0;
+			if (cg_420BatLastWeapon == WP_PARAZIT_BAT && !batVisible)
+				CG_420BatCancel(ps->clientNum);
+			cg_420BatLastWeapon = ps->weapon;
+		}
+	}
+
+	if (ps->clientNum == cg.clientNum && ps->pm_type == PM_NORMAL && ps->stats[STAT_HEALTH] > 0 &&
+	    CG_420BatReleaseHide(cg.clientNum, cg.time))
+		return;
+
+	if (ps->weapon == WP_PARAZIT_BAT) {
+		memset(&hand, 0, sizeof(hand));
+		CG_CalculateWeaponPosition(hand.origin, angles);
+		gunoff[0] = cg_gun_x.value;
+		gunoff[1] = cg_gun_y.value;
+		gunoff[2] = cg_gun_z.value;
+		VectorMA(hand.origin, gunoff[0], cg.refdef_current->viewaxis[0], hand.origin);
+		VectorMA(hand.origin, gunoff[1], cg.refdef_current->viewaxis[1], hand.origin);
+		VectorMA(hand.origin, (gunoff[2] + fovOffset), cg.refdef_current->viewaxis[2], hand.origin);
+		// Controlled framing for the approved camera-local two-hand model:
+		// bring both hands/forearms into view like the approved reference.
+		VectorMA(hand.origin, 0.9f, cg.refdef_current->viewaxis[1], hand.origin);
+		VectorMA(hand.origin, 3.2f, cg.refdef_current->viewaxis[2], hand.origin);
+		VectorMA(hand.origin, -1.0f, cg.refdef_current->viewaxis[0], hand.origin);
+		float windPhase = 0.0f;
+		if (ps->clientNum == cg.clientNum && CG_420BatWindActive(cg.clientNum, cg.time, &windPhase)) {
+			// Natural two-hand throw wind-up followed by a quick forward release.
+			const float wind = sinf(windPhase * 1.5707963f);
+			const float lunge = windPhase > 0.62f ? (windPhase - 0.62f) / 0.38f : 0.0f;
+			VectorMA(hand.origin, -3.5f * wind + 9.0f * lunge, cg.refdef_current->viewaxis[0], hand.origin);
+			VectorMA(hand.origin, -2.0f * wind - 1.0f * lunge, cg.refdef_current->viewaxis[1], hand.origin);
+			VectorMA(hand.origin, 2.8f * wind + 0.5f * lunge, cg.refdef_current->viewaxis[2], hand.origin);
+			angles[PITCH] += -30.0f * wind + 45.0f * lunge;
+			angles[ROLL] += 14.0f * wind - 22.0f * lunge;
+			angles[YAW] += 10.0f * wind - 18.0f * lunge;
+		}
+		AnglesToAxis(angles, hand.axis);
+		team_t team = (team_t)ps->persistant[PERS_TEAM];
+		if (team != TEAM_AXIS && team != TEAM_ALLIES)
+			team = cgs.clientinfo[ps->clientNum].team;
+		CG_420AddBatViewEntity(hand.origin, hand.axis, ps->clientNum, team);
+		return;
+	}
+
+	// PARAZIT 4.2.0 Dual Weapons: two real stock view models (left/right)
+	// driven by the replicated predicted dual state.
+	{
+		parazit::dual::Variant dualVariant{};
+		parazit::dual::State dualState{};
+		if (ps->clientNum == cg.clientNum &&
+		    parazit::dual::readStateFromStats(ps->stats, ps->weapon,
+		        static_cast<int64_t>(static_cast<uint32_t>(cg.time)), dualVariant, dualState)) {
+			CG_DualDrawFirstPerson(ps);
+			return;
+		}
+	}
+
 	if ( ps->weapon > WP_NONE) {
 		weapon = CG_WeaponMediaForPlayer(ps->weapon, ps->clientNum);
 
@@ -3414,6 +3559,7 @@ static qboolean CG_WeaponHasAmmo( int i )
 	// ydnar: certain weapons don't have ammo
 	switch (i) {
 		case WP_KNIFE:
+		case WP_PARAZIT_BAT:
 		case WP_PLIERS:
 			return qtrue;
 
@@ -3922,6 +4068,12 @@ void CG_AltWeapon_f(void)
     if (cg.snap->ps.eFlags & EF_PLAYDEAD) {
         return;
     }
+
+	// PARAZIT 4.2.0: Alternative Attack throws the held Baseball Bat.
+	if (cg.predictedPlayerState.weapon == WP_PARAZIT_BAT) {
+		trap_SendClientCommand("parazit_bat_throw");
+		return;
+	}
 
 	// Need ground for this
 	if( cg.weaponSelect == WP_MORTAR ) {
@@ -6607,6 +6759,7 @@ void CG_Bullet( vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, 
 	// do trail effects
 	if ( sourceEntityNum >= 0 && sourceEntityNum < ENTITYNUM_NONE && cg_tracerChance.value > 0 ) {
 		if ( CG_CalcMuzzlePoint( sourceEntityNum, start ) ) {
+			CG_DualAdjustTracerStart( sourceEntityNum, start );
 			sourceContentType = CG_PointContents( start, 0 );
 			destContentType = CG_PointContents( end, 0 );
 

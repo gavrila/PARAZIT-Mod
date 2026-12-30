@@ -1,5 +1,114 @@
 # PARAZIT-Mod changelog
 
+## 4.2.0 (Development; not published)
+
+### Added
+
+- **Tactical Icons 4.2.0:** 28 original alpha TGA icons and shaders, bounded
+  server-authoritative markers (`xprzicon`, max 4 per viewer, 250 ms refresh),
+  class/team/wall filtering, per-sender/icon rate limiting, fulfilment clearing,
+  duplicate/overlap stacking, respawn/reconnect/role-change invalidation, and
+  real ET voice macro mapping. `EnemyWeak`/`EnemyDisguised` feed
+  `enemy_spotted`; `RepairVehicle` feeds `repair_needed`; `FTFallBack`,
+  `FTAttack` and `DefendObjective` replace non-existent candidate aliases.
+- **Advanced Player Shove and Player Kick:** `parazit_playershove` (existing
+  `g_shove` teammate push) and `parazit_playerkick` (first-person and
+  third-person boot animation, kick sound, configurable enemy damage and
+  cooldown, no teammate damage by default). Optional menu bind entries in
+  PARAZIT Options > Key Bindings do not replace any default key.
+- **PARAZIT Baseball Bat:** independent native weapon (`WP_PARAZIT_BAT = 36`,
+  `WS_PARAZIT_BAT = 31`; the knife is untouched), original world/boot/icon
+  assets and seven original WAVs (`swing_light`, `swing_heavy`, `hit_player`,
+  `hit_wall`, `hit_ground`, `throw`, `pickup`). Native Limbo Weapon Select
+  primary card (all classes/teams when enabled, no separate checkbox; pistol,
+  knife and class tools preserved). BatterStance first-person models (39 frames,
+  60 FPS, dedicated `stance_glove`/`stance_sleeve_*` materials, raised
+  anticipation, 240 ms contact, whoosh at downstroke start, uniform FOV framing,
+  no vanilla hands overlaid). Dedicated third-person MDX clips authored on the
+  stock human skeleton (`bat_idle`, `bat_walk`, `bat_run`, `bat_crouch`,
+  `bat_attack`, `bat_throw`, `bat_recovery`) hold the bat with both hands raised
+  by the right shoulder and swing/throw through the hand tags; no stock weapon
+  stance is reused. Thrown bat projectile (`ET_GENERAL`, `WP_PARAZIT_BAT`
+  identity, never a grenade camera missile), gravity/spin/collision,
+  Activate/auto pickup, charge HUD with infinity, auto-switch when empty,
+  `/parazit_bat 1|0` and `/parazit_bat_throw`, server-validated damage/blood
+  only on real damage, configurable damage/headshot/knockback/cooldown/friendly
+  damage/throw range/limits. Obituary text "was struck by ...'s baseball bat".
+- **Dual Weapons 4.2.0:** logical loadout variants for Dual MP40, Dual
+  Thompson, Dual Sten, Dual Kar98 Rifle Grenade and Dual Carbine Rifle Grenade
+  reusing existing ET base weapon wire IDs (no new `MAX_WEAPONS` slots, no
+  new physical weapon IDs). Server-authoritative variant selection is
+  replicated in four audited playerState stats entries and synced to remote
+  clients through `CS_PLAYERS`; deterministic per-hand clips, shared reserve,
+  reload, fire modes (alternate/simultaneous/independent) and shot sequence
+  run in the shared prediction/authoritative pmove core. Each eligible variant
+  appears as its own Limbo weapon card (normal cards, knife, pistol and bat
+  remain), with native first-person left/right view models, third-person
+  attachments, per-hand muzzle flash/sound/casing/smoke/recoil, per-hand event
+  dedupe, and a left/right/shared-reserve HUD label. Default master switch
+  `g_parazitDualWeapons 0` keeps existing gameplay unchanged; new CVARs
+  `g_parazitDualWeaponTypes`, `g_parazitDualAllClasses`,
+  `g_parazitDualFireMode`, `cg_parazitDualHands`, `cg_parazitDualAmmoHUD`.
+  Independent mode uses the existing alternate-attack key for the left hand
+  only while a dual weapon is held; other weapons keep stock alternate attack.
+- **AI 4.2.0 content engine (EXTREME):** deterministic 8-language catalog
+  (EN/RO/HU/PL/DE/FR/IT/ES): 12,800 distinct replies, 2,000 varied bot
+  conversations, 1,600 welcome templates (200 per language), 5 vulgarity
+  levels (0 CLEAN, 1 MILD, 2 VULGAR, 3 HEAVY, 4 EXTREME), full words with no
+  censored abbreviations or asterisks, per-bot personality adaptation and local
+  anti-repetition/history. Legacy 4.1.1 FunnyMessage catalog (2,400 messages,
+  400 conversations) remains available.
+- **Persistent AI Player Memory (SQLite):** verified-GUID `ai_player_memory`
+  table remembering name, last seen/map, preferred weapon/class, kills, deaths,
+  headshots, killstreaks, objectives, teamkills, kick kills, bat kills, rival
+  bot/count, language memory/preference, bounded recent events and welcome
+  opt-outs. Never stores raw IP. Configurable retention/event limit; batched
+  writes, cached reads, no per-frame SQLite queries; `parazit_aimemory status`
+  and `parazit_aimemory clear`.
+- **Smart Multilingual Player Welcome:** fast template greetings (no LLM wait)
+  for new, known, returning, long-absence, rival, bat player, admin and clan
+  members; language priority explicit personal choice > remembered language >
+  recently detected chat > existing local GeoIP country estimate > configured
+  fallback. Safe ET nickname color preservation/reset, injection rejection,
+  reconnect cooldown, one welcome per connection, personal opt-outs.
+- **New combat AI reactions:** bat kill/death/headshot, kick, shove, friendly
+  fire, revenge, spree, multikill, Panzerfaust, grenade, dynamite, landmine,
+  revive, teamkill, objective capture, victory, defeat and intermission, with
+  real-event hooks only (no invented events).
+- **New commands:** `parazit_lang <auto|en|ro|hu|pl|de|fr|it|es>`,
+  `parazit_aiwelcome [0|1] | vulgar <0|1> | memory <0|1>`,
+  `parazit_aimemory status | clear`, `parazit_melee <0|1>`,
+  `parazit_bat 1|0`, `parazit_bat_throw` and optional `parazit_playershove` /
+  `parazit_playerkick`.
+- **New CVARs:** `g_parazitTacticalIcons`, `g_parazitTacticalIconRange`,
+  `g_parazitTacticalIconWall`, `g_parazitTacticalAutoStatus`,
+  `g_parazitPlayerKick`, `g_parazitPlayerKickTeam`, `g_parazitPlayerKickEnemy`,
+  `g_parazitPlayerKickDamage`, `g_parazitPlayerKickCooldown`,
+  `g_parazitPlayerKickForce`, `g_parazitBaseballBat`,
+  `g_parazitBaseballBatDamage`, `g_parazitBaseballBatHeadshotDamage`,
+  `g_parazitBaseballBatKnockback`, `g_parazitBaseballBatCooldown`,
+  `g_parazitBaseballBatFriendlyDamage`, `g_parazitAIProfanityLevel`,
+  `g_parazitAIFullWords`, `g_parazitAIAntiRepeat`,
+  `g_parazitAIAntiRepeatHistory`, `g_parazitAIPlayerMemory`,
+  `g_parazitAIPlayerMemoryDays`, `g_parazitAIPlayerMemoryEvents`,
+  `g_parazitAIRivalryMemory`, `g_parazitAIWelcome`,
+  `g_parazitAIWelcomeNewPlayer`, `g_parazitAIWelcomeReturningPlayer`,
+  `g_parazitAIWelcomeProfanity`, `g_parazitAIWelcomeUseMemory`,
+  `g_parazitAIWelcomeColoredName`, `g_parazitAIWelcomeAutoLanguage`,
+  `g_parazitAIWelcomeGeoIP`, `g_parazitAIWelcomeLanguageFallback`,
+  `g_parazitAIWelcomeCooldown`, `g_parazitAIWelcomeDelay`.
+  Legacy `g_parazitAIProfanityMode` keeps its 0-3 meaning; the new explicit
+  5-level selector is `g_parazitAIProfanityLevel` (`-1` inherits legacy).
+- Client CVARs: `cg_parazitTacticalIcons`, `cg_parazitTacticalIconSize`,
+  `cg_parazitMeleeChoice`. ESC closes Limbo. Regenerated `parazit.cfg`,
+  `parazit-bind.cfg`, CVAR reference/history, AI knowledge base and templates.
+
+### Modified
+
+- Preserve the 64-weapon engine ABI; the bat uses its own reserved slot `WP_PARAZIT_BAT = 36` and never replaces or reuses the knife.
+- Welcome/AI content is template-cached and never blocks the game thread with
+  LLM inference; existing Qwen3-1.7B Q4_K_M / llama.cpp thread count unchanged.
+
 ## 4.1.1 (Stable)
 
 ### Added

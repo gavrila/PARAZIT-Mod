@@ -1115,6 +1115,26 @@ bool Database::createTables() {
         "DELETE FROM player_elo WHERE user_id=OLD.id;"
         "DELETE FROM challenge_claims WHERE user_id=OLD.id; END;");
 
+    // 4.2.0 AI player memory is additive, keyed by verified GUID and stores no IP.
+    if (result) result = executeSQL(
+        "CREATE TABLE IF NOT EXISTS ai_player_memory ("
+        "guid TEXT PRIMARY KEY, last_name TEXT, last_seen INTEGER NOT NULL DEFAULT 0,"
+        "last_welcome INTEGER NOT NULL DEFAULT 0, last_map TEXT,"
+        "favorite_weapon TEXT, favorite_class TEXT,"
+        "kills INTEGER NOT NULL DEFAULT 0, deaths INTEGER NOT NULL DEFAULT 0,"
+        "headshots INTEGER NOT NULL DEFAULT 0, killstreaks INTEGER NOT NULL DEFAULT 0,"
+        "objectives INTEGER NOT NULL DEFAULT 0, teamkills INTEGER NOT NULL DEFAULT 0,"
+        "bat_kills INTEGER NOT NULL DEFAULT 0, kick_kills INTEGER NOT NULL DEFAULT 0,"
+        "funny_events INTEGER NOT NULL DEFAULT 0, rival_bot TEXT,"
+        "rival_count INTEGER NOT NULL DEFAULT 0, language TEXT, language_explicit TEXT,"
+        "recent_events TEXT, welcome_optout INTEGER NOT NULL DEFAULT 0,"
+        "welcome_vulgar_optout INTEGER NOT NULL DEFAULT 0,"
+        "welcome_memory_optout INTEGER NOT NULL DEFAULT 0,"
+        "updated_at INTEGER NOT NULL DEFAULT 0);"
+        "CREATE INDEX IF NOT EXISTS idx_ai_memory_last_seen ON ai_player_memory(last_seen);"
+        "CREATE TRIGGER IF NOT EXISTS clear_ai_player_memory AFTER DELETE ON users BEGIN "
+        "DELETE FROM ai_player_memory WHERE guid=OLD.guid; END;");
+
     if (result) result = executeSQL(ReportSchema);
     // Keep reports distinct from legacy data; prune only the new report table.
     if (result) ReportPrune(db, static_cast<int64_t>(time(nullptr)));
@@ -1143,6 +1163,125 @@ bool Database::createTables() {
     if (result && executeSQL("COMMIT;")) return true;
     executeSQL("ROLLBACK;");
     return false;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
+bool Database::readAiPlayerMemory(const std::string& guid, AiPlayerMemory& data) {
+    if (!isOpen || !db || guid.empty() || guid.size() > 64) return false;
+    const char* sql = "SELECT guid,last_name,last_seen,last_welcome,last_map,favorite_weapon,favorite_class,"
+        "kills,deaths,headshots,killstreaks,objectives,teamkills,bat_kills,kick_kills,funny_events,"
+        "rival_bot,rival_count,language,language_explicit,recent_events,welcome_optout,"
+        "welcome_vulgar_optout,welcome_memory_optout FROM ai_player_memory WHERE guid=? LIMIT 1;";
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_text(stmt, 1, guid.c_str(), -1, SQLITE_TRANSIENT);
+    bool found = false;
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        auto text = [stmt](int col) -> std::string {
+            const unsigned char* value = sqlite3_column_text(stmt, col);
+            return value ? reinterpret_cast<const char*>(value) : "";
+        };
+        data = AiPlayerMemory{};
+        data.guid = text(0);
+        data.lastName = text(1);
+        data.lastSeen = sqlite3_column_int64(stmt, 2);
+        data.lastWelcome = sqlite3_column_int64(stmt, 3);
+        data.lastMap = text(4);
+        data.favoriteWeapon = text(5);
+        data.favoriteClass = text(6);
+        data.kills = sqlite3_column_int(stmt, 7);
+        data.deaths = sqlite3_column_int(stmt, 8);
+        data.headshots = sqlite3_column_int(stmt, 9);
+        data.killstreaks = sqlite3_column_int(stmt, 10);
+        data.objectives = sqlite3_column_int(stmt, 11);
+        data.teamkills = sqlite3_column_int(stmt, 12);
+        data.batKills = sqlite3_column_int(stmt, 13);
+        data.kickKills = sqlite3_column_int(stmt, 14);
+        data.funnyEvents = sqlite3_column_int(stmt, 15);
+        data.rivalBot = text(16);
+        data.rivalCount = sqlite3_column_int(stmt, 17);
+        data.language = text(18);
+        data.languageExplicit = text(19);
+        data.recentEvents = text(20);
+        data.welcomeOptout = sqlite3_column_int(stmt, 21) != 0;
+        data.welcomeVulgarOptout = sqlite3_column_int(stmt, 22) != 0;
+        data.welcomeMemoryOptout = sqlite3_column_int(stmt, 23) != 0;
+        found = true;
+    }
+    sqlite3_finalize(stmt);
+    return found;
+}
+
+bool Database::writeAiPlayerMemory(const AiPlayerMemory& data, int retentionDays) {
+    if (!isOpen || !db || data.guid.empty() || data.guid.size() > 64) return false;
+    const int64_t now = static_cast<int64_t>(time(nullptr));
+    const char* sql = "INSERT OR REPLACE INTO ai_player_memory ("
+        "guid,last_name,last_seen,last_welcome,last_map,favorite_weapon,favorite_class,"
+        "kills,deaths,headshots,killstreaks,objectives,teamkills,bat_kills,kick_kills,funny_events,"
+        "rival_bot,rival_count,language,language_explicit,recent_events,welcome_optout,"
+        "welcome_vulgar_optout,welcome_memory_optout,updated_at) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);";
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    auto bindText = [stmt](int index, const std::string& value) {
+        const std::string bounded = value.size() > 240 ? value.substr(0, 240) : value;
+        sqlite3_bind_text(stmt, index, bounded.c_str(), -1, SQLITE_TRANSIENT);
+    };
+    bindText(1, data.guid);
+    bindText(2, data.lastName);
+    sqlite3_bind_int64(stmt, 3, data.lastSeen > 0 ? data.lastSeen : now);
+    sqlite3_bind_int64(stmt, 4, data.lastWelcome);
+    bindText(5, data.lastMap);
+    bindText(6, data.favoriteWeapon);
+    bindText(7, data.favoriteClass);
+    sqlite3_bind_int(stmt, 8, data.kills);
+    sqlite3_bind_int(stmt, 9, data.deaths);
+    sqlite3_bind_int(stmt, 10, data.headshots);
+    sqlite3_bind_int(stmt, 11, data.killstreaks);
+    sqlite3_bind_int(stmt, 12, data.objectives);
+    sqlite3_bind_int(stmt, 13, data.teamkills);
+    sqlite3_bind_int(stmt, 14, data.batKills);
+    sqlite3_bind_int(stmt, 15, data.kickKills);
+    sqlite3_bind_int(stmt, 16, data.funnyEvents);
+    bindText(17, data.rivalBot);
+    sqlite3_bind_int(stmt, 18, data.rivalCount);
+    bindText(19, data.language);
+    bindText(20, data.languageExplicit);
+    bindText(21, data.recentEvents);
+    sqlite3_bind_int(stmt, 22, data.welcomeOptout ? 1 : 0);
+    sqlite3_bind_int(stmt, 23, data.welcomeVulgarOptout ? 1 : 0);
+    sqlite3_bind_int(stmt, 24, data.welcomeMemoryOptout ? 1 : 0);
+    sqlite3_bind_int64(stmt, 25, now);
+    const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
+    sqlite3_finalize(stmt);
+    if (ok && retentionDays > 0) pruneAiPlayerMemory(retentionDays, now);
+    return ok;
+}
+
+bool Database::deleteAiPlayerMemory(const std::string& guid) {
+    if (!isOpen || !db || guid.empty()) return false;
+    const char* sql = "DELETE FROM ai_player_memory WHERE guid=?;";
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+    sqlite3_bind_text(stmt, 1, guid.c_str(), -1, SQLITE_TRANSIENT);
+    const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
+    sqlite3_finalize(stmt);
+    return ok;
+}
+
+int Database::pruneAiPlayerMemory(int retentionDays, int64_t now) {
+    if (!isOpen || !db || retentionDays <= 0) return 0;
+    if (now <= 0) now = static_cast<int64_t>(time(nullptr));
+    const int64_t cutoff = now - static_cast<int64_t>(retentionDays) * 86400;
+    const char* sql = "DELETE FROM ai_player_memory WHERE last_seen < ?;";
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) return 0;
+    sqlite3_bind_int64(stmt, 1, cutoff);
+    const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
+    const int changed = ok ? sqlite3_changes(db) : 0;
+    sqlite3_finalize(stmt);
+    return changed;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

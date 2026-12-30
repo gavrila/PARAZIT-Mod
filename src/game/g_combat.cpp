@@ -128,7 +128,7 @@ void TossClientItems( gentity_t *self ) {
 		case WP_TRIPMINE:
 		case WP_SMOKE_BOMB:
 		case WP_DUMMY_MG42:
-		case WP_LOCKPICK:
+		case WP_PARAZIT_BAT:
 		case WP_MEDIC_ADRENALINE:
 			return;
 		case WP_MORTAR_SET:
@@ -385,6 +385,8 @@ char *modNames[] =
 	"MOD_PARAZIT_PANZERSCHRECK",
 	"MOD_PARAZIT_STG44",
 	"MOD_PARAZIT_MP34",
+	"MOD_PARAZIT_BAT",
+	"MOD_PARAZIT_BAT_THROW",
 };
 
 /*
@@ -397,6 +399,8 @@ void BotRecordTeamDeath( int client );
 static qboolean G_IsDynamicDeathMeleeMod( int meansOfDeath ) {
 	switch ( meansOfDeath ) {
 		case MOD_KNIFE:
+		case MOD_PARAZIT_BAT:
+		case MOD_PARAZIT_BAT_THROW:
 		case MOD_THROWING_KNIFE:
 		case MOD_KICKED:
 		case MOD_SHOVED:
@@ -425,6 +429,7 @@ static int G_PlayDynamicDeathAnimation( gentity_t *self, int meansOfDeath, qbool
 }
 
 void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int damage, int meansOfDeath ) {
+	G_420ClearClient(self-g_entities);
 	const qboolean headshot = self->deathWasHeadshot;
 	self->deathWasHeadshot = qfalse;
 	int			contents = 0, i, killer = ENTITYNUM_WORLD;
@@ -978,6 +983,8 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int
 	}
 
 	G_ParazitFunnyBotDeath(attacker, self, meansOfDeath, headshot != qfalse);
+	G_ParazitAI420OnCombat(attacker, self, meansOfDeath, headshot != qfalse,
+		attacker && attacker != self && attacker->client && OnSameTeam(attacker, self));
 	parazit::roadmap::onPlayerKilled( attacker, self, meansOfDeath );
 }
 

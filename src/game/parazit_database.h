@@ -134,6 +134,27 @@ struct UserData {
     time_t nospamLastChat = 0;
 };
 
+// 4.2.0 conversational/player memory. Keyed by verified GUID; never stores IP.
+struct AiPlayerMemory {
+    std::string guid;
+    std::string lastName;
+    int64_t lastSeen = 0;
+    int64_t lastWelcome = 0;
+    std::string lastMap;
+    std::string favoriteWeapon;
+    std::string favoriteClass;
+    int kills = 0, deaths = 0, headshots = 0, killstreaks = 0;
+    int objectives = 0, teamkills = 0, batKills = 0, kickKills = 0, funnyEvents = 0;
+    std::string rivalBot;
+    int rivalCount = 0;
+    std::string language;         // remembered language code, e.g. ro
+    std::string languageExplicit; // explicit personal preference, empty = auto
+    std::string recentEvents;     // bounded human-readable game interactions, no IP
+    bool welcomeOptout = false;
+    bool welcomeVulgarOptout = false;
+    bool welcomeMemoryOptout = false;
+};
+
 struct MapRecords {
     int spreeRecord = 0;
     std::string spreePlayer;
@@ -228,6 +249,12 @@ public:
     bool updateReport(int64_t id, int reviewer, int status, int64_t now) { return isOpen && UpdatePlayerReport(db, id, reviewer, status, now); }
     int mapPopularity(const char* map);
     void addMapVotes(const char* map, int votes);
+
+    // 4.2.0 AI player memory (verified GUID key, bounded fields, configurable retention).
+    bool readAiPlayerMemory(const std::string& guid, AiPlayerMemory& data);
+    bool writeAiPlayerMemory(const AiPlayerMemory& data, int retentionDays);
+    bool deleteAiPlayerMemory(const std::string& guid);
+    int pruneAiPlayerMemory(int retentionDays, int64_t now = 0);
 
     // User operations
     bool addUser(const std::string& guid, const std::string& hwid, const std::string& name);

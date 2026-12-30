@@ -7,6 +7,8 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_dual.h>
+#include <game/parazit_dual_server.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_parazit.h>
@@ -2383,6 +2385,7 @@ evilbanigoto:
 
 							G_Script_ScriptEvent( hit, "dynamited", "" );
 							G_ParazitAICommentatorDynamite(ent, 0);
+                            G_420Marker(ent, 16);
 
 							// notify omni-bot framework of planted dynamite
 							hit->numPlanted += 1;							
@@ -2580,6 +2583,7 @@ evilbanigoto:
 					traceEnt->health += 3;
 
 				G_PrintClientSpammyCenterPrint(ent-g_entities, "Defusing dynamite...");
+                if (dynamiteDropTeam != ent->client->sess.sessionTeam) G_420Marker(ent,17);
 
 				if ( traceEnt->health >= 248 ) {
 //bani
@@ -3605,6 +3609,8 @@ int G_GetWeaponDamage( int weapon ) {
 		case WP_KNIFE: 
 		case WP_M97:
 			return 12;
+		case WP_PARAZIT_BAT:
+			return 35;
 		case WP_STEN: 
 			return 14;
 		case WP_CARBINE:
@@ -4865,6 +4871,9 @@ void FireWeapon( gentity_t *ent ) {
 	case WP_KNIFE:
 		Weapon_Knife( ent );
 		break;
+	case WP_PARAZIT_BAT:
+		G_420BatHit( ent );
+		break;
 	// NERVE - SMF
 	case WP_MEDKIT:
 		callEvent = qfalse;
@@ -5173,6 +5182,46 @@ void FireWeapon( gentity_t *ent ) {
 	}
 }
 
+/*
+===============
+G_DualFire
+
+Server-authoritative per-hand fire dispatch for PARAZIT 4.2.0 Dual Weapons.
+Ammunition was already consumed by the shared pmove core for the accepted hand
+mask; this routine only invokes the stock fire routines once per fired hand so
+damage, hit events, statistics and launcher limits remain in existing systems.
+===============
+*/
+void G_DualFire( gentity_t *ent, int handMask ) {
+	using namespace parazit::dual;
+	if ( !ent || !ent->client ) return;
+	gclient_t *cl = ent->client;
+	const playerState_t &ps = cl->ps;
+	if ( ps.pm_type == PM_DEAD || ( ps.eFlags & EF_PLAYDEAD ) || ent->health <= 0 ) return;
+	const int64_t now = static_cast<int64_t>( static_cast<uint32_t>( level.time ) );
+	Variant variant{};
+	State state{};
+	if ( !readStateFromStats( ps.stats, ps.weapon, now, variant, state ) ) return;
+	if ( !serverVariantAllowed( ent, variantId( variant ), cl->sess.sessionTeam, cl->sess.playerType, false ) ) return;
+	const int mask = handMask & Both;
+	if ( !mask ) return;
+
+	if ( isLauncherVariant( variant ) ) {
+		const int savedWeapon = ent->s.weapon;
+		const weapon_t feed = feedWeapon( variant );
+		for ( int hand = 0; hand < 2; ++hand ) {
+			if ( !( mask & ( 1 << hand ) ) ) continue;
+			ent->s.weapon = feed;
+			FireWeapon( ent );
+		}
+		ent->s.weapon = savedWeapon;
+	} else {
+		for ( int hand = 0; hand < 2; ++hand ) {
+			if ( !( mask & ( 1 << hand ) ) ) continue;
+			FireWeapon( ent );
+		}
+	}
+}
 
 //
 // IsSilencedWeapon

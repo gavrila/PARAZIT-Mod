@@ -85,6 +85,12 @@ namespace objects {
     Cvar g_noReload            ( "g_noReload",            "0",   CVAR_PARAZITINFO );
     Cvar g_noCharge            ( "g_noCharge",            "0",   CVAR_PARAZITINFO );
 
+    // 4.2.0 Dual Weapons policy (mirrored to prediction through PARAZITINFO2).
+    Cvar parazitDualWeapons      ( "g_parazitDualWeapons",      "0",  CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualWeaponTypes  ( "g_parazitDualWeaponTypes",  "31", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualAllClasses   ( "g_parazitDualAllClasses",   "0",  CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualFireMode     ( "g_parazitDualFireMode",     "0",  CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+
     Cvar gameState( "gameState", "-1", CVAR_WOLFINFO | CVAR_ROM );
 
 ///////////////////////////////////////////////////////////////////////////////

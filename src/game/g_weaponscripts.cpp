@@ -56,7 +56,7 @@ static const char* const weaponFilenames[] = {
     "fg42",                    // WP_FG42 (NQ: fg42.weap - base, uses both)
     "",                        // WP_DUMMY_MG42
     "mortar",                  // WP_MORTAR
-    "",                        // WP_LOCKPICK
+    "parazit_bat",             // WP_PARAZIT_BAT
     "akimbo_colt",             // WP_AKIMBO_COLT
     "akimbo_luger",            // WP_AKIMBO_LUGER
     "gpg40",                   // WP_GPG40

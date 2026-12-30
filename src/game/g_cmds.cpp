@@ -8,6 +8,8 @@
 #include <game/przac/przac_server.h>
 #include <bgame/parazit_auth_shared.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_dual.h>
+#include <game/parazit_dual_server.h>
 #include <bgame/parazit_melee_rules.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_main_ext.h>
@@ -18,6 +20,7 @@
 void BotDebug(int clientNum);
 void GetBotAutonomies(int clientNum, int *weapAutonomy, int *moveAutonomy);	
 qboolean G_IsOnFireteam(int entityNum, fireteamData_t** teamNum);
+#include "parazit_420_server.inc"
 
 
 /*
@@ -1174,6 +1177,14 @@ Modified by Jaybird
 */
 qboolean G_IsWeaponDisabled( gentity_t* ent, weapon_t weapon, qboolean quiet ) {
 	if (BG_IsRetiredArsenalCarrier(weapon) || weapon == WP_PPSH) return qtrue;
+	if (weapon == WP_PARAZIT_BAT) {
+		if (!ent || !ent->client) return qtrue;
+		const int cls = ent->client->sess.latchPlayerType;
+		if (cls < PC_SOLDIER || cls > PC_COVERTOPS) return qtrue;
+		if (!trap_Cvar_VariableIntegerValue("g_parazitBaseballBat")) return qtrue;
+		const int mask = (int)trap_Cvar_VariableIntegerValue("g_parazitBaseballBatClasses");
+		return qboolean((mask & (1 << cls)) == 0);
+	}
 	int count, wcount;
 	char *msg1 = "^7Sorry, all available^1";
 	char *msg2 = "S ^7are in use.";
@@ -1324,6 +1335,20 @@ void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean upda
 		changed = qtrue;
 	}
 
+	// PARAZIT 4.2.0 Dual Weapons: the shared 5th selection argument is a
+	// logical variant ID (no new wire weapon IDs).
+	{
+		const parazit::dual::Variant dualV = parazit::dual::variantForIdAndWeapon(arsenalId, w1);
+		const bool dualAllowed = dualV != parazit::dual::Variant::None && !primaryDisabled &&
+			parazit::dual::serverVariantAllowed(ent, parazit::dual::variantId(dualV),
+				session.sessionTeam, session.latchPlayerType, true);
+		const int latchedDual = dualAllowed ? parazit::dual::variantId(dualV) : 0;
+		if (session.latchDualVariant != latchedDual) {
+			session.latchDualVariant = latchedDual;
+			changed = qtrue;
+		}
+	}
+
 	if( ent->client->sess.latchPlayerWeapon2 != w2 ) {
 		ent->client->sess.latchPlayerWeapon2 = w2;
 		changed = qtrue;
@@ -1339,6 +1364,12 @@ void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean upda
 			ent->client->sess.latchPlayerWeapon = 0;
 			changed = qtrue;
 		}		
+	}
+
+	const bool batPrimary = ent->client && ent->client->sess.latchPlayerWeapon == WP_PARAZIT_BAT;
+	if (ent->client && ent->client->pers.parazitBatSelected != batPrimary) {
+		ent->client->pers.parazitBatSelected = batPrimary;
+		changed = qtrue;
 	}
 
 	if( updateclient && changed ) {
@@ -1386,10 +1417,13 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	trap_Argv( 3, weap,		sizeof( weap	));
 	trap_Argv( 4, weap2,	sizeof( weap2	));
 	trap_Argv( 5, variant, sizeof(variant));
-	const int arsenalId = BG_ParseArsenalId(variant);
 
 	w =		(weapon_t)atoi( weap );
 	w2 =	(weapon_t)atoi( weap2 );
+	// 4.2.0: the optional 5th field selects a logical dual variant for the
+	// base primary weapon; legacy arsenal IDs remain untouched.
+	const int dualId = parazit::dual::parseVariantArg(variant, static_cast<int>(w));
+	const int arsenalId = dualId ? dualId : BG_ParseArsenalId(variant);
 
 	ent->client->sess.latchPlayerType =	atoi( ptype );
 	if( ent->client->sess.latchPlayerType < PC_SOLDIER || ent->client->sess.latchPlayerType > PC_COVERTOPS ) {
@@ -1398,6 +1432,13 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 
 	if( ent->client->sess.latchPlayerType < PC_SOLDIER || ent->client->sess.latchPlayerType > PC_COVERTOPS ) {
 		ent->client->sess.latchPlayerType = PC_SOLDIER;
+	}
+
+	// PARAZIT 4.2.0 compatibility: /parazit_bat 1 marks bat as preferred primary.
+	if (!weap[0] && ent->client->pers.parazitBatSelected &&
+	    trap_Cvar_VariableIntegerValue("g_parazitBaseballBat") &&
+	    ((int)trap_Cvar_VariableIntegerValue("g_parazitBaseballBatClasses") & (1 << ent->client->sess.latchPlayerType))) {
+		w = WP_PARAZIT_BAT;
 	}
 
 	if( !SetTeam( ent, s, qfalse, w, w2, qtrue, arsenalId ) ) {
@@ -1415,6 +1456,10 @@ void Cmd_ResetSetup_f( gentity_t* ent ) {
 	ent->client->sess.latchPlayerType =		ent->client->sess.playerType;
 	if (ent->client->sess.latchArsenalWeapon != ent->client->sess.playerArsenalWeapon) {
 		ent->client->sess.latchArsenalWeapon = ent->client->sess.playerArsenalWeapon;
+		changed = qtrue;
+	}
+	if (ent->client->sess.latchDualVariant != ent->client->sess.playerDualVariant) {
+		ent->client->sess.latchDualVariant = ent->client->sess.playerDualVariant;
 		changed = qtrue;
 	}
 	
@@ -1758,6 +1803,7 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 		(mode == SAY_BUDDY ? COLOR_YELLOW : COLOR_GREEN);
 	G_ChatShortcuts(ent, text, initialColor);
 	parazit::roadmap::onChat(ent, text);
+    G_ParazitAI420ObserveChat(ent - g_entities, text.c_str());
 
 	switch (mode) {
 	default:
@@ -1883,6 +1929,7 @@ void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *id, qboo
 		}
 	}
 
+    G_420Voice(ent, other, mode, id);
 	// Medic request markers already make this teammate explicitly visible to
 	// the receiving Medic. Retain the request locally so the same authorized
 	// marker can carry optional injury severity without exposing a team list.
@@ -3086,6 +3133,11 @@ void Cmd_Activate_f( gentity_t *ent ) {
 		return;
 	}
 
+	// PARAZIT 4.2.0: recover a nearby settled thrown Baseball Bat with +activate.
+	if( G_420BatTryPickupNear( ent ) ) {
+		return;
+	}
+
 	if( ent->s.weapon == WP_MORTAR_SET || ent->s.weapon == WP_MOBILE_MG42_SET ) {
 		return;
 	}
@@ -4120,6 +4172,8 @@ void ClientCommand( int clientNum ) {
 	if (G_LuaHook_ClientCommand(clientNum, cmd)) {
 		return;  // Command was handled by Lua
 	}
+    if (G_ParazitAI420ClientCommand(ent, cmd)) return;
+    if (G_420Command(ent, cmd)) return;
 
     // Dedicated assistant entry never falls through to public chat, even if
     // the server capability changed while the client edit field was open.

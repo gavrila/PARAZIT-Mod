@@ -1,7 +1,10 @@
 #include <bgame/parazit_compat.h>
+#include <bgame/parazit_420_rules.h>
 #include <bgame/impl.h>
 #include <game/parazit_review.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_dual.h>
+#include <game/parazit_dual_server.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/g_antirush.h>
 #include <game/g_parazit.h>
@@ -1136,6 +1139,25 @@ static bool G_IsPrimaryWeapon(const gclient_t *client, weapon_t weapnum) {
 	if (BG_ArsenalNeedsVariantSelection(weapnum)) {
 		return G_CanUseArsenalVariant(client, weapnum, client->sess.playerArsenalWeapon, classnum);
 	}
+	if (weapnum == WP_PARAZIT_BAT) {
+		if (classnum < PC_SOLDIER || classnum > PC_COVERTOPS) return false;
+		if (teamnum != TEAM_AXIS && teamnum != TEAM_ALLIES) return false;
+		if (!trap_Cvar_VariableIntegerValue("g_parazitBaseballBat")) return false;
+		const int mask = (int)trap_Cvar_VariableIntegerValue("g_parazitBaseballBatClasses");
+		return (mask & (1 << classnum)) != 0;
+	}
+	// PARAZIT 4.2.0 Dual Weapons: with g_parazitDualAllClasses the selected
+	// logical dual variant allows any class for its base weapon (team and
+	// server caps still enforced by variant policy and weapon restriction code).
+	{
+		const parazit::dual::Variant dv = parazit::dual::variantForBaseWeapon(weapnum);
+		if (dv != parazit::dual::Variant::None && client &&
+		    client->sess.latchDualVariant == parazit::dual::variantId(dv) &&
+		    parazit::dual::serverPolicy().allClasses &&
+		    parazit::dual::serverVariantEligible(parazit::dual::variantId(dv), teamnum, classnum)) {
+			return true;
+		}
+	}
 
 	if (classnum != PC_COVERTOPS) {
 		switch (weapnum) {
@@ -1693,9 +1715,12 @@ void SetWolfSpawnWeapons( gclient_t *client )
 	client->ps.weapons[1] = 0;
 	client->ps.stats[STAT_PARAZIT_ARSENAL] = 0;
 	G_QueueArsenalConfigstring(client);
+	parazit::dual::clearStats(client->ps.stats);
 
 	// Jaybird - throwing knives
 	AddWeaponToPlayer( client, WP_KNIFE, GetAmmoTableData(WP_KNIFE)->defaultStartingAmmo, GetAmmoTableData(WP_KNIFE)->defaultStartingClip, qtrue );
+	client->pers.parazitBatCharges = parazit_420::BatChargesHidden;
+	client->ps.stats[STAT_PARAZIT_BAT_CHARGES] = parazit_420::BatChargesHidden;
 
 	client->ps.weaponstate = WEAPON_READY;
 
@@ -1733,6 +1758,65 @@ void SetWolfSpawnWeapons( gclient_t *client )
  	}
 
 	G_AddClassSpecificTools( client );
+	const bool ownsBatPrimary = COM_BitCheck(client->ps.weapons, WP_PARAZIT_BAT) != 0;
+	client->pers.parazitBatSelected = ownsBatPrimary;
+	if (ownsBatPrimary) {
+		int batCharges = parazit_420::BatChargesHidden;
+		const bool throwEnabled = trap_Cvar_VariableIntegerValue("g_parazitBaseballBatThrow") != 0;
+		const int throwMax = parazit_420::BatThrowMaxNormalize((int)trap_Cvar_VariableIntegerValue("g_parazitBaseballBatThrowMax"));
+		if (parazit_420::BatThrowConfigured(throwEnabled, throwMax)) batCharges = throwMax;
+		client->pers.parazitBatCharges = batCharges;
+		client->ps.stats[STAT_PARAZIT_BAT_CHARGES] = batCharges;
+		G_LogPrintf("PARAZIT 4.2.0 bat primary granted slot=%d class=%d weapon=%d charges=%d\n",
+			client->ps.clientNum, pc, int(client->ps.weapon), batCharges);
+	} else {
+		client->pers.parazitBatCharges = parazit_420::BatChargesHidden;
+		client->ps.stats[STAT_PARAZIT_BAT_CHARGES] = parazit_420::BatChargesHidden;
+	}
+
+	// PARAZIT 4.2.0 Dual Weapons: build the replicated predicted dual state
+	// from the selected logical variant using the stock launcher/SMG ammo pool.
+	{
+		using namespace parazit::dual;
+		Variant dv = variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon);
+		bool dualOk = dv != Variant::None &&
+			COM_BitCheck(client->ps.weapons, baseWeapon(dv)) &&
+			serverVariantEligible(variantId(dv), client->sess.sessionTeam, client->sess.playerType);
+		if (dv != Variant::None && !dualOk) {
+			client->sess.playerDualVariant = 0;
+			client->sess.latchDualVariant = 0;
+			clearStats(client->ps.stats);
+			if (client - level.clients >= 0 && client - level.clients < MAX_CLIENTS) {
+				ClientUserinfoChanged(client - level.clients);
+			}
+		}
+		if (dualOk) {
+			const weapon_t feed = feedWeapon(dv);
+			const weapon_t base = baseWeapon(dv);
+			if (isLauncherVariant(dv)) {
+				// Own the stock launcher slot for ammo replenishment; the rifle
+				// remains the selected wire weapon and carries no rifle bullets.
+				COM_BitSet(client->ps.weapons, feed);
+				const weapon_t baseAmmo = BG_FindAmmoForWeapon(base);
+				const weapon_t baseClip = BG_FindClipForWeapon(base);
+				if (baseAmmo != WP_NONE) client->ps.ammo[baseAmmo] = 0;
+				if (baseClip != WP_NONE) client->ps.ammoclip[baseClip] = 0;
+			}
+			const Profile prof = profileFor(dv, client->sess.skill);
+			State st = spawnState(dv, client->sess.skill);
+			if (valid(prof) && invariant(st, prof)) {
+				writeStateToStats(st, dv, level.time, client->ps.stats);
+				syncStockAmmo(&client->ps, dv, st);
+				G_LogPrintf("PARAZIT 4.2.0 dual loadout slot=%d class=%d weapon=%d variant=%d clipR=%d clipL=%d reserve=%d\n",
+					client->ps.clientNum, pc, int(client->ps.weapon), variantId(dv),
+					st.clip[0], st.clip[1], st.reserve);
+			} else {
+				clearStats(client->ps.stats);
+				client->sess.playerDualVariant = 0;
+				client->sess.latchDualVariant = 0;
+			}
+		}
+	}
  }
 
  int G_CountTeamMedics( team_t team, qboolean alivecheck ) {
@@ -2153,6 +2237,16 @@ void ClientUserinfoChanged( int clientNum ) {
             len += snprintf(csStr + len, maxLen - len, "\\la\\%d", client->sess.latchArsenalWeapon);
             if (len >= maxLen) len = maxLen - 1;
         }
+        if (client->sess.latchDualVariant &&
+            parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, client->sess.latchPlayerWeapon) != parazit::dual::Variant::None) {
+            len += snprintf(csStr + len, maxLen - len, "\\ld\\%d", client->sess.latchDualVariant);
+            if (len >= maxLen) len = maxLen - 1;
+        }
+        if (client->sess.playerDualVariant &&
+            parazit::dual::variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon) != parazit::dual::Variant::None) {
+            len += snprintf(csStr + len, maxLen - len, "\\du\\%d", client->sess.playerDualVariant);
+            if (len >= maxLen) len = maxLen - 1;
+        }
         if (client->sess.latchPlayerWeapon2) {
             len += snprintf( csStr + len, maxLen - len, "\\sw\\%i", client->sess.latchPlayerWeapon2 );
             if (len >= maxLen) len = maxLen - 1;
@@ -2182,7 +2276,7 @@ void ClientUserinfoChanged( int clientNum ) {
 
         const char *arsenal = G_CarriedArsenalConfigValue(client);
         if (*arsenal) Info_SetValueForKey(csStr, parazitArsenalConfigKey, arsenal);
-        s = csStr;
+            s = csStr;
     }
 
     // Store CS_PLAYERS data and mark dirty for deferred sending
@@ -2728,6 +2822,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	vpnblocker::clientConnect(clientNum, userinfo, isBot != qfalse);
 	parazit::assistant::ResetClient(clientNum);
 	G_ParazitAIHumanClientConnect(clientNum, isBot != qfalse);
+	G_ParazitAI420ClientConnect(clientNum, isBot != qfalse);
 	parazit::roadmap::onClientConnect(ent, isBot != qfalse);
 	return false;
 }
@@ -2788,6 +2883,7 @@ void ClientBegin( int clientNum )
         return;
     }
 	przac::Server::clientBegin(clientNum);
+	G_ParazitAI420ClientBegin(clientNum);
 
 	// save eflags around this, because changing teams will
 	// cause this to happen with a valid entity, and we
@@ -3099,6 +3195,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	client->injuryHud.targetClient = -1;
 	client->nextInjuryHudTime = 0;
     antirush::clientReset(index);
+    G_420ClearClient(index);
 
 	G_UpdateSpawnCounts();
 
@@ -3191,6 +3288,13 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 
 	client->pers			= saved;
 	client->sess			= savedSess;
+    client->pers.parazitBatStrikeAt = 0;
+    client->pers.parazitBatWhooshAt = 0;
+    client->pers.parazitKickNext = 0;
+    client->pers.parazitShoveNext = 0;
+    client->pers.parazitBatNext = 0;
+    client->pers.parazitBatThrowNext = 0;
+    client->pers.parazitBatThrowAt = 0;
 	client->ps.ping			= savedPing;
 	client->ps.teamNum		= savedTeam;
 	// START	xkan, 8/27/2002
@@ -3319,6 +3423,27 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 		if (!BG_ArsenalNeedsVariantSelection(client->sess.latchPlayerWeapon)) client->sess.latchArsenalWeapon = 0;
 		client->sess.playerArsenalWeapon = BG_ArsenalNeedsVariantSelection(client->sess.playerWeapon)
 		                                 ? client->sess.latchArsenalWeapon : 0;
+		// Validate the 4.2.0 dual loadout selected in Limbo for this spawn.
+		{
+			using namespace parazit::dual;
+			if (client->sess.latchDualVariant) {
+				const Variant dv = variantForIdAndWeapon(client->sess.latchDualVariant, client->sess.playerWeapon);
+				if (dv == Variant::None ||
+				    !serverVariantAllowed(ent, variantId(dv), client->sess.sessionTeam, client->sess.playerType, true)) {
+					client->sess.latchDualVariant = 0;
+					update = qtrue;
+				}
+			}
+			if (client->sess.playerWeapon != client->sess.latchPlayerWeapon) {
+				client->sess.latchDualVariant = 0;
+			}
+			client->sess.playerDualVariant = client->sess.latchDualVariant;
+			if (client->sess.playerDualVariant &&
+			    variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon) == Variant::None) {
+				client->sess.playerDualVariant = 0;
+				client->sess.latchDualVariant = 0;
+			}
+		}
 		client->sess.playerWeapon2 = client->sess.latchPlayerWeapon2;
 
 		if( update ) {
@@ -3527,6 +3652,8 @@ void G_ClearRevengeTargets( int clientNum ) {
 }
 
 void ClientDisconnect( int clientNum ) {
+    G_420ClearClient(clientNum);
+    G_ParazitAI420ClientDisconnect(clientNum);
     parazit::assistant::ResetClient(clientNum);
     G_ParazitFunnyBotResetSlot(clientNum);
     SEngine::clearClientDrop(clientNum);

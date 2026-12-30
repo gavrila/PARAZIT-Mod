@@ -112,3 +112,16 @@ loopback-only and narrow (`docs/AI_OLLAMA.md`). The model cannot execute
 commands, select unauthorized sounds, access secrets, change gameplay directly,
 or provide hidden enemy positions. Do not expose either inference listener to
 the LAN or internet.
+
+
+## 4.2.0 AI content, memory and welcome
+
+PARAZIT 4.2.0 keeps the pinned local Qwen3-1.7B Q4_K_M / llama.cpp baseline and
+the existing two-thread limit unchanged. The new Extreme content catalog,
+welcome system, anti-repetition and SQLite player memory are deterministic local
+features and do not call the model for every game event. See
+[FUNNY_BOT.md](FUNNY_BOT.md) for all 4.2.0 CVARs, the 5 vulgarity levels
+(0 CLEAN through 4 EXTREME), 8 languages, 12,800 replies, 2,000 conversations,
+1,600 welcome templates, `parazit_lang`, `parazit_aiwelcome`,
+`parazit_aimemory` and the additive `ai_player_memory` table. The added SQLite
+work is bounded to cached reads and batched writes on existing connections.

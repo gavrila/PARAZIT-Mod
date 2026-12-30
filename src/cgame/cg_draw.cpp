@@ -1,4 +1,5 @@
 #include <bgame/parazit_ai_hud.h>
+#include <bgame/parazit_dual.h>
 // cg_draw.c -- draw all of the graphical elements during
 // active (after loading) gameplay
 
@@ -5540,21 +5541,37 @@ static int CG_PlayerAmmoValue( int *ammo, int *clips, int *akimboammo ) {
 
 	*ammo = *clips = *akimboammo = -1;
 
-	if( cg.snap->ps.clientNum == cg.clientNum )
+	if( cg.snap->ps.clientNum == cg.clientNum ) {
 		cent = &cg.predictedPlayerEntity;
-	else
+		weap = cg.predictedPlayerState.weapon;
+	} else {
 		cent = &cg_entities[cg.snap->ps.clientNum];
+		weap = cent->currentState.weapon;
+	}
 	ps = &cg.snap->ps;
-
-	weap = cent->currentState.weapon;
 
 	if ( !weap )
 		return weap;
+
+	// PARAZIT 4.2.0 Dual Weapons: left clip | right clip / shared reserve.
+	{
+		const playerState_t *dualPs = (cg.snap->ps.clientNum == cg.clientNum) ? &cg.predictedPlayerState : &cg.snap->ps;
+		parazit::dual::Variant dv{};
+		parazit::dual::State ds{};
+		if (dualPs && parazit::dual::readStateFromStats(dualPs->stats, weap,
+			static_cast<int64_t>(static_cast<uint32_t>(cg.time)), dv, ds)) {
+			*clips = ds.reserve;
+			*ammo = ds.clip[0];
+			*akimboammo = ds.clip[1];
+			return weap;
+		}
+	}
 
 	switch(weap) {		// some weapons don't draw ammo count text
 		case WP_AMMO:
 		case WP_BINOCULARS:
 		case WP_DYNAMITE:
+		case WP_PARAZIT_BAT:
 		case WP_MEDKIT:
 		case WP_PLIERS:
 		case WP_POISON_GAS:
@@ -6013,6 +6030,29 @@ static void CG_DrawCompactSelector() {
 	}
 }
 
+// PARAZIT 4.2.0 Dual Weapons HUD label: variant name, per-hand ammo legend
+// and reload state in the free slot above the stock bottom-right ammo line.
+static void CG_DrawDualAmmoLabel( void ) {
+	if (!cg_parazitDualAmmoHUD.integer || !cg.snap || cg.mvTotalClients > 0) return;
+	if (cg.snap->ps.clientNum != cg.clientNum || cg.snap->ps.pm_type != PM_NORMAL ||
+	    cg.snap->ps.stats[STAT_HEALTH] <= 0 || (cg.snap->ps.pm_flags & (PMF_LIMBO | PMF_FOLLOW))) return;
+	const playerState_t &ps = cg.predictedPlayerState;
+	if (ps.clientNum != cg.clientNum) return;
+	parazit::dual::Variant dv{};
+	parazit::dual::State ds{};
+	if (!parazit::dual::readStateFromStats(ps.stats, ps.weapon,
+		static_cast<int64_t>(static_cast<uint32_t>(cg.time)), dv, ds)) return;
+	char label[72];
+	Com_sprintf(label, sizeof(label), "%s  %s", parazit::dual::displayName(dv),
+		ds.reloading ? "RELOADING" : "L|R/RES");
+	vec4_t color = {1.f, 1.f, 1.f, 1.f};
+	if (ds.reloading) Vector4Set(color, 1.f, 0.62f, 0.30f, 1.f);
+	else Vector4Set(color, 0.98f, 0.84f, 0.52f, 1.f);
+	const float tw = CG_Text_Width_Ext(label, .18f, 0, &cgs.media.limboFont1);
+	CG_Text_Paint_Ext(Ccg_WideX(SCREEN_WIDTH) - 16 - tw, SCREEN_HEIGHT - 60,
+		.18f, .18f, color, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+}
+
 static void CG_DrawPlayerStatus( void ) {
 	int				value, value2, value3;
 	char			buffer[32];
@@ -6051,6 +6091,39 @@ static void CG_DrawPlayerStatus( void ) {
 		Com_sprintf( buffer, sizeof(buffer), "%i", value );
 		CG_Text_Paint_Ext( Ccg_WideX(SCREEN_WIDTH) - 22 - CG_Text_Width_Ext( buffer, .25f, 0, &cgs.media.limboFont1 ), SCREEN_HEIGHT - 1 * ( 16 + 2 ) + 12 - 4, .25f, .25f, colorWhite, buffer, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
 //		CG_DrawPic( 640 - 2 * ( 12 + 2 ) - 16 - 4, 480 - 1 * ( 16 + 2 ) - 4, 16, 16, cgs.media.SPPlayerInfoAmmoIcon );
+	}
+	CG_DrawDualAmmoLabel();
+	{
+		static qhandle_t batInfinityShader = 0;
+		const int batCharges = cg.snap->ps.stats[STAT_PARAZIT_BAT_CHARGES];
+		vec4_t batColor = {0.98f, 0.84f, 0.52f, 1.f};
+		auto drawBatCounter = [&](float right, float y) {
+			if (batCharges == -1) {
+				if (!batInfinityShader) batInfinityShader = trap_R_RegisterShaderNoMip("gfx/parazit/baseball/bat_infinity");
+				if (batInfinityShader) {
+					trap_R_SetColor(batColor);
+					CG_DrawPic(right - 14, y - 9, 14, 7, batInfinityShader);
+					trap_R_SetColor(NULL);
+				}
+			} else if (batCharges >= 0) {
+				const char *text = va("x%d", batCharges);
+				const float tw = CG_Text_Width_Ext(text, .20f, 0, &cgs.media.limboFont1);
+				CG_Text_Paint_Ext(right - tw, y, .20f, .20f, batColor, text, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+			}
+		};
+		if (cg.predictedPlayerState.weapon == WP_PARAZIT_BAT) {
+			const char *label = "Baseball Bat";
+			const float labelWidth = CG_Text_Width_Ext(label, .20f, 0, &cgs.media.limboFont1);
+			const float labelX = Ccg_WideX(SCREEN_WIDTH) - 18 - labelWidth;
+			CG_Text_Paint_Ext(labelX, SCREEN_HEIGHT - 9, .20f, .20f, batColor, label, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+			if (batCharges != -2) drawBatCounter(labelX - 7, SCREEN_HEIGHT - 9);
+		} else if (batCharges != -2) {
+			const char *prefix = "Bat ";
+			const float pw = CG_Text_Width_Ext(prefix, .18f, 0, &cgs.media.limboFont1);
+			const float rx = Ccg_WideX(SCREEN_WIDTH) - 88;
+			CG_Text_Paint_Ext(rx - pw - 16, SCREEN_HEIGHT - 9, .18f, .18f, batColor, prefix, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+			drawBatCounter(rx, SCREEN_HEIGHT - 9);
+		}
 	}
 
 
@@ -6811,6 +6884,7 @@ static void CG_Draw2D( void ) {
 				CG_DrawObjectiveDynamiteCountdown();
 				CG_DrawSupportMarker();
 				CG_DrawTacticalPing();
+                CG_420Draw();
 				CG_DrawBleedingIndicator();
 				CG_DrawHitmarker();
 				CG_DrawDamageIndicator();
@@ -7132,14 +7206,29 @@ bool CG_DrawMissileCamera( void ) {
 
 	// Draw label text
 	const char *label;
-	if ( s1->weapon == WP_PANZERFAUST ) {
+	switch ( s1->weapon ) {
+	case WP_PANZERFAUST:
 		label = "PANZER CAM";
-	} else if ( s1->weapon == WP_GPG40 || s1->weapon == WP_M7 ) {
+		break;
+	case WP_GPG40:
+	case WP_M7:
 		label = "RIFLENADE CAM";
-	} else if ( s1->weapon == WP_GRENADE_LAUNCHER || s1->weapon == WP_GRENADE_PINEAPPLE ) {
+		break;
+	case WP_GRENADE_LAUNCHER:
+	case WP_GRENADE_PINEAPPLE:
 		label = "GRENADE CAM";
-	} else {
+		break;
+	case WP_MORTAR_SET:
+	case WP_MORTAR:
 		label = "MORTAR CAM";
+		break;
+	case WP_PARAZIT_BAT:
+		// Thrown bats are identified as WP_PARAZIT_BAT ET_GENERAL objects;
+		// they never own a projectile camera and must not reuse grenade labels.
+		return false;
+	default:
+		label = "PROJECTILE CAM";
+		break;
 	}
 
 	vec4_t colorShade = { 0, 0, 0, 0.8f };

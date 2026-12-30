@@ -1,0 +1,665 @@
+[
+  {
+    "frame": 0,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 23.91,
+        "elbow_deg": 82.23,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 7.72,
+        "elbow_deg": 119.56,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 1,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 24.39,
+        "elbow_deg": 82.18,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 7.38,
+        "elbow_deg": 119.68,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 2,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 25.8,
+        "elbow_deg": 82.1,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 6.69,
+        "elbow_deg": 120.01,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 3,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 28.06,
+        "elbow_deg": 82.12,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 6.3,
+        "elbow_deg": 120.54,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 4,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 30.92,
+        "elbow_deg": 82.29,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 6.66,
+        "elbow_deg": 121.22,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 5,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 33.84,
+        "elbow_deg": 82.59,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 7.56,
+        "elbow_deg": 121.95,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 6,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 36.13,
+        "elbow_deg": 82.9,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 8.44,
+        "elbow_deg": 122.54,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 7,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 37.05,
+        "elbow_deg": 83.05,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 8.81,
+        "elbow_deg": 122.78,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 8,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 33.48,
+        "elbow_deg": 83.46,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 7.33,
+        "elbow_deg": 122.95,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 9,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 25.07,
+        "elbow_deg": 84.89,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 3.99,
+        "elbow_deg": 123.26,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 10,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 17.78,
+        "elbow_deg": 87.66,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 7.83,
+        "elbow_deg": 123.44,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 11,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 20.57,
+        "elbow_deg": 91.52,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 17.9,
+        "elbow_deg": 123.55,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 12,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 29.91,
+        "elbow_deg": 95.58,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 28.79,
+        "elbow_deg": 123.89,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 13,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 37.98,
+        "elbow_deg": 98.69,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 37.41,
+        "elbow_deg": 124.49,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 14,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 41.2,
+        "elbow_deg": 99.89,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 40.85,
+        "elbow_deg": 124.84,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 15,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 44.57,
+        "elbow_deg": 99.53,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 44.71,
+        "elbow_deg": 123.85,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 16,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 50.61,
+        "elbow_deg": 98.87,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 51.83,
+        "elbow_deg": 122.35,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 17,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 53.75,
+        "elbow_deg": 98.52,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 55.62,
+        "elbow_deg": 121.71,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 18,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 51.82,
+        "elbow_deg": 98.02,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 53.36,
+        "elbow_deg": 121.47,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 19,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 46.85,
+        "elbow_deg": 96.66,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 47.57,
+        "elbow_deg": 120.99,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 20,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 40.07,
+        "elbow_deg": 94.67,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 39.84,
+        "elbow_deg": 120.63,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 21,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 32.96,
+        "elbow_deg": 92.4,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 31.81,
+        "elbow_deg": 120.54,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 22,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 27.08,
+        "elbow_deg": 90.32,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 24.94,
+        "elbow_deg": 120.66,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 23,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 23.59,
+        "elbow_deg": 88.84,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 20.32,
+        "elbow_deg": 120.8,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 24,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 22.51,
+        "elbow_deg": 88.28,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 18.64,
+        "elbow_deg": 120.87,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 25,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 22.38,
+        "elbow_deg": 88.18,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 18.42,
+        "elbow_deg": 120.85,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 26,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 22.02,
+        "elbow_deg": 87.9,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 17.83,
+        "elbow_deg": 120.8,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 27,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 21.53,
+        "elbow_deg": 87.48,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 16.93,
+        "elbow_deg": 120.73,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 28,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 21.02,
+        "elbow_deg": 86.95,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 15.81,
+        "elbow_deg": 120.63,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 29,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 20.59,
+        "elbow_deg": 86.34,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 14.56,
+        "elbow_deg": 120.52,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 30,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 20.35,
+        "elbow_deg": 85.69,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 13.26,
+        "elbow_deg": 120.4,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 31,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 20.37,
+        "elbow_deg": 85.04,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 11.99,
+        "elbow_deg": 120.26,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 32,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 20.67,
+        "elbow_deg": 84.4,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 10.83,
+        "elbow_deg": 120.13,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 33,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 21.2,
+        "elbow_deg": 83.81,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 9.82,
+        "elbow_deg": 119.99,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 34,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 21.89,
+        "elbow_deg": 83.28,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 9.01,
+        "elbow_deg": 119.86,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 35,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 22.62,
+        "elbow_deg": 82.85,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 8.41,
+        "elbow_deg": 119.74,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 36,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 23.28,
+        "elbow_deg": 82.52,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 8.01,
+        "elbow_deg": 119.65,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 37,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 23.74,
+        "elbow_deg": 82.31,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 7.79,
+        "elbow_deg": 119.58,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  },
+  {
+    "frame": 38,
+    "arms": {
+      "Right upper": {
+        "wrist_bend_deg": 23.91,
+        "elbow_deg": 82.23,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      },
+      "Left lower": {
+        "wrist_bend_deg": 7.72,
+        "elbow_deg": 119.56,
+        "upper_length": 12.3,
+        "forearm_length": 13.5
+      }
+    }
+  }
+]

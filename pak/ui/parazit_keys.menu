@@ -20,16 +20,22 @@ menuDef {
     itemDef { rect 6 58 196 3 style WINDOW_STYLE_FILLED backcolor .95 .66 .17 1 visible 1 decoration }
     BUTTON( 206, 34, 196, 24, "^7SCORE & STATS", .28, 17, close parazit_keys ; open parazit_keys_stats )
     BUTTON( 406, 34, 196, 24, "^7SPECTATOR", .28, 17, close parazit_keys ; open parazit_keys_camera )
-    SUBWINDOW( 6, 70, 296, 221, "^oFIELD ACTIONS" )
-    itemDef { rect 9 90 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
-    BIND( 8, 90, 292, 27, "^7Sandbags:", .25, 18, "sandbags", "Engineer on clear ground" )
-    BIND( 8, 122, 292, 27, "^7Medic CPR:", .25, 18, "cpr", "Medic with full charge near a teammate" )
-    itemDef { rect 9 154 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
-    BIND( 8, 154, 292, 27, "^7Weapon melee:", .25, 18, "weaponmelee", "Strike at close range" )
-    BIND( 8, 186, 292, 27, "^7Tactical ping:", .25, 18, "tacticalping", "Mark a surface for teammates" )
-    itemDef { rect 9 218 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
-    BIND( 8, 218, 292, 27, "^7Throw back:", .25, 18, "throwback", "Redirect a nearby grenade without resetting the fuse" )
-    BIND( 8, 250, 292, 27, "^7Inspect:", .25, 18, "inspect", "Inspect your weapon" )
+    SUBWINDOW( 6, 70, 296, 322, "^oFIELD ACTIONS" )
+    itemDef { rect 9 88 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
+    BIND( 8, 88, 292, 27, "^7Sandbags:", .25, 18, "sandbags", "Engineer on clear ground" )
+    BIND( 8, 118, 292, 27, "^7Medic CPR:", .25, 18, "cpr", "Medic with full charge near a teammate" )
+    itemDef { rect 9 148 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
+    BIND( 8, 148, 292, 27, "^7Weapon melee:", .25, 18, "weaponmelee", "Strike at close range" )
+    BIND( 8, 178, 292, 27, "^7Tactical ping:", .25, 18, "tacticalping", "Mark a surface for teammates" )
+    itemDef { rect 9 208 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
+    BIND( 8, 208, 292, 27, "^7Throw back:", .25, 18, "throwback", "Redirect a nearby grenade without resetting the fuse" )
+    BIND( 8, 238, 292, 27, "^7Inspect:", .25, 18, "inspect", "Inspect your weapon" )
+    itemDef { rect 9 268 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
+    BIND( 8, 268, 292, 27, "^7Push player:", .25, 18, "parazit_playershove", "Push a nearby teammate (assign an unused key)" )
+    BIND( 8, 298, 292, 27, "^7Kick player:", .25, 18, "parazit_playerkick", "Kick a nearby player (assign an unused key)" )
+    itemDef { rect 9 328 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
+    BIND( 8, 328, 292, 27, "^7Select Baseball Bat:", .25, 18, "parazit_bat", "Equip the Baseball Bat (assign an unused key)" )
+    BIND( 8, 358, 292, 27, "^7Throw Baseball Bat:", .25, 18, "parazit_bat_throw", "Throw the held bat with Alternative Attack or this key" )
     SUBWINDOW( 306, 70, 296, 189, "^oGEAR & SUPPORT" )
     itemDef { rect 309 90 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
     BIND( 308, 90, 292, 27, "^7Play dead:", .25, 18, "playdead", "Toggle fake death" )

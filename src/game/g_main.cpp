@@ -636,6 +636,25 @@ vmCvar_t        g_parazitAILanguageMemory;
 vmCvar_t        g_parazitAIProfanityMode;
 vmCvar_t        g_parazitAIProfanityChance;
 vmCvar_t        g_parazitAIProfanityScope;
+vmCvar_t        g_parazitAIProfanityLevel;
+vmCvar_t        g_parazitAIFullWords;
+vmCvar_t        g_parazitAIAntiRepeat;
+vmCvar_t        g_parazitAIAntiRepeatHistory;
+vmCvar_t        g_parazitAIPlayerMemory;
+vmCvar_t        g_parazitAIPlayerMemoryDays;
+vmCvar_t        g_parazitAIPlayerMemoryEvents;
+vmCvar_t        g_parazitAIRivalryMemory;
+vmCvar_t        g_parazitAIWelcome;
+vmCvar_t        g_parazitAIWelcomeNewPlayer;
+vmCvar_t        g_parazitAIWelcomeReturningPlayer;
+vmCvar_t        g_parazitAIWelcomeProfanity;
+vmCvar_t        g_parazitAIWelcomeUseMemory;
+vmCvar_t        g_parazitAIWelcomeColoredName;
+vmCvar_t        g_parazitAIWelcomeAutoLanguage;
+vmCvar_t        g_parazitAIWelcomeGeoIP;
+vmCvar_t        g_parazitAIWelcomeLanguageFallback;
+vmCvar_t        g_parazitAIWelcomeCooldown;
+vmCvar_t        g_parazitAIWelcomeDelay;
 vmCvar_t        g_parazitAIStyle;
 vmCvar_t        g_parazitAIPersonalities;
 vmCvar_t        g_parazitAIPersonalityRandomizer;
@@ -1016,6 +1035,25 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitAIProfanityMode, "g_parazitAIProfanityMode", "0", CVAR_ARCHIVE },
     { &g_parazitAIProfanityChance, "g_parazitAIProfanityChance", "100", CVAR_ARCHIVE },
     { &g_parazitAIProfanityScope, "g_parazitAIProfanityScope", "127", CVAR_ARCHIVE },
+    { &g_parazitAIProfanityLevel, "g_parazitAIProfanityLevel", "-1", CVAR_ARCHIVE },
+    { &g_parazitAIFullWords, "g_parazitAIFullWords", "1", CVAR_ARCHIVE },
+    { &g_parazitAIAntiRepeat, "g_parazitAIAntiRepeat", "1", CVAR_ARCHIVE },
+    { &g_parazitAIAntiRepeatHistory, "g_parazitAIAntiRepeatHistory", "200", CVAR_ARCHIVE },
+    { &g_parazitAIPlayerMemory, "g_parazitAIPlayerMemory", "1", CVAR_ARCHIVE },
+    { &g_parazitAIPlayerMemoryDays, "g_parazitAIPlayerMemoryDays", "30", CVAR_ARCHIVE },
+    { &g_parazitAIPlayerMemoryEvents, "g_parazitAIPlayerMemoryEvents", "16", CVAR_ARCHIVE },
+    { &g_parazitAIRivalryMemory, "g_parazitAIRivalryMemory", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcome, "g_parazitAIWelcome", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeNewPlayer, "g_parazitAIWelcomeNewPlayer", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeReturningPlayer, "g_parazitAIWelcomeReturningPlayer", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeProfanity, "g_parazitAIWelcomeProfanity", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeUseMemory, "g_parazitAIWelcomeUseMemory", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeColoredName, "g_parazitAIWelcomeColoredName", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeAutoLanguage, "g_parazitAIWelcomeAutoLanguage", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeGeoIP, "g_parazitAIWelcomeGeoIP", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeLanguageFallback, "g_parazitAIWelcomeLanguageFallback", "1", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeCooldown, "g_parazitAIWelcomeCooldown", "120", CVAR_ARCHIVE },
+    { &g_parazitAIWelcomeDelay, "g_parazitAIWelcomeDelay", "3000", CVAR_ARCHIVE },
     { &g_parazitAIStyle, "g_parazitAIStyle", "0", CVAR_ARCHIVE },
     { &g_parazitAIPersonalities, "g_parazitAIPersonalities", "0", CVAR_ARCHIVE },
     { &g_parazitAIPersonalityRandomizer, "g_parazitAIPersonalityRandomizer", "0", CVAR_ARCHIVE },
@@ -1133,6 +1171,45 @@ cvarTable_t		gameCvarTable[] = {
 	{ &g_medicChargeTime, "g_medicChargeTime", "45000", CVAR_LATCH, 0, qfalse, qtrue },
 	{ &g_parazitCPR, "g_parazitCPR", "0", CVAR_ARCHIVE, 0, qfalse, qtrue },
 	{ &g_parazitSandbags, "g_parazitSandbags", "0", CVAR_ARCHIVE },
+    { NULL, "g_parazitTacticalIcons", "1", CVAR_ARCHIVE | CVAR_SERVERINFO },
+    { NULL, "g_parazitTacticalIconRange", "2048", CVAR_ARCHIVE },
+    { NULL, "g_parazitTacticalIconWall", "1", CVAR_ARCHIVE },
+    { NULL, "g_parazitTacticalIconDuration", "0", CVAR_ARCHIVE },
+    { NULL, "g_parazitTacticalAutoStatus", "0", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerShove", "1", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerShoveRange", "96", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerShoveCooldown", "500", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerShoveForce", "80", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerKick", "1", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerKickTeam", "1", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerKickEnemy", "1", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerKickDamage", "15", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerKickFriendlyDamage", "0", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerKickCooldown", "1500", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerKickForce", "100", CVAR_ARCHIVE },
+    { NULL, "g_parazitPlayerKickRange", "72", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBat", "1", CVAR_ARCHIVE | CVAR_SERVERINFO },
+    { NULL, "g_parazitBaseballBatDamage", "45", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatHeadshotDamage", "70", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatKnockback", "100", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatCooldown", "800", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatAttackSpeed", "100", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatRange", "72", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatFriendlyDamage", "0", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatBlood", "1", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatClasses", "31", CVAR_ARCHIVE | CVAR_SERVERINFO },
+    { NULL, "g_parazitBaseballBatThrow", "1", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatThrowRange", "15", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatThrowDamage", "60", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatThrowCooldown", "2000", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatThrowFriendlyFire", "0", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatThrowPickup", "1", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatThrowLifetime", "30", CVAR_ARCHIVE },
+    { NULL, "g_parazitBaseballBatThrowMax", "3", CVAR_ARCHIVE },
+    { NULL, "g_parazitDualWeapons", "0", CVAR_ARCHIVE | CVAR_SERVERINFO },
+    { NULL, "g_parazitDualWeaponTypes", "31", CVAR_ARCHIVE | CVAR_SERVERINFO },
+    { NULL, "g_parazitDualAllClasses", "0", CVAR_ARCHIVE | CVAR_SERVERINFO },
+    { NULL, "g_parazitDualFireMode", "0", CVAR_ARCHIVE | CVAR_SERVERINFO },
 	{ &g_parazitTacticalPing, "g_parazitTacticalPing", "0", CVAR_ARCHIVE },
 	{ &g_parazitLastStand, "g_parazitLastStand", "0", CVAR_ARCHIVE },
 	{ &g_parazitLastStandDuration, "g_parazitLastStandDuration", "4000", CVAR_ARCHIVE },
@@ -2689,6 +2766,7 @@ G_InitGame
 ============
 */
 void G_InitGame( int levelTime, int randomSeed, int restart ) {
+    G_420Reset();
 	G_ParazitFunnyBotReset(randomSeed);
 	parazitNextRandomEventTime = 0;
 	parazitRandomEventEndTime = 0;
@@ -5624,6 +5702,7 @@ void G_RunFrame( int levelTime ) {
 	// get any cvar changes
 	G_UpdateCvars();
     parazit::assistant::Frame();
+    G_420Frame();
 	G_ParazitRandomEventsFrame();
 	vpnblocker::frame();
 	antirush::frame();

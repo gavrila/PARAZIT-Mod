@@ -40,4 +40,8 @@ animgroup
 	{
 		#include "animations/human/base/swim.aninc"
 	}
+	animfile "animations/parazit/bat_stance.mdx"
+	{
+		#include "animations/parazit/bat_stance.aninc"
+	}
 }

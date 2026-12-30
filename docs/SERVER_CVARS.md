@@ -254,6 +254,8 @@ Latched settings take effect after a restart.
 | `g_parazitAchPrestige` | `1` | `1` | Profile 2.0 achievement threshold: claimed prestige levels (1-100). |
 | `g_parazitAchWins` | `25` | `25` | Profile 2.0 achievement threshold: lifetime match wins (1-1000000). |
 | `g_parazitAIAdmin` | `0` | `1` | Enable read-only AI status and reset console commands (0 off, 1 on); never model-issued commands. |
+| `g_parazitAIAntiRepeat` | `1` | `1` | Enable local recent-reply anti-repetition for 4.2.0 AI replies and conversations (0 off, 1 on). |
+| `g_parazitAIAntiRepeatHistory` | `200` | `200` | Recent reply history size used by 4.2.0 anti-repetition (20-512; bounded in memory, no SQLite polling). |
 | `g_parazitAIArguments` | `0` | `1` | Enable rate-limited rival banter/drama reactions (0 off, 1 on). |
 | `g_parazitAIAssistant` | `0` | `1` (latched) | Private Game Assistant: 0 off, 1 verified help, 2 experimental bounded local model selection (loopback only); map restart required. |
 | `g_parazitAIChallenges` | `0` | `1` | Enable local dynamic challenges with progress only and no invented rewards (0 off, 1 on). |
@@ -279,6 +281,7 @@ Latched settings take effect after a restart.
 | `g_parazitAIEventRevenge` | `0` | `0` | Enable AI Revenge Talk contextual event when a rival kills (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitFunnyBots LiveChat, g_parazitAIEventChance/Cooldown. Performance: deterministic text only. |
 | `g_parazitAIEventSoundReaction` | `0` | `0` | Enable AI Sound Reaction: a contextual line plus an existing registered public Funny/Gavrila sound when available (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitFunnyBotSounds, commands.db; never invents sound IDs. |
 | `g_parazitAIFriendlyMode` | `0` | `0` | Chance percentage to force friendly style flavor (0-100; default 0 off). Range: 0-100. Dependencies: g_parazitAIPersonalities. Performance: local only. |
+| `g_parazitAIFullWords` | `1` | `1` | Use complete natural words in AI catalog messages (1 on, 0 legacy selector) with no censored abbreviations or asterisks. |
 | `g_parazitAIHabits` | `0` | `1` | Enable deterministic human-like habit variation in bot reactions (0 off, 1 on). |
 | `g_parazitAIHud` | `0` | `1` |  |
 | `g_parazitAIHudDuration` | `60` | `60` |  |
@@ -300,16 +303,32 @@ Latched settings take effect after a restart.
 | `g_parazitAIPersonalities` | `0` | `0` | Enable the ten conversational AI personalities for AIHuman/Funny AI output (Friendly, Aggressive, Sarcastic, Funny, Tactical, Nervous, Arrogant, Calm, Competitive, Raging): 0 off (default), 1 on. Range: 0-1. Dependencies: existing g_parazitFunnyBots/AIHuman systems. Performance: deterministic decoration, no LLM; emotional voice uses existing Gavrila sound packs only. |
 | `g_parazitAIPersonalityEvolution` | `0` | `1` | Enable bounded resettable personality trait drift from gameplay (0 off, 1 on). |
 | `g_parazitAIPersonalityRandomizer` | `0` | `0` | Randomize per-bot personality assignment per round seed instead of the stable slot persona (0 off default, 1 on). Range: 0-1. Dependencies: g_parazitAIPersonalities. Performance: negligible. |
+| `g_parazitAIPlayerMemory` | `1` | `1` | Enable verified-GUID SQLite player memory for 4.2.0 AI welcome and reactions (0 off, 1 on; never stores raw IP). |
+| `g_parazitAIPlayerMemoryDays` | `30` | `30` | Retention in days for AI player memory records (1-3650). |
+| `g_parazitAIPlayerMemoryEvents` | `16` | `16` | Maximum recent game interactions stored per player in AI memory (0-32; 0 disables event history). |
 | `g_parazitAIProfanityChance` | `100` | `100` | Percentage of eligible conversational replies that must contain profanity when the unified mode is enabled (0-100; default 100). At 100 every eligible scoped reply contains at least one appropriate localized swear word. Range: 0-100. Dependencies: g_parazitAIProfanityMode > 0 and scope bits. |
+| `g_parazitAIProfanityLevel` | `-1` | `4` | Explicit 4.2.0 vulgarity level: 0 CLEAN, 1 MILD, 2 VULGAR, 3 HEAVY, 4 EXTREME; -1 inherits legacy g_parazitAIProfanityMode without reinterpreting old values (new full-word catalog). |
 | `g_parazitAIProfanityMode` | `0` | `0` | Unified profanity mode for g_parazitAIProfanityScope systems (0 disabled/clean default, 1 mild, 2 strong, 3 mixed mild and strong). Range: 0-3. Backward compatibility: mode 0 leaves legacy g_parazitFunnyBotProfanity behavior untouched; opt in by setting 1-3. Performance: deterministic local text only, no extra LLM call. |
 | `g_parazitAIProfanityScope` | `127` | `127` | Bitmask selecting systems for unified profanity: 1 classic Funny Bot, 2 AI bot conversations, 4 AI Commentator, 8 AI Assistant/player questions, 16 kill/death/revenge/emotional reactions, 32 tactical/objective commentary, 64 end-game/intermission; 127 all (default). Range: 0-127. Dependencies: g_parazitAIProfanityMode. Literal commands, CVAR names, URLs and factual values are preserved. |
 | `g_parazitAIProfile` | `0` | `1` | Enable local-only bot profile summaries in server status and intermission (0 off, 1 on). |
 | `g_parazitAIRageMode` | `0` | `0` | Chance percentage to force aggressive/raging style flavor (0-100; default 0 off). Range: 0-100. Dependencies: g_parazitAIPersonalities. Never disconnects players or removes bots. Performance: local only. |
 | `g_parazitAIRecognition` | `0` | `1` | Enable session-local human greeting without personal data (0 off, 1 on). |
+| `g_parazitAIRivalryMemory` | `1` | `1` | Remember bot rivalry encounters in AI player memory (0 off, 1 on). |
 | `g_parazitAISarcasm` | `0` | `0` | Chance percentage to add sarcastic style flavor to AIHuman lines when personalities are enabled (0-100; default 0 off). Range: 0-100. Dependencies: g_parazitAIPersonalities. Performance: local only. |
 | `g_parazitAIStory` | `0` | `1` | Enable brief event-grounded match story summaries without fictional outcomes (0 off, 1 on). |
 | `g_parazitAIStyle` | `0` | `0` | AI Assistant response style: 0 Normal (default), 1 Friendly, 2 Funny, 3 Sarcastic, 4 Tactical, 5 Aggressive. Range: 0-5; invalid values clamp. Included in the Smart Response Cache key and model prompt. Performance: compact prompt suffix, negligible. |
 | `g_parazitAITacticalCommander` | `0` | `1` | Enable team-aware objective guidance from real map-script status (0 off, 1 on). |
+| `g_parazitAIWelcome` | `1` | `1` | Enable the fast multilingual 4.2.0 AI player welcome system (0 off, 1 on). |
+| `g_parazitAIWelcomeAutoLanguage` | `1` | `1` | Resolve welcome language from explicit preference, memory, recent messages, GeoIP and fallback (0 off, 1 on). |
+| `g_parazitAIWelcomeColoredName` | `1` | `1` | Preserve original safe ET color codes in the welcomed player name and reset color afterwards (0 off, 1 on). |
+| `g_parazitAIWelcomeCooldown` | `120` | `120` | Minimum seconds between welcome messages for the same verified player after reconnect spam (0-86400). |
+| `g_parazitAIWelcomeDelay` | `3000` | `3000` | Welcome message delay in milliseconds after connection (0-60000), so greetings are fast without blocking the game thread. |
+| `g_parazitAIWelcomeGeoIP` | `1` | `1` | Use the existing local GeoIP country flag database as a welcome language estimate (0 off, 1 on; no external service). |
+| `g_parazitAIWelcomeLanguageFallback` | `1` | `1` | Fallback welcome language when no preference or confident estimate exists (1 English, 2 Romanian, 3 Hungarian, 4 Polish, 5 German, 6 French, 7 Italian, 8 Spanish). |
+| `g_parazitAIWelcomeNewPlayer` | `1` | `1` | Welcome first-time players with verified or default language (0 off, 1 on). |
+| `g_parazitAIWelcomeProfanity` | `1` | `1` | Allow configured vulgarity level in welcome messages (0 forces CLEAN welcome). |
+| `g_parazitAIWelcomeReturningPlayer` | `1` | `1` | Welcome known returning players using bounded memory (0 off, 1 on). |
+| `g_parazitAIWelcomeUseMemory` | `1` | `1` | Use stored player memory for personalized welcome messages (0 generic welcome, 1 memory-based). |
 | `g_parazitAmmoDrop` | `0` | `1` | Permit players to drop a single spare magazine for compatible teammates during live play (0: off, 1: on). |
 | `g_parazitAmmoDropLifetime` | `15` | `20` | Lifetime of a dropped player magazine in seconds (3-30). |
 | `g_parazitArmInjury` | `0` | `1` | Enable bounded arm-accuracy penalties and Medic injury severity (0: off, 1: on); requires g_parazitInjuries. |
@@ -318,6 +337,24 @@ Latched settings take effect after a restart.
 | `g_parazitAuditLog` | `0` | `0` | Append structured audit records to parazit-audit.jsonl and SQLite (0 off, 1 on). |
 | `g_parazitBalanceMinPlayers` | `2` | `2` | Minimum human players before smart team balance acts (2-64). |
 | `g_parazitBalanceUseElo` | `0` | `0` | Use ranked ELO instead of session K/D for warmup skill balance (0 off, 1 on). |
+| `g_parazitBaseballBat` | `1` | `1` | Enable the Limbo-selectable PARAZIT baseball bat in the melee slot (0 off, 1 on); requires matching client media. |
+| `g_parazitBaseballBatAttackSpeed` | `100` | `100` |  |
+| `g_parazitBaseballBatBlood` | `1` | `1` |  |
+| `g_parazitBaseballBatClasses` | `31` | `31` |  |
+| `g_parazitBaseballBatCooldown` | `800` | `800` | Bat swing cooldown in milliseconds (400-3000). |
+| `g_parazitBaseballBatDamage` | `45` | `35` | Base bat damage on a body hit (0-100). |
+| `g_parazitBaseballBatFriendlyDamage` | `0` | `0` | Allow bat damage to teammates (0 off by default, 1 on). |
+| `g_parazitBaseballBatHeadshotDamage` | `70` | `70` | Bat damage on a detected head hit (0-100). |
+| `g_parazitBaseballBatKnockback` | `100` | `100` | Bat horizontal knockback velocity (0-200). |
+| `g_parazitBaseballBatRange` | `72` | `72` |  |
+| `g_parazitBaseballBatThrow` | `1` | `1` |  |
+| `g_parazitBaseballBatThrowCooldown` | `2000` | `2000` |  |
+| `g_parazitBaseballBatThrowDamage` | `60` | `60` |  |
+| `g_parazitBaseballBatThrowFriendlyFire` | `0` | `0` |  |
+| `g_parazitBaseballBatThrowLifetime` | `30` | `30` |  |
+| `g_parazitBaseballBatThrowMax` | `3` | `3` |  |
+| `g_parazitBaseballBatThrowPickup` | `1` | `1` |  |
+| `g_parazitBaseballBatThrowRange` | `15` | `15` |  |
 | `g_parazitBestKill` | `0` | `1` | Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay. |
 | `g_parazitBestKillCriteria` | `3` | `3` | Best Kill score: 1 distance in approximate metres, 2 confirmed headshot (100 points), 3 both. Other values select no winner. Changing settings resets the highlight. |
 | `g_parazitBleedDamage` | `2` | `2` | Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer. |
@@ -339,6 +376,10 @@ Latched settings take effect after a restart.
 | `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
 | `g_parazitDiscordThreadName` | `empty` | `empty` | Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters). |
 | `g_parazitDiscordWebhook` | `empty` | `server-private.cfg` | Private Discord webhook URL. Leave empty in the public template; set only in server-private.cfg. |
+| `g_parazitDualAllClasses` | `0` | `0` | Allow eligible dual variants for any living team class while keeping team rules, weapon caps and server authority (0 normal class lists default, 1 all classes). |
+| `g_parazitDualFireMode` | `0` | `0` | Dual trigger mode: 0 alternate hands (default), 1 simultaneous both hands, 2 independent (primary right hand, alternate attack left hand). |
+| `g_parazitDualWeapons` | `0` | `0` | Enable 4.2.0 Dual Weapons logical loadout variants in Limbo against existing base weapons (0 master off default, 1 on). Never adds wire weapon IDs. |
+| `g_parazitDualWeaponTypes` | `31` | `31` | Dual variant bitmask: 1 Dual MP40, 2 Dual Thompson, 4 Dual Sten, 8 Dual Kar98 Rifle Grenade, 16 Dual Carbine Rifle Grenade (default 31). |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
 | `g_parazitEloK` | `32` | `32` | ELO K-factor (1-128). |
 | `g_parazitEventLog` | `0` | `0` | Append structured event records to parazit-events.jsonl (0 off, 1 on). |
@@ -407,7 +448,19 @@ Latched settings take effect after a restart.
 | `g_parazitNotifyStreak` | `1` | `1` | Show existing kill-streak announcements while retaining streak tracking and map records (1: on, 0: announcement off). |
 | `g_parazitObjectiveCam` | `1` | `1` | Enable the native Limbo objective camera (0: off, 1: on). Clients also control this view with cg_parazitObjectiveCam. |
 | `g_parazitPerfStats` | `0` | `0` | Write periodic process/server performance samples to parazit-perf.jsonl (0 off, 1 on). |
+| `g_parazitPlayerKick` | `1` | `1` | Enable the dedicated parazit_playerkick action (0 off, 1 on). |
+| `g_parazitPlayerKickCooldown` | `1500` | `1500` | Kick cooldown in milliseconds (500-5000). |
+| `g_parazitPlayerKickDamage` | `15` | `15` | Kick damage applied to enemies when enabled (0-50; no direct teammate damage by default). |
+| `g_parazitPlayerKickEnemy` | `1` | `1` | Allow parazit_playerkick to damage a nearby enemy (0 off, 1 on). |
+| `g_parazitPlayerKickForce` | `100` | `100` | Kick horizontal push force in velocity units (0-200). |
+| `g_parazitPlayerKickFriendlyDamage` | `0` | `0` |  |
+| `g_parazitPlayerKickRange` | `72` | `72` |  |
+| `g_parazitPlayerKickTeam` | `1` | `1` | Allow parazit_playerkick to push a nearby teammate without direct damage (0 off, 1 on). |
 | `g_parazitPlayerReports` | `0` | `1` | Enable authenticated player reports with private review, persistent rate limits and 90-day history (0: off, 1: on). Grant B/reportReview only to trusted moderators. |
+| `g_parazitPlayerShove` | `1` | `1` |  |
+| `g_parazitPlayerShoveCooldown` | `500` | `500` |  |
+| `g_parazitPlayerShoveForce` | `80` | `80` |  |
+| `g_parazitPlayerShoveRange` | `96` | `96` |  |
 | `g_parazitRandomEventDuration` | `30` | `30` | Duration of each random event in seconds, clamped to 5-300. |
 | `g_parazitRandomEventInterval` | `180` | `180` | Seconds between random events, clamped to 60-3600. |
 | `g_parazitRandomEvents` | `0` | `0` | Enable timed random events; 0 disables and 1 enables. |
@@ -427,6 +480,11 @@ Latched settings take effect after a restart.
 | `g_parazitSquadRadius` | `512` | `512` | Squad bonus proximity radius in game units (64-4096). |
 | `g_parazitSquadXP` | `2` | `2` | Battle Sense XP awarded to nearby squadmates (0-100). |
 | `g_parazitSuspiciousStats` | `0` | `1` | Enable private, non-punitive classic SMG review statistics (0: off, 1: on). Grant B/evidenceReview to trusted moderators; no automatic actions. |
+| `g_parazitTacticalAutoStatus` | `0` | `0` | Allow automatic low-ammo, critical-health, revive, fire and best-player tactical markers (0 off, 1 on; default 0). |
+| `g_parazitTacticalIconDuration` | `0` | `0` |  |
+| `g_parazitTacticalIconRange` | `2048` | `2048` | Maximum distance in map units for tactical icon recipients (128-4096). |
+| `g_parazitTacticalIcons` | `1` | `1` | Enable server-authoritative 4.2.0 tactical voice/event icons with bounded per-viewer markers (0 off, 1 on). |
+| `g_parazitTacticalIconWall` | `1` | `1` | Allow authorized through-wall display for Medic/Ammo/health/revive aid icons (0 off, 1 on). |
 | `g_parazitTacticalPing` | `0` | `1` | Enable team-only tactical pings from server-traced map surfaces using the voice chat system (0: off, 1: on). |
 | `g_parazitWeaponMelee` | `0` | `1` | Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics. |
 | `g_parazitWeather` | `0` | `0` | Broadcast dynamic weather to compatible maps (0 off, 1 rain, 2 snow). |
@@ -450,8 +508,8 @@ Latched settings take effect after a restart.
 | `g_scriptName` | `empty` | Development | sets an alternative mapscript to use on a map. |
 | `g_shortcuts` | `1` | `1` | Enable chat text shortcuts such as [p], [n], [w], [t], [a], [d], [h], [k], [l], [r] and [s] (0: off, 1: on). Player names keep ET colors and restore the surrounding chat color. |
 | `g_shoutcastpassword` | `empty` | `server-private.cfg` | set password for clients to use shoutcasting. |
-| `g_shove` | `0` | `0` | set player shoving distance. |
-| `g_shoveNoZ` | `0` | `0` | enable/disable supression of Z-axis shoving. |
+| `g_shove` | `0` | `80` | set player shoving distance. |
+| `g_shoveNoZ` | `0` | `1` | enable/disable supression of Z-axis shoving. |
 | `g_shutdownExit` | `0` | `0` | Nonzero process exit status on game shutdown; 0 keeps normal shutdown behavior. |
 | `g_sk5_battle` | `1` | `1` | set bitflags for 5th-level battle-sense skill. |
 | `g_sk5_cvops` | `7` | `7` | set bitflags for 5th-level covertops skill. |

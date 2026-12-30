@@ -605,7 +605,7 @@ toString( weapon_t type, string& out )
         case WP_LANDMINE:              out = "LANDMINE";              return out;
         case WP_LANDMINE_BBETTY:       out = "LANDMINE_BBETTY";       return out;
         case WP_LANDMINE_PGAS:         out = "LANDMINE_PGAS";         return out;
-        case WP_LOCKPICK:              out = "LOCKPICK";              return out;
+        case WP_PARAZIT_BAT:           out = "PARAZIT_BAT";           return out;
         case WP_LUGER:                 out = "LUGER";                 return out;
         case WP_M7:                    out = "M7";                    return out;
         case WP_M97:                   out = "M97";                   return out;

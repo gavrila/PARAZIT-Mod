@@ -1,4 +1,4 @@
-# PARAZIT 4.1.1 command reference
+# PARAZIT 4.2.0 command reference
 
 Public Funny Commands, assistant routes, administrative and client entry points.
 Commands are public; server/admin commands remain permission-checked.
@@ -28,5 +28,10 @@ Commands are public; server/admin commands remain permission-checked.
 | `!aijoke`, `!airoast`, `!aistats`, `!airank`, `!aitactic`, `!aistory`, `!aibot`, `!aimatch`, `!aiabout` | 4.1.1 instant localized commands: joke, player roast, player statistics, rank info, tactical advice, funny match story, bot personality, match analysis, PARAZIT AI info. |
 | `messagemodeai` | Client private assistant input. |
 | `parazit_aiask <question>` | Server-side private assistant client command (never public chat). |
+| `parazit_lang <auto/en/ro/hu/pl/de/fr/it/es>` | Personal AI and welcome language preference, stored by verified GUID. |
+| `parazit_aiwelcome [0/1]`, `vulgar <0/1>`, `memory <0/1>` | Personal AI welcome opt-out and privacy controls. |
+| `parazit_aimemory status`, `parazit_aimemory clear` | Inspect or delete your verified persistent AI player memory. |
+| `parazit_playershove`, `parazit_playerkick` | Optional key-bind actions; never assigned by default. |
+| `parazit_melee <0|1>` | Client Limbo/melee preference toggle: 1 baseball bat, 0 knife; also sent on Limbo setup. |
 | `parazit_aiHud` | Read-only serverinfo string: `enabled duration fade start scaleMilli`. |
 | `!help`, `!admintest`, `!status`, `!listplayers`, `!time`, `!uptime` | Standard PARAZIT/ET administrative and status commands (permission checked). |

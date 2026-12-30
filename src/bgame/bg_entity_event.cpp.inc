@@ -136,3 +136,4 @@
 	"EV_M97",
 	"EV_PPSH",
 	"EV_BONK",
+	"EV_PARAZIT_DUAL_FIRE",

@@ -58,11 +58,12 @@ UI_MANIFEST = {
 UI_MAIN_V326_SHA256 = "86bf539a4ab0a486ec6ab287fb31e1506527ff3700e989e6c27f5707b2e922e8"
 
 # 4.1.0 adds the approved Game Assistant status toggle (display menu) and the
-# unassigned private assistant input key binding (keys menu). Only these two
-# 3.2.6 files are allowed to differ; all other UI files above stay byte-exact.
+# unassigned private assistant input key binding (keys menu). 4.2.0 adds the
+# unassigned shove/kick bind entries to the keys menu; only these two 3.2.6
+# files are allowed to differ, all other UI files stay byte-exact.
 UI_41_ASSISTANT_ADDITIONS = {
     "parazit_display.menu": "e8ea4784e705b0777993c36c2bdf8dc7f02821a14877b2f9bb59512ea030d3f2",
-    "parazit_keys.menu": "47d7a7acd3ee475dcdd9f014148ec7a0f3d72c2e7d3de3911e71e20acec0cf9b",
+    "parazit_keys.menu": "ab74a5b64f2fa9e331d99c35efb23c826ed7ea8494ef34fdcb59a151b169729e",
 }
 
 

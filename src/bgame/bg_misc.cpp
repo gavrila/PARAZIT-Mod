@@ -192,7 +192,7 @@ pathCorner_t		pathCorners[MAX_PATH_CORNERS];
 // Arnout: the new loadout for WolfXP
 const int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] = {
 	{0,						0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},	// empty bank '0'
-	{WP_KNIFE,				0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
+	{WP_KNIFE,				WP_PARAZIT_BAT,				0,						0,					0,							0,						0,							0,			0,			0,			0,		0,				0,			0,			0,			0			},
 	{WP_LUGER,				WP_COLT,				WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,			WP_AKIMBO_SILENCEDCOLT,	WP_AKIMBO_SILENCEDLUGER,	0,			0,			0,			0,		0,				0,			0,			0,			0			},
 	{WP_PANZERFAUST,		WP_FLAMETHROWER,		WP_MOBILE_MG42,		WP_MORTAR,					WP_GARAND,				WP_CARBINE,					WP_STEN,	WP_FG42,	WP_K43,		WP_KAR98,	WP_M97,		WP_MP40,	WP_THOMPSON, 0, 0, 0, 0	},	// Primary weapons
 	{WP_GRENADE_LAUNCHER,	WP_GRENADE_PINEAPPLE,	WP_BOMB, WP_BOMB_ALLIES,			WP_MOLOTOV,					WP_POISON_SYRINGE,		0,							0,			0,			0,			0,		0,				0,			0,			0	},
@@ -286,7 +286,7 @@ ammotable_t ammoTableMP[] = {
 	{	60,				1,		20,		40,		20,		2000,	DELAY_LOW,		100,	0,		0,		MOD_FG42				},	// WP_FG42					// 33
 	{	0,				0,		0,		0,		0,		0,	    0,		        0,	    1500,	300,	0					    },	// WP_DUMMY_MG42			// 34
 	{	15,				1,		1,		0,		0,		0,		750,			1600,	0,		0,		MOD_MORTAR				},	// WP_MORTAR				// 35
-	{	999,			0,		1,		0,		0,		1000,	750,			1600,	0,		0,		0						},	// WP_LOCKPICK				// 36 
+	{	0,				0,		0,		0,		0,		0,		50,				0,		0,		0,		MOD_PARAZIT_BAT		},	// WP_PARAZIT_BAT			// 36
 	{	48,				1,		8,		48,		8,		2700,	DELAY_PISTOL,	200,	0,		0,		MOD_AKIMBO_COLT			},	// WP_AKIMBO_COLT			// 37
 	{	48,				1,		8,		48,		8,		2700,	DELAY_PISTOL,	200,	0,		0,		MOD_AKIMBO_LUGER		},	// WP_AKIMBO_LUGER			// 38
 	{	4,				1,		1,		4,		1,		3000,	DELAY_LOW,		400,	0,		0,		MOD_GPG40				},	// WP_GPG40					// 39
@@ -361,7 +361,7 @@ int weapAlts[] = {
 	WP_FG42SCOPE,		// 33 WP_FG42
     WP_NONE,            // 34 WP_DUMMY_MG42
 	WP_MORTAR_SET,		// 35 WP_MORTAR
-	WP_NONE,			// 36 WP_LOCKPICK Mad Doc - TDF
+	WP_NONE,			// 36 WP_PARAZIT_BAT
 	WP_NONE,			// 37 WP_AKIMBO_COLT
 	WP_NONE,			// 38 WP_AKIMBO_LUGER
 
@@ -960,6 +960,25 @@ model="models/weapons2/knife/knife.md3"
 		"",						// precache
 		"",						// sounds
 //		{0,0,0,0,0}
+	},
+	{
+		"weapon_parazit_bat",
+		"sound/misc/w_pkup.wav",
+		{
+			"models/parazit/baseball/bat.md3",
+			"models/parazit/baseball/bat_v.md3",
+			0
+		},
+		"gfx/parazit/baseball/bat_icon",
+		"",
+		"Baseball Bat",
+		1,
+		IT_WEAPON,
+		WP_PARAZIT_BAT,
+		WP_PARAZIT_BAT,
+		WP_PARAZIT_BAT,
+		"",
+		"",
 	},
     {
         "weapon_molotov",
@@ -3186,6 +3205,7 @@ qboolean BG_WeaponInWolfMP( int weapon ) {
 	case WP_K43_SCOPE:
 	case WP_KAR98:
 	case WP_KNIFE:
+	case WP_PARAZIT_BAT:
 	case WP_LANDMINE:
 	case WP_LANDMINE_BBETTY:
 	case WP_LANDMINE_PGAS:
@@ -3595,6 +3615,7 @@ qboolean BG_CanUseWeapon(int classNum, int teamNum, weapon_t weapon) {
 	switch (weapon) {
 		case WP_COLT:
 		case WP_KNIFE:
+		case WP_PARAZIT_BAT:
 		case WP_LUGER:
 		case WP_NONE:
 			return qtrue;
@@ -5340,6 +5361,7 @@ weap_ws_t aWeaponInfo[WS_MAX] = {
     { qfalse,   "BOMB", "Bomb"      },  // 28
     { qtrue,    "PPSH", "PPSh"      },  // 29
     { qtrue,    "M1CB", "M1 Carbine"},  // 30
+    { qtrue,    "BAT",  "Baseball Bat"}, // 31 WS_PARAZIT_BAT
 };
 
 // Multiview: Convert weaponstate to simpler format

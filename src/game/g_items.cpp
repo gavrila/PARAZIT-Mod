@@ -12,6 +12,8 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_dual.h>
+#include <game/parazit_dual_server.h>
 #include <bgame/parazit_gamemodes.h>
 #include <game/parazit_ammo_drop_rules.h>
 
@@ -401,6 +403,19 @@ void G_DropWeapon( gentity_t *ent, weapon_t weapon )
 	if ( !client || weapon <= WP_NONE || weapon >= WP_NUM_WEAPONS ||
 		!COM_BitCheck( client->ps.weapons, weapon ) ) {
 		return;
+	}
+
+	// PARAZIT 4.2.0 Dual Weapons: fold both hand clips back into the stock
+	// ammo arrays before the normal drop transfer so no ammunition is lost.
+	{
+		using namespace parazit::dual;
+		Variant droppedDual{};
+		State droppedState{};
+		if ( readStateFromStats( client->ps.stats, weapon,
+		     static_cast<int64_t>( static_cast<uint32_t>( level.time ) ), droppedDual, droppedState ) ) {
+			foldToStock( &client->ps, droppedDual, droppedState );
+			clearStats( client->ps.stats );
+		}
 	}
 
 	item = BG_FindItemForWeapon( weapon );
@@ -854,6 +869,39 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 			}
 		} else {
 			return 0;
+		}
+	}
+
+	// PARAZIT 4.2.0 Dual Weapons: re-activate the selected logical dual loadout
+	// when its base weapon is picked up, transferring the picked-up stock
+	// ammunition into the two-hand state without duplicating it.
+	if ( other->client && other->client->sess.playerDualVariant ) {
+		using namespace parazit::dual;
+		const int picked = static_cast<int>( ent->item->giTag );
+		const Variant dv = variantForIdAndWeapon( other->client->sess.playerDualVariant, picked );
+		Variant activeVariant{};
+		State activeState{};
+		const bool alreadyActive = readStateFromStats( other->client->ps.stats, picked,
+			static_cast<int64_t>( static_cast<uint32_t>( level.time ) ), activeVariant, activeState );
+		if ( dv != Variant::None && !alreadyActive &&
+		     serverVariantAllowed( other, variantId( dv ), other->client->sess.sessionTeam,
+		                           other->client->sess.playerType, true ) ) {
+			const Profile prof = profileFor( dv, other->client->sess.skill );
+			State st = stateFromStockAmmo( &other->client->ps, dv, other->client->sess.skill );
+			if ( valid( prof ) && invariant( st, prof ) ) {
+				if ( isLauncherVariant( dv ) ) {
+					const weapon_t base = baseWeapon( dv );
+					const weapon_t baseAmmo = BG_FindAmmoForWeapon( base );
+					const weapon_t baseClip = BG_FindClipForWeapon( base );
+					if ( baseAmmo != WP_NONE ) other->client->ps.ammo[baseAmmo] = 0;
+					if ( baseClip != WP_NONE ) other->client->ps.ammoclip[baseClip] = 0;
+					COM_BitSet( other->client->ps.weapons, feedWeapon( dv ) );
+				}
+				writeStateToStats( st, dv, static_cast<int64_t>( static_cast<uint32_t>( level.time ) ),
+				                   other->client->ps.stats );
+				syncStockAmmo( &other->client->ps, dv, st );
+				ClientUserinfoChanged( other - g_entities );
+			}
 		}
 	}
 

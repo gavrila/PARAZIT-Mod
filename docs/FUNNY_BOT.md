@@ -417,3 +417,59 @@ includes `AIHuman version=4.1.0` counters and per-bot profile lines.
   First Blood, multikill, objective, dynamite, comeback, Player of the Match
   and funny match summary commentary from real events. See
   [AI_411_FEATURES.md](AI_411_FEATURES.md).
+
+
+## 4.2.0 Extreme AI content, memory and welcome
+
+The 4.1.1 FunnyMessage catalog (2400 messages, 400 conversation scripts, 119
+names, 16 personalities) remains unchanged for existing configurations and
+legacy tools. The 4.2.0 development layer adds a separate deterministic,
+template-cached catalog for all AI paths:
+
+- **Catalog size:** 12,800 distinct replies (8 languages x 5 levels x 16
+  personalities x 20 event contexts), 2,000 bot conversations and 1,600 welcome
+  templates (200 per language, 5 levels x 8 categories x 5 variants).
+- **Languages:** English, Romanian, Hungarian, Polish, German, French, Italian,
+  Spanish. Legacy `g_parazitFunnyBotLanguage` values 1-4 select EN/RO/HU/PL;
+  value 5 cycles all eight new languages.
+- **Vulgarity levels (0-4):** `0 CLEAN`, `1 MILD`, `2 VULGAR`, `3 HEAVY`,
+  `4 EXTREME`. New selector: `g_parazitAIProfanityLevel` (default `-1` inherits
+  legacy `g_parazitAIProfanityMode`; shipped template uses `4`). The old mode
+  0-3 is never silently reinterpreted.
+- **Full words:** `g_parazitAIFullWords 1` selects the full-word catalog; no
+  censored abbreviations or asterisks are emitted. Generated messages stay
+  ASCII-safe for the ET font and preserve commands, CVARs and factual values.
+- **Anti-repetition:** `g_parazitAIAntiRepeat 1` and
+  `g_parazitAIAntiRepeatHistory 200` keep bounded per-bot/global/welcome
+  histories in RAM; no per-frame SQLite or model calls.
+- **Persistent memory:** `g_parazitAIPlayerMemory 1`,
+  `g_parazitAIPlayerMemoryDays 30`, `g_parazitAIPlayerMemoryEvents 16` and
+  `g_parazitAIRivalryMemory 1` use the additive `ai_player_memory` SQLite table
+  keyed by verified GUID (never raw IP): name, last seen/map, preferred weapon
+  and class, kills/deaths/headshots, killstreaks, objectives, teamkills, kick
+  and bat kills, rival bot/count, language memory/preference, bounded recent
+  events and personal welcome opt-outs. Writes are batched/flushed on disconnect,
+  round end and periodic ticks. Players can use `parazit_aimemory status` or
+  `parazit_aimemory clear`.
+- **Smart welcome:** `g_parazitAIWelcome 1`,
+  `g_parazitAIWelcomeNewPlayer 1`, `g_parazitAIWelcomeReturningPlayer 1`,
+  `g_parazitAIWelcomeProfanity 1`, `g_parazitAIWelcomeUseMemory 1`,
+  `g_parazitAIWelcomeColoredName 1`, `g_parazitAIWelcomeAutoLanguage 1`,
+  `g_parazitAIWelcomeGeoIP 1`,
+  `g_parazitAIWelcomeLanguageFallback 1` (1 English ... 8 Spanish),
+  `g_parazitAIWelcomeCooldown 120` seconds and
+  `g_parazitAIWelcomeDelay 3000` ms. Greeting language priority is explicit
+  `parazit_lang` preference, remembered language, recent detected chat, existing
+  local GeoIP country estimate, configured fallback. Nicknames keep valid ET
+  color codes and are reset with `^7`; quotes, semicolons, backslashes and
+  control characters are rejected. Personal commands:
+  `parazit_lang auto|en|ro|hu|pl|de|fr|it|es`,
+  `parazit_aiwelcome 0|1`, `parazit_aiwelcome vulgar 0|1`,
+  `parazit_aiwelcome memory 0|1`.
+- **Combat reactions:** bat kill/death/headshot, kick, shove, friendly fire,
+  revenge, spree, multikill, Panzerfaust, grenade, dynamite, landmine, revive,
+  teamkill, objective, victory, defeat, intermission. Only real server events
+  are used; no hidden event data or invented kills.
+- **Performance policy:** existing Qwen3-1.7B Q4_K_M / llama.cpp runtime and
+  thread count are unchanged; the catalog/welcome/memory features are local
+  deterministic text/SQLite and never require cloud services.

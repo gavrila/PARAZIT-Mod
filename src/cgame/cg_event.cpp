@@ -1,6 +1,7 @@
 // cg_event.c -- handle entity events at snapshot or playerstate transitions
 
 #include <bgame/impl.h>
+#include <bgame/parazit_dual.h>
 #include "parazit_suppression_rules.h"
 
 extern void CG_StartShakeCamera( float param );
@@ -384,6 +385,9 @@ static void CG_Obituary( entityState_t *ent ) {
 		case MOD_MOLOTOV:
 			message = "died in his own inferno";
 			break;
+		case MOD_PARAZIT_BAT_THROW:
+			message = "was hit by his own thrown baseball bat";
+			break;
 		default: {
 			// Check for custom self-kill message from weaponscript
 			char* customMsg = CG_GetCustomSelfKillMessage( mod );
@@ -451,6 +455,14 @@ static void CG_Obituary( entityState_t *ent ) {
 		if ( !CG_GetCustomKillMessage( mod, &message, &message2 ) ) {
 		// No custom message found, use hardcoded messages
 		switch( mod ) {
+		case MOD_PARAZIT_BAT:
+			message = "was struck by";
+			message2 = "'s baseball bat";
+			break;
+		case MOD_PARAZIT_BAT_THROW:
+			message = "was knocked out by";
+			message2 = "'s thrown baseball bat";
+			break;
 		case MOD_KNIFE:
 			message = "was stabbed by";
 			message2 = "'s knife";
@@ -2392,15 +2404,27 @@ void CG_EntityEvent( centity_t *cent, vec3_t position ) {
 		if (es->weapon <= WP_NONE || es->weapon >= WP_NUM_WEAPONS) {
 			break;
 		}
-		const auto *media = CG_WeaponMediaForPlayer(es->weapon, es->eType == ET_PLAYER ? es->clientNum : -1);
+		int mediaWeapon = es->weapon;
+		const int dualId = CG_DualVariantForClientForWeapon(
+			es->eType == ET_PLAYER ? es->clientNum : cg.clientNum, es->weapon);
+		if (dualId > 0) {
+			const auto dv = parazit::dual::variantFromId(dualId);
+			mediaWeapon = static_cast<int>(parazit::dual::feedWeapon(dv));
+		}
+		const auto *media = CG_WeaponMediaForPlayer(mediaWeapon, es->eType == ET_PLAYER ? es->clientNum : -1);
 		const bool fastReload = cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 2
-		                        && BG_isLightWeaponSupportingFastReload(es->weapon);
+		                        && BG_isLightWeaponSupportingFastReload(mediaWeapon);
 		const auto sound = fastReload && media->reloadFastSound ? media->reloadFastSound : media->reloadSound;
 		if (sound) {
 			trap_S_StartSound(NULL, es->number, CHAN_WEAPON, sound);
 		}
 		break;
 	}
+
+	case EV_PARAZIT_DUAL_FIRE:
+		DEBUGNAME("EV_PARAZIT_DUAL_FIRE");
+		CG_DualFireEvent(cent, cent->currentState.eventParm);
+		break;
 
 	case EV_M97_PUMP:
 		DEBUGNAME("EV_M97_PUMP");

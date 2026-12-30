@@ -834,6 +834,12 @@ typedef enum {
 	STAT_XP,						// Gordon: "realtime" version of xp that doesnt need to go thru the scoreboard
 	STAT_PARAZIT_ARSENAL,			// Server-owned logical ID of the carried arsenal weapon.
 	STAT_PARAZIT_SCOPE,				// Predicted aim state for the scoped rifle carrier.
+	STAT_PARAZIT_BAT_CHARGES,		// Server-owned Baseball Bat count for HUD (-2 hidden, -1 unlimited).
+	// 4.2.0 Dual Weapons: complete predicted/replicated per-hand state (parazit_dual.h).
+	STAT_PARAZIT_DUAL,				// Packed variant/flags/clip R-L/reserve.
+	STAT_PARAZIT_DUAL_TIMERS,		// low16(nextShotR) | low16(nextShotL).
+	STAT_PARAZIT_DUAL_TIMERS2,		// low16(reloadEnds) | low16(nextAlternate).
+	STAT_PARAZIT_DUAL_SEQ,			// Firing sequence for per-hand event dedupe.
 } statIndex_t;
 
 #ifdef __cplusplus
@@ -841,6 +847,12 @@ static_assert(STAT_PARAZIT_ARSENAL == 9 && STAT_PARAZIT_ARSENAL < MAX_STATS,
               "Arsenal metadata must fit the existing player-state stats array");
 static_assert(STAT_PARAZIT_SCOPE == 10 && STAT_PARAZIT_SCOPE < MAX_STATS,
               "Scope state must fit the existing player-state stats array");
+static_assert(STAT_PARAZIT_BAT_CHARGES == 11 && STAT_PARAZIT_BAT_CHARGES < MAX_STATS,
+              "Baseball Bat charge state must fit the existing player-state stats array");
+static_assert(STAT_PARAZIT_DUAL == 12 && STAT_PARAZIT_DUAL_TIMERS == 13 &&
+              STAT_PARAZIT_DUAL_TIMERS2 == 14 && STAT_PARAZIT_DUAL_SEQ == 15 &&
+              STAT_PARAZIT_DUAL_SEQ < MAX_STATS,
+              "Dual Weapons state must fit the replicated 16-entry stats array");
 #endif
 
 // player_state->persistant[] indexes
@@ -1023,7 +1035,7 @@ typedef enum {
 	WP_FG42,				// 33
 	WP_DUMMY_MG42,          // 34 // Gordon: for storing heat on mounted mg42s...
 	WP_MORTAR,				// 35
-	WP_LOCKPICK,			// 36	// Mad Doc - TDF lockpick
+	WP_PARAZIT_BAT,			// 36	// PARAZIT Baseball Bat (dedicated wire ID; legacy SP lockpick socket)
 	WP_AKIMBO_COLT,			// 37
 	WP_AKIMBO_LUGER,		// 38
 
@@ -1063,6 +1075,8 @@ typedef enum {
 #ifdef __cplusplus
 static_assert(MAX_WEAPONS == 64, "Changing the weapon capacity changes the engine player-state ABI");
 static_assert(WP_BOMB_ALLIES == 59, "New weapons must preserve existing wire IDs");
+static_assert(WP_PARAZIT_BAT == 36, "Baseball Bat must keep its dedicated wire ID");
+static_assert(WP_PARAZIT_BAT != WP_KNIFE, "Baseball Bat must not reuse the knife slot");
 static_assert(WP_PARAZIT_RIFLE == 60, "The rifle carrier must keep its wire ID");
 static_assert(WP_PARAZIT_AUTOMATIC == 61, "The automatic carrier must keep its wire ID");
 static_assert(WP_PARAZIT_SCOPED == 62, "The scoped carrier must keep its wire ID");
@@ -1457,6 +1471,7 @@ typedef enum extWeaponStats_s
 	WS_BOMB,				// 28 // bomb
 	WS_PPSH,				// 29
 	WS_PARAZIT_RIFLE,		// 30
+	WS_PARAZIT_BAT,			// 31 - independent Baseball Bat statistics
 
 	WS_MAX
 } extWeaponStats_t;
@@ -1581,9 +1596,14 @@ typedef enum {
 	MOD_PARAZIT_PANZERSCHRECK,
 	MOD_PARAZIT_STG44,
 	MOD_PARAZIT_MP34,
+	MOD_PARAZIT_BAT,
+	MOD_PARAZIT_BAT_THROW,
 
 	MOD_NUM_MODS
 } meansOfDeath_t;
+
+// Legacy single-player lockpick socket reused by PARAZIT Baseball Bat.
+#define WP_LOCKPICK WP_PARAZIT_BAT
 
 
 //---------------------------------------------------------

@@ -447,6 +447,12 @@ void CG_ParseParazitinfo2( void) {
     // g_spawnInvulNoClip for client-side prediction
     cvars::bg_spawnInvulNoClip.set( Info_ValueForKey( info, "F" ));
 
+    // 4.2.0 Dual Weapons policy for shared bgame prediction.
+    cvars::parazitDualWeapons.set     ( Info_ValueForKey( info, "T" ));
+    cvars::parazitDualWeaponTypes.set ( Info_ValueForKey( info, "U" ));
+    cvars::parazitDualAllClasses.set  ( Info_ValueForKey( info, "V" ));
+    cvars::parazitDualFireMode.set    ( Info_ValueForKey( info, "W" ));
+
     // PRZAC enabled status from server
     cvars::bg_przacEnabled.set     ( Info_ValueForKey( info, "G" ));
     
@@ -1306,6 +1312,7 @@ static void CG_MapRestart( void ) {
 	cg.artilleryCameraEnd = 0;
 	cg.killCam = {};
 	cg.supportRequest = {};
+    CG_420Reset();
 	for (auto &ci : cgs.clientinfo) ci.teamHealthKnown = false;
 	cg.tacticalAmmo = {};
 	cg.hitmarker = {};
@@ -1748,7 +1755,7 @@ void CG_PlayVoiceChat( bufferedVoiceChat_t *vchat ) {
 		trap_S_StartLocalSound( vchat->snd, CHAN_VOICE);
 
 		// Arnout: don't show icons for the HQ (clientnum -1)
-		if( vchat->clientNum != -1 ) {
+		if( vchat->clientNum != -1 && !CG_420SuppressVoice(vchat->cmd) ) {
 			// DHM - Nerve :: Show icon above head
 			if ( vchat->clientNum == cg.snap->ps.clientNum ) {
 				cg.predictedPlayerEntity.voiceChatSprite = vchat->sprite;
@@ -2156,7 +2163,7 @@ void CG_parseWeaponStatsGS_cmd(void)
 	int i, iArg = 1;
 	int nClientID = atoi(CG_Argv(iArg++));
 	int nRounds = atoi(CG_Argv(iArg++));
-	int weaponMask = atoi(CG_Argv(iArg++));
+	unsigned int weaponMask = static_cast<unsigned int>(atoi(CG_Argv(iArg++)));
 	int skillMask, xp = 0;
 
 	gs->cWeapons = 0;
@@ -2175,7 +2182,7 @@ void CG_parseWeaponStatsGS_cmd(void)
 		char strName[MAX_STRING_CHARS];
 
 		for(i=WS_KNIFE; i<WS_MAX; i++) {
-			if(weaponMask & (1 << i)) {
+			if(weaponMask & (1u << i)) {
 				int nHits = atoi(CG_Argv(iArg++));
 				int nShots = atoi(CG_Argv(iArg++));
 				int nSubShots = atoi(CG_Argv(iArg++));
@@ -2274,7 +2281,7 @@ void CG_parseWeaponStats_cmd(void (txt_dump)(char *))
 	unsigned int i, iArg = 1;
 	unsigned int nClient = atoi(CG_Argv(iArg++));
 	unsigned int nRounds = atoi(CG_Argv(iArg++));
-	unsigned int dwWeaponMask = atoi(CG_Argv(iArg++));
+	unsigned int dwWeaponMask = static_cast<unsigned int>(atoi(CG_Argv(iArg++)));
 	unsigned int dwSkillPointMask;
 	int xp = 0; // CHRUKER: b037 - Negative XP wouldn't show up on the playerstat screen
 
@@ -2298,7 +2305,7 @@ void CG_parseWeaponStats_cmd(void (txt_dump)(char *))
 		txt_dump("^3No weapon info available.\n");
 	} else {
 		for(i=WS_KNIFE; i<WS_MAX; i++) {
-			if(dwWeaponMask & (1 << i)) {
+			if(dwWeaponMask & (1u << i)) {
 				hits = atoi(CG_Argv(iArg++));
 				atts = atoi(CG_Argv(iArg++));
 				subshots = atoi(CG_Argv(iArg++));
@@ -2831,6 +2838,13 @@ static void CG_ServerCommand( void ) {
 	char		text[MAX_STRING_CHARS];
 
  	cmd = CG_Argv(0);
+    if (!Q_stricmp(cmd, "xprzicon")) { CG_420Parse(); return; }
+    if (!Q_stricmp(cmd,"xprzkick")) { CG_420KickStart(); return; }
+    if (!Q_stricmp(cmd,"xprzbat")) { CG_420BatStart(); return; }
+    if (!Q_stricmp(cmd,"xprzbatthrowwind")) { CG_420BatWindStart(); return; }
+    if (!Q_stricmp(cmd,"xprzbatthrow")) { CG_420BatThrowStart(); return; }
+    if (!Q_stricmp(cmd,"xprzbatthrowcancel")) { CG_420BatWindCancel(); return; }
+    if (!Q_stricmp(cmd,"xprzbatswitch")) { CG_420BatSwitch(); return; }
 
 	if ( !cmd[0] ) {
 		// server claimed the command
@@ -3910,3 +3924,4 @@ void CG_ExecuteNewServerCommands( int latestSequence ) {
 		}
 	}
 }
+#include "parazit_420_client.inc"
