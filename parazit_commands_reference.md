@@ -44,3 +44,5 @@ Commands are public; server/admin commands remain permission-checked.
 | `parazit_crosshairedit` | Open/close the interactive Advanced Crosshair Editor (style, 11-color palette, 4 sliders, outline/dot/pulse toggles, live preview, reset/close). |
 | `scoreboardPage` | Cycle the graphical Advanced Scoreboard page: Standard, Combat, Accuracy, Teamwork, Progression. |
 | `parazit_potg_skip`, `parazit_killcam_skip` | Skip the active Play of the Game cinematic replay or Kill Cam 3.0 presentation. |
+| `parazit_killcam_view` | Toggle or print the local Kill Cam perspective setting (`cg_parazitKillCamPerspective`: 0 attacker, 1 victim). |
+| `!specauto`, `!cinematic` | Spectator-private resume of Cinematic Spectator auto-follow after a manual follow change (g_parazitCinematicSpectator; spectators only). |

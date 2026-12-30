@@ -1,9 +1,9 @@
-<p align="center">
+﻿<p align="center">
   <img src="docs/images/4.0.0/parazit-logo.png" width="210" alt="Original PARAZIT-Clan emblem logo">
 </p>
 
 <p align="center">
-  <img src="docs/images/4.2.0/promo-banner.svg" alt="PARAZIT-MOD 4.2.0 - Advanced Gameplay &amp; Competitive Experience">
+  <img src="docs/images/4.2.0/promo-banner.png" alt="PARAZIT-Mod 4.2.0 - Advanced Gameplay &amp; Competitive Experience">
 </p>
 
 <h1 align="center">PARAZIT-MOD 4.2.0</h1>
@@ -31,14 +31,17 @@
 > Builds on published 4.1.1 Stable without modifying production `etserver.service`,
 > `parazit-ai.service` or the live `parazit.ro` web deployment. All 4.2.0 server
 > features default off except `g_parazitCrashProtection "1"`; rewards are
-> cosmetic only and no aim assistance is added.
+> cosmetic only and no aim assistance is added. Real ET Legacy 2.86.2 captures and
+> the full validation record are in [TEST_REPORT_4.2.0.md](TEST_REPORT_4.2.0.md).
 
 <p align="center">
   <a href="#whats-new-in-420"><b>What's New</b></a> &bull;
-  <a href="#competitive-feature-mockups"><b>Feature Mockups</b></a> &bull;
+  <a href="#real-420-in-game-screenshots"><b>Real Screenshots</b></a> &bull;
+  <a href="#limbo-menu-esc-fix"><b>ESC Fix</b></a> &bull;
   <a href="#competitive-progression-and-gameplay"><b>Progression</b></a> &bull;
   <a href="#match-experience-and-client-hud"><b>Match Experience</b></a> &bull;
   <a href="#operations-performance-and-web-statistics"><b>Operations</b></a> &bull;
+  <a href="#whats-new-in-411"><b>4.1.1 AI</b></a> &bull;
   <a href="#installation-and-configuration"><b>Install</b></a> &bull;
   <a href="#documentation-and-wiki"><b>Docs &amp; Wiki</b></a>
 </p>
@@ -50,7 +53,7 @@
 | Package | Purpose |
 | --- | --- |
 | [Latest GitHub Release](https://github.com/gavrila/PARAZIT-Mod/releases/latest) | Official Windows/Linux/macOS/Android/WebAssembly builds, server configs, documentation, PK3 and `SHA256SUMS.txt` |
-| [docs/ADVANCED_GAMEPLAY_4.2.0.md](docs/ADVANCED_GAMEPLAY_4.2.0.md) | Complete 4.2.0 feature, CVAR, command, migration, security and honest-limitations guide |
+| [docs/ADVANCED_GAMEPLAY_4.2.0.md](docs/ADVANCED_GAMEPLAY_4.2.0.md) | Complete 4.2.0 feature, CVAR, command, input-fix, security and honest-limitations guide |
 | [docs/RELEASE_NOTES_4.2.0.md](docs/RELEASE_NOTES_4.2.0.md) | 4.2.0 release notes and validation summary |
 | [docs/development/4.2.0-status.md](docs/development/4.2.0-status.md) | 4.2.0 development status and explicitly unclaimed checks |
 | [docs/FUNNY_BOT.md](docs/FUNNY_BOT.md) | Preserved 4.1.1 Funny Bot, language, profanity, personalities, events |
@@ -65,71 +68,101 @@ server/client feature areas on top of 4.1.1. Every gameplay feature is opt-in
 and backward compatible with 2.x/3.x/4.x configurations, profiles, XP, ranks,
 campaign, Omni-Bot and PRZAC.
 
-| Area | 4.2.0 highlights |
+| Area | 4.2.0 implementation |
 | --- | --- |
-| **Play of the Game** | Deterministic highlight scoring, bounded history and intermission summary broadcast (summary/replay plan, not a 3D video clip). |
-| **Kill Cam 3.0** | Extended Kill Cam with slow-motion progress, skip, extended label and attacker HP/distance/hit metadata in `xdeath`. |
+| **Play of the Game** | Deterministic highlight scoring and bounded history; real full-screen client cinematic replay at intermission with orbit-to-shoulder camera, letterbox, player/class/weapon/reason card, progress bar and skip. Replay uses recorded metadata on the current authorized snapshot, not a rendered video file. |
+| **Kill Cam 3.0** | Extended `xdeath` metadata (weapon, hit location, distance, HP), slow-motion progress, skip, mode 1 inset, mode 2 extended inset and mode 3 full-screen cinematic attacker view; attacker/victim perspective selection with `cg_parazitKillCamPerspective` and `parazit_killcam_view`. |
 | **Weapon Mastery** | Per-weapon kills/headshots/longshots/accuracy/usage, six levels, configurable thresholds, anti-farm and SQLite persistence; `!mastery`. |
-| **Class Mastery** | Five classes with role affinity, per-minute anti-farm caps and `!classmastery`. |
-| **Prestige 2.0** | Cosmetic prestige status, badge tiers and `!prestige`; claim uses existing `parazit_profile_prestige`. |
-| **Player Titles** | Nine earned-only catalog titles, `!titles`, protected staff/system names rejected. |
+| **Class Mastery** | Five classes with role affinity, per-minute anti-farm caps, SQLite persistence and `!classmastery`. |
+| **Prestige 2.0** | Cosmetic prestige status, badge tiers and `!prestige`; claim uses existing `parazit_profile_prestige` without rewriting profiles. |
+| **Player Titles** | Nine earned-only catalog titles, `!titles [set <key>|clear]`, protected staff/system name rejection and display sanitization. |
 | **Daily Login Rewards** | UTC-day claim, active-play requirement, streak, 7-day cosmetic cycle, duplicate/rollback guards; `!daily`. |
-| **Advanced Medic** | `!medic` request routing to nearby same-team medics with cooldown, severity and distance. |
-| **Advanced Suppression** | Existing visual suppression plus bounded smooth rules and 25-150% accessibility scale; no gameplay penalty. |
-| **Cinematic Spectator** | Server auto-follow rotation among alive players with interval and objective-focus options. |
-| **Match Timeline** | Bounded 256-event chronological ring and `!timeline`. |
-| **Damage Direction Indicator** | 4/8 direction style, scale and fade on the existing damage indicator. |
-| **Advanced Scoreboard** | Server-sorted `!scoreboard [standard|combat|accuracy|teamwork|progression]` pages. |
-| **Weapon Statistics HUD** | Server-authoritative weapon mastery HUD overlay with X/Y percent, scale and opacity. |
-| **Personal Match Report** | Bounded DB report storage and `!report` live/last-match summary. |
-| **Server Performance Monitor** | Frame p95, CPU, RSS, entities, players/bots and reliable queue samples with warning thresholds. |
-| **Live Web Statistics 2.0** | Escaped 15-second `parazit-webstats.html` snapshot and webadmin public `/stats`. |
-| **Dynamic Battlefield** | Bounded weather/effect plan and client rain/snow density/quality (fog/smoke/thunder/light remain honest partials). |
-| **Interactive HUD Editor** | Client preview grid and 5% snapping for weapon HUD positioning. |
-| **Advanced Crosshair Editor** | Procedural crosshair with gap, thickness, dot and outline; no aim assistance. |
-| **Network Optimization 2.0** | Reliable reply rate limit and non-essential effect budget; engine snapshot rate untouched. |
-| **Advanced Crash Protection** | Intermission diagnostics and guarded transition order; historical signal 11/139 root cause not confirmed. |
-
-> **Image labeling:** all images in `docs/images/4.2.0/` are **clearly labeled
-> programmatic mockups** (`MOCKUP - NOT A GAMEPLAY SCREENSHOT`). They are
-> promotional illustrations, not test evidence. Real 4.1.1 gameplay captures
-> remain in `docs/images/4.1.1/` and are labeled as real screenshots.
+| **Advanced Medic** | `!medic` request routing with cooldown/severity/distance, team-only private wounded/downed HUD indicators with HP/severity/distance, and real revive/pack support statistics independent of FunnyBots. |
+| **Advanced Suppression** | Existing visual suppression plus smooth bounded rules and 25-150% accessibility scale; no gameplay penalty. |
+| **Cinematic Spectator** | Server auto-follow rotation among alive players with objective-action prioritization, manual-follow pause, `!specauto`/`!cinematic` resume, team/tournament lock and client fade smoothing. |
+| **Match Timeline** | Bounded 256-event chronological ring and `!timeline` for kills, multikills, revenge, streaks, objectives, support, last-minute actions and finish. |
+| **Damage Direction Indicator** | 4/8-direction style, scale, opacity and configurable fade on the existing damage indicator. |
+| **Advanced Scoreboard** | Graphical 5-page client scoreboard (`cg_parazitAdvancedScoreboard`) with tab strip and 64-player-safe 10-field `parazitScoreExtra`: Standard, Combat, Accuracy, Teamwork (Assists/Objectives/Revives/Support) and Progression (Rank/Prestige/Title); `scoreboardPage` plus `!scoreboard [page]`. |
+| **Weapon Statistics HUD** | Server-authoritative weapon mastery HUD overlay with X/Y percent positioning, alignment, scale, opacity and background, integrated with HUD editor snapping. |
+| **Personal Match Report** | Bounded DB report storage (latest 20), richer round-end/`!report` summary with progression fields. |
+| **Server Performance Monitor** | Frame p50/p95/p99, CPU, RSS, entities, players/bots, reliable queue samples and threshold warnings in bounded logs and web stats. |
+| **Live Web Statistics 2.0** | Escaped 15-second HTML + JSON snapshots with server cards, live players (assists/objectives/revives/support/prestige/title), rankings, weapon/class mastery leaders, profiles, recent DB match reports, session history and performance; public `/stats` and `/stats.json` routes. |
+| **Dynamic Battlefield** | Bounded weather/effect plan and client rain/snow density/quality, fog/haze overlay, drifting smoke/haze, lightning flashes, local 2D thunder/ambient sound and light-mood transitions using existing ET facilities (no engine global-fog call). |
+| **Interactive HUD Editor** | Interactive in-game 5% grid editor with live preview, drag-and-drop, Tab selection, reset element/reset all, scale/opacity/alignment/visibility controls and keyboard shortcuts for 8 HUD elements; ESC closes and restores input. |
+| **Advanced Crosshair Editor** | Interactive in-game editor with 4 styles, 11-color palette, size/gap/thickness/opacity sliders, outline/dot/pulse toggles, live preview, reset/close and immediate local CVAR persistence; no aim assistance. |
+| **Network Optimization 2.0** | Reliable reply rate limit and bounded non-essential effect budget; engine snapshot rate/netcode untouched. |
+| **Advanced Crash Protection** | Per-phase `[PARAZIT-CRASH]` intermission diagnostics, guarded transition ordering and maxclient/null/sorted-client hardening. Historical production signal 11/exit 139 root cause remains unconfirmed. |
 
 ---
 
-## Competitive feature mockups
+## Real 4.2.0 in-game screenshots
 
-| 1. Play of the Game & Kill Cam 3.0 | 2. Mastery, Prestige 2.0 & Titles |
+All images below are **REAL SCREENSHOTS** captured with the official reference
+client **ET Legacy 2.86.2** (1280x720) against an isolated PARAZIT-Mod 4.2.0
+server. Provenance and capture notes are in
+[docs/images/4.2.0/SOURCES.md](docs/images/4.2.0/SOURCES.md). The older
+`docs/images/4.2.0/01-*.svg` ... `06-*.svg` files are archived programmatic
+concept illustrations explicitly labeled MOCKUP and are not presented as
+gameplay evidence.
+
+| 1. Play of the Game cinematic | 2. Kill Cam 3.0 attacker view |
 | --- | --- |
-| ![Mockup: Play of the Game and Kill Cam 3.0](docs/images/4.2.0/01-play-of-the-game-killcam.svg) | ![Mockup: Mastery, Prestige 2.0 and Titles](docs/images/4.2.0/02-mastery-progression.svg) |
-| **3. Advanced Medic, Suppression & Damage Direction** | **4. Scoreboard, Report & Live Web Stats** |
-| ![Mockup: Advanced Medic, Suppression and Damage Direction](docs/images/4.2.0/03-medic-suppression-hud.svg) | ![Mockup: Scoreboard, Match Report and Live Web Stats](docs/images/4.2.0/04-scoreboard-report-web.svg) |
-| **5. Dynamic Battlefield** | **6. Crash Protection & Network Safety** |
-| ![Mockup: Dynamic Battlefield](docs/images/4.2.0/05-dynamic-battlefield.svg) | ![Mockup: Crash Protection and Network Safety](docs/images/4.2.0/06-crash-protection.svg) |
+| ![REAL SCREENSHOT: Play of the Game cinematic](docs/images/4.2.0/real-420-play-of-the-game.png) | ![REAL SCREENSHOT: Kill Cam 3.0 cinematic](docs/images/4.2.0/real-420-kill-cam-3.png) |
+| **3. Standard scoreboard (preserved 3.2.6 layout)** | **4. Advanced Scoreboard - Teamwork page** |
+| ![REAL SCREENSHOT: Standard scoreboard](docs/images/4.2.0/real-420-scoreboard-standard.png) | ![REAL SCREENSHOT: Advanced scoreboard Teamwork page](docs/images/4.2.0/real-420-scoreboard-teamwork.png) |
+| **5. Advanced Scoreboard - Progression page** | **6. Interactive HUD Editor** |
+| ![REAL SCREENSHOT: Advanced scoreboard Progression page](docs/images/4.2.0/real-420-scoreboard-progression.png) | ![REAL SCREENSHOT: Interactive HUD Editor](docs/images/4.2.0/real-420-hud-editor.png) |
+| **7. Advanced Crosshair Editor** | **8. Team-only Advanced Medic indicators** |
+| ![REAL SCREENSHOT: Advanced Crosshair Editor](docs/images/4.2.0/real-420-crosshair-editor.png) | ![REAL SCREENSHOT: Advanced Medic wounded indicators](docs/images/4.2.0/real-420-medic-indicators.png) |
+| **9. Dynamic Battlefield rain on Oasis** | **10. Weapon Statistics HUD overlay** |
+| ![REAL SCREENSHOT: Dynamic Battlefield rain](docs/images/4.2.0/real-420-dynamic-battlefield.png) | ![REAL SCREENSHOT: Weapon Statistics HUD](docs/images/4.2.0/real-420-weapon-stats-hud.png) |
+| **11. Limbo ESC fix - first ESC closes Limbo** | **12. Limbo ESC fix - second ESC opens Main Menu** |
+| ![REAL SCREENSHOT: Limbo closed by first ESC](docs/images/4.2.0/real-420-limbo-esc-closed.png) | ![REAL SCREENSHOT: preserved Main Menu after second ESC](docs/images/4.2.0/real-420-limbo-main-menu.png) |
+
+---
+
+## Limbo Menu ESC fix
+
+The mandatory 4.2.0 input regression is fixed without changing the Limbo design
+or globally intercepting ESC:
+
+- **Root cause:** a 4.2.0 per-frame block in `src/cgame/cg_view.cpp` cleared
+  `KEYCATCH_CGAME` for every non-editor cgame event, so the Limbo Menu
+  (`CGAME_EVENT_GAMEVIEW`) never received mouse/keyboard events.
+- **Fix:** catcher maintenance now applies only while the HUD or Crosshair
+  editor is active, and `CG_LimboPanel_KeyHandling()` in
+  `src/cgame/cg_limbopanel.cpp` explicitly closes Limbo on `K_ESCAPE && down` by
+  switching cgame to `CGAME_EVENT_NONE`.
+- **Verified with ET Legacy 2.86.2:** first ESC closes Limbo to the game view,
+  second ESC opens the preserved Main Menu, third ESC returns to gameplay;
+  repeated ESC is safe, the `l` toggle still works, no team/class changes occur,
+  and editor ESC closes restore input. Original 3.2.6 menu/Limbo/main-menu assets
+  remain protected by the 46-file UI manifest test.
 
 ---
 
 ## Competitive progression and gameplay
 
-- `!mastery [weapon]`, `!classmastery`, `!prestige`, `!titles [set <key>|clear]` and `!daily` are private controls that work even when AI is disabled.
-- Progression is stored additively in SQLite schema v4 (`weapon_mastery`, `class_mastery`, `daily_login`, `player_titles`, `personal_match_reports`) with automatic migration from schema v3.
+- `!mastery [weapon]`, `!mastery`, `!classmastery`, `!prestige`, `!titles [set <key>|clear]` and `!daily` are private controls that work even when AI is disabled; `!specauto`/`!cinematic` resume cinematic spectator auto-follow for spectators.
+- Progression is stored additively in SQLite schema v4 (`weapon_mastery`, `class_mastery`, `daily_login`, `player_titles`, `personal_match_reports`) with automatic migration from schema v3; existing users, XP, ranks and stats are preserved.
 - Anti-farm rejects self-kills, warmup/spectator events, same-team kills, bot-involved kills unless `g_parazitMasteryBotProgress 1`, repeated victim pairs and artificial class-utility repetition. Daily rewards are cosmetic and never paid, random or gambling-based.
 - Titles are earned only; protected names such as admin/rcon/owner/server are rejected; display sanitization strips control characters and ET color codes.
 
 ## Match experience and client HUD
 
-- Match timeline events for kills, multikills, revenge, streaks, objectives, support, last-minute actions, match finish and Play of the Game.
-- `!scoreboard [page]` prints sorted pages; `!report` returns the live or stored personal report; `!timeline` prints the latest bounded events.
-- Client overlay and editor CVARs: `cg_parazitWeaponStatsHUD`, `cg_parazitWeaponStatsHUDX/Y/Scale/Opacity`, `cg_parazitHudEditor`, `cg_parazitCrosshairEditor`, `cg_parazitCrosshairOutline/Dot/Gap/Thickness`, `cg_parazitDamageDirectionStyle/Scale/Fade`, `cg_parazitSuppressionScale`, `cg_parazitKillCamExtended/SlowMo/Skip`.
-- Weapon HUD data is sent only when both `g_parazitWeaponStatsHUD 1` and `cg_parazitWeaponStatsHUD 1` are enabled and the player is authenticated.
+- Full-screen Play of the Game cinematic replay (skip with `parazit_potg_skip`/ESC) and Kill Cam 3.0 modes 1-3 with attacker/victim perspective (`cg_parazitKillCamPerspective`, `parazit_killcam_view`, skip via `parazit_killcam_skip`/ESC).
+- Match timeline events and `!timeline`; `!report` live/stored personal report; `!scoreboard [standard|combat|accuracy|teamwork|progression]`.
+- Graphical Advanced Scoreboard pages via `cg_parazitAdvancedScoreboard 1` and `scoreboardPage`; the standard page keeps the preserved stock layout and all pages are 64-player safe.
+- Client overlay/editor CVARs: `cg_parazitWeaponStatsHUD`, `cg_parazitWeaponStatsHUDX/Y/Scale/Opacity/Align`, `cg_parazitHudEditor` (`parazit_hudedit`), `cg_parazitCrosshairEditor` (`parazit_crosshairedit`), `cg_parazitCrosshairOutline/Dot/Gap/Thickness/Style`, `cg_parazitDamageDirectionStyle/Scale/Fade`, `cg_parazitSuppressionScale`, `cg_parazitMedicIndicators`, `cg_parazitKillCamExtended/SlowMo/Skip/Perspective/Cinematic`, `cg_parazitPotgCinematic/Skip`, `cg_parazitSpectatorSmoothing`.
+- Weapon HUD data is sent only when both `g_parazitWeaponStatsHUD 1` and `cg_parazitWeaponStatsHUD 1` are enabled and the player is authenticated with recorded stats. Client-visible percentage text uses `pct` labels because ET Legacy sanitizes `%` in server-to-client command text.
 
 ## Operations, performance and web statistics
 
-- `g_parazitCrashProtection 1` (default) logs `[PARAZIT-CRASH]` BeginIntermission enter/exit lines and guards transition ordering; it does not claim a confirmed historical signal 11/139 root-cause fix.
-- `g_parazitPerformanceMonitor 1` logs bounded `[PARAZIT-PERF]` summaries and threshold warnings.
-- `g_parazitWebStatsAdvanced 1` writes `parazit-webstats.html` in the mod directory every 15 seconds; `webadmin.py` serves it publicly read-only at `/stats` (2 MB cap, no-store, CSP/nosniff headers).
+- `g_parazitCrashProtection 1` (default) logs `[PARAZIT-CRASH]` BeginIntermission enter/exit phase lines and guards transition ordering; it does not claim a confirmed historical signal 11/139 root-cause fix.
+- `g_parazitPerformanceMonitor 1` logs bounded `[PARAZIT-PERF]` summaries and threshold warnings; `g_parazitWebStatsAdvanced 1` writes escaped `parazit-webstats.html` and `.json` every 15 seconds.
+- `webadmin.py` serves the snapshots publicly read-only at `/stats` and `/stats.json` with a 2 MB cap, `Cache-Control: no-store` and strict CSP/nosniff/frame-deny headers; the JSON includes server, players, leaders, weapon_mastery, class_mastery, profiles, matches, history and performance data.
 - `g_parazitNetworkOptimization 1` applies a 20/s reliable reply cap and configurable non-essential effect budget without altering ET engine snapshots.
-- Dynamic battlefield sends `parazitBattlefield` plans; rain/snow density and quality apply through the existing atmospheric system.
+- Dynamic battlefield sends `parazitBattlefield` plans; rain/snow density and quality, fog/haze overlay, drifting smoke/haze, lightning, local 2D thunder/ambient sound and light transitions apply through existing ET facilities. Engine `trap_R_SetGlobalFog` is intentionally not called because it crashed ET Legacy on map transitions; map-owned fog remains intact.
 
 ---
 
@@ -381,8 +414,9 @@ The 21 missing Gavrila WAV paths remain a documented external-media limitation
 2. Install the official PARAZIT PK3/mod files; keep external media packages
    `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` separate and unchanged.
 3. Copy `parazit.cfg` into the server `parazit` directory, review the dedicated
-   AI sections and choose one of the six example configurations at the bottom
-   of the file.
+   AI sections and choose one of the six 4.1.1 AI examples or one of the four
+   4.2.0 example blocks (Standard Competitive, Full Experience, Low Resource,
+   Competitive Scrim) at the bottom of the file.
 4. For local AI chat install the CPU-only llama.cpp runtime and Qwen3-1.7B
    Q4_K_M model as described in [docs/AI_RUNTIME.md](docs/AI_RUNTIME.md); keep
    the endpoint on `127.0.0.1`.
