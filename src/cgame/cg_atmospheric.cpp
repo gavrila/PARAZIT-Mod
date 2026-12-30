@@ -883,18 +883,12 @@ static int parazitBfNextAmbient = 0;
 static int parazitBfLastFogApplied = 0;
 
 static void CG_ParazitApplyBattlefieldFog( int fog ) {
-	fog = fog < 0 ? 0 : fog > 100 ? 100 : fog;
-	if( fog <= 0 ) {
-		if( parazitBfLastFogApplied > 0 ) {
-			trap_R_SetGlobalFog( qtrue, 600, 0.f, 0.f, 0.f, 0 );
-			parazitBfLastFogApplied = 0;
-		}
-		return;
-	}
-	if( fog == parazitBfLastFogApplied ) return;
-	const float depth = 2200.f - fog * 16.f; // 100 => 600 units opaque
-	trap_R_SetGlobalFog( qfalse, 900, 0.62f, 0.68f, 0.76f, depth );
-	parazitBfLastFogApplied = fog;
+	// ET Legacy may crash inside trap_R_SetGlobalFog when a map transition
+	// carries dynamic fog (reproduced on fueldump with real ET Legacy 2.86.2).
+	// Dynamic battlefield fog is therefore rendered by the bounded screen/haze
+	// overlay in CG_ParazitBattlefieldOverlay(); keep map-owned global fog intact.
+	(void)fog;
+	parazitBfLastFogApplied = 0;
 }
 
 void CG_ParazitSetBattlefield( int weather, int intensity, int fog, int smoke, int quality ) {
@@ -946,19 +940,19 @@ void CG_ParazitBattlefieldEffects( void ) {
 			parazitBfLightningUntil = cg.time + 240;
 			if( cg.time >= parazitBfNextThunderSound && cgs.media.sfx_artilleryExp[0] ) {
 				parazitBfNextThunderSound = cg.time + 1800;
-				// Use a non-positional local sound target; passing the local client
-				// entity here crashed the ET Legacy client when dynamic battlefield
-				// rain/ambient audio activated on map changes (e.g. fueldump).
-				trap_S_StartSoundVControl( NULL, -1, CHAN_AUTO,
-					cgs.media.sfx_artilleryExp[rand() % 3], 72 );
+				// Play as a local 2D sound; positional/client-entity playback
+				// crashed ET Legacy when dynamic rain audio triggered after a map
+				// transition (reproduced on fueldump).
+				const int thunderSfx = rand() % 3;
+				if( cgs.media.sfx_artilleryExp[thunderSfx] )
+					trap_S_StartLocalSound( cgs.media.sfx_artilleryExp[thunderSfx], CHAN_AUTO );
 			}
 		}
 	}
 	if( parazitBattlefieldAmbient && ( raining || snowing ) && cg.time >= parazitBfNextAmbient ) {
 		parazitBfNextAmbient = cg.time + 9000 + ( rand() % 10000 );
 		if( cgs.media.sfx_artilleryDist )
-			trap_S_StartSoundVControl( NULL, -1, CHAN_AUTO,
-				cgs.media.sfx_artilleryDist, 28 );
+			trap_S_StartLocalSound( cgs.media.sfx_artilleryDist, CHAN_AUTO );
 	}
 	if( parazitBattlefieldSmoke > 0 && cg.time >= parazitBfNextSmoke &&
 	    cgs.media.smokeParticleShader ) {
