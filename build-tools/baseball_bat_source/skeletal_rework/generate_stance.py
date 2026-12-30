@@ -80,9 +80,16 @@ def pose(grip,axis,twist=0, crouch=0,phase=0,move=0,release=0):
   wrist=target-H@palm_local
   if side=='L' and release:wrist+=np.array([-1.0,4.0,-3.0])*release
   sh=P[shoulder]
-  anatomical=np.array([.15,(-1 if side=='R' else 1),-.80])
-  ideal=unit(wrist-H[:,0]*length[hand]-sh)
-  E=solve_elbow(sh,wrist,length[elbow],length[hand],ideal*.80+anatomical*.55)
+  if side=='R':
+   anatomical=np.array([.15,-1.0,-.80])
+   ideal=unit(wrist-H[:,0]*length[hand]-sh)
+   pole=ideal*.80+anatomical*.55
+  else:
+   # Left elbow stays outside the ribcage: forward, left and down, away from torso.
+   anatomical=np.array([.50,1.10,-.60])
+   ideal=unit(wrist-H[:,0]*length[hand]-sh)
+   pole=ideal*.90+anatomical*.40
+  E=solve_elbow(sh,wrist,length[elbow],length[hand],pole)
   P[elbow]=E;P[hand]=wrist
   R[shoulder]=align(refP[elbow]-refP[shoulder],E-sh)@refR[shoulder]
   R[elbow]=align(refP[hand]-refP[elbow],wrist-E)@refR[elbow]
@@ -125,7 +132,7 @@ assert all(t['tag_weapon'][0]==29 and np.max(np.abs(t['tag_weapon'][1]-tag[1]))<
 def tag_pose(P,R):
  i,A,v=tag
  return P[i]+R[i]@v,R[i]@A
-idle_grip=np.array([6.2,-8.6,34.2]);idle_axis=np.array([-.32,-.34,.885])
+idle_grip=np.array([8.4,-7.0,34.4]);idle_axis=np.array([-.32,-.34,.885])
 p0,r0,g0,b0=pose(idle_grip,idle_axis,.39)
 T0,A0=tag_pose(p0,r0);offset=A0.T@(g0-T0);rot=A0.T@b0
 # Clip data: 60 FPS, 39 frames for swing, original ready/idle. Upper-body tracks
@@ -144,11 +151,11 @@ def interp(keys,t):
  return np.array(keys[-1][1]),np.array(keys[-1][2])
 idle=[pose(idle_grip+[0.,0.,.20*math.sin(2*math.pi*i/60)],idle_axis,.39) for i in range(60)]
 append('parazit_bat_idle',idle,True)
-keys=[(0,idle_grip,idle_axis),(7,[5.7,-8.5,35.6],[-.50,-.32,.805]),(14,[9.0,-3.0,26.4],[.59,.66,.46]),(17,[11.0,-4.0,25.0],[.85,.45,.20]),(24,[7.5,-4.5,30.5],[.18,.38,.9]),(38,idle_grip,idle_axis)]
+keys=[(0,idle_grip,idle_axis),(7,[7.9,-6.9,35.8],[-.50,-.32,.805]),(14,[11.2,-1.4,26.6],[.59,.66,.46]),(17,[13.2,-2.4,25.2],[.85,.45,.20]),(24,[9.7,-2.9,30.7],[.18,.38,.9]),(38,idle_grip,idle_axis)]
 append('parazit_bat_attack',[pose(*interp(keys,i),float(np.interp(i,[0,7,14,17,24,38],[.39,.43,.70,.80,.30,.39]))) for i in range(39)],False)
 for name,amp,count,drop in [('walk',.45,48,1.1),('run',.75,36,2.4),('crouch',.18,60,2.0)]:
  append('parazit_bat_'+name,[pose(idle_grip+[amp*.3*math.sin(i*2*math.pi/count),0,-drop+amp*math.sin(i*2*math.pi/count)],idle_axis,.39) for i in range(count)],True)
-throwkeys=[(0,idle_grip,idle_axis),(6,[5.7,-8.5,35.6],[-.50,-.32,.805]),(13,[9,-7.0,35.0],[.35,-.12,.93]),(16,[12,-5.5,32.0],[.8,.12,.58]),(24,[9,-4.5,29.5],[.65,.3,.7]),(38,idle_grip,idle_axis)]
+throwkeys=[(0,idle_grip,idle_axis),(6,[7.9,-6.9,35.8],[-.50,-.32,.805]),(13,[11.2,-5.4,35.2],[.35,-.12,.93]),(16,[14.2,-3.9,32.2],[.8,.12,.58]),(24,[11.2,-2.9,29.7],[.65,.3,.7]),(38,idle_grip,idle_axis)]
 append('parazit_bat_throw',[pose(*interp(throwkeys,i),float(np.interp(i,[0,6,13,16,24,38],[.39,.43,.48,.65,.45,.39])),release=float(np.interp(i,[0,5,12,24,38],[0,0,1,1,0]))) for i in range(39)],False)
 # World attachment is constant iff all poses share hand-to-bat local relation.
 errors=[];angleerrors=[];wristangles=[];raw=[]

@@ -3101,8 +3101,8 @@ static void CG_420AddBatViewEntity(const vec3_t origin, const vec3_t axis[3], in
     // Rigid whole-assembly framing for the weapon FOV: uniform scale only, no
     // per-axis stretch (keeps fingers/hand proportions intact) and a small
     // downward offset so the raised bat tip stays inside the screen.
-    static const float kBatViewScale = 0.90f;
-    static const float kBatViewDrop = 2.6f;
+    static const float kBatViewScale = 0.84f;
+    static const float kBatViewDrop = 1.0f;
     VectorMA(origin, -kBatViewDrop, axis[2], bat.origin);
     VectorScale(axis[0], kBatViewScale, bat.axis[0]);
     VectorScale(axis[1], kBatViewScale, bat.axis[1]);

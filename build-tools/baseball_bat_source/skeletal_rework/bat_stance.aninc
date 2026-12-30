@@ -1,0 +1,6 @@
+parazit_bat_idle 0 60 60 60 0 0 0
+parazit_bat_attack 60 39 0 60 0 0 0
+parazit_bat_walk 99 48 48 60 0 0 0
+parazit_bat_run 147 36 36 60 0 0 0
+parazit_bat_crouch 183 60 60 60 0 0 0
+parazit_bat_throw 243 39 0 60 0 0 0

@@ -30,7 +30,10 @@ NOT TESTED / BLOCKED.
   `bat_infinity` blocks for the preserved kick/HUD features),
   `scripts/parazit_bat_stance.shader`,
   `animations/parazit/bat_stance.mdx` (MDXW v2, 53 bones, 282 frames,
-  198,352 bytes, SHA-256 `94854B29...9497110`) and `bat_stance.aninc`.
+  198,352 bytes; original package SHA-256 `94854B29...9497110`, regenerated
+  arm-visibility revision SHA-256
+  `997296D65360116563050372DBC96A6FD25046679185E4309E5F470D7402C808`) and
+  `bat_stance.aninc`.
 - Superseded experimental media removed: the AnimationFix/BatterStance
   hand-generated view models, the temporary `animations/human/bat/bat.mdx`
   group and the temporary generator scripts were replaced by the package
@@ -51,10 +54,22 @@ NOT TESTED / BLOCKED.
   (offset `[0.51996, 0.21712, -0.53736]`, axes matrix columns as supplied);
   no procedural rotation and no mirrored scale. `bat.md3` is a separate world
   model; the view model is never attached to the player.
+- **Arm visibility fix (this revision):** the SkeletalRework generator
+  `generate_stance.py` was corrected so the left-arm elbow pole
+  (`ideal*0.90 + anatomical[0.50,1.10,-0.60]*0.40`) keeps the left elbow
+  outside the ribcage, the idle/view poses were moved slightly forward
+  (`idle_grip [8.4,-7.0,34.4]`, same raised axis, all attack/throw keys shifted
+  with it) and the MDX was regenerated: `max_wrist_axis_angle_deg 55.69`
+  (original 58.53), `max_attachment_error 5.9e-7`, attachment offset/axes
+  unchanged (`CG_420BatPoseTP` constants still valid). Offline mesh previews of
+  idle/walk/run/crouch/attack contact/follow-through/throw start/release were
+  checked; live ET captures show both arms visible and both hands on the handle.
 - FP view models: BatterStance/MDX integration keeps 39 frames at 60 FPS,
-  contact at 240 ms (`BatContactMs=240`, `BatWinddownEndMs=283`,
+  contact at 240 ms (`BatContactMs=240`, `BatDownstrokeEndMs=283`,
   `BatWindupMs=117`), whoosh at downstroke start, renderer rigid FOV framing
-  (`kBatViewScale=0.90`, `kBatViewDrop=2.6`), no vanilla ET hands drawn over it.
+  raised to show both hands and portions of both forearms
+  (`kBatViewScale=0.84`, `kBatViewDrop=1.0`, whole bat still inside the frame),
+  no vanilla ET hands drawn over it.
 - Throw: server projectile is `ET_GENERAL` with explicit `s.weapon =
   WP_PARAZIT_BAT`; missile-camera code returns `0` for the bat and the
   missile-camera label switch can no longer label a thrown bat as
@@ -109,8 +124,8 @@ is listed as PASS with real screenshots/logs it must be treated as NOT TESTED.
 | Check | Result | Evidence |
 | --- | --- | --- |
 | SkeletalRework MDX load + script parse in ET Legacy 2.86.2 | PASS | x86 game 11:36 / cgame 11:25 / PK3 398 files; no MDX/animation/script errors in client `etconsole.log` (only pre-existing `ui\menumacros.h` startup noise); `tp2-scan-3.png` shows the new stance live |
-| Third-person bat stance (two real ET Legacy 2.86.2 clients) | PASS (front) / PARTIAL (side-back matrix) | `evidence/tp2-scan-1..4.png`: Medic/allied character holds `bat.md3` raised beside the right shoulder with both hands on the handle, elbows bent, from the new `parazit_bat_idle` clip; other angles captured in the 12-step scan but a Windows Start overlay obscured some frames; Axis + all five classes + walk/run/crouch/attack/throw exterior captures still pending |
-| First-person view model idle/swing with new package | PASS | `evidence/400-skeletal-fp-idle.png` (whole bat visible, clean glove cuffs, minimal sleeves, no vanilla hands) and `evidence/401-skel-swing-sheet.png` (6 real swing frames, hands fixed on grip, no gaps) |
+| Third-person bat stance (two real ET Legacy 2.86.2 clients, regenerated MDX) | PASS (front + side views) / PARTIAL (full class-team matrix) | `evidence/411-armfix-tp-front-allies-medic.png` and `411-armfix-tp-front-allies-soldier.png`: two real clients facing each other on the local server, each seeing the other hold `bat.md3` raised beside the right shoulder with both hands on the handle, elbows bent and the left arm visible outside the torso; `412-armfix-tp-views.png`: side views of the same character with both arms visible. Axis and the complete five-class matrix, walk/run/crouch/attack/throw exterior captures and a clean back-view capture remain pending |
+| First-person view model idle/swing (arm visibility revision) | PASS | `evidence/410-armfix-fp-idle.png`: both hands and portions of both green forearms visible at bottom-right, moderate raised grip, whole bat inside frame, no wrist gaps, natural hand proportions; `evidence/401-skel-swing-sheet.png`: 6 real swing frames from the package model with hands fixed on the grip |
 | Bat on base commit from clean worktree? | LOCAL ONLY | all files local, uncommitted/pushed only if a later gate run approves |
 | Throw release sync + no Grenade Cam | PARTIAL | server logs verified earlier for windup/release/settle/pickup and auto-pickup charges; code sets `BatThrowWindupMs=267` (clip frame 16) and thrown bat is `ET_GENERAL` + `WP_PARAZIT_BAT` excluded from missile cameras; visual throw clip with the new package still needs a recorded capture |
 | Bat limit/zero-ammo/pickup/FF modes | PARTIAL | pickup and replenish verified earlier in live log; other modes code-verified only |
