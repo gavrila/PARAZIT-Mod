@@ -141,3 +141,29 @@ is listed as PASS with real screenshots/logs it must be treated as NOT TESTED.
 - The 15-minute 12-bot stability run and full visual matrix were not completed
   for this candidate; publication must remain blocked until they pass.
 - Production server, services and Debian configuration were not touched.
+
+## Addendum - final SkeletalRework tuning (commit after c338ac5)
+
+- Generator tuned again: both grip points recalibrated to the 90% scaled bat
+  (`longitudinal -1.05/-5.95 -> -0.945/-5.355`), natural finger/thumb curl
+  (fingers 48-50 deg / 86-88 deg, thumb 34/62 deg), palm closer to the shaft,
+  left elbow kept outside the ribcage; metrics: `max_wrist_axis_angle_deg
+  57.08`, `max_attachment_error 4.98e-7`; attachment offset/axes unchanged.
+  Regenerated `bat_stance.mdx` SHA-256
+  `C4E0B1851DF4180B219510CE6FB978FF253BA836466A8A19DE362403F9F97FE6`.
+- Third person: `CG_420BatPoseTP` scales `bat.md3` uniformly to 90% about its
+  local origin (hit range/damage untouched).
+- First person: `kBatViewScale 0.76`, `kBatViewDrop 0.6` (bat ~10% smaller, grip
+  raised moderately; live ET capture `evidence/430-cli2.png` shows the new
+  framing with both hands and both forearm portions visible).
+- `bat_texture.tga`: both PARAZIT inscription blocks rotated 180 degrees in
+  place in the texture (same UV layout) to correct upside-down lettering.
+- Builds/tests: x86 cgame rebuilt (12:06), PK3 rebuilt (398 files, 29,527,369
+  bytes, copied to srv/cli/cli2/cli3), Python media/config/UI tests PASS (19).
+- Live limitations of this final tuning: the automated test client profile was
+  accidentally renamed during startup input and the validation clients now
+  open the Create Profile dialog / exit when unattended; the final TP two-client
+  capture after the 90% scale + inscription rotation and the complete
+  class/team, swing/throw-in-motion, dual-weapon live matrix remain NOT TESTED
+  here. Local `etlded` server was left running on port 27970 with the final PK3.
+  Release remains blocked (not published).
