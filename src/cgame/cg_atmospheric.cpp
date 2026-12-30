@@ -946,7 +946,10 @@ void CG_ParazitBattlefieldEffects( void ) {
 			parazitBfLightningUntil = cg.time + 240;
 			if( cg.time >= parazitBfNextThunderSound && cgs.media.sfx_artilleryExp[0] ) {
 				parazitBfNextThunderSound = cg.time + 1800;
-				trap_S_StartSoundVControl( cg.refdef.vieworg, cg.clientNum, CHAN_AUTO,
+				// Use a non-positional local sound target; passing the local client
+				// entity here crashed the ET Legacy client when dynamic battlefield
+				// rain/ambient audio activated on map changes (e.g. fueldump).
+				trap_S_StartSoundVControl( NULL, -1, CHAN_AUTO,
 					cgs.media.sfx_artilleryExp[rand() % 3], 72 );
 			}
 		}
@@ -954,7 +957,7 @@ void CG_ParazitBattlefieldEffects( void ) {
 	if( parazitBattlefieldAmbient && ( raining || snowing ) && cg.time >= parazitBfNextAmbient ) {
 		parazitBfNextAmbient = cg.time + 9000 + ( rand() % 10000 );
 		if( cgs.media.sfx_artilleryDist )
-			trap_S_StartSoundVControl( cg.refdef.vieworg, cg.clientNum, CHAN_AUTO,
+			trap_S_StartSoundVControl( NULL, -1, CHAN_AUTO,
 				cgs.media.sfx_artilleryDist, 28 );
 	}
 	if( parazitBattlefieldSmoke > 0 && cg.time >= parazitBfNextSmoke &&
