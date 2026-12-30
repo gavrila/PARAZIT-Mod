@@ -73,10 +73,10 @@ def pose(grip,axis,twist=0, crouch=0,phase=0,move=0,release=0):
   zaxis=axis if side=='R' else -axis
   x=unit(np.cross(y,zaxis))
   H=np.column_stack((x,y,zaxis))
-  longitudinal=-1.05 if side=='R' else -5.95
+  longitudinal=(-1.05 if side=='R' else -5.95)*0.90  # 90% visual bat scale: recalibrated grip points
   target=G+axis*longitudinal
   # Palm center lies ~2.1 units from wrist along its signed local X.
-  palm_local=np.array([3.10,1.15,0.0])
+  palm_local=np.array([2.95,1.00,0.0])
   wrist=target-H@palm_local
   if side=='L' and release:wrist+=np.array([-1.0,4.0,-3.0])*release
   sh=P[shoulder]
@@ -106,7 +106,7 @@ def pose(grip,axis,twist=0, crouch=0,phase=0,move=0,release=0):
      if j==0:v=unit(v+np.array([0.,.35,0.]))
      else:v=unit(v+np.array([0.,.0,0.]))
     else:
-     alpha=math.radians(([45,73] if j==0 else [64+j*3,145-j*4])[k-1])
+     alpha=math.radians(([34,62] if j==0 else [48+j*2,88-j*2])[k-1])
      if j==0:v=unit(fwd*math.cos(alpha)+curl*math.sin(alpha)+np.array([0,0,-.55 if side=='R' else .55]))
      else:v=unit(fwd*math.cos(alpha)+curl*math.sin(alpha))
     if release and side=='L': # release pose will be implemented in separate clip; no fake contact

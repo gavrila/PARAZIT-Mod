@@ -211,4 +211,7 @@ void CG_420BatPoseTP(centity_t *cent, refEntity_t *gun, const refEntity_t *paren
         VectorNormalize(axis[a]);
     }
     AxisCopy(axis,gun->axis);
+    // Visual bat size reduced to 90% about its local origin; the MDX grip
+    // targets are recalibrated to the scaled handle positions.
+    for(int a=0;a<3;++a)VectorScale(gun->axis[a],0.90f,gun->axis[a]);
 }

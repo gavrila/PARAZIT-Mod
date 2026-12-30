@@ -35,9 +35,9 @@
   },
   "tag_weapon_bone": "Bip01 R Hand",
   "attachment_tag_local_offset": [
-    0.5199575384069974,
-    0.2171241306866506,
-    -0.5373593098922992
+    0.3014092140008501,
+    0.141403398074115,
+    -0.5876385311290042
   ],
   "attachment_axes_columns": [
     [
@@ -56,9 +56,9 @@
       -0.23805174869257534
     ]
   ],
-  "max_attachment_error": 5.928223056935082e-07,
+  "max_attachment_error": 4.983701943171887e-07,
   "max_axis_error": 1.340177321451641e-06,
-  "max_wrist_axis_angle_deg": 55.6900526877176,
+  "max_wrist_axis_angle_deg": 57.08400543046772,
   "game_test": "NOT_TESTED",
   "note": "Original upper-body pose candidate; requires animation script dispatch and engine test."
 }
