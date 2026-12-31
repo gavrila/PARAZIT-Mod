@@ -1,7 +1,6 @@
 // Included once by g_cmds.cpp. 4.2.0 server-authoritative gameplay.
 #include <bgame/parazit_tactical_icon_rules.h>
 #include <bgame/parazit_420_rules.h>
-#include <algorithm>
 namespace p420 = parazit_tactical;
 namespace p42 = parazit_420;
 namespace {
@@ -667,7 +666,7 @@ void G_420BatHit(gentity_t *e) {
     const int speed=C420("g_parazitBaseballBatAttackSpeed",50,200);
     const int cooldown=p42::ClampInt(configured*100/speed,p42::BatCooldownMinMs,p42::BatCooldownMaxMs);
     cl.pers.parazitBatNext=level.time+cooldown;
-    cl.ps.weaponTime=(std::max)(cl.ps.weaponTime,cooldown);
+    cl.ps.weaponTime=(cl.ps.weaponTime>cooldown?cl.ps.weaponTime:cooldown);
     cl.pers.parazitBatStrikeAt=level.time+p42::BatContactMs;
     cl.pers.parazitBatWhooshAt=level.time+p42::BatWindupMs;
     cl.ps.powerups[PW_OPS_DISGUISED]=0;
@@ -735,7 +734,7 @@ void G_420BatThrow(gentity_t *e) {
     const int cooldown=C420("g_parazitBaseballBatThrowCooldown",p42::BatThrowMinCooldownMs,p42::BatThrowMaxCooldownMs);
     cl.pers.parazitBatThrowNext=level.time+cooldown;
     cl.pers.parazitBatThrowAt=level.time+p42::BatThrowWindupMs;
-    cl.ps.weaponTime=(std::max)(cl.ps.weaponTime,p42::BatThrowWindupMs);
+    cl.ps.weaponTime=(cl.ps.weaponTime>p42::BatThrowWindupMs?cl.ps.weaponTime:p42::BatThrowWindupMs);
     cl.ps.powerups[PW_OPS_DISGUISED]=0;
     if(cl.pers.character && cl.pers.character->animModelInfo)
         BG_AnimScriptEvent(&cl.ps,cl.pers.character->animModelInfo,ANIM_ET_DROPWEAPON,qfalse,qtrue);

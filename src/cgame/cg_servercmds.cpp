@@ -2668,14 +2668,14 @@ static void CG_ParazitProfileMetaCommand() {
         value[i] = strtoll(CG_Argv(i + 1), nullptr, 10);
         if (value[i] < 0) return;
     }
-    const int prestige = int(std::min<long long>(value[0], 99));
+    const int prestige = int((std::min)<long long>(value[0], 99));
     const int privacy = int(value[1] & 3);
-    const int assists = int(std::min<long long>(value[2], 1000000000));
-    const int bestStreak = int(std::min<long long>(value[3], 1000000));
-    const int bestMatchKills = int(std::min<long long>(value[4], 1000000));
-    const int bestKdX100 = int(std::min<long long>(value[5], 1000000));
+    const int assists = int((std::min)<long long>(value[2], 1000000000));
+    const int bestStreak = int((std::min)<long long>(value[3], 1000000));
+    const int bestMatchKills = int((std::min)<long long>(value[4], 1000000));
+    const int bestKdX100 = int((std::min)<long long>(value[5], 1000000));
     const unsigned int bits = static_cast<unsigned int>(value[6] & 0x1ff);
-    const int earned = int(std::min<long long>(value[7], 99));
+    const int earned = int((std::min)<long long>(value[7], 99));
     int unlocked = 0;
     for (unsigned int mask = bits; mask; mask &= mask - 1) ++unlocked;
     trap_Cvar_Set("ui_parazitProfilePrestige", earned > prestige

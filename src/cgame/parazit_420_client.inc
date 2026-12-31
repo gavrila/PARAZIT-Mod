@@ -1,6 +1,5 @@
 #include <bgame/parazit_tactical_icon_rules.h>
 #include <bgame/parazit_420_rules.h>
-#include <algorithm>
 #include <cstdlib>
 namespace p420 = parazit_tactical;
 namespace p42 = parazit_420;
@@ -47,7 +46,8 @@ void CG_420Draw() {
     if(!cg.snap||!cg_parazitTacticalIcons.integer||!CG_420Enabled("g_parazitTacticalIcons")||cg.time>=until420||cg.intermissionStarted||cg.showGameView||cg.cameraMode||cg.demoPlayback||cg.mvTotalClients)return;
     const auto &ps=cg.snap->ps;
     if(ps.clientNum!=cg.clientNum||ps.pm_type!=PM_NORMAL||ps.stats[STAT_HEALTH]<=0||(ps.pm_flags&(PMF_LIMBO|PMF_FOLLOW)))return;
-    const float size=float(std::clamp(cg_parazitTacticalIconSize.integer,16,48));
+    const int sizeInt=cg_parazitTacticalIconSize.integer<16?16:(cg_parazitTacticalIconSize.integer>48?48:cg_parazitTacticalIconSize.integer);
+    const float size=float(sizeInt);
     const float sw=Ccg_WideX(SCREEN_WIDTH);
     float usedX[p42::TacticalMarkerMaxPerViewer],usedY[p42::TacticalMarkerMaxPerViewer];int used=0;
     int drawnSender[p42::TacticalMarkerMaxPerViewer],drawnIcon[p42::TacticalMarkerMaxPerViewer],drawn=0;

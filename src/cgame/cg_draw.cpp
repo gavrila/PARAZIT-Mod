@@ -1,5 +1,3 @@
-#include <bgame/parazit_ai_hud.h>
-#include <bgame/parazit_dual.h>
 // cg_draw.c -- draw all of the graphical elements during
 // active (after loading) gameplay
 
@@ -41,6 +39,8 @@
 #include <game/parazit_camera_rules.h>
 #include <cgame/parazit_client_perf.h>
 #include <bgame/parazit_arsenal.h>
+#include <bgame/parazit_ai_hud.h>
+#include <bgame/parazit_dual.h>
 
 #define STATUSBARHEIGHT 452
 char* BindingFromName(const char *cvar);
