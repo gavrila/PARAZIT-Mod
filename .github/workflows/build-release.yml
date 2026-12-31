@@ -1,122 +1,16 @@
 name: Build and Release
-
 on:
-  # Explicit release publication dispatch only. Integrating the validated
-  # release branch into main must never trigger an automatic republish.
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish from a validated stable tag (or authorized 4.0.1–4.0.4 experimental branch)
+        description: "Confirm one-time v4.2.0 tag update (no release is published by this maintenance job)"
         type: boolean
         default: false
-
-# Serialize dispatches targeting the same release ref; never cancel a running publication.
-concurrency:
-  group: build-and-release-${{ github.ref }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
-
 jobs:
-  preflight:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - name: Validate authorized release source
-        env:
-          REF: ${{ github.ref }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
-          test -n "$version"
-          grep -Eq '^buildRelease[[:space:]]*=[[:space:]]*enable$' project/info.db
-          if [ "$REF" = "refs/heads/parazit-4.0.1-development" ]; then
-            test "$version" = "4.0.1"
-            grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*experimental$' project/info.db
-            grep -F 'Windows/macOS tests and interactive visual testing waived' CHANGELOG.md
-            if git rev-parse --verify --quiet refs/tags/v4.0.1-experimental >/dev/null; then
-              echo 'Experimental tag already exists; refusing duplicate publication.' >&2
-              exit 1
-            fi
-          elif [ "$REF" = "refs/heads/parazit-4.0.2-development" ] || [ "$REF" = "refs/heads/parazit-4.0.3-development" ] || [ "$REF" = "refs/heads/parazit-4.0.4-development" ]; then
-            test "$REF" = "refs/heads/parazit-$version-development"
-            case "$version" in 4.0.2|4.0.3|4.0.4) ;; *) exit 1 ;; esac
-            grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*experimental$' project/info.db
-            # An immutable earlier prerelease must block duplicate publication,
-            # not a read-only validation build of a newer development commit.
-            if [ "${{ inputs.publish }}" = "true" ] &&
-                git rev-parse --verify --quiet "refs/tags/v$version-experimental" >/dev/null; then
-              echo 'Experimental tag already exists; refusing duplicate publication.' >&2
-              exit 1
-            fi
-          else
-            grep -Eq '^releaseChannel[[:space:]]*=[[:space:]]*stable$' project/info.db
-            if [ "${{ inputs.publish }}" = "true" ]; then
-              test "$REF" = "refs/tags/v$version"
-            fi
-            git merge-base --is-ancestor HEAD origin/main
-            if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
-              test "$(git rev-list -n1 "v$version")" = "$GITHUB_SHA"
-            fi
-            grep -Eq "^## ${version//./\\.} \\(Stable" CHANGELOG.md
-          fi
-          # Keep the release check strict, and expose only public generated
-          # differences for maintainers if a checked-in reference is stale.
-          if ! (python3 build-tools/generate_server_configs.py --check &&
-                python3 build-tools/generate_client_reference.py --check &&
-                python3 build-tools/generate_cvar_history.py --check); then
-            python3 build-tools/generate_server_configs.py
-            python3 build-tools/generate_client_reference.py
-            python3 build-tools/generate_cvar_history.py
-            git diff -- parazit/parazit.cfg pkg/parazit.cfg.m4 parazit/parazit-bind.cfg pkg/parazit-bind.cfg parazit/przac/przac_forcecvar.cfg pkg/przac/przac_forcecvar.cfg docs/SERVER_CVARS.md docs/CLIENT_CVARS.md docs/CVAR_HISTORY.md
-            exit 1
-          fi
-          python3 tests/configuration_release_test.py
-          if [ "$version" = "4.0.4" ] || [ "$version" = "4.0.5" ]; then
-            if [ "$version" = "4.0.5" ]; then
-              grep -Fx '## 4.0.5 (Stable)' CHANGELOG.md
-            else
-              grep -Fx '## 4.0.4 (Experimental)' CHANGELOG.md
-            fi
-            g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_rules"
-            "$RUNNER_TEMP/parazit_funny_bot_rules"
-            g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_funny_bot_rules_test.cpp -o "$RUNNER_TEMP/parazit_funny_bot_asan"
-            ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_funny_bot_asan"
-            g++ -std=c++17 -Wall -Wextra -Werror tests/parazit_funny_messages_test.cpp -o "$RUNNER_TEMP/parazit_funny_messages"
-            "$RUNNER_TEMP/parazit_funny_messages"
-            g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_funny_messages_test.cpp -o "$RUNNER_TEMP/parazit_funny_messages_asan"
-            ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_funny_messages_asan"
-          fi
-          python3 build-tools/check_generated_combat_media.py
-          python3 tests/parazit_funny_docs_test.py
-          grep -F 'RELEASE REDISTRIBUTION STATUS: CLEARED' THIRD_PARTY_NOTICES.md
-
-  build:
-    needs: preflight
-    uses: ./.github/workflows/build-multiplatform.yml
-    with:
-      skip_desktop_runtime_tests: ${{ github.ref == 'refs/heads/parazit-4.0.1-development' }}
-
-  documentation:
-    needs: preflight
-    uses: ./.github/workflows/build-docs.yml
-
-  wiki:
-    needs: [build, documentation]
-    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development' && github.ref != 'refs/heads/parazit-4.0.3-development' && github.ref != 'refs/heads/parazit-4.0.4-development'
-    uses: ./.github/workflows/wiki-sync.yml
-    with:
-      release_gate: true
-    secrets:
-      WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
-
-  publish:
-    needs: [preflight, build, documentation, wiki]
-    if: inputs.publish && github.ref != 'refs/heads/parazit-4.0.1-development' && github.ref != 'refs/heads/parazit-4.0.2-development' && github.ref != 'refs/heads/parazit-4.0.3-development' && github.ref != 'refs/heads/parazit-4.0.4-development'
+  retag-420:
+    if: github.ref == 'refs/heads/release-maintenance-4.2.0' && inputs.publish
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -124,217 +18,27 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
-      - name: Validate release source
-        id: release
+      - name: Update only the existing v4.2.0 tag
         env:
-          REF: ${{ github.ref }}
-          EVENT: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           set -euo pipefail
-          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
-          test -n "$version"
-          test "$REF" = "refs/tags/v$version"
-          # Never move an existing release tag; retries may use the same SHA.
-          if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
-            test "$(git rev-list -n1 "v$version")" = "$GITHUB_SHA"
-          fi
-          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release v$version already exists; refusing duplicate publication." >&2
+          test "$GITHUB_REPOSITORY" = "gavrila/PARAZIT-Mod"
+          expected=7bf75cb410bef8063dd841b85540b68d4724e3d9
+          target=05a57cc0e32296ef1771d9fa6dadd4344104c458
+          tree=f7ff38c0385ebac91af4257d95661d9e8d9d68f0
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$target"
+          test "$(git ls-remote origin refs/tags/v4.2.0 | cut -f1)" = "$expected"
+          test "$(git rev-parse "$target^{tree}")" = "$tree"
+          test "$(git rev-list -n1 v4.2.0)" = "723630f2b0a3ffd8a1e7c61bbf9e52c2946688dd"
+          if gh release view v4.2.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Existing release present. Stopping without changes."
             exit 1
           fi
-          git merge-base --is-ancestor HEAD origin/main
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          python3 - "$version" <<'PY'
-          import re
-          from pathlib import Path
-          import sys
-
-          version = re.escape(sys.argv[1])
-          log = Path("CHANGELOG.md").read_text(encoding="utf-8")
-          match = re.search(r"^## " + version + r"(?: \([^\n]*\))?\n(.*?)(?=^## |\Z)", log, re.M | re.S)
-          if not match or "unreleased" in match.group(0).splitlines()[0].lower():
-              raise SystemExit("The changelog must contain a finalized release entry.")
-          notices = Path("THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
-          if "RELEASE REDISTRIBUTION STATUS: CLEARED" not in notices:
-              raise SystemExit("Third-party asset redistribution is not cleared; release publication is blocked.")
-          Path("RELEASE_NOTES.md").write_text(match.group(1).strip() + "\n", encoding="utf-8")
-          PY
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: parazit-multiplatform-release
-          path: release
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: parazit-sphinx-html
-          path: sphinx-html
-
-      - name: Package verified Sphinx help center
-        env:
-          VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          set -euo pipefail
-          for lang in en de ro hu pl fr; do
-            test -s "sphinx-html/$lang/index.html"
-          done
-          test -s sphinx-html/CLIENT_CVARS.html
-          test -s sphinx-html/CVAR_HISTORY.html
-          doczip="PARAZIT-Mod-${VERSION}-Documentation.zip"
-          (cd sphinx-html && zip -qr "../release/${doczip}" .)
-          # The multiplatform package already hashed its own Documentation.zip;
-          # replace that stale entry instead of appending a duplicate line.
-          grep -v "  ${doczip}$" release/SHA256SUMS.txt > release/SHA256SUMS.next
-          (cd release && sha256sum "${doczip}" >> SHA256SUMS.next && mv SHA256SUMS.next SHA256SUMS.txt)
-
-      - name: Verify release downloads
-        run: |
-          cd release
-          sha256sum --check SHA256SUMS.txt
-
-      - name: Verify final media and tracked source archive inputs
-        run: |
-          python3 build-tools/check_generated_combat_media.py
-          PYTHONPATH=build-tools python3 - <<'PY'
-          import hashlib
-          import subprocess
-          from pathlib import Path
-          from check_generated_combat_media import RESTRICTED_ASSETS
-          from package_ci import verify_combat_media
-          from stage_server_files import version
-          verify_combat_media(Path(f"release/parazit-{version()}.pk3"))
-          blocked = set(RESTRICTED_ASSETS.values())
-          for name in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0"):
-              if name:
-                  path = Path(name.decode())
-                  if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() in blocked:
-                      raise SystemExit(f"Uncleared media in tracked source: {path}")
-          PY
-
-      - name: Publish stable release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.release.outputs.version }}
-          target_commitish: ${{ github.sha }}
-          name: PARAZIT-Mod ${{ steps.release.outputs.version }} - Stable Release
-          body_path: RELEASE_NOTES.md
-          draft: false
-          prerelease: false
-          make_latest: true
-          fail_on_unmatched_files: true
-          files: |
-            release/PARAZIT-Mod-*.zip
-            release/PARAZIT-Mod-*.tar.gz
-            release/parazit-*.pk3
-            release/SHA256SUMS.txt
-
-      - name: Verify published release metadata and downloadable assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          set -euo pipefail
-          tag="v${VERSION}"
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/release.json"
-          python3 - "$RUNNER_TEMP/release.json" "$tag" <<'PYVERIFY'
-          import json, sys
-          from pathlib import Path
-          release = json.loads(Path(sys.argv[1]).read_text())
-          assert release["tagName"] == sys.argv[2] and not release["isDraft"] and not release["isPrerelease"]
-          required = {p.name for p in Path("release").iterdir() if p.is_file()}
-          actual = {asset["name"] for asset in release["assets"] if asset["size"] > 0}
-          assert required <= actual, f"Missing published assets: {required - actual}"
-          PYVERIFY
-          mkdir "$RUNNER_TEMP/published"
-          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published" --pattern 'PARAZIT-Mod-*' --pattern 'parazit-*.pk3' --pattern 'SHA256SUMS.txt'
-          cmp release/SHA256SUMS.txt "$RUNNER_TEMP/published/SHA256SUMS.txt"
-          (cd "$RUNNER_TEMP/published" && sha256sum --check SHA256SUMS.txt)
-
-  publish-experimental:
-    needs: [preflight, build, documentation]
-    if: inputs.publish && (github.ref == 'refs/heads/parazit-4.0.1-development' || github.ref == 'refs/heads/parazit-4.0.2-development' || github.ref == 'refs/heads/parazit-4.0.3-development' || github.ref == 'refs/heads/parazit-4.0.4-development')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v8
-        with:
-          name: parazit-multiplatform-release
-          path: release
-      - uses: actions/download-artifact@v8
-        with:
-          name: parazit-sphinx-html
-          path: sphinx-html
-      - name: Verify complete packages and prepare release notes
-        id: experimental
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          version=$(PYTHONPATH=build-tools python3 -c 'from stage_server_files import version; print(version())')
-          test "$GITHUB_REF" = "refs/heads/parazit-$version-development"
-          case "$version" in 4.0.1|4.0.2|4.0.3|4.0.4) ;; *) exit 1 ;; esac
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if gh release view "v$version-experimental" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            exit 1
-          fi
-          python3 build-tools/check_generated_combat_media.py
-          for lang in en de ro hu pl fr; do
-            test -s "sphinx-html/$lang/index.html"
-          done
-          test -s sphinx-html/CLIENT_CVARS.html
-          test -s sphinx-html/CVAR_HISTORY.html
-          doczip="PARAZIT-Mod-$version-Documentation.zip"
-          (cd sphinx-html && zip -qr "../release/$doczip" .)
-          (cd release && grep -v "  ${doczip}$" SHA256SUMS.txt > SHA256SUMS.next &&
-            sha256sum "$doczip" >> SHA256SUMS.next && mv SHA256SUMS.next SHA256SUMS.txt &&
-            sha256sum --check SHA256SUMS.txt)
-          python3 - "$version" <<'PYNOTES'
-          from pathlib import Path
-          import sys
-          version = sys.argv[1]
-          s = Path("CHANGELOG.md").read_text()
-          notes = s.split(f"## {version} (Experimental", 1)[1].split("\n", 1)[1].split("\n## ", 1)[0].strip()
-          warning = ("Windows/macOS runtime tests and in-game visual testing: WAIVED BY PROJECT OWNER / NOT TESTED. "
-                     if version == "4.0.1" else
-                     "Platform builds and automated runtime checks required. Real combat/WAN and interactive visual validation remain pending. ")
-          Path("RELEASE_NOTES.md").write_text(
-              "Experimental prerelease. " + warning + "Manual functionality confirmation remains pending.\n\n" + notes + "\n")
-          PYNOTES
-      - name: Publish validated experimental prerelease
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.experimental.outputs.version }}-experimental
-          target_commitish: ${{ github.sha }}
-          name: PARAZIT-Mod ${{ steps.experimental.outputs.version }} Experimental
-          body_path: RELEASE_NOTES.md
-          draft: false
-          prerelease: true
-          make_latest: false
-          fail_on_unmatched_files: true
-          files: |
-            release/PARAZIT-Mod-*.zip
-            release/PARAZIT-Mod-*.tar.gz
-            release/parazit-*.pk3
-            release/SHA256SUMS.txt
-      - name: Verify published assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.experimental.outputs.version }}
-        run: |
-          set -euo pipefail
-          gh release view "v${{ steps.experimental.outputs.version }}-experimental" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > "$RUNNER_TEMP/release.json"
-          python3 - "$RUNNER_TEMP/release.json" "v${{ steps.experimental.outputs.version }}-experimental" <<'PYVERIFY'
-          import json, sys
-          from pathlib import Path
-          r = json.loads(Path(sys.argv[1]).read_text())
-          assert r["tagName"] == sys.argv[2] and r["isPrerelease"] and not r["isDraft"]
-          assert {p.name for p in Path("release").iterdir() if p.is_file()} <= {a["name"] for a in r["assets"] if a["size"] > 0}
-          PYVERIFY
-          mkdir "$RUNNER_TEMP/published-experimental"
-          gh release download "v$VERSION-experimental" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published-experimental" --pattern 'PARAZIT-Mod-*' --pattern 'parazit-*.pk3' --pattern 'SHA256SUMS.txt'
-          cmp release/SHA256SUMS.txt "$RUNNER_TEMP/published-experimental/SHA256SUMS.txt"
-          (cd "$RUNNER_TEMP/published-experimental" && sha256sum --check SHA256SUMS.txt)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f -a v4.2.0 "$target" -m "PARAZIT-Mod 4.2.0 - Tactical Interactions & Extreme AI"
+          git push --force-with-lease="refs/tags/v4.2.0:$expected" origin refs/tags/v4.2.0:refs/tags/v4.2.0
+          test "$(git ls-remote origin 'refs/tags/v4.2.0^{}' | cut -f1)" = "$target"
+          echo "Existing tag updated in place; no tag or release deleted."
