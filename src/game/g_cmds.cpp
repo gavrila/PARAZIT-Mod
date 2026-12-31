@@ -676,7 +676,7 @@ void G_TeamDataForString( const char* teamstr, int clientNum, team_t* team, spec
 SetTeam
 =================
 */
-qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons, int arsenalId ) {
+qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons, int arsenalId, int dualId2 ) {
 	team_t				team, oldTeam;
 	gclient_t			*client;
 	int					clientNum;
@@ -852,7 +852,7 @@ qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t
 	}
 
 	if( setweapons ) {
-		G_SetClientWeapons( ent, w1, w2, qfalse, arsenalId );
+		G_SetClientWeapons( ent, w1, w2, qfalse, arsenalId, dualId2 );
 	}
 
 	// get and distribute relevent paramters
@@ -1321,7 +1321,7 @@ qboolean G_IsWeaponDisabled( gentity_t* ent, weapon_t weapon, qboolean quiet ) {
 	return qfalse;
 }
 
-void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient, int arsenalId ) {
+void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient, int arsenalId, int dualId2 ) {
 	qboolean changed = qfalse;
 	auto &session = ent->client->sess;
 	const bool arsenalAllowed = BG_ArsenalNeedsVariantSelection(w1) &&
@@ -1335,14 +1335,25 @@ void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean upda
 		changed = qtrue;
 	}
 
-	// PARAZIT 4.2.0 Dual Weapons: the shared 5th selection argument is a
-	// logical variant ID (no new wire weapon IDs).
+	// PARAZIT 4.2.0 Dual Weapons: logical variant selected in the Limbo
+	// SECONDARY (slot 2) weapon list; legacy 5th-arg primary dual still accepted.
 	{
-		const parazit::dual::Variant dualV = parazit::dual::variantForIdAndWeapon(arsenalId, w1);
-		const bool dualAllowed = dualV != parazit::dual::Variant::None && !primaryDisabled &&
-			parazit::dual::serverVariantAllowed(ent, parazit::dual::variantId(dualV),
-				session.sessionTeam, session.latchPlayerType, true);
-		const int latchedDual = dualAllowed ? parazit::dual::variantId(dualV) : 0;
+		using namespace parazit::dual;
+		Variant dualV = variantForIdAndWeapon(dualId2, w2);
+		bool fromSecondary = dualV != Variant::None;
+		if (!fromSecondary) {
+			dualV = variantForIdAndWeapon(dualId2, w1);
+			if (dualV != Variant::None) fromSecondary = false;
+		}
+		if (dualV == Variant::None && arsenalId) {
+			dualV = variantForIdAndWeapon(arsenalId, w2);
+			if (dualV != Variant::None) fromSecondary = true;
+			else dualV = variantForIdAndWeapon(arsenalId, w1);
+		}
+		const bool dualAllowed = dualV != Variant::None &&
+			(fromSecondary || !primaryDisabled) &&
+			serverVariantAllowed(ent, variantId(dualV), session.sessionTeam, session.latchPlayerType, true);
+		const int latchedDual = dualAllowed ? variantId(dualV) : 0;
 		if (session.latchDualVariant != latchedDual) {
 			session.latchDualVariant = latchedDual;
 			changed = qtrue;
@@ -1386,7 +1397,7 @@ Cmd_Team_f
 void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	char		s[MAX_TOKEN_CHARS];
 	char		ptype[4];
-	char		weap[4], weap2[4], variant[MAX_TOKEN_CHARS];
+	char		weap[4], weap2[4], variant[MAX_TOKEN_CHARS], variant2[MAX_TOKEN_CHARS];
 	weapon_t	w, w2;
 
 	if ( trap_Argc() < 2 ) {
@@ -1417,13 +1428,18 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 	trap_Argv( 3, weap,		sizeof( weap	));
 	trap_Argv( 4, weap2,	sizeof( weap2	));
 	trap_Argv( 5, variant, sizeof(variant));
+	trap_Argv( 6, variant2, sizeof(variant2));
 
 	w =		(weapon_t)atoi( weap );
 	w2 =	(weapon_t)atoi( weap2 );
-	// 4.2.0: the optional 5th field selects a logical dual variant for the
-	// base primary weapon; legacy arsenal IDs remain untouched.
-	const int dualId = parazit::dual::parseVariantArg(variant, static_cast<int>(w));
-	const int arsenalId = dualId ? dualId : BG_ParseArsenalId(variant);
+	// 4.2.0: 5th field = primary arsenal variant (legacy dual primary also
+	// accepted); 6th field = logical Dual Weapons variant for the slot-2
+	// secondary selection (base weapon in weap2).
+	const int dualIdSec = parazit::dual::parseVariantArg(variant2, static_cast<int>(w2));
+	int dualIdPrim = parazit::dual::parseVariantArg(variant, static_cast<int>(w));
+	if (!dualIdPrim) dualIdPrim = parazit::dual::parseVariantArg(variant, static_cast<int>(w2));
+	const int dualIdLegacy = dualIdPrim;
+	const int arsenalId = dualIdPrim ? 0 : BG_ParseArsenalId(variant);
 
 	ent->client->sess.latchPlayerType =	atoi( ptype );
 	if( ent->client->sess.latchPlayerType < PC_SOLDIER || ent->client->sess.latchPlayerType > PC_COVERTOPS ) {
@@ -1441,8 +1457,8 @@ void Cmd_Team_f( gentity_t *ent, unsigned int dwCommand, qboolean fValue ) {
 		w = WP_PARAZIT_BAT;
 	}
 
-	if( !SetTeam( ent, s, qfalse, w, w2, qtrue, arsenalId ) ) {
-		G_SetClientWeapons( ent, w, w2, qtrue, arsenalId );
+	if( !SetTeam( ent, s, qfalse, w, w2, qtrue, arsenalId, dualIdSec ) ) {
+		G_SetClientWeapons( ent, w, w2, qtrue, arsenalId, dualIdSec ? dualIdSec : dualIdLegacy );
 	}
 }
 

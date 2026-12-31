@@ -1146,19 +1146,6 @@ static bool G_IsPrimaryWeapon(const gclient_t *client, weapon_t weapnum) {
 		const int mask = (int)trap_Cvar_VariableIntegerValue("g_parazitBaseballBatClasses");
 		return (mask & (1 << classnum)) != 0;
 	}
-	// PARAZIT 4.2.0 Dual Weapons: with g_parazitDualAllClasses the selected
-	// logical dual variant allows any class for its base weapon (team and
-	// server caps still enforced by variant policy and weapon restriction code).
-	{
-		const parazit::dual::Variant dv = parazit::dual::variantForBaseWeapon(weapnum);
-		if (dv != parazit::dual::Variant::None && client &&
-		    client->sess.latchDualVariant == parazit::dual::variantId(dv) &&
-		    parazit::dual::serverPolicy().allClasses &&
-		    parazit::dual::serverVariantEligible(parazit::dual::variantId(dv), teamnum, classnum)) {
-			return true;
-		}
-	}
-
 	if (classnum != PC_COVERTOPS) {
 		switch (weapnum) {
 		case WP_MP40:
@@ -1353,7 +1340,9 @@ qboolean _SetSoldierSpawnWeapons(gclient_t *client)
         weapon_t w2 = (weapon_t)client->sess.latchPlayerWeapon2;
 
         // Make sure they can use it
-        if (!G_IsSecondaryWeapon(client, w2)) {
+        const parazit::dual::Variant dualSecondary =
+            parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, static_cast<int>(w2));
+        if (dualSecondary == parazit::dual::Variant::None && !G_IsSecondaryWeapon(client, w2)) {
             w2 = G_DefaultSecondaryWeapon(client);
         }
 
@@ -1422,7 +1411,9 @@ qboolean _SetMedicSpawnWeapons(gclient_t *client)
     weapon_t w2 = (weapon_t)client->sess.latchPlayerWeapon2;
 
     // Make sure they can use it
-    if (!G_IsSecondaryWeapon(client, w2)) {
+    const parazit::dual::Variant dualSecondary =
+        parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, static_cast<int>(w2));
+    if (dualSecondary == parazit::dual::Variant::None && !G_IsSecondaryWeapon(client, w2)) {
         w2 = G_DefaultSecondaryWeapon(client);
     }
 
@@ -1487,7 +1478,9 @@ qboolean _SetEngineerSpawnWeapons(gclient_t *client)
     weapon_t w2 = (weapon_t)client->sess.latchPlayerWeapon2;
 
     // Make sure they can use it
-    if (!G_IsSecondaryWeapon(client, w2)) {
+    const parazit::dual::Variant dualSecondary =
+        parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, static_cast<int>(w2));
+    if (dualSecondary == parazit::dual::Variant::None && !G_IsSecondaryWeapon(client, w2)) {
         w2 = G_DefaultSecondaryWeapon(client);
     }
 
@@ -1544,7 +1537,9 @@ qboolean _SetFieldOpSpawnWeapons(gclient_t *client)
     weapon_t w2 = (weapon_t)client->sess.latchPlayerWeapon2;
 
     // Make sure they can use it
-    if (!G_IsSecondaryWeapon(client, w2)) {
+    const parazit::dual::Variant dualSecondary =
+        parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, static_cast<int>(w2));
+    if (dualSecondary == parazit::dual::Variant::None && !G_IsSecondaryWeapon(client, w2)) {
         w2 = G_DefaultSecondaryWeapon(client);
     }
 
@@ -1621,7 +1616,9 @@ qboolean _SetCovertSpawnWeapons(gclient_t *client)
     weapon_t w3 = WP_NONE;
 
         // Make sure they can use it
-    if (!G_IsSecondaryWeapon(client, w2)) {
+    const parazit::dual::Variant dualSecondary =
+        parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, static_cast<int>(w2));
+    if (dualSecondary == parazit::dual::Variant::None && !G_IsSecondaryWeapon(client, w2)) {
         w2 = G_DefaultSecondaryWeapon(client);
         if (!BG_IsAkimboWeapon(w2))
             w3 = (client->sess.sessionTeam == TEAM_AXIS) ? WP_LUGER : WP_COLT;
@@ -1778,7 +1775,8 @@ void SetWolfSpawnWeapons( gclient_t *client )
 	// from the selected logical variant using the stock launcher/SMG ammo pool.
 	{
 		using namespace parazit::dual;
-		Variant dv = variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon);
+		Variant dv = variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon2);
+		if (dv == Variant::None) dv = variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon);
 		bool dualOk = dv != Variant::None &&
 			COM_BitCheck(client->ps.weapons, baseWeapon(dv)) &&
 			serverVariantEligible(variantId(dv), client->sess.sessionTeam, client->sess.playerType);
@@ -2238,12 +2236,12 @@ void ClientUserinfoChanged( int clientNum ) {
             if (len >= maxLen) len = maxLen - 1;
         }
         if (client->sess.latchDualVariant &&
-            parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, client->sess.latchPlayerWeapon) != parazit::dual::Variant::None) {
+            (parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, client->sess.latchPlayerWeapon2) != parazit::dual::Variant::None || parazit::dual::variantForIdAndWeapon(client->sess.latchDualVariant, client->sess.latchPlayerWeapon) != parazit::dual::Variant::None)) {
             len += snprintf(csStr + len, maxLen - len, "\\ld\\%d", client->sess.latchDualVariant);
             if (len >= maxLen) len = maxLen - 1;
         }
         if (client->sess.playerDualVariant &&
-            parazit::dual::variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon) != parazit::dual::Variant::None) {
+            (parazit::dual::variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon2) != parazit::dual::Variant::None || parazit::dual::variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon) != parazit::dual::Variant::None)) {
             len += snprintf(csStr + len, maxLen - len, "\\du\\%d", client->sess.playerDualVariant);
             if (len >= maxLen) len = maxLen - 1;
         }
@@ -3427,18 +3425,17 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 		{
 			using namespace parazit::dual;
 			if (client->sess.latchDualVariant) {
-				const Variant dv = variantForIdAndWeapon(client->sess.latchDualVariant, client->sess.playerWeapon);
+				Variant dv = variantForIdAndWeapon(client->sess.latchDualVariant, client->sess.latchPlayerWeapon2);
+				if (dv == Variant::None) dv = variantForIdAndWeapon(client->sess.latchDualVariant, client->sess.playerWeapon);
 				if (dv == Variant::None ||
 				    !serverVariantAllowed(ent, variantId(dv), client->sess.sessionTeam, client->sess.playerType, true)) {
 					client->sess.latchDualVariant = 0;
 					update = qtrue;
 				}
 			}
-			if (client->sess.playerWeapon != client->sess.latchPlayerWeapon) {
-				client->sess.latchDualVariant = 0;
-			}
 			client->sess.playerDualVariant = client->sess.latchDualVariant;
 			if (client->sess.playerDualVariant &&
+			    variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon2) == Variant::None &&
 			    variantForIdAndWeapon(client->sess.playerDualVariant, client->sess.playerWeapon) == Variant::None) {
 				client->sess.playerDualVariant = 0;
 				client->sess.latchDualVariant = 0;

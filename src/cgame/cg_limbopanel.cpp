@@ -1165,10 +1165,12 @@ qboolean CG_LimboPanel_MinusButton_KeyDown( panel_button_t* button, int key ) {
 }
 
 static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant = nullptr);
+static weapon_t CG_LimboPanel_SecondaryWeapon(int number, int *variant = nullptr);
 
 static int CG_LimboPanel_ArsenalForCard(int number, int slot) {
 	int variant = 0;
 	if (slot == 1) CG_LimboPanel_PrimaryWeapon(number, &variant);
+	else CG_LimboPanel_SecondaryWeapon(number, &variant);
 	return variant;
 }
 
@@ -1214,11 +1216,8 @@ void CG_LimboPanel_SendSetupMsg( qboolean forceteam ) {
 	}
 
 	const int variant = CG_LimboPanel_ArsenalForCard(cgs.ccSelectedWeapon, 1);
-	if (variant) {
-		trap_SendClientCommand(va("team %s %i %i %i %i\n", str, CG_LimboPanel_GetClass(), weap1, weap2, variant));
-	} else {
-		trap_SendClientCommand(va("team %s %i %i %i\n", str, CG_LimboPanel_GetClass(), weap1, weap2));
-	}
+	const int dual2 = CG_LimboPanel_ArsenalForCard(cgs.ccSelectedWeapon2, 0);
+	trap_SendClientCommand(va("team %s %i %i %i %i %i\n", str, CG_LimboPanel_GetClass(), weap1, weap2, variant, dual2));
 
 	if( forceteam ) {
 		CG_EventHandling( CGAME_EVENT_NONE, qfalse );
@@ -1241,7 +1240,9 @@ void CG_LimboPanel_SendSetupMsg( qboolean forceteam ) {
 	{
 		weaponType_t* wt = WM_FindWeaponTypeForWeapon( weap1 );
 		const char *chosenName = nullptr;
-		if (variant) {
+		if (dual2) {
+			chosenName = parazit::dual::displayName(parazit::dual::variantFromId(dual2));
+		} else if (variant) {
 			if (parazit::dual::variantForIdAndWeapon(variant, static_cast<int>(weap1)) != parazit::dual::Variant::None)
 				chosenName = parazit::dual::displayName(parazit::dual::variantFromId(variant));
 			else if (const auto *arsenal = BG_ArsenalDefinition(variant)) chosenName = arsenal->displayName;
@@ -2568,10 +2569,17 @@ void CG_LimboPanel_Setup( void ) {
 		for (i = 0; i < CG_LimboPanel_WeaponCount_ForSlot(1); ++i) {
 			const int cardVariant = CG_LimboPanel_ArsenalForCard(i, 1);
 			const bool variantMatch = BG_ArsenalNeedsVariantSelection(ci->latchedweapon)
-				? cardVariant == ci->latchedArsenalWeapon
-				: cardVariant == ci->latchedDualVariant;
+				? cardVariant == ci->latchedArsenalWeapon : cardVariant == 0;
 			if (CG_LimboPanel_GetWeaponForNumber(i, 1, qtrue) == ci->latchedweapon && variantMatch) {
 				cgs.ccSelectedWeapon = i;
+				break;
+			}
+		}
+		cgs.ccSelectedWeapon2 = 0;
+		for (i = 0; i < CG_LimboPanel_WeaponCount_ForSlot(0); ++i) {
+			const int cardVariant = CG_LimboPanel_ArsenalForCard(i, 0);
+			if (CG_LimboPanel_GetWeaponForNumber(i, 0, qtrue) == ci->secondaryweapon && cardVariant == ci->latchedDualVariant) {
+				cgs.ccSelectedWeapon2 = i;
 				break;
 			}
 		}
@@ -2886,16 +2894,54 @@ static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant) {
 		if (index == number) return WP_PARAZIT_BAT;
 		++index;
 	}
+	return WP_NONE;
+}
+
+static int CG_LimboPanel_StockSecondaryCount() {
+	if( (cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
+		if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) return 3;
+		return 2;
+	}
+	if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) return 2;
+	return 1;
+}
+
+static weapon_t CG_LimboPanel_SecondaryWeapon(int number, int *variant) {
+	if (variant) *variant = 0;
+	if (number < 0 || CG_LimboPanel_GetTeam() == TEAM_SPECTATOR) return WP_NONE;
+	const bg_playerclass_t *classInfo = CG_LimboPanel_GetPlayerClass();
+	if (!classInfo) return WP_NONE;
+	const int stock = CG_LimboPanel_StockSecondaryCount();
+	if (number < stock) {
+		if( (cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
+			const bool light = (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) != 0;
+			if (light && number == 2) return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
+			if (!light && number == 1) return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
+		}
+		if( cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY) ) {
+			if (number >= 1) {
+				if (CG_LimboPanel_GetClass() == PC_COVERTOPS)
+					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_AKIMBO_SILENCEDLUGER : WP_AKIMBO_SILENCEDCOLT;
+				return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_AKIMBO_LUGER : WP_AKIMBO_COLT;
+			}
+		}
+		if (number == 0) {
+			if (CG_LimboPanel_GetClass() == PC_COVERTOPS)
+				return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_SILENCER : WP_SILENCED_COLT;
+			return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_LUGER : WP_COLT;
+		}
+		return WP_NONE;
+	}
+	int index = number - stock;
 	for (int id = 1; id <= parazit::dual::MaxVariantId; ++id) {
 		const auto v = parazit::dual::variantFromId(id);
 		if (!CG_LimboPanel_DualEligible(v)) continue;
-		if (index == number) {
+		if (index == 0) {
 			if (variant) *variant = id;
 			return parazit::dual::baseWeapon(v);
 		}
-		++index;
+		--index;
 	}
-
 	return WP_NONE;
 }
 
@@ -2905,19 +2951,12 @@ int CG_LimboPanel_WeaponCount_ForSlot( int number ) {
 		while (CG_LimboPanel_PrimaryWeapon(count) != WP_NONE) ++count;
 		return count;
 	} else {
-		if( (cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
-			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
-				return 3;
-			} else {
-				return 2;
-			}
-		} else {
-			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
-				return 2;
-			} else {
-				return 1;
-			}
+		int count = CG_LimboPanel_StockSecondaryCount();
+		for (int id = 1; id <= parazit::dual::MaxVariantId; ++id) {
+			const auto v = parazit::dual::variantFromId(id);
+			if (CG_LimboPanel_DualEligible(v)) ++count;
 		}
+		return count;
 	}
 }
 
@@ -2967,37 +3006,7 @@ weapon_t CG_LimboPanel_GetWeaponForNumber( int number, int slot, qboolean ignore
 		
 		return weapon;
 	} else {
-		if( (cgs.clientinfo[cg.clientNum].skill[SK_HEAVY_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) && CG_LimboPanel_GetClass() == PC_SOLDIER ) {
-			if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
-				if( number == 2 ) {
-					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
-				}
-			} else {
-				if( number == 1 ) {
-					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_MP40 : WP_THOMPSON;
-				}
-			}
-		}
-
-		if( (cgs.clientinfo[cg.clientNum].skill[SK_LIGHT_WEAPONS] >= 4 || (cvars::bg_weapons.ivalue & SBW_UNLOCK_SECONDARY)) ) {
-			if( number >= 1 ) {
-				if( CG_LimboPanel_GetClass() == PC_COVERTOPS ) {
-					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_AKIMBO_SILENCEDLUGER : WP_AKIMBO_SILENCEDCOLT;
-				} else {
-					return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_AKIMBO_LUGER : WP_AKIMBO_COLT;
-				}
-			}
-		}
-
-		if( number == 0 ) {
-			if( CG_LimboPanel_GetClass() == PC_COVERTOPS ) {
-				return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_SILENCER : WP_SILENCED_COLT;
-			} else {
-				return CG_LimboPanel_GetTeam() == TEAM_AXIS ? WP_LUGER : WP_COLT;
-			}
-		}
-
-		return WP_NONE;
+		return CG_LimboPanel_SecondaryWeapon(number, nullptr);
 	}
 }
 

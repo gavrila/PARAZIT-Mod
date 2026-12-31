@@ -250,15 +250,16 @@ void CG_NewClientInfo( int clientNum ) {
 		const int id = BG_ParseArsenalId(v);
 		if (BG_ArsenalCarrier(id) == newInfo.latchedweapon) newInfo.latchedArsenalWeapon = id;
 	}
-	if (newInfo.dualVariant &&
-	    parazit::dual::baseWeapon(parazit::dual::variantFromId(newInfo.dualVariant)) != newInfo.weapon)
-		newInfo.dualVariant = 0;
-	if (newInfo.latchedDualVariant &&
-	    parazit::dual::baseWeapon(parazit::dual::variantFromId(newInfo.latchedDualVariant)) != newInfo.latchedweapon)
-		newInfo.latchedDualVariant = 0;
-
 	v = Info_ValueForKey( configstring, "sw" );
 	newInfo.secondaryweapon = atoi( v );
+	if (newInfo.dualVariant) {
+		const int base = parazit::dual::baseWeapon(parazit::dual::variantFromId(newInfo.dualVariant));
+		if (base != newInfo.weapon && base != newInfo.secondaryweapon) newInfo.dualVariant = 0;
+	}
+	if (newInfo.latchedDualVariant) {
+		const int base = parazit::dual::baseWeapon(parazit::dual::variantFromId(newInfo.latchedDualVariant));
+		if (base != newInfo.latchedweapon && base != newInfo.secondaryweapon) newInfo.latchedDualVariant = 0;
+	}
 
 	v = Info_ValueForKey( configstring, "ref" );
 	newInfo.refStatus = atoi( v );

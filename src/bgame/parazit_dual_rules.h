@@ -1,9 +1,11 @@
 #pragma once
-#include <algorithm>
 #include <array>
 #include <cstdint>
 
 namespace parazit::dual {
+inline int dmax(int a,int b){return a>b?a:b;}
+inline int dmin(int a,int b){return a<b?a:b;}
+inline int64_t dmin64(int64_t a,int64_t b){return a<b?a:b;}
 enum class Variant : uint8_t { None, MP40, Thompson, Sten, Kar98Grenade, CarbineGrenade };
 enum class Mode : uint8_t { Alternate, Simultaneous, Independent };
 enum Hand : uint8_t { Right = 1, Left = 2 };
@@ -65,17 +67,17 @@ inline bool invariant(const State& s, Profile p) {
 inline State fromAmmo(Profile p, int loaded, int reserve) {
     State s{};
     if (!valid(p)) return s;
-    loaded=(std::max)(0,loaded);
-    reserve=(std::max)(0,reserve);
-    s.clip[0]=(std::min)(p.clipCapacity,loaded);
-    s.clip[1]=(std::min)(p.clipCapacity,loaded-s.clip[0]);
+    loaded=dmax(0,loaded);
+    reserve=dmax(0,reserve);
+    s.clip[0]=dmin(p.clipCapacity,loaded);
+    s.clip[1]=dmin(p.clipCapacity,loaded-s.clip[0]);
     const int64_t remaining=int64_t(reserve)+loaded-s.clip[0]-s.clip[1];
-    s.reserve=int(std::min<int64_t>(p.reserveCapacity,remaining));
+    s.reserve=int(dmin64(int64_t(p.reserveCapacity),remaining));
     return s;
 }
 inline int addReserve(State& s, Profile p, int ammo) {
     if (!invariant(s,p) || ammo<=0) return 0;
-    const int added=(std::min)(ammo,p.reserveCapacity-s.reserve);
+    const int added=dmin(ammo,p.reserveCapacity-s.reserve);
     s.reserve+=added;
     return added;
 }
@@ -123,7 +125,7 @@ inline Event step(State& s, Profile p, Mode mode, Input in, int64_t now) {
                 unsigned i=s.nextHand==Right?0u:1u;
                 if (!ready(i) && ready(1-i)) i=1-i;
                 shot(i,pe);
-                if(e.fired) { s.nextHand=i==0?Left:Right; s.nextAlternate=now+(std::max)(1,p.shotIntervalMs/2); }
+                if(e.fired) { s.nextHand=i==0?Left:Right; s.nextAlternate=now+dmax(1,p.shotIntervalMs/2); }
             }
             break;
         case Mode::Simultaneous:
