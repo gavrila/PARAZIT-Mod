@@ -672,8 +672,6 @@ typedef struct {
 	int			latchPlayerWeapon2;	// Gordon: secondary weapon
 	int			latchArsenalWeapon;	// Validated logical ID of the requested primary.
 	int			playerArsenalWeapon;	// Logical ID of the active loadout, independent of drops.
-	int			latchDualVariant;	// 4.2.0 requested dual loadout variant (0 normal weapon).
-	int			playerDualVariant;	// 4.2.0 active dual loadout variant for this life.
 	int			ignoreClients[MAX_CLIENTS / (sizeof(int)*8)];
 	float		skillpoints[SK_NUM_SKILLS];		// Arnout: skillpoints
 	float		startskillpoints[SK_NUM_SKILLS];// Gordon: initial skillpoints at map beginning
@@ -765,17 +763,10 @@ typedef struct {
 	bool		constructionHudInfo;
 	bool		advancedHealthInfo;
 	bool		parazitRifleTest;
-    bool parazitBatSelected;
-    int parazitKickNext;
-    int parazitShoveNext;
-    int parazitBatNext;
-    int parazitBatStrikeAt;
-    int parazitBatWhooshAt;
-    int parazitBatCharges;
-    int parazitBatThrowNext;
-    int parazitBatThrowAt;
 	bool		parazitAutomatics;
 	weapon_stat_t arsenalStats[parazitArsenalSlotCount];
+    int parazitKickNext;
+    int parazitShoveNext;
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
 	int			teamVoteCount;		// to prevent people from constantly calling votes
@@ -1527,8 +1518,8 @@ void StopFollowing( gentity_t *ent );
 //void BroadcastTeamChange( gclient_t *client, int oldTeam );
 void G_TeamDataForString( const char* teamstr, int clientNum, team_t* team, spectatorState_t* sState, int* specClient );
 void G_globalFlagIndicator( void );
-qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons, int arsenalId = 0, int dualId2 = 0 );
-void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient, int arsenalId, int dualId2 = 0 );
+qboolean SetTeam( gentity_t* ent, const char* teamName, qboolean force, weapon_t w1, weapon_t w2, qboolean setweapons, int arsenalId = 0 );
+void G_SetClientWeapons( gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updateclient, int arsenalId );
 void Cmd_FollowCycle_f( gentity_t *ent, int dir );
 void Cmd_Kill_f( gentity_t *ent );
 void Cmd_SwapPlacesWithBot_f( gentity_t *ent, int botNum );
@@ -2104,20 +2095,15 @@ extern vmCvar_t		g_landminetimeout;
 
 extern vmCvar_t     g_parazitSandbags;
 extern vmCvar_t     g_parazitTacticalPing;
+extern vmCvar_t     g_parazitLastStand;
+extern vmCvar_t     g_parazitLastStandDuration;
 void G_420Reset();
 void G_420Frame();
 void G_420Marker(gentity_t *ent, int icon);
 void G_420ClearClient(int slot);
 bool G_420Command(gentity_t *ent, const char *cmd);
-void G_420BatHit(gentity_t *ent);
-void G_420BatThrow(gentity_t *ent);
-bool G_420BatTryPickupNear(gentity_t *ent);
 
-// PARAZIT 4.2.0 Dual Weapons server-authoritative per-hand fire dispatch.
-void G_DualFire(gentity_t *ent, int handMask);
 
-extern vmCvar_t     g_parazitLastStand;
-extern vmCvar_t     g_parazitLastStandDuration;
 extern vmCvar_t		g_parazitBleeding;
 extern vmCvar_t		g_parazitBleedMinDamage;
 extern vmCvar_t		g_parazitBleedDamage;

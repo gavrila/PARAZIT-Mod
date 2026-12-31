@@ -1,6 +1,5 @@
 #include <game/parazit_antiwarp_rules.h>
 #include <bgame/impl.h>
-#include <bgame/parazit_dual.h>
 #include <game/g_antirush.h>
 #include <bgame/parazit_auth_shared.h>
 #include <game/parazit_globals.h>
@@ -1192,14 +1191,6 @@ void ClientEvents( gentity_t *ent, int oldEventSequence ) {
 				ent->client->ps.powerups[PW_INVULNERABLE] = 0;
 			}
 			FireWeapon( ent );
-			break;
-
-		case EV_PARAZIT_DUAL_FIRE:
-			// PARAZIT 4.2.0 Dual Weapons: one stock fire dispatch per accepted hand.
-			if (g_noAttackInvul.integer && ent->client->ps.powerups[PW_INVULNERABLE] > level.time) {
-				ent->client->ps.powerups[PW_INVULNERABLE] = 0;
-			}
-			G_DualFire( ent, eventParm & parazit::dual::Both );
 			break;
 
 		case EV_THROW_KNIFE:

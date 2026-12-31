@@ -63,7 +63,7 @@ UI_MAIN_V326_SHA256 = "86bf539a4ab0a486ec6ab287fb31e1506527ff3700e989e6c27f5707b
 # files are allowed to differ, all other UI files stay byte-exact.
 UI_41_ASSISTANT_ADDITIONS = {
     "parazit_display.menu": "e8ea4784e705b0777993c36c2bdf8dc7f02821a14877b2f9bb59512ea030d3f2",
-    "parazit_keys.menu": "ab74a5b64f2fa9e331d99c35efb23c826ed7ea8494ef34fdcb59a151b169729e",
+    "parazit_keys.menu": "8d3cde566fd543a8835ae7a898ec42b260b200915e500e6bbad663e4f9194483",
 }
 
 

@@ -203,7 +203,7 @@ const char* const weaponStatIds[WS_MAX] = {
     "FLAMETHROWER", "GRENADE", "MORTAR", "DYNAMITE", "AIRSTRIKE", "ARTILLERY",
     "SYRINGE", "SMOKE", "SATCHEL", "GRENADELAUNCHER", "LANDMINE", "MG42", "GARAND",
     "K43", "POISON_SYRINGE", "THROWING_KNIFE", "M97", "POISON_GAS", "GOOMBA",
-    "MOLOTOV", "BOMB", "PPSH", "PARAZIT_RIFLE", "PARAZIT_BAT"
+    "MOLOTOV", "BOMB", "PPSH", "PARAZIT_RIFLE"
 };
 static_assert(sizeof(weaponStatIds) / sizeof(weaponStatIds[0]) == WS_MAX, "weapon stat table must match WS_MAX");
 struct PlayerSample {

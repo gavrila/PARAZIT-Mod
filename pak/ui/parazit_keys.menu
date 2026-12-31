@@ -33,9 +33,6 @@ menuDef {
     itemDef { rect 9 268 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
     BIND( 8, 268, 292, 27, "^7Push player:", .25, 18, "parazit_playershove", "Push a nearby teammate (assign an unused key)" )
     BIND( 8, 298, 292, 27, "^7Kick player:", .25, 18, "parazit_playerkick", "Kick a nearby player (assign an unused key)" )
-    itemDef { rect 9 328 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
-    BIND( 8, 328, 292, 27, "^7Select Baseball Bat:", .25, 18, "parazit_bat", "Equip the Baseball Bat (assign an unused key)" )
-    BIND( 8, 358, 292, 27, "^7Throw Baseball Bat:", .25, 18, "parazit_bat_throw", "Throw the held bat with Alternative Attack or this key" )
     SUBWINDOW( 306, 70, 296, 189, "^oGEAR & SUPPORT" )
     itemDef { rect 309 90 290 27 style WINDOW_STYLE_FILLED backcolor .25 .45 .55 .16 visible 1 decoration }
     BIND( 308, 90, 292, 27, "^7Play dead:", .25, 18, "playdead", "Toggle fake death" )

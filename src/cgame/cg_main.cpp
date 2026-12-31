@@ -150,8 +150,7 @@ vmCvar_t	cg_gun_z;
 vmCvar_t	cg_tracerChance;
 vmCvar_t cg_parazitTracerHD;
 vmCvar_t cg_parazitTacticalPing;
-vmCvar_t cg_parazitTacticalIcons, cg_parazitTacticalIconSize, cg_parazitMeleeChoice;
-vmCvar_t cg_parazitDualHands, cg_parazitDualAmmoHUD;
+vmCvar_t cg_parazitTacticalIcons, cg_parazitTacticalIconSize;
 vmCvar_t	cg_tracerWidth;
 vmCvar_t	cg_tracerLength;
 vmCvar_t	cg_tracerSpeed;
@@ -532,9 +531,6 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_parazitTacticalPing, "cg_parazitTacticalPing", "1", CVAR_ARCHIVE },
     { &cg_parazitTacticalIcons, "cg_parazitTacticalIcons", "1", CVAR_ARCHIVE },
     { &cg_parazitTacticalIconSize, "cg_parazitTacticalIconSize", "26", CVAR_ARCHIVE },
-    { &cg_parazitMeleeChoice, "cg_parazitMeleeChoice", "0", CVAR_ARCHIVE },
-    { &cg_parazitDualHands, "cg_parazitDualHands", "1", CVAR_ARCHIVE },
-    { &cg_parazitDualAmmoHUD, "cg_parazitDualAmmoHUD", "1", CVAR_ARCHIVE },
 	{ &cg_tracerWidth, "cg_tracerwidth", "0.8", CVAR_CHEAT },
 	{ &cg_tracerSpeed, "cg_tracerSpeed", "4500", CVAR_CHEAT },
 	{ &cg_tracerLength, "cg_tracerlength", "160", CVAR_CHEAT },
@@ -2144,7 +2140,6 @@ static void CG_RegisterGraphics( void ) {
 	memset( cg_items, 0, sizeof( cg_items ) );
 	memset( cg_weapons, 0, sizeof( cg_weapons ) );
 	CG_ResetArsenalWeaponMedia();
-	CG_DualResetAll();
 
 // TODO: FIXME:  REMOVE REGISTRATION OF EACH MODEL FOR EVERY LEVEL LOAD
 
@@ -2353,12 +2348,6 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.limboWeaponNumber_off =	trap_R_RegisterShaderNoMip( "gfx/limbo/but_weap_off" );
 	cgs.media.limboWeaponNumber_on =	trap_R_RegisterShaderNoMip( "gfx/limbo/but_weap_on" );
 	cgs.media.limboWeaponCard =			trap_R_RegisterShaderNoMip( "gfx/limbo/weap_card" );
-	// PARAZIT 4.2.0 Dual Weapons: dedicated Limbo card art per variant.
-	cgs.media.limboWeaponDualCard[1] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_mp40" );
-	cgs.media.limboWeaponDualCard[2] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_thompson" );
-	cgs.media.limboWeaponDualCard[3] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_sten" );
-	cgs.media.limboWeaponDualCard[4] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_kar98grenade" );
-	cgs.media.limboWeaponDualCard[5] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_carbinegrenade" );
 
 	cgs.media.limboWeaponCardSurroundH = trap_R_RegisterShaderNoMip( "gfx/limbo/butsur_hor" );
 	cgs.media.limboWeaponCardSurroundV = trap_R_RegisterShaderNoMip( "gfx/limbo/butsur_vert" );

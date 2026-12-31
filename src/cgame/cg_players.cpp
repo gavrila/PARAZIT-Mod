@@ -7,7 +7,6 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
-#include <bgame/parazit_dual.h>
 #include <bgame/parazit_corpse_rules.h>
 #include <cgame/przac/przac_antitamper.h>
 
@@ -185,14 +184,6 @@ void CG_NewClientInfo( int clientNum ) {
 	newInfo.arsenalWeapon = static_cast<int>(BG_ParseArsenalWeapon(
 		Info_ValueForKey(configstring, parazitArsenalConfigKey), newInfo.team, newInfo.cls));
 
-	// 4.2.0 logical dual loadout selection/state (validated against the wire weapon below).
-	{
-		const int dualId = atoi(Info_ValueForKey(configstring, "du"));
-		newInfo.dualVariant = (dualId >= 1 && dualId <= 5) ? dualId : 0;
-		const int dualLatch = atoi(Info_ValueForKey(configstring, "ld"));
-		newInfo.latchedDualVariant = (dualLatch >= 1 && dualLatch <= 5) ? dualLatch : 0;
-	}
-
 	// rank
 	v = Info_ValueForKey( configstring, "r" );
 	newInfo.rank = atoi( v );
@@ -250,16 +241,9 @@ void CG_NewClientInfo( int clientNum ) {
 		const int id = BG_ParseArsenalId(v);
 		if (BG_ArsenalCarrier(id) == newInfo.latchedweapon) newInfo.latchedArsenalWeapon = id;
 	}
+
 	v = Info_ValueForKey( configstring, "sw" );
 	newInfo.secondaryweapon = atoi( v );
-	if (newInfo.dualVariant) {
-		const int base = parazit::dual::baseWeapon(parazit::dual::variantFromId(newInfo.dualVariant));
-		if (base != newInfo.weapon && base != newInfo.secondaryweapon) newInfo.dualVariant = 0;
-	}
-	if (newInfo.latchedDualVariant) {
-		const int base = parazit::dual::baseWeapon(parazit::dual::variantFromId(newInfo.latchedDualVariant));
-		if (base != newInfo.latchedweapon && base != newInfo.secondaryweapon) newInfo.latchedDualVariant = 0;
-	}
 
 	v = Info_ValueForKey( configstring, "ref" );
 	newInfo.refStatus = atoi( v );
@@ -2989,7 +2973,6 @@ weaponType_t weaponTypes[] = {
 	{ WP_AKIMBO_SILENCEDLUGER,	"AKIMBO LUGERS",},
 	{ WP_M97,					"M97",			},
 	{ WP_PPSH,					"PPSH",			},
-	{ WP_PARAZIT_BAT,			"BASEBALL BAT",	},
 	{ WP_NONE,					NULL,			},
 	{ (weapon_t)-1,				NULL,			},
 };

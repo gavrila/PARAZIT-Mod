@@ -4,7 +4,6 @@
 #include <bgame/impl.h>
 #include <bgame/bg_local.h>
 #include <bgame/parazit_arsenal.h>
-#include <bgame/parazit_dual.h>
 #include <bgame/parazit_sniper_breath_rules.h>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -3972,253 +3971,6 @@ static bool PM_EnhancedAttack() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// PARAZIT 4.2.0 Dual Weapons: predicted per-hand state machine.
-// All state is decoded from the replicated playerState stats (12..15), stepped
-// once per usercmd, and written back, so client prediction replay and the
-// authoritative server pmove execute the exact same deterministic core.
-// Returns false when the current weapon is not an active dual loadout so the
-// stock weapon paths remain untouched.
-// ---------------------------------------------------------------------------
-static bool PM_DualWeapon( void ) {
-	using namespace parazit::dual;
-	const int64_t now = static_cast<int64_t>( static_cast<uint32_t>( pm->cmd.serverTime ) );
-	Variant variant{};
-	State state{};
-	if ( !readStateFromStats( pm->ps->stats, pm->ps->weapon, now, variant, state ) ) {
-		return false;
-	}
-	if ( !COM_BitCheck( pm->ps->weapons, pm->ps->weapon ) ) {
-		clearStats( pm->ps->stats );
-		return false;
-	}
-	const Profile profile = profileFor( variant, pm->skill,
-		cvars::parazitDualAmmo.ivalue, cvars::parazitDualReload.ivalue );
-	if ( !valid( profile ) ) {
-		clearStats( pm->ps->stats );
-		return false;
-	}
-	// Absorb reserve ammunition added outside pmove (ammo packs, pickups).
-	absorbStockReserve( pm->ps, variant, state, profile );
-	const Policy policy = makePolicy( cvars::parazitDualWeapons.ivalue != 0,
-		cvars::parazitDualWeaponTypes.ivalue, cvars::parazitDualAllClasses.ivalue != 0,
-		cvars::parazitDualFireMode.ivalue, cvars::parazitDualClassMask.ivalue,
-		cvars::parazitDualTeamMode.ivalue );
-	const bool engiSten = ( cvars::bg_weapons.ivalue & SBW_ENGI ) != 0;
-	if ( !variantAllowed( policy, variant, pm->ps->persistant[PERS_TEAM],
-			pm->ps->stats[STAT_PLAYER_CLASS], engiSten, true ) ) {
-		// CVAR policy revoked this variant mid-round: fall back to the stock
-		// single-weapon path deterministically on both prediction and server.
-		clearStats( pm->ps->stats );
-		return false;
-	}
-
-	const bool primaryInput = ( pm->cmd.buttons & BUTTON_ATTACK ) != 0;
-	const bool secondaryInput = ( pm->cmd.wbuttons & WBUTTON_ATTACK2 ) != 0;
-
-	// Keep the stock switch/raise/countdown timing predictable.
-	if ( pm->ps->weaponDelay > 0 ) {
-		pm->ps->weaponDelay = 0;
-	}
-	if ( pm->ps->weaponTime > 0 ) {
-		pm->ps->weaponTime -= pml.msec;
-		if ( pm->ps->weaponTime < 0 ) {
-			pm->ps->weaponTime = 0;
-		}
-	}
-
-	auto finishFrame = [&]() {
-		writeStateToStats( state, variant, now, pm->ps->stats );
-		syncStockAmmo( pm->ps, variant, state );
-	};
-
-	auto passiveStep = [&]() {
-		Input in{};
-		in.primary = primaryInput;
-		in.secondary = secondaryInput;
-		in.reload = false;
-		in.canFire = false;
-		in.canReload = false;
-		step( state, profile, policy.mode, in, now );
-	};
-
-	if ( pm->ps->weaponstate == WEAPON_RELAXING ) {
-		pm->ps->weaponstate = WEAPON_READY;
-	}
-
-	// Finish a drop that started on an earlier command.
-	if ( pm->ps->weaponstate == WEAPON_DROPPING || pm->ps->weaponstate == WEAPON_DROPPING_TORELOAD ) {
-		passiveStep();
-		if ( pm->ps->weaponTime <= 0 ) {
-			PM_FinishWeaponChange();
-		}
-		finishFrame();
-		return true;
-	}
-
-	// Weapon change request (never allow switching into the dual launcher
-	// feed weapon itself; the rifle remains the single logical slot).
-	if ( pm->ps->weaponTime <= 0 &&
-	     ( pm->ps->weaponstate == WEAPON_READY || pm->ps->weaponstate == WEAPON_FIRING ||
-	       pm->ps->weaponstate == WEAPON_FIRINGALT ) ) {
-		int want = pm->cmd.weapon;
-		if ( want == WP_NONE || want < WP_NONE || want >= WP_NUM_WEAPONS ) {
-			want = pm->ps->weapon;
-		}
-		if ( isLauncherVariant( variant ) && want == feedWeapon( variant ) ) {
-			want = pm->ps->weapon;
-		}
-		if ( want != pm->ps->weapon ) {
-			PM_BeginWeaponChange( pm->ps->weapon, want, qfalse );
-			if ( pm->ps->weaponstate == WEAPON_DROPPING ||
-			     pm->ps->weaponstate == WEAPON_DROPPING_TORELOAD ) {
-				passiveStep();
-				finishFrame();
-				return true;
-			}
-		}
-	}
-
-	// Raising after a switch: run the core passively so held-button edges and
-	// timers stay coherent, but do not fire or reload yet.
-	if ( pm->ps->weaponstate == WEAPON_RAISING || pm->ps->weaponstate == WEAPON_RAISING_TORELOAD ) {
-		passiveStep();
-		if ( pm->ps->weaponTime <= 0 ) {
-			pm->ps->weaponstate = WEAPON_READY;
-			if ( !state.reloading ) {
-				PM_StartWeaponAnim( PM_IdleAnimForWeapon( pm->ps->weapon ) );
-			}
-		}
-		finishFrame();
-		return true;
-	}
-
-	bool canFire = true;
-	if ( pm->ps->eFlags & ( EF_PRONE_MOVING | EF_ZOOMING | EF_PLAYDEAD ) ) {
-		canFire = false;
-	}
-	if ( pm->ps->leanf != 0 && !( cvars::bg_weapons.ivalue & SBW_FIRE_LEAN ) ) {
-		canFire = false;
-	}
-	if ( state.reloading ) {
-		canFire = false;
-	}
-	if ( pm->waterlevel == 3 ) {
-		// Same underwater rules as stock: dual launchers are always blocked;
-		// firearms require SBW_FIRE_UNDERWATER.
-		if ( isLauncherVariant( variant ) || !( cvars::bg_weapons.ivalue & SBW_FIRE_UNDERWATER ) ) {
-			canFire = false;
-			if ( ( primaryInput || secondaryInput ) && !state.reloading && pm->ps->weaponTime <= 0 ) {
-				state.primaryHeld = primaryInput;
-				state.secondaryHeld = secondaryInput;
-				PM_AddEvent( EV_NOFIRE_UNDERWATER );
-				pm->ps->weaponTime = 500;
-				finishFrame();
-				return true;
-			}
-		}
-	}
-	if ( isLauncherVariant( variant ) && !cvars::g_noCharge.ivalue ) {
-		// Mirrors PM_Weapon's stock WP_GPG40/WP_M7 charge gate.
-		if ( now - pm->ps->classWeaponTime < ( pm->engineerChargeTime * 0.5f ) ) {
-			canFire = false;
-		}
-	}
-
-	bool reloadInput = ( pm->cmd.wbuttons & WBUTTON_RELOAD ) != 0;
-	if ( pm->pmext->bAutoReload && ( primaryInput || secondaryInput ) &&
-	     state.reserve > 0 && state.clip[0] == 0 && state.clip[1] == 0 ) {
-		reloadInput = true;
-	}
-
-	Input in{};
-	in.primary = primaryInput;
-	in.secondary = secondaryInput;
-	in.reload = reloadInput;
-	in.canFire = canFire && !state.reloading;
-	in.canReload = true;
-	const Event ev = step( state, profile, policy.mode, in, now );
-
-	if ( ev.reloadBegan ) {
-		pm->ps->weaponstate = WEAPON_RELOADING;
-		if ( pm->ps->eFlags & EF_PRONE ) {
-			BG_AnimScriptEvent( pm->ps, pm->character->animModelInfo, ANIM_ET_RELOADPRONE, qfalse, qtrue );
-		} else {
-			BG_AnimScriptEvent( pm->ps, pm->character->animModelInfo, ANIM_ET_RELOAD, qfalse, qtrue );
-		}
-		PM_ContinueWeaponAnim( PM_ReloadAnimForWeapon( pm->ps->weapon ) );
-		PM_AddEvent( EV_FILL_CLIP );
-	} else if ( state.reloading ) {
-		pm->ps->weaponstate = WEAPON_RELOADING;
-	} else if ( ev.reloadCompleted ) {
-		pm->ps->weaponstate = WEAPON_READY;
-		pm->ps->weaponTime = 0;
-		PM_StartWeaponAnim( PM_IdleAnimForWeapon( pm->ps->weapon ) );
-	}
-
-	if ( state.reloading ) {
-		int64_t remaining = state.reloadEnds - now;
-		if ( remaining < 1 ) remaining = 1;
-		if ( remaining > 60000 ) remaining = 60000;
-		if ( pm->ps->weaponTime < static_cast<int>( remaining ) ) {
-			pm->ps->weaponTime = static_cast<int>( remaining );
-		}
-	}
-
-	if ( ev.fired ) {
-		PM_AddEventExt( EV_PARAZIT_DUAL_FIRE, packFireEvent( state.sequence, ev.fired ) );
-		pm->ps->lastFireTime = pm->cmd.serverTime;
-		pm->ps->weaponstate = WEAPON_FIRING;
-		pm->ps->powerups[PW_OPS_DISGUISED] = 0;
-
-		const bool leftFired = ( ev.fired & Left ) != 0;
-		if ( pm->ps->eFlags & EF_PRONE ) {
-			BG_AnimScriptEvent( pm->ps, pm->character->animModelInfo,
-				leftFired ? ANIM_ET_FIREWEAPON2PRONE : ANIM_ET_FIREWEAPONPRONE, qfalse, qtrue );
-		} else {
-			BG_AnimScriptEvent( pm->ps, pm->character->animModelInfo,
-				leftFired ? ANIM_ET_FIREWEAPON2 : ANIM_ET_FIREWEAPON, qfalse, qtrue );
-		}
-		if ( isLauncherVariant( variant ) ) {
-			PM_StartWeaponAnim( PM_AttackAnimForWeapon( pm->ps->weapon ) );
-		} else {
-			PM_ContinueWeaponAnim( PM_AttackAnimForWeapon( pm->ps->weapon ) );
-		}
-
-		int spreadAdd = 0;
-		switch ( variant ) {
-			case Variant::MP40:
-			case Variant::Thompson:
-			case Variant::Sten:
-				spreadAdd = 15 + rand() % 10;
-				break;
-			default:
-				spreadAdd = 50;
-				break;
-		}
-		spreadAdd = ( spreadAdd * dclamp( cvars::parazitDualRecoil.ivalue, 0, 200 ) ) / 100;
-		pm->ps->aimSpreadScaleFloat += 3.0f * spreadAdd;
-		if ( pm->ps->aimSpreadScaleFloat > 255.0f ) {
-			pm->ps->aimSpreadScaleFloat = 255.0f;
-		}
-		pm->ps->aimSpreadScale = static_cast<int>( pm->ps->aimSpreadScaleFloat );
-		pm->pmext->releasedFire = qfalse;
-	} else if ( ev.dry && !state.reloading ) {
-		if ( state.reserve > 0 && ( state.clip[0] == 0 || state.clip[1] == 0 ) ) {
-			PM_AddEvent( EV_EMPTYCLIP );
-		} else if ( state.clip[0] == 0 && state.clip[1] == 0 && state.reserve == 0 ) {
-			PM_AddEvent( EV_NOAMMO );
-		}
-	} else if ( !primaryInput && !secondaryInput && !state.reloading &&
-	            ( pm->ps->weaponstate == WEAPON_FIRING || pm->ps->weaponstate == WEAPON_FIRINGALT ) ) {
-		pm->ps->weaponstate = WEAPON_READY;
-		PM_ContinueWeaponAnim( PM_IdleAnimForWeapon( pm->ps->weapon ) );
-	}
-
-	finishFrame();
-	return true;
-}
-
 static void PM_Weapon( void ) {
 	const bool noHeat = (cvars::bg_weapons.ivalue & SBW_NO_HEAT) != 0;
 	if (noHeat) {
@@ -4424,10 +4176,6 @@ static void PM_Weapon( void ) {
 	PM_CoolWeapons();
 
 	if (PM_EnhancedAttack())
-		return;
-
-	// PARAZIT 4.2.0 Dual Weapons (predicted + authoritative).
-	if (PM_DualWeapon())
 		return;
 
 	// check for weapon recoil
@@ -4864,7 +4612,6 @@ static void PM_Weapon( void ) {
 			case WP_GRENADE_LAUNCHER:
 			case WP_GRENADE_PINEAPPLE:
 			case WP_KNIFE:
-			case WP_PARAZIT_BAT:
 			case WP_LANDMINE:
 			case WP_LANDMINE_BBETTY:
 			case WP_LANDMINE_PGAS:
@@ -4952,6 +4699,7 @@ static void PM_Weapon( void ) {
 		case WP_FG42SCOPE:
 		case WP_MOBILE_MG42:
 		case WP_MOBILE_MG42_SET:
+		case WP_LOCKPICK:
 		case WP_PPSH:
 		case WP_M97:
 			if(!weaponstateFiring) {
@@ -5026,7 +4774,6 @@ static void PM_Weapon( void ) {
 
 		// melee
 		case WP_KNIFE:
-		case WP_PARAZIT_BAT:
 			if(!delayedFire) {
 				if( pm->ps->eFlags & EF_PRONE ) {
 					BG_AnimScriptEvent( pm->ps, pm->character->animModelInfo, ANIM_ET_FIREWEAPONPRONE, qfalse, qfalse );
@@ -5281,6 +5028,7 @@ static void PM_Weapon( void ) {
 		case WP_SATCHEL_DET:
 		case WP_MOBILE_MG42:
 		case WP_MOBILE_MG42_SET:
+		case WP_LOCKPICK:
 			PM_ContinueWeaponAnim(weapattackanim);
 			break;
 
@@ -5364,7 +5112,6 @@ static void PM_Weapon( void ) {
 	case WP_GRENADE_LAUNCHER:
 	case WP_GRENADE_PINEAPPLE:
 	case WP_KNIFE:
-	case WP_PARAZIT_BAT:
 	case WP_LANDMINE:
 	case WP_LANDMINE_BBETTY:
 	case WP_LANDMINE_PGAS:
@@ -5490,6 +5237,10 @@ static void PM_Weapon( void ) {
 	case WP_ADRENALINE_SHARE:
 	case WP_POISON_SYRINGE:
 	case WP_AMMO:
+	// TAT 1/30/2003 - lockpick will use value in table too
+	case WP_LOCKPICK:
+		addTime = GetAmmoTableData(pm->ps->weapon)->nextShotTime;
+		break;
 // jpw
 	// JPW: engineers disarm bomb "on the fly" (high sample rate) but medics & LTs throw out health pack/smoke grenades slow
 	// NERVE - SMF

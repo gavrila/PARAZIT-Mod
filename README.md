@@ -53,39 +53,11 @@
 </p>
 
 ---
-## PARAZIT-Mod 4.2.0 Development - Interactions, Dual Weapons & Extreme AI
+## PARAZIT-Mod 4.2.0 Development — Tactical Interactions & Extreme AI
 
-This development branch (based exclusively on v4.1.1 Stable) adds the **Tactical
-Icons System** (28 icons), **Advanced Player Shove**, **Player Kick** (first/third
-person), the **PARAZIT Baseball Bat** and **Dual Weapons** plus **AI 4.2.0 EXTREME
-content** (8 languages, 5 vulgarity levels, 12,800 replies, 2,000 conversations,
-1,600 welcome templates, full words), **persistent SQLite AI player memory**
-(verified GUID, no raw IP, retention/clear), **smart multilingual welcome** and
-new combat reactions.
+Built on 4.1.1 Stable: 28 tactical icons with role-based visibility, Advanced Player Shove and Player Kick, eight-language Extreme AI, persistent SQLite player memory, multilingual welcome and combat reactions. Standard weapons, knife, existing akimbo and class loadouts are preserved.
 
-- **Baseball Bat:** independent native weapon (`WP_PARAZIT_BAT = 36`, knife
-  untouched) selectable directly in the native Limbo Weapon Select primary list
-  for all classes/teams. First-person BatterStance view models (39 frames, 60 FPS,
-  contact 240 ms, dedicated glove/sleeve materials), dedicated third-person MDX
-  animation clips authored on the stock skeleton (`bat_idle`, `bat_walk`,
-  `bat_run`, `bat_crouch`, `bat_attack`, `bat_throw`, `bat_recovery`) with the
-  bat raised in a two-handed baseball stance, server-synchronised damage,
-  whoosh/impact/pickup sounds, blood only on real damage, thrown bat with
-  gravity/spin/collision/pickup, charge HUD (unlimited mode included), and
-  `/parazit_bat` / `/parazit_bat_throw`.
-- **Dual Weapons (master switch OFF by default, `g_parazitDualWeapons 0`):**
-  Dual MP40, Dual Thompson, Dual Sten, Dual Kar98 Rifle Grenade and Dual Carbine
-  Rifle Grenade as logical loadout variants over the existing ET wire weapon IDs
-  (no extra `MAX_WEAPONS` slots). Server-authoritative per-hand clips, shared
-  reserve, reload, alternate/simultaneous/independent fire modes, replicated
-  variant state, native Limbo cards next to each normal weapon, two-weapon
-  viewmodels/third-person attachments, per-hand effects and left/right/reserve
-  HUD. See `CHANGELOG.md`, `docs/SERVER_CVARS.md`, `docs/CLIENT_CVARS.md` and
-  `parazit.cfg`.
-
-It is not published as Stable until every mandatory runtime, visual and CI gate
-passes; see `TEST_REPORT_4.2.0.md` for the exact evidence and remaining gaps.
-
+The experimental baseball bat and new dual-weapon variants have been withdrawn from this candidate. See [release notes](RELEASE_NOTES_4.2.0.md) and [validation status](TEST_REPORT_4.2.0.md).
 
 ## Download latest stable release
 

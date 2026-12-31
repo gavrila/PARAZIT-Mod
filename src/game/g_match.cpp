@@ -369,8 +369,7 @@ static const mod_ws_convert_t aWeapMOD[MOD_NUM_MODS] = {
 
     { MOD_SHOVED,               WS_MAX },
 
-	{ MOD_SWITCHTEAM,			WS_MAX },
-	{ MOD_PARAZIT_BAT,		WS_PARAZIT_BAT }
+	{ MOD_SWITCHTEAM,			WS_MAX }
 };
 
 

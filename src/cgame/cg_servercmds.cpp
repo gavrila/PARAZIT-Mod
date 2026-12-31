@@ -447,24 +447,6 @@ void CG_ParseParazitinfo2( void) {
     // g_spawnInvulNoClip for client-side prediction
     cvars::bg_spawnInvulNoClip.set( Info_ValueForKey( info, "F" ));
 
-    // 4.2.0 Dual Weapons policy and tuning for shared bgame prediction.
-    {
-        const char *v = nullptr;
-        v = Info_ValueForKey( info, "T" ); cvars::parazitDualWeapons.set ( v[0] ? v : "0" );
-        v = Info_ValueForKey( info, "U" ); cvars::parazitDualWeaponTypes.set ( v[0] ? v : "31" );
-        v = Info_ValueForKey( info, "V" ); cvars::parazitDualAllClasses.set ( v[0] ? v : "0" );
-        v = Info_ValueForKey( info, "W" ); cvars::parazitDualFireMode.set ( v[0] ? v : "0" );
-        v = Info_ValueForKey( info, "1" ); cvars::parazitDualClassMask.set ( v[0] ? v : "31" );
-        v = Info_ValueForKey( info, "2" ); cvars::parazitDualTeamMode.set ( v[0] ? v : "0" );
-        v = Info_ValueForKey( info, "3" ); cvars::parazitDualAmmo.set ( v[0] ? v : "100" );
-        v = Info_ValueForKey( info, "4" ); cvars::parazitDualDamage.set ( v[0] ? v : "100" );
-        v = Info_ValueForKey( info, "5" ); cvars::parazitDualRecoil.set ( v[0] ? v : "100" );
-        v = Info_ValueForKey( info, "6" ); cvars::parazitDualReload.set ( v[0] ? v : "100" );
-        v = Info_ValueForKey( info, "7" ); cvars::parazitDualFriendlyFire.set ( v[0] ? v : "1" );
-        v = Info_ValueForKey( info, "8" ); cvars::parazitDualPickup.set ( v[0] ? v : "1" );
-        v = Info_ValueForKey( info, "9" ); cvars::parazitDualDrop.set ( v[0] ? v : "1" );
-    }
-
     // PRZAC enabled status from server
     cvars::bg_przacEnabled.set     ( Info_ValueForKey( info, "G" ));
     
@@ -1324,7 +1306,6 @@ static void CG_MapRestart( void ) {
 	cg.artilleryCameraEnd = 0;
 	cg.killCam = {};
 	cg.supportRequest = {};
-    CG_420Reset();
 	for (auto &ci : cgs.clientinfo) ci.teamHealthKnown = false;
 	cg.tacticalAmmo = {};
 	cg.hitmarker = {};
@@ -1343,6 +1324,7 @@ static void CG_MapRestart( void ) {
 	memset(&cg.lastWeapSelInBank[0], 0, MAX_WEAP_BANKS_MP * sizeof(int));	// clear weapon bank selections
 
 	cg.numbufferedSoundScripts = 0;
+    CG_420Reset();
 	cg.clientInfoReceived = qfalse;	// reset so first CS_PLAYERS update doesn't trigger skill announcements
     // map_restart keeps the module loaded; clear removed script overrides
     // before the server resends the current weapon definitions.
@@ -2852,11 +2834,7 @@ static void CG_ServerCommand( void ) {
  	cmd = CG_Argv(0);
     if (!Q_stricmp(cmd, "xprzicon")) { CG_420Parse(); return; }
     if (!Q_stricmp(cmd,"xprzkick")) { CG_420KickStart(); return; }
-    if (!Q_stricmp(cmd,"xprzbat")) { CG_420BatStart(); return; }
-    if (!Q_stricmp(cmd,"xprzbatthrowwind")) { CG_420BatWindStart(); return; }
-    if (!Q_stricmp(cmd,"xprzbatthrow")) { CG_420BatThrowStart(); return; }
-    if (!Q_stricmp(cmd,"xprzbatthrowcancel")) { CG_420BatWindCancel(); return; }
-    if (!Q_stricmp(cmd,"xprzbatswitch")) { CG_420BatSwitch(); return; }
+
 
 	if ( !cmd[0] ) {
 		// server claimed the command

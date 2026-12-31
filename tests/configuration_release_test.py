@@ -62,14 +62,11 @@ class ReleaseConfigurationTest(unittest.TestCase):
         # 4.2.0 interaction actions are menu-bindable without a default key.
         self.assertIn('// bind YOUR_UNUSED_KEY "parazit_playershove"', cfg)
         self.assertIn('// bind YOUR_UNUSED_KEY "parazit_playerkick"', cfg)
-        self.assertIn('// bind YOUR_UNUSED_KEY "parazit_bat"', cfg)
-        self.assertIn('// bind YOUR_UNUSED_KEY "parazit_bat_throw"', cfg)
         self.assertNotIn("parazit_playershove", actions)
         self.assertNotIn("parazit_playerkick", actions)
         self.assertNotIn("parazit_bat", actions)
         self.assertNotIn("parazit_bat_throw", actions)
-        self.assertCountEqual(actions + ["messagemodeai", "parazit_playershove", "parazit_playerkick",
-                                         "parazit_bat", "parazit_bat_throw"], controls)
+        self.assertCountEqual(actions + ["messagemodeai", "parazit_playershove", "parazit_playerkick"], controls)
         self.assertEqual(len(actions), len(set(actions)))
         self.assertIn("open parazit_keys", (ROOT / "pak/ui/parazit_options.menu").read_text())
         self.assertIn("ui/parazit_keys.menu", (ROOT / "pak/ui/menus.txt").read_text())

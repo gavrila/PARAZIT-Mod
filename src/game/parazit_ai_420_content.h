@@ -24,15 +24,15 @@ constexpr int WelcomeCategoryCount = 8;
 
 enum class Level : std::uint8_t { Clean = 0, Mild, Vulgar, Heavy, Extreme, Count };
 enum class Event420 : std::uint8_t {
-    BatKill = 0, BatDeath, BatHeadshot, Kick, Shove, FriendlyFire, Revenge,
+    NormalKill = 0, NormalDeath, Headshot, Kick, Shove, FriendlyFire, Revenge,
     KillingSpree, Multikill, Panzerfaust, Grenade, Dynamite, Landmine, Revive,
     TeamKill, ObjectiveCapture, Victory, Defeat, Intermission, GenericCombat, Count
 };
 enum class Context420 : std::uint8_t {
-    General = 0, Medic, Ammo, Objective, Death, Bat, Kick, Rival, Victory, Intermission, Count
+    General = 0, Medic, Ammo, Objective, Death, Combat, Kick, Rival, Victory, Intermission, Count
 };
 enum class WelcomeCategory : std::uint8_t {
-    NewPlayer = 0, KnownPlayer, ReturningPlayer, LongAbsence, Rival, BatPlayer,
+    NewPlayer = 0, KnownPlayer, ReturningPlayer, LongAbsence, Rival, ExperiencedPlayer,
     Admin, ClanMember, Count
 };
 
@@ -158,9 +158,9 @@ inline std::string LevelEnding(Lang lang, int level, unsigned variant) {
 // Event-grounded clause per language. These stay factual and game-directed.
 inline const char* EventClause(Lang lang, Event420 event) {
     static constexpr const char* c[LanguageCount][EventCount] = {
-        {"That baseball bat hit like a truck.",
-         "I got knocked out by that baseball bat.",
-         "A baseball bat headshot, right in the helmet.",
+        {"That was a clean elimination.",
+         "I just got knocked out.",
+         "A headshot, right in the helmet.",
          "That kick sent me flying across the map.",
          "Careful with the shoving, teammate.",
          "Friendly fire is not a team strategy.",
@@ -178,9 +178,9 @@ inline const char* EventClause(Lang lang, Event420 event) {
          "Defeat hurts, but the next round is ours.",
          "Intermission is a good time to reload and regroup.",
          "Another fight on the objective is underway."},
-        {"Bata aia a lovit ca un camion.",
-         "M-a culcat bata aia de baseball.",
-         "Bata in cap, direct in casca.",
+        {"Eliminare curata.",
+         "Tocmai am fost eliminat.",
+         "Lovitura la cap, direct in casca.",
          "Piciorul ala m-a trimis direct in decor.",
          "Usor cu impinsul, coechipierule.",
          "Focul amic nu este o tactica de echipa.",
@@ -198,9 +198,9 @@ inline const char* EventClause(Lang lang, Event420 event) {
          "Infrangerea doare, dar runda urmatoare e a noastra.",
          "Pauza dintre runde este buna pentru reincarcare.",
          "Alta lupta pentru obiectiv este in desfasurare."},
-        {"Az a baseball utes ugy csapott, mint egy teherauto.",
-         "Az a baseball utes kiutott engem.",
-         "Baseball utessel fejbe, pont a sisakba.",
+        {"Ez szep kiloves volt.",
+         "Most kiutottek.",
+         "Fejloves, pont a sisakba.",
          "Az a rugas atrepit a palya masik felere.",
          "Lassabban a lokdosekkel, csapattars.",
          "A sajat tuz nem csapatstrategia.",
@@ -218,9 +218,9 @@ inline const char* EventClause(Lang lang, Event420 event) {
          "A vereseg faj, de a kovetkezo kor a mienk.",
          "A korok kozotti szunet jo az ujratoltesre.",
          "Ujabb harc folyik a celponton."},
-        {"Ta baseballowa pala walila jak ciezarowka.",
-         "Ta baseballowa pala mnie znokautowala.",
-         "Baseballowa pala w glowe, prosto w helm.",
+        {"To byla czysta eliminacja.",
+         "Wlasnie mnie wyeliminowano.",
+         "Strzal w glowe, prosto w helm.",
          "Ten kopniak wyslal mnie przez cala mape.",
          "Ostrozej z popychaniem, kolego z druzyny.",
          "Friendly fire to nie taktyka druzynowa.",
@@ -238,9 +238,9 @@ inline const char* EventClause(Lang lang, Event420 event) {
          "Porazka boli, ale nastepna runda bedzie nasza.",
          "Przerwa to dobry czas na przeladowanie.",
          "Kolejna walka o cel trwa."},
-        {"Der Baseballschlaeger hat wie ein LKW getroffen.",
-         "Der Baseballschlaeger hat mich umgehauen.",
-         "Baseballschlaeger am Kopf, direkt in den Helm.",
+        {"Das war ein sauberer Abschuss.",
+         "Ich wurde gerade erwischt.",
+         "Kopftreffer, direkt in den Helm.",
          "Der Tritt hat mich quer ueber die Karte geschickt.",
          "Vorsicht mit dem Schubsen, Teamkollege.",
          "Eigenbeschuss ist keine Teamtaktik.",
@@ -258,9 +258,9 @@ inline const char* EventClause(Lang lang, Event420 event) {
          "Die Niederlage tut weh, aber die naechste Runde gehoert uns.",
          "Die Pause ist gut zum Nachladen und Sammeln.",
          "Ein weiterer Kampf um das Ziel laeuft."},
-        {"Cette batte de baseball a frappe comme un camion.",
-         "Cette batte de baseball m'a mis au sol.",
-         "Batte de baseball en pleine tete, droit dans le casque.",
+        {"Belle elimination.",
+         "Je viens de tomber.",
+         "Tir en pleine tete, droit dans le casque.",
          "Ce coup de pied m'a envoye a l'autre bout de la carte.",
          "Doucement avec les poussees, coequipier.",
          "Le tir ami n'est pas une tactique d'equipe.",
@@ -278,9 +278,9 @@ inline const char* EventClause(Lang lang, Event420 event) {
          "La defaite fait mal, mais la prochaine manche est a nous.",
          "L'intermission est le bon moment pour recharger.",
          "Un nouveau combat pour l'objectif est en cours."},
-        {"Quella mazza da baseball ha colpito come un camion.",
-         "Quella mazza da baseball mi ha steso.",
-         "Mazza da baseball in testa, dritto nel casco.",
+        {"Bella eliminazione.",
+         "Sono appena caduto.",
+         "Colpo alla testa, dritto nel casco.",
          "Quel calcio mi ha mandato dall'altra parte della mappa.",
          "Piano con le spinte, compagno di squadra.",
          "Il fuoco amico non e una tattica di squadra.",
@@ -298,9 +298,9 @@ inline const char* EventClause(Lang lang, Event420 event) {
          "La sconfitta fa male, ma il prossimo round e nostro.",
          "L'intervallo e il momento giusto per ricaricare.",
          "Un'altra battaglia per l'obiettivo e in corso."},
-        {"Ese bate de beisbol golpeo como un camion.",
-         "Ese bate de beisbol me dejo fuera de combate.",
-         "Bate de beisbol en la cabeza, directo al casco.",
+        {"Buena eliminacion.",
+         "Me acaban de eliminar.",
+         "Tiro en la cabeza, directo al casco.",
          "Esa patada me mando al otro lado del mapa.",
          "Cuidado con los empujones, companero.",
          "El fuego amigo no es una tactica de equipo.",
@@ -425,35 +425,35 @@ struct ConversationScript420 {
 inline const char* ConversationBase0(Lang lang, Context420 context) {
     static constexpr const char* b[LanguageCount][ContextCount] = {
         {"Hold this position with me.", "I need a medic here now.", "I am out of ammo, throw me a magazine.",
-         "Push the objective together.", "I just got dropped near the corner.", "That baseball bat is pure terror.",
+         "Push the objective together.", "I just got dropped near the corner.", "Keep an eye on the enemy.",
          "Watch out for a kick from that guy.", "We have unfinished business with the enemy.", "We can still win this round.",
          "Good round, now reload and regroup."},
         {"Tine pozitia asta cu mine.", "Am nevoie de medic acum.", "Am ramas fara munitie, arunca-mi un incarcator.",
-         "Impulsionam obiectivul impreuna.", "Tocmai am cazut langa colt.", "Bata aia de baseball e teroare curata.",
+         "Impulsionam obiectivul impreuna.", "Tocmai am cazut langa colt.", "Fii atent la inamic.",
          "Ai grija la un picior de la tipul ala.", "Avem conturi deschise cu inamicul.", "Inca putem castiga runda asta.",
          "Runda buna, reincarcam si ne regroupam."},
         {"Tartsd ezt a poziciot velem.", "Azonnal medic kell ide.", "Elfogyott a lovedelem, dobj egy tarat.",
-         "Nyomjuk egyutt a celpontot.", "Most estem el a sarkon.", "Az a baseball utes tiszta remalom.",
+         "Nyomjuk egyutt a celpontot.", "Most estem el a sarkon.", "Figyelj az ellenfelre.",
          "Figyelj, az a csavo rugni fog.", "Nyitott ugyunk van az ellenfellel.", "Meg megnyerhetjuk ezt a kort.",
          "Jo kor volt, tolts ujra es gyulekezz."},
         {"Trzymaj z nami te pozycje.", "Potrzebuje medyka teraz.", "Skonczyly mi sie naboje, rzuc magazynek.",
-         "Nacieramy razem na cel.", "Wlasnie padlem przy rogu.", "Ta baseballowa pala to czysty terror.",
+         "Nacieramy razem na cel.", "Wlasnie padlem przy rogu.", "Uwazaj na wroga.",
          "Uwazaj na kopniaka od tego goscia.", "Mamy niedokonczone porachunki z wrogiem.", "Nadal mozemy wygrac te runde.",
          "Dobra runda, przeladuj i zbierz sie."},
         {"Halte diese Position mit mir.", "Ich brauche jetzt einen Medic.", "Meine Munition ist leer, wirf ein Magazin.",
-         "Wir druecken gemeinsam auf das Ziel.", "Ich bin gerade an der Ecke gefallen.", "Dieser Baseballschlaeger ist purer Terror.",
+         "Wir druecken gemeinsam auf das Ziel.", "Ich bin gerade an der Ecke gefallen.", "Pass auf den Gegner auf.",
          "Pass auf einen Tritt von dem Kerl auf.", "Wir haben offene Rechnungen mit dem Feind.", "Wir koennen diese Runde noch gewinnen.",
          "Gute Runde, nachladen und sammeln."},
         {"Tiens cette position avec moi.", "J'ai besoin d'un medic maintenant.", "Je n'ai plus de munitions, lance un chargeur.",
-         "On pousse l'objectif ensemble.", "Je viens de tomber pres du coin.", "Cette batte de baseball est une terreur pure.",
+         "On pousse l'objectif ensemble.", "Je viens de tomber pres du coin.", "Surveille les ennemis.",
          "Attention a un coup de pied de ce type.", "On a des comptes a regler avec l'ennemi.", "On peut encore gagner cette manche.",
          "Bonne manche, recharge et regroupe-toi."},
         {"Tieni questa posizione con me.", "Ho bisogno di un medic subito.", "Ho finito le munizioni, lancia un caricatore.",
-         "Spingiamo l'obiettivo insieme.", "Sono appena caduto vicino all'angolo.", "Quella mazza da baseball e puro terrore.",
+         "Spingiamo l'obiettivo insieme.", "Sono appena caduto vicino all'angolo.", "Occhio al nemico.",
          "Attento a un calcio di quel tizio.", "Abbiamo conti in sospeso con il nemico.", "Possiamo ancora vincere questo round.",
          "Bel round, ricarica e riorganizzati."},
         {"Manten esta posicion conmigo.", "Necesito un medico ahora.", "Me quede sin municion, lanza un cargador.",
-         "Empujamos el objetivo juntos.", "Acabo de caer junto a la esquina.", "Ese bate de beisbol es puro terror.",
+         "Empujamos el objetivo juntos.", "Acabo de caer junto a la esquina.", "Vigila al enemigo.",
          "Cuidado con una patada de ese tipo.", "Tenemos cuentas pendientes con el enemigo.", "Todavia podemos ganar esta ronda.",
          "Buena ronda, recarga y reagrupate."}};
     const auto l = static_cast<std::size_t>(lang) < LanguageCount ? static_cast<std::size_t>(lang) : 0;
@@ -548,42 +548,42 @@ inline const char* WelcomeCategoryText(Lang lang, WelcomeCategory category) {
         {"Welcome to the server, {PLAYER_NAME}!", "Good to see you again, {PLAYER_NAME}!",
          "Look who came back, {PLAYER_NAME}!", "It has been {DAYS} days, {PLAYER_NAME}, welcome back!",
          "Last time you got me {RIVAL_COUNT} times, {PLAYER_NAME}, today I take revenge!",
-         "Still swinging that baseball bat, {PLAYER_NAME}?", "Welcome back, admin {PLAYER_NAME}!",
+         "Ready for another round, {PLAYER_NAME}?", "Welcome back, admin {PLAYER_NAME}!",
          "PARAZIT member {PLAYER_NAME} is back!"},
         {"Bine ai venit pe server, {PLAYER_NAME}!", "Ma bucur sa te vad din nou, {PLAYER_NAME}!",
          "Uite cine a revenit, {PLAYER_NAME}!", "Au trecut {DAYS} zile, {PLAYER_NAME}, bine ai revenit!",
          "Data trecuta m-ai omorat de {RIVAL_COUNT} ori, {PLAYER_NAME}, astazi imi iau revansa!",
-         "Iar ai venit cu bata aia de baseball, {PLAYER_NAME}?", "Bine ai revenit, administrator {PLAYER_NAME}!",
+         "Gata de alta runda, {PLAYER_NAME}?", "Bine ai revenit, administrator {PLAYER_NAME}!",
          "Membrul PARAZIT {PLAYER_NAME} a revenit!"},
         {"Udv a szerveren, {PLAYER_NAME}!", "Jo ujra latni, {PLAYER_NAME}!",
          "Nezd ki tert vissza, {PLAYER_NAME}!", "{DAYS} nap telt el, {PLAYER_NAME}, udv ujra!",
          "Multkor {RIVAL_COUNT} alkalommal leteritettel, {PLAYER_NAME}, ma visszavagok!",
-         "Meg mindig azzal a baseball utovel jossz, {PLAYER_NAME}?", "Udv ujra, admin {PLAYER_NAME}!",
+         "Johet a kovetkezo kor, {PLAYER_NAME}?", "Udv ujra, admin {PLAYER_NAME}!",
          "A PARAZIT tag {PLAYER_NAME} visszatert!"},
         {"Witamy na serwerze, {PLAYER_NAME}!", "Dobrze cie znow widziec, {PLAYER_NAME}!",
          "Popatrz kto wrocil, {PLAYER_NAME}!", "Minelo {DAYS} dni, {PLAYER_NAME}, witaj ponownie!",
          "Ostatnio zabiles mnie {RIVAL_COUNT} razy, {PLAYER_NAME}, dzis sie zemszcze!",
-         "Znowu przyszedles z ta baseballowa pala, {PLAYER_NAME}?", "Witaj ponownie, adminie {PLAYER_NAME}!",
+         "Gotowy na kolejna runde, {PLAYER_NAME}?", "Witaj ponownie, adminie {PLAYER_NAME}!",
          "Czlonek PARAZIT {PLAYER_NAME} wrocil!"},
         {"Willkommen auf dem Server, {PLAYER_NAME}!", "Schoen dich wieder zu sehen, {PLAYER_NAME}!",
          "Schau wer zurueck ist, {PLAYER_NAME}!", "Es waren {DAYS} Tage, {PLAYER_NAME}, willkommen zurueck!",
          "Letztes Mal hast du mich {RIVAL_COUNT} Mal erwischt, {PLAYER_NAME}, heute raeche ich mich!",
-         "Wieder mit dem Baseballschlaeger unterwegs, {PLAYER_NAME}?", "Willkommen zurueck, Admin {PLAYER_NAME}!",
+         "Bereit fuer eine weitere Runde, {PLAYER_NAME}?", "Willkommen zurueck, Admin {PLAYER_NAME}!",
          "PARAZIT-Mitglied {PLAYER_NAME} ist zurueck!"},
         {"Bienvenue sur le serveur, {PLAYER_NAME}!", "Content de te revoir, {PLAYER_NAME}!",
          "Tiens qui est revenu, {PLAYER_NAME}!", "Cela faisait {DAYS} jours, {PLAYER_NAME}, bon retour!",
          "La derniere fois tu m'as tue {RIVAL_COUNT} fois, {PLAYER_NAME}, aujourd'hui je prends ma revanche!",
-         "Encore venu avec cette batte de baseball, {PLAYER_NAME}?", "Bon retour, administrateur {PLAYER_NAME}!",
+         "Pret pour une nouvelle manche, {PLAYER_NAME}?", "Bon retour, administrateur {PLAYER_NAME}!",
          "Le membre PARAZIT {PLAYER_NAME} est de retour!"},
         {"Benvenuto sul server, {PLAYER_NAME}!", "Bello rivederti, {PLAYER_NAME}!",
          "Guarda chi e tornato, {PLAYER_NAME}!", "Sono passati {DAYS} giorni, {PLAYER_NAME}, bentornato!",
          "L'ultima volta mi hai ucciso {RIVAL_COUNT} volte, {PLAYER_NAME}, oggi mi vendico!",
-         "Di nuovo con quella mazza da baseball, {PLAYER_NAME}?", "Bentornato, amministratore {PLAYER_NAME}!",
+         "Pronto per un altro round, {PLAYER_NAME}?", "Bentornato, amministratore {PLAYER_NAME}!",
          "Il membro PARAZIT {PLAYER_NAME} e tornato!"},
         {"Bienvenido al servidor, {PLAYER_NAME}!", "Que bueno verte de nuevo, {PLAYER_NAME}!",
          "Mira quien volvio, {PLAYER_NAME}!", "Han pasado {DAYS} dias, {PLAYER_NAME}, bienvenido de nuevo!",
          "La ultima vez me mataste {RIVAL_COUNT} veces, {PLAYER_NAME}, hoy me vengo!",
-         "Otra vez con ese bate de beisbol, {PLAYER_NAME}?", "Bienvenido de nuevo, administrador {PLAYER_NAME}!",
+         "Listo para otra ronda, {PLAYER_NAME}?", "Bienvenido de nuevo, administrador {PLAYER_NAME}!",
          "El miembro PARAZIT {PLAYER_NAME} ha vuelto!"}};
     const auto l = static_cast<std::size_t>(lang) < LanguageCount ? static_cast<std::size_t>(lang) : 0;
     const auto k = static_cast<std::size_t>(category) < WelcomeCategoryCount
@@ -632,7 +632,7 @@ struct WelcomeFacts {
     int daysAway = 0;
     int rivalCount = 0;
     std::string rivalName;
-    int batKills = 0;
+    int kills = 0;
 };
 inline std::string ReplaceAll(std::string text, std::string_view token, std::string_view value) {
     for (std::size_t pos = text.find(token); pos != std::string::npos; pos = text.find(token, pos + value.size()))
@@ -647,19 +647,19 @@ inline std::string RenderWelcome(std::string_view tmpl, const WelcomeFacts& fact
     out = ReplaceAll(std::move(out), "{DAYS}", std::to_string((facts.daysAway > 0 ? facts.daysAway : 0)));
     out = ReplaceAll(std::move(out), "{RIVAL_COUNT}", std::to_string((facts.rivalCount > 0 ? facts.rivalCount : 0)));
     out = ReplaceAll(std::move(out), "{RIVAL_NAME}", safeRival);
-    out = ReplaceAll(std::move(out), "{BAT_KILLS}", std::to_string((facts.batKills > 0 ? facts.batKills : 0)));
+    out = ReplaceAll(std::move(out), "{KILLS}", std::to_string((facts.kills > 0 ? facts.kills : 0)));
     if (out.find('^') == std::string::npos || out.substr(out.size() >= 2 ? out.size() - 2 : 0) != "^7") out += "^7";
     if (out.size() > 220) out.resize(220);
     return out;
 }
 
 inline WelcomeCategory SelectWelcomeCategory(bool known, int daysAway, bool admin, bool clanMember,
-                                             int rivalCount, int batKills) {
+                                             int rivalCount, int kills) {
     if (admin) return WelcomeCategory::Admin;
     if (clanMember) return WelcomeCategory::ClanMember;
     if (!known) return WelcomeCategory::NewPlayer;
     if (rivalCount > 0) return WelcomeCategory::Rival;
-    if (batKills > 0) return WelcomeCategory::BatPlayer;
+    if (kills >= 10) return WelcomeCategory::ExperiencedPlayer;
     if (daysAway >= 3) return WelcomeCategory::LongAbsence;
     if (daysAway <= 0) return WelcomeCategory::KnownPlayer;
     return WelcomeCategory::ReturningPlayer;

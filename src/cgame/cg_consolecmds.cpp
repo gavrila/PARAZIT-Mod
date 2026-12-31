@@ -1184,47 +1184,6 @@ static void CG_ReinforcementTimer_f() {
 
 static void CG_420Kick_f() { trap_SendClientCommand("parazit_playerkick"); }
 static void CG_420Shove_f() { trap_SendClientCommand("parazit_playershove"); }
-static void CG_420Melee_f() {
-    int chosen = cg_parazitMeleeChoice.integer ? 0 : 1;
-    if (trap_Argc() >= 2) {
-        const char* arg = CG_Argv(1);
-        if (arg && *arg) chosen = atoi(arg) ? 1 : 0;
-    }
-    trap_Cvar_Set("cg_parazitMeleeChoice", chosen ? "1" : "0");
-    trap_Cvar_Update(&cg_parazitMeleeChoice);
-    trap_SendClientCommand(va("parazit_bat %d", chosen));
-}
-static void CG_420Bat_f() {
-    if (trap_Argc() >= 2) {
-        const char* arg = CG_Argv(1);
-        if (arg && *arg) {
-            int chosen = -1;
-            if (!Q_stricmp(arg, "1") || !Q_stricmp(arg, "on") || !Q_stricmp(arg, "enable")) chosen = 1;
-            else if (!Q_stricmp(arg, "0") || !Q_stricmp(arg, "off") || !Q_stricmp(arg, "disable")) chosen = 0;
-            if (chosen >= 0) {
-                trap_Cvar_Set("cg_parazitMeleeChoice", chosen ? "1" : "0");
-                trap_Cvar_Update(&cg_parazitMeleeChoice);
-                trap_SendClientCommand(va("parazit_bat %d", chosen));
-                return;
-            }
-        }
-    }
-    if (CG_WeaponSelectable(WP_PARAZIT_BAT)) {
-        CG_FinishWeaponChange(cg.weaponSelect, WP_PARAZIT_BAT);
-    } else {
-        CG_Printf("Baseball Bat is not in your loadout. Enable it in Limbo or with /parazit_bat 1.\n");
-    }
-}
-
-static void CG_420BatThrow_f() {
-    if (!cg.snap) return;
-    if (cg.predictedPlayerState.weapon != WP_PARAZIT_BAT) {
-        CG_Printf("Hold the Baseball Bat to throw it.\n");
-        return;
-    }
-    trap_SendClientCommand("parazit_bat_throw");
-}
-
 static void CG_420Lang_f() {
     if (trap_Argc() >= 2) {
         char arg[16]; Q_strncpyz(arg, CG_Argv(1), sizeof(arg));
@@ -1254,9 +1213,6 @@ static consoleCommand_t	commands[] =
  {
     { "parazit_playerkick", CG_420Kick_f },
     { "parazit_playershove", CG_420Shove_f },
-    { "parazit_melee", CG_420Melee_f },
-    { "parazit_bat", CG_420Bat_f },
-    { "parazit_bat_throw", CG_420BatThrow_f },
     { "parazit_lang", CG_420Lang_f },
     { "parazit_aiwelcome", CG_420Welcome_f },
     { "parazit_aimemory", CG_420Memory_f },

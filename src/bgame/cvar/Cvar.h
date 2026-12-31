@@ -107,21 +107,6 @@ namespace objects {
     extern Cvar g_noReload;
     extern Cvar g_noCharge;
 
-    // 4.2.0 Dual Weapons server policy mirrored to prediction via PARAZITINFO2
-    extern Cvar parazitDualWeapons;
-    extern Cvar parazitDualWeaponTypes;
-    extern Cvar parazitDualAllClasses;
-    extern Cvar parazitDualFireMode;
-    extern Cvar parazitDualClassMask;
-    extern Cvar parazitDualTeamMode;
-    extern Cvar parazitDualAmmo;
-    extern Cvar parazitDualDamage;
-    extern Cvar parazitDualRecoil;
-    extern Cvar parazitDualReload;
-    extern Cvar parazitDualFriendlyFire;
-    extern Cvar parazitDualPickup;
-    extern Cvar parazitDualDrop;
-
     // PRZAC enabled status - synced from server
     extern Cvar bg_przacEnabled;
     extern Cvar bg_przacModuleScan;

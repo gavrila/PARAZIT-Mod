@@ -4480,8 +4480,7 @@ static void G_LuaRegisterConstants(lua_State* L)
     lua_regconstinteger(L, VERYBIGEXPLOSION);
     lua_regconstinteger(L, WP_TRIPMINE);
     lua_regconstinteger(L, WP_DUMMY_MG42);
-    lua_regconstinteger(L, WP_PARAZIT_BAT);
-	lua_regconstinteger(L, WP_LOCKPICK);
+    lua_regconstinteger(L, WP_LOCKPICK);
     lua_regconstinteger(L, WP_POISON_SYRINGE);
     lua_regconstinteger(L, WP_ADRENALINE_SHARE);
     lua_regconstinteger(L, WP_M97);

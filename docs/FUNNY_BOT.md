@@ -447,7 +447,7 @@ template-cached catalog for all AI paths:
   `g_parazitAIRivalryMemory 1` use the additive `ai_player_memory` SQLite table
   keyed by verified GUID (never raw IP): name, last seen/map, preferred weapon
   and class, kills/deaths/headshots, killstreaks, objectives, teamkills, kick
-  and bat kills, rival bot/count, language memory/preference, bounded recent
+  and rival bot/count, language memory/preference, bounded recent
   events and personal welcome opt-outs. Writes are batched/flushed on disconnect,
   round end and periodic ticks. Players can use `parazit_aimemory status` or
   `parazit_aimemory clear`.
@@ -466,7 +466,7 @@ template-cached catalog for all AI paths:
   `parazit_lang auto|en|ro|hu|pl|de|fr|it|es`,
   `parazit_aiwelcome 0|1`, `parazit_aiwelcome vulgar 0|1`,
   `parazit_aiwelcome memory 0|1`.
-- **Combat reactions:** bat kill/death/headshot, kick, shove, friendly fire,
+- **Combat reactions:** normal kill/death/headshot, kick, shove, friendly fire,
   revenge, spree, multikill, Panzerfaust, grenade, dynamite, landmine, revive,
   teamkill, objective, victory, defeat, intermission. Only real server events
   are used; no hidden event data or invented kills.

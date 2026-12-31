@@ -336,24 +336,6 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `g_parazitAuditLog` | Server | `4.2.0 (or earlier)` | `0` | `0` |
 | `g_parazitBalanceMinPlayers` | Server | `4.2.0 (or earlier)` | `2` | `2` |
 | `g_parazitBalanceUseElo` | Server | `4.2.0 (or earlier)` | `0` | `0` |
-| `g_parazitBaseballBat` | Server | `4.2.0 (or earlier)` | `1` | `1` |
-| `g_parazitBaseballBatAttackSpeed` | Server | `4.2.0 (or earlier)` | `100` | `100` |
-| `g_parazitBaseballBatBlood` | Server | `4.2.0 (or earlier)` | `1` | `1` |
-| `g_parazitBaseballBatClasses` | Server | `4.2.0 (or earlier)` | `31` | `31` |
-| `g_parazitBaseballBatCooldown` | Server | `4.2.0 (or earlier)` | `800` | `800` |
-| `g_parazitBaseballBatDamage` | Server | `4.2.0 (or earlier)` | `45` | `35` |
-| `g_parazitBaseballBatFriendlyDamage` | Server | `4.2.0 (or earlier)` | `0` | `0` |
-| `g_parazitBaseballBatHeadshotDamage` | Server | `4.2.0 (or earlier)` | `70` | `70` |
-| `g_parazitBaseballBatKnockback` | Server | `4.2.0 (or earlier)` | `100` | `100` |
-| `g_parazitBaseballBatRange` | Server | `4.2.0 (or earlier)` | `72` | `72` |
-| `g_parazitBaseballBatThrow` | Server | `4.2.0 (or earlier)` | `1` | `1` |
-| `g_parazitBaseballBatThrowCooldown` | Server | `4.2.0 (or earlier)` | `2000` | `2000` |
-| `g_parazitBaseballBatThrowDamage` | Server | `4.2.0 (or earlier)` | `60` | `60` |
-| `g_parazitBaseballBatThrowFriendlyFire` | Server | `4.2.0 (or earlier)` | `0` | `0` |
-| `g_parazitBaseballBatThrowLifetime` | Server | `4.2.0 (or earlier)` | `30` | `30` |
-| `g_parazitBaseballBatThrowMax` | Server | `4.2.0 (or earlier)` | `3` | `3` |
-| `g_parazitBaseballBatThrowPickup` | Server | `4.2.0 (or earlier)` | `1` | `1` |
-| `g_parazitBaseballBatThrowRange` | Server | `4.2.0 (or earlier)` | `15` | `15` |
 | `g_parazitBestKill` | Server | `v3.1.0` | `0` | `1` |
 | `g_parazitBestKillCriteria` | Server | `v3.1.0` | `3` | `3` |
 | `g_parazitBleedDamage` | Server | `v3.1.0` | `2` | `2` |
@@ -375,19 +357,6 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `g_parazitDiscordRateLimitMs` | Server | `4.2.0 (or earlier)` | `1200` | `1200` |
 | `g_parazitDiscordThreadName` | Server | `4.2.0 (or earlier)` | `` | `` |
 | `g_parazitDiscordWebhook` | Server | `4.2.0 (or earlier)` | `` | `<not in profile>` |
-| `g_parazitDualAllClasses` | Server | `4.2.0 (or earlier)` | `0` | `0` |
-| `g_parazitDualAmmo` | Server | `4.2.0 (or earlier)` | `100` | `100` |
-| `g_parazitDualClassMask` | Server | `4.2.0 (or earlier)` | `31` | `31` |
-| `g_parazitDualDamage` | Server | `4.2.0 (or earlier)` | `100` | `100` |
-| `g_parazitDualDrop` | Server | `4.2.0 (or earlier)` | `1` | `1` |
-| `g_parazitDualFireMode` | Server | `4.2.0 (or earlier)` | `0` | `0` |
-| `g_parazitDualFriendlyFire` | Server | `4.2.0 (or earlier)` | `1` | `1` |
-| `g_parazitDualPickup` | Server | `4.2.0 (or earlier)` | `1` | `1` |
-| `g_parazitDualRecoil` | Server | `4.2.0 (or earlier)` | `100` | `100` |
-| `g_parazitDualReload` | Server | `4.2.0 (or earlier)` | `100` | `100` |
-| `g_parazitDualTeamMode` | Server | `4.2.0 (or earlier)` | `0` | `0` |
-| `g_parazitDualWeapons` | Server | `4.2.0 (or earlier)` | `0` | `0` |
-| `g_parazitDualWeaponTypes` | Server | `4.2.0 (or earlier)` | `31` | `31` |
 | `g_parazitDynamicDeaths` | Server | `v3.1.0` | `0` | `1` |
 | `g_parazitEloK` | Server | `4.2.0 (or earlier)` | `32` | `32` |
 | `g_parazitEventLog` | Server | `4.2.0 (or earlier)` | `0` | `0` |
@@ -871,21 +840,6 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitArtilleryAlert` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitCinematicDeathCam` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitDisguiseStatus` | Client | `v3.1.0` | `0` | client preference |
-| `cg_parazitDualAllClasses` | Client | `4.2.0 (or earlier)` | `0` | client preference |
-| `cg_parazitDualAmmo` | Client | `4.2.0 (or earlier)` | `100` | client preference |
-| `cg_parazitDualAmmoHUD` | Client | `4.2.0 (or earlier)` | `1` | client preference |
-| `cg_parazitDualClassMask` | Client | `4.2.0 (or earlier)` | `31` | client preference |
-| `cg_parazitDualDamage` | Client | `4.2.0 (or earlier)` | `100` | client preference |
-| `cg_parazitDualDrop` | Client | `4.2.0 (or earlier)` | `1` | client preference |
-| `cg_parazitDualFireMode` | Client | `4.2.0 (or earlier)` | `0` | client preference |
-| `cg_parazitDualFriendlyFire` | Client | `4.2.0 (or earlier)` | `1` | client preference |
-| `cg_parazitDualHands` | Client | `4.2.0 (or earlier)` | `1` | client preference |
-| `cg_parazitDualPickup` | Client | `4.2.0 (or earlier)` | `1` | client preference |
-| `cg_parazitDualRecoil` | Client | `4.2.0 (or earlier)` | `100` | client preference |
-| `cg_parazitDualReload` | Client | `4.2.0 (or earlier)` | `100` | client preference |
-| `cg_parazitDualTeamMode` | Client | `4.2.0 (or earlier)` | `0` | client preference |
-| `cg_parazitDualWeapons` | Client | `4.2.0 (or earlier)` | `0` | client preference |
-| `cg_parazitDualWeaponTypes` | Client | `4.2.0 (or earlier)` | `31` | client preference |
 | `cg_parazitDynamiteVariant` | Client | `v2.6.0` | `0` | client preference |
 | `cg_parazitExplosionDetail` | Client | `v2.6.0` | `0` | client preference |
 | `cg_parazitHeadshotLabel` | Client | `4.2.0 (or earlier)` | `0` | client preference |
@@ -896,7 +850,6 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitKillDetails` | Client | `v2.4.5` | `0` | client preference |
 | `cg_parazitKillFeedAnim` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitKillFeedAnimTime` | Client | `v3.1.0` | `200` | client preference |
-| `cg_parazitMeleeChoice` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitMissileCamTypes` | Client | `v2.5.2` | `47` | client preference |
 | `cg_parazitMuzzleFlash` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitObjectiveCam` | Client | `v2.5.2` | `1` | client preference |

@@ -7,7 +7,6 @@
 #include <deque>
 #include <bgame/ncs_transport.h>
 #include <bgame/impl.h>
-#include <bgame/parazit_dual.h>
 #include <game/parazit_database.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_projectile_rules.h>
@@ -786,17 +785,6 @@ void Cmd_DropWeapon_f(gentity_t *ent)
 		return;
 	}
 
-	// PARAZIT 4.2.0 Dual Weapons: configurable drop lock for active dual weapons.
-	if (!cvars::parazitDualDrop.ivalue) {
-		parazit::dual::Variant dropDual{};
-		parazit::dual::State dropState{};
-		if (parazit::dual::readStateFromStats(ent->client->ps.stats, primaryWeapon,
-			static_cast<int64_t>(static_cast<uint32_t>(level.time)), dropDual, dropState)) {
-			CPx(ent - g_entities, "cp \"Dual weapon dropping is disabled.\n\"");
-			return;
-		}
-	}
-
 	ent->client->dropWeaponTime = level.time;
 	G_DropWeapon(ent, primaryWeapon);
 }
@@ -1481,22 +1469,6 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
 
     // g_spawnInvulNoClip for client-side prediction
     Info_SetValueForKey( cs2, "F", va("%i", g_spawnInvulNoClip.integer) );
-
-    // 4.2.0 Dual Weapons policy and tuning for client prediction (cvars::parazitDual*).
-    Info_SetValueForKey( cs2, "T", va("%i", cvars::parazitDualWeapons.ivalue ? 1 : 0) );
-    Info_SetValueForKey( cs2, "U", va("%i", cvars::parazitDualWeaponTypes.ivalue & 31) );
-    Info_SetValueForKey( cs2, "V", va("%i", cvars::parazitDualAllClasses.ivalue ? 1 : 0) );
-    Info_SetValueForKey( cs2, "W", va("%i", cvars::parazitDualFireMode.ivalue) );
-    // Digit keys extend PARAZITINFO2 without colliding with legacy letters.
-    Info_SetValueForKey( cs2, "1", va("%i", parazit::dual::dclamp(cvars::parazitDualClassMask.ivalue, 0, 31)) );
-    Info_SetValueForKey( cs2, "2", va("%i", parazit::dual::dclamp(cvars::parazitDualTeamMode.ivalue, 0, 3)) );
-    Info_SetValueForKey( cs2, "3", va("%i", parazit::dual::dclamp(cvars::parazitDualAmmo.ivalue, 10, 200)) );
-    Info_SetValueForKey( cs2, "4", va("%i", parazit::dual::dclamp(cvars::parazitDualDamage.ivalue, 10, 300)) );
-    Info_SetValueForKey( cs2, "5", va("%i", parazit::dual::dclamp(cvars::parazitDualRecoil.ivalue, 0, 200)) );
-    Info_SetValueForKey( cs2, "6", va("%i", parazit::dual::dclamp(cvars::parazitDualReload.ivalue, 25, 300)) );
-    Info_SetValueForKey( cs2, "7", va("%i", cvars::parazitDualFriendlyFire.ivalue ? 1 : 0) );
-    Info_SetValueForKey( cs2, "8", va("%i", cvars::parazitDualPickup.ivalue ? 1 : 0) );
-    Info_SetValueForKey( cs2, "9", va("%i", cvars::parazitDualDrop.ivalue ? 1 : 0) );
 
     // PRZAC enabled status - so client knows whether to run anticheat
     Info_SetValueForKey( cs2, "G", cvars::g_przacEnable.svalue );
@@ -2290,8 +2262,8 @@ Returns a skill for a given method of death
 int G_SkillForMOD( int wp ) {
 	switch( wp ) {
 		case MOD_KNIFE:
-		case MOD_PARAZIT_BAT:
-		case MOD_PARAZIT_BAT_THROW:
+
+
 		case MOD_THROWING_KNIFE:
 		case MOD_LUGER:
 		case MOD_COLT:
@@ -3690,9 +3662,9 @@ parazit::ai420::Event420 FunnyAI420Event(funny::FunnyEvent event) {
     using E = funny::FunnyEvent;
     using N = parazit::ai420::Event420;
     switch (event) {
-        case E::BaseballBatKill: return N::BatKill;
-        case E::BaseballBatDeath: return N::BatDeath;
-        case E::BaseballBatHeadshot: case E::HeadshotKill: return N::BatHeadshot;
+        case E::HeadshotKill: return N::Headshot;
+        case E::NormalKill: return N::NormalKill;
+        case E::BotDeath: return N::NormalDeath;
         case E::KickKill: return N::Kick;
         case E::PlayerShove: return N::Shove;
         case E::FriendlyFire: case E::TeamKill: return N::FriendlyFire;
@@ -5042,10 +5014,7 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
         funnyFirstBloodDone = true;
         if (wasFirstBlood) ++funnyCounters.firstBloods;
         primaryEvent = killerBot ? FunnyWeaponEvent(mod) : funny::FunnyEvent::BotDeath;
-        const bool batKill = mod == MOD_PARAZIT_BAT || mod == MOD_PARAZIT_BAT_THROW;
-        if (killerBot && batKill) primaryEvent = headshot ? funny::FunnyEvent::BaseballBatHeadshot : funny::FunnyEvent::BaseballBatKill;
-        else if (victimBot && !killerBot && batKill) primaryEvent = funny::FunnyEvent::BaseballBatDeath;
-        else if (victimBot && !killerBot && mod == MOD_KICKED) primaryEvent = funny::FunnyEvent::KickKill;
+        if (victimBot && !killerBot && mod == MOD_KICKED) primaryEvent = funny::FunnyEvent::KickKill;
         else if (moment.reaction == funny::Reaction::Revenge) primaryEvent = funny::FunnyEvent::RevengeKill;
         else if (killerBot && FunnyMemorySystemEnabled() && moment.killedRival)
             primaryEvent = funny::FunnyEvent::RivalKill;
@@ -5105,11 +5074,9 @@ void G_ParazitFunnyBotDeath(gentity_t* attacker, gentity_t* victim, int mod, boo
         }
         if (moment.reaction == funny::Reaction::EpicFail) ++funnyCounters.epicFails;
         speaker = victim->s.number;
-        const bool batDeath = mod == MOD_PARAZIT_BAT || mod == MOD_PARAZIT_BAT_THROW;
         if (epicFail) primaryEvent = funny::FunnyEvent::EpicFail;
-        else if (batDeath) primaryEvent = funny::FunnyEvent::BaseballBatDeath;
         else if (attacker && attacker != victim && attacker->client && OnSameTeam(attacker, victim))
-            primaryEvent = (batDeath || mod == MOD_KICKED) ? funny::FunnyEvent::FriendlyFire : funny::FunnyEvent::TeamKill;
+            primaryEvent = (mod == MOD_KICKED) ? funny::FunnyEvent::FriendlyFire : funny::FunnyEvent::TeamKill;
         else if (attacker && attacker != victim && attacker->client && mod == MOD_KICKED)
             primaryEvent = funny::FunnyEvent::KickKill;
         else if (FunnyExplosiveMod(mod))
@@ -6417,11 +6384,11 @@ bool Ai420SendWelcome(int slot) {
     const int daysAway = useMemory && st.memory.lastSeen > 0 && nowEpoch > st.memory.lastSeen
         ? static_cast<int>((nowEpoch - st.memory.lastSeen) / 86400) : 0;
     const int rivalCount = useMemory ? st.memory.rivalCount : 0;
-    const int batKills = useMemory ? st.memory.batKills : 0;
+    const int kills = useMemory ? st.memory.kills : 0;
     auto category = parazit::ai420::SelectWelcomeCategory(st.known, daysAway, st.admin, st.clan,
-        rivalCount, batKills);
+        rivalCount, kills);
     if (!useMemory && (category == parazit::ai420::WelcomeCategory::Rival ||
-                       category == parazit::ai420::WelcomeCategory::BatPlayer ||
+                       category == parazit::ai420::WelcomeCategory::ExperiencedPlayer ||
                        category == parazit::ai420::WelcomeCategory::LongAbsence)) {
         category = st.known ? parazit::ai420::WelcomeCategory::KnownPlayer
                             : parazit::ai420::WelcomeCategory::NewPlayer;
@@ -6454,7 +6421,7 @@ bool Ai420SendWelcome(int slot) {
     facts.daysAway = daysAway;
     facts.rivalCount = rivalCount;
     facts.rivalName = st.memory.rivalBot;
-    facts.batKills = batKills;
+    facts.kills = kills;
     const unsigned variantBase = static_cast<unsigned>(FunnyPersonality(&g_entities[speaker])) +
         static_cast<unsigned>(level.time / 1000) + static_cast<unsigned>(slot);
     std::string rendered;
@@ -6473,9 +6440,9 @@ bool Ai420SendWelcome(int slot) {
     st.welcomeDone = true;
     st.memory.lastWelcome = nowEpoch;
     if (!st.memory.guid.empty()) st.dirty = true;
-    FunnyLog(1, "AI420_WELCOME SENT SLOT=%d SPEAKER=%d LANG=%s LEVEL=%s CATEGORY=%d NEW=%d MEMORY=%d RIVAL=%d BAT_KILLS=%d DAYS=%d TEXT=\"%s\"",
+    FunnyLog(1, "AI420_WELCOME SENT SLOT=%d SPEAKER=%d LANG=%s LEVEL=%s CATEGORY=%d NEW=%d MEMORY=%d RIVAL=%d KILLS=%d DAYS=%d TEXT=\"%s\"",
         slot, speaker, parazit::ai420::LanguageCode(lang), parazit::ai420::LevelName(vulgarityLevel),
-        static_cast<int>(category), st.known ? 0 : 1, useMemory ? 1 : 0, rivalCount, batKills, daysAway,
+        static_cast<int>(category), st.known ? 0 : 1, useMemory ? 1 : 0, rivalCount, kills, daysAway,
         rendered.c_str());
     return true;
 }
@@ -6650,9 +6617,9 @@ bool G_ParazitAI420ClientCommand(gentity_t* ent, const char* cmd) {
             return true;
         }
         if (!Q_stricmp(sub, "status")) {
-            trap_SendServerCommand(slot, va("print \"AI memory: verified=%d known=%d kills=%d deaths=%d headshots=%d objectives=%d teamkills=%d bat_kills=%d kick_kills=%d rival=%s rival_count=%d language=%s explicit=%s recent_events=%d\n\"",
+            trap_SendServerCommand(slot, va("print \"AI memory: verified=%d known=%d kills=%d deaths=%d headshots=%d objectives=%d teamkills=%d kick_kills=%d rival=%s rival_count=%d language=%s explicit=%s recent_events=%d\n\"",
                 st.guid.empty() ? 0 : 1, st.known ? 1 : 0, st.memory.kills, st.memory.deaths,
-                st.memory.headshots, st.memory.objectives, st.memory.teamkills, st.memory.batKills,
+                st.memory.headshots, st.memory.objectives, st.memory.teamkills,
                 st.memory.kickKills, st.memory.rivalBot.empty() ? "-" : st.memory.rivalBot.c_str(),
                 st.memory.rivalCount, st.rememberedLanguage.empty() ? "-" : st.rememberedLanguage.c_str(),
                 st.explicitLanguage.empty() ? "auto" : st.explicitLanguage.c_str(),
@@ -6688,7 +6655,6 @@ void G_ParazitAI420OnCombat(gentity_t* attacker, gentity_t* victim, int mod, boo
     if (!attackerHuman && !victimHuman) return;
     const int aSlot = attackerHuman ? attacker - g_entities : -1;
     const int vSlot = victimHuman ? victim - g_entities : -1;
-    const bool bat = mod == MOD_PARAZIT_BAT || mod == MOD_PARAZIT_BAT_THROW;
     if (aSlot >= 0) {
         Ai420EnsureLoaded(aSlot);
         auto& st = ai420Clients[aSlot];
@@ -6703,9 +6669,8 @@ void G_ParazitAI420OnCombat(gentity_t* attacker, gentity_t* victim, int mod, boo
             const int cls = attacker->client->sess.playerType;
             if (cls >= 0 && cls < static_cast<int>(st.classKills.size())) ++st.classKills[static_cast<std::size_t>(cls)];
             if (attacker->client->pers.killspreekills + 1 >= 3) ++st.memory.killstreaks;
-            if (bat) ++st.memory.batKills;
             if (mod == MOD_KICKED) ++st.memory.kickKills;
-            Ai420AddRecent(aSlot, bat ? "bat_kill" : mod == MOD_KICKED ? "kick_kill" : "kill",
+            Ai420AddRecent(aSlot, mod == MOD_KICKED ? "kick_kill" : "kill",
                 victim->client->pers.netname);
         }
         if (victim && victim->client && victimHuman == false && g_parazitAIRivalryMemory.integer) {
@@ -6721,7 +6686,7 @@ void G_ParazitAI420OnCombat(gentity_t* attacker, gentity_t* victim, int mod, boo
         Ai420EnsureLoaded(vSlot);
         auto& st = ai420Clients[vSlot];
         ++st.memory.deaths;
-        Ai420AddRecent(vSlot, bat ? "bat_death" : mod == MOD_KICKED ? "kick_death" : "death",
+        Ai420AddRecent(vSlot, mod == MOD_KICKED ? "kick_death" : "death",
             attacker && attacker->client ? attacker->client->pers.netname : nullptr);
         if (attacker && attacker->client && (attacker->r.svFlags & SVF_BOT) &&
             g_parazitAIRivalryMemory.integer && st.memory.rivalBot.empty()) {
@@ -6737,8 +6702,7 @@ void G_ParazitAI420OnCombat(gentity_t* attacker, gentity_t* victim, int mod, boo
         !(victim && (victim->r.svFlags & SVF_BOT))) {
         const int speaker = FunnyRandomSpeakingBot();
         if (speaker >= 0) {
-            const auto ev = bat ? (headshot ? funny::FunnyEvent::BaseballBatHeadshot : funny::FunnyEvent::BaseballBatKill)
-                : mod == MOD_KICKED ? funny::FunnyEvent::KickKill : funny::FunnyEvent::NormalKill;
+            const auto ev = mod == MOD_KICKED ? funny::FunnyEvent::KickKill : headshot ? funny::FunnyEvent::HeadshotKill : funny::FunnyEvent::NormalKill;
             FunnyEmitEvent(ev, speaker, nullptr, "combat_reaction");
         }
     }

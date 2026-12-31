@@ -809,72 +809,6 @@ set g_parazitbackupinterval "0"
 set g_parazitbackupretention "7"
 
 //
-// g_parazitBaseballBat - Enable the Limbo-selectable PARAZIT baseball bat in the melee slot (0 off, 1 on); requires matching client media.
-// Default: 1 | Shipped: 1
-//
-set g_parazitBaseballBat "1"
-
-//
-// g_parazitBaseballBatBlood - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 1 | Shipped: 1
-//
-set g_parazitBaseballBatBlood "1"
-
-//
-// g_parazitBaseballBatCooldown - Bat swing cooldown in milliseconds (400-3000).
-// Default: 800 | Shipped: 800
-//
-set g_parazitBaseballBatCooldown "800"
-
-//
-// g_parazitBaseballBatKnockback - Bat horizontal knockback velocity (0-200).
-// Default: 100 | Shipped: 100
-//
-set g_parazitBaseballBatKnockback "100"
-
-//
-// g_parazitBaseballBatRange - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 72 | Shipped: 72
-//
-set g_parazitBaseballBatRange "72"
-
-//
-// g_parazitBaseballBatThrow - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 1 | Shipped: 1
-//
-set g_parazitBaseballBatThrow "1"
-
-//
-// g_parazitBaseballBatThrowCooldown - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 2000 | Shipped: 2000
-//
-set g_parazitBaseballBatThrowCooldown "2000"
-
-//
-// g_parazitBaseballBatThrowLifetime - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 30 | Shipped: 30
-//
-set g_parazitBaseballBatThrowLifetime "30"
-
-//
-// g_parazitBaseballBatThrowMax - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 3 | Shipped: 3
-//
-set g_parazitBaseballBatThrowMax "3"
-
-//
-// g_parazitBaseballBatThrowPickup - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 1 | Shipped: 1
-//
-set g_parazitBaseballBatThrowPickup "1"
-
-//
-// g_parazitBaseballBatThrowRange - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 15 | Shipped: 15
-//
-set g_parazitBaseballBatThrowRange "15"
-
-//
 // g_parazitBestKill - Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay.
 // Default: 0 | Shipped: 1
 //
@@ -903,24 +837,6 @@ set g_parazitCPR "1"
 // Default: 0 | Shipped: 0
 //
 set g_parazitDestructibles "0"
-
-//
-// g_parazitDualFireMode - Dual trigger mode: 0 alternate hands (default), 1 simultaneous both hands, 2 independent (primary right hand, alternate attack left hand).
-// Default: 0 | Shipped: 0
-//
-set g_parazitDualFireMode "0"
-
-//
-// g_parazitDualPickup - Allow picking up weapons while holding an active dual loadout (1 default, 0 blocks weapon pickup only).
-// Default: 1 | Shipped: 1
-//
-set g_parazitDualPickup "1"
-
-//
-// g_parazitDualRecoil - Dual camera kick and prediction spread percent (0-200, default 100; 0 removes kick).
-// Default: 100 | Shipped: 100
-//
-set g_parazitDualRecoil "100"
 
 //
 // g_parazitDynamicDeaths - Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.
@@ -1149,42 +1065,6 @@ set g_parazitbalancecountbots "0"
 set g_parazitbalancethreshold "2"
 
 //
-// g_parazitBaseballBatAttackSpeed - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 100 | Shipped: 100
-//
-set g_parazitBaseballBatAttackSpeed "100"
-
-//
-// g_parazitBaseballBatDamage - Base bat damage on a body hit (0-100).
-// Default: 45 | Shipped: 35
-//
-set g_parazitBaseballBatDamage "35"
-
-//
-// g_parazitBaseballBatFriendlyDamage - Allow bat damage to teammates (0 off by default, 1 on).
-// Default: 0 | Shipped: 0
-//
-set g_parazitBaseballBatFriendlyDamage "0"
-
-//
-// g_parazitBaseballBatHeadshotDamage - Bat damage on a detected head hit (0-100).
-// Default: 70 | Shipped: 70
-//
-set g_parazitBaseballBatHeadshotDamage "70"
-
-//
-// g_parazitBaseballBatThrowDamage - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 60 | Shipped: 60
-//
-set g_parazitBaseballBatThrowDamage "60"
-
-//
-// g_parazitDualDamage - Dual weapon damage percent scaling bullets and rifle-grenade explosions (10-300, default 100).
-// Default: 100 | Shipped: 100
-//
-set g_parazitDualDamage "100"
-
-//
 // g_parazitLMSAnnounce - Announce the Last Man Standing survivor and optionally reward XP (0 off, 1 on).
 // Default: 0 | Shipped: 0
 //
@@ -1321,12 +1201,6 @@ set g_parazitArmInjury "1"
 set g_parazitBalanceMinPlayers "2"
 
 //
-// g_parazitBaseballBatThrowFriendlyFire - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 0 | Shipped: 0
-//
-set g_parazitBaseballBatThrowFriendlyFire "0"
-
-//
 // g_parazitBleedDamage - Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer.
 // Default: 2 | Shipped: 2
 //
@@ -1361,12 +1235,6 @@ set g_parazitBleedMaxDuration "12000"
 // Default: 20 | Shipped: 20
 //
 set g_parazitBleedMinDamage "20"
-
-//
-// g_parazitDualFriendlyFire - Dual friendly fire: 1 respect g_friendlyFire (default), 0 active dual weapons never damage or knock back teammates.
-// Default: 1 | Shipped: 1
-//
-set g_parazitDualFriendlyFire "1"
 
 //
 // g_parazitInjuryDuration - Body-injury duration in milliseconds (clamped to 1000-30000).
@@ -1637,24 +1505,6 @@ set g_parazitArmSpreadPenalty "15"
 set g_parazitbalanceskill "1"
 
 //
-// g_parazitBaseballBatClasses - Server CVAR documented in the generated PARAZIT CVAR reference.
-// Default: 31 | Shipped: 31
-//
-set g_parazitBaseballBatClasses "31"
-
-//
-// g_parazitDualAllClasses - Allow eligible dual variants for any living team class while keeping team rules, weapon caps and server authority (0 normal class lists default, 1 all classes).
-// Default: 0 | Shipped: 0
-//
-set g_parazitDualAllClasses "0"
-
-//
-// g_parazitDualClassMask - Dual class bitmask (default 31): 1 Soldier, 2 Medic, 4 Engineer, 8 Field Ops, 16 Covert Ops; gates slot-2 cards and spawn grants.
-// Default: 31 | Shipped: 31
-//
-set g_parazitDualClassMask "31"
-
-//
 // g_parazitLegSpeedPenalty - Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%).
 // Default: 15 | Shipped: 15
 //
@@ -1741,18 +1591,6 @@ set g_damageweapons "1"
 // Default: 0 | Shipped: 1
 //
 set g_dualSMG "1"
-
-//
-// g_parazitDualWeapons - Enable 4.2.0 Dual Weapons logical loadout variants in Limbo against existing base weapons (0 master off default, 1 on). Never adds wire weapon IDs.
-// Default: 0 | Shipped: 0
-//
-set g_parazitDualWeapons "0"
-
-//
-// g_parazitDualWeaponTypes - Dual variant bitmask: 1 Dual MP40, 2 Dual Thompson, 4 Dual Sten, 8 Dual Kar98 Rifle Grenade, 16 Dual Carbine Rifle Grenade (default 31).
-// Default: 31 | Shipped: 31
-//
-set g_parazitDualWeaponTypes "31"
 
 //
 // g_parazitWeaponMelee - Enable optional close-range weapon melee for eligible classic primary weapons (0: off, 1: on). Enemy players only; legacy knife statistics.
@@ -1953,24 +1791,6 @@ set g_parazitAmmoDrop "1"
 // Default: 15 | Shipped: 20
 //
 set g_parazitAmmoDropLifetime "20"
-
-//
-// g_parazitDualAmmo - Dual ammo percent scaling the shared reserve capacity and spawn ammunition (10-200, default 100).
-// Default: 100 | Shipped: 100
-//
-set g_parazitDualAmmo "100"
-
-//
-// g_parazitDualDrop - Allow dropping active dual weapons via /dropweapon and death drops (1 default, 0 blocks).
-// Default: 1 | Shipped: 1
-//
-set g_parazitDualDrop "1"
-
-//
-// g_parazitDualTeamMode - Dual team restriction: 0 variant stock team (default), 1 Axis only, 2 Allies only, 3 both teams.
-// Default: 0 | Shipped: 0
-//
-set g_parazitDualTeamMode "0"
 
 // ==================================================
 // 14. BODY DRAG
@@ -2461,12 +2281,6 @@ set g_parazitBalanceUseElo "0"
 // Default: 5 | Shipped: 5
 //
 set g_parazitBountyXP "5"
-
-//
-// g_parazitDualReload - Dual reload duration percent (25-300, default 100; 50 is twice as fast).
-// Default: 100 | Shipped: 100
-//
-set g_parazitDualReload "100"
 
 //
 // g_parazitEloK - ELO K-factor (1-128).

@@ -314,37 +314,3 @@ event depth with `g_parazitAIPlayerMemoryEvents` (default 16). Players can
 inspect or delete their own row with `parazit_aimemory status` and
 `parazit_aimemory clear`. Welcome templates are generated locally without
 waiting for the LLM; see `docs/FUNNY_BOT.md` and `docs/SERVER_CVARS.md`.
-
-### 4.2.0 Dual Weapons
-
-Dual Weapons is disabled by default (`g_parazitDualWeapons 0`). When enabled,
-each eligible loadout is a logical variant of an existing ET base weapon
-(`WP_MP40`, `WP_THOMPSON`, `WP_STEN`, `WP_KAR98`, `WP_CARBINE`); the wire
-weapon ABI, `MAX_WEAPONS`, weapon banks and ordinary weapons are unchanged.
-Variants are chosen from their own cards in the native Limbo weapon list
-(next to the normal weapon, knife, pistols and baseball bat), retained through
-OK/respawn/reconnect, and validated by the server against team rules, normal
-class lists, existing weapon caps and `g_parazitDualWeaponTypes` (bitmask:
-1 MP40, 2 Thompson, 4 Sten, 8 Kar98 rifle grenade, 16 Carbine rifle grenade;
-default 31). `g_parazitDualAllClasses 1` lets any living team class pick an
-otherwise eligible dual variant while still enforcing team, cap and server
-authority rules.
-
-`g_parazitDualFireMode` selects `0` alternate hands (default), `1`
-simultaneous both hands, or `2` independent hands. In mode 2 primary attack
-fires the right hand and the existing alternate-attack key (`+attack2`)
-fires the left hand only while a dual weapon is active; other weapons,
-rifles, grenades, binoculars, scoped weapons and the baseball bat keep their
-stock alternate attack. All modes use the stock reload key for the shared
-reload. Grenade variants fire semi-automatically per press through the
-stock launcher limits and consume the same engineer charge rules.
-
-Client presentation is controlled by `cg_parazitDualHands` (default 1,
-minimized stock hand models when available; 0 draws the two stock weapon
-models only) and `cg_parazitDualAmmoHUD` (default 1, bottom-right
-`left|right/reserve` readout with variant and reload label). The server sends
-the four policy values to clients through the existing PARAZITINFO2
-mechanism and the selected/active variant through `CS_PLAYERS`; no additional
-player binds are required. The feature was compile-verified and unit-tested
-with the standalone shared rules test in this change; live client visual
-validation on an ET server remains a separate gate.

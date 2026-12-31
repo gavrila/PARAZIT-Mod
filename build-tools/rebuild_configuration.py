@@ -275,7 +275,6 @@ def command_reference():
               "| `parazit_aiwelcome [0/1]`, `vulgar <0/1>`, `memory <0/1>` | Personal AI welcome opt-out and privacy controls. |",
               "| `parazit_aimemory status`, `parazit_aimemory clear` | Inspect or delete your verified persistent AI player memory. |",
               "| `parazit_playershove`, `parazit_playerkick` | Optional key-bind actions; never assigned by default. |",
-              "| `parazit_melee <0|1>` | Client Limbo/melee preference toggle: 1 baseball bat, 0 knife; also sent on Limbo setup. |",
               "| `parazit_aiHud` | Read-only serverinfo string: `enabled duration fade start scaleMilli`. |",
               "| `!help`, `!admintest`, `!status`, `!listplayers`, `!time`, `!uptime` | Standard PARAZIT/ET administrative and status commands (permission checked). |",
               ""]

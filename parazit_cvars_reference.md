@@ -1,6 +1,6 @@
 # PARAZIT 4.2.0 CVAR reference
 
-Generated from 679 server registrations, 526 client registrations and 87 PRZAC policy entries.
+Generated from 648 server registrations, 510 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
@@ -311,24 +311,6 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitAuditLog` | `0` | `0` | Append structured audit records to parazit-audit.jsonl and SQLite (0 off, 1 on). |
 | `g_parazitBalanceMinPlayers` | `2` | `2` | Minimum human players before smart team balance acts (2-64). |
 | `g_parazitBalanceUseElo` | `0` | `0` | Use ranked ELO instead of session K/D for warmup skill balance (0 off, 1 on). |
-| `g_parazitBaseballBat` | `1` | `1` | Enable the Limbo-selectable PARAZIT baseball bat in the melee slot (0 off, 1 on); requires matching client media. |
-| `g_parazitBaseballBatAttackSpeed` | `100` | `100` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatBlood` | `1` | `1` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatClasses` | `31` | `31` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatCooldown` | `800` | `800` | Bat swing cooldown in milliseconds (400-3000). |
-| `g_parazitBaseballBatDamage` | `45` | `35` | Base bat damage on a body hit (0-100). |
-| `g_parazitBaseballBatFriendlyDamage` | `0` | `0` | Allow bat damage to teammates (0 off by default, 1 on). |
-| `g_parazitBaseballBatHeadshotDamage` | `70` | `70` | Bat damage on a detected head hit (0-100). |
-| `g_parazitBaseballBatKnockback` | `100` | `100` | Bat horizontal knockback velocity (0-200). |
-| `g_parazitBaseballBatRange` | `72` | `72` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatThrow` | `1` | `1` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatThrowCooldown` | `2000` | `2000` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatThrowDamage` | `60` | `60` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatThrowFriendlyFire` | `0` | `0` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatThrowLifetime` | `30` | `30` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatThrowMax` | `3` | `3` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatThrowPickup` | `1` | `1` | Server CVAR documented in the generated PARAZIT CVAR reference. |
-| `g_parazitBaseballBatThrowRange` | `15` | `15` | Server CVAR documented in the generated PARAZIT CVAR reference. |
 | `g_parazitBestKill` | `0` | `1` | Enable the optional round-end Best Kill of the Match performance award (0: off, 1: on). Direct eligible human-vs-human firearm kills only; no XP or replay. |
 | `g_parazitBestKillCriteria` | `3` | `3` | Best Kill score: 1 distance in approximate metres, 2 confirmed headshot (100 points), 3 both. Other values select no winner. Changing settings resets the highlight. |
 | `g_parazitBleedDamage` | `2` | `2` | Health lost per bleeding tick (clamped to 1-10); ticks are processed on the server's one-second client timer. |
@@ -349,19 +331,6 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitDiscordPrefix` | `` | `` | Optional text prefix prepended to Discord notification content (max 80 characters). |
 | `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
 | `g_parazitDiscordThreadName` | `` | `` | Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters). |
-| `g_parazitDualAllClasses` | `0` | `0` | Allow eligible dual variants for any living team class while keeping team rules, weapon caps and server authority (0 normal class lists default, 1 all classes). |
-| `g_parazitDualAmmo` | `100` | `100` | Dual ammo percent scaling the shared reserve capacity and spawn ammunition (10-200, default 100). |
-| `g_parazitDualClassMask` | `31` | `31` | Dual class bitmask (default 31): 1 Soldier, 2 Medic, 4 Engineer, 8 Field Ops, 16 Covert Ops; gates slot-2 cards and spawn grants. |
-| `g_parazitDualDamage` | `100` | `100` | Dual weapon damage percent scaling bullets and rifle-grenade explosions (10-300, default 100). |
-| `g_parazitDualDrop` | `1` | `1` | Allow dropping active dual weapons via /dropweapon and death drops (1 default, 0 blocks). |
-| `g_parazitDualFireMode` | `0` | `0` | Dual trigger mode: 0 alternate hands (default), 1 simultaneous both hands, 2 independent (primary right hand, alternate attack left hand). |
-| `g_parazitDualFriendlyFire` | `1` | `1` | Dual friendly fire: 1 respect g_friendlyFire (default), 0 active dual weapons never damage or knock back teammates. |
-| `g_parazitDualPickup` | `1` | `1` | Allow picking up weapons while holding an active dual loadout (1 default, 0 blocks weapon pickup only). |
-| `g_parazitDualRecoil` | `100` | `100` | Dual camera kick and prediction spread percent (0-200, default 100; 0 removes kick). |
-| `g_parazitDualReload` | `100` | `100` | Dual reload duration percent (25-300, default 100; 50 is twice as fast). |
-| `g_parazitDualTeamMode` | `0` | `0` | Dual team restriction: 0 variant stock team (default), 1 Axis only, 2 Allies only, 3 both teams. |
-| `g_parazitDualWeapons` | `0` | `0` | Enable 4.2.0 Dual Weapons logical loadout variants in Limbo against existing base weapons (0 master off default, 1 on). Never adds wire weapon IDs. |
-| `g_parazitDualWeaponTypes` | `31` | `31` | Dual variant bitmask: 1 Dual MP40, 2 Dual Thompson, 4 Dual Sten, 8 Dual Kar98 Rifle Grenade, 16 Dual Carbine Rifle Grenade (default 31). |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
 | `g_parazitEloK` | `32` | `32` | ELO K-factor (1-128). |
 | `g_parazitEventLog` | `0` | `0` | Append structured event records to parazit-events.jsonl (0 off, 1 on). |
@@ -837,21 +806,6 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `cg_parazitArtilleryAlert` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitCinematicDeathCam` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitDisguiseStatus` | `0` | `src/cgame/cg_main.cpp` |
-| `cg_parazitDualAllClasses` | `0` | `src/cgame/static.cpp` |
-| `cg_parazitDualAmmo` | `100` | `src/cgame/static.cpp` |
-| `cg_parazitDualAmmoHUD` | `1` | `src/cgame/cg_main.cpp` |
-| `cg_parazitDualClassMask` | `31` | `src/cgame/static.cpp` |
-| `cg_parazitDualDamage` | `100` | `src/cgame/static.cpp` |
-| `cg_parazitDualDrop` | `1` | `src/cgame/static.cpp` |
-| `cg_parazitDualFireMode` | `0` | `src/cgame/static.cpp` |
-| `cg_parazitDualFriendlyFire` | `1` | `src/cgame/static.cpp` |
-| `cg_parazitDualHands` | `1` | `src/cgame/cg_main.cpp` |
-| `cg_parazitDualPickup` | `1` | `src/cgame/static.cpp` |
-| `cg_parazitDualRecoil` | `100` | `src/cgame/static.cpp` |
-| `cg_parazitDualReload` | `100` | `src/cgame/static.cpp` |
-| `cg_parazitDualTeamMode` | `0` | `src/cgame/static.cpp` |
-| `cg_parazitDualWeapons` | `0` | `src/cgame/static.cpp` |
-| `cg_parazitDualWeaponTypes` | `31` | `src/cgame/static.cpp` |
 | `cg_parazitDynamiteVariant` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitExplosionDetail` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitHeadshotLabel` | `0` | `src/cgame/cg_main.cpp` |
@@ -862,7 +816,6 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `cg_parazitKillDetails` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillFeedAnim` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillFeedAnimTime` | `200` | `src/cgame/cg_main.cpp` |
-| `cg_parazitMeleeChoice` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitMissileCamTypes` | `47` | `src/cgame/cg_main.cpp` |
 | `cg_parazitMuzzleFlash` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitObjectiveCam` | `1` | `src/cgame/cg_main.cpp` |

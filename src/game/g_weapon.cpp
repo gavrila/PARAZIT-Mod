@@ -7,8 +7,6 @@
 
 #include <bgame/impl.h>
 #include <bgame/parazit_arsenal.h>
-#include <bgame/parazit_dual.h>
-#include <game/parazit_dual_server.h>
 #include <game/g_antirush.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_parazit.h>
@@ -3598,7 +3596,7 @@ SnapVectorTowards( vec3_t v, const vec3_t to )
 //
 // KLUDGE/FIXME: also modded #defines below to become macros that call this fn for minimal impact elsewhere
 //
-static int G_GetWeaponDamageBase( int weapon ) {
+int G_GetWeaponDamage( int weapon ) {
 	if (BG_WeaponScriptHas(weapon, WSF_DAMAGE))
 		return (int)BG_WeaponScriptValue(weapon, WSF_DAMAGE, 0);
 		switch (weapon) {
@@ -3609,8 +3607,6 @@ static int G_GetWeaponDamageBase( int weapon ) {
 		case WP_KNIFE: 
 		case WP_M97:
 			return 12;
-		case WP_PARAZIT_BAT:
-			return 35;
 		case WP_STEN: 
 			return 14;
 		case WP_CARBINE:
@@ -3704,21 +3700,6 @@ static float G_DefaultWeaponSpread( int weapon ) {
 	G_Printf( "shouldn't ever get here (weapon %d)\n", weapon );
 	// jpw
 	return 0;	// shouldn't get here
-}
-
-// PARAZIT 4.2.0 Dual Weapons: g_parazitDualDamage scales every weapon damage
-// lookup while G_DualFire invokes the stock fire routines (bullets and the
-// spawned rifle-grenade missiles), leaving all other damage paths untouched.
-static int parazitDualDamagePercent = 100;
-
-int G_GetWeaponDamage( int weapon ) {
-	const int base = G_GetWeaponDamageBase( weapon );
-	if ( parazitDualDamagePercent != 100 ) {
-		int scaled = ( base * parazitDualDamagePercent ) / 100;
-		if ( scaled < 1 ) scaled = 1;
-		return scaled;
-	}
-	return base;
 }
 
 float G_GetWeaponSpread(int weapon) {
@@ -4886,9 +4867,6 @@ void FireWeapon( gentity_t *ent ) {
 	case WP_KNIFE:
 		Weapon_Knife( ent );
 		break;
-	case WP_PARAZIT_BAT:
-		G_420BatHit( ent );
-		break;
 	// NERVE - SMF
 	case WP_MEDKIT:
 		callEvent = qfalse;
@@ -5197,49 +5175,6 @@ void FireWeapon( gentity_t *ent ) {
 	}
 }
 
-/*
-===============
-G_DualFire
-
-Server-authoritative per-hand fire dispatch for PARAZIT 4.2.0 Dual Weapons.
-Ammunition was already consumed by the shared pmove core for the accepted hand
-mask; this routine only invokes the stock fire routines once per fired hand so
-damage, hit events, statistics and launcher limits remain in existing systems.
-===============
-*/
-void G_DualFire( gentity_t *ent, int handMask ) {
-	using namespace parazit::dual;
-	if ( !ent || !ent->client ) return;
-	gclient_t *cl = ent->client;
-	const playerState_t &ps = cl->ps;
-	if ( ps.pm_type == PM_DEAD || ( ps.eFlags & EF_PLAYDEAD ) || ent->health <= 0 ) return;
-	const int64_t now = static_cast<int64_t>( static_cast<uint32_t>( level.time ) );
-	Variant variant{};
-	State state{};
-	if ( !readStateFromStats( ps.stats, ps.weapon, now, variant, state ) ) return;
-	if ( !serverVariantAllowed( ent, variantId( variant ), cl->sess.sessionTeam, cl->sess.playerType, false ) ) return;
-	const int mask = handMask & Both;
-	if ( !mask ) return;
-
-	const int savedDamagePercent = parazitDualDamagePercent;
-	parazitDualDamagePercent = serverDamagePercent();
-	if ( isLauncherVariant( variant ) ) {
-		const int savedWeapon = ent->s.weapon;
-		const weapon_t feed = feedWeapon( variant );
-		for ( int hand = 0; hand < 2; ++hand ) {
-			if ( !( mask & ( 1 << hand ) ) ) continue;
-			ent->s.weapon = feed;
-			FireWeapon( ent );
-		}
-		ent->s.weapon = savedWeapon;
-	} else {
-		for ( int hand = 0; hand < 2; ++hand ) {
-			if ( !( mask & ( 1 << hand ) ) ) continue;
-			FireWeapon( ent );
-		}
-	}
-	parazitDualDamagePercent = savedDamagePercent;
-}
 
 //
 // IsSilencedWeapon

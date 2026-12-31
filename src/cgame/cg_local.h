@@ -574,8 +574,6 @@ typedef struct clientInfo_s {
 	int				latchedweapon;
 	int				latchedArsenalWeapon;
 	int				arsenalWeapon;
-	int				latchedDualVariant;	// 4.2.0 logical dual loadout selected in Limbo (0 normal)
-	int				dualVariant;		// 4.2.0 active logical dual variant for spawned loadout (0 normal)
 
 	int				refStatus;
 	int				shoutcaster;
@@ -1946,7 +1944,6 @@ typedef struct {
 	qhandle_t		limboWeaponNumber_off;
 	qhandle_t		limboWeaponNumber_on;
 	qhandle_t		limboWeaponCard;
-	qhandle_t		limboWeaponDualCard[6];	// PARAZIT 4.2.0 Dual Weapons cards (indexed by variant id)
 	qhandle_t		limboWeaponCardSurroundH;
 	qhandle_t		limboWeaponCardSurroundV;
 	qhandle_t		limboWeaponCardSurroundC;
@@ -2480,30 +2477,19 @@ extern	vmCvar_t		cg_letterbox;	//----(SA)	added
 extern	vmCvar_t		cg_tracerChance;
 extern vmCvar_t cg_parazitTracerHD;
 extern vmCvar_t cg_parazitTacticalPing;
-extern vmCvar_t cg_parazitTacticalIcons, cg_parazitTacticalIconSize, cg_parazitMeleeChoice;
-extern vmCvar_t cg_parazitDualHands, cg_parazitDualAmmoHUD;
+extern	vmCvar_t		cg_tracerWidth;
+extern	vmCvar_t		cg_tracerLength;
+extern	vmCvar_t		cg_tracerSpeed;
+extern vmCvar_t cg_parazitTacticalIcons, cg_parazitTacticalIconSize;
 bool CG_420Enabled(const char *key);
 void CG_420Reset();
 void CG_420Parse();
 void CG_420Draw();
 void CG_420KickStart();
-void CG_420BatStart();
-void CG_420BatCancel(int clientNum);
-qboolean CG_420BatAnim(int clientNum, int now, int *frame, int *oldframe, float *backlerp);
-void CG_420BatWindStart();
-void CG_420BatThrowStart();
-void CG_420BatWindCancel();
-void CG_420BatSwitch();
-bool CG_420BatWindActive(int clientNum, int now, float *phase);
-bool CG_420BatReleaseHide(int clientNum, int now);
-void CG_420BatPoseTP(centity_t *cent, refEntity_t *gun, const refEntity_t *parent);
 void CG_420DrawKick();
 void CG_420DrawTPKick(centity_t *cent, const refEntity_t *parent);
 bool CG_420SuppressVoice(const char *id);
 
-extern	vmCvar_t		cg_tracerWidth;
-extern	vmCvar_t		cg_tracerLength;
-extern	vmCvar_t		cg_tracerSpeed;
 extern	vmCvar_t		cg_autoswitch;
 extern	vmCvar_t		cg_ignore;
 extern	vmCvar_t		cg_fov;
@@ -3052,14 +3038,6 @@ weaponInfo_t *CG_WeaponMediaForPlayer(int weapon, int clientNum);
 void CG_RegisterItemVisuals( int itemNum );
 
 void CG_FireWeapon( centity_t *cent);	//----(SA)	modified.
-void CG_WeaponFireRecoil( int weapon );
-void CG_DualWeaponFireRecoil( int weapon, int percent );
-// PARAZIT 4.2.0 Dual Weapons client presentation/event helpers.
-void CG_DualFireEvent( centity_t *cent, int eventParm );
-void CG_DualAdjustTracerStart( int sourceEntityNum, vec3_t start );
-int CG_DualVariantForClientForWeapon( int clientNum, int weapon );
-void CG_DualResetAll( void );
-void CG_DualAddSpectatorViewWeapon( const centity_t &target, const refdef_t &view );
 //void CG_EndFireWeapon( centity_t *cent, int firemode );	//----(SA)	added
 void CG_MissileHitWall( int weapon, int clientNum, vec3_t origin, vec3_t dir, int surfaceFlags );	//	(SA) modified to send missilehitwall surface parameters
 

@@ -1032,7 +1032,6 @@ int CG_MissileCameraBitForWeapon( weapon_t weapon ) {
 	case WP_GRENADE_LAUNCHER:
 	case WP_GRENADE_PINEAPPLE: return 8;
 	case WP_ARTY: return 32;
-	case WP_PARAZIT_BAT: return 0; // thrown bat is a melee object, never a camera missile
 	default: return 0;
 	}
 }
