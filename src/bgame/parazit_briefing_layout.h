@@ -10,9 +10,15 @@ struct Layout {
 inline Layout Fit(float screenWidth) {
     const float w = screenWidth > 1000.f ? 1000.f : screenWidth;
     const float x = (screenWidth - w) * .5f;
-    const float right = w < 640.f ? w * .42f : (w * .38f > 365.f ? 365.f : w * .38f);
+    const float right = w * .35f;
     return {x, w, w - right, x + w - right, right};
 }
+// All positions are inside the original dossier art, shared by UI and cgame.
+inline float PhotoX(const Layout &b) { return b.x + b.width * .052f; }
+inline float PhotoW(const Layout &b) { return b.width * .555f; }
+constexpr float PhotoY=150.f, PhotoH=286.f;
+inline float PaperX(const Layout &b) { return b.x + b.width * .678f; }
+inline float PaperW(const Layout &b) { return b.width * .278f; }
 inline float Progress(int used, int expected) {
     if (expected <= 0 || used <= 0) return 0.f;
     if (used >= expected) return 1.f;

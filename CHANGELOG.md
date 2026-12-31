@@ -20,7 +20,10 @@
 
 - Original PARAZIT mission-dossier loading screen for individual maps and
   campaign rotations, with current map art, available arena intel, class guide,
-  campaign position, server information and real loading progress.
+  campaign position, server information and real loading progress. A distressed
+  dossier frame and sepia class cards replace the earlier flat layout; legacy
+  loading panels, MOTD and filter overlays are not drawn. The larger footer
+  uses the compiled mod title and version.
 - Alternating campaign checkpoints with optional, one-shot startup restoration.
 
 ### Modified

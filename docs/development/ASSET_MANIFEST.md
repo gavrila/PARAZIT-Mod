@@ -55,10 +55,13 @@ generated assets.
 
 ## Mission dossier loading screen (4.2.1 development)
 
-- `pak/gfx/parazit/briefing/olive.jpg` and `paper.jpg`: original generated
-  olive canvas and aged parchment artwork, each 512×1024, with no embedded
-  map, lettering, copyrighted insignia or UI; included in the core media PK3.
-- Reuses the existing approved `ui/przclean/logo.tga` and five tactical class
-  icons. The optional levelshot PK3 supplies map illustrations independently.
-- Actual map and campaign information is rendered dynamically, with no invented
-  objectives, spawn positions or hard-coded loading percentages.
+- `pak/gfx/parazit/briefing/dossier.jpg` (2048×1024) is original generated
+  distressed canvas and parchment artwork with a mounted photograph frame and
+  map briefing stamp. The separate `classes.jpg` (1024×256) is a five-card
+  original sepia class illustration strip, used only during loading.
+- These replace the previous flat olive and paper textures. Existing official
+  `ui/przclean/logo.tga`, approved tactical game icons and separate levelshot
+  package remain intact.
+- All map information, mission locations, progress and the compiled mod title
+  are rendered dynamically. No old MOTD, legacy loading controls or filter
+  overlays are drawn.

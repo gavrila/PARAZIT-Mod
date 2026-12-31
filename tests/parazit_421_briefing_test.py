@@ -19,7 +19,7 @@ int main() {
     for (float w : {480.f,640.f,853.333f,1024.f,1600.f}) {
         auto r=Fit(w);
         assert(r.x>=0 && r.width<=w && r.width<=1000);
-        assert(r.leftWidth>r.rightWidth && r.rightWidth>=200);
+        assert(r.leftWidth>r.rightWidth && r.rightWidth>=168);
         assert(r.rightX==r.x+r.leftWidth);
         assert(r.x+r.width<=w+.01f);
         assert(r.rightWidth-30>0);
@@ -43,9 +43,9 @@ int main() {
             subprocess.run([str(binary)], check=True)
 
     def test_assets_and_integration(self):
-        for name in ("olive", "paper"):
+        for name, dimensions in (("dossier", (2048,1024)), ("classes", (1024,256))):
             with Image.open(ROOT / f"pak/gfx/parazit/briefing/{name}.jpg") as im:
-                self.assertEqual(im.size, (512, 1024))
+                self.assertEqual(im.size, dimensions)
                 self.assertEqual(im.format, "JPEG")
                 im.verify()
         self.assertTrue((ROOT / "pak/ui/przclean/logo.tga").is_file())
@@ -58,9 +58,13 @@ int main() {
         self.assertIn("BriefDraw();", client)
         self.assertIn("CG_LocateCampaign();", main)
         self.assertIn("CG_LocateArena();", main.split("CG_LocateCampaign();", 1)[1].split("} else", 1)[0])
-        for token in ("GT_WOLF_CAMPAIGN", "CampaignSlot(", "trap_GetHunkData", "CS_OID_TRIGGERS", "CS_CUSTMOTD", "levelshots/%s.jpg", "ui/przclean/logo"):
+        for token in ("GT_WOLF_CAMPAIGN", "CampaignSlot(", "trap_GetHunkData", "CS_OID_TRIGGERS", "PARAZIT_title", "levelshots/%s.jpg", "ui/przclean/logo"):
             self.assertIn(token, panel)
-        self.assertIn("UI_BriefingLeft();", ui)
+        self.assertIn("UI_BriefingDraw();", ui)
+        self.assertIn("PARAZIT_title", ui)
+        self.assertNotIn("CS_CUSTMOTD", panel)
+        self.assertNotIn("BG_PanelButtonsRender(", client.split("void CG_DrawConnectScreen(",1)[1].split("void CG_LoadPanel_RenderLoadingBar",1)[0])
+        self.assertNotIn("BG_PanelButtonsRender(", ui.split("void UI_DrawLoadPanel(",1)[1].split("#define STARTANGLE",1)[0])
         self.assertIn("UI_LoadPanel_RenderLoadingText", ui)
 
 

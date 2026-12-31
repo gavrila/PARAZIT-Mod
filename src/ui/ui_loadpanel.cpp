@@ -40,7 +40,7 @@ panel_button_text_t campaignpTxt = {
 };
 
 panel_button_t loadScreenMap = {
-	"gfx/parazit/briefing/olive.jpg",
+	"gfx/parazit/briefing/dossier.jpg",
 	NULL,
 	{ 0, 0, 400, 480 },	// shouldn't this be square??
 	{ 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -52,7 +52,7 @@ panel_button_t loadScreenMap = {
 };
 
 panel_button_t loadScreenBack = {
-	"gfx/parazit/briefing/paper.jpg",
+	"gfx/parazit/briefing/dossier.jpg",
 	NULL,
 	{ 400, 0, 240, 480 },
 	{ 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -128,13 +128,25 @@ CG_DrawConnectScreen
 ================
 */
 static qboolean connect_ownerdraw;
-static qhandle_t uiBriefLogo,uiBriefPreview;
+extern int Text_Width_Ext(const char *,float,int,fontInfo_t *);
+static qhandle_t uiBriefLogo,uiBriefPreview,uiBriefFrame;
 static char uiBriefMap[MAX_QPATH];
-static void UI_BriefingLeft() {
-    const float x=Cui_WideXoffset(), left=400.f;
-    vec4_t cream={.88f,.83f,.68f,1}, gold={.71f,.55f,.29f,1}, dark={.12f,.13f,.09f,1};
-    char server[MAX_STRING_CHARS]={}, map[MAX_QPATH]={};
-    trap_GetConfigString(CS_SERVERINFO,server,sizeof(server));
+static void UI_BriefLine(float x,float y,float width,float scale,vec4_t color,const char *value,fontInfo_t *font) {
+    char text[1024]; Q_strncpyz(text,value?value:"",sizeof(text)); Q_CleanStr(text);
+    size_t n=strlen(text);
+    while(n && Text_Width_Ext(text,scale,0,font)>width) text[--n]=0;
+    Text_Paint_Ext(x,y,scale,scale,color,text,0,0,0,font);
+}
+static void UI_BriefingDraw() {
+    const float screen=Cui_WideX(SCREEN_WIDTH);
+    if(screen<480.f) return;
+    const auto box=parazit_briefing::Fit(screen);
+    const float x=box.x, left=box.leftWidth,r=parazit_briefing::PaperX(box),content=parazit_briefing::PaperW(box);
+    vec4_t cream={.88f,.83f,.68f,1}, gold={.71f,.55f,.29f,1}, dark={.12f,.13f,.09f,1},
+        ink={.17f,.13f,.08f,1},paper={.77f,.68f,.49f,1},border={.34f,.29f,.19f,1};
+    uiClientState_t state={}; trap_GetClientState(&state);
+    char server[MAX_STRING_CHARS]={}, map[MAX_QPATH]={}, download[MAX_QPATH]={};
+    if(state.connState>=CA_CONNECTED) trap_GetConfigString(CS_SERVERINFO,server,sizeof(server));
     Q_strncpyz(map,Info_ValueForKey(server,"mapname"),sizeof(map));
     const bool valid=parazit_briefing::SafeMap(map);
     if(valid&&strcmp(uiBriefMap,map)) {
@@ -143,21 +155,50 @@ static void UI_BriefingLeft() {
         if(!uiBriefPreview) uiBriefPreview=trap_R_RegisterShaderNoMip(va("levelshots/%s",map));
     }
     trap_R_SetColor(nullptr);
-    if(uiBriefLogo) UI_DrawHandlePic(x+7,7,112,56,uiBriefLogo);
-    Text_Paint_Ext(x+113,25,.30f,.30f,cream,"PARAZIT-MOD",0,0,0,&bg_loadscreenfont1);
-    Text_Paint_Ext(x+113,42,.17f,.17f,cream,"ENEMY TERRITORY",0,0,0,&bg_loadscreenfont2);
-    Text_Paint_Ext(x+14,81,.38f,.38f,cream,"MISSION BRIEFING",0,0,0,&bg_loadscreenfont1);
-    UI_FillRect(x+14,88,left-28,1,gold);
-    UI_FillRect(x+14,96,left-28,338,dark);
+    UI_FillRect(0,0,screen,480,dark);
+    if(uiBriefFrame) UI_DrawHandlePic(x,0,box.width,480,uiBriefFrame);
+    else {
+        UI_FillRect(box.rightX,0,box.rightWidth,480,paper);
+        UI_BriefLine(r,40,content,.30f,ink,"MAP BRIEFING",&bg_loadscreenfont1);
+    }
+    if(uiBriefLogo) UI_DrawHandlePic(x+9,7,90,45,uiBriefLogo);
+    UI_BriefLine(x+101,28,left-116,.34f,cream,"PARAZIT-MOD",&bg_loadscreenfont1);
+    UI_BriefLine(x+101,44,left-116,.19f,cream,"ENEMY TERRITORY",&bg_loadscreenfont2);
+    UI_BriefLine(x+19,91,left-36,.42f,cream,"MISSION BRIEFING",&bg_loadscreenfont1);
+    const float px=parazit_briefing::PhotoX(box),pw=parazit_briefing::PhotoW(box);
+    UI_FillRect(px,parazit_briefing::PhotoY,pw,parazit_briefing::PhotoH,dark);
     if(valid&&uiBriefPreview) {
-        float px=x+14,py=96,pw=left-28,ph=338;
-        const float t=(1.f-ph/pw)*.5f;
-        UI_AdjustFrom640(&px,&py,&pw,&ph);
-        trap_R_DrawStretchPic(px,py,pw,ph,0,t,1,1-t,uiBriefPreview);
-    } else if(uiBriefLogo) UI_DrawHandlePic(x+50,165,300,150,uiBriefLogo);
-    UI_FillRect(x+14,434,left-28,1,gold);
-    Text_Paint_Ext(x+14,451,.20f,.20f,cream,valid?map:"ESTABLISHING CONNECTION",0,40,0,&bg_loadscreenfont1);
-    Text_Paint_Ext(x+14,466,.15f,.15f,cream,"WAIT FOR DEPLOYMENT",0,0,0,&bg_loadscreenfont2);
+        float dx=px,dy=parazit_briefing::PhotoY,dw=pw,dh=parazit_briefing::PhotoH;
+        float s=0,t=0;
+        if(dw>dh)t=(1.f-dh/dw)*.5f;else s=(1.f-dw/dh)*.5f;
+        UI_AdjustFrom640(&dx,&dy,&dw,&dh);
+        trap_R_DrawStretchPic(dx,dy,dw,dh,s,t,1-s,1-t,uiBriefPreview);
+    } else if(uiBriefLogo) UI_DrawHandlePic(px+pw*.2f,190,pw*.6f,pw*.3f,uiBriefLogo);
+    UI_BriefLine(r,75,content,.20f,ink,"CONNECTING",&bg_loadscreenfont1);
+    UI_BriefLine(r,94,content,.26f,ink,valid?map:"Awaiting map",&bg_loadscreenfont1);
+    UI_BriefLine(r,110,content,.165f,ink,state.servername,&bg_loadscreenfont2);
+    // Only current connection state and transfer details, no MOTD or menu overlays.
+    trap_Cvar_VariableStringBuffer("cl_downloadName",download,sizeof(download));
+    const int size=static_cast<int>(trap_Cvar_VariableValue("cl_downloadSize"));
+    const int done=static_cast<int>(trap_Cvar_VariableValue("cl_downloadCount"));
+    const bool downloading=*download!=0;
+    const char *status=downloading?"Downloading required files":
+        state.connState==CA_CONNECTING?"Awaiting connection":
+        state.connState==CA_CHALLENGING?"Awaiting challenge":"Awaiting game resources";
+    UI_BriefLine(r,146,content,.17f,ink,status,&bg_loadscreenfont2);
+    if(downloading) UI_BriefLine(r,160,content,.16f,ink,download,&bg_loadscreenfont2);
+    if(*state.messageString && state.connState<CA_CONNECTED)
+        UI_BriefLine(r,175,content,.15f,ink,state.messageString,&bg_loadscreenfont2);
+    UI_BriefLine(r,397,content-40,.17f,ink,downloading?"DOWNLOADING...":"LOADING MAP...",&bg_loadscreenfont2);
+    UI_FillRect(r,402,content,13,dark);
+    if(downloading&&size>0) {
+        const float frac=parazit_briefing::Progress(done,size);
+        UI_FillRect(r+2,404,(content-4)*frac,9,gold);
+        UI_BriefLine(r+content-36,397,36,.17f,ink,va("%d%%",int(frac*100)),&bg_loadscreenfont2);
+    }
+    UI_FillRect(r,455,content,.65f,border);
+    UI_BriefLine(r,469,content,.28f,ink,PARAZIT_title,&bg_loadscreenfont1);
+    trap_R_SetColor(nullptr);
 }
 
 void UI_DrawLoadPanel( qboolean forcerefresh, qboolean ownerdraw, qboolean uihack ) {
@@ -178,17 +219,13 @@ void UI_DrawLoadPanel( qboolean forcerefresh, qboolean ownerdraw, qboolean uihac
 		trap_R_RegisterFont( "ariblk", 27, &bg_loadscreenfont1 );
 		trap_R_RegisterFont( "courbd", 30, &bg_loadscreenfont2 );
 
-		BG_PanelButtonsSetup( loadpanelButtons );
-		C_PanelButtonsSetup( loadpanelButtons, Cui_WideXoffset() );  // widescreen offset
-        if(!loadScreenMap.hShaderNormal) loadScreenMap.hShaderNormal=trap_R_RegisterShaderNoMip("gfx/loading/camp_map");
-        if(!loadScreenBack.hShaderNormal) loadScreenBack.hShaderNormal=trap_R_RegisterShaderNoMip("gfx/loading/camp_side");
+        uiBriefFrame=trap_R_RegisterShaderNoMip("gfx/parazit/briefing/dossier.jpg");
         uiBriefLogo=trap_R_RegisterShaderNoMip("ui/przclean/logo");
 
 		bg_loadscreeninited = qtrue;
 	}
 
-	BG_PanelButtonsRender( loadpanelButtons );
-    UI_BriefingLeft();
+    UI_BriefingDraw();
 
 	if( forcerefresh ) {
 		//trap_UpdateScreen();

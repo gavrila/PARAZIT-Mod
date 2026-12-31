@@ -62,3 +62,17 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Class icons are informative, not selectable before the client enters Limbo.
 - In-game screenshots, real loading time, actual campaign transitions and
   complete multiplatform build are NOT TESTED for this exact revision.
+
+### Dossier redesign follow-up
+
+- New distressed dossier background and five class-card illustrations replace
+  the flat panels. UI and cgame draw exclusively through the new render path,
+  with neutral fallback if artwork is missing. Legacy loading controls, MOTD,
+  filter icons and cursor are not drawn; download and connection status remain
+  inside the new paper panel.
+- Footer is enlarged and reads the compiled `PARAZIT_title` macro; it never
+  hard-codes an unreleased version.
+- GCC syntax checks (cgame and UI), layout/asset/overlay regression tests and
+  levelshot validator tests: PASS. A local rendering preview uses sample runtime
+  data and approximate fonts; this is not a screenshot of ET:Legacy.
+- Full build and live visual confirmation remain NOT TESTED.

@@ -1,7 +1,7 @@
 // Original PARAZIT dossier layout, with live data only. Incorporated once by cg_loadpanel.cpp.
 #include <bgame/parazit_briefing_layout.h>
 namespace {
-qhandle_t dossierOlive, dossierPaper, dossierLogo, dossierClasses[5], dossierPreview, dossierCommand;
+qhandle_t dossierFrame, dossierClassStrip, dossierLogo, dossierClasses[5], dossierPreview, dossierCommand;
 char dossierMap[MAX_QPATH];
 const char *const dossierClassNames[] = {"SOLDIER", "MEDIC", "ENGINEER", "FIELD OPS", "COVERT OPS"};
 const char *const dossierClassPaths[] = {"soldier", "medic", "engineer", "field_ops", "covert_ops"};
@@ -34,8 +34,8 @@ void BriefParagraph(float x,float y,float width,float scale,int lines,vec4_t col
     }
 }
 void BriefRegister() {
-    dossierOlive=DC->registerShaderNoMip("gfx/parazit/briefing/olive.jpg");
-    dossierPaper=DC->registerShaderNoMip("gfx/parazit/briefing/paper.jpg");
+    dossierFrame=DC->registerShaderNoMip("gfx/parazit/briefing/dossier.jpg");
+    dossierClassStrip=DC->registerShaderNoMip("gfx/parazit/briefing/classes.jpg");
     dossierLogo=DC->registerShaderNoMip("ui/przclean/logo");
     for(int i=0;i<5;++i)
         dossierClasses[i]=DC->registerShaderNoMip(va("gfx/parazit/tactical/%s",dossierClassPaths[i]));
@@ -59,9 +59,11 @@ void BriefCrop(float x,float y,float w,float h,qhandle_t shader) {
     CG_DrawPicST(x,y,w,h,s,t,1.f-s,1.f-t,shader);
 }
 void BriefDraw() {
-    const auto box=parazit_briefing::Fit(Ccg_WideX(SCREEN_WIDTH));
+    const float screen=Ccg_WideX(SCREEN_WIDTH);
+    if(screen<480.f) return;
+    const auto box=parazit_briefing::Fit(screen);
     const float x=box.x, left=box.leftWidth, right=box.rightX, rw=box.rightWidth;
-    const float r=right+15.f, content=rw-30.f;
+    const float r=parazit_briefing::PaperX(box), content=parazit_briefing::PaperW(box);
     vec4_t cream={.88f,.83f,.68f,1}, muted={.65f,.62f,.50f,1},
         ink={.17f,.13f,.08f,1}, red={.45f,.12f,.09f,1}, gold={.71f,.55f,.29f,1},
         border={.34f,.29f,.19f,1}, dark={.12f,.13f,.09f,1}, paper={.77f,.68f,.49f,1},
@@ -85,58 +87,36 @@ void BriefDraw() {
     Q_strncpyz(url,Info_ValueForKey(server,"URL"),sizeof(url));
     trap_R_SetColor(nullptr);
     CG_FillRect(0,0,Ccg_WideX(SCREEN_WIDTH),480,dark);
-    if(dossierOlive) CG_DrawPic(x,0,left,480,dossierOlive);
-    if(dossierPaper) CG_DrawPic(right,0,rw,480,dossierPaper);
-    else CG_FillRect(right,0,rw,480,paper);
-    CG_DrawRect(x+4,4,left-8,472,1,border);
-    CG_DrawRect(right+4,4,rw-8,472,1,border);
-    if(dossierLogo) CG_DrawPic(x+7,7,112,56,dossierLogo);
-    BriefLine(x+113,25,left-126,.30f,cream,"PARAZIT-MOD",&bg_loadscreenfont1);
-    BriefLine(x+113,42,left-126,.17f,muted,"ENEMY TERRITORY",&bg_loadscreenfont2);
-    BriefLine(x+14,81,left-28,.38f,cream,"MISSION BRIEFING",&bg_loadscreenfont1);
-    CG_FillRect(x+14,88,left-28,1,gold);
-    int motdCount=0;
-    for(int i=0;i<MAX_MOTDLINES;++i) if(*CG_ConfigString(CS_CUSTMOTD+i)) ++motdCount;
-    const float px=x+15,py=96,pw=left-30,ph=338.f-10.f*motdCount;
-    CG_FillRect(px-3,py-3,pw+6,ph+6,border);
+    if(dossierFrame) CG_DrawPic(x,0,box.width,480,dossierFrame);
+    else {
+        CG_FillRect(right,0,rw,480,paper);
+        BriefLine(r,40,content,.30f,red,"MAP BRIEFING",&bg_loadscreenfont1);
+    }
+    if(dossierLogo) CG_DrawPic(x+9,7,90,45,dossierLogo);
+    BriefLine(x+101,28,left-116,.34f,cream,"PARAZIT-MOD",&bg_loadscreenfont1);
+    BriefLine(x+101,44,left-116,.19f,cream,"ENEMY TERRITORY",&bg_loadscreenfont2);
+    BriefLine(x+19,91,left-36,.42f,cream,"MISSION BRIEFING",&bg_loadscreenfont1);
+    const float px=parazit_briefing::PhotoX(box),py=parazit_briefing::PhotoY,pw=parazit_briefing::PhotoW(box),ph=parazit_briefing::PhotoH;
     CG_FillRect(px,py,pw,ph,dark);
     if(valid&&dossierPreview) BriefCrop(px,py,pw,ph,dossierPreview);
     if(valid&&dossierCommand&&pw>=216.f) {
-        const float side=88.f;
-        CG_FillRect(px+8,py+ph-side-25,side+8,side+20,shade);
-        CG_DrawPic(px+12,py+ph-side-21,side,side,dossierCommand);
-        BriefLine(px+12,py+ph-8,side,.14f,cream,"COMMAND MAP",&bg_loadscreenfont2);
+        const float side=83.f;
+        CG_FillRect(px+8,py+ph-side-22,side+10,side+18,paper);
+        CG_DrawPic(px+13,py+ph-side-17,side,side,dossierCommand);
+        BriefLine(px+13,py+ph-5,side,.135f,ink,"COMMAND MAP",&bg_loadscreenfont2);
     }
-    CG_FillRect(px,py+ph-1,pw,1,gold);
-    BriefLine(x+15,py+ph+16,left-28,.20f,cream,mapTitle,&bg_loadscreenfont1);
-    int line=0;
-    for(int i=0;i<MAX_MOTDLINES;++i) {
-        const char *motd=CG_ConfigString(CS_CUSTMOTD+i);
-        if(*motd) BriefLine(x+15,py+ph+28+10.f*line++,left-28,.16f,muted,motd,&bg_loadscreenfont2);
-    }
-    const bool flags[]={atoi(Info_ValueForKey(server,"g_friendlyfire"))!=0,
-        cgs.gametype!=GT_WOLF_LMS&&(atoi(Info_ValueForKey(server,"g_alliedmaxlives"))||atoi(Info_ValueForKey(server,"g_axismaxlives"))||atoi(Info_ValueForKey(server,"g_maxlives"))),
-        atoi(Info_ValueForKey(server,"sv_punkbuster"))!=0,
-        *Info_ValueForKey(server,"g_heavyWeaponRestriction")&&atoi(Info_ValueForKey(server,"g_heavyWeaponRestriction"))!=100,
-        atoi(Info_ValueForKey(server,"g_antilag"))!=0,
-        atoi(Info_ValueForKey(server,"g_balancedteams"))!=0};
-    const qhandle_t ruleIcons[]={bg_filter_ff,bg_filter_lv,bg_filter_pb,bg_filter_hw,bg_filter_al,bg_filter_bt};
-    int icons=0;
-    for(int i=0;i<6;++i) if(flags[i]&&ruleIcons[i]) CG_DrawPic(x+left-20-18.f*icons++,47,14,14,ruleIcons[i]);
+    BriefLine(px+3,452,pw-6,.15f,ink,mapTitle,&bg_loadscreenfont2);
 
-    BriefLine(r,31,content,.38f,red,"MAP BRIEFING",&bg_loadscreenfont1);
-    CG_FillRect(r,39,content,1,border);
-    BriefLine(r,54,content,.16f,ink,"MAP",&bg_loadscreenfont2);
-    BriefLine(r,74,content,.30f,ink,mapTitle,&bg_loadscreenfont1);
-    BriefLine(r,88,content,.17f,ink,valid?map:"",&bg_loadscreenfont2);
-    BriefLine(r,103,content,.17f,ink,campaignMode?va("Campaign: %s",*campaign?campaign:"Unknown"):CG_LoadPanel_GameTypeName(cgs.gametype),&bg_loadscreenfont2);
-    BriefLine(r,116,content,.16f,ink,slotValid?va("MAP %d / %d",slot+1,count):campaignMode?"Campaign rotation":"",&bg_loadscreenfont2);
-    CG_FillRect(r,124,content,1,border);
-    BriefLine(r,139,content,.22f,red,"MISSION INTEL",&bg_loadscreenfont1);
+    BriefLine(r,75,content,.16f,ink,"MAP:",&bg_loadscreenfont2);
+    BriefLine(r,94,content,.30f,ink,mapTitle,&bg_loadscreenfont1);
+    BriefLine(r,107,content,.15f,ink,valid?map:"",&bg_loadscreenfont2);
+    BriefLine(r,119,content,.16f,ink,campaignMode?va("Campaign: %s",*campaign?campaign:"Unknown"):CG_LoadPanel_GameTypeName(cgs.gametype),&bg_loadscreenfont2);
+    BriefLine(r,130,content,.15f,ink,slotValid?va("MAP %d / %d",slot+1,count):campaignMode?"Campaign rotation":"",&bg_loadscreenfont2);
+    CG_FillRect(r,135,content,.65f,border);
     const char *description=arena?(cgs.gametype==GT_WOLF_LMS?arena->lmsdescription:arena->description):nullptr;
-    BriefParagraph(r,151,content,.175f,6,ink,description&&*description?description:"Map briefing will be available when mission data loads.");
-    CG_FillRect(r,220,content,1,border);
-    BriefLine(r,235,content,.22f,red,"OBJECTIVE LOCATIONS",&bg_loadscreenfont1);
+    BriefParagraph(r,146,content,.165f,5,ink,description&&*description?description:"Map briefing will be available when mission data loads.");
+    CG_FillRect(r,201,content,.65f,border);
+    BriefLine(r,215,content,.20f,ink,"MISSION OBJECTIVES",&bg_loadscreenfont1);
     int shown=0; char prior[4][128]={};
     for(int i=0; i<MAX_OID_TRIGGERS&&shown<4; ++i) {
         char item[128]; Q_strncpyz(item,CG_ConfigString(CS_OID_TRIGGERS+i),sizeof(item));
@@ -145,32 +125,39 @@ void BriefDraw() {
         bool duplicate=false;for(int j=0;j<shown;++j)if(!Q_stricmp(item,prior[j]))duplicate=true;
         if(duplicate)continue;
         Q_strncpyz(prior[shown],item,sizeof(prior[shown]));
-        BriefLine(r,248+shown*11,content,.17f,ink,va("- %s",item),&bg_loadscreenfont2); ++shown;
+        BriefLine(r,229+shown*11,content,.165f,ink,va("[ ] %s",item),&bg_loadscreenfont2); ++shown;
     }
-    if(!shown) BriefLine(r,248,content,.17f,ink,"See mission objectives after deployment.",&bg_loadscreenfont2);
-    CG_FillRect(r,294,content,1,border);
-    BriefLine(r,309,content,.20f,red,"CLASS GUIDE",&bg_loadscreenfont1);
+    if(!shown) BriefLine(r,229,content,.165f,ink,"See mission objectives after deployment.",&bg_loadscreenfont2);
+    CG_FillRect(r,276,content,44,paper);
+    CG_DrawRect(r,276,content,44,.65f,border);
+    BriefLine(r+5,288,content-10,.16f,ink,"INTEL / NOTES",&bg_loadscreenfont1);
+    BriefLine(r+5,301,content-10,.15f,ink,"Medics revive; Engineers repair.",&bg_loadscreenfont2);
+    BriefLine(r+5,312,content-10,.15f,ink,"Coordinate with your team.",&bg_loadscreenfont2);
+    BriefLine(r,334,content,.19f,ink,"CLASS GUIDE",&bg_loadscreenfont1);
     const float tile=(content-12.f)/5.f;
+    if(dossierClassStrip) CG_DrawPic(r,340,content,32,dossierClassStrip);
     for(int i=0;i<5;++i) {
         const float tx=r+i*(tile+3.f);
-        CG_FillRect(tx,315,tile,44,dark);
-        if(dossierClasses[i]) CG_DrawPic(tx+(tile-24.f)*.5f,318,24,24,dossierClasses[i]);
-        BriefLine(tx+2,353,tile-4,.11f,cream,dossierClassNames[i],&bg_loadscreenfont2);
+        if(!dossierClassStrip) {
+            CG_FillRect(tx,340,tile,42,dark);
+            if(dossierClasses[i]) CG_DrawPic(tx+(tile-24.f)*.5f,342,24,24,dossierClasses[i]);
+        }
+        CG_FillRect(tx,372,tile,10,dark);
+        BriefLine(tx+2,379,tile-4,.105f,cream,dossierClassNames[i],&bg_loadscreenfont2);
     }
-    BriefLine(r,372,content,.16f,ink,"Choose class in Limbo after loading.",&bg_loadscreenfont2);
-    CG_FillRect(r,381,content,1,border);
     int used=0,expected=0;trap_GetHunkData(&used,&expected);
     const float progress=parazit_briefing::Progress(used,expected);
-    BriefLine(r,394,content-40,.20f,ink,"LOADING MAP",&bg_loadscreenfont1);
-    if(expected>0) BriefLine(r+content-36,394,36,.19f,ink,va("%d%%",int(progress*100.f)),&bg_loadscreenfont2);
-    CG_FillRect(r,400,content,12,track);
-    if(expected>0&&progress>0) CG_FillRect(r+2,402,(content-4)*progress,8,gold);
-    CG_DrawRect(r,400,content,12,1,border);
-    BriefLine(r,425,content,.16f,ink,*cg.infoScreenText?cg.infoScreenText:"Preparing game resources",&bg_loadscreenfont2);
-    BriefLine(r,439,content,.16f,ink,"TIP: Medics revive; Engineers repair.",&bg_loadscreenfont2);
-    CG_FillRect(r,445,content,1,border);
-    BriefLine(r,457,content,.15f,ink,*hostname?hostname:"Connecting to server",&bg_loadscreenfont2);
-    if(*url) BriefLine(r,469,content,.15f,ink,url,&bg_loadscreenfont2);
+    BriefLine(r,397,content-40,.17f,ink,"LOADING MAP...",&bg_loadscreenfont2);
+    if(expected>0) BriefLine(r+content-36,397,36,.17f,ink,va("%d%%",int(progress*100.f)),&bg_loadscreenfont2);
+    CG_FillRect(r,402,content,13,track);
+    if(expected>0&&progress>0) CG_FillRect(r+2,404,(content-4)*progress,9,gold);
+    CG_DrawRect(r,402,content,13,1,border);
+    CG_FillRect(r,422,content,20,paper);
+    CG_DrawRect(r,422,content,20,.65f,border);
+    BriefLine(r+4,435,content-8,.15f,ink,*cg.infoScreenText?cg.infoScreenText:"Preparing game resources",&bg_loadscreenfont2);
+    BriefLine(r,451,content,.14f,ink,*hostname?hostname:"Connecting to server",&bg_loadscreenfont2);
+    CG_FillRect(r,455,content,.65f,border);
+    BriefLine(r,469,content,.28f,ink,PARAZIT_title,&bg_loadscreenfont1);
     trap_R_SetColor(nullptr);
 }
 }
