@@ -3,7 +3,9 @@
 // Server-side helpers for PARAZIT-Mod 4.2.0 Dual Weapons.
 // Header-only inline functions shared by g_client/g_cmds/g_items/g_weapon.
 
-#include <bgame/impl.h>
+// Every includer must include <bgame/impl.h> first (the ET make build uses
+// impl.h as its precompiled-header anchor, so it must not be re-included from
+// a secondary header).
 #include <bgame/parazit_dual.h>
 
 namespace parazit::dual {
