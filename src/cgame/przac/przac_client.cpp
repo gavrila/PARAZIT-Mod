@@ -256,8 +256,9 @@ void Client::frame() {
     const uint32_t heartbeatTime = static_cast<uint32_t>(trap_Milliseconds());
     const bool heartbeatDue = heartbeat::due(heartbeatTime, lastHeartbeat,
         initialHeartbeatPending != qfalse, PRZAC_HEARTBEAT_INTERVAL);
+    const bool overdue = heartbeatTime - lastHeartbeat >= PRZAC_HEARTBEAT_INTERVAL + 5000u;
     if (heartbeatDue &&
-        heartbeatTime - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS) {
+        (overdue || heartbeatTime - CG_LastClientCommandTime() >= CG_CLIENT_COMMAND_QUIET_TIME_MS)) {
         sendHeartbeat();
         lastHeartbeat = heartbeatTime;
         initialHeartbeatPending = qfalse;

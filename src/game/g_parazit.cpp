@@ -5974,7 +5974,7 @@ void G_ParazitFunnyBotTick() {
             const char* context = contexts[variant % 6];
             if (languageName && *languageName) {
                 std::string prompt = "You are WW2 game bot " + FunnyDisplayedName(bot) + " (" + context + "). " +
-                    "One short chat line in " + languageName + ", max 12 words, ASCII, no commands or quotes.";
+                    "One short chat line in " + languageName + ", one complete natural sentence, max 18 words, ASCII, no abbreviations, no mixed languages, no commands or quotes.";
                 if (g_parazitAIPersonalities.integer) {
                     const auto persona = FunnyAIPersonaForSlot(bot, variant);
                     prompt += " Persona: ";
@@ -6290,7 +6290,7 @@ void Ai420WriteMemory(int slot) {
         return;
     }
     if (!parazit::g_database || !parazit::g_database->isOpened()) {
-        st.dirty = false;
+        st.lastFlush = level.time;
         return;
     }
     auto* ent = &g_entities[slot];
@@ -6321,9 +6321,10 @@ void Ai420WriteMemory(int slot) {
     int days = g_parazitAIPlayerMemoryDays.integer;
     if (days < 1) days = 1;
     if (days > 3650) days = 3650;
-    parazit::g_database->writeAiPlayerMemory(st.memory, days);
-    st.dirty = false;
+    const bool saved = parazit::g_database->writeAiPlayerMemory(st.memory, days);
+    st.dirty = !saved;
     st.lastFlush = static_cast<std::uint32_t>(level.time);
+    if (!saved) FunnyLog(1, "AI420_MEMORY retry pending slot=%d", slot);
 }
 void Ai420ScheduleWelcome(int slot, bool allowReschedule = false) {
     if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) return;
@@ -6481,7 +6482,11 @@ void G_ParazitAI420FlushAll() {
 }
 void G_ParazitAI420Tick() {
     const int now = level.time;
-    for (int i = 0; i < level.maxclients && i < MAX_CLIENTS; ++i) {
+    static unsigned cursor = 0;
+    const int count = (std::min)(level.maxclients, MAX_CLIENTS);
+    bool wrote = false;
+    for (int offset = 0; offset < count; ++offset) {
+        const int i = static_cast<int>((cursor + offset) % count);
         auto& st = ai420Clients[i];
         if (!st.initialized || st.bot) continue;
         if (st.welcomeScheduled && !st.welcomeDone && now >= static_cast<int>(st.welcomeDue)) {
@@ -6494,10 +6499,12 @@ void G_ParazitAI420Tick() {
                 }
             }
         }
-        if (st.dirty && (now - static_cast<int>(st.lastFlush) >= 5000 || st.lastFlush == 0)) {
+        if (!wrote && st.dirty && (static_cast<std::uint32_t>(now) - st.lastFlush >= 5000u || st.lastFlush == 0)) {
             Ai420WriteMemory(i);
+            wrote = true;
         }
     }
+    if (count > 0) cursor = (cursor + 1) % count;
 }
 void G_ParazitAI420ObserveChat(int slot, const char* text) {
     if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients || !text || !*text) return;

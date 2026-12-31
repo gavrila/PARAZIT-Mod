@@ -151,6 +151,7 @@ const char* przacObfuscatedCmds[PRZAC_NUM_OBFUSCATED_CMDS] = {
 
 // Static storage for player data
 static przacPlayerData_t playerData[MAX_CLIENTS];
+static bool heartbeatRetry[MAX_CLIENTS] = {};
 static qboolean initialized = qfalse;
 
 struct ModuleDigest {
@@ -804,6 +805,7 @@ void Server::clientDisconnect( int clientNum ) {
     
     // Clear player data
     memset( pd, 0, sizeof( przacPlayerData_t ) );
+    heartbeatRetry[clientNum] = false;
     currentCvarBatch[clientNum] = currentForcedCvarOffset[clientNum] = 0;
     pendingForcedCvar[clientNum] = -1;
     lastScreenshotTime[clientNum] = screenshotLastProgress[clientNum] = 0;
@@ -832,6 +834,7 @@ void Server::clientBegin( int clientNum, bool cgameRestart ) {
     // Start the response window after loading, including cgame-only restarts.
     // This does not reset pending screenshot deadlines or violation history.
     playerData[clientNum].lastHeartbeat = level.time;
+    heartbeatRetry[clientNum] = false;
     playerData[clientNum].violationReported[PRZAC_VIOLATION_NO_RESPONSE] = qfalse;
     playerData[clientNum].status |= PRZAC_STATUS_CONNECTED;
     // Team changes also call ClientBegin without reloading cgame. Preserve
@@ -1100,6 +1103,7 @@ void Server::handleHeartbeat( int clientNum ) {
     przacPlayerData_t* pd = &playerData[clientNum];
     pd->lastHeartbeat = level.time;
     pd->status |= PRZAC_STATUS_HEARTBEAT;
+    heartbeatRetry[clientNum] = false;
     
     // Clear heartbeat timeout violation flag when heartbeat is received
     pd->violationReported[PRZAC_VIOLATION_NO_RESPONSE] = qfalse;
@@ -1783,13 +1787,20 @@ void Server::checkHeartbeats() {
         // A backwards server clock must not retain a future heartbeat deadline.
         if (level.time < pd->lastHeartbeat) {
             pd->lastHeartbeat = level.time;
+            heartbeatRetry[i] = false;
             pd->violationReported[PRZAC_VIOLATION_NO_RESPONSE] = qfalse;
         }
 
         // Check heartbeat timeout
-        if ( level.time - pd->lastHeartbeat > timeout ) {
-            // Only report violation once (prevents spam)
-            if ( !pd->violationReported[PRZAC_VIOLATION_NO_RESPONSE] ) {
+        const int64_t elapsed = static_cast<int64_t>(level.time) - pd->lastHeartbeat;
+        if (elapsed > timeout && !pd->violationReported[PRZAC_VIOLATION_NO_RESPONSE]) {
+            if (!heartbeatRetry[i]) {
+                heartbeatRetry[i] = true;
+                G_LogPrintf("PRZAC: heartbeat delayed for client %d; retry grace\n", i);
+                // Old clients continue their normal heartbeat cadence. Avoid
+                // new reliable commands or changing confirmed-cheat policy.
+            }
+            if (elapsed > static_cast<int64_t>(timeout) + 15000) {
                 reportViolation( i, PRZAC_VIOLATION_NO_RESPONSE, "Heartbeat timeout" );
                 pd->violationReported[PRZAC_VIOLATION_NO_RESPONSE] = qtrue;
             }

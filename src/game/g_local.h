@@ -1238,6 +1238,10 @@ typedef struct {
 										// actually going there so the last
 										// frag can be watched.  Disable future
 										// kills during this delay
+	qboolean parazitIntermissionStarted; // one shot per map
+	qboolean parazitExitQueued; // one transition per map
+	qboolean parazitCampaignCheckpointPending;
+	int parazitIntermissionActions;
 	int			intermissiontime;		// time the intermission was started
 	char		*changemap;
 	int			exitTime;
@@ -1617,6 +1621,9 @@ void G_ProcessTagConnect(gentity_t *ent, qboolean clearAngles);
 
 void G_SetEntState( gentity_t *ent, entState_t state );
 void G_ParseCampaigns( void );
+// Returns -1 for no playable map at or after start.
+int G_CampaignPlayableMap(const g_campaignInfo_t *campaign, int start);
+bool G_CampaignMapAvailable(const char *map);
 qboolean G_MapIsValidCampaignStartMap( void );
 
 team_t G_GetTeamFromEntity( gentity_t *ent );

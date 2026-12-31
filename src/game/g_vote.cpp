@@ -701,9 +701,6 @@ static const g_campaignInfo_t *NextMapVoteCampaign()
         campaign->current < 0 || campaign->current >= campaign->mapCount ||
         Q_stricmp(campaign->mapnames[campaign->current], level.rawmapname))
         return nullptr;
-    if (campaign->current + 1 < campaign->mapCount &&
-        !campaign->mapnames[campaign->current + 1][0])
-        return nullptr;
     return campaign;
 }
 
@@ -727,7 +724,7 @@ int G_Nextmap_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2,
                     return G_INVALID;
                 }
                 // A next campaign is needed only after the final map.
-                if (campaign->current + 1 == campaign->mapCount) {
+                if (G_CampaignPlayableMap(campaign, campaign->current + 1) < 0) {
                     trap_Cvar_VariableStringBuffer("nextcampaign", s, sizeof(s));
                     if (!*s) {
                         G_refPrintf(ent, "'nextcampaign' is not set.");
@@ -751,8 +748,10 @@ int G_Nextmap_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2,
                 G_LogPrintf("Nextmap vote: invalid campaign state; ignored\n");
                 return G_INVALID;
             }
-            if (campaign->current + 1 < campaign->mapCount) {
-                const int next = campaign->current + 1;
+            if (level.parazitExitQueued) return G_INVALID;
+            const int next = G_CampaignPlayableMap(campaign, campaign->current + 1);
+            if (next >= 0) {
+                level.parazitExitQueued = qtrue;
                 trap_Cvar_Set("g_currentCampaignMap", va("%i", next));
                 trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", campaign->mapnames[next]));
                 AP("cp \"^3*** Loading nextmap! ***\n\"");
@@ -761,6 +760,7 @@ int G_Nextmap_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2,
                 trap_Cvar_VariableStringBuffer("nextcampaign", nextCampaign, sizeof(nextCampaign));
                 if (!*nextCampaign)
                     return G_INVALID;
+                level.parazitExitQueued = qtrue;
                 trap_SendConsoleCommand(EXEC_APPEND, "vstr nextcampaign\n");
                 AP("cp \"^3*** Loading nextcampaign! ***\n\"");
             }

@@ -1,5 +1,27 @@
 # PARAZIT-Mod changelog
 
+## 4.2.1 (development)
+
+### Fixed
+
+- Campaign next-map votes advance within the current campaign and skip missing
+  BSPs; automatic intermission transitions share a per-map one-shot guard.
+- Intermission entry is idempotent and logs major phases for crash diagnosis.
+- Tactical markers clear fulfilled low-ammo and on-fire states and suppress
+  unresolved HUD overlap.
+- PRZAC heartbeat processing prioritizes overdue client heartbeats and allows
+  a bounded 15-second grace period before reporting a missing response.
+
+### Added
+
+- Alternating campaign checkpoints with optional, one-shot startup restoration.
+
+### Modified
+
+- Unchanged tactical marker packets refresh every 500 ms instead of 250 ms.
+- AI memory writes are limited to one deferred write per frame, failed writes
+  remain dirty, and the AI prompt requests complete words and one language.
+
 ## 4.2.0 (Stable; live validation waived by maintainer)
 
 ### Added

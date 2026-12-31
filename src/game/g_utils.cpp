@@ -1269,6 +1269,26 @@ void G_SetEntState( gentity_t *ent, entState_t state ) {
 	}
 }
 
+bool G_CampaignMapAvailable(const char *map) {
+    if (!map || !*map || strlen(map) >= MAX_QPATH || strstr(map, "..")) return false;
+    for (const unsigned char *p = reinterpret_cast<const unsigned char *>(map); *p; ++p)
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
+              (*p >= '0' && *p <= '9') || *p == '_' || *p == '-' || *p == '.')) return false;
+    fileHandle_t file = 0;
+    const int size = trap_FS_FOpenFile(va("maps/%s.bsp", map), &file, FS_READ);
+    if (file) trap_FS_FCloseFile(file);
+    return size > 0;
+}
+
+int G_CampaignPlayableMap(const g_campaignInfo_t *campaign, int start) {
+    if (!campaign || campaign->mapCount < 1 || campaign->mapCount > MAX_MAPS_PER_CAMPAIGN ||
+        start < 0 || start >= campaign->mapCount) return -1;
+    for (int i = start; i < campaign->mapCount; ++i)
+        if (G_CampaignMapAvailable(campaign->mapnames[i])) return i;
+        else G_Printf("PARAZIT campaign: missing or invalid BSP '%s' (slot %d)\n", campaign->mapnames[i], i);
+    return -1;
+}
+
 static qboolean G_LoadCampaignsFromFile( const char *filename ) {
 	int handle;
 	pc_token_t token;
@@ -1297,13 +1317,14 @@ static qboolean G_LoadCampaignsFromFile( const char *filename ) {
 
 			// zinx - can't handle any more.
 			if( level.campaignCount >= MAX_CAMPAIGNS ) {
-				break;
+				trap_PC_FreeSource(handle);
+				return mapFound;
 			}
 
 			if( !trap_PC_ReadToken( handle, &token ) ) {
 				// eof
 				trap_PC_FreeSource( handle );
-				break;
+				return mapFound;
 			}
 
 			if( *token.string != '{' ) {
@@ -1416,6 +1437,7 @@ static qboolean G_LoadCampaignsFromFile( const char *filename ) {
 		}
 	}
 
+	trap_PC_FreeSource(handle);
 	return mapFound;
 }
 

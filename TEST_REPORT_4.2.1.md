@@ -1,0 +1,31 @@
+# PARAZIT-Mod 4.2.1 — development validation
+
+Not a release. The released version metadata remains unchanged.
+
+## Results
+- GCC C++17 syntax-only checks on eight affected game/client translation units: PASS.
+- `python3 tests/parazit_421_campaign_test.py`: PASS, production helper code with simulated filesystem/cvars; ten map slots, missing BSP, invalid path, interrupted checkpoint write, one-shot restoration.
+- `parazit_420_rules_test.cpp` compiled and executed: PASS.
+- Full platform builds, exact candidate CI, actual ET:Legacy server/client gameplay, PRZAC network timing, AI load and latency measurements: NOT TESTED.
+- No claim that the historical BeginIntermission SIGSEGV root cause is fixed. Guards and phase logging are preventative/diagnostic changes.
+
+## Checkpoint configuration
+The game records the current campaign/map one second after map creation. Two alternating
+state files in the server home path allow recovery from a partial file write. Resume is
+deliberate: add `set g_parazitCampaignResume "1"` to the server startup configuration
+before its initial campaign launch (after defining rotation variables). It is consumed
+once and is not a persistent gameplay toggle. Do not execute this startup configuration
+on ordinary map changes. Removing the line disables restoration. A missing/stale record
+falls back to the configured startup. Only normal `vstr name` nextcampaign syntax is
+supported, not arbitrary scripts. The snapshot restores the current map, not the
+whole match, scores or positions. Invalid configuration stops automatic transitions
+rather than endlessly restarting; an administrator must correct the rotation.
+
+## Remaining work
+- Validate all actual rotation entries on staging and real client state.
+- Measure network and CPU/SQLite impact under load, and investigate remaining hitches.
+- PRZAC retries retain normal client heartbeat delivery; no active server re-request or
+  confirmed-cheat policy change. Check late/no-response behavior with real clients.
+- Existing multilingual AI content is retained; no new phrase bank or guarantees
+  of LLM language fidelity. Test repeat rate, memory persistence and response latency.
+- No new baseball bat or dual weapons. Preserve player shove/kick and stock loadouts.
