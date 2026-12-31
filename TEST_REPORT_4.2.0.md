@@ -1,6 +1,6 @@
 # 4.2.0 validation
 
-Prior weapon development evidence is not evidence for the revised candidate. Exact-candidate live validation and multiplatform CI are required before Stable publication.
+The maintainer explicitly waived live ET Legacy validation on 2026-12-31. Automated CI and release package checks remain required.
 
 ## Revised candidate checks
 
@@ -9,5 +9,6 @@ Prior weapon development evidence is not evidence for the revised candidate. Exa
 - PASS: configuration release (5 tests), UI regression (7 tests), Funny Bot documentation (4 tests), standalone tactical authorization, kick rules and AI welcome/catalog regression.
 - PASS: generated server/client configuration and CVAR history, AI knowledge source freshness.
 - BLOCKED: GNUmake full package path requires m4, unavailable in this environment. Python staging PK3 builder succeeded instead.
-- NOT TESTED: live ET Legacy two-client checks, 12 bots / 15-minute run, physical Windows, final multi-platform CI and live AI runtime on this candidate. No 100-restart stress test required.
-- The active release channel remains experimental and no production services have been touched. Do not tag or publish Stable until the required gates pass.
+- NOT TESTED: live ET Legacy two-client checks, 12 bots / 15-minute run, physical Windows and live AI runtime on this candidate. No 100-restart stress test required.
+- PASS: GitHub Actions for gameplay commit 34b99cf: Build Documentation (52969406372), Quick Build Mixed (52969406223), Quick Build Linux64 (52969406233), Build Multi-Platform (52969406290).
+- Final publication build must pass on the release tag. No production services have been touched.

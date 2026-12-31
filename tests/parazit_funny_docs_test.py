@@ -75,7 +75,7 @@ class FunnyBotDocsTest(unittest.TestCase):
         self.assertRegex(info, r"(?m)^versionMajor\s*=\s*4$")
         self.assertRegex(info, r"(?m)^versionMinor\s*=\s*2$")
         self.assertRegex(info, r"(?m)^versionPoint\s*=\s*0$")
-        self.assertRegex(info, r"(?m)^releaseChannel\s*=\s*experimental$")
+        self.assertRegex(info, r"(?m)^releaseChannel\s*=\s*stable$")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## 4.1.1 (Stable)", changelog)
         self.assertIn("## 4.1.0 (Stable)", changelog)

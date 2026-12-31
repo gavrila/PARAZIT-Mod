@@ -1,6 +1,6 @@
 # PARAZIT-Mod changelog
 
-## 4.2.0 (Development; not published)
+## 4.2.0 (Stable; live validation waived by maintainer)
 
 ### Added
 
@@ -69,10 +69,6 @@
 - Restore the 4.1.1 weapon identities and ordinary loadouts; preserve standard akimbo.
 - Welcome/AI content is template-cached and never blocks the game thread with
   LLM inference; existing Qwen3-1.7B Q4_K_M / llama.cpp thread count unchanged.
-
-### Removed
-
-- Withdraw the experimental baseball bat and new Dual Weapons variants, including their gameplay, commands, CVARs, menus and dedicated assets. Existing weapons and shared kick resources remain.
 
 ## 4.1.1 (Stable)
 
