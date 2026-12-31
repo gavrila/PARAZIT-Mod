@@ -4,6 +4,11 @@
 #include <cassert>
 #include <string>
 int main() {
+    assert(parazit_420::TacticalSendDue(true, 101, 100));
+    assert(!parazit_420::TacticalSendDue(false, 499, 0));
+    assert(parazit_420::TacticalSendDue(false, 500, 0));
+    assert(parazit_420::TacticalSendDue(false, 0, 1000));
+
     using namespace parazit_tactical;
     Player sender{Team::Allies,Role::Soldier,true,true,false,false};
     Player viewer{Team::Allies,Role::Medic,true,true,false,false};

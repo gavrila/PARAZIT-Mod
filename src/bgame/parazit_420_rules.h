@@ -4,11 +4,17 @@ namespace parazit_420 {
 constexpr int TacticalMarkerMaxPerViewer = 4;
 constexpr int TacticalMarkerRateMs = 3000;
 constexpr int TacticalRefreshMs = 250;
+constexpr int TacticalPositionSendMs = 500;
 constexpr int KickCooldownMinMs = 500;
 constexpr int KickCooldownMaxMs = 5000;
 constexpr int KickAnimationMs = 380;
 constexpr float UnitsPerMeter = 39.37f;
 constexpr int MarkerPacketResultMs = 800;
+
+// Membership changes (including clears) must not wait for a position refresh.
+inline bool TacticalSendDue(bool membershipChanged, int now, int last) {
+    return membershipChanged || now < last || static_cast<long long>(now) - last >= TacticalPositionSendMs;
+}
 
 inline int ClampInt(int value, int lo, int hi) {
     return value < lo ? lo : value > hi ? hi : value;

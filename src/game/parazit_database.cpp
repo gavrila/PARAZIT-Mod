@@ -1255,7 +1255,13 @@ bool Database::writeAiPlayerMemory(const AiPlayerMemory& data, int retentionDays
     sqlite3_bind_int64(stmt, 25, now);
     const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
     sqlite3_finalize(stmt);
-    if (ok && retentionDays > 0) pruneAiPlayerMemory(retentionDays, now);
+    // Avoid a DELETE transaction on every player memory write. Apply changed
+    // retention immediately; otherwise prune at most once per hour on success.
+    if (ok && retentionDays > 0 &&
+        (lastAiMemoryRetentionDays != retentionDays || now < lastAiMemoryPrune ||
+         now - lastAiMemoryPrune >= 3600)) {
+        pruneAiPlayerMemory(retentionDays, now);
+    }
     return ok;
 }
 
@@ -1281,6 +1287,10 @@ int Database::pruneAiPlayerMemory(int retentionDays, int64_t now) {
     const bool ok = sqlite3_step(stmt) == SQLITE_DONE;
     const int changed = ok ? sqlite3_changes(db) : 0;
     sqlite3_finalize(stmt);
+    if (ok) {
+        lastAiMemoryPrune = now;
+        lastAiMemoryRetentionDays = retentionDays;
+    }
     return changed;
 }
 
@@ -1330,6 +1340,8 @@ bool Database::open(const std::string& path) {
 ///////////////////////////////////////////////////////////////////////////////
 
 void Database::close() {
+    lastAiMemoryPrune = 0;
+    lastAiMemoryRetentionDays = 0;
     if (db) {
         sqlite3_close_v2(db);
         db = nullptr;

@@ -76,3 +76,30 @@ rather than endlessly restarting; an administrator must correct the rotation.
   levelshot validator tests: PASS. A local rendering preview uses sample runtime
   data and approximate fonts; this is not a screenshot of ET:Legacy.
 - Full build and live visual confirmation remain NOT TESTED.
+
+## Campaign parser, intermission and load follow-up
+
+- Production campaign helper regression test: PASS, including oversized
+  lists, field ordering, duplicate campaign identifiers, unsafe map names,
+  malformed mapTC/EOF, stale and ambiguous slots, missing BSPs and checkpoint
+  recovery. The supplied campaign PK3 and rotation cfg contain 10 campaigns
+  of 10 unique maps, all 10 next-campaign links form a cycle, and PK3 CRC
+  checks pass. Only 3 of the 100 BSPs exist in the supplied local archives;
+  installed custom-map BSPs on the public server were not checked.
+- GCC syntax checks (g_utils, g_main, g_svcmds, Cvar, g_cmds, g_parazit,
+  parazit_database): PASS. Integer CVAR updates no longer allocate a stream.
+  Historical BeginIntermission/Cvar::set traces are not a reproduced root cause.
+- Tactical rules regression test: PASS, including 500 ms position refresh,
+  immediate membership-change eligibility and clock rollback.
+  Markers are evaluated on the existing 250 ms server cycle; position-only
+  updates may therefore be less frequent. Actual traffic and visual latency
+  were not measured live.
+- AI 4.1.1 rules, configuration release/knowledge-source checks, briefing
+  and levelshot regression tests: PASS in the local test workspace.
+  A direct SQLite in-memory harness of the production memory write/prune
+  methods passed hourly throttling, retention changes, backward clock and
+  failed-prune retry. No schema or CVAR additions.
+- Real ET:Legacy sessions, Windows/x86 builds, full live map rotation,
+  production load, and observed crash recurrence remain NOT TESTED for
+  this change. GitHub CI must report against the new commit separately.
+  No 100-restart stress test was performed.

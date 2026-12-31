@@ -2964,9 +2964,14 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	if( g_gametype.integer == GT_WOLF_CAMPAIGN && !campaignRecoveryQueued ) {
         if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
             level.currentCampaign >= MAX_CAMPAIGNS) {
-            G_Printf("^3Campaign data unavailable for '%s'; waiting for gametype fallback.\n",
+            G_Printf("^3Campaign data unavailable for '%s'; falling back to Objective once.\n",
                 level.rawmapname);
             level.currentCampaign = -1;
+            level.parazitExitQueued = qtrue;
+            trap_Cvar_Set("g_gametype", va("%i", GT_WOLF));
+            // Fixed command, one queue only; do not replay arbitrary trap_Argv(0).
+            if (G_CampaignMapAvailable(level.rawmapname))
+                trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", level.rawmapname));
         } else if( g_campaigns[level.currentCampaign].current == 0 || level.newCampaign ) {
 			trap_Cvar_Set( "g_axiswins", "0" );
 			trap_Cvar_Set( "g_alliedwins", "0" );

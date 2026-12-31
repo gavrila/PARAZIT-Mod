@@ -1289,248 +1289,161 @@ int G_CampaignPlayableMap(const g_campaignInfo_t *campaign, int start) {
     return -1;
 }
 
-static qboolean G_LoadCampaignsFromFile( const char *filename ) {
-	int handle;
-	pc_token_t token;
-	const char *s;
-	qboolean mapFound = qfalse;
-
-	handle = trap_PC_LoadSource( filename );
-
-	if( !handle ) {
-		G_Printf( S_COLOR_RED "file not found: %s\n", filename );
-		return qfalse;
-	}
-
-	if( !trap_PC_ReadToken( handle, &token ) ) {
-		trap_PC_FreeSource( handle );
-		return qfalse;
-	}
-	if( *token.string != '{' ) {
-		trap_PC_FreeSource( handle );
-		return qfalse;
-	}
-
-	while ( trap_PC_ReadToken( handle, &token ) ) {
-		if( *token.string == '}' ) {
-			level.campaignCount++;
-
-			// zinx - can't handle any more.
-			if( level.campaignCount >= MAX_CAMPAIGNS ) {
-				trap_PC_FreeSource(handle);
-				return mapFound;
-			}
-
-			if( !trap_PC_ReadToken( handle, &token ) ) {
-				// eof
-				trap_PC_FreeSource( handle );
-				return mapFound;
-			}
-
-			if( *token.string != '{' ) {
-				G_Printf( S_COLOR_RED "unexpected token '%s' inside: %s\n", token.string, filename );
-				trap_PC_FreeSource( handle );
-				return qfalse;
-			}
-		} else if( !Q_stricmp( token.string, "name" ) ||
-				   !Q_stricmp( token.string, "description" ) ||
-				   !Q_stricmp( token.string, "image" ) ) {
-			if((s = PC_String_Parse(handle)) == NULL) {
-				G_Printf( S_COLOR_RED "unexpected end of file inside: %s\n", filename );
-				trap_PC_FreeSource( handle );
-				return qfalse;
-			}
-		} else if( !Q_stricmp( token.string, "shortname" ) ) {
-			if((s = PC_String_Parse(handle)) == NULL) {
-				G_Printf( S_COLOR_RED "unexpected end of file inside: %s\n", filename );
-				trap_PC_FreeSource( handle );
-				return qfalse;
-			} else {
-				Q_strncpyz( g_campaigns[level.campaignCount].shortname, s, sizeof(g_campaigns[level.campaignCount].shortname) );
-			}
-		} else if( !Q_stricmp( token.string, "next" ) ) {
-			if((s = PC_String_Parse(handle)) == NULL) {
-				G_Printf( S_COLOR_RED "unexpected end of file inside: %s\n", filename );
-				trap_PC_FreeSource( handle );
-				return qfalse;
-			} else {
-				Q_strncpyz( g_campaigns[level.campaignCount].next, s, sizeof(g_campaigns[level.campaignCount].next) );
-			}
-		} else if( !Q_stricmp( token.string, "type" ) ) {
-			if( !trap_PC_ReadToken( handle, &token ) ) {
-				G_Printf( S_COLOR_RED "unexpected end of file inside: %s\n", filename );
-				trap_PC_FreeSource( handle );
-				return qfalse;
-			}
-
-			if( strstr( token.string, "wolfsp" ) ) {
-				g_campaigns[level.campaignCount].typeBits |= (1 << GT_SINGLE_PLAYER);
-			}
-			if( strstr( token.string, "wolfcoop" ) ) {
-				g_campaigns[level.campaignCount].typeBits |= (1 << GT_COOP);
-			}
-			if( strstr( token.string, "wolfmp" ) ) {
-				g_campaigns[level.campaignCount].typeBits |= (1 << GT_WOLF);
-			}
-			if( strstr( token.string, "wolfsw" ) ) {
-				g_campaigns[level.campaignCount].typeBits |= (1 << GT_WOLF_STOPWATCH);
-			}
-			if( strstr( token.string, "wolflms" ) ) {
-				g_campaigns[level.campaignCount].typeBits |= (1 << GT_WOLF_LMS);
-			}
-		} else if( !Q_stricmp( token.string, "maps" ) ) {
-			char *ptr, *mapname;
-
-			if( !trap_PC_ReadToken( handle, &token ) ) {
-				G_Printf( S_COLOR_RED "unexpected end of file inside: %s\n", filename );
-				trap_PC_FreeSource( handle );
-				return qfalse;
-			}
-
-			ptr = token.string;
-			while( *ptr ) {
-				mapname = ptr;
-				while( *ptr && *ptr != ';' )
-					ptr++;
-				if( *ptr )
-					*ptr++ = '\0';
-
-				if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
-					if( !mapFound &&
-						!Q_stricmp( g_campaigns[level.campaignCount].shortname, g_currentCampaign.string ) &&					
-						!Q_stricmp( mapname, level.rawmapname ) ) {
-
-						if( g_currentCampaignMap.integer == 0 ) {
-							level.newCampaign = qtrue;
-						} else {
-							level.newCampaign = qfalse;
-						}
-
-						if( g_campaigns[level.campaignCount].mapCount == g_currentCampaignMap.integer ) {
-							g_campaigns[level.campaignCount].current = g_campaigns[level.campaignCount].mapCount;
-							mapFound = qtrue;
-							//trap_Cvar_Set( "g_currentCampaignMap", va( "%i", g_campaigns[level.campaignCount].mapCount ) );
-						}
-
-						level.currentCampaign = level.campaignCount;
-					}
-				}
-				// rain - don't stomp out of bounds
-				if (g_campaigns[level.campaignCount].mapCount < MAX_MAPS_PER_CAMPAIGN) {
-					Q_strncpyz( g_campaigns[level.campaignCount].mapnames[g_campaigns[level.campaignCount].mapCount], mapname, MAX_QPATH );
-					g_campaigns[level.campaignCount].mapCount++;
-				} else {
-					// rain - yell if there are too many maps in this campaign,
-					// and then skip it
-
-					G_Printf("^1Error: Campaign %s (%s) has too many maps\n", g_campaigns[level.campaignCount].shortname, filename);
-					// rain - hack - end of campaign will increment this
-					// again, so this one will be overwritten
-					// rain - clear out this campaign so that everything's
-					// okay when when we add the next
-					memset(&g_campaigns[level.campaignCount], 0, sizeof(g_campaigns[0]));
-					level.campaignCount--;
-					
-					break;
-				}
-			}
-		}
-	}
-
-	trap_PC_FreeSource(handle);
-	return mapFound;
+// Parse into a temporary entry and commit only a complete validated block.
+// No malformed entry may decrement or advance the live campaign index.
+static bool CampaignMapToken421(const char *map) {
+    if (!map || !*map || strlen(map) >= MAX_QPATH || strstr(map, "..")) return false;
+    for (const unsigned char *p = reinterpret_cast<const unsigned char *>(map); *p; ++p)
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
+              (*p >= '0' && *p <= '9') || *p == '_' || *p == '-' || *p == '.')) return false;
+    return true;
+}
+static bool G_LoadCampaignsFromFile(const char *filename) {
+    const int handle = trap_PC_LoadSource(filename);
+    if (!handle) return false;
+    pc_token_t token;
+    bool accepted = false, inBlock = false, invalid = false;
+    g_campaignInfo_t candidate{};
+    while (level.campaignCount < MAX_CAMPAIGNS && trap_PC_ReadToken(handle, &token)) {
+        if (!inBlock) {
+            if (strcmp(token.string, "{")) break;
+            candidate = {};
+            inBlock = true;
+            invalid = false;
+            continue;
+        }
+        if (!strcmp(token.string, "}")) {
+            bool duplicate = false;
+            for (int i = 0; i < level.campaignCount; ++i)
+                if (!Q_stricmp(candidate.shortname, g_campaigns[i].shortname)) duplicate = true;
+            if (!invalid && !duplicate && candidate.shortname[0] && candidate.mapCount > 0) {
+                g_campaigns[level.campaignCount++] = candidate;
+                accepted = true;
+            } else if (!duplicate) G_Printf("^3PARAZIT: ignoring invalid campaign in %s\n", filename);
+            inBlock = false;
+            continue;
+        }
+        if (!strcmp(token.string, "{")) break; // malformed nested block
+        if (!Q_stricmp(token.string,"mapTC")) {
+            // Known two-number field, unused by server.
+            if (!trap_PC_ReadToken(handle,&token) || !strcmp(token.string,"}") || !strcmp(token.string,"{") ||
+                !trap_PC_ReadToken(handle,&token) || !strcmp(token.string,"}") || !strcmp(token.string,"{")) break;
+            continue;
+        }
+        if (!Q_stricmp(token.string,"shortname") || !Q_stricmp(token.string,"next") ||
+            !Q_stricmp(token.string,"name") || !Q_stricmp(token.string,"description") ||
+            !Q_stricmp(token.string,"image") || !Q_stricmp(token.string,"type") ||
+            !Q_stricmp(token.string,"maps")) {
+            char key[MAX_TOKEN_CHARS];
+            Q_strncpyz(key,token.string,sizeof(key));
+            if (!trap_PC_ReadToken(handle,&token) || !strcmp(token.string,"}") || !strcmp(token.string,"{")) break;
+            if (!Q_stricmp(key,"shortname")) {
+                if (!*token.string || strlen(token.string) >= sizeof(candidate.shortname)) invalid=true;
+                else Q_strncpyz(candidate.shortname,token.string,sizeof(candidate.shortname));
+            } else if (!Q_stricmp(key,"next")) {
+                Q_strncpyz(candidate.next,token.string,sizeof(candidate.next));
+            } else if (!Q_stricmp(key,"type")) {
+                if (strstr(token.string,"wolfsp")) candidate.typeBits |= 1 << GT_SINGLE_PLAYER;
+                if (strstr(token.string,"wolfcoop")) candidate.typeBits |= 1 << GT_COOP;
+                if (strstr(token.string,"wolfmp")) candidate.typeBits |= 1 << GT_WOLF;
+                if (strstr(token.string,"wolfsw")) candidate.typeBits |= 1 << GT_WOLF_STOPWATCH;
+                if (strstr(token.string,"wolflms")) candidate.typeBits |= 1 << GT_WOLF_LMS;
+            } else if (!Q_stricmp(key,"maps")) {
+                char *next=token.string;
+                while (*next) {
+                    char *map=next;
+                    while (*next && *next!=';') ++next;
+                    if (*next) *next++=0;
+                    if (candidate.mapCount>=MAX_MAPS_PER_CAMPAIGN || !CampaignMapToken421(map)) {
+                        invalid=true;
+                        break;
+                    }
+                    Q_strncpyz(candidate.mapnames[candidate.mapCount++],map,MAX_QPATH);
+                }
+            }
+        }
+    }
+    trap_PC_FreeSource(handle);
+    return accepted;
 }
 
-qboolean G_MapIsValidCampaignStartMap( void ) {
-	int			i;
+qboolean G_MapIsValidCampaignStartMap(void) {
+    for (int i=0; i<level.campaignCount && i<MAX_CAMPAIGNS; ++i) {
+        const auto &c=g_campaigns[i];
+        if ((c.typeBits & (1<<GT_WOLF)) && c.mapCount>0 &&
+            !Q_stricmp(c.mapnames[0],level.rawmapname)) return qtrue;
+    }
+    return qfalse;
+}
 
-	for( i = 0; i < level.campaignCount; i++ ) {
-		if( !Q_stricmp( g_campaigns[i].mapnames[0], level.rawmapname ) ) {
-			return qtrue;
-		}
-	}
-
-	return qfalse;
+// Resolve after parsing the complete set: field order is irrelevant, and a
+// stale map index within the explicitly named campaign can be repaired.
+static int G_ResolveCampaignSlot421(const g_campaignInfo_t &c, const char *map, int requested) {
+    if (c.mapCount<1 || c.mapCount>MAX_MAPS_PER_CAMPAIGN || !(c.typeBits & (1<<GT_WOLF))) return -1;
+    if (requested>=0 && requested<c.mapCount && !Q_stricmp(c.mapnames[requested],map)) return requested;
+    int found=-1;
+    for (int i=0;i<c.mapCount;++i) {
+        if (Q_stricmp(c.mapnames[i],map)) continue;
+        if (found>=0) return -1; // ambiguous duplicate: never guess
+        found=i;
+    }
+    return found;
 }
 
 extern char bigTextBuffer[100000];
-void G_ParseCampaigns( void ) {
-	int			numdirs;
-	char		filename[MAX_STRING_CHARS];
-	//char		dirlist[1024];
-	char*		dirptr;
-	int			i;
-	int			dirlen;
-	qboolean	mapFound = qfalse;
-
-	level.campaignCount = 0;
-	level.currentCampaign = -1;
-	memset( &g_campaigns, 0, sizeof(g_campaignInfo_t)*MAX_CAMPAIGNS );
-
-	if( g_campaignFile.string[0] ) {
-		// Jaybird - find the campaign file they specified.
-		Com_sprintf( filename, sizeof(filename), "scripts/%s", g_campaignFile.string );
-		if( G_LoadCampaignsFromFile(filename) ) {
-			mapFound = qtrue;
-		}
-	}
-	if( !mapFound ) {
-		// get all campaigns from .campaign files
-		numdirs = trap_FS_GetFileList( "scripts", ".campaign", bigTextBuffer, sizeof( bigTextBuffer ));
-		dirptr  = bigTextBuffer;
-		for (i = 0; i < numdirs; i++, dirptr += dirlen+1) {
-			// kw: log a warning if server has more than MAX_CAMPAIGNS 
-			if( level.campaignCount >= MAX_CAMPAIGNS ) { 
-				G_LogPrintf("Warning: number of campaigns larger then MAX_CAMPAIGNS\n"); 
-				break; 
-			} 
-			dirlen = strlen(dirptr);
-			if (level.campaignCount && !Q_stricmp(dirptr, g_campaignFile.string)) continue;
-			Com_sprintf(filename, sizeof(filename), "scripts/%s", dirptr);
-			
-			if( G_LoadCampaignsFromFile(filename) ) {
-				mapFound = qtrue;
-			}
-		}
-	}
-
-	if( g_gametype.integer != GT_WOLF_CAMPAIGN ) {
-		trap_Cvar_Set( "g_oldCampaign", "" );
-		trap_Cvar_Set( "g_currentCampaign", "" );
-		trap_Cvar_Set( "g_currentCampaignMap", "0" );
-	} else if( !mapFound ) {
-		// map isn't found in the current campaign, see if it's the first map in another campaign
-		for( i = 0; i < level.campaignCount; i++ ) {
-			if( !Q_stricmp( g_campaigns[i].mapnames[0], level.rawmapname ) ) {
-				// someone manually specified a /map command, and it's the first map in a campaign
-				trap_Cvar_Set( "g_oldCampaign", g_currentCampaign.string );
-				trap_Cvar_Set( "g_currentCampaign", g_campaigns[i].shortname );
-				trap_Cvar_Set( "g_currentCampaignMap", "0" );
-
-				level.newCampaign = qtrue;
-
-				g_campaigns[i].current = 0;
-				level.currentCampaign = i;
-
-				break;
-			}
-		}
-
-		if( i == level.campaignCount ) {
-			char buf[MAX_STRING_CHARS]; // fretn
-
-			if (trap_Argc() < 1) { // command not found, throw error
-				G_Error("Usage 'map <mapname>\n'");
-			}
-
-			trap_Argv(0, buf, sizeof(buf));
-
-			// no campaign found, fallback to GT_WOLF
-			// and reload the map
-			trap_Cvar_Set( "g_gametype", "2");
-			trap_SendConsoleCommand( EXEC_APPEND, va("%s %s", buf, level.rawmapname));
-		}
-	}
+void G_ParseCampaigns(void) {
+    level.campaignCount=0;
+    level.currentCampaign=-1;
+    memset(g_campaigns,0,sizeof(g_campaignInfo_t)*MAX_CAMPAIGNS);
+    char filename[MAX_STRING_CHARS];
+    if (*g_campaignFile.string) {
+        Com_sprintf(filename,sizeof(filename),"scripts/%s",g_campaignFile.string);
+        G_LoadCampaignsFromFile(filename);
+    }
+    // Always load the other definitions, including the next nine campaigns.
+    const int count=trap_FS_GetFileList("scripts",".campaign",bigTextBuffer,sizeof(bigTextBuffer));
+    const char *entry=bigTextBuffer;
+    for(int i=0;i<count && level.campaignCount<MAX_CAMPAIGNS;++i) {
+        const size_t remaining=sizeof(bigTextBuffer)-static_cast<size_t>(entry-bigTextBuffer);
+        if (!remaining) break;
+        const char *end=static_cast<const char *>(memchr(entry,0,remaining));
+        if (!end || end==entry) break;
+        if (Q_stricmp(entry,g_campaignFile.string)) {
+            Com_sprintf(filename,sizeof(filename),"scripts/%s",entry);
+            G_LoadCampaignsFromFile(filename);
+        }
+        entry=end+1;
+    }
+    if(g_gametype.integer!=GT_WOLF_CAMPAIGN) {
+        trap_Cvar_Set("g_oldCampaign","");
+        trap_Cvar_Set("g_currentCampaign","");
+        trap_Cvar_Set("g_currentCampaignMap","0");
+        return;
+    }
+    for(int i=0;i<level.campaignCount;++i) {
+        auto &c=g_campaigns[i];
+        if(Q_stricmp(c.shortname,g_currentCampaign.string)) continue;
+        const int idx=G_ResolveCampaignSlot421(c,level.rawmapname,g_currentCampaignMap.integer);
+        if(idx<0) break;
+        c.current=idx; level.currentCampaign=i;
+        level.newCampaign=(idx==0 || (idx>0 && G_CampaignPlayableMap(&c,0)==idx)) ? qtrue : qfalse;
+        if(idx!=g_currentCampaignMap.integer) {
+            G_Printf("PARAZIT campaign: corrected stale map index to %d\n",idx);
+            trap_Cvar_Set("g_currentCampaignMap",va("%i",idx));
+            trap_Cvar_Update(&g_currentCampaignMap);
+        }
+        return;
+    }
+    for(int i=0;i<level.campaignCount;++i) {
+        auto &c=g_campaigns[i];
+        if(c.mapCount<=0 || !(c.typeBits&(1<<GT_WOLF)) || Q_stricmp(c.mapnames[0],level.rawmapname)) continue;
+        trap_Cvar_Set("g_oldCampaign",g_currentCampaign.string);
+        trap_Cvar_Set("g_currentCampaign",c.shortname);
+        trap_Cvar_Set("g_currentCampaignMap","0");
+        c.current=0; level.currentCampaign=i; level.newCampaign=qtrue;
+        return;
+    }
+    // Startup recovery is attempted by G_InitGame before any gametype fallback.
 }
 
 void G_PrintClientSpammyCenterPrint(int entityNum, char* text) {

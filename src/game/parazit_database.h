@@ -181,6 +181,8 @@ private:
     sqlite3* db;
     std::string dbPath;
     bool isOpen;
+    int64_t lastAiMemoryPrune = 0;
+    int lastAiMemoryRetentionDays = 0;
 
     bool executeSQL(const char* sql);
     bool executeSQLSilent(const char* sql);

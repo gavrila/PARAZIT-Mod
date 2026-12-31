@@ -6,7 +6,13 @@
 
 - Campaign next-map votes advance within the current campaign and skip missing
   BSPs; automatic intermission transitions share a per-map one-shot guard.
+- Campaign parsing rejects malformed/oversized definitions without corrupting
+  indexes, loads other campaign files alongside the preferred definition, and
+  resolves stale map indexes only when unambiguous. Starting campaigns skips
+  missing BSPs. Startup attempts checkpoint recovery before Objective fallback.
 - Intermission entry is idempotent and logs major phases for crash diagnosis.
+  Integer CVAR updates avoid stream allocation; initialization checks callbacks.
+  This hardens a path seen in historical crash traces, not a proven root fix.
 - Map voting and campaign debriefing prefer JPEG level previews with legacy
   fallbacks; command map shaders remain unchanged.
 - Optional levelshot artwork bundle: 114 JPEG thumbnails for all 100 campaign
@@ -28,9 +34,12 @@
 
 ### Modified
 
-- Unchanged tactical marker packets refresh every 500 ms instead of 250 ms.
+- Tactical marker position-only refreshes use 500 ms instead of 250 ms;
+  membership changes and clear packets still use the regular evaluation cycle.
 - AI memory writes are limited to one deferred write per frame, failed writes
   remain dirty, and the AI prompt requests complete words and one language.
+  Scheduled welcomes respect disable switches at send time, and memory retention
+  pruning is throttled to hourly successful runs (or a changed retention policy).
 
 ## 4.2.0 (Stable; live validation waived by maintainer)
 

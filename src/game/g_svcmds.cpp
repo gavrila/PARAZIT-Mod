@@ -761,7 +761,7 @@ void Svcmd_Campaign_f(void) {
 	// find the campaign
 	trap_Argv( 1, str, sizeof( str ) );
 	
-	for( i = 0; i < level.campaignCount; i++ ) {
+	for( i = 0; i < level.campaignCount && i < MAX_CAMPAIGNS; i++ ) {
 		campaign = &g_campaigns[i];
 
 		if( !Q_stricmp( campaign->shortname, str ) ) {
@@ -769,14 +769,19 @@ void Svcmd_Campaign_f(void) {
 		}
 	}
 
-	if( i == level.campaignCount || !(campaign->typeBits & (1 << GT_WOLF) ) ) {
+	if( !campaign || i >= level.campaignCount || i >= MAX_CAMPAIGNS || !(campaign->typeBits & (1 << GT_WOLF) ) ) {
 		G_Printf( "Can't find campaign '%s'\n", str );
 		return;
 	}
 
+    const int first = G_CampaignPlayableMap(campaign, 0);
+    if (first < 0) {
+        G_Printf("PARAZIT campaign: no playable maps in '%s'\n", campaign->shortname);
+        return;
+    }
 	trap_Cvar_Set( "g_oldCampaign", g_currentCampaign.string );
 	trap_Cvar_Set( "g_currentCampaign", campaign->shortname );
-	trap_Cvar_Set( "g_currentCampaignMap", "0" );
+	trap_Cvar_Set( "g_currentCampaignMap", va("%i", first) );
 
 	level.newCampaign = qtrue;
 
@@ -784,10 +789,10 @@ void Svcmd_Campaign_f(void) {
 	trap_Cvar_Set( "g_gametype", va( "%i", GT_WOLF_CAMPAIGN ) );
 #if 0
 	if( g_developer.integer )
-		trap_SendConsoleCommand( EXEC_APPEND, va( "devmap %s\n", campaign->mapnames[0] ) );
+		trap_SendConsoleCommand( EXEC_APPEND, va( "devmap %s\n", campaign->mapnames[first] ) );
 	else
 #endif
-		trap_SendConsoleCommand( EXEC_APPEND, va( "map %s\n", campaign->mapnames[0] ) );
+		trap_SendConsoleCommand( EXEC_APPEND, va( "map %s\n", campaign->mapnames[first] ) );
 }
 
 void Svcmd_ListCampaigns_f(void) {

@@ -6351,6 +6351,8 @@ bool Ai420SendWelcome(int slot) {
     if (ent->r.svFlags & SVF_BOT) return true;
     if (ent->client->pers.connected != CON_CONNECTED) return false;
     auto& st = ai420Clients[slot];
+    // A queued greeting must honor a setting changed after ClientBegin.
+    if (!g_parazitAIWelcome.integer) { st.welcomeDone = true; return true; }
     Ai420EnsureLoaded(slot);
     const int speaker = FunnyRandomSpeakingBot();
     if (speaker < 0) return false;
@@ -6381,7 +6383,7 @@ bool Ai420SendWelcome(int slot) {
             slot, static_cast<long long>(cooldown - (nowEpoch - st.memory.lastWelcome)));
         return true;
     }
-    const bool useMemory = g_parazitAIWelcomeUseMemory.integer != 0 && !st.memory.welcomeMemoryOptout && st.known;
+    const bool useMemory = g_parazitAIPlayerMemory.integer != 0 && g_parazitAIWelcomeUseMemory.integer != 0 && !st.memory.welcomeMemoryOptout && st.known;
     const int daysAway = useMemory && st.memory.lastSeen > 0 && nowEpoch > st.memory.lastSeen
         ? static_cast<int>((nowEpoch - st.memory.lastSeen) / 86400) : 0;
     const int rivalCount = useMemory ? st.memory.rivalCount : 0;
