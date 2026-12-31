@@ -29,3 +29,13 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Existing multilingual AI content is retained; no new phrase bank or guarantees
   of LLM language fidelity. Test repeat rate, memory persistence and response latency.
 - No new baseball bat or dual weapons. Preserve player shove/kick and stock loadouts.
+
+## Optional levelshots package
+- Cgame debriefing syntax check: PASS.
+- Preview selection and archive validator tests with synthetic images: PASS.
+- The OpenCode archive (reported 112 JPEGs, 512x512, 9.5 MB) has not yet been
+  received or verified; no actual artwork is included in this commit.
+- Once received, run `python3 build-tools/validate_levelshots.py PATH_TO_PK3 --campaign-pk3 PATH_TO_CAMPAIGN_PK3` (Pillow required). Keep the package separate from the core PK3 pending checks of asset rights and compatibility.
+- The vote and campaign-debriefing previews prefer normal JPEG/levelshot names,
+  then legacy command-map thumbnails. Actual limbo command map and automap
+  shaders are untouched. Visual confirmation in ET:Legacy remains NOT TESTED.

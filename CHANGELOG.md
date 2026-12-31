@@ -7,6 +7,8 @@
 - Campaign next-map votes advance within the current campaign and skip missing
   BSPs; automatic intermission transitions share a per-map one-shot guard.
 - Intermission entry is idempotent and logs major phases for crash diagnosis.
+- Map voting and campaign debriefing prefer JPEG level previews with legacy
+  fallbacks; command map shaders remain unchanged.
 - Tactical markers clear fulfilled low-ammo and on-fire states and suppress
   unresolved HUD overlap.
 - PRZAC heartbeat processing prioritizes overdue client heartbeats and allows

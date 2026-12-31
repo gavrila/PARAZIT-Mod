@@ -1858,6 +1858,30 @@ int pmvCount=0, pmvEnd=0, pmvChoice=-1, pmvWinner=-1;
 char pmvNames[9][64];
 int pmvVotes[9];
 qhandle_t pmvShots[9];
+// Use photographic level previews in vote/debriefing only, never on the
+// actual command map (which still uses the original _cc/automap shaders).
+qhandle_t PMVLevelShot(const char *name) {
+    if (name && *name && strlen(name) < MAX_QPATH && !strstr(name, "..")) {
+        bool valid = true;
+        for (const unsigned char *p = reinterpret_cast<const unsigned char *>(name); *p; ++p) {
+            if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
+                  (*p >= '0' && *p <= '9') || *p == '_' || *p == '-' || *p == '.')) {
+                valid = false;
+                break;
+            }
+        }
+        if (valid) {
+            const char *formats[] = {"levelshots/%s.jpg", "levelshots/%s",
+                                     "levelshots/%s_cc.jpg", "levelshots/%s_cc.tga"};
+            for (const char *format : formats) {
+                const qhandle_t shot = trap_R_RegisterShaderNoMip(va(format, name));
+                if (shot) return shot;
+            }
+        }
+    }
+    return trap_R_RegisterShaderNoMip("menu/art/unknownmap");
+}
+
 bool PMVVisible() {
     return pmvCount>0 && cg.snap && cg.snap->ps.pm_type==PM_INTERMISSION && cg.time<pmvEnd &&
         (cg.snap->ps.persistant[PERS_TEAM]==TEAM_AXIS || cg.snap->ps.persistant[PERS_TEAM]==TEAM_ALLIES);
@@ -1889,8 +1913,7 @@ void CG_ParazitMapVoteState() {
         char name[64]; Q_strncpyz(name,CG_Argv(5+2*i),sizeof(name));
         if(i>=pmvCount||Q_stricmp(name,pmvNames[i])) {
             Q_strncpyz(pmvNames[i],name,sizeof(pmvNames[i]));
-            pmvShots[i]=trap_R_RegisterShaderNoMip(va("levelshots/%s_cc.tga",name));
-            if(!pmvShots[i]) pmvShots[i]=trap_R_RegisterShaderNoMip("menu/art/unknownmap");
+            pmvShots[i]=PMVLevelShot(name);
         }
         pmvVotes[i]=atoi(CG_Argv(6+2*i));
     }
@@ -2347,7 +2370,7 @@ void CG_TeamDebriefingMapShot_Draw( panel_button_t* button ) {
 	if( cgs.tdbSelectedMap == 0 ) {
 		CG_DrawPicST( button->rect.x, button->rect.y, button->rect.w, button->rect.h, 0, 0, 0.6875, 1, trap_R_RegisterShaderNoMip( "gfx/loading/map_back" ) );	
 	} else {
-		CG_DrawPic( button->rect.x, button->rect.y, button->rect.w, button->rect.h, trap_R_RegisterShaderNoMip( va( "levelshots/%s_cc.tga", cgs.campaignData.mapnames[cgs.tdbSelectedMap-1] ) ) );	
+		CG_DrawPic( button->rect.x, button->rect.y, button->rect.w, button->rect.h, PMVLevelShot(cgs.campaignData.mapnames[cgs.tdbSelectedMap-1]) );
 	}
 }
 
