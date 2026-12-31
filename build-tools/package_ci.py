@@ -13,6 +13,7 @@ import zipfile
 
 from check_generated_combat_media import ASSETS, RESTRICTED_ASSETS
 from stage_server_files import ROOT, check_private, stage, version
+from package_levelshots import build_levelshots, PACKAGE_NAME
 
 PLATFORMS = (
     "windows-x86", "windows-x64", "linux-x86", "linux-x64", "linux-arm64",
@@ -248,7 +249,14 @@ def package():
         create_zip(target, [(source.name, source) for source in modules])
         platform_packages.append(target)
 
-    create_zip(full, configs + server_entries + binaries + [(f"parazit/{pk3.name}", pk3)])
+    # Optional art ships separately from the executable/client PK3. Keep the
+    # original filename so existing installs do not accumulate two copies.
+    levelshots = build_levelshots(root / "optional" / PACKAGE_NAME)
+    levelshots_download = output / f"{prefix}-Levelshots.zip"
+    create_zip(levelshots_download, [(f"parazit/{levelshots.name}", levelshots)])
+    create_zip(full, configs + server_entries + binaries + [
+        (f"parazit/{pk3.name}", pk3), (f"parazit/{levelshots.name}", levelshots)])
+    platform_packages.append(levelshots_download)
     aggregates = {
         "Windows": ("windows-x86", "windows-x64"),
         "Linux": ("linux-x86", "linux-x64", "linux-arm64", "linux-musl-x64"),

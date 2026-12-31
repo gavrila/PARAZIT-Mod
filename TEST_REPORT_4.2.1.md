@@ -33,9 +33,14 @@ rather than endlessly restarting; an administrator must correct the rotation.
 ## Optional levelshots package
 - Cgame debriefing syntax check: PASS.
 - Preview selection and archive validator tests with synthetic images: PASS.
-- The OpenCode archive (reported 112 JPEGs, 512x512, 9.5 MB) has not yet been
-  received or verified; no actual artwork is included in this commit.
-- Once received, run `python3 build-tools/validate_levelshots.py PATH_TO_PK3 --campaign-pk3 PATH_TO_CAMPAIGN_PK3` (Pillow required). Keep the package separate from the core PK3 pending checks of asset rights and compatibility.
+- OpenCode archive received: 112 readable 512x512 JPEGs, 9,546,702 bytes.
+  It covered 98/100 campaign maps; the two missing previews were identified
+  as decoder_beta4 and mitchelldown. Their additional art is original
+  illustrative imagery, not actual screenshots.
+- To validate the assembled package, run `python3 build-tools/validate_levelshots.py PATH_TO_PK3 --campaign-pk3 PATH_TO_CAMPAIGN_PK3` (Pillow required). Keep the package separate from the core PK3 pending checks of asset rights and compatibility.
 - The vote and campaign-debriefing previews prefer normal JPEG/levelshot names,
   then legacy command-map thumbnails. Actual limbo command map and automap
   shaders are untouched. Visual confirmation in ET:Legacy remains NOT TESTED.
+
+- Completed archive: 114 JPEGs, 100/100 distinct campaign maps, CRC and
+  payload hashes PASS. Original 112 JPEGs byte-identical with upload.

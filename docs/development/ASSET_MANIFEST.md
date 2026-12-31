@@ -40,3 +40,15 @@ generated assets.
 - `scripts/parazit_watermark.shader`: HUD alpha blending and vertex-driven
   fade. The legacy watermark name maps to the official PARAZIT path without
   shipping a differently branded asset path.
+
+## Optional map levelshot illustrations (4.2.1 development)
+
+- `media/levelshots/*.jpg`: 114 JPEG thumbnails at 512×512; 112 supplied
+  unchanged by the maintainer from the OpenCode-generated pack and two original
+  AI-generated thematic illustrations for the missing maps `decoder_beta4`
+  and `mitchelldown`. See `media/levelshots/README.md` for provenance and
+  `media/levelshots/SHA256SUMS.txt` for per-file digests.
+- The separate PK3 contains artwork only. It does not contain original game
+  map geometry or command-map resources and is not mixed into the core mod
+  PK3. The illustrations are not actual gameplay screenshots.
+- Existing rights and grants are preserved; no Reserved Material claim is made.

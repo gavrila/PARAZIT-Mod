@@ -9,6 +9,8 @@
 - Intermission entry is idempotent and logs major phases for crash diagnosis.
 - Map voting and campaign debriefing prefer JPEG level previews with legacy
   fallbacks; command map shaders remain unchanged.
+- Optional levelshot artwork bundle: 114 JPEG thumbnails for all 100 campaign
+  maps and 14 extra maps, distributed as a separate PK3 in the full package.
 - Tactical markers clear fulfilled low-ammo and on-fire states and suppress
   unresolved HUD overlap.
 - PRZAC heartbeat processing prioritizes overdue client heartbeats and allows
