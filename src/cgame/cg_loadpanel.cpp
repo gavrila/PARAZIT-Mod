@@ -219,6 +219,8 @@ const char* CG_LoadPanel_GameTypeName( gametype_t gt ) {
 	return "Invalid";
 }
 
+#include "parazit_briefing.inc"
+
 void CG_DrawConnectScreen( qboolean interactive, qboolean forcerefresh ) {
 	static qboolean inside = qfalse;
 	char buffer[1024];
@@ -260,8 +262,19 @@ void CG_DrawConnectScreen( qboolean interactive, qboolean forcerefresh ) {
 		BG_PanelButtonsSetup( loadpanelButtons );
 		C_PanelButtonsSetup( loadpanelButtons, cgs.wideXoffset );  // widescreen offset
 
+		BriefRegister();
 		bg_loadscreeninited = qtrue;
 	}
+
+    // The original loading screen remains a safe fallback if the new
+    // assets are not installed (e.g. an old client package).
+    if (dossierOlive && dossierPaper && dossierLogo && Ccg_WideX(SCREEN_WIDTH) >= 480.f) {
+        BriefDraw();
+        if (interactive) DC->drawHandlePic(DC->cursorx,DC->cursory,32,32,DC->Assets.cursor);
+        if (forcerefresh) DC->updateScreen();
+        inside=qfalse;
+        return;
+    }
 
 	// Black out the background (use full widescreen width)
 	CG_FillRect( -10, -10, Ccg_WideX(SCREEN_WIDTH) + 20, 490, colorBlack );

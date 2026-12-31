@@ -18,6 +18,9 @@
 
 ### Added
 
+- Original PARAZIT mission-dossier loading screen for individual maps and
+  campaign rotations, with current map art, available arena intel, class guide,
+  campaign position, server information and real loading progress.
 - Alternating campaign checkpoints with optional, one-shot startup restoration.
 
 ### Modified

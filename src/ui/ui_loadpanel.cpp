@@ -1,4 +1,5 @@
 #include <bgame/impl.h>
+#include <bgame/parazit_briefing_layout.h>
 
 qboolean	bg_loadscreeninited = qfalse;
 fontInfo_t	bg_loadscreenfont1;
@@ -32,16 +33,16 @@ panel_button_text_t campaignpheaderTxt = {
 };
 
 panel_button_text_t campaignpTxt = {
-	0.35f, 0.35f,
-	{ 1.0f, 1.0f, 1.0f, 0.6f },
+	0.30f, 0.30f,
+	{ 0.45f, 0.12f, 0.09f, 1.f },
 	0, 0,
 	&bg_loadscreenfont2,
 };
 
 panel_button_t loadScreenMap = {
-	"gfx/loading/camp_map",
+	"gfx/parazit/briefing/olive.jpg",
 	NULL,
-	{ 0, 0, 440, 480 },	// shouldn't this be square??
+	{ 0, 0, 400, 480 },	// shouldn't this be square??
 	{ 0, 0, 0, 0, 0, 0, 0, 0 },
 	NULL,	/* font		*/
 	NULL,	/* keyDown	*/
@@ -51,9 +52,9 @@ panel_button_t loadScreenMap = {
 };
 
 panel_button_t loadScreenBack = {
-	"gfx/loading/camp_side",
+	"gfx/parazit/briefing/paper.jpg",
 	NULL,
-	{ 440, 0, 200, 480 },
+	{ 400, 0, 240, 480 },
 	{ 0, 0, 0, 0, 0, 0, 0, 0 },
 	NULL,	/* font		*/
 	NULL,	/* keyDown	*/
@@ -77,7 +78,7 @@ panel_button_t loadScreenBack = {
 panel_button_t loadingPanelText = {
 	NULL,
 	NULL,
-	{ 460, 72, 160, 244 },
+	{ 415, 72, 210, 244 },
 	{ 0, 0, 0, 0, 0, 0, 0, 0 },
 	&missiondescriptionTxt,	/* font		*/
 	NULL,					/* keyDown	*/
@@ -101,7 +102,7 @@ panel_button_t loadingPanelText = {
 panel_button_t campaignPanelText = {
 	NULL,
 	NULL, //"CONNECTING...",
-	{ 470, 33, 152, 232 },
+	{ 415, 33, 210, 232 },
 	{ 0, 0, 0, 0, 0, 0, 0, 0 },
 	&campaignpTxt,			/* font		*/
 	NULL,					/* keyDown	*/
@@ -127,6 +128,38 @@ CG_DrawConnectScreen
 ================
 */
 static qboolean connect_ownerdraw;
+static qhandle_t uiBriefLogo,uiBriefPreview;
+static char uiBriefMap[MAX_QPATH];
+static void UI_BriefingLeft() {
+    const float x=Cui_WideXoffset(), left=400.f;
+    vec4_t cream={.88f,.83f,.68f,1}, gold={.71f,.55f,.29f,1}, dark={.12f,.13f,.09f,1};
+    char server[MAX_STRING_CHARS]={}, map[MAX_QPATH]={};
+    trap_GetConfigString(CS_SERVERINFO,server,sizeof(server));
+    Q_strncpyz(map,Info_ValueForKey(server,"mapname"),sizeof(map));
+    const bool valid=parazit_briefing::SafeMap(map);
+    if(valid&&strcmp(uiBriefMap,map)) {
+        Q_strncpyz(uiBriefMap,map,sizeof(uiBriefMap));
+        uiBriefPreview=trap_R_RegisterShaderNoMip(va("levelshots/%s.jpg",map));
+        if(!uiBriefPreview) uiBriefPreview=trap_R_RegisterShaderNoMip(va("levelshots/%s",map));
+    }
+    trap_R_SetColor(nullptr);
+    if(uiBriefLogo) UI_DrawHandlePic(x+7,7,112,56,uiBriefLogo);
+    Text_Paint_Ext(x+113,25,.30f,.30f,cream,"PARAZIT-MOD",0,0,0,&bg_loadscreenfont1);
+    Text_Paint_Ext(x+113,42,.17f,.17f,cream,"ENEMY TERRITORY",0,0,0,&bg_loadscreenfont2);
+    Text_Paint_Ext(x+14,81,.38f,.38f,cream,"MISSION BRIEFING",0,0,0,&bg_loadscreenfont1);
+    UI_FillRect(x+14,88,left-28,1,gold);
+    UI_FillRect(x+14,96,left-28,338,dark);
+    if(valid&&uiBriefPreview) {
+        float px=x+14,py=96,pw=left-28,ph=338;
+        const float t=(1.f-ph/pw)*.5f;
+        UI_AdjustFrom640(&px,&py,&pw,&ph);
+        trap_R_DrawStretchPic(px,py,pw,ph,0,t,1,1-t,uiBriefPreview);
+    } else if(uiBriefLogo) UI_DrawHandlePic(x+50,165,300,150,uiBriefLogo);
+    UI_FillRect(x+14,434,left-28,1,gold);
+    Text_Paint_Ext(x+14,451,.20f,.20f,cream,valid?map:"ESTABLISHING CONNECTION",0,40,0,&bg_loadscreenfont1);
+    Text_Paint_Ext(x+14,466,.15f,.15f,cream,"WAIT FOR DEPLOYMENT",0,0,0,&bg_loadscreenfont2);
+}
+
 void UI_DrawLoadPanel( qboolean forcerefresh, qboolean ownerdraw, qboolean uihack ) {
 	static qboolean inside = qfalse;
 
@@ -147,11 +180,15 @@ void UI_DrawLoadPanel( qboolean forcerefresh, qboolean ownerdraw, qboolean uihac
 
 		BG_PanelButtonsSetup( loadpanelButtons );
 		C_PanelButtonsSetup( loadpanelButtons, Cui_WideXoffset() );  // widescreen offset
+        if(!loadScreenMap.hShaderNormal) loadScreenMap.hShaderNormal=trap_R_RegisterShaderNoMip("gfx/loading/camp_map");
+        if(!loadScreenBack.hShaderNormal) loadScreenBack.hShaderNormal=trap_R_RegisterShaderNoMip("gfx/loading/camp_side");
+        uiBriefLogo=trap_R_RegisterShaderNoMip("ui/przclean/logo");
 
 		bg_loadscreeninited = qtrue;
 	}
 
 	BG_PanelButtonsRender( loadpanelButtons );
+    UI_BriefingLeft();
 
 	if( forcerefresh ) {
 		//trap_UpdateScreen();
@@ -419,14 +456,17 @@ void UI_LoadPanel_RenderLoadingText( panel_button_t* button )
 
 	s = p = buff;
 
-	while( *p ) {
+	while( *p && y < 460.f ) {
 		if( *p == '\n' ) {
 			*p++ = '\0';
 			Text_Paint_Ext( button->rect.x + 4, y, button->font->scalex, button->font->scaley, button->font->colour, s, 0, 0, 0, button->font->font );
-			y += 8;
+			y += 10;
 			s = p;
 		} else {
 			p++; 
 		}
 	}
+    if (*s && !*p && y < 460.f) {
+        Text_Paint_Ext(button->rect.x+4,y,button->font->scalex,button->font->scaley,button->font->colour,s,0,0,0,button->font->font);
+    }
 }

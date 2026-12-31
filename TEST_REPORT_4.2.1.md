@@ -44,3 +44,21 @@ rather than endlessly restarting; an administrator must correct the rotation.
 
 - Completed archive: 114 JPEGs, 100/100 distinct campaign maps, CRC and
   payload hashes PASS. Original 112 JPEGs byte-identical with upload.
+
+## Mission briefing (map and campaign loading)
+
+- GCC C++ syntax validation of cg_loadpanel.cpp, cg_main.cpp and
+  ui_loadpanel.cpp: PASS.
+- `python3 tests/parazit_421_briefing_test.py`: PASS (layout at 4:3, 16:9
+  and ultrawide; progress clamping; campaign bounds; safe map paths; texture
+  integrity and source integration).
+- `python3 tests/parazit_421_levelshots_test.py`: PASS.
+- Initial connection/download retains actual engine messages. In cgame, single
+  maps and campaign transitions share the dossier, and campaign progress is
+  displayed only when the current map matches a valid campaign entry.
+- Map descriptions and objective location names require available arena/server
+  data; missing metadata falls back to a truthful generic briefing. Illustrative
+  art is distinguished from actual command-map resources.
+- Class icons are informative, not selectable before the client enters Limbo.
+- In-game screenshots, real loading time, actual campaign transitions and
+  complete multiplatform build are NOT TESTED for this exact revision.

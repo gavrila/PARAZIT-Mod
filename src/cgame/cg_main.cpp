@@ -3305,6 +3305,9 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	cgs.campaignInfoLoaded = qfalse;
 	if( cgs.gametype == GT_WOLF_CAMPAIGN ) {
 		CG_LocateCampaign();
+        // Current-map intel remains available even if another campaign map
+        // lacks an arena file.
+        CG_LocateArena();
 	} else if( cgs.gametype == GT_WOLF_STOPWATCH || cgs.gametype == GT_WOLF_LMS || cgs.gametype == GT_WOLF ) {
 		CG_LocateArena();
 	}
