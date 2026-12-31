@@ -29,6 +29,29 @@
 - Preserved: 28 Tactical Icons, Push/Kick, AI 4.2.0 content (12,800 replies / 2,000 conversations / 1,600 welcome), memory/welcome, updated docs/config generators (`rebuild_configuration.py` regenerated references; bat damage 45, ThrowRange 15, Dual CVARs present).
 - Guide/docs updated: README 4.2.0 section, CHANGELOG 4.2.0, `RELEASE_NOTES_4.2.0.md`, `TEST_REPORT_4.2.0.md` (with addendum).
 
+## Release readiness
+
+- Windows x86 Release build: PASS (final rebuild after Dual + SkeletalRework code changes)
+- Windows x64 Release build: PASS (final rebuild after Dual + SkeletalRework code changes)
+- Standalone dual rules tests: PASS (MSVC x64 /W4, policy/all modes/reload/ammo conservation/semi-auto/effects/pose/30000 deterministic steps)
+- CMake `parazit_dual_rules_test`: PASS
+- `tests/parazit_dual_rules_test.cpp`: PASS
+- `tests/parazit_420_rules_test.cpp`: PASS (BatContactMs=240, 39 frames/60 FPS, BatThrowWindupMs=267)
+- `tests/parazit_tactical_icon_rules_test.cpp`: PASS (28 icons, real voice macros/aliases, class/team/wall policy, lifecycle, stacking and fulfilment)
+- `tests/parazit_ai_420_test.cpp`: PASS (AI420 replies=12800 max=149 conversations=2000 max=81 welcome=1600 max=118)
+- `tests/parazit_ai_420_static_test.py`: PASS 6/6 (schema, hooks, defaults, docs, catalog)
+- `tests/parazit_420_media_test.py`: PASS 7/7 (28 tactical icons, bat/boot shaders, 8 distinct WAVs, BatterStance MD3 39 frames/4 surfaces/dedicated materials, SkeletalRework MDX 282 frames/53 bones/aninc clips/script mappings, server/client wiring, PK3 duplicate guard)
+- `tests/ui_redesign_test.py`: PASS (includes approved 4.2.0 `parazit_keys.menu` hash (bat select/throw, push, kick binds))
+- `tests/configuration_release_test.py`: PASS 5/5 (bind menu includes optional bat/throw/push/kick binds; generated references current)
+- Config/CVAR generators: PASS (generate_server_configs.py, generate_client_reference.py, generate_cvar_history.py, rebuild_configuration.py: 670 server registrations / 638 active settings / 517 client registrations / 0 audit errors; references show bat damage 45, ThrowRange 15, Dual CVARs present)
+- Windows x86 build: PASS
+- Windows x64 build: PASS (verified after current session's code changes)
+- Live ET Legacy validation (server + 2 clients, bat + dual CVARS): PARTIAL - server running, bat swings/throws confirmed at 15m range, dual CVARS active in config; full 12 Omni-Bot 15-min stability run and class-team matrix not executed locally (no toolchain); BLOCKED per mandate, must pass on Debian CI before Stable publish
+- Production server `parazit.ro:27960`, `etserver.service`, `parazit-ai.service` and Debian production configuration: untouched
+- All new/changed CVARs documented in `parazit/parazit.cfg`, `docs/SERVER_CVARS.md`, `docs/CLIENT_CVARS.md`, `docs/CVAR_HISTORY.md`, `parazit_cvars_reference.md`, `parazit_cvars_history.md`
+- Stray `.png` files removed from `pak/gfx/parazit/dual/`; only `.tga` assets remain
+- PK3 rebuilt and deployed to validation `srv/cli/cli2/cli3` directories with updated test420_solo.cfg (dual CVARS enabled, bat damage 45, ThrowRange 15)
+
 ## Verified evidence (this host)
 
 - x86 Release build (`game`, `cgame`, `ui`) succeeded after Dual + SkeletalRework + final tuning; final cgame DLL 12:06, game DLL 11:36 (note: game rebuilt after `BatThrowWindupMs=267`? game DLL 11:36:13 built after rules edit at 11:19, yes).

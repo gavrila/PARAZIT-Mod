@@ -217,9 +217,18 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitCinematicDeathCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Cinematic death camera styling. |
 | `cg_parazitDisguiseStatus` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Own disguise active/lost label. |
 | `cg_parazitDualAllClasses` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitDualAmmo` | `100` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitDualAmmoHUD` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Draw the 4.2.0 Dual Weapons left/right ammo, shared reserve and reload/variant label on the HUD (1 on, 0 off). |
+| `cg_parazitDualClassMask` | `31` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitDualDamage` | `100` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitDualDrop` | `1` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitDualFireMode` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitDualFriendlyFire` | `1` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitDualHands` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show minimized original hand models for 4.2.0 Dual Weapons when valid stock media is available (1 on, 0 weapons only). |
+| `cg_parazitDualPickup` | `1` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitDualRecoil` | `100` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitDualReload` | `100` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_parazitDualTeamMode` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitDualWeapons` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitDualWeaponTypes` | `31` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_parazitDynamiteVariant` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `0` | 0 stock, 1 brown bundle, 2 red-brown bundle; unarmed only. |

@@ -7,6 +7,7 @@
 #include <deque>
 #include <bgame/ncs_transport.h>
 #include <bgame/impl.h>
+#include <bgame/parazit_dual.h>
 #include <game/parazit_database.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_projectile_rules.h>
@@ -785,6 +786,17 @@ void Cmd_DropWeapon_f(gentity_t *ent)
 		return;
 	}
 
+	// PARAZIT 4.2.0 Dual Weapons: configurable drop lock for active dual weapons.
+	if (!cvars::parazitDualDrop.ivalue) {
+		parazit::dual::Variant dropDual{};
+		parazit::dual::State dropState{};
+		if (parazit::dual::readStateFromStats(ent->client->ps.stats, primaryWeapon,
+			static_cast<int64_t>(static_cast<uint32_t>(level.time)), dropDual, dropState)) {
+			CPx(ent - g_entities, "cp \"Dual weapon dropping is disabled.\n\"");
+			return;
+		}
+	}
+
 	ent->client->dropWeaponTime = level.time;
 	G_DropWeapon(ent, primaryWeapon);
 }
@@ -1470,11 +1482,21 @@ static void G_BuildParazitCS( char* cs, int csSize, char* cs2, int cs2Size ) {
     // g_spawnInvulNoClip for client-side prediction
     Info_SetValueForKey( cs2, "F", va("%i", g_spawnInvulNoClip.integer) );
 
-    // 4.2.0 Dual Weapons policy for client prediction (cvars::parazitDual*).
+    // 4.2.0 Dual Weapons policy and tuning for client prediction (cvars::parazitDual*).
     Info_SetValueForKey( cs2, "T", va("%i", cvars::parazitDualWeapons.ivalue ? 1 : 0) );
     Info_SetValueForKey( cs2, "U", va("%i", cvars::parazitDualWeaponTypes.ivalue & 31) );
     Info_SetValueForKey( cs2, "V", va("%i", cvars::parazitDualAllClasses.ivalue ? 1 : 0) );
     Info_SetValueForKey( cs2, "W", va("%i", cvars::parazitDualFireMode.ivalue) );
+    // Digit keys extend PARAZITINFO2 without colliding with legacy letters.
+    Info_SetValueForKey( cs2, "1", va("%i", parazit::dual::dclamp(cvars::parazitDualClassMask.ivalue, 0, 31)) );
+    Info_SetValueForKey( cs2, "2", va("%i", parazit::dual::dclamp(cvars::parazitDualTeamMode.ivalue, 0, 3)) );
+    Info_SetValueForKey( cs2, "3", va("%i", parazit::dual::dclamp(cvars::parazitDualAmmo.ivalue, 10, 200)) );
+    Info_SetValueForKey( cs2, "4", va("%i", parazit::dual::dclamp(cvars::parazitDualDamage.ivalue, 10, 300)) );
+    Info_SetValueForKey( cs2, "5", va("%i", parazit::dual::dclamp(cvars::parazitDualRecoil.ivalue, 0, 200)) );
+    Info_SetValueForKey( cs2, "6", va("%i", parazit::dual::dclamp(cvars::parazitDualReload.ivalue, 25, 300)) );
+    Info_SetValueForKey( cs2, "7", va("%i", cvars::parazitDualFriendlyFire.ivalue ? 1 : 0) );
+    Info_SetValueForKey( cs2, "8", va("%i", cvars::parazitDualPickup.ivalue ? 1 : 0) );
+    Info_SetValueForKey( cs2, "9", va("%i", cvars::parazitDualDrop.ivalue ? 1 : 0) );
 
     // PRZAC enabled status - so client knows whether to run anticheat
     Info_SetValueForKey( cs2, "G", cvars::g_przacEnable.svalue );

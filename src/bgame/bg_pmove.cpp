@@ -3992,7 +3992,8 @@ static bool PM_DualWeapon( void ) {
 		clearStats( pm->ps->stats );
 		return false;
 	}
-	const Profile profile = profileFor( variant, pm->skill );
+	const Profile profile = profileFor( variant, pm->skill,
+		cvars::parazitDualAmmo.ivalue, cvars::parazitDualReload.ivalue );
 	if ( !valid( profile ) ) {
 		clearStats( pm->ps->stats );
 		return false;
@@ -4001,7 +4002,16 @@ static bool PM_DualWeapon( void ) {
 	absorbStockReserve( pm->ps, variant, state, profile );
 	const Policy policy = makePolicy( cvars::parazitDualWeapons.ivalue != 0,
 		cvars::parazitDualWeaponTypes.ivalue, cvars::parazitDualAllClasses.ivalue != 0,
-		cvars::parazitDualFireMode.ivalue );
+		cvars::parazitDualFireMode.ivalue, cvars::parazitDualClassMask.ivalue,
+		cvars::parazitDualTeamMode.ivalue );
+	const bool engiSten = ( cvars::bg_weapons.ivalue & SBW_ENGI ) != 0;
+	if ( !variantAllowed( policy, variant, pm->ps->persistant[PERS_TEAM],
+			pm->ps->stats[STAT_PLAYER_CLASS], engiSten, true ) ) {
+		// CVAR policy revoked this variant mid-round: fall back to the stock
+		// single-weapon path deterministically on both prediction and server.
+		clearStats( pm->ps->stats );
+		return false;
+	}
 
 	const bool primaryInput = ( pm->cmd.buttons & BUTTON_ATTACK ) != 0;
 	const bool secondaryInput = ( pm->cmd.wbuttons & WBUTTON_ATTACK2 ) != 0;
@@ -4186,6 +4196,7 @@ static bool PM_DualWeapon( void ) {
 				spreadAdd = 50;
 				break;
 		}
+		spreadAdd = ( spreadAdd * dclamp( cvars::parazitDualRecoil.ivalue, 0, 200 ) ) / 100;
 		pm->ps->aimSpreadScaleFloat += 3.0f * spreadAdd;
 		if ( pm->ps->aimSpreadScaleFloat > 255.0f ) {
 			pm->ps->aimSpreadScaleFloat = 255.0f;

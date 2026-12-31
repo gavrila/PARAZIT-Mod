@@ -2353,6 +2353,12 @@ static void CG_RegisterGraphics( void ) {
 	cgs.media.limboWeaponNumber_off =	trap_R_RegisterShaderNoMip( "gfx/limbo/but_weap_off" );
 	cgs.media.limboWeaponNumber_on =	trap_R_RegisterShaderNoMip( "gfx/limbo/but_weap_on" );
 	cgs.media.limboWeaponCard =			trap_R_RegisterShaderNoMip( "gfx/limbo/weap_card" );
+	// PARAZIT 4.2.0 Dual Weapons: dedicated Limbo card art per variant.
+	cgs.media.limboWeaponDualCard[1] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_mp40" );
+	cgs.media.limboWeaponDualCard[2] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_thompson" );
+	cgs.media.limboWeaponDualCard[3] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_sten" );
+	cgs.media.limboWeaponDualCard[4] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_kar98grenade" );
+	cgs.media.limboWeaponDualCard[5] = trap_R_RegisterShaderNoMip( "gfx/parazit/dual/dual_carbinegrenade" );
 
 	cgs.media.limboWeaponCardSurroundH = trap_R_RegisterShaderNoMip( "gfx/limbo/butsur_hor" );
 	cgs.media.limboWeaponCardSurroundV = trap_R_RegisterShaderNoMip( "gfx/limbo/butsur_vert" );

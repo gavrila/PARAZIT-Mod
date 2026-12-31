@@ -3598,7 +3598,7 @@ SnapVectorTowards( vec3_t v, const vec3_t to )
 //
 // KLUDGE/FIXME: also modded #defines below to become macros that call this fn for minimal impact elsewhere
 //
-int G_GetWeaponDamage( int weapon ) {
+static int G_GetWeaponDamageBase( int weapon ) {
 	if (BG_WeaponScriptHas(weapon, WSF_DAMAGE))
 		return (int)BG_WeaponScriptValue(weapon, WSF_DAMAGE, 0);
 		switch (weapon) {
@@ -3704,6 +3704,21 @@ static float G_DefaultWeaponSpread( int weapon ) {
 	G_Printf( "shouldn't ever get here (weapon %d)\n", weapon );
 	// jpw
 	return 0;	// shouldn't get here
+}
+
+// PARAZIT 4.2.0 Dual Weapons: g_parazitDualDamage scales every weapon damage
+// lookup while G_DualFire invokes the stock fire routines (bullets and the
+// spawned rifle-grenade missiles), leaving all other damage paths untouched.
+static int parazitDualDamagePercent = 100;
+
+int G_GetWeaponDamage( int weapon ) {
+	const int base = G_GetWeaponDamageBase( weapon );
+	if ( parazitDualDamagePercent != 100 ) {
+		int scaled = ( base * parazitDualDamagePercent ) / 100;
+		if ( scaled < 1 ) scaled = 1;
+		return scaled;
+	}
+	return base;
 }
 
 float G_GetWeaponSpread(int weapon) {
@@ -5206,6 +5221,8 @@ void G_DualFire( gentity_t *ent, int handMask ) {
 	const int mask = handMask & Both;
 	if ( !mask ) return;
 
+	const int savedDamagePercent = parazitDualDamagePercent;
+	parazitDualDamagePercent = serverDamagePercent();
 	if ( isLauncherVariant( variant ) ) {
 		const int savedWeapon = ent->s.weapon;
 		const weapon_t feed = feedWeapon( variant );
@@ -5221,6 +5238,7 @@ void G_DualFire( gentity_t *ent, int handMask ) {
 			FireWeapon( ent );
 		}
 	}
+	parazitDualDamagePercent = savedDamagePercent;
 }
 
 //

@@ -86,10 +86,19 @@ namespace objects {
     Cvar g_noCharge            ( "g_noCharge",            "0",   CVAR_PARAZITINFO );
 
     // 4.2.0 Dual Weapons policy (mirrored to prediction through PARAZITINFO2).
-    Cvar parazitDualWeapons      ( "g_parazitDualWeapons",      "0",  CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
-    Cvar parazitDualWeaponTypes  ( "g_parazitDualWeaponTypes",  "31", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
-    Cvar parazitDualAllClasses   ( "g_parazitDualAllClasses",   "0",  CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
-    Cvar parazitDualFireMode     ( "g_parazitDualFireMode",     "0",  CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualWeapons      ( "g_parazitDualWeapons",      "0",   CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualWeaponTypes  ( "g_parazitDualWeaponTypes",  "31",  CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualAllClasses   ( "g_parazitDualAllClasses",   "0",   CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualFireMode     ( "g_parazitDualFireMode",     "0",   CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualClassMask    ( "g_parazitDualClassMask",    "31",  CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualTeamMode     ( "g_parazitDualTeamMode",     "0",   CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualAmmo         ( "g_parazitDualAmmo",         "100", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualDamage       ( "g_parazitDualDamage",       "100", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualRecoil       ( "g_parazitDualRecoil",       "100", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualReload       ( "g_parazitDualReload",       "100", CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualFriendlyFire ( "g_parazitDualFriendlyFire", "1",   CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualPickup       ( "g_parazitDualPickup",       "1",   CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
+    Cvar parazitDualDrop         ( "g_parazitDualDrop",         "1",   CVAR_ARCHIVE | CVAR_SERVERINFO | CVAR_PARAZITINFO );
 
     Cvar gameState( "gameState", "-1", CVAR_WOLFINFO | CVAR_ROM );
 

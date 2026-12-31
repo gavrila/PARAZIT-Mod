@@ -1800,8 +1800,10 @@ void SetWolfSpawnWeapons( gclient_t *client )
 				if (baseAmmo != WP_NONE) client->ps.ammo[baseAmmo] = 0;
 				if (baseClip != WP_NONE) client->ps.ammoclip[baseClip] = 0;
 			}
-			const Profile prof = profileFor(dv, client->sess.skill);
-			State st = spawnState(dv, client->sess.skill);
+			const Profile prof = profileFor(dv, client->sess.skill,
+				serverAmmoPercent(), serverReloadPercent());
+			State st = spawnState(dv, client->sess.skill,
+				serverAmmoPercent(), serverReloadPercent());
 			if (valid(prof) && invariant(st, prof)) {
 				writeStateToStats(st, dv, level.time, client->ps.stats);
 				syncStockAmmo(&client->ps, dv, st);

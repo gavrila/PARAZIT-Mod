@@ -14,7 +14,22 @@ inline Policy serverPolicy() {
     return makePolicy(cvars::parazitDualWeapons.ivalue != 0,
                       cvars::parazitDualWeaponTypes.ivalue,
                       cvars::parazitDualAllClasses.ivalue != 0,
-                      cvars::parazitDualFireMode.ivalue);
+                      cvars::parazitDualFireMode.ivalue,
+                      cvars::parazitDualClassMask.ivalue,
+                      cvars::parazitDualTeamMode.ivalue);
+}
+
+inline int serverAmmoPercent() {
+    return dclamp(cvars::parazitDualAmmo.ivalue, 10, 200);
+}
+inline int serverReloadPercent() {
+    return dclamp(cvars::parazitDualReload.ivalue, 25, 300);
+}
+inline int serverDamagePercent() {
+    return dclamp(cvars::parazitDualDamage.ivalue, 10, 300);
+}
+inline int serverRecoilPercent() {
+    return dclamp(cvars::parazitDualRecoil.ivalue, 0, 200);
 }
 
 inline bool serverEngiStenEnabled() {

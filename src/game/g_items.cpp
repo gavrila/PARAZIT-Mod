@@ -672,6 +672,18 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 	qboolean	alreadyHave = qfalse;
 	if (!other || !other->client) return 0;
 
+	// PARAZIT 4.2.0 Dual Weapons: g_parazitDualPickup 0 blocks weapon pickup
+	// while a dual loadout is actively held (ammo packs and other item types
+	// remain unaffected).
+	if (ent->item && ent->item->giType == IT_WEAPON && !cvars::parazitDualPickup.ivalue) {
+		parazit::dual::Variant curVariant{};
+		parazit::dual::State curState{};
+		if (parazit::dual::readStateFromStats(other->client->ps.stats, other->client->ps.weapon,
+			static_cast<int64_t>(static_cast<uint32_t>(level.time)), curVariant, curState)) {
+			return 0;
+		}
+	}
+
 	if ( ent->droppedMagazineAmmo != WP_NONE ) {
 		auto &recipient = *other->client;
 		const weapon_t ammo = ent->droppedMagazineAmmo;
@@ -875,7 +887,7 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 	// PARAZIT 4.2.0 Dual Weapons: re-activate the selected logical dual loadout
 	// when its base weapon is picked up, transferring the picked-up stock
 	// ammunition into the two-hand state without duplicating it.
-	if ( other->client && other->client->sess.playerDualVariant ) {
+	if ( other->client && other->client->sess.playerDualVariant && cvars::parazitDualPickup.ivalue ) {
 		using namespace parazit::dual;
 		const int picked = static_cast<int>( ent->item->giTag );
 		const Variant dv = variantForIdAndWeapon( other->client->sess.playerDualVariant, picked );
@@ -886,8 +898,10 @@ int Pickup_Weapon( gentity_t *ent, gentity_t *other ) {
 		if ( dv != Variant::None && !alreadyActive &&
 		     serverVariantAllowed( other, variantId( dv ), other->client->sess.sessionTeam,
 		                           other->client->sess.playerType, true ) ) {
-			const Profile prof = profileFor( dv, other->client->sess.skill );
-			State st = stateFromStockAmmo( &other->client->ps, dv, other->client->sess.skill );
+			const Profile prof = profileFor( dv, other->client->sess.skill,
+				serverAmmoPercent(), serverReloadPercent() );
+			State st = stateFromStockAmmo( &other->client->ps, dv, other->client->sess.skill,
+				serverAmmoPercent(), serverReloadPercent() );
 			if ( valid( prof ) && invariant( st, prof ) ) {
 				if ( isLauncherVariant( dv ) ) {
 					const weapon_t base = baseWeapon( dv );

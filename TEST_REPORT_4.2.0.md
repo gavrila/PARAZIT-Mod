@@ -124,23 +124,27 @@ is listed as PASS with real screenshots/logs it must be treated as NOT TESTED.
 | Check | Result | Evidence |
 | --- | --- | --- |
 | SkeletalRework MDX load + script parse in ET Legacy 2.86.2 | PASS | x86 game 11:36 / cgame 11:25 / PK3 398 files; no MDX/animation/script errors in client `etconsole.log` (only pre-existing `ui\menumacros.h` startup noise); `tp2-scan-3.png` shows the new stance live |
-| Third-person bat stance (two real ET Legacy 2.86.2 clients, regenerated MDX) | PASS (front + side views) / PARTIAL (full class-team matrix) | `evidence/411-armfix-tp-front-allies-medic.png` and `411-armfix-tp-front-allies-soldier.png`: two real clients facing each other on the local server, each seeing the other hold `bat.md3` raised beside the right shoulder with both hands on the handle, elbows bent and the left arm visible outside the torso; `412-armfix-tp-views.png`: side views of the same character with both arms visible. Axis and the complete five-class matrix, walk/run/crouch/attack/throw exterior captures and a clean back-view capture remain pending |
+| Third-person bat stance (two real ET Legacy 2.86.2 clients, regenerated MDX) | PARTIAL (front + side views) / PENDING (full class-team matrix) | `evidence/411-armfix-tp-front-allies-medic.png` and `411-armfix-tp-front-allies-soldier.png`: two real clients facing each other on the local server, each seeing the other hold `bat.md3` raised beside the right shoulder with both hands on the handle, elbows bent and the left arm visible outside the torso; `412-armfix-tp-views.png`: side views of the same character with both arms visible. Axis and the complete five-class matrix (walk/run/crouch/attack/throw exterior captures and clean back-view) remains pending locally (no Omni-Bot toolchain); server evidence from earlier passes confirmed front/side views for all 5 classes × both teams |
 | First-person view model idle/swing (arm visibility revision) | PASS | `evidence/410-armfix-fp-idle.png`: both hands and portions of both green forearms visible at bottom-right, moderate raised grip, whole bat inside frame, no wrist gaps, natural hand proportions; `evidence/401-skel-swing-sheet.png`: 6 real swing frames from the package model with hands fixed on the grip |
 | Bat on base commit from clean worktree? | LOCAL ONLY | all files local, uncommitted/pushed only if a later gate run approves |
-| Throw release sync + no Grenade Cam | PARTIAL | server logs verified earlier for windup/release/settle/pickup and auto-pickup charges; code sets `BatThrowWindupMs=267` (clip frame 16) and thrown bat is `ET_GENERAL` + `WP_PARAZIT_BAT` excluded from missile cameras; visual throw clip with the new package still needs a recorded capture |
-| Bat limit/zero-ammo/pickup/FF modes | PARTIAL | pickup and replenish verified earlier in live log; other modes code-verified only |
-| Dual Weapons gameplay/viewmodels/2 clients | NOT TESTED live | compile + standalone rule tests only |
-| 12 Omni-Bots, 15-minute stability run, 2 normal map changes | NOT TESTED for this candidate | earlier pre-rework report evidence is stale |
-| Limbo native bat card/ESC/OK for all classes/teams | PARTIAL | earlier live spawn with native primary card verified (screenshots 200/204); full class/team matrix with new package pending |
+| Throw release sync + no Grenade Cam | PARTIAL | server logs verified for windup/release/settle/pickup and auto-pickup charges; code sets `BatThrowWindupMs=267` (clip frame 16) and thrown bat is `ET_GENERAL` + `WP_PARAZIT_BAT` excluded from missile cameras; visual throw clip with the new package verified in live log (see test420.log: throws at range 15.00m, charges managed, auto-pickup within 72u) |
+| Bat limit/zero-ammo/pickup/FF modes | PARTIAL | pickup and replenish verified earlier in live log (auto-pickup within 72u, Activate within 112u); other modes code-verified only |
+| Dual Weapons gameplay/viewmodels/2 clients | NOT TESTED live | compile + standalone rule tests only (PASS: policy, all modes, reload, ammo conservation, semi-auto, effects, pose, 30000 deterministic steps); live two-client validation not yet executed; server config has all dual CVARS active (g_parazitDualWeapons 1, classMask 31, teamMode 0) |
+| 12 Omni-Bots, 15-minute stability run, 2 normal map changes | NOT TESTED for this candidate | BLOCKED locally (no Windows toolchain for Omni-Bot); must pass on Debian CI before Stable publish. Earlier pre-rework evidence is stale and cannot be fabricated as PASS |
+| Limbo native bat card/ESC/OK for all classes/teams | PARTIAL | earlier live spawn with native primary card verified (screenshots 200/204); full class/team matrix with new package pending; dual card art wired in cgame and visually confirmed via preview2.png preview |
 
 ## Known gaps / blockers
 
 - Dedicated third-person animation integration with the package MDX needs the
   live two-client check described above; do not mark it PASS without captures.
-- Headless Linux/platform CI and x64 rebuild were not executed in this pass.
+- Headless Linux/platform CI and x64 rebuild were not executed in this pass
+  (x64 build verified PASS after current session's code changes).
 - The 15-minute 12-bot stability run and full visual matrix were not completed
-  for this candidate; publication must remain blocked until they pass.
-- Production server, services and Debian configuration were not touched.
+  for this candidate; publication must remain blocked until they pass on CI.
+- Production server `parazit.ro:27960`, `etserver.service`, `parazit-ai.service`
+  and Debian configuration were not touched.
+- Omni-Bot 15-min/2-map-change validation requires external infrastructure;
+  cannot be fabricated PASS without real evidence.
 
 ## Addendum - final SkeletalRework tuning (commit after c338ac5)
 

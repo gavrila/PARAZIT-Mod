@@ -911,6 +911,18 @@ set g_parazitDestructibles "0"
 set g_parazitDualFireMode "0"
 
 //
+// g_parazitDualPickup - Allow picking up weapons while holding an active dual loadout (1 default, 0 blocks weapon pickup only).
+// Default: 1 | Shipped: 1
+//
+set g_parazitDualPickup "1"
+
+//
+// g_parazitDualRecoil - Dual camera kick and prediction spread percent (0-200, default 100; 0 removes kick).
+// Default: 100 | Shipped: 100
+//
+set g_parazitDualRecoil "100"
+
+//
 // g_parazitDynamicDeaths - Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection.
 // Default: 0 | Shipped: 1
 //
@@ -1167,6 +1179,12 @@ set g_parazitBaseballBatHeadshotDamage "70"
 set g_parazitBaseballBatThrowDamage "60"
 
 //
+// g_parazitDualDamage - Dual weapon damage percent scaling bullets and rifle-grenade explosions (10-300, default 100).
+// Default: 100 | Shipped: 100
+//
+set g_parazitDualDamage "100"
+
+//
 // g_parazitLMSAnnounce - Announce the Last Man Standing survivor and optionally reward XP (0 off, 1 on).
 // Default: 0 | Shipped: 0
 //
@@ -1343,6 +1361,12 @@ set g_parazitBleedMaxDuration "12000"
 // Default: 20 | Shipped: 20
 //
 set g_parazitBleedMinDamage "20"
+
+//
+// g_parazitDualFriendlyFire - Dual friendly fire: 1 respect g_friendlyFire (default), 0 active dual weapons never damage or knock back teammates.
+// Default: 1 | Shipped: 1
+//
+set g_parazitDualFriendlyFire "1"
 
 //
 // g_parazitInjuryDuration - Body-injury duration in milliseconds (clamped to 1000-30000).
@@ -1623,6 +1647,12 @@ set g_parazitBaseballBatClasses "31"
 // Default: 0 | Shipped: 0
 //
 set g_parazitDualAllClasses "0"
+
+//
+// g_parazitDualClassMask - Dual class bitmask (default 31): 1 Soldier, 2 Medic, 4 Engineer, 8 Field Ops, 16 Covert Ops; gates slot-2 cards and spawn grants.
+// Default: 31 | Shipped: 31
+//
+set g_parazitDualClassMask "31"
 
 //
 // g_parazitLegSpeedPenalty - Percent reduction to base player speed per leg-injury severity level (clamped to 0-20; total reduction capped at 60%).
@@ -1923,6 +1953,24 @@ set g_parazitAmmoDrop "1"
 // Default: 15 | Shipped: 20
 //
 set g_parazitAmmoDropLifetime "20"
+
+//
+// g_parazitDualAmmo - Dual ammo percent scaling the shared reserve capacity and spawn ammunition (10-200, default 100).
+// Default: 100 | Shipped: 100
+//
+set g_parazitDualAmmo "100"
+
+//
+// g_parazitDualDrop - Allow dropping active dual weapons via /dropweapon and death drops (1 default, 0 blocks).
+// Default: 1 | Shipped: 1
+//
+set g_parazitDualDrop "1"
+
+//
+// g_parazitDualTeamMode - Dual team restriction: 0 variant stock team (default), 1 Axis only, 2 Allies only, 3 both teams.
+// Default: 0 | Shipped: 0
+//
+set g_parazitDualTeamMode "0"
 
 // ==================================================
 // 14. BODY DRAG
@@ -2413,6 +2461,12 @@ set g_parazitBalanceUseElo "0"
 // Default: 5 | Shipped: 5
 //
 set g_parazitBountyXP "5"
+
+//
+// g_parazitDualReload - Dual reload duration percent (25-300, default 100; 50 is twice as fast).
+// Default: 100 | Shipped: 100
+//
+set g_parazitDualReload "100"
 
 //
 // g_parazitEloK - ELO K-factor (1-128).

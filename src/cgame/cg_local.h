@@ -1946,6 +1946,7 @@ typedef struct {
 	qhandle_t		limboWeaponNumber_off;
 	qhandle_t		limboWeaponNumber_on;
 	qhandle_t		limboWeaponCard;
+	qhandle_t		limboWeaponDualCard[6];	// PARAZIT 4.2.0 Dual Weapons cards (indexed by variant id)
 	qhandle_t		limboWeaponCardSurroundH;
 	qhandle_t		limboWeaponCardSurroundV;
 	qhandle_t		limboWeaponCardSurroundC;
@@ -3052,6 +3053,7 @@ void CG_RegisterItemVisuals( int itemNum );
 
 void CG_FireWeapon( centity_t *cent);	//----(SA)	modified.
 void CG_WeaponFireRecoil( int weapon );
+void CG_DualWeaponFireRecoil( int weapon, int percent );
 // PARAZIT 4.2.0 Dual Weapons client presentation/event helpers.
 void CG_DualFireEvent( centity_t *cent, int eventParm );
 void CG_DualAdjustTracerStart( int sourceEntityNum, vec3_t start );

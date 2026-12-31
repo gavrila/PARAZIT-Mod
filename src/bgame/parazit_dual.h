@@ -74,6 +74,18 @@ inline bool isTeamAllowed(Variant v, int team) {
     }
 }
 
+// CVAR teamMode: 0 keeps the variant's stock team, 1 Axis only, 2 Allies only,
+// 3 both living teams (Sten-style for every enabled variant).
+inline bool teamAllowedWithMode(Variant v, int team, int teamMode) {
+    if (v == Variant::None || (team != TEAM_AXIS && team != TEAM_ALLIES)) return false;
+    switch (dclamp(teamMode, 0, 3)) {
+        case 1: return team == TEAM_AXIS;
+        case 2: return team == TEAM_ALLIES;
+        case 3: return true;
+        default: return isTeamAllowed(v, team);
+    }
+}
+
 inline const char *displayName(Variant v) {
     switch (v) {
         case Variant::MP40: return "Dual MP40";
@@ -96,7 +108,8 @@ inline const char *shortName(Variant v) {
     }
 }
 
-inline Policy makePolicy(bool enabled, int typesMask, bool allClasses, int fireMode) {
+inline Policy makePolicy(bool enabled, int typesMask, bool allClasses, int fireMode,
+                         int classMask = 31, int teamMode = 0) {
     Policy p{};
     p.enabled = enabled;
     p.enabledVariants = static_cast<uint8_t>(typesMask & 31);
@@ -106,6 +119,8 @@ inline Policy makePolicy(bool enabled, int typesMask, bool allClasses, int fireM
         case 2: p.mode = Mode::Independent; break;
         default: p.mode = Mode::Alternate; break;
     }
+    p.classMask = static_cast<uint8_t>(classMask & 31);
+    p.teamMode = static_cast<uint8_t>(dclamp(teamMode, 0, 3));
     return p;
 }
 
@@ -127,7 +142,9 @@ inline bool stockClassAllows(Variant v, int team, int playerClass, bool engiSten
 
 inline bool variantAllowed(const Policy &policy, Variant v, int team, int playerClass,
                            bool engiSten, bool restrictionAllows) {
-    return allowed(policy, v, isTeamAllowed(v, team),
+    if (playerClass < PC_SOLDIER || playerClass > PC_COVERTOPS) return false;
+    if (!(policy.classMask & (1u << static_cast<unsigned>(playerClass)))) return false;
+    return allowed(policy, v, teamAllowedWithMode(v, team, policy.teamMode),
                    stockClassAllows(v, team, playerClass, engiSten), restrictionAllows);
 }
 
@@ -291,16 +308,22 @@ struct SmallTracker {
 
 // Stock launcher limits (ammo table + existing skill reserve cap) define the
 // dual profile. Never invents balance values for the core.
-inline Profile profileFor(Variant v, int *skill) {
+// ammoPercent (10..200) scales the shared reserve capacity and the total
+// starting ammunition; reloadPercent (25..300) scales the reload duration.
+// Both are mirrored to prediction so client and server step the same profile.
+inline Profile profileFor(Variant v, int *skill, int ammoPercent = 100, int reloadPercent = 100) {
     Profile p{};
     const weapon_t feed = feedWeapon(v);
     if (feed == WP_NONE) return p;
     const ammotable_t *a = GetAmmoTableData(feed);
     if (!a) return p;
+    const int ammoPct = dclamp(ammoPercent, 10, 200);
+    const int reloadPct = dclamp(reloadPercent, 25, 300);
     p.clipCapacity = a->maxclip;
-    p.reserveCapacity = skill ? BG_MaxAmmoForWeapon(feed, skill) : a->maxammo;
+    const int baseReserve = skill ? BG_MaxAmmoForWeapon(feed, skill) : a->maxammo;
+    p.reserveCapacity = dclamp((baseReserve * ammoPct) / 100, 0, 1023);
     p.shotIntervalMs = a->nextShotTime;
-    p.reloadMs = a->reloadTime;
+    p.reloadMs = dmax(50, (a->reloadTime * reloadPct) / 100);
     p.semiAutomatic = launcher(v);
     if (!valid(p)) {
         p.clipCapacity = 1;
@@ -314,13 +337,14 @@ inline Profile profileFor(Variant v, int *skill) {
 
 // Total stock spawn ammunition for the feed weapon, redistributed into the
 // two clips/shared reserve by the core's fromAmmo() transfer (never creates
-// extra ammunition).
-inline State spawnState(Variant v, int *skill) {
-    const Profile p = profileFor(v, skill);
+// extra ammunition beyond the configured ammoPercent scaling).
+inline State spawnState(Variant v, int *skill, int ammoPercent = 100, int reloadPercent = 100) {
+    const Profile p = profileFor(v, skill, ammoPercent, reloadPercent);
     const weapon_t feed = feedWeapon(v);
     if (!valid(p) || feed == WP_NONE) return State{};
     const ammotable_t *a = GetAmmoTableData(feed);
-    const int total = a->defaultStartingClip + a->defaultStartingAmmo;
+    const int stockTotal = a->defaultStartingClip + a->defaultStartingAmmo;
+    const int total = dmax(1, (stockTotal * dclamp(ammoPercent, 10, 200)) / 100);
     return fromAmmo(p, total, 0);
 }
 
@@ -349,11 +373,12 @@ inline void absorbStockReserve(playerState_t *ps, Variant v, State &s, Profile p
 
 // Build a dual state from whatever stock ammo arrays currently hold (used on
 // pickup / re-activation). Total ammunition is preserved.
-inline State stateFromStockAmmo(const playerState_t *ps, Variant v, int *skill) {
+inline State stateFromStockAmmo(const playerState_t *ps, Variant v, int *skill,
+                                int ammoPercent = 100, int reloadPercent = 100) {
     State out{};
     const weapon_t feed = feedWeapon(v);
     if (!ps || feed == WP_NONE) return out;
-    const Profile p = profileFor(v, skill);
+    const Profile p = profileFor(v, skill, ammoPercent, reloadPercent);
     if (!valid(p)) return out;
     const weapon_t ammoSlot = BG_FindAmmoForWeapon(feed);
     const weapon_t clipSlot = BG_FindClipForWeapon(feed);

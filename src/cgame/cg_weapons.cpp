@@ -5214,7 +5214,7 @@ void CG_MortarEFX(centity_t *cent) {
 CG_WeaponFireRecoil
 ==============
 */
-void CG_WeaponFireRecoil( int weapon ) {
+static void CG_WeaponFireRecoilInternal( int weapon, int percent ) {
 //	const	vec3_t maxKickAngles = {25, 30, 25};
 	float	pitchRecoilAdd, pitchAdd;
 	float	yawRandom;
@@ -5279,8 +5279,16 @@ void CG_WeaponFireRecoil( int weapon ) {
 	recoil[YAW] = crandom()*yawRandom;
 	recoil[ROLL] = -recoil[YAW];	// why not
 	recoil[PITCH] = -pitchAdd;
-	// scale it up a bit (easier to modify this while tweaking)
-	VectorScale( recoil, 30, recoil );
+	// PARAZIT 4.2.0 Dual Weapons: g_parazitDualRecoil (0..200%) scales the
+	// camera kick; stock callers pass 100 and keep exact stock behavior.
+	{
+		int pct = percent;
+		if ( pct < 0 ) pct = 0;
+		if ( pct > 200 ) pct = 200;
+		// scale it up a bit (easier to modify this while tweaking)
+		VectorScale( recoil, 30.0f * ( pct * 0.01f ), recoil );
+		pitchRecoilAdd *= ( pct * 0.01f );
+	}
 
 	// Set the recoil. The optional advanced mode scales and accumulates
 	// impulses with a bounded angular velocity while stock behavior remains
@@ -5297,6 +5305,14 @@ void CG_WeaponFireRecoil( int weapon ) {
 	}
 	// set the recoil
 	cg.recoilPitch -= pitchRecoilAdd;
+}
+
+void CG_WeaponFireRecoil( int weapon ) {
+	CG_WeaponFireRecoilInternal( weapon, 100 );
+}
+
+void CG_DualWeaponFireRecoil( int weapon, int percent ) {
+	CG_WeaponFireRecoilInternal( weapon, percent );
 }
 
 

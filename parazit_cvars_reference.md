@@ -1,6 +1,6 @@
 # PARAZIT 4.2.0 CVAR reference
 
-Generated from 670 server registrations, 517 client registrations and 87 PRZAC policy entries.
+Generated from 679 server registrations, 526 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
@@ -350,7 +350,16 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
 | `g_parazitDiscordThreadName` | `` | `` | Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters). |
 | `g_parazitDualAllClasses` | `0` | `0` | Allow eligible dual variants for any living team class while keeping team rules, weapon caps and server authority (0 normal class lists default, 1 all classes). |
+| `g_parazitDualAmmo` | `100` | `100` | Dual ammo percent scaling the shared reserve capacity and spawn ammunition (10-200, default 100). |
+| `g_parazitDualClassMask` | `31` | `31` | Dual class bitmask (default 31): 1 Soldier, 2 Medic, 4 Engineer, 8 Field Ops, 16 Covert Ops; gates slot-2 cards and spawn grants. |
+| `g_parazitDualDamage` | `100` | `100` | Dual weapon damage percent scaling bullets and rifle-grenade explosions (10-300, default 100). |
+| `g_parazitDualDrop` | `1` | `1` | Allow dropping active dual weapons via /dropweapon and death drops (1 default, 0 blocks). |
 | `g_parazitDualFireMode` | `0` | `0` | Dual trigger mode: 0 alternate hands (default), 1 simultaneous both hands, 2 independent (primary right hand, alternate attack left hand). |
+| `g_parazitDualFriendlyFire` | `1` | `1` | Dual friendly fire: 1 respect g_friendlyFire (default), 0 active dual weapons never damage or knock back teammates. |
+| `g_parazitDualPickup` | `1` | `1` | Allow picking up weapons while holding an active dual loadout (1 default, 0 blocks weapon pickup only). |
+| `g_parazitDualRecoil` | `100` | `100` | Dual camera kick and prediction spread percent (0-200, default 100; 0 removes kick). |
+| `g_parazitDualReload` | `100` | `100` | Dual reload duration percent (25-300, default 100; 50 is twice as fast). |
+| `g_parazitDualTeamMode` | `0` | `0` | Dual team restriction: 0 variant stock team (default), 1 Axis only, 2 Allies only, 3 both teams. |
 | `g_parazitDualWeapons` | `0` | `0` | Enable 4.2.0 Dual Weapons logical loadout variants in Limbo against existing base weapons (0 master off default, 1 on). Never adds wire weapon IDs. |
 | `g_parazitDualWeaponTypes` | `31` | `31` | Dual variant bitmask: 1 Dual MP40, 2 Dual Thompson, 4 Dual Sten, 8 Dual Kar98 Rifle Grenade, 16 Dual Carbine Rifle Grenade (default 31). |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
@@ -829,9 +838,18 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `cg_parazitCinematicDeathCam` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitDisguiseStatus` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitDualAllClasses` | `0` | `src/cgame/static.cpp` |
+| `cg_parazitDualAmmo` | `100` | `src/cgame/static.cpp` |
 | `cg_parazitDualAmmoHUD` | `1` | `src/cgame/cg_main.cpp` |
+| `cg_parazitDualClassMask` | `31` | `src/cgame/static.cpp` |
+| `cg_parazitDualDamage` | `100` | `src/cgame/static.cpp` |
+| `cg_parazitDualDrop` | `1` | `src/cgame/static.cpp` |
 | `cg_parazitDualFireMode` | `0` | `src/cgame/static.cpp` |
+| `cg_parazitDualFriendlyFire` | `1` | `src/cgame/static.cpp` |
 | `cg_parazitDualHands` | `1` | `src/cgame/cg_main.cpp` |
+| `cg_parazitDualPickup` | `1` | `src/cgame/static.cpp` |
+| `cg_parazitDualRecoil` | `100` | `src/cgame/static.cpp` |
+| `cg_parazitDualReload` | `100` | `src/cgame/static.cpp` |
+| `cg_parazitDualTeamMode` | `0` | `src/cgame/static.cpp` |
 | `cg_parazitDualWeapons` | `0` | `src/cgame/static.cpp` |
 | `cg_parazitDualWeaponTypes` | `31` | `src/cgame/static.cpp` |
 | `cg_parazitDynamiteVariant` | `0` | `src/cgame/cg_main.cpp` |

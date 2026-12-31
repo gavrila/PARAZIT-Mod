@@ -376,7 +376,16 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `g_parazitDiscordThreadName` | Server | `4.2.0 (or earlier)` | `` | `` |
 | `g_parazitDiscordWebhook` | Server | `4.2.0 (or earlier)` | `` | `<not in profile>` |
 | `g_parazitDualAllClasses` | Server | `4.2.0 (or earlier)` | `0` | `0` |
+| `g_parazitDualAmmo` | Server | `4.2.0 (or earlier)` | `100` | `100` |
+| `g_parazitDualClassMask` | Server | `4.2.0 (or earlier)` | `31` | `31` |
+| `g_parazitDualDamage` | Server | `4.2.0 (or earlier)` | `100` | `100` |
+| `g_parazitDualDrop` | Server | `4.2.0 (or earlier)` | `1` | `1` |
 | `g_parazitDualFireMode` | Server | `4.2.0 (or earlier)` | `0` | `0` |
+| `g_parazitDualFriendlyFire` | Server | `4.2.0 (or earlier)` | `1` | `1` |
+| `g_parazitDualPickup` | Server | `4.2.0 (or earlier)` | `1` | `1` |
+| `g_parazitDualRecoil` | Server | `4.2.0 (or earlier)` | `100` | `100` |
+| `g_parazitDualReload` | Server | `4.2.0 (or earlier)` | `100` | `100` |
+| `g_parazitDualTeamMode` | Server | `4.2.0 (or earlier)` | `0` | `0` |
 | `g_parazitDualWeapons` | Server | `4.2.0 (or earlier)` | `0` | `0` |
 | `g_parazitDualWeaponTypes` | Server | `4.2.0 (or earlier)` | `31` | `31` |
 | `g_parazitDynamicDeaths` | Server | `v3.1.0` | `0` | `1` |
@@ -863,9 +872,18 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitCinematicDeathCam` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitDisguiseStatus` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitDualAllClasses` | Client | `4.2.0 (or earlier)` | `0` | client preference |
+| `cg_parazitDualAmmo` | Client | `4.2.0 (or earlier)` | `100` | client preference |
 | `cg_parazitDualAmmoHUD` | Client | `4.2.0 (or earlier)` | `1` | client preference |
+| `cg_parazitDualClassMask` | Client | `4.2.0 (or earlier)` | `31` | client preference |
+| `cg_parazitDualDamage` | Client | `4.2.0 (or earlier)` | `100` | client preference |
+| `cg_parazitDualDrop` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitDualFireMode` | Client | `4.2.0 (or earlier)` | `0` | client preference |
+| `cg_parazitDualFriendlyFire` | Client | `4.2.0 (or earlier)` | `1` | client preference |
 | `cg_parazitDualHands` | Client | `4.2.0 (or earlier)` | `1` | client preference |
+| `cg_parazitDualPickup` | Client | `4.2.0 (or earlier)` | `1` | client preference |
+| `cg_parazitDualRecoil` | Client | `4.2.0 (or earlier)` | `100` | client preference |
+| `cg_parazitDualReload` | Client | `4.2.0 (or earlier)` | `100` | client preference |
+| `cg_parazitDualTeamMode` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitDualWeapons` | Client | `4.2.0 (or earlier)` | `0` | client preference |
 | `cg_parazitDualWeaponTypes` | Client | `4.2.0 (or earlier)` | `31` | client preference |
 | `cg_parazitDynamiteVariant` | Client | `v2.6.0` | `0` | client preference |

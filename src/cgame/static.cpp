@@ -87,10 +87,19 @@ namespace objects {
     Cvar g_noCharge         ( "cg_noCharge",           "0",   CVAR_ROM );
 
     // 4.2.0 Dual Weapons server policy synced from PARAZITINFO2 for prediction
-    Cvar parazitDualWeapons     ( "cg_parazitDualWeapons",     "0",  CVAR_ROM );
-    Cvar parazitDualWeaponTypes ( "cg_parazitDualWeaponTypes", "31", CVAR_ROM );
-    Cvar parazitDualAllClasses  ( "cg_parazitDualAllClasses",  "0",  CVAR_ROM );
-    Cvar parazitDualFireMode    ( "cg_parazitDualFireMode",    "0",  CVAR_ROM );
+    Cvar parazitDualWeapons      ( "cg_parazitDualWeapons",      "0",   CVAR_ROM );
+    Cvar parazitDualWeaponTypes  ( "cg_parazitDualWeaponTypes",  "31",  CVAR_ROM );
+    Cvar parazitDualAllClasses   ( "cg_parazitDualAllClasses",   "0",   CVAR_ROM );
+    Cvar parazitDualFireMode     ( "cg_parazitDualFireMode",     "0",   CVAR_ROM );
+    Cvar parazitDualClassMask    ( "cg_parazitDualClassMask",    "31",  CVAR_ROM );
+    Cvar parazitDualTeamMode     ( "cg_parazitDualTeamMode",     "0",   CVAR_ROM );
+    Cvar parazitDualAmmo         ( "cg_parazitDualAmmo",         "100", CVAR_ROM );
+    Cvar parazitDualDamage       ( "cg_parazitDualDamage",       "100", CVAR_ROM );
+    Cvar parazitDualRecoil       ( "cg_parazitDualRecoil",       "100", CVAR_ROM );
+    Cvar parazitDualReload       ( "cg_parazitDualReload",       "100", CVAR_ROM );
+    Cvar parazitDualFriendlyFire ( "cg_parazitDualFriendlyFire", "1",   CVAR_ROM );
+    Cvar parazitDualPickup       ( "cg_parazitDualPickup",       "1",   CVAR_ROM );
+    Cvar parazitDualDrop         ( "cg_parazitDualDrop",         "1",   CVAR_ROM );
 
     // PRZAC enabled status - synced from server (default: disabled until server confirms)
     Cvar bg_przacEnabled     ( "cg_przacEnabled",        "0",   CVAR_ROM );

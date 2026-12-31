@@ -5,6 +5,7 @@
 namespace parazit::dual {
 inline int dmax(int a,int b){return a>b?a:b;}
 inline int dmin(int a,int b){return a<b?a:b;}
+inline int dclamp(int v,int lo,int hi){return v<lo?lo:(v>hi?hi:v);}
 inline int64_t dmin64(int64_t a,int64_t b){return a<b?a:b;}
 enum class Variant : uint8_t { None, MP40, Thompson, Sten, Kar98Grenade, CarbineGrenade };
 enum class Mode : uint8_t { Alternate, Simultaneous, Independent };
@@ -20,6 +21,11 @@ struct Policy {
     uint8_t enabledVariants{31};
     bool allClasses{};
     Mode mode{Mode::Alternate};
+    // 4.2.0 CVAR audit: bitmask of allowed player classes (bit 0 = Soldier ..
+    // bit 4 = Covert Ops) and team mode: 0 variant stock team, 1 Axis only,
+    // 2 Allies only, 3 both teams.
+    uint8_t classMask{31};
+    uint8_t teamMode{};
 };
 // stockAllowed must come from the current mod's authoritative team/class/weapon rules.
 inline bool allowed(Policy p, Variant v, bool teamAllowed, bool stockAllowed, bool restrictionAllows) {

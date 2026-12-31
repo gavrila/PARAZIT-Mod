@@ -82,14 +82,18 @@ exact list of executed checks, evidence and remaining gaps.
 Server CVARs (see generated `parazit_cfg` / `parazit_cvars_reference.md`):
 `g_parazitBaseballBat`, `g_parazitBaseballBatDamage` (45),
 `g_parazitBaseballBatHeadshotDamage`, `g_parazitBaseballBatKnockback`,
-`g_parazitBaseballBatCooldown`, `g_parazitBaseballBatAttackSpeed`,
-`g_parazitBaseballBatRange`, `g_parazitBaseballBatFriendlyDamage`,
-`g_parazitBaseballBatBlood`, `g_parazitBaseballBatClasses`,
-`g_parazitBaseballBatThrow*` (`Throw`, `ThrowRange` 15, `ThrowDamage` 60,
-`ThrowCooldown` 2000, `ThrowFriendlyFire` 0, `ThrowPickup` 1, `ThrowLifetime` 30,
-`ThrowMax` 3), `g_parazitDualWeapons` (0), `g_parazitDualWeaponTypes` (31),
-`g_parazitDualAllClasses` (0), `g_parazitDualFireMode` (0), plus the existing
-Tactical Icon / Push / Kick / AI 4.2.0 CVARs.
+`g_parazitBaseballBatCooldown`, `g_parazitBaseballBatRange` (15),
+`g_parazitBaseballBatFriendlyDamage`, `g_parazitBaseballBatBlood` (1),
+`g_parazitBaseballBatClasses` (31), `g_parazitBaseballBatThrow*` (
+  `Throw`, `ThrowRange` 15, `ThrowDamage` 60, `ThrowCooldown` 2000,
+  `ThrowFriendlyFire` 0, `ThrowPickup` 1, `ThrowLifetime` 30, `ThrowMax` 3),
+`g_parazitDualWeapons` (0), `g_parazitDualWeaponTypes` (31),
+`g_parazitDualAllClasses` (0), `g_parazitDualFireMode` (0),
+`g_parazitDualClassMask` (31), `g_parazitDualTeamMode` (0),
+`g_parazitDualAmmo` (100), `g_parazitDualDamage` (100),
+`g_parazitDualRecoil` (100), `g_parazitDualReload` (100),
+`g_parazitDualFriendlyFire` (1), `g_parazitDualPickup` (1),
+`g_parazitDualDrop` (1), plus the existing Tactical Icon / Push / Kick / AI 4.2.0 CVARs.
 
 Client CVARs: `cg_parazitTacticalIcons`, `cg_parazitTacticalIconSize`,
 `cg_parazitMeleeChoice`, `cg_parazitDualHands`, `cg_parazitDualAmmoHUD`.

@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_dual.h>
 #include "parazit_globals.h"
 #include "parazit_body_injury_rules.h"
 #include "parazit_bleeding_rules.h"
@@ -174,8 +175,19 @@ void TossClientItems( gentity_t *self ) {
 	primaryWeapon = G_GetPrimaryWeaponForClient( self->client );
 
 	if( primaryWeapon ) {
+		bool allowDrop = true;
+		if ( !cvars::parazitDualDrop.ivalue ) {
+			parazit::dual::Variant dropDual{};
+			parazit::dual::State dropState{};
+			if ( parazit::dual::readStateFromStats( self->client->ps.stats, primaryWeapon,
+				static_cast<int64_t>( static_cast<uint32_t>( level.time ) ), dropDual, dropState ) ) {
+				allowDrop = false;
+			}
+		}
 		// drop our primary weapon
-		G_DropWeapon( self, primaryWeapon );
+		if ( allowDrop ) {
+			G_DropWeapon( self, primaryWeapon );
+		}
 	}
 	
 	// Drop second SMG if g_dualSMG DROP_BOTH is enabled and player has dual SMG
@@ -1429,6 +1441,25 @@ void G_ApplyShellShock( gentity_t *target, gentity_t *attacker, int mod, int dam
 	}
 }
 
+// PARAZIT 4.2.0 Dual Weapons: true when the damage means-of-death belongs to
+// the attacker's currently active dual variant (bullets and rifle grenades).
+static qboolean G_IsDualWeaponDamage( gentity_t *attacker, int mod ) {
+	if ( !attacker || !attacker->client ) return qfalse;
+	using namespace parazit::dual;
+	Variant v{};
+	State s{};
+	const int64_t now = static_cast<int64_t>( static_cast<uint32_t>( level.time ) );
+	if ( !readStateFromStats( attacker->client->ps.stats, attacker->client->ps.weapon, now, v, s ) ) return qfalse;
+	switch ( v ) {
+		case Variant::MP40: return ( mod == MOD_MP40 ) ? qtrue : qfalse;
+		case Variant::Thompson: return ( mod == MOD_THOMPSON ) ? qtrue : qfalse;
+		case Variant::Sten: return ( mod == MOD_STEN ) ? qtrue : qfalse;
+		case Variant::Kar98Grenade: return ( mod == MOD_GPG40 ) ? qtrue : qfalse;
+		case Variant::CarbineGrenade: return ( mod == MOD_M7 ) ? qtrue : qfalse;
+		default: return qfalse;
+	}
+}
+
 void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const vec3_t in_dir, vec3_t point, int damage, int dflags, int mod ) {
 	if (damage <= 0) return;
 	gclient_t	*client;
@@ -1563,6 +1594,15 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 
 	// check for godmode
 	if ( targ->flags & FL_GODMODE ) {
+		return;
+	}
+
+	// PARAZIT 4.2.0 Dual Weapons: g_parazitDualFriendlyFire 0 means active
+	// dual weapons never damage or knock back teammates (self damage and
+	// DAMAGE_NO_PROTECTION paths keep stock behavior; 1 respects g_friendlyFire).
+	if ( targ->client && targ != attacker && OnSameTeam( targ, attacker ) &&
+	     !( dflags & DAMAGE_NO_PROTECTION ) && !cvars::parazitDualFriendlyFire.ivalue &&
+	     G_IsDualWeaponDamage( attacker, mod ) ) {
 		return;
 	}
 

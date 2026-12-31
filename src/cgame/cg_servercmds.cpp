@@ -447,11 +447,23 @@ void CG_ParseParazitinfo2( void) {
     // g_spawnInvulNoClip for client-side prediction
     cvars::bg_spawnInvulNoClip.set( Info_ValueForKey( info, "F" ));
 
-    // 4.2.0 Dual Weapons policy for shared bgame prediction.
-    cvars::parazitDualWeapons.set     ( Info_ValueForKey( info, "T" ));
-    cvars::parazitDualWeaponTypes.set ( Info_ValueForKey( info, "U" ));
-    cvars::parazitDualAllClasses.set  ( Info_ValueForKey( info, "V" ));
-    cvars::parazitDualFireMode.set    ( Info_ValueForKey( info, "W" ));
+    // 4.2.0 Dual Weapons policy and tuning for shared bgame prediction.
+    {
+        const char *v = nullptr;
+        v = Info_ValueForKey( info, "T" ); cvars::parazitDualWeapons.set ( v[0] ? v : "0" );
+        v = Info_ValueForKey( info, "U" ); cvars::parazitDualWeaponTypes.set ( v[0] ? v : "31" );
+        v = Info_ValueForKey( info, "V" ); cvars::parazitDualAllClasses.set ( v[0] ? v : "0" );
+        v = Info_ValueForKey( info, "W" ); cvars::parazitDualFireMode.set ( v[0] ? v : "0" );
+        v = Info_ValueForKey( info, "1" ); cvars::parazitDualClassMask.set ( v[0] ? v : "31" );
+        v = Info_ValueForKey( info, "2" ); cvars::parazitDualTeamMode.set ( v[0] ? v : "0" );
+        v = Info_ValueForKey( info, "3" ); cvars::parazitDualAmmo.set ( v[0] ? v : "100" );
+        v = Info_ValueForKey( info, "4" ); cvars::parazitDualDamage.set ( v[0] ? v : "100" );
+        v = Info_ValueForKey( info, "5" ); cvars::parazitDualRecoil.set ( v[0] ? v : "100" );
+        v = Info_ValueForKey( info, "6" ); cvars::parazitDualReload.set ( v[0] ? v : "100" );
+        v = Info_ValueForKey( info, "7" ); cvars::parazitDualFriendlyFire.set ( v[0] ? v : "1" );
+        v = Info_ValueForKey( info, "8" ); cvars::parazitDualPickup.set ( v[0] ? v : "1" );
+        v = Info_ValueForKey( info, "9" ); cvars::parazitDualDrop.set ( v[0] ? v : "1" );
+    }
 
     // PRZAC enabled status from server
     cvars::bg_przacEnabled.set     ( Info_ValueForKey( info, "G" ));
@@ -2668,14 +2680,14 @@ static void CG_ParazitProfileMetaCommand() {
         value[i] = strtoll(CG_Argv(i + 1), nullptr, 10);
         if (value[i] < 0) return;
     }
-    const int prestige = int((std::min)<long long>(value[0], 99));
+    const int prestige = int(value[0] > 99 ? 99 : value[0]);
     const int privacy = int(value[1] & 3);
-    const int assists = int((std::min)<long long>(value[2], 1000000000));
-    const int bestStreak = int((std::min)<long long>(value[3], 1000000));
-    const int bestMatchKills = int((std::min)<long long>(value[4], 1000000));
-    const int bestKdX100 = int((std::min)<long long>(value[5], 1000000));
+    const int assists = int(value[2] > 1000000000 ? 1000000000 : value[2]);
+    const int bestStreak = int(value[3] > 1000000 ? 1000000 : value[3]);
+    const int bestMatchKills = int(value[4] > 1000000 ? 1000000 : value[4]);
+    const int bestKdX100 = int(value[5] > 1000000 ? 1000000 : value[5]);
     const unsigned int bits = static_cast<unsigned int>(value[6] & 0x1ff);
-    const int earned = int((std::min)<long long>(value[7], 99));
+    const int earned = int(value[7] > 99 ? 99 : value[7]);
     int unlocked = 0;
     for (unsigned int mask = bits; mask; mask &= mask - 1) ++unlocked;
     trap_Cvar_Set("ui_parazitProfilePrestige", earned > prestige

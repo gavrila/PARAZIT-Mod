@@ -328,9 +328,11 @@ void CG_DualFireEvent(centity_t *cent, int eventParm) {
             }
         }
         if (local && !cg.demoPlayback) {
-            // Subtle per-hand camera kick via the shared view recoil channel.
-            if (launcherVar) CG_WeaponFireRecoil(WP_KAR98);
-            else CG_WeaponFireRecoil(weapon);
+            // Subtle per-hand camera kick via the shared view recoil channel,
+            // scaled by the server-mirrored g_parazitDualRecoil CVAR.
+            const int recoilPct = cvars::parazitDualRecoil.ivalue;
+            if (launcherVar) CG_DualWeaponFireRecoil(WP_KAR98, recoilPct);
+            else CG_DualWeaponFireRecoil(weapon, recoilPct);
         }
     }
 }
@@ -426,7 +428,8 @@ void CG_DualDrawFirstPerson(playerState_t *ps) {
     if (!media) return;
     const team_t team = CG_DualTeamFor(&cg.predictedPlayerEntity, ps);
 
-    const Profile prof = profileFor(dv, cgs.clientinfo[ps->clientNum].skill);
+    const Profile prof = profileFor(dv, cgs.clientinfo[ps->clientNum].skill,
+        cvars::parazitDualAmmo.ivalue, cvars::parazitDualReload.ivalue);
     float reloadPhase = -1.0f;
     if (st.reloading && prof.reloadMs > 0) {
         int remaining = static_cast<int>(st.reloadEnds - now);

@@ -2028,6 +2028,15 @@ static void CG_LimboPanel_WeaponPanel_DrawWeapon( rectDef_t* rect, weapon_t weap
 		y2 = rect->y + (rect->h * 0.25f);
 
 		CG_LimboPanel_GetWeaponCardIconData( weap, &shader, &w, &h, &s0, &t0, &s1, &t1 );
+		if (dualCard) {
+			// Dedicated two-weapon card art (own image per dual variant).
+			const int vid = parazit::dual::variantId(parazit::dual::variantFromId(variant));
+			if (vid >= 1 && vid <= parazit::dual::MaxVariantId && cgs.media.limboWeaponDualCard[vid]) {
+				shader = cgs.media.limboWeaponDualCard[vid];
+				s0 = t0 = 0.f;
+				s1 = t1 = w = h = 1.f;
+			}
+		}
 		if (definition) {
 			const auto *media = CG_ArsenalWeaponMedia(variant);
 			if (media && (media->arsenalLimboCard || media->weaponIcon[0])) {
@@ -2866,13 +2875,14 @@ static bool CG_LimboPanel_DualEligible(parazit::dual::Variant v) {
 	const int types = CG_LimboPanel_DualServerInt("g_parazitDualWeaponTypes", 31);
 	if (!(types & variantBit(v))) return false;
 	const int team = CG_LimboPanel_GetTeam();
-	if (team != TEAM_AXIS && team != TEAM_ALLIES) return false;
-	if (!isTeamAllowed(v, team)) return false;
 	const int cls = CG_LimboPanel_GetClass();
-	if (cls < PC_SOLDIER || cls > PC_COVERTOPS) return false;
-	if (CG_LimboPanel_DualServerInt("g_parazitDualAllClasses", 0) != 0) return true;
 	const bool engiSten = (cvars::bg_weapons.ivalue & SBW_ENGI) != 0;
-	return stockClassAllows(v, team, cls, engiSten);
+	const Policy policy = makePolicy(true, types,
+		CG_LimboPanel_DualServerInt("g_parazitDualAllClasses", 0) != 0,
+		CG_LimboPanel_DualServerInt("g_parazitDualFireMode", 0),
+		CG_LimboPanel_DualServerInt("g_parazitDualClassMask", 31),
+		CG_LimboPanel_DualServerInt("g_parazitDualTeamMode", 0));
+	return variantAllowed(policy, v, team, cls, engiSten, true);
 }
 
 static weapon_t CG_LimboPanel_PrimaryWeapon(int number, int *variant) {
