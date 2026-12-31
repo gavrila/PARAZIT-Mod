@@ -765,6 +765,8 @@ typedef struct {
 	bool		parazitRifleTest;
 	bool		parazitAutomatics;
 	weapon_stat_t arsenalStats[parazitArsenalSlotCount];
+    int parazitKickNext;
+    int parazitShoveNext;
 	playerTeamState_t teamState;	// status in teamplay games
 	int			voteCount;			// to prevent people from constantly calling votes
 	int			teamVoteCount;		// to prevent people from constantly calling votes
@@ -2095,6 +2097,13 @@ extern vmCvar_t     g_parazitSandbags;
 extern vmCvar_t     g_parazitTacticalPing;
 extern vmCvar_t     g_parazitLastStand;
 extern vmCvar_t     g_parazitLastStandDuration;
+void G_420Reset();
+void G_420Frame();
+void G_420Marker(gentity_t *ent, int icon);
+void G_420ClearClient(int slot);
+bool G_420Command(gentity_t *ent, const char *cmd);
+
+
 extern vmCvar_t		g_parazitBleeding;
 extern vmCvar_t		g_parazitBleedMinDamage;
 extern vmCvar_t		g_parazitBleedDamage;

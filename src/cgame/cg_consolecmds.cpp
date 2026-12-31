@@ -1182,8 +1182,40 @@ static void CG_ReinforcementTimer_f() {
 	cg.reinforcementStartMs = cg.time;
 }
 
+static void CG_420Kick_f() { trap_SendClientCommand("parazit_playerkick"); }
+static void CG_420Shove_f() { trap_SendClientCommand("parazit_playershove"); }
+static void CG_420Lang_f() {
+    if (trap_Argc() >= 2) {
+        char arg[16]; Q_strncpyz(arg, CG_Argv(1), sizeof(arg));
+        trap_SendClientCommand(va("parazit_lang %s", arg));
+    } else {
+        trap_SendClientCommand("parazit_lang");
+    }
+}
+static void CG_420Welcome_f() {
+    char first[16] = {}, second[16] = {};
+    if (trap_Argc() >= 2) Q_strncpyz(first, CG_Argv(1), sizeof(first));
+    if (trap_Argc() >= 3) Q_strncpyz(second, CG_Argv(2), sizeof(second));
+    if (trap_Argc() >= 3) trap_SendClientCommand(va("parazit_aiwelcome %s %s", first, second));
+    else if (trap_Argc() == 2) trap_SendClientCommand(va("parazit_aiwelcome %s", first));
+    else trap_SendClientCommand("parazit_aiwelcome");
+}
+static void CG_420Memory_f() {
+    if (trap_Argc() >= 2) {
+        char arg[16]; Q_strncpyz(arg, CG_Argv(1), sizeof(arg));
+        trap_SendClientCommand(va("parazit_aimemory %s", arg));
+    } else {
+        trap_SendClientCommand("parazit_aimemory status");
+    }
+}
+
 static consoleCommand_t	commands[] =
  {
+    { "parazit_playerkick", CG_420Kick_f },
+    { "parazit_playershove", CG_420Shove_f },
+    { "parazit_lang", CG_420Lang_f },
+    { "parazit_aiwelcome", CG_420Welcome_f },
+    { "parazit_aimemory", CG_420Memory_f },
 //	{ "obj", CG_Obj_f },
 //	{ "setspawnpt", CG_Obj_f },
 	{ "scorePage", CG_ScorePage_f },

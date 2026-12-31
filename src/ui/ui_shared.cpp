@@ -4228,6 +4228,8 @@ typedef struct
 static bind_t g_bindings[] = {
     { "sandbags", -1, -1, -1, -1, -1, -1 },
     { "tacticalping", -1, -1, -1, -1, -1, -1 },
+    { "parazit_playershove", -1, -1, -1, -1, -1, -1 },
+    { "parazit_playerkick", -1, -1, -1, -1, -1, -1 },
     { "throwback", -1, -1, -1, -1, -1, -1 },
     { "inspect", -1, -1, -1, -1, -1, -1 },
     { "dropmagazine", -1, -1, -1, -1, -1, -1 },

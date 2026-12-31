@@ -302,3 +302,15 @@ llama.cpp health endpoint `http://127.0.0.1:8089/health`, model hash and
 `g_parazitAIOllama`/model name; verify no custom command collision and inspect
 `parazit_funnybot_status`, `parazit_ai_status` and server console
 `[PARAZIT-AI]` / `[PARAZIT-FUNNY] AIHUMAN` lines. Never expose the API ports.
+
+
+### 4.2.0 AI player memory and welcome
+
+The 4.2.0 development branch adds an additive SQLite table
+`ai_player_memory` keyed by verified server GUID; no raw IP address is stored.
+Existing `parazit.db` files upgrade in place without deleting old tables.
+Configure retention with `g_parazitAIPlayerMemoryDays` (default 30) and recent
+event depth with `g_parazitAIPlayerMemoryEvents` (default 16). Players can
+inspect or delete their own row with `parazit_aimemory status` and
+`parazit_aimemory clear`. Welcome templates are generated locally without
+waiting for the LLM; see `docs/FUNNY_BOT.md` and `docs/SERVER_CVARS.md`.

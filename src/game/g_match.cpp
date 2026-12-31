@@ -399,7 +399,7 @@ char *G_createStats(gentity_t *refEnt, bool logPrint)
 	for(i=WS_KNIFE; i<WS_MAX; i++) {
 		if(refEnt->client->sess.aWeaponStats[i].atts || refEnt->client->sess.aWeaponStats[i].hits ||
 		  refEnt->client->sess.aWeaponStats[i].deaths || refEnt->client->sess.aWeaponStats[i].kills) {
-			dwWeaponMask |= (1 << i);
+			dwWeaponMask |= (1u << i);
             if (logPrint) {
                 if (g_logOptions.integer & LOGOPTS_EXTENDED_WEAPS) {
                     // Extended weapons stats for new hit zones
@@ -502,7 +502,7 @@ void G_parseStats(char *pszStatsInfo)
 	GETVAL(cl->sess.rounds);
 	GETVAL(dwWeaponMask);
 	for(i=WS_KNIFE; i<WS_MAX; i++) {
-		if(dwWeaponMask & (1 << i)) {
+		if(dwWeaponMask & (1u << i)) {
 			GETVAL(cl->sess.aWeaponStats[i].hits);
 			GETVAL(cl->sess.aWeaponStats[i].atts);
 			GETVAL(cl->sess.aWeaponStats[i].kills);

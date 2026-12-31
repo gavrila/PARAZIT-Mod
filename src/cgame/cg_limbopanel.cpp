@@ -2637,6 +2637,7 @@ qboolean CG_LimboPanel_Draw( void ) {
 }
 
 void CG_LimboPanel_KeyHandling( int key, qboolean down ) {
+    if (down && key == K_ESCAPE) { CG_EventHandling(CGAME_EVENT_NONE, qfalse); return; }
 	int b1, b2;
 	if( BG_PanelButtonsKeyEvent( key, down, limboPanelButtons ) ) {
 		return;

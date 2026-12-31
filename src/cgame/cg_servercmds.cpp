@@ -1324,6 +1324,7 @@ static void CG_MapRestart( void ) {
 	memset(&cg.lastWeapSelInBank[0], 0, MAX_WEAP_BANKS_MP * sizeof(int));	// clear weapon bank selections
 
 	cg.numbufferedSoundScripts = 0;
+    CG_420Reset();
 	cg.clientInfoReceived = qfalse;	// reset so first CS_PLAYERS update doesn't trigger skill announcements
     // map_restart keeps the module loaded; clear removed script overrides
     // before the server resends the current weapon definitions.
@@ -1748,7 +1749,7 @@ void CG_PlayVoiceChat( bufferedVoiceChat_t *vchat ) {
 		trap_S_StartLocalSound( vchat->snd, CHAN_VOICE);
 
 		// Arnout: don't show icons for the HQ (clientnum -1)
-		if( vchat->clientNum != -1 ) {
+		if( vchat->clientNum != -1 && !CG_420SuppressVoice(vchat->cmd) ) {
 			// DHM - Nerve :: Show icon above head
 			if ( vchat->clientNum == cg.snap->ps.clientNum ) {
 				cg.predictedPlayerEntity.voiceChatSprite = vchat->sprite;
@@ -2156,7 +2157,7 @@ void CG_parseWeaponStatsGS_cmd(void)
 	int i, iArg = 1;
 	int nClientID = atoi(CG_Argv(iArg++));
 	int nRounds = atoi(CG_Argv(iArg++));
-	int weaponMask = atoi(CG_Argv(iArg++));
+	unsigned int weaponMask = static_cast<unsigned int>(atoi(CG_Argv(iArg++)));
 	int skillMask, xp = 0;
 
 	gs->cWeapons = 0;
@@ -2175,7 +2176,7 @@ void CG_parseWeaponStatsGS_cmd(void)
 		char strName[MAX_STRING_CHARS];
 
 		for(i=WS_KNIFE; i<WS_MAX; i++) {
-			if(weaponMask & (1 << i)) {
+			if(weaponMask & (1u << i)) {
 				int nHits = atoi(CG_Argv(iArg++));
 				int nShots = atoi(CG_Argv(iArg++));
 				int nSubShots = atoi(CG_Argv(iArg++));
@@ -2274,7 +2275,7 @@ void CG_parseWeaponStats_cmd(void (txt_dump)(char *))
 	unsigned int i, iArg = 1;
 	unsigned int nClient = atoi(CG_Argv(iArg++));
 	unsigned int nRounds = atoi(CG_Argv(iArg++));
-	unsigned int dwWeaponMask = atoi(CG_Argv(iArg++));
+	unsigned int dwWeaponMask = static_cast<unsigned int>(atoi(CG_Argv(iArg++)));
 	unsigned int dwSkillPointMask;
 	int xp = 0; // CHRUKER: b037 - Negative XP wouldn't show up on the playerstat screen
 
@@ -2298,7 +2299,7 @@ void CG_parseWeaponStats_cmd(void (txt_dump)(char *))
 		txt_dump("^3No weapon info available.\n");
 	} else {
 		for(i=WS_KNIFE; i<WS_MAX; i++) {
-			if(dwWeaponMask & (1 << i)) {
+			if(dwWeaponMask & (1u << i)) {
 				hits = atoi(CG_Argv(iArg++));
 				atts = atoi(CG_Argv(iArg++));
 				subshots = atoi(CG_Argv(iArg++));
@@ -2661,14 +2662,14 @@ static void CG_ParazitProfileMetaCommand() {
         value[i] = strtoll(CG_Argv(i + 1), nullptr, 10);
         if (value[i] < 0) return;
     }
-    const int prestige = int(std::min<long long>(value[0], 99));
+    const int prestige = int(value[0] > 99 ? 99 : value[0]);
     const int privacy = int(value[1] & 3);
-    const int assists = int(std::min<long long>(value[2], 1000000000));
-    const int bestStreak = int(std::min<long long>(value[3], 1000000));
-    const int bestMatchKills = int(std::min<long long>(value[4], 1000000));
-    const int bestKdX100 = int(std::min<long long>(value[5], 1000000));
+    const int assists = int(value[2] > 1000000000 ? 1000000000 : value[2]);
+    const int bestStreak = int(value[3] > 1000000 ? 1000000 : value[3]);
+    const int bestMatchKills = int(value[4] > 1000000 ? 1000000 : value[4]);
+    const int bestKdX100 = int(value[5] > 1000000 ? 1000000 : value[5]);
     const unsigned int bits = static_cast<unsigned int>(value[6] & 0x1ff);
-    const int earned = int(std::min<long long>(value[7], 99));
+    const int earned = int(value[7] > 99 ? 99 : value[7]);
     int unlocked = 0;
     for (unsigned int mask = bits; mask; mask &= mask - 1) ++unlocked;
     trap_Cvar_Set("ui_parazitProfilePrestige", earned > prestige
@@ -2831,6 +2832,9 @@ static void CG_ServerCommand( void ) {
 	char		text[MAX_STRING_CHARS];
 
  	cmd = CG_Argv(0);
+    if (!Q_stricmp(cmd, "xprzicon")) { CG_420Parse(); return; }
+    if (!Q_stricmp(cmd,"xprzkick")) { CG_420KickStart(); return; }
+
 
 	if ( !cmd[0] ) {
 		// server claimed the command
@@ -3910,3 +3914,4 @@ void CG_ExecuteNewServerCommands( int latestSequence ) {
 		}
 	}
 }
+#include "parazit_420_client.inc"

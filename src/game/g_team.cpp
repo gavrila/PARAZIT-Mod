@@ -1405,6 +1405,7 @@ void checkpoint_touch (gentity_t *self, gentity_t *other, trace_t *trace) {
 	// Gordon: reset player disguise on touching flag
 	other->client->ps.powerups[PW_OPS_DISGUISED] = 0;
 	G_ParazitFunnyBotObjective(other, PARAZIT_FUNNY_OBJECTIVE_CAPTURE, "checkpoint_capture");
+    G_420Marker(other, 20);
 	// Run script trigger
 	if ( self->count == TEAM_AXIS ) {
 		self->health = 0;
@@ -1502,6 +1503,7 @@ void checkpoint_spawntouch (gentity_t *self, gentity_t *other, trace_t *trace) {
 		return;
 
 	G_ParazitFunnyBotObjective(other, PARAZIT_FUNNY_OBJECTIVE_CAPTURE, flagAction);
+    G_420Marker(other, 20);
 
 	// Play a sound
 	if ( playsound )

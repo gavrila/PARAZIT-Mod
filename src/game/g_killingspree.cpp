@@ -381,6 +381,7 @@ void G_AddKillSpree(gentity_t *ent) {
 
 	// Increment kills
 	kills = ++ent->client->pers.killspreekills;
+    if (kills >= 5 && kills % 5 == 0) G_420Marker(ent, 26);
     if (cvars::gameState.ivalue == GS_PLAYING && kills > ent->client->pers.roundAwards.bestSpree)
         ent->client->pers.roundAwards.bestSpree = kills;
     G_TrackMapRecords(ent);

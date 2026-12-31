@@ -1983,6 +1983,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
 		if( !cg.showGameView && !cgs.dbShowing ) {
 			if( !cg.snap->ps.persistant[PERS_HWEAPON_USE] ) {
 				CG_AddViewWeapon( &cg.predictedPlayerState );
+                CG_420DrawKick();
 			} else {
 				if( cg.time - cg.predictedPlayerEntity.overheatTime < 3000 ) {
 					vec3_t muzzle;

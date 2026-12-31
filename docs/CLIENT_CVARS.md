@@ -242,6 +242,8 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitSpectatorInfo` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Show followed-player information overlay while spectating (0 off, 1 on). |
 | `cg_parazitSupportCam` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Support request inset. |
 | `cg_parazitSuppression` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Visual suppression from nearby hostile impacts. |
+| `cg_parazitTacticalIcons` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Draw server-authorized 4.2.0 tactical markers when enabled on the server. |
+| `cg_parazitTacticalIconSize` | `26` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | Tactical marker size in screen pixels (16-48). |
 | `cg_parazitTacticalPing` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Display authorized friendly tactical ping markers and their chat notices (0: off, 1: on). |
 | `cg_parazitTracerHD` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Optional original high-definition tracer gradient; stock tracer visibility rules and dimensions remain unchanged. |
 | `cg_parazitWeaponRecoil` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Enhanced local view recoil. |

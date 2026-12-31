@@ -1858,11 +1858,13 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 		if( level.gameManager->s.modelindex && client->sess.sessionTeam == TEAM_AXIS ) {
 			if( G_SweepForLandmines( ent, 256.f, TEAM_AXIS ) ) {
 				client->pers.lastHQMineReportTime = level.timeCurrent;
+                G_420Marker(ent, 18);
 				trap_SendServerCommand(ent-g_entities, "cp \"Mines have been reported in this area.\" 1");
 			}
 		} else if( level.gameManager->s.modelindex2 && client->sess.sessionTeam == TEAM_ALLIES ) {
 			if( G_SweepForLandmines( ent, 256.f, TEAM_ALLIES ) ) {
 				client->pers.lastHQMineReportTime = level.timeCurrent;
+                G_420Marker(ent, 18);
 				trap_SendServerCommand(ent-g_entities, "cp \"Mines have been reported in this area.\" 1");
 			}
 		}

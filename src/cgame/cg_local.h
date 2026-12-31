@@ -2480,6 +2480,16 @@ extern vmCvar_t cg_parazitTacticalPing;
 extern	vmCvar_t		cg_tracerWidth;
 extern	vmCvar_t		cg_tracerLength;
 extern	vmCvar_t		cg_tracerSpeed;
+extern vmCvar_t cg_parazitTacticalIcons, cg_parazitTacticalIconSize;
+bool CG_420Enabled(const char *key);
+void CG_420Reset();
+void CG_420Parse();
+void CG_420Draw();
+void CG_420KickStart();
+void CG_420DrawKick();
+void CG_420DrawTPKick(centity_t *cent, const refEntity_t *parent);
+bool CG_420SuppressVoice(const char *id);
+
 extern	vmCvar_t		cg_autoswitch;
 extern	vmCvar_t		cg_ignore;
 extern	vmCvar_t		cg_fov;

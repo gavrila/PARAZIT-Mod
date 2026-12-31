@@ -35,6 +35,7 @@
 #include <bgame/parazit_auth_shared.h>
 #include <bgame/przac_common.h>
 #include <game/parazit_globals.h>
+#include <game/g_parazit.h>
 #include <game/Client.h>
 #include <game/UserManager.h>
 #include <game/Privilege.h>
@@ -860,6 +861,7 @@ qboolean OnClientCommand(int clientNum, const char* cmd) {
             if (enforceLives && ent->client && ent->client->pers.connected == CON_CONNECTED)
                 AddMaxLivesGUID(guid);
 			restorePlayerReconnect(clientNum);
+			::G_ParazitAI420ClientAuthenticated(clientNum);
 
 			G_LogPrintf("[PARAZIT Authentication] Client %d (%s): authenticated successfully (GUID: %.8s..., level: %d)\n",
 				clientNum, clientName, guid, connectedUsers[clientNum]->authLevel);

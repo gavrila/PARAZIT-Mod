@@ -20,6 +20,7 @@ void GetBotAutonomies(int clientNum, int *weapAutonomy, int *moveAutonomy);
 qboolean G_IsOnFireteam(int entityNum, fireteamData_t** teamNum);
 
 
+#include "parazit_420_server.inc"
 /*
 ==================
 G_SendScore
@@ -1758,6 +1759,7 @@ void G_Say( gentity_t *ent, gentity_t *target, int mode, const char *chatText ) 
 		(mode == SAY_BUDDY ? COLOR_YELLOW : COLOR_GREEN);
 	G_ChatShortcuts(ent, text, initialColor);
 	parazit::roadmap::onChat(ent, text);
+    G_ParazitAI420ObserveChat(ent - g_entities, text.c_str());
 
 	switch (mode) {
 	default:
@@ -1883,6 +1885,7 @@ void G_VoiceTo( gentity_t *ent, gentity_t *other, int mode, const char *id, qboo
 		}
 	}
 
+    G_420Voice(ent, other, mode, id);
 	// Medic request markers already make this teammate explicitly visible to
 	// the receiving Medic. Retain the request locally so the same authorized
 	// marker can carry optional injury severity without exposing a team list.
@@ -4121,6 +4124,8 @@ void ClientCommand( int clientNum ) {
 		return;  // Command was handled by Lua
 	}
 
+    if (G_ParazitAI420ClientCommand(ent, cmd)) return;
+    if (G_420Command(ent, cmd)) return;
     // Dedicated assistant entry never falls through to public chat, even if
     // the server capability changed while the client edit field was open.
     if (!Q_stricmp(cmd, "parazit_aiask")) {

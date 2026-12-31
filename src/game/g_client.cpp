@@ -2728,6 +2728,7 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 	vpnblocker::clientConnect(clientNum, userinfo, isBot != qfalse);
 	parazit::assistant::ResetClient(clientNum);
 	G_ParazitAIHumanClientConnect(clientNum, isBot != qfalse);
+	G_ParazitAI420ClientConnect(clientNum, isBot != qfalse);
 	parazit::roadmap::onClientConnect(ent, isBot != qfalse);
 	return false;
 }
@@ -2788,6 +2789,7 @@ void ClientBegin( int clientNum )
         return;
     }
 	przac::Server::clientBegin(clientNum);
+	G_ParazitAI420ClientBegin(clientNum);
 
 	// save eflags around this, because changing teams will
 	// cause this to happen with a valid entity, and we
@@ -3099,6 +3101,7 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 	client->injuryHud.targetClient = -1;
 	client->nextInjuryHudTime = 0;
     antirush::clientReset(index);
+    G_420ClearClient(index);
 
 	G_UpdateSpawnCounts();
 
@@ -3191,6 +3194,8 @@ void ClientSpawn( gentity_t *ent, qboolean revived )
 
 	client->pers			= saved;
 	client->sess			= savedSess;
+    client->pers.parazitKickNext = 0;
+    client->pers.parazitShoveNext = 0;
 	client->ps.ping			= savedPing;
 	client->ps.teamNum		= savedTeam;
 	// START	xkan, 8/27/2002
@@ -3527,6 +3532,8 @@ void G_ClearRevengeTargets( int clientNum ) {
 }
 
 void ClientDisconnect( int clientNum ) {
+    G_420ClearClient(clientNum);
+    G_ParazitAI420ClientDisconnect(clientNum);
     parazit::assistant::ResetClient(clientNum);
     G_ParazitFunnyBotResetSlot(clientNum);
     SEngine::clearClientDrop(clientNum);

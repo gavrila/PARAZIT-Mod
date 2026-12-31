@@ -2383,6 +2383,7 @@ evilbanigoto:
 
 							G_Script_ScriptEvent( hit, "dynamited", "" );
 							G_ParazitAICommentatorDynamite(ent, 0);
+                            G_420Marker(ent, 16);
 
 							// notify omni-bot framework of planted dynamite
 							hit->numPlanted += 1;							
@@ -2580,6 +2581,7 @@ evilbanigoto:
 					traceEnt->health += 3;
 
 				G_PrintClientSpammyCenterPrint(ent-g_entities, "Defusing dynamite...");
+                if (dynamiteDropTeam != ent->client->sess.sessionTeam) G_420Marker(ent,17);
 
 				if ( traceEnt->health >= 248 ) {
 //bani

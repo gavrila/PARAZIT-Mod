@@ -42,7 +42,8 @@ enum class FunnyEvent : std::uint8_t {
     LandmineDeath, DynamiteExplosion, MolotovKill, ArtilleryKill, AirstrikeKill, MedicRevive,
     MedicRequest, AmmoRequest, ObjectivePickup, ObjectiveCapture, ObjectiveDestruction, PlayDead,
     BananaTrap, GhostMode, DanceMode, MapStart, MapEnd, Victory, Defeat, Intermission,
-    BotToBotConversation, RivalKill, Count
+    BotToBotConversation, RivalKill,
+    KickKill, PlayerShove, FriendlyFire, Count
 };
 enum class Personality : std::uint8_t {
     Rage = 0, Drunk, Noob, Troll, Toxic, Coward, CrazyMedic, Sarcastic,
@@ -319,6 +320,7 @@ inline MessageCategory CategoryForEvent(FunnyEvent event) {
         case FunnyEvent::Suicide:
         case FunnyEvent::TeamKill:
         case FunnyEvent::EpicFail:
+        case FunnyEvent::FriendlyFire:
             return MessageCategory::Death;
         case FunnyEvent::PanzerfaustKill:
         case FunnyEvent::PanzerschreckKill:
@@ -405,6 +407,9 @@ inline const char* EventCode(FunnyEvent event) {
         case FunnyEvent::Intermission: return "INTERMISSION";
         case FunnyEvent::BotToBotConversation: return "BOT_TO_BOT_CONVERSATION";
         case FunnyEvent::RivalKill: return "RIVAL_KILL";
+        case FunnyEvent::KickKill: return "KICK_KILL";
+        case FunnyEvent::PlayerShove: return "PLAYER_SHOVE";
+        case FunnyEvent::FriendlyFire: return "FRIENDLY_FIRE";
         default: return "UNKNOWN";
     }
 }
@@ -454,6 +459,11 @@ inline int EventPriority(FunnyEvent event) {
         case FunnyEvent::MedicRequest:
         case FunnyEvent::AmmoRequest:
         case FunnyEvent::BotToBotConversation:
+            return 5;
+        case FunnyEvent::KickKill:
+            return 7;
+        case FunnyEvent::FriendlyFire:
+        case FunnyEvent::PlayerShove:
             return 5;
         case FunnyEvent::NormalKill:
         case FunnyEvent::MapStart:

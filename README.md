@@ -3,18 +3,18 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/4.1.1/promo-banner.png" alt="PARAZIT-MOD 4.1.1 - Advanced AI &amp; Funny Experience - Local AI - Human-Like Bots">
+  <img src="docs/images/4.2.0/promo-banner.jpg" alt="PARAZIT-MOD 4.2.0 - Tactical Interactions &amp; Extreme AI (promotional artwork)">
 </p>
 
-<h1 align="center">PARAZIT-MOD 4.1.1</h1>
-<h3 align="center">ADVANCED AI &amp; FUNNY EXPERIENCE</h3>
+<h1 align="center">PARAZIT-MOD 4.2.0</h1>
+<h3 align="center">TACTICAL INTERACTIONS &amp; EXTREME AI</h3>
 <p align="center"><strong>LOCAL AI &bull; HUMAN-LIKE BOTS &bull; WOLFENSTEIN: ENEMY TERRITORY</strong></p>
 
 <p align="center">
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/github/v/release/gavrila/PARAZIT-Mod?label=stable&color=ffc857" alt="Latest stable release"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/actions/workflows/build-multiplatform.yml"><img src="https://img.shields.io/github/actions/workflow/status/gavrila/PARAZIT-Mod/build-multiplatform.yml?branch=main&label=cross-platform%20build&color=57d68d" alt="Cross-platform build status"></a>
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/badge/download-latest%20stable%20release-orange" alt="Download latest stable release"></a>
-  <img src="https://img.shields.io/badge/PARAZIT--Mod-4.1.1-red" alt="Version 4.1.1">
+  <img src="https://img.shields.io/badge/PARAZIT--Mod-4.2.0-red" alt="Version 4.2.0">
   <img src="https://img.shields.io/badge/AI-local%20CPU%20only-2f81f7" alt="Local CPU-only AI">
   <img src="https://img.shields.io/badge/license-Apache%202.0%20%2F%20CC%20BY%204.0-blue" alt="License">
 </p>
@@ -27,7 +27,7 @@
   <img src="https://img.shields.io/badge/platform-WebAssembly%20cgame%20%7C%20ui%20%7C%20game-654ff0" alt="WebAssembly">
 </p>
 
-> **Current release:** **PARAZIT-Mod 4.1.1 Stable - Advanced AI & Funny Experience**.
+> **4.2.0 release candidate:** **PARAZIT-Mod 4.2.0 - Tactical Interactions & Extreme AI**. Live testing waived by the maintainer; automated build results are recorded in [TEST_REPORT_4.2.0.md](TEST_REPORT_4.2.0.md).
 > Recommended local model: **Qwen3-1.7B Q4_K_M** on the CPU-only llama.cpp runtime
 > (Qwen3-4B Q4_K_M remains a configurable quality alternative; never loaded
 > simultaneously). Official live validation client: **ET Legacy 2.86.2**.
@@ -39,7 +39,7 @@
 > existing game server with the existing CPU thread configuration.
 
 <p align="center">
-  <a href="#whats-new-in-411"><b>What's New</b></a> &bull;
+  <a href="#whats-new-in-420"><b>What's New</b></a> &bull;
   <a href="#advanced-ai-feature-presentation"><b>AI Features</b></a> &bull;
   <a href="#automatic-language-detection"><b>Language Detection</b></a> &bull;
   <a href="#full-profanity-ai"><b>Profanity AI</b></a> &bull;
@@ -53,6 +53,11 @@
 </p>
 
 ---
+## What's New in 4.2.0
+
+Built on 4.1.1 Stable: 28 tactical icons with role-based visibility, Advanced Player Shove and Player Kick, eight-language Extreme AI, persistent SQLite player memory, multilingual welcome and combat reactions. Standard weapons, knife, existing akimbo and class loadouts are preserved.
+
+The banner is original promotional artwork, not a gameplay screenshot. See [release notes](RELEASE_NOTES_4.2.0.md) and [validation status](TEST_REPORT_4.2.0.md).
 
 ## Download latest stable release
 

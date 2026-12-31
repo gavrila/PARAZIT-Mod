@@ -132,3 +132,7 @@
 
 // Show the Game Assistant HUD when the server advertises availability; personal preference, not forced.
 // seta cg_parazitAIAssistantHUD "1"
+// Draw server-authorized 4.2.0 tactical markers when enabled on the server.
+// seta cg_parazitTacticalIcons "1"
+// Tactical marker size in screen pixels (16-48).
+// seta cg_parazitTacticalIconSize "26"

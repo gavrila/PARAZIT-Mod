@@ -1,5 +1,75 @@
 # PARAZIT-Mod changelog
 
+## 4.2.0 (Stable; live validation waived by maintainer)
+
+### Added
+
+- **Tactical Icons 4.2.0:** 28 original alpha TGA icons and shaders, bounded
+  server-authoritative markers (`xprzicon`, max 4 per viewer, 250 ms refresh),
+  class/team/wall filtering, per-sender/icon rate limiting, fulfilment clearing,
+  duplicate/overlap stacking, respawn/reconnect/role-change invalidation, and
+  real ET voice macro mapping. `EnemyWeak`/`EnemyDisguised` feed
+  `enemy_spotted`; `RepairVehicle` feeds `repair_needed`; `FTFallBack`,
+  `FTAttack` and `DefendObjective` replace non-existent candidate aliases.
+- **Advanced Player Shove and Player Kick:** `parazit_playershove` (existing
+  `g_shove` teammate push) and `parazit_playerkick` (first-person and
+  third-person boot animation, kick sound, configurable enemy damage and
+  cooldown, no teammate damage by default). Optional menu bind entries in
+  PARAZIT Options > Key Bindings do not replace any default key.
+- **AI 4.2.0 content engine (EXTREME):** deterministic 8-language catalog
+  (EN/RO/HU/PL/DE/FR/IT/ES): 12,800 distinct replies, 2,000 varied bot
+  conversations, 1,600 welcome templates (200 per language), 5 vulgarity
+  levels (0 CLEAN, 1 MILD, 2 VULGAR, 3 HEAVY, 4 EXTREME), full words with no
+  censored abbreviations or asterisks, per-bot personality adaptation and local
+  anti-repetition/history. Legacy 4.1.1 FunnyMessage catalog (2,400 messages,
+  400 conversations) remains available.
+- **Persistent AI Player Memory (SQLite):** verified-GUID `ai_player_memory`
+  table remembering name, last seen/map, preferred weapon/class, kills, deaths,
+  headshots, killstreaks, objectives, teamkills, kick kills, rival
+  bot/count, language memory/preference, bounded recent events and welcome
+  opt-outs. Never stores raw IP. Configurable retention/event limit; batched
+  writes, cached reads, no per-frame SQLite queries; `parazit_aimemory status`
+  and `parazit_aimemory clear`.
+- **Smart Multilingual Player Welcome:** fast template greetings (no LLM wait)
+  for new, known, returning, long-absence, rival, experienced player, admin and clan
+  members; language priority explicit personal choice > remembered language >
+  recently detected chat > existing local GeoIP country estimate > configured
+  fallback. Safe ET nickname color preservation/reset, injection rejection,
+  reconnect cooldown, one welcome per connection, personal opt-outs.
+- **New combat AI reactions:** normal kill/death/headshot, kick, shove, friendly
+  fire, revenge, spree, multikill, Panzerfaust, grenade, dynamite, landmine,
+  revive, teamkill, objective capture, victory, defeat and intermission, with
+  real-event hooks only (no invented events).
+- **New commands:** `parazit_lang <auto|en|ro|hu|pl|de|fr|it|es>`,
+  `parazit_aiwelcome [0|1] | vulgar <0|1> | memory <0|1>`,
+  `parazit_aimemory status | clear` and optional `parazit_playershove` /
+  `parazit_playerkick`.
+- **New CVARs:** `g_parazitTacticalIcons`, `g_parazitTacticalIconRange`,
+  `g_parazitTacticalIconWall`, `g_parazitTacticalAutoStatus`,
+  `g_parazitPlayerKick`, `g_parazitPlayerKickTeam`, `g_parazitPlayerKickEnemy`,
+  `g_parazitPlayerKickDamage`, `g_parazitPlayerKickCooldown`,
+  `g_parazitPlayerKickForce`, `g_parazitAIProfanityLevel`,
+  `g_parazitAIFullWords`, `g_parazitAIAntiRepeat`,
+  `g_parazitAIAntiRepeatHistory`, `g_parazitAIPlayerMemory`,
+  `g_parazitAIPlayerMemoryDays`, `g_parazitAIPlayerMemoryEvents`,
+  `g_parazitAIRivalryMemory`, `g_parazitAIWelcome`,
+  `g_parazitAIWelcomeNewPlayer`, `g_parazitAIWelcomeReturningPlayer`,
+  `g_parazitAIWelcomeProfanity`, `g_parazitAIWelcomeUseMemory`,
+  `g_parazitAIWelcomeColoredName`, `g_parazitAIWelcomeAutoLanguage`,
+  `g_parazitAIWelcomeGeoIP`, `g_parazitAIWelcomeLanguageFallback`,
+  `g_parazitAIWelcomeCooldown`, `g_parazitAIWelcomeDelay`.
+  Legacy `g_parazitAIProfanityMode` keeps its 0-3 meaning; the new explicit
+  5-level selector is `g_parazitAIProfanityLevel` (`-1` inherits legacy).
+- Client CVARs: `cg_parazitTacticalIcons`, `cg_parazitTacticalIconSize`,
+  and ESC closes Limbo. Regenerated `parazit.cfg`,
+  `parazit-bind.cfg`, CVAR reference/history, AI knowledge base and templates.
+
+### Modified
+
+- Restore the 4.1.1 weapon identities and ordinary loadouts; preserve standard akimbo.
+- Welcome/AI content is template-cached and never blocks the game thread with
+  LLM inference; existing Qwen3-1.7B Q4_K_M / llama.cpp thread count unchanged.
+
 ## 4.1.1 (Stable)
 
 ### Added

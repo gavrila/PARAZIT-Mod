@@ -1,6 +1,6 @@
 # CVAR history since 2.3.5
 
-Source-derived public settings at every captured release milestone and the current 4.1.1 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
+Source-derived public settings at every captured release milestone and the current 4.2.0 source. The names are case-insensitive; rows distinguish module registrations, shipped configuration values and enforced client policy. Multiple defaults reflect separate registration sites. A dash means not found in that source at that milestone, not proof the engine lacks the CVAR. Intermediate untagged commits and runtime overrides are not represented. Private credentials are excluded.
 
 ## Source revisions
 
@@ -18,7 +18,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Client policy
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.1.1 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.2.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `cg_advancedhealthindicator` | — | — | — | — | — | — | `1` | `1` |
 | `cg_announcer` | — | — | — | — | — | — | — | `1` |
@@ -112,7 +112,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Client registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.1.1 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.2.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `auth_rconpassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
 | `auth_refereepassword` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` | `empty` |
@@ -334,6 +334,8 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitspectatorinfo` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitsupportcam` | — | — | — | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitsuppression` | — | — | — | — | — | — | `0` | `0` |
+| `cg_parazittacticalicons` | — | — | — | — | — | — | — | `1` |
+| `cg_parazittacticaliconsize` | — | — | — | — | — | — | — | `26` |
 | `cg_parazittacticalping` | — | — | — | — | — | — | — | `1` |
 | `cg_parazittracerhd` | — | — | — | — | — | — | — | `0` |
 | `cg_parazitweaponrecoil` | — | — | — | — | — | — | `0` | `0` |
@@ -640,7 +642,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## Server registration
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.1.1 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.2.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `bot_enable` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_letterbox` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -888,6 +890,8 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitachprestige` | — | — | — | — | — | — | — | `1` |
 | `g_parazitachwins` | — | — | — | — | — | — | — | `25` |
 | `g_parazitaiadmin` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaiantirepeat` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiantirepeathistory` | — | — | — | — | — | — | — | `200` |
 | `g_parazitaiarguments` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaiassistant` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaichallenges` | — | — | — | — | — | — | — | `0` |
@@ -913,6 +917,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaieventrevenge` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaieventsoundreaction` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaifriendlymode` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaifullwords` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaihabits` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaihud` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaihudduration` | — | — | — | — | — | — | — | `60` |
@@ -934,16 +939,32 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaipersonalities` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaipersonalityevolution` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaipersonalityrandomizer` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaiplayermemory` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiplayermemorydays` | — | — | — | — | — | — | — | `30` |
+| `g_parazitaiplayermemoryevents` | — | — | — | — | — | — | — | `16` |
 | `g_parazitaiprofanitychance` | — | — | — | — | — | — | — | `100` |
+| `g_parazitaiprofanitylevel` | — | — | — | — | — | — | — | `-1` |
 | `g_parazitaiprofanitymode` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaiprofanityscope` | — | — | — | — | — | — | — | `127` |
 | `g_parazitaiprofile` | — | — | — | — | — | — | — | `0` |
 | `g_parazitairagemode` | — | — | — | — | — | — | — | `0` |
 | `g_parazitairecognition` | — | — | — | — | — | — | — | `0` |
+| `g_parazitairivalrymemory` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaisarcasm` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaistory` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaistyle` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaitacticalcommander` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaiwelcome` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomeautolanguage` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomecoloredname` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomecooldown` | — | — | — | — | — | — | — | `120` |
+| `g_parazitaiwelcomedelay` | — | — | — | — | — | — | — | `3000` |
+| `g_parazitaiwelcomegeoip` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomelanguagefallback` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomenewplayer` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomeprofanity` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomereturningplayer` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomeusememory` | — | — | — | — | — | — | — | `1` |
 | `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — | — |
 | `g_parazitalarmradius` | — | — | — | — | `96` | — | — | — |
 | `g_parazitalarmtrap` | — | — | — | — | `0` | — | — | — |
@@ -1044,7 +1065,19 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitnotifystreak` | — | — | — | — | — | — | — | `1` |
 | `g_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
 | `g_parazitperfstats` | — | — | — | — | — | — | — | `0` |
+| `g_parazitplayerkick` | — | — | — | — | — | — | — | `1` |
+| `g_parazitplayerkickcooldown` | — | — | — | — | — | — | — | `1500` |
+| `g_parazitplayerkickdamage` | — | — | — | — | — | — | — | `15` |
+| `g_parazitplayerkickenemy` | — | — | — | — | — | — | — | `1` |
+| `g_parazitplayerkickforce` | — | — | — | — | — | — | — | `100` |
+| `g_parazitplayerkickfriendlydamage` | — | — | — | — | — | — | — | `0` |
+| `g_parazitplayerkickrange` | — | — | — | — | — | — | — | `72` |
+| `g_parazitplayerkickteam` | — | — | — | — | — | — | — | `1` |
 | `g_parazitplayerreports` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazitplayershove` | — | — | — | — | — | — | — | `1` |
+| `g_parazitplayershovecooldown` | — | — | — | — | — | — | — | `500` |
+| `g_parazitplayershoveforce` | — | — | — | — | — | — | — | `80` |
+| `g_parazitplayershoverange` | — | — | — | — | — | — | — | `96` |
 | `g_parazitrandomeventduration` | — | — | `30` | `30` | `30` | `30` | `30` | `30` |
 | `g_parazitrandomeventinterval` | — | — | `180` | `180` | `180` | `180` | `180` | `180` |
 | `g_parazitrandomevents` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -1064,6 +1097,11 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitsquadradius` | — | — | — | — | — | — | — | `512` |
 | `g_parazitsquadxp` | — | — | — | — | — | — | — | `2` |
 | `g_parazitsuspiciousstats` | — | — | — | — | — | — | `0` | `0` |
+| `g_parazittacticalautostatus` | — | — | — | — | — | — | — | `0` |
+| `g_parazittacticaliconduration` | — | — | — | — | — | — | — | `0` |
+| `g_parazittacticaliconrange` | — | — | — | — | — | — | — | `2048` |
+| `g_parazittacticalicons` | — | — | — | — | — | — | — | `1` |
+| `g_parazittacticaliconwall` | — | — | — | — | — | — | — | `1` |
 | `g_parazittacticalping` | — | — | — | — | — | — | — | `0` |
 | `g_parazitweaponmelee` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitweather` | — | — | — | — | — | — | — | `0` |
@@ -1281,7 +1319,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## parazit.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.1.1 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.2.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `fraglimit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_admin` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -1510,6 +1548,8 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitachprestige` | — | — | — | — | — | — | — | `1` |
 | `g_parazitachwins` | — | — | — | — | — | — | — | `25` |
 | `g_parazitaiadmin` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiantirepeat` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiantirepeathistory` | — | — | — | — | — | — | — | `200` |
 | `g_parazitaiarguments` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaiassistant` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaichallenges` | — | — | — | — | — | — | — | `1` |
@@ -1535,6 +1575,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaieventrevenge` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaieventsoundreaction` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaifriendlymode` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaifullwords` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaihabits` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaihud` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaihudduration` | — | — | — | — | — | — | — | `60` |
@@ -1556,16 +1597,32 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitaipersonalities` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaipersonalityevolution` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaipersonalityrandomizer` | — | — | — | — | — | — | — | `0` |
+| `g_parazitaiplayermemory` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiplayermemorydays` | — | — | — | — | — | — | — | `30` |
+| `g_parazitaiplayermemoryevents` | — | — | — | — | — | — | — | `16` |
 | `g_parazitaiprofanitychance` | — | — | — | — | — | — | — | `100` |
+| `g_parazitaiprofanitylevel` | — | — | — | — | — | — | — | `4` |
 | `g_parazitaiprofanitymode` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaiprofanityscope` | — | — | — | — | — | — | — | `127` |
 | `g_parazitaiprofile` | — | — | — | — | — | — | — | `1` |
 | `g_parazitairagemode` | — | — | — | — | — | — | — | `0` |
 | `g_parazitairecognition` | — | — | — | — | — | — | — | `1` |
+| `g_parazitairivalrymemory` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaisarcasm` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaistory` | — | — | — | — | — | — | — | `1` |
 | `g_parazitaistyle` | — | — | — | — | — | — | — | `0` |
 | `g_parazitaitacticalcommander` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcome` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomeautolanguage` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomecoloredname` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomecooldown` | — | — | — | — | — | — | — | `120` |
+| `g_parazitaiwelcomedelay` | — | — | — | — | — | — | — | `3000` |
+| `g_parazitaiwelcomegeoip` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomelanguagefallback` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomenewplayer` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomeprofanity` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomereturningplayer` | — | — | — | — | — | — | — | `1` |
+| `g_parazitaiwelcomeusememory` | — | — | — | — | — | — | — | `1` |
 | `g_parazitalarmlifetime` | — | — | — | — | `30` | — | — | — |
 | `g_parazitalarmradius` | — | — | — | — | `96` | — | — | — |
 | `g_parazitalarmtrap` | — | — | — | — | `0` | — | — | — |
@@ -1685,7 +1742,19 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
 | `g_parazitperfstats` | — | — | — | — | — | — | — | `0` |
 | `g_parazitpersistentstats` | — | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
+| `g_parazitplayerkick` | — | — | — | — | — | — | — | `1` |
+| `g_parazitplayerkickcooldown` | — | — | — | — | — | — | — | `1500` |
+| `g_parazitplayerkickdamage` | — | — | — | — | — | — | — | `15` |
+| `g_parazitplayerkickenemy` | — | — | — | — | — | — | — | `1` |
+| `g_parazitplayerkickforce` | — | — | — | — | — | — | — | `100` |
+| `g_parazitplayerkickfriendlydamage` | — | — | — | — | — | — | — | `0` |
+| `g_parazitplayerkickrange` | — | — | — | — | — | — | — | `72` |
+| `g_parazitplayerkickteam` | — | — | — | — | — | — | — | `1` |
 | `g_parazitplayerreports` | — | — | — | — | — | — | `0` | `1` |
+| `g_parazitplayershove` | — | — | — | — | — | — | — | `1` |
+| `g_parazitplayershovecooldown` | — | — | — | — | — | — | — | `500` |
+| `g_parazitplayershoveforce` | — | — | — | — | — | — | — | `80` |
+| `g_parazitplayershoverange` | — | — | — | — | — | — | — | `96` |
 | `g_parazitrandomeventduration` | — | — | `30` | `30` | `30` | `30` | `30` | `30` |
 | `g_parazitrandomeventinterval` | — | — | `180` | `180` | `180` | `180` | `180` | `180` |
 | `g_parazitrandomevents` | — | — | `0` | `0` | `0` | `0` | `0` | `0` |
@@ -1717,6 +1786,11 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitsquadradius` | — | — | — | — | — | — | — | `512` |
 | `g_parazitsquadxp` | — | — | — | — | — | — | — | `2` |
 | `g_parazitsuspiciousstats` | — | — | — | — | — | — | `0` | `1` |
+| `g_parazittacticalautostatus` | — | — | — | — | — | — | — | `0` |
+| `g_parazittacticaliconduration` | — | — | — | — | — | — | — | `0` |
+| `g_parazittacticaliconrange` | — | — | — | — | — | — | — | `2048` |
+| `g_parazittacticalicons` | — | — | — | — | — | — | — | `1` |
+| `g_parazittacticaliconwall` | — | — | — | — | — | — | — | `1` |
 | `g_parazittacticalping` | — | — | — | — | — | — | — | `1` |
 | `g_parazitteambalance` | — | `0` | `0` | `0` | `0` | `0` | `0` | `2` |
 | `g_parazitweaponmelee` | — | — | — | — | — | — | `0` | `1` |
@@ -1736,8 +1810,8 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_rockets` | — | — | — | `0` | `0` | `0` | `0` | `0` |
 | `g_savecampaignstats` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `g_shortcuts` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
-| `g_shove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
-| `g_shovenoz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `g_shove` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `80` |
+| `g_shovenoz` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `1` |
 | `g_shutdownexit` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `g_sk5_battle` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `g_sk5_cvops` | `7` | `7` | `7` | `7` | `7` | `7` | `7` | `7` |
@@ -1894,7 +1968,7 @@ Source-derived public settings at every captured release milestone and the curre
 
 ## server.cfg
 
-| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.1.1 |
+| CVAR | v2.3.5 | v2.4.5 | v2.5.2 | v2.5.3 | v2.6.0 | v3.0.0 | v3.1.0 | 4.2.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `com_watchdog` | `60` | `60` | `60` | `60` | `60` | `60` | `60` | `60` |
 | `com_watchdog_cmd` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` | `vstr d1` |

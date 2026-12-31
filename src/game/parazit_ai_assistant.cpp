@@ -12,6 +12,7 @@
 #include <bgame/chat_text.h>
 #include <game/parazit_globals.h>
 #include <game/parazit_ai_assistant.h>
+#include <game/parazit_ai_420_content.h>
 #include <game/parazit_ai_assistant_rules.h>
 #include <game/parazit_ai_chat_rules.h>
 #include <game/parazit_ai_commands.h>
@@ -33,6 +34,11 @@ extern vmCvar_t g_parazitAILanguageMemory;
 extern vmCvar_t g_parazitAIProfanityMode;
 extern vmCvar_t g_parazitAIProfanityChance;
 extern vmCvar_t g_parazitAIProfanityScope;
+extern vmCvar_t g_parazitAIProfanityLevel;
+extern vmCvar_t g_parazitAIFullWords;
+extern vmCvar_t g_parazitAIAntiRepeat;
+extern vmCvar_t g_parazitAIAntiRepeatHistory;
+extern void G_ParazitAI420NoteLanguage(int slot, int languageIndex, bool explicitChoice);
 extern vmCvar_t g_parazitAIStyle;
 extern vmCvar_t g_parazitAILoadProtection;
 extern vmCvar_t g_parazitAIInstantAnswers;
@@ -189,10 +195,24 @@ ProfanityTier TierFor(int slot, int scopeBit, std::uint32_t salt) {
     return PickScopedProfanity(g_parazitAIProfanityMode.integer, g_parazitAIProfanityChance.integer,
         g_parazitAIProfanityScope.integer, scopeBit, Roll(slot, salt), Roll(slot, salt + 17));
 }
+int Level420For(int slot, int scopeBit, std::uint32_t salt) {
+    if (g_parazitAIProfanityLevel.integer < 0 || !g_parazitAIFullWords.integer) return -1;
+    if (!parazit::ai::ScopeEnabled(g_parazitAIProfanityScope.integer, scopeBit)) return 0;
+    const int chance = parazit::ai::ClampProfanityChance(g_parazitAIProfanityChance.integer);
+    if (chance <= 0) return 0;
+    if (chance < 100 && static_cast<int>(Roll(slot, salt) % 100u) >= chance) return 0;
+    return parazit::ai420::ResolveLevel(g_parazitAIProfanityLevel.integer, g_parazitAIProfanityMode.integer);
+}
 std::string Decorated(int slot, Language lang, const std::string& answer, int scopeBit, int style,
                       ProfanityTier tier, std::uint32_t salt, bool useStyle) {
     std::string out = answer;
     if (useStyle && style != 0) out = ApplyStyle(out, style, lang);
+    const int level420 = Level420For(slot, scopeBit, salt + 5);
+    if (level420 >= 0) {
+        if (level420 > 0) out = parazit::ai420::ApplyProfanity420(out, static_cast<parazit::ai420::Lang>(lang),
+            level420, Roll(slot, salt + 33));
+        return out;
+    }
     if (tier != ProfanityTier::Clean) out = ApplyProfanity(out, lang, tier, Roll(slot, salt + 33));
     return out;
 }
@@ -371,6 +391,8 @@ bool HandleChat(int slot,const char* text){
     const Language lang = resolution.language;
     Query query = q; query.language = lang;
     c.language = lang;
+    if (resolution.explicitTag) G_ParazitAI420NoteLanguage(slot, static_cast<int>(lang), true);
+    else if (resolution.confident) G_ParazitAI420NoteLanguage(slot, static_cast<int>(lang), false);
     const auto s=Lower(query.text);
     const int style = CurrentStyle();
     const bool instant = g_parazitAIInstantAnswers.integer != 0;
@@ -483,8 +505,10 @@ bool HandleChat(int slot,const char* text){
             }
         }
         if(worker&&g_parazitAIChat.integer){
-            const std::string cacheKey=ChatCacheKey(query.text,query.language,style,
+            std::string cacheKey=ChatCacheKey(query.text,query.language,style,
                 g_parazitAIProfanityMode.integer,g_parazitAIProfanityChance.integer,g_parazitAIProfanityScope.integer);
+            if (g_parazitAIProfanityLevel.integer >= 0 && g_parazitAIFullWords.integer)
+                cacheKey += "/L" + std::to_string(g_parazitAIProfanityLevel.integer);
             const std::string cached=chatCache.Get(cacheKey,static_cast<std::uint32_t>(level.time));
             if(!cached.empty()){healthyUntil=level.time+60000;c.role=Role::None;c.fact=nullptr;AddMemory(c,query.text,cached);Send(slot,cached);return true;}
             std::string history[4]; int historyCount=0;

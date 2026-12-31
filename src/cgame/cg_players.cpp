@@ -2301,6 +2301,7 @@ void CG_Player( centity_t *cent )
     // Jaybird - TODO: add playdead check?
 	if( !(cent->currentState.eFlags & (EF_DEAD | EF_PLAYDEAD)) ) {			// NERVE - SMF
 		CG_AddPlayerWeapon( &body, NULL, cent );
+		CG_420DrawTPKick( cent, &body );
 	}
 
 	//

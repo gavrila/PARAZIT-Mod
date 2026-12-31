@@ -150,6 +150,7 @@ vmCvar_t	cg_gun_z;
 vmCvar_t	cg_tracerChance;
 vmCvar_t cg_parazitTracerHD;
 vmCvar_t cg_parazitTacticalPing;
+vmCvar_t cg_parazitTacticalIcons, cg_parazitTacticalIconSize;
 vmCvar_t	cg_tracerWidth;
 vmCvar_t	cg_tracerLength;
 vmCvar_t	cg_tracerSpeed;
@@ -528,6 +529,8 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_tracerChance, "cg_tracerchance", "0.4", CVAR_CHEAT },
 	{ &cg_parazitTracerHD, "cg_parazitTracerHD", "0", CVAR_ARCHIVE },
 	{ &cg_parazitTacticalPing, "cg_parazitTacticalPing", "1", CVAR_ARCHIVE },
+    { &cg_parazitTacticalIcons, "cg_parazitTacticalIcons", "1", CVAR_ARCHIVE },
+    { &cg_parazitTacticalIconSize, "cg_parazitTacticalIconSize", "26", CVAR_ARCHIVE },
 	{ &cg_tracerWidth, "cg_tracerwidth", "0.8", CVAR_CHEAT },
 	{ &cg_tracerSpeed, "cg_tracerSpeed", "4500", CVAR_CHEAT },
 	{ &cg_tracerLength, "cg_tracerlength", "160", CVAR_CHEAT },
@@ -3146,6 +3149,7 @@ Will perform callbacks to make the loading info screen update.
 #define DEBUG_INITPROFILE_EXEC(f) if( developer.integer ) { CG_Printf("^5%s passed in %i msec\n", f, elapsed = trap_Milliseconds()-dbgTime );  dbgTime += elapsed; }
 #endif // _DEBUG
 void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qboolean demoPlayback ) {
+    CG_420Reset();
     parazit::clientperf::Reset();
     CG_ResetParazitDropNotice();
     trap_Cvar_Set("ui_parazitEvidenceRequest", "0");

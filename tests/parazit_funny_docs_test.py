@@ -73,8 +73,8 @@ class FunnyBotDocsTest(unittest.TestCase):
     def test_release_metadata_and_history(self):
         info = (ROOT / "project/info.db").read_text(encoding="utf-8")
         self.assertRegex(info, r"(?m)^versionMajor\s*=\s*4$")
-        self.assertRegex(info, r"(?m)^versionMinor\s*=\s*1$")
-        self.assertRegex(info, r"(?m)^versionPoint\s*=\s*1$")
+        self.assertRegex(info, r"(?m)^versionMinor\s*=\s*2$")
+        self.assertRegex(info, r"(?m)^versionPoint\s*=\s*0$")
         self.assertRegex(info, r"(?m)^releaseChannel\s*=\s*stable$")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## 4.1.1 (Stable)", changelog)
