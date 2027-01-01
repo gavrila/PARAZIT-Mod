@@ -4,6 +4,12 @@
 
 ### Fixed
 
+- Log campaign completion explicitly when no `nextcampaign` rotation chain is
+  defined, instead of silently restarting the campaign at its first playable
+  map. This makes the Goldrush/GALS restart loop diagnosable: with the other
+  Campaign I BSPs missing and `nextcampaign` empty, stock campaign looping
+  returns to `goldrush-gals` after every completion; defining the prz1-10
+  `nextcampaign` chain (see SERVER_SETUP) advances to the next campaign.
 - Reuse Omni-Bot goal string slots, reject incomplete external callback tables, reset reused goal properties, and avoid pending entity scans when no notification is queued.
 - Verify release asset inventories and SHA256 checksums; include the bundled SQLite notice and document unresolved Omni-Bot interface provenance.
 - Normalize CRLF before hashing `ET-COPYING.txt` so the mechanical license gate passes on a Windows checkout with `core.autocrlf` enabled.

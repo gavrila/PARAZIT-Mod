@@ -318,3 +318,39 @@ rather than endlessly restarting; an administrator must correct the rotation.
   and the approved Funny Bot settings are present in `parazit.cfg` (conversation
   chance 14, delay 2750 ms, global interval 5500 ms, profanity chance 100 /
   mode 2 / level 4 / scope 127, multilingual, memory, colored names).
+
+## Follow-up: Goldrush/GALS campaign restart, warnings audit and memory sample
+
+- Windows x86 (MSVC) clean rebuild of `qagame`, `cgame` and `ui` at the current
+  HEAD: PASS with zero `warning C`/`warning LNK` lines. Windows x64 and all
+  other platforms remain covered by the Multi-Platform CI at the exact HEAD.
+- Campaign I (`cmpgn_prz1`) restart mechanism reproduced on an isolated
+  loopback server with only the `goldrush-gals` BSP installed (extracted from
+  a third-party map PK3 for local validation only; not distributed): the
+  campaign started on `goldrush-gals` (slot 0, gametype 4), logged all nine
+  remaining slots as missing/invalid, and after a forced win completed at
+  intermission and restarted `goldrush-gals` instead of advancing. Root
+  cause: stock ET campaign looping in `ExitLevel` — with `nextcampaign`
+  empty, a finished campaign restarts at its first playable map. With nine
+  BSPs missing this degenerates to replaying Goldrush/GALS forever; the
+  production fix is installing all campaign BSPs and defining the prz1-prz10
+  `nextcampaign` chain (documented in SERVER_SETUP). The wrap is now logged
+  explicitly (`completed; no nextcampaign defined; restarting campaign at
+  goldrush-gals`) instead of silently; vote-forced transitions already
+  required `nextcampaign`. Semantics are otherwise unchanged, and the local
+  A->B campaign cycle plus checkpoint resume retest PASS with the new binary.
+- Server resource sample during the GALS retest (idle dedicated server, no
+  clients): peak working set 100,126,720 bytes, rising only to 100,372,480
+  bytes after the campaign map reload; CPU time advanced 1.08 s -> 1.14 s over
+  31 s idle and spiked to 1.78 s during the reload. No memory growth was
+  observed in this short idle run; loaded 12-bot CPU/RSS and network profiling
+  remain NOT MEASURED for 4.2.1 (see KNOWN_ISSUES).
+- Omni-Bot interface provenance follow-up: blob comparison of the 12 files in
+  `src/omnibot/common/` against ET:Legacy master `3df26b9`
+  (`vendor/Omnibot/Common/`) shows no identical file (line ratios 0.37-0.83,
+  all local files shorter), so the ET:Legacy GPLv3 vendor copy does not cover
+  these exact imports. Release provenance remains REVIEW REQUIRED, not
+  CLEARED; the runtime stays a separate external dependency.
+- Local Python suites that require a POSIX toolchain/g++ are NOT RUN on this
+  Windows host (they pass in Linux CI); configuration, licensing, Funny Bot
+  docs, hotpath, Omni-Bot stability and stability-audit suites PASS locally.

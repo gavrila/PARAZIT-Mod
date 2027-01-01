@@ -4437,6 +4437,12 @@ void ExitLevel (void) {
                     G_LogPrintf("PARAZIT campaign: no playable BSPs; transition stopped\n");
                     return;
                 }
+                // Stock ET single-campaign loop. Log it explicitly: a silent
+                // wrap looks like a restart bug (e.g. Campaign I returning to
+                // goldrush-gals when the remaining BSPs are missing and no
+                // nextcampaign rotation chain is defined).
+                G_LogPrintf("PARAZIT campaign: %s completed; no nextcampaign defined; restarting campaign at %s\n",
+                    campaign->shortname, campaign->mapnames[first]);
                 trap_Cvar_Set("g_currentCampaignMap", va("%i", first));
                 trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", campaign->mapnames[first]));
             }
