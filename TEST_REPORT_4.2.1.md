@@ -280,3 +280,41 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Real Windows/ET:Legacy/Omni-Bot 0.93, 12 bots, two map changes, 15-minute
   stability run, live CPU/RSS and exact-candidate CI/official archives remain
   NOT TESTED. Do not tag, merge, publish or deploy before gates are cleared.
+
+## Follow-up: Windows build, 12-bot Omni-Bot stability and license-gate portability
+
+- Windows x86 (MSVC 18, CMake 4.3.1) release build of `qagame`, `cgame` and `ui`
+  after the last three hardening commits (0f28a21..1e6b6de): PASS. The three
+  module DLLs were rebuilt from the exact HEAD and deployed to the isolated
+  `fs_game parazit`. Windows x64 and every other platform are covered by the
+  green Multi-Platform CI at the same HEAD.
+- GitHub Actions at the exact HEAD (`1e6b6de`): Licensing, Quick Linux, Quick
+  Mixed, Build Documentation and Build Multi-Platform all PASS.
+- Isolated 12-bot Omni-Bot 0.93 stability run on a real ET:Legacy 2.86.2
+  dedicated server plus a real client (loopback, `fs_game parazit`): 16 min
+  26 s, 35 samples at 30 s, map changes `radar -> oasis -> goldrush`, plus a
+  `map_restart` and a full server stop/restart. `omnibot_playing` remained 12
+  at every sample; server and client stayed alive; `gamename=PARAZIT-Mod` and
+  `mod_version=4.2.1`. The games log recorded 33 revive, 41 construct, 1
+  repair, 9 plant, 4 dynamite, 29 objective and 19 capture bot events. SQLite
+  `quick_check=ok` (schema v3, 24 tables, 13 users) was preserved across the
+  restart; no crash or fatal error appeared in the server console. One benign
+  startup line reports the Omni-Bot default Linux probe path failing before the
+  Windows loader succeeds; bots load and play normally. Direct
+  `omnibot_addbot`/`omnibot_removebot` RCON commands returned no explicit
+  confirmation, so the 12-bot population is verified via the mod auto-target
+  `g_parazitBotTarget 12` rather than those ad-hoc commands. Live CPU/RSS
+  sampling was not captured in this run and no performance-modifying change was
+  made (behavior preserved); optimisation claims remain unverified.
+- License gate: the mechanical check now normalises CRLF before computing the
+  `ET-COPYING.txt` blob hash, so it passes on a Windows checkout with
+  `core.autocrlf` enabled; `--release` still correctly blocks on unresolved
+  Omni-Bot provenance.
+- Omni-Bot provenance: recorded verifiable evidence — upstream `License.txt`
+  re-confirmed heading-only, the collaborator redistribution statement in
+  issue #33, and the ET:Legacy GPLv3 interface lineage. Release provenance
+  stays REVIEW REQUIRED, not CLEARED.
+- Configuration generators (`--check`) PASS (no duplicate or nonexistent CVARs),
+  and the approved Funny Bot settings are present in `parazit.cfg` (conversation
+  chance 14, delay 2750 ms, global interval 5500 ms, profanity chance 100 /
+  mode 2 / level 4 / scope 127, multilingual, memory, colored names).
