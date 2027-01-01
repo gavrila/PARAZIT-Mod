@@ -1,0 +1,51 @@
+# Licensing, credits and corresponding source
+
+PARAZIT-Mod is an independent Enemy Territory modification, with its own
+`fs_game parazit`, `PARAZIT-Mod` identity, version and www.parazit.ro URL.
+The ET: Legacy engine can be used to play it; it does not represent an official
+ET: Legacy build. We thank the original Xmod/Parazit, ET: Legacy, id Software,
+ETPub and other contributors.
+
+## Distribution terms
+
+The repository root LICENSE contains the standard GPLv3 text; LICENSES/README.md explains its scope, and the historical License.rtf is not the current combined-code license. 
+
+- Combined game code: GPLv3, with applicable Wolf ET additional terms.
+  Full text: [ET-COPYING.txt](https://github.com/gavrila/PARAZIT-Mod/blob/main/LICENSES/ET-COPYING.txt), retrieved from
+  [upstream](https://github.com/etlegacy/etlegacy/blob/master/COPYING.txt)
+  (blob ee2f635aaadd7e8f7ecaff6d4b613d7396aa0263).
+- [Historical Apache 2.0 notice](https://github.com/gavrila/PARAZIT-Mod/blob/main/LICENSES/APACHE-2.0-HISTORICAL.txt)
+  retains the prior grants and authors' copyright. Existing grants are not
+  withdrawn. See [Apache GPL compatibility](https://apache.org/licenses/GPL-compatibility.html).
+- Independent art and dependencies keep their respective licenses; do not
+  apply reserved-media restrictions to required Corresponding Source.
+- Source: https://github.com/gavrila/PARAZIT-Mod — the file SOURCE-CODE.txt
+  in binary packages identifies the build checkout and source URL.
+  Official CI additionally produces an exact Git source ZIP including build
+  and packaging scripts. Release checksums include it.
+  Local dirty-worktree packages are development-only, not exact release evidence.
+
+## Source provenance audit
+
+The following findings apply to the current 4.2.1 development revision,
+not historical binary releases.
+
+| Source area | Evidence | Status |
+| --- | --- | --- |
+| GeoIP | `g_geoip.cpp/.h` explicitly cite ET: Legacy; `GeoIP_seek_record` shares implementation; upstream credits mcwf/ETPub | Notices added; original import revision unresolved |
+| Lua | `g_lua.cpp/.h` reference ET: Legacy; upstream credits ETPub, NQ, ETPro inspiration, quad and pheno | Notices added; original import revision unresolved |
+| UI and renderer | `ui_atoms.cpp`, `ui_shared.cpp`, `cg_draw.cpp`, `cg_drawtools.cpp`, `cg_info.cpp`, `cg_view.cpp`, `cg_main.cpp`, `cg_local.h`, `cg_limbopanel.cpp`, `przac_opengl.cpp` cite upstream approaches or compatibility | Exact copied versus independent expressions require historical diff |
+| Other inherited game code | Original ET/Xmod/Parazit lineage; historical files may lack original headers | Full historical provenance audit pending |
+| Libraries and media | Independent licenses and prior asset audit | Verify license notices and distribution provenance per dependency |
+
+RELEASE SOURCE PROVENANCE STATUS: REVIEW REQUIRED
+
+This is not a declaration that all historical files, rights or binary packages
+have been independently verified. Do not mark the release audit cleared until
+the corresponding source, applicable upstream notices and independent
+dependencies have been reviewed at the exact candidate. Existing public
+historical releases need a separate remediation review; no tags were changed.
+The live server's advertised identity has not been tested here.
+
+Upstream policy: [Modding, Naming & Licensing Policy](https://github.com/etlegacy/etlegacy/wiki/Modding,-Naming-&-Licensing-Policy)
+and [AI Agent Rules Constraints](https://github.com/etlegacy/etlegacy/wiki/AI-Agent-Rules-Constraints).

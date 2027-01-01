@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PARAZIT-Mod project contributions; see LICENSE and LICENSES/ET-COPYING.txt.
+// Existing upstream notices and earlier applicable grants remain in force.
 #include "../src/bgame/parazit_snapshot_xp.h"
 #include "../src/bgame/parazit_warmup.h"
 #include "../src/bgame/parazit_private_chat.h"

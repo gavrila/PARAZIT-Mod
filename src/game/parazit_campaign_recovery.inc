@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PARAZIT-Mod project contributions; see LICENSE and LICENSES/ET-COPYING.txt.
+// Existing upstream notices and earlier applicable grants remain in force.
 // Campaign checkpoint v1: two alternating small records; a truncated write
 // leaves the other record intact. Only a deliberate startup request restores.
 namespace {

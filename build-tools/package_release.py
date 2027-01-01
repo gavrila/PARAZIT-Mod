@@ -9,6 +9,7 @@ import shutil
 import zipfile
 
 from package_ci import verify_combat_media
+from distribution_licenses import stage_notices
 from stage_server_files import ROOT, private_template, stage, version
 
 PLATFORMS = {
@@ -48,6 +49,10 @@ def main():
         target = folder / name
         shutil.copyfile(source, target)
         files.append(target)
+    notices = stage_notices(folder)
+    for path in notices.values():
+        if path not in files:
+            files.append(path)
     # 3.7.0 companion services (Discord webhook, Live Web Admin, watchdog, RCON).
     services_root = ROOT / "services" / "parazit_services"
     if services_root.is_dir():
@@ -94,6 +99,8 @@ def main():
             (ROOT / "THIRD_PARTY_NOTICES.md", "PARAZIT-THIRD-PARTY-NOTICES.md"),
         ):
             archive.write(source, "docs/" + name)
+        for name, source in notices.items():
+            archive.write(source, "docs/licenses/" + name)
         for source in modules:
             if not source.name.startswith("qagame"):
                 archive.write(source, source.name)

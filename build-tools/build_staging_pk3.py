@@ -16,6 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build-tools"))
 import package_ci
 from stage_server_files import version
+from distribution_licenses import stage_notices
+from tempfile import TemporaryDirectory
 
 
 def build(output, modules):
@@ -52,7 +54,9 @@ def build(output, modules):
     entries.append(("docs/PARAZIT-LICENSE.txt", ROOT / "LICENSE"))
     entries.append(("docs/PARAZIT-ASSET-LICENSE.txt", ROOT / "ASSET_LICENSE.txt"))
     entries.append(("docs/PARAZIT-THIRD-PARTY-NOTICES.md", ROOT / "THIRD_PARTY_NOTICES.md"))
-    with zipfile.ZipFile(output, "w") as archive:
+    with TemporaryDirectory() as temp, zipfile.ZipFile(output, "w") as archive:
+        notices = stage_notices(pathlib.Path(temp))
+        entries.extend(("docs/licenses/" + name, path) for name, path in notices.items())
         for name, source in sorted(entries):
             entry = zipfile.ZipInfo(name, (2000, 1, 1, 0, 0, 0))
             entry.create_system = 3

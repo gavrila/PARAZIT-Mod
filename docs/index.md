@@ -75,6 +75,7 @@ _generated/changelog
 :maxdepth: 1
 :caption: Development
 
+LICENSING
 BUILD_CURRENT
 BUILD
 BUILD_INSTRUCTIONS

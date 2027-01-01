@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Clarified GPLv3 combined-code licensing and preserved historical Apache grants; added upstream attribution, license package checks and exact source archive metadata.
+
 - Campaign next-map votes advance within the current campaign and skip missing
   BSPs; automatic intermission transitions share a per-map one-shot guard.
 - Campaign parsing rejects malformed/oversized definitions without corrupting

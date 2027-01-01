@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PARAZIT-Mod project contributions; see LICENSE and LICENSES/ET-COPYING.txt.
+// Existing upstream notices and earlier applicable grants remain in force.
 #ifndef PARAZIT_BRIEFING_LAYOUT_H
 #define PARAZIT_BRIEFING_LAYOUT_H
 

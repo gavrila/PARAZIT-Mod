@@ -32,7 +32,7 @@ The latest stable release remains separate.
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/badge/download-latest%20stable%20release-orange" alt="Download latest stable release"></a>
   <img src="https://img.shields.io/badge/PARAZIT--Mod-4.2.0-red" alt="Version 4.2.0">
   <img src="https://img.shields.io/badge/AI-local%20CPU%20only-2f81f7" alt="Local CPU-only AI">
-  <img src="https://img.shields.io/badge/license-Apache%202.0%20%2F%20CC%20BY%204.0-blue" alt="License">
+  <img src="https://img.shields.io/badge/license-GPLv3%20%2F%20CC%20BY%204.0-blue" alt="License">
 </p>
 
 <p align="center">
@@ -441,6 +441,17 @@ indexed in [Documentation and Wiki](#documentation-and-wiki).
 - [Changelog](CHANGELOG.md) &bull; [4.1.1 Test Report](TEST_REPORT_4.1.1.md) &bull; [Release Notes 4.1.1](docs/RELEASE_NOTES_4.1.1.md)
 - [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) (synced from the same canonical docs)
 - Previous versions: [4.1.0 validation](docs/development/4.1.0-status.md), [4.0.5 Funny Bot](docs/FUNNY_BOT.md), [4.0.4 checkpoint](docs/development/4.0.4-status.md), [4.0.0 visual overview](docs/VISUAL_OVERVIEW_4_0_0.md), [3.2.6 preserved history](docs/DEVELOPMENT_ARCHIVE.md)
+
+## Licensing and upstream attribution
+
+PARAZIT-Mod is an independent modification, incorporating code and adaptations
+from [ET: Legacy](https://github.com/etlegacy/etlegacy) and the original
+Xmod/Parazit projects. It is not an official ET: Legacy release.
+The combined game code is distributed under GPLv3 with applicable Wolf ET
+terms; earlier Apache 2.0 grants and independent media licenses are preserved.
+See [LICENSE](LICENSE), [full GPLv3 and Wolf ET terms](LICENSES/ET-COPYING.txt),
+[AUTHORS](AUTHORS), [third-party notices](THIRD_PARTY_NOTICES.md) and
+[licensing and source downloads](docs/LICENSING.md).
 
 ## Credits
 

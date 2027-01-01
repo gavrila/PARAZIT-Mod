@@ -1,5 +1,23 @@
 # Project rules
 
+## ET: Legacy naming, attribution and licensing gate
+
+- Keep `fs_game parazit`, PARAZIT-Mod version strings, own logo and URL;
+  never advertise a modified build as the official Legacy mod. Credit the
+  ET: Legacy project for adapted code.
+- Combined game code is distributed under GPLv3 with applicable Wolf ET
+  terms. Preserve Apache 2.0 grants and independent dependency/media terms.
+  Retain upstream notices verbatim, mark adaptations, and include appropriate
+  GPLv3 notices on new project source and build scripts. Record provenance.
+- Include full license texts, credits and matching Corresponding Source
+  reference with each distributed binary archive. Never use asset restrictions
+  to withhold GPL-covered source or build inputs.
+- Run `python3 build-tools/check_license_compliance.py`; release preflight
+  additionally requires the provenance/release audit to be cleared for the
+  candidate, and matching source archive and package checks. No false clearance.
+- Policy: https://www.etlegacy.com/blog/using-legacy-code-a-note-to-modders
+
+
 ## Public clan profile for every future release
 
 - Add every new bindable player command to `PARAZIT Options > Key Bindings` in the same change that introduces it. Include a descriptive label, help text and any required parameters. Preserve each player's existing keys, warn about conflicts and verify that assigning, clearing and saving the binding works after restart. Cover the menu entry in the command's regression tests.

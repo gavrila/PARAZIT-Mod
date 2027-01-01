@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PARAZIT-Mod project contributions; see LICENSE and LICENSES/ET-COPYING.txt.
+// Existing upstream notices and earlier applicable grants remain in force.
 // Original PARAZIT dossier layout, with live data only. Incorporated once by cg_loadpanel.cpp.
 #include <bgame/parazit_briefing_intel.h>
 namespace {

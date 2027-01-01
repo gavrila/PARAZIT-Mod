@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PARAZIT-Mod project contributions; see LICENSE and LICENSES/ET-COPYING.txt.
+// Existing upstream notices and earlier applicable grants remain in force.
 // Temporary editor fields; the seven archived gameplay CVARs are written only on Apply.
 #include <bgame/parazit_hud_message_rules.h>
 namespace {

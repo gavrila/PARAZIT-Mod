@@ -1,0 +1,15 @@
+name: Licensing and Mod Identity
+on:
+  pull_request:
+  push:
+    branches: [main, 'parazit-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  license-compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 build-tools/check_license_compliance.py
+      - run: python3 tests/license_compliance_test.py
