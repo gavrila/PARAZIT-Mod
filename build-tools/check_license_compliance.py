@@ -35,6 +35,14 @@ def check(release=False):
                  "src/game/g_lua.h", "src/bgame/parazit_weapon_frames.h",
                  "src/ui/parazit_hud_editor.inc", "build-tools/distribution_licenses.py"):
         require("GPL-3.0-or-later" in (ROOT / path).read_text()[:2000], f"Missing license marker: {path}")
+    for path in ("src/bgame/bg_animation.cpp", "src/game/g_main.cpp",
+                 "src/game/g_client.cpp", "src/game/g_utils.cpp", "src/bgame/q_shared.h",
+                 "src/cgame/cg_draw.cpp", "src/ui/ui_atoms.cpp"):
+        source = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        header, separator, _ = source.partition(b"*/")
+        require(bool(separator) and hashlib.sha256(header + separator).hexdigest()
+                == "052917971a3cb77b3e3832be6b621c322eee37a72c5302ef127a2c425ec1e15f",
+                f"Original Wolf ET notice missing or changed: {path}")
     if release:
         require("RELEASE SOURCE PROVENANCE STATUS: CLEARED" in
                 (ROOT / "docs/LICENSING.md").read_text(), "Historical source provenance review still required")

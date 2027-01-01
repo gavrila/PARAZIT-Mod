@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Restore full original Wolf ET copyright and license notices in six inherited game, client and UI source files; record source blob identities.
+
 - Optimize match-history retention with a composite chronological index and delete only excess rows; preserve timestamp tie ordering and prevent zero-death K/D integer overflow.
 
 - Log campaign completion explicitly when no `nextcampaign` rotation chain is

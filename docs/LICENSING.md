@@ -54,6 +54,22 @@ Wolf ET parser routines and file identification in
 (blob `1831cd293a6c93d6e80f7abc47fa0ba4ac0a64ba`). Its full original source
 notice has been restored; the precise intermediate import history remains open.
 
+The following inherited files retain matching original ET routine names or
+file-identifying comments. Their original full Wolf ET notices are restored
+without removing existing notices or changing game logic:
+
+| PARAZIT file | Original id Software source (blob SHA) |
+| --- | --- |
+| `src/game/g_main.cpp` | [g_main.c](https://github.com/id-Software/Enemy-Territory/blob/master/src/game/g_main.c) — `f672790f8335ab6a6b57a503a9f66dcbf7c4656c` |
+| `src/game/g_client.cpp` | [g_client.c](https://github.com/id-Software/Enemy-Territory/blob/master/src/game/g_client.c) — `2bfb5bf25851e3037dd920790463567b1268708d` |
+| `src/game/g_utils.cpp` | [g_utils.c](https://github.com/id-Software/Enemy-Territory/blob/master/src/game/g_utils.c) — `a81d627e72a3c8c870dd20330b39dda0f0be8410` |
+| `src/bgame/q_shared.h` | [q_shared.h](https://github.com/id-Software/Enemy-Territory/blob/master/src/game/q_shared.h) — `6e6e5d5296d82c2cd83a093b8eba5b3348106fc0` |
+| `src/cgame/cg_draw.cpp` | [cg_draw.c](https://github.com/id-Software/Enemy-Territory/blob/master/src/cgame/cg_draw.c) — `60e7d90535c4e033cac7b2b49d37fecf127b3020` |
+| `src/ui/ui_atoms.cpp` | [ui_atoms.c](https://github.com/id-Software/Enemy-Territory/blob/master/src/ui/ui_atoms.c) — `2235352dd65932a7274d489463570d8a41a0bb76` |
+
+This restores the original notices for identifiable inherited material;
+it does not establish the full intermediate Xmod/ET: Legacy import history.
+
 ### Dependency review
 
 - Lua 5.4.7: bundled `src/lua/lua.h` carries its copyright and license; distributed as LUA-COPYRIGHT.h.
