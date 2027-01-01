@@ -819,6 +819,45 @@ void Svcmd_ListCampaigns_f(void) {
 	}
 }
 
+// Explicit server-console diagnostic only: inspect the mounted filesystem
+// without executing rotation commands or modifying the active match.
+static void Svcmd_ParazitCampaignCheck(const char* filter) {
+    int campaigns = 0, maps = 0, missing = 0, invalid = 0, stranded = 0;
+    for (int i = 0; i < level.campaignCount && i < MAX_CAMPAIGNS; ++i) {
+        const auto& c = g_campaigns[i];
+        if (!(c.typeBits & (1 << GT_WOLF)) || (*filter && Q_stricmp(filter, c.shortname))) continue;
+        ++campaigns;
+        if (c.mapCount < 1 || c.mapCount > MAX_MAPS_PER_CAMPAIGN) {
+            ++invalid;
+            G_Printf("campaign=%s invalid_map_count=%d\n", c.shortname, c.mapCount);
+            continue;
+        }
+        int playable = 0;
+        for (int j = 0; j < c.mapCount; ++j) {
+            ++maps;
+            if (G_CampaignMapAvailable(c.mapnames[j])) ++playable;
+            else {
+                ++missing;
+                G_Printf("campaign=%s slot=%d missing_or_invalid_bsp=%s\n", c.shortname, j + 1, c.mapnames[j]);
+            }
+        }
+        if (!playable) ++stranded;
+        G_Printf("campaign=%s playable=%d/%d\n", c.shortname, playable, c.mapCount);
+    }
+    const bool campaignMode = g_gametype.integer == GT_WOLF_CAMPAIGN;
+    if (campaignMode) {
+        char next[MAX_STRING_CHARS] = {};
+        trap_Cvar_VariableStringBuffer("nextcampaign", next, sizeof(next));
+        if (!next[0])
+            G_Printf("nextcampaign=EMPTY: stock campaign looping may return to its first playable map\n");
+        else
+            G_Printf("nextcampaign=SET: command contents and subsequent rotation not verified\n");
+    }
+    G_Printf("PARAZIT campaign check: campaigns=%d maps=%d missing=%d invalid=%d no_playable=%d result=%s\n",
+             campaigns, maps, missing, invalid, stranded,
+             campaigns && !missing && !invalid && !stranded ? "BSP_AVAILABLE" : "CHECK_REQUIRED");
+}
+
 // ydnar: modified from maddoc sp func
 extern int FindClientByName( char *name );
 void Svcmd_RevivePlayer( char *name )
@@ -1072,6 +1111,15 @@ qboolean	ConsoleCommand( void ) {
     }
     if (!Q_stricmp(cmd, "parazit_netdiag")) {
         parazit::roadmap::printNetworkDiagnostics();
+        return qtrue;
+    }
+    if (!Q_stricmp(cmd, "parazit_campaigncheck")) {
+        char filter[MAX_TOKEN_CHARS] = {};
+        if (trap_Argc() > 2) G_Printf("Usage: parazit_campaigncheck [campaign_shortname]\n");
+        else {
+            if (trap_Argc() == 2) trap_Argv(1, filter, sizeof(filter));
+            Svcmd_ParazitCampaignCheck(filter);
+        }
         return qtrue;
     }
 	if (!Q_stricmp(cmd, "parazit_configcheck")) {

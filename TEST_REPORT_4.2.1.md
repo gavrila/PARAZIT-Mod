@@ -354,3 +354,25 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Local Python suites that require a POSIX toolchain/g++ are NOT RUN on this
   Windows host (they pass in Linux CI); configuration, licensing, Funny Bot
   docs, hotpath, Omni-Bot stability and stability-audit suites PASS locally.
+
+## Follow-up: campaign inventory, RSS and bot rotation
+
+- Native Linux x64 game/cgame/UI build and local Linux-only staging ZIP: PASS.
+  This is a development package, not a release or exact-source distribution.
+- C++ AI420 rotation rules (including exhausted history and repeated selection),
+  process diagnostics, and campaign/checkpoint engine stub tests: PASS.
+- Offline campaign inventory fixtures cover missing files, case mismatch,
+  malformed entries and positive inventory: PASS. The supplied campaign PK3
+  has ten campaigns of ten slots; only 3 of 100 exact BSP names were present
+  in that archive plus the supplied stock pak0. The remaining 97 require the
+  actual installed map packages. This is not a scan of the public/test server.
+- Existing profile values and all 616 CVARs are unchanged. Static config,
+  briefing, levelshot, funny-bot, Omni-Bot, hotpath and license suites pass
+  locally. Mock Omni-Bot bridge is tested with ASAN/UBSAN (leak detection
+  disabled because the traced execution environment cannot run LeakSanitizer).
+- Updated bot selection is bounded and retains the selected language and
+  profanity level. When all candidates are recent, the least-recent candidate
+  is used; this does not guarantee no repetition forever or live response
+  latency. Peak RSS is instrumentation, not evidence that memory leaks are fixed.
+- Live ET:Legacy and final exact-candidate platform matrix not yet verified.
+  Distribution provenance is still REVIEW REQUIRED; no release was published.

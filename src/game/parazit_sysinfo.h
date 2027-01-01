@@ -7,6 +7,9 @@ namespace parazit {
 
 struct ProcessMetrics {
     double rssMb = 0.0;
+    double peakRssMb = 0.0;
+    bool rssAvailable = false;
+    bool peakRssAvailable = false;
     double cpuPercent = 0.0;
     uint64_t processUptimeSeconds = 0;
     bool uptimeAvailable = false;

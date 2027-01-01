@@ -41,6 +41,9 @@ ProcessMetrics ReadProcessMetrics() {
         GetProcAddress(kernel32, "K32GetProcessMemoryInfo")) : nullptr;
     if (getMemory && getMemory(GetCurrentProcess(), &counters, sizeof(counters))) {
         metrics.rssMb = double(counters.WorkingSetSize) / (1024.0 * 1024.0);
+        metrics.peakRssMb = double(counters.PeakWorkingSetSize) / (1024.0 * 1024.0);
+        metrics.rssAvailable = metrics.rssMb > 0;
+        metrics.peakRssAvailable = metrics.peakRssMb > 0;
     }
     FILETIME creation{}, exitTime{}, kernel{}, user{}, now{};
     GetSystemTimeAsFileTime(&now);
@@ -80,6 +83,11 @@ ProcessMetrics ReadProcessMetrics() {
         if (line.rfind("VmRSS:", 0) == 0) {
             const uint64_t kb = ParseKbField(line.c_str(), "VmRSS:");
             metrics.rssMb = double(kb) / 1024.0;
+            metrics.rssAvailable = kb > 0;
+        } else if (line.rfind("VmHWM:", 0) == 0) {
+            const uint64_t kb = ParseKbField(line.c_str(), "VmHWM:");
+            metrics.peakRssMb = double(kb) / 1024.0;
+            metrics.peakRssAvailable = kb > 0;
         }
     }
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)

@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- Rotate existing multilingual bot replies, conversations and welcome templates through unseen or least-recent variants instead of repeating an arbitrary fallback when the catalog is exhausted.
+
+- Add read-only campaign BSP diagnostics (mounted server filesystem and offline local PK3 inventory); expose process RSS availability and OS-reported lifetime peak RSS in existing performance reports without increasing sampling frequency.
+
 - Guard Omni-Bot stale goal handles, team changes, owner and fireteam indices, and bounded name cleanup; reject invalid bot slots and terminate fixed-size external names before use.
 
 - Stream release checksums with bounded memory; verify binary archive CRCs, complete gzip streams, and exact packaged license/source notices.

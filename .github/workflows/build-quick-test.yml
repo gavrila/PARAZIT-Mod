@@ -100,6 +100,13 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Werror -pthread -Isrc/jsoncpp tests/parazit_ai_http_test.cpp src/game/parazit_ai_http.cpp src/jsoncpp/jsoncpp.cpp -lcurl -o "$RUNNER_TEMP/parazit-ai-http"
           python3 tests/parazit_ai_http_mock_test.py "$RUNNER_TEMP/parazit-ai-http"
 
+      - name: Test campaign inventory, recovery and AI catalog rotation
+        run: |
+          python3 tests/campaign_inventory_test.py
+          python3 tests/parazit_421_campaign_test.py
+          g++ -std=c++17 -Isrc tests/parazit_420_rules_test.cpp -o "$RUNNER_TEMP/parazit-420-rules"
+          "$RUNNER_TEMP/parazit-420-rules"
+
       - name: Test native bleeding bounds and stacking rules
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_bleeding_rules_test.cpp -o "$RUNNER_TEMP/parazit_bleeding_rules_test"

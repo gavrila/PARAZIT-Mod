@@ -13,6 +13,8 @@ class CampaignRecoveryTest(unittest.TestCase):
         parser = src[src.index("static bool CampaignMapToken421"):src.index("qboolean G_MapIsValidCampaignStartMap")]
         slots = src[src.index("static int G_ResolveCampaignSlot421"):src.index("extern char bigTextBuffer", src.index("static int G_ResolveCampaignSlot421"))]
         recovery = (ROOT / "src/game/parazit_campaign_recovery.inc").read_text()
+        console = (ROOT / "src/game/g_svcmds.cpp").read_text()
+        diag = console[console.index("static void Svcmd_ParazitCampaignCheck("):console.index("// ydnar: modified from maddoc sp func", console.index("static void Svcmd_ParazitCampaignCheck("))]
         stub = r'''
 #include <cassert>
 #include <cstdio>
@@ -52,7 +54,8 @@ int trap_FS_FOpenFile(const char *name,int *f,int mode) {
 void trap_FS_FCloseFile(int) {}
 void trap_FS_Read(void *dst,int n,int) {memcpy(dst,files[openFile].data(),n);}
 int trap_FS_Write(const void *src,int n,int) {files[openFile].assign((const char*)src,n);return n;}
-void G_Printf(const char*,...) {}
+std::string logOutput;
+void G_Printf(const char* fmt,...) {char buf[4096]; va_list a; va_start(a,fmt); vsnprintf(buf,sizeof buf,fmt,a);va_end(a);logOutput+=buf;}
 int Q_stricmp(const char*a,const char*b){return strcasecmp(a,b);}
 void Q_strncpyz(char*d,const char*s,int n){snprintf(d,n,"%s",s);}
 void Com_sprintf(char*d,int n,const char*f,...){va_list a;va_start(a,f);vsnprintf(d,n,f,a);va_end(a);}
@@ -65,8 +68,22 @@ void trap_SendConsoleCommand(int,const char*s){queued=s;}
 int main(){
  auto &c=g_campaigns[0]; level.campaignCount=1; c.mapCount=10; strcpy(c.shortname,"test");
  for(int i=0;i<10;i++){snprintf(c.mapnames[i],64,"map%d",i);files[std::string("maps/")+c.mapnames[i]+".bsp"]="BSP";}
+ c.typeBits=1<<GT_WOLF;
  for(int i=0;i<10;i++) assert(G_CampaignPlayableMap(&c,i)==i);
+ Svcmd_ParazitCampaignCheck("");
+ assert(logOutput.find("playable=10/10")!=std::string::npos);
+ assert(logOutput.find("nextcampaign=EMPTY")!=std::string::npos);
+ assert(logOutput.find("result=BSP_AVAILABLE")!=std::string::npos);
+ logOutput.clear();
+ Svcmd_ParazitCampaignCheck("unknown");
+ assert(logOutput.find("result=CHECK_REQUIRED")!=std::string::npos);
+ logOutput.clear();
  files.erase("maps/map4.bsp"); assert(G_CampaignPlayableMap(&c,4)==5);
+ Svcmd_ParazitCampaignCheck("TEST");
+ assert(logOutput.find("missing_or_invalid_bsp=map4")!=std::string::npos);
+ assert(logOutput.find("playable=9/10")!=std::string::npos);
+ assert(logOutput.find("result=CHECK_REQUIRED")!=std::string::npos);
+ assert(queued.empty());
  assert(!G_CampaignMapAvailable("../map0") && !G_CampaignMapAvailable("map0;quit"));
  assert(G_CampaignPlayableMap(&c,10)==-1);
  cvars["nextcampaign"]="vstr rotation2"; cvars["rotation2"]="campaign next";
@@ -103,7 +120,7 @@ int main(){
         with tempfile.TemporaryDirectory() as work:
             cpp = pathlib.Path(work) / "test.cpp"
             exe = pathlib.Path(work) / "test"
-            cpp.write_text(stub + helpers + parser + slots + recovery + test)
+            cpp.write_text(stub + helpers + parser + slots + recovery + diag + test)
             subprocess.run(["g++", "-std=c++17", str(cpp), "-o", str(exe)], check=True)
             subprocess.run([str(exe)], check=True)
 

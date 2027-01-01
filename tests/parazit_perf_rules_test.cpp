@@ -85,7 +85,8 @@ int main() {
     assert(sampler.sample(13, 103, 53) == 200);
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
     const auto real = ReadProcessMetrics();
-    assert(real.uptimeAvailable && real.cpuAvailable && real.rssMb > 0);
+    assert(real.uptimeAvailable && real.cpuAvailable && real.rssAvailable && real.rssMb > 0);
+    assert(real.peakRssAvailable && real.peakRssMb >= real.rssMb);
 #endif
     std::cout << "Performance diagnostics tests passed\n";
 }

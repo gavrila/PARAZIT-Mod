@@ -16,6 +16,7 @@
 #include <game/parazit_ai_assistant.h>
 #include <game/parazit_ai_profanity.h>
 #include <game/parazit_ai_420_content.h>
+#include <game/parazit_ai_rotation.h>
 #include <game/Client.h>
 #include <game/parazit_geoip_names.h>
 #include <game/parazit_session.h>
@@ -3688,13 +3689,14 @@ int FunnyAI420HistoryLimit() {
     if (value > 512) value = 512;
     return value;
 }
-bool FunnyAI420Recent(const std::string& text, int slot, bool welcome) {
-    if (!g_parazitAIAntiRepeat.integer) return false;
+std::size_t FunnyAI420Age(const std::string& text, int slot, bool welcome) {
+    if (!g_parazitAIAntiRepeat.integer) return parazit::ai420::Unseen;
+    std::size_t age = parazit::ai420::RecentAge(ai420GlobalHistory, text);
     if (slot >= 0 && slot < MAX_CLIENTS)
-        for (const auto& entry : ai420BotHistory[slot]) if (entry == text) return true;
-    for (const auto& entry : ai420GlobalHistory) if (entry == text) return true;
-    if (welcome) for (const auto& entry : ai420WelcomeHistory) if (entry == text) return true;
-    return false;
+        age = (std::min)(age, parazit::ai420::RecentAge(ai420BotHistory[slot], text));
+    if (welcome)
+        age = (std::min)(age, parazit::ai420::RecentAge(ai420WelcomeHistory, text));
+    return age;
 }
 void FunnyAI420Remember(const std::string& text, int slot, bool welcome) {
     if (text.empty()) return;
@@ -3718,14 +3720,13 @@ std::string FunnyAI420Reply(funny::FunnyEvent event, int botSlot, unsigned varia
     if (botSlot >= 0 && botSlot < ::level.maxclients && botSlot < MAX_CLIENTS && g_entities[botSlot].client)
         personality = static_cast<int>(FunnyPersonality(&g_entities[botSlot]));
     const auto ev = FunnyAI420Event(event);
-    for (unsigned attempt = 0; attempt < 5; ++attempt) {
-        std::string text = parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev, variant + attempt);
-        if (!FunnyAI420Recent(text, botSlot, welcome)) {
-            FunnyAI420Remember(text, botSlot, welcome);
-            return text;
-        }
-    }
-    std::string text = parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev, variant + 11u);
+    // Six profanity variants, five tails and parity: 30 seed values cover
+    // the full current catalog cycle without changing language or intensity.
+    const auto selected = parazit::ai420::LeastRecentVariant(30, [&](unsigned attempt) {
+        return FunnyAI420Age(parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev,
+            variant + attempt), botSlot, welcome);
+    });
+    std::string text = parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev, variant + selected);
     FunnyAI420Remember(text, botSlot, welcome);
     return text;
 }
@@ -4538,18 +4539,18 @@ bool FunnyTryStartConversation(int triggerBot, const char* context) {
             static_cast<unsigned>(first * 7 + second * 3);
         const auto lang = FunnyAI420Language(baseVariant);
         const int lvl = FunnyAI420Level();
-        parazit::ai420::ConversationScript420 chosen{};
-        for (int attempt = 0; attempt < 5; ++attempt) {
+        const auto candidate = [&](unsigned attempt) {
             const int idx = (((static_cast<int>(lang) * parazit::ai420::LevelCount + lvl) *
                 parazit::ai420::ContextCount + static_cast<int>(ctx)) * 5) +
-                static_cast<int>((baseVariant + static_cast<unsigned>(attempt)) % 5u);
-            chosen = parazit::ai420::GetConversation420(idx);
-            const std::string signature = chosen.lines[0] + "|" + chosen.lines[1];
-            if (!FunnyAI420Recent(signature, first, false)) {
-                FunnyAI420Remember(signature, first, false);
-                break;
-            }
-        }
+                static_cast<int>((baseVariant + attempt) % 5u);
+            return parazit::ai420::GetConversation420(idx);
+        };
+        const auto selected = parazit::ai420::LeastRecentVariant(5, [&](unsigned attempt) {
+            const auto script = candidate(attempt);
+            return FunnyAI420Age(script.lines[0] + "|" + script.lines[1], first, false);
+        });
+        const auto chosen = candidate(selected);
+        FunnyAI420Remember(chosen.lines[0] + "|" + chosen.lines[1], first, false);
         funnyConversation = FunnyConversationState{};
         funnyConversation.active = true;
         funnyConversation.speaker[0] = first;
@@ -6427,14 +6428,15 @@ bool Ai420SendWelcome(int slot) {
     facts.kills = kills;
     const unsigned variantBase = static_cast<unsigned>(FunnyPersonality(&g_entities[speaker])) +
         static_cast<unsigned>(level.time / 1000) + static_cast<unsigned>(slot);
-    std::string rendered;
-    for (int attempt = 0; attempt < 5; ++attempt) {
+    const auto candidate = [&](unsigned attempt) {
         const std::string tmpl = parazit::ai420::WelcomeTemplate(lang, vulgarityLevel, category,
-            static_cast<int>((variantBase + static_cast<unsigned>(attempt)) % 5u));
-        const std::string candidate = parazit::ai420::RenderWelcome(tmpl, facts);
-        if (!FunnyAI420Recent(candidate, speaker, true)) { rendered = candidate; break; }
-        rendered = candidate;
-    }
+            static_cast<int>((variantBase + attempt) % 5u));
+        return parazit::ai420::RenderWelcome(tmpl, facts);
+    };
+    const auto selected = parazit::ai420::LeastRecentVariant(5, [&](unsigned attempt) {
+        return FunnyAI420Age(candidate(attempt), speaker, true);
+    });
+    const auto rendered = candidate(selected);
     if (rendered.empty()) { st.welcomeDone = true; return true; }
     FunnyAI420Remember(rendered, speaker, true);
     const std::string prefix = FunnyChatColorsEnabled() ? "^3[AI]^7 " : "[AI] ";

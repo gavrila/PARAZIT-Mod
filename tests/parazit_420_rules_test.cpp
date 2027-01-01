@@ -1,6 +1,8 @@
 #include "bgame/parazit_420_rules.h"
 #include "bgame/parazit_tactical_icon_rules.h"
 #include "game/parazit_ai_420_content.h"
+#include "game/parazit_ai_rotation.h"
+#include <deque>
 #include <cassert>
 #include <string>
 int main() {
@@ -39,6 +41,21 @@ int main() {
         }
     }
     assert(SelectWelcomeCategory(true,0,false,false,0,20)==WelcomeCategory::ExperiencedPlayer);
+    std::deque<std::string> history{"old", "new", "newest"};
+    assert(RecentAge(history, "old") == 2);
+    assert(RecentAge(history, "missing") == Unseen);
+    const std::array<std::string, 4> variants{"newest", "new", "old", "missing"};
+    const auto age = [&](unsigned i) { return RecentAge(history, variants[i]); };
+    assert(LeastRecentVariant(4, age) == 3);
+    assert(LeastRecentVariant(3, age) == 2);
+    // Saturated small catalogs rotate rather than repeat the same fallback.
+    for (int i = 0; i < 20; ++i) {
+        const auto chosen = LeastRecentVariant(3, age);
+        assert(variants[chosen] != history.back());
+        history.push_back(variants[chosen]);
+        history.pop_front();
+    }
+    assert(LeastRecentVariant(4, [](unsigned) { return Unseen; }) == 0);
     WelcomeFacts facts; facts.playerName="^1Gavrila";
     assert(RenderWelcome("Hi {PLAYER_NAME}",facts).find("^1Gavrila^7")!=std::string::npos);
 }
