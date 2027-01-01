@@ -1157,11 +1157,13 @@ void CG_LoadObjectiveData( void )
 	pc_token_t token, token2;
 	int handle;
 
-	if( cg_gameType.integer == GT_WOLF_LMS ) {
-		handle = trap_PC_LoadSource( va( "maps/%s_lms.objdata", Q_strlwr(cgs.rawmapname) ) );
-	} else {
-		handle = trap_PC_LoadSource( va( "maps/%s.objdata", Q_strlwr(cgs.rawmapname) ) );
-	}
+    char map[MAX_QPATH];
+    Q_strncpyz(map,cgs.rawmapname,sizeof(map));
+    Q_strlwr(map);
+    if(cgs.gametype==GT_WOLF_LMS)
+        handle=trap_PC_LoadSource(va("maps/%s_lms.objdata",map));
+    else
+        handle=trap_PC_LoadSource(va("maps/%s.objdata",map));
 
 	if( !handle ) {
 		return;
@@ -1669,7 +1671,6 @@ static void CG_RegisterGraphics( void ) {
 
 	CG_ParseEntitiesFromString();
 
-	CG_LoadObjectiveData();
 
 	// precache status bar pics
 	CG_LoadingString( "game media" );
@@ -3311,6 +3312,9 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	} else if( cgs.gametype == GT_WOLF_STOPWATCH || cgs.gametype == GT_WOLF_LMS || cgs.gametype == GT_WOLF ) {
 		CG_LocateArena();
 	}
+
+    // Read objectives before the first loading-screen frame, independent of NCS.
+    CG_LoadObjectiveData();
 
 	CG_ClearTrails();
 	CG_ClearParticles();

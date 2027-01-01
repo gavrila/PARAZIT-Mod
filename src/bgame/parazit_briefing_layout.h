@@ -1,6 +1,9 @@
 #ifndef PARAZIT_BRIEFING_LAYOUT_H
 #define PARAZIT_BRIEFING_LAYOUT_H
 
+#include <cstring>
+#include <cstdio>
+
 // Virtual pixels; use a fixed-height 480 design and adapt to the actual
 // horizontal canvas (4:3, 16:9, ultrawide), not a stretched 640-wide screenshot.
 namespace parazit_briefing {
@@ -33,6 +36,43 @@ inline bool SafeMap(const char *name) {
               (*p >= '0' && *p <= '9') || *p == '_' || *p == '-' || *p == '.')) return false;
     }
     return true;
+}
+// Use a namespace that cannot collide with stock map TGA or shader names.
+inline void LowerMap(const char *name, char (&lower)[64]) {
+    lower[0]=0;
+    if (!SafeMap(name)) return;
+    size_t i=0;
+    for (;name[i];++i) lower[i]=(name[i]>='A'&&name[i]<='Z')?char(name[i]+'a'-'A'):name[i];
+    lower[i]=0;
+}
+template<class Register>
+inline int RegisterPreview(const char *name, Register reg, bool *modern=nullptr) {
+    if (modern) *modern=false;
+    if (!SafeMap(name)) return 0;
+    char lower[64], path[128]; LowerMap(name,lower);
+    std::snprintf(path,sizeof(path),"gfx/parazit/levelshots/%s.jpg",lower);
+    int image=reg(path);
+    if (image) { if (modern) *modern=true; return image; }
+    std::snprintf(path,sizeof(path),"levelshots/%s.jpg",name);
+    image=reg(path);
+    if (image) return image;
+    std::snprintf(path,sizeof(path),"levelshots/%s",name);
+    return reg(path);
+}
+// Flatten ET colour controls, line separators and repeated whitespace before
+// wrapping. Keep the original data untouched and avoid losing word boundaries.
+inline void CleanText(char *text) {
+    if (!text) return;
+    char *out=text;
+    bool space=true;
+    for (const unsigned char *p=reinterpret_cast<const unsigned char *>(text); *p; ++p) {
+        if (*p=='^') { if(p[1]) ++p; continue; }
+        if (*p=='\\' && (p[1]=='n'||p[1]=='r'||p[1]=='t')) { ++p; if(!space) *out++=' '; space=true; continue; }
+        if (*p=='*'||*p<=32||*p>=127) { if(!space) *out++=' '; space=true; continue; }
+        *out++=char(*p); space=false;
+    }
+    if (out>text && out[-1]==' ') --out;
+    *out=0;
 }
 inline bool CampaignSlot(int slot, int count, int max) {
     return count > 0 && count <= max && slot >= 0 && slot < count;

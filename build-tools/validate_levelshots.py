@@ -22,10 +22,12 @@ def main():
             errors.append(f"Expected {args.expected_count} files, found {len(entries)}")
         for item in entries:
             path = PurePosixPath(item.filename)
-            if (not re.fullmatch(r"levelshots/[A-Za-z0-9_.-]+\.jpg", item.filename)
+            if (not re.fullmatch(r"(?:gfx/parazit/)?levelshots/[A-Za-z0-9_.-]+\.jpg", item.filename)
                     or ".." in path.stem or item.file_size > 2_000_000):
                 errors.append(f"Unexpected or oversized entry: {item.filename}")
                 continue
+            if item.filename.startswith("gfx/parazit/") and path.name != path.name.lower():
+                errors.append(f"Noncanonical namespaced preview: {item.filename}")
             key = path.stem.casefold()
             if key in exact:
                 errors.append(f"Duplicate image: {item.filename}")

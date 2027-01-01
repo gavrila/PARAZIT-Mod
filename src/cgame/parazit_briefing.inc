@@ -1,15 +1,16 @@
 // Original PARAZIT dossier layout, with live data only. Incorporated once by cg_loadpanel.cpp.
-#include <bgame/parazit_briefing_layout.h>
+#include <bgame/parazit_briefing_intel.h>
 namespace {
 qhandle_t dossierFrame, dossierClassStrip, dossierLogo, dossierClasses[5], dossierPreview, dossierCommand;
 char dossierMap[MAX_QPATH];
+bool dossierModern;
 const char *const dossierClassNames[] = {"SOLDIER", "MEDIC", "ENGINEER", "FIELD OPS", "COVERT OPS"};
 const char *const dossierClassPaths[] = {"soldier", "medic", "engineer", "field_ops", "covert_ops"};
 
 void BriefLine(float x,float y,float width,float scale,vec4_t color,const char *value,fontInfo_t *font) {
     if (!value || !*value || width <= 0.f) return;
     char buf[1024];
-    Q_strncpyz(buf,value,sizeof(buf)); Q_CleanStr(buf);
+    Q_strncpyz(buf,value,sizeof(buf)); parazit_briefing::CleanText(buf);
     for(char *p=buf; *p; ++p) if(*p=='\n'||*p=='\r'||*p=='\t') *p=' ';
     if(CG_Text_Width_Ext(buf,scale,0,font)>width) {
         size_t n=strlen(buf);
@@ -18,20 +19,26 @@ void BriefLine(float x,float y,float width,float scale,vec4_t color,const char *
     }
     CG_Text_Paint_Ext(x,y,scale,scale,color,buf,0,0,0,font);
 }
-void BriefParagraph(float x,float y,float width,float scale,int lines,vec4_t color,const char *text) {
-    if (!text || !*text) return;
+int BriefParagraph(float x,float y,float width,float scale,int lines,vec4_t color,const char *text) {
+    if (!text || !*text || lines<=0) return 0;
     char buffer[2048];
-    Q_strncpyz(buffer,text,sizeof(buffer)); Q_CleanStr(buffer);
-    for(char *p=buffer; *p; ++p) if(*p=='*'||*p=='\r') *p='\n';
+    Q_strncpyz(buffer,text,sizeof(buffer)); parazit_briefing::CleanText(buffer);
     BG_FitTextToWidth_Ext(buffer,scale,width,sizeof(buffer),&bg_loadscreenfont2);
     char *start=buffer;
-    for(int row=0; row<lines && *start; ++row) {
+    int row=0;
+    for(; row<lines && *start; ++row) {
         char *end=strchr(start,'\n');
         if(end) *end=0;
-        BriefLine(x,y+row*11.f,width,scale,color,start,&bg_loadscreenfont2);
-        if(!end) break;
+        if(row==lines-1 && end && end[1]) {
+            char last[256];
+            Q_strncpyz(last,start,sizeof(last));
+            Q_strcat(last,sizeof(last),"..."); 
+            BriefLine(x,y+row*10.f,width,scale,color,last,&bg_loadscreenfont2);
+        } else BriefLine(x,y+row*10.f,width,scale,color,start,&bg_loadscreenfont2);
+        if(!end) return row+1;
         start=end+1;
     }
+    return row;
 }
 void BriefRegister() {
     dossierFrame=DC->registerShaderNoMip("gfx/parazit/briefing/dossier.jpg");
@@ -39,14 +46,13 @@ void BriefRegister() {
     dossierLogo=DC->registerShaderNoMip("ui/przclean/logo");
     for(int i=0;i<5;++i)
         dossierClasses[i]=DC->registerShaderNoMip(va("gfx/parazit/tactical/%s",dossierClassPaths[i]));
-    dossierMap[0]=0; dossierPreview=dossierCommand=0;
+    dossierMap[0]=0; dossierPreview=dossierCommand=0; dossierModern=false;
 }
 void BriefMap(const char *map) {
     if(!parazit_briefing::SafeMap(map)) return;
     if(!strcmp(dossierMap,map)) return;
     Q_strncpyz(dossierMap,map,sizeof(dossierMap));
-    dossierPreview=DC->registerShaderNoMip(va("levelshots/%s.jpg",map));
-    if(!dossierPreview) dossierPreview=DC->registerShaderNoMip(va("levelshots/%s",map));
+    dossierPreview=parazit_briefing::RegisterPreview(map,[](const char *path){return DC->registerShaderNoMip(path);},&dossierModern);
     if(!dossierPreview) dossierPreview=DC->registerShaderNoMip("levelshots/unknownmap");
     // Command map is separate from the photographic preview; never put
     // hypothetical objectives/spawn points over the illustrative image.
@@ -80,6 +86,7 @@ void BriefDraw() {
         && !Q_stricmp(cgs.campaignData.mapnames[slot],map);
     const arenaInfo_t *arena=cgs.arenaInfoLoaded?&cgs.arenaData:
         (slotValid?&cgs.campaignData.arenas[slot]:nullptr);
+    const auto *intel=valid?parazit_briefing::FindIntel(map):nullptr;
     const char *mapTitle=arena&&arena->longname[0]?arena->longname:(valid?map:"Awaiting map");
     Q_strncpyz(campaign,slotValid?cgs.campaignData.campaignName:"",sizeof(campaign));
     if(campaignMode && !*campaign) Q_strncpyz(campaign,Info_ValueForKey(CG_ConfigString(CS_WOLFINFO),"g_currentCampaign"),sizeof(campaign));
@@ -105,7 +112,7 @@ void BriefDraw() {
         CG_DrawPic(px+13,py+ph-side-17,side,side,dossierCommand);
         BriefLine(px+13,py+ph-5,side,.135f,ink,"COMMAND MAP",&bg_loadscreenfont2);
     }
-    BriefLine(px+3,452,pw-6,.15f,ink,mapTitle,&bg_loadscreenfont2);
+    BriefLine(px+3,452,pw-6,.15f,ink,dossierModern?mapTitle:va("%s / LEGACY PREVIEW",mapTitle),&bg_loadscreenfont2);
 
     BriefLine(r,75,content,.16f,ink,"MAP:",&bg_loadscreenfont2);
     BriefLine(r,94,content,.30f,ink,mapTitle,&bg_loadscreenfont1);
@@ -113,21 +120,46 @@ void BriefDraw() {
     BriefLine(r,119,content,.16f,ink,campaignMode?va("Campaign: %s",*campaign?campaign:"Unknown"):CG_LoadPanel_GameTypeName(cgs.gametype),&bg_loadscreenfont2);
     BriefLine(r,130,content,.15f,ink,slotValid?va("MAP %d / %d",slot+1,count):campaignMode?"Campaign rotation":"",&bg_loadscreenfont2);
     CG_FillRect(r,135,content,.65f,border);
-    const char *description=arena?(cgs.gametype==GT_WOLF_LMS?arena->lmsdescription:arena->description):nullptr;
-    BriefParagraph(r,146,content,.165f,5,ink,description&&*description?description:"Map briefing will be available when mission data loads.");
+    const char *description=nullptr;
+    if(cgs.gametype==GT_WOLF_LMS) description=arena?arena->lmsdescription:nullptr;
+    else if(intel) description=intel->description;
+    else if(*cg.objMapDescription_Neutral) description=cg.objMapDescription_Neutral;
+    else if(arena) description=arena->description;
+    BriefParagraph(r,146,content,.165f,5,ink,description&&*description?description:
+        "No scenario text supplied by this map. Use the command map to coordinate with your team.");
     CG_FillRect(r,201,content,.65f,border);
     BriefLine(r,215,content,.20f,ink,"MISSION OBJECTIVES",&bg_loadscreenfont1);
-    int shown=0; char prior[4][128]={};
-    for(int i=0; i<MAX_OID_TRIGGERS&&shown<4; ++i) {
-        char item[128]; Q_strncpyz(item,CG_ConfigString(CS_OID_TRIGGERS+i),sizeof(item));
-        Q_CleanStr(item);
-        if(!*item) continue;
-        bool duplicate=false;for(int j=0;j<shown;++j)if(!Q_stricmp(item,prior[j]))duplicate=true;
-        if(duplicate)continue;
-        Q_strncpyz(prior[shown],item,sizeof(prior[shown]));
-        BriefLine(r,229+shown*11,content,.165f,ink,va("[ ] %s",item),&bg_loadscreenfont2); ++shown;
+    int rows=0;
+    if(cgs.gametype==GT_WOLF_LMS) {
+        rows=BriefParagraph(r,228,content,.16f,4,ink,"Eliminate the opposing team and survive the round.");
+    } else if(intel && *intel->objectives) {
+        char entries[512]; Q_strncpyz(entries,intel->objectives,sizeof(entries));
+        for(char *entry=entries; *entry && rows<4;) {
+            char *end=strchr(entry,';'); if(end) *end=0;
+            rows+=BriefParagraph(r,228+rows*10.f,content,.16f,4-rows,ink,va("- %s",entry));
+            if(!end) break;
+            entry=end+1;
+        }
+    } else {
+        // Objective configstrings are delivered late by NCS. The local objdata
+        // is available before world/model registration and includes both teams.
+        for(int i=0;i<MAX_OBJECTIVES && rows<4;++i) {
+            for(int team=0;team<2 && rows<4;++team) {
+                const char *item=team?cg.objDescription_Axis[i]:cg.objDescription_Allied[i];
+                if(!*item) continue;
+                char clean[256]; Q_strncpyz(clean,item,sizeof(clean)); parazit_briefing::CleanText(clean);
+                const char *value=clean;
+                if(!Q_stricmpn(value,"Primary Objective:",18)) value+=18;
+                else if(!Q_stricmpn(value,"Secondary Objective:",20)) value+=20;
+                else if(!Q_stricmpn(value,"Objective:",10)) value+=10;
+                while(*value==' ') ++value;
+                if(*value) rows+=BriefParagraph(r,228+rows*10.f,content,.15f,4-rows,ink,
+                    va("%s: %s",team?"Axis":"Allies",value));
+            }
+        }
     }
-    if(!shown) BriefLine(r,229,content,.165f,ink,"See mission objectives after deployment.",&bg_loadscreenfont2);
+    if(!rows) BriefParagraph(r,228,content,.16f,3,ink,"Detailed objectives are not supplied in the briefing. Check the mission panel in Limbo.");
+    else BriefLine(r,270,content,.135f,ink,"Full objectives: Limbo menu",&bg_loadscreenfont2);
     CG_FillRect(r,276,content,44,paper);
     CG_DrawRect(r,276,content,44,.65f,border);
     BriefLine(r+5,288,content-10,.16f,ink,"INTEL / NOTES",&bg_loadscreenfont1);

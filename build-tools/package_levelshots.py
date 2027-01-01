@@ -7,7 +7,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "media/levelshots"
-PACKAGE_NAME = "z.prz.levelshots.4x-min.pk3"
+PACKAGE_NAME = "z.prz.levelshots.4x-briefing.pk3"
 
 def build_levelshots(target, source=SOURCE):
     source, target = Path(source), Path(target)
@@ -33,7 +33,7 @@ def build_levelshots(target, source=SOURCE):
     target.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "w") as archive:
         for name, data in sorted(payloads.items()):
-            info = zipfile.ZipInfo("levelshots/" + name, (2000, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo("gfx/parazit/levelshots/" + name.lower(), (2000, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 3
             info.external_attr = 0o100644 << 16

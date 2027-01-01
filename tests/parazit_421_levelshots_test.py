@@ -15,6 +15,7 @@ class LevelshotTests(unittest.TestCase):
         helper = src[start:src.index("bool PMVVisible()", start)]
         preamble = r'''
 #include <cassert>
+#include <bgame/parazit_briefing_layout.h>
 #include <cstdio>
 #include <cstring>
 #include <cstdarg>
@@ -34,20 +35,22 @@ qhandle_t trap_R_RegisterShaderNoMip(const char* path) {
 '''
         case = r'''
 int main() {
-    available="levelshots/radar.jpg";
-    assert(PMVLevelShot("radar")==1 && seen.size()==1);
+    available="gfx/parazit/levelshots/radar.jpg";
+    assert(PMVLevelShot("RADAR")==1 && seen.size()==1);
+    seen.clear(); available="levelshots/radar.jpg";
+    assert(PMVLevelShot("radar")==1 && seen.size()==2);
     seen.clear(); available="levelshots/radar_cc.tga";
-    assert(PMVLevelShot("radar")==1 && seen.size()==4);
+    assert(PMVLevelShot("radar")==1 && seen.size()==5);
     seen.clear(); available="menu/art/unknownmap";
     assert(PMVLevelShot("../radar")==1 && seen.size()==1);
-    seen.clear(); assert(PMVLevelShot("missing")==1 && seen.size()==5);
+    seen.clear(); assert(PMVLevelShot("missing")==1 && seen.size()==6);
 }
 '''
         with tempfile.TemporaryDirectory() as work:
             cpp = Path(work) / "preview.cpp"
             exe = Path(work) / "preview"
             cpp.write_text(preamble + helper + case)
-            subprocess.run(["g++", "-std=c++17", str(cpp), "-o", str(exe)], check=True)
+            subprocess.run(["g++", "-std=c++17", "-I", str(ROOT / "src"), str(cpp), "-o", str(exe)], check=True)
             subprocess.run([str(exe)], check=True)
 
     def test_archive_validation(self):
@@ -63,7 +66,7 @@ int main() {
             with zipfile.ZipFile(campaign, "w") as archive:
                 archive.writestr("scripts/test.campaign", 'maps "radar"')
             with zipfile.ZipFile(pk3, "w") as archive:
-                archive.writestr("levelshots/radar.jpg", data.getvalue())
+                archive.writestr("gfx/parazit/levelshots/radar.jpg", data.getvalue())
             cmd = ["python3", str(ROOT / "build-tools/validate_levelshots.py"), str(pk3),
                    "--expected-count", "1", "--campaign-pk3", str(campaign)]
             self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 0)

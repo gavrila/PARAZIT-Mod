@@ -19,8 +19,13 @@ material designation is asserted.
 Build with `python3 build-tools/package_levelshots.py`. The release packager
 includes the resulting separate PK3 in Full.zip and Levelshots.zip; the core
 client module PK3 and command-map resources do not contain the new artwork.
-Install just one copy under the mod's parazit directory. Do not retain both
-the older 112-image PK3 and the replacement 114-image PK3.
+The new package is `z.prz.levelshots.4x-briefing.pk3`. JPEG names are
+lowercased under `gfx/parazit/levelshots/`, a separate renderer namespace
+that avoids stock levelshot TGA/shader collisions. The JPEG bytes remain
+unchanged. Install the new package in the mod's `parazit` directory on the
+server and clients; remove only old copies of the optional preview package
+from that test installation (not stock or custom map PK3 files). Older
+clients do not understand the new path and must use the updated modules.
 
 The levelshots are illustrative previews only; map geometry and objectives
 are not altered.

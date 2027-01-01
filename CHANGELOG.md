@@ -13,8 +13,14 @@
 - Intermission entry is idempotent and logs major phases for crash diagnosis.
   Integer CVAR updates avoid stream allocation; initialization checks callbacks.
   This hardens a path seen in historical crash traces, not a proven root fix.
-- Map voting and campaign debriefing prefer JPEG level previews with legacy
-  fallbacks; command map shaders remain unchanged.
+- Loading, voting and map debriefing prefer the dedicated
+  `gfx/parazit/levelshots/<lowercase-map>.jpg` namespace, avoiding collisions
+  with stock TGA and shader names. Legacy fallback is marked on the dossier;
+  command maps are unchanged.
+- Mission briefing displays concise map-specific intel for 116 arenas,
+  objective summaries for 115, and early local objective data for missing
+  summaries. ET colour codes, line markers and redundant whitespace are
+  removed from the displayed text without altering original arena credits.
 - Optional levelshot artwork bundle: 114 JPEG thumbnails for all 100 campaign
   maps and 14 extra maps, distributed as a separate PK3 in the full package.
 - Tactical markers clear fulfilled low-ammo and on-fire states and suppress

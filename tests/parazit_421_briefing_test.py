@@ -13,7 +13,7 @@ class BriefingTest(unittest.TestCase):
     def test_layout_and_campaign(self):
         code = r'''
 #include <cassert>
-#include <bgame/parazit_briefing_layout.h>
+#include <bgame/parazit_briefing_intel.h>
 using namespace parazit_briefing;
 int main() {
     for (float w : {480.f,640.f,853.333f,1024.f,1600.f}) {
@@ -32,6 +32,24 @@ int main() {
     assert(SafeMap("goldrush-gals") && SafeMap("decoder_beta4"));
     assert(!SafeMap("../map") && !SafeMap("maps/foo") && !SafeMap(""));
     assert(!SafeMap(nullptr) && !SafeMap("bad\\name"));
+    assert(sizeof(catalog)/sizeof(catalog[0])==116);
+    int objectives=0;
+    for(const auto &entry:catalog) {
+        assert(SafeMap(entry.map) && FindIntel(entry.map)==&entry);
+        assert(entry.description[0] && strlen(entry.description)<180);
+        assert(!strchr(entry.description,'^') && !strchr(entry.objectives,'^'));
+        if(*entry.objectives) ++objectives;
+    }
+    assert(objectives==115);
+    assert(FindIntel("RADAR") && FindIntel("Alps_trail") && !FindIntel("../radar"));
+    assert(strstr(FindIntel("radar")->objectives,"radar boards"));
+    char text[]="^1Axis^7:  test**next ^3goal";
+    CleanText(text); assert(!strcmp(text,"Axis: test next goal"));
+    char mixed[]="First\\nsecond ^xthird";
+    CleanText(mixed); assert(!strcmp(mixed,"First second third"));
+    bool modern=false;
+    assert(RegisterPreview("RADAR",[](const char *p){return !strcmp(p,"gfx/parazit/levelshots/radar.jpg")?5:0;},&modern)==5 && modern);
+
 }
 '''
         with tempfile.TemporaryDirectory() as tmp:
@@ -58,9 +76,12 @@ int main() {
         self.assertIn("BriefDraw();", client)
         self.assertIn("CG_LocateCampaign();", main)
         self.assertIn("CG_LocateArena();", main.split("CG_LocateCampaign();", 1)[1].split("} else", 1)[0])
-        for token in ("GT_WOLF_CAMPAIGN", "CampaignSlot(", "trap_GetHunkData", "CS_OID_TRIGGERS", "PARAZIT_title", "levelshots/%s.jpg", "ui/przclean/logo"):
+        for token in ("GT_WOLF_CAMPAIGN", "CampaignSlot(", "trap_GetHunkData", "cg.objDescription_Allied", "PARAZIT_title", "RegisterPreview", "ui/przclean/logo"):
             self.assertIn(token, panel)
         self.assertIn("UI_BriefingDraw();", ui)
+        self.assertIn("RegisterPreview", ui)
+        self.assertIn("CG_LoadObjectiveData();", main.split("CG_LocateCampaign();",1)[1].split("CG_ClearTrails();",1)[0])
+        self.assertNotIn("Q_strlwr(cgs.rawmapname)", main)
         self.assertIn("PARAZIT_title", ui)
         self.assertNotIn("CS_CUSTMOTD", panel)
         self.assertNotIn("BG_PanelButtonsRender(", client.split("void CG_DrawConnectScreen(",1)[1].split("void CG_LoadPanel_RenderLoadingBar",1)[0])

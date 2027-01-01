@@ -103,3 +103,50 @@ rather than endlessly restarting; an administrator must correct the rotation.
   production load, and observed crash recurrence remain NOT TESTED for
   this change. GitHub CI must report against the new commit separately.
   No 100-restart stress test was performed.
+
+## Mission briefing text and modern preview follow-up
+
+- The maintainer's updated campaign archive contains 116 arena files and
+  ten groups of ten maps. The 116 per-map scenario summaries are newly
+  written English text derived from the supplied descriptions and public
+  factual map metadata, not copies of third-party objective files.
+- 115 maps have short mission goal summaries. Cherbourg's supplied arena
+  and available public description do not specify exact objectives; for
+  that map (and unlisted maps) the existing local .objdata is read before
+  graphics registration, and unavailable information is labeled rather than
+  fabricated. The full objective panel in Limbo is unchanged. LMS has its
+  own briefing and does not display objective-mode targets.
+- Display-only cleanup normalizes caret colour controls, stars, escaped
+  newlines, control characters and repeated whitespace before line wrapping.
+  The original PK3, mapping scripts, credits and gameplay are unchanged.
+- Reference facts for incomplete map descriptions (paraphrased):
+  https://etclan.de/map.php?m=mlb_daybreak
+  https://etclan.de/map.php?m=mlb_egypt
+  https://etclan.de/map.php?m=mlb_hotchkiss
+  https://www.etclan.de/map.php?m=flame-guards
+  https://www.etclan.de/map.php?m=lostchildren
+  https://etclan.de/map.php?m=tram_et
+  https://www.etclan.de/map.php?m=uje_01
+  https://www.et.splatterladder.eu/?idx=17123&mod=mapinfo
+  https://www.etclan.de/map.php?m=1944_huertgen_final2
+  https://etclan.de/map.php?m=alps_trail
+  https://splatterladder.eu/?idx=8942&mod=mapinfo
+  https://www.etclan.de/map.php?m=river_port
+  https://www.etclan.de/map.php?m=dingenskirchen_b2
+  https://www.moddb.com/addons/blackmoon-raid-b1
+  https://etclan.de/map.php?m=western
+  https://www.et.splatterladder.eu/?idx=3034&mod=mapinfo
+  https://fearless-assassins.com/files/file/1650-canyon-depths-final-canyon_depths_finalpk3-and-waypoints/
+- Repackaged the original 114 validated JPEGs in
+  `z.prz.levelshots.4x-briefing.pk3` under the dedicated lowercase
+  `gfx/parazit/levelshots/` path. Campaign coverage: 100/100, all 114
+  JPEGs 512x512 and SHA-256 payloads unchanged; CRC PASS. Two extra arenas
+  (facility31_b1, praetoria_m2) outside the supplied 114-art set still use
+  legacy fallback. The original OpenCode archive is unmodified.
+- Cgame/UI/debriefing GCC syntax checks PASS; briefing and levelshot
+  regression suites PASS, including lowercase lookup before legacy shaders.
+  Real ET:Legacy renderer choice, local custom map objective text and
+  screenshots remain NOT TESTED; verify on the new Windows build.
+- The dossier footer still reports the actual compiled version; the
+  development branch currently compiles as 4.2.0 until the version metadata
+  is explicitly bumped for the 4.2.1 candidate.

@@ -1,3 +1,4 @@
+#include <bgame/parazit_briefing_layout.h>
 #include <bgame/impl.h> 
 
 team_t CG_Debriefing_FindWinningTeam( void );
@@ -1861,25 +1862,16 @@ qhandle_t pmvShots[9];
 // Use photographic level previews in vote/debriefing only, never on the
 // actual command map (which still uses the original _cc/automap shaders).
 qhandle_t PMVLevelShot(const char *name) {
-    if (name && *name && strlen(name) < MAX_QPATH && !strstr(name, "..")) {
-        bool valid = true;
-        for (const unsigned char *p = reinterpret_cast<const unsigned char *>(name); *p; ++p) {
-            if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
-                  (*p >= '0' && *p <= '9') || *p == '_' || *p == '-' || *p == '.')) {
-                valid = false;
-                break;
-            }
-        }
-        if (valid) {
-            const char *formats[] = {"levelshots/%s.jpg", "levelshots/%s",
-                                     "levelshots/%s_cc.jpg", "levelshots/%s_cc.tga"};
-            for (const char *format : formats) {
-                const qhandle_t shot = trap_R_RegisterShaderNoMip(va(format, name));
-                if (shot) return shot;
-            }
-        }
+    const auto reg=[](const char *path){return trap_R_RegisterShaderNoMip(path);};
+    const qhandle_t preview=parazit_briefing::RegisterPreview(name,reg);
+    if(preview) return preview;
+    if(parazit_briefing::SafeMap(name)) {
+        const qhandle_t cc=reg(va("levelshots/%s_cc.jpg",name));
+        if(cc) return cc;
+        const qhandle_t tga=reg(va("levelshots/%s_cc.tga",name));
+        if(tga) return tga;
     }
-    return trap_R_RegisterShaderNoMip("menu/art/unknownmap");
+    return reg("menu/art/unknownmap");
 }
 
 bool PMVVisible() {

@@ -1,5 +1,5 @@
 #include <bgame/impl.h>
-#include <bgame/parazit_briefing_layout.h>
+#include <bgame/parazit_briefing_intel.h>
 
 qboolean	bg_loadscreeninited = qfalse;
 fontInfo_t	bg_loadscreenfont1;
@@ -131,11 +131,25 @@ static qboolean connect_ownerdraw;
 extern int Text_Width_Ext(const char *,float,int,fontInfo_t *);
 static qhandle_t uiBriefLogo,uiBriefPreview,uiBriefFrame;
 static char uiBriefMap[MAX_QPATH];
+static bool uiBriefModern;
 static void UI_BriefLine(float x,float y,float width,float scale,vec4_t color,const char *value,fontInfo_t *font) {
-    char text[1024]; Q_strncpyz(text,value?value:"",sizeof(text)); Q_CleanStr(text);
+    char text[1024]; Q_strncpyz(text,value?value:"",sizeof(text)); parazit_briefing::CleanText(text);
     size_t n=strlen(text);
     while(n && Text_Width_Ext(text,scale,0,font)>width) text[--n]=0;
     Text_Paint_Ext(x,y,scale,scale,color,text,0,0,0,font);
+}
+static int UI_BriefParagraph(float x,float y,float width,float scale,int lines,vec4_t color,const char *value) {
+    char text[1024]; Q_strncpyz(text,value?value:"",sizeof(text)); parazit_briefing::CleanText(text);
+    BG_FitTextToWidth_Ext(text,scale,width,sizeof(text),&bg_loadscreenfont2);
+    int row=0;
+    for(char *line=text; *line && row<lines; ++row) {
+        char *end=strchr(line,'\n');
+        if(end) *end=0;
+        UI_BriefLine(x,y+row*10.f,width,scale,color,line,&bg_loadscreenfont2);
+        if(!end) return row+1;
+        line=end+1;
+    }
+    return row;
 }
 static void UI_BriefingDraw() {
     const float screen=Cui_WideX(SCREEN_WIDTH);
@@ -151,9 +165,9 @@ static void UI_BriefingDraw() {
     const bool valid=parazit_briefing::SafeMap(map);
     if(valid&&strcmp(uiBriefMap,map)) {
         Q_strncpyz(uiBriefMap,map,sizeof(uiBriefMap));
-        uiBriefPreview=trap_R_RegisterShaderNoMip(va("levelshots/%s.jpg",map));
-        if(!uiBriefPreview) uiBriefPreview=trap_R_RegisterShaderNoMip(va("levelshots/%s",map));
+        uiBriefPreview=parazit_briefing::RegisterPreview(map,[](const char *path){return trap_R_RegisterShaderNoMip(path);},&uiBriefModern);
     }
+    if(!valid) { uiBriefMap[0]=0; uiBriefPreview=0; uiBriefModern=false; }
     trap_R_SetColor(nullptr);
     UI_FillRect(0,0,screen,480,dark);
     if(uiBriefFrame) UI_DrawHandlePic(x,0,box.width,480,uiBriefFrame);
@@ -174,6 +188,7 @@ static void UI_BriefingDraw() {
         UI_AdjustFrom640(&dx,&dy,&dw,&dh);
         trap_R_DrawStretchPic(dx,dy,dw,dh,s,t,1-s,1-t,uiBriefPreview);
     } else if(uiBriefLogo) UI_DrawHandlePic(px+pw*.2f,190,pw*.6f,pw*.3f,uiBriefLogo);
+    if(valid&&!uiBriefModern) UI_BriefLine(px+3,452,pw-6,.15f,ink,"LEGACY PREVIEW",&bg_loadscreenfont2);
     UI_BriefLine(r,75,content,.20f,ink,"CONNECTING",&bg_loadscreenfont1);
     UI_BriefLine(r,94,content,.26f,ink,valid?map:"Awaiting map",&bg_loadscreenfont1);
     UI_BriefLine(r,110,content,.165f,ink,state.servername,&bg_loadscreenfont2);
@@ -189,6 +204,22 @@ static void UI_BriefingDraw() {
     if(downloading) UI_BriefLine(r,160,content,.16f,ink,download,&bg_loadscreenfont2);
     if(*state.messageString && state.connState<CA_CONNECTED)
         UI_BriefLine(r,175,content,.15f,ink,state.messageString,&bg_loadscreenfont2);
+    if(valid && atoi(Info_ValueForKey(server,"g_gametype"))!=GT_WOLF_LMS) {
+        const auto *intel=parazit_briefing::FindIntel(map);
+        if(intel) {
+            UI_BriefParagraph(r,195,content,.16f,4,ink,intel->description);
+            UI_BriefLine(r,243,content,.20f,ink,"MISSION OBJECTIVES",&bg_loadscreenfont1);
+            char entries[512]; Q_strncpyz(entries,intel->objectives,sizeof(entries));
+            int row=0;
+            for(char *entry=entries; *entry && row<4;) {
+                char *end=strchr(entry,';'); if(end) *end=0;
+                row+=UI_BriefParagraph(r,258+row*10.f,content,.15f,4-row,ink,entry);
+                if(!end) break;
+                entry=end+1;
+            }
+            if(!row) UI_BriefParagraph(r,258,content,.16f,3,ink,"Full objectives available when mission data loads.");
+        }
+    }
     UI_BriefLine(r,397,content-40,.17f,ink,downloading?"DOWNLOADING...":"LOADING MAP...",&bg_loadscreenfont2);
     UI_FillRect(r,402,content,13,dark);
     if(downloading&&size>0) {
