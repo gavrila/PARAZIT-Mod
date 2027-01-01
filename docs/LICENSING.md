@@ -48,6 +48,12 @@ and [Lua implementation](https://github.com/jay1110/xmod/blob/dc1f6cb19c9f798fb9
 This is evidence of upstream lineage, not proof of the exact PARAZIT import revision.
 Preserve existing notices and continue tracing the original imports.
 
+The inherited animation parser (`src/bgame/bg_animation.cpp`) matches original
+Wolf ET parser routines and file identification in
+[id Software's `src/game/bg_animation.c`](https://github.com/id-Software/Enemy-Territory/blob/master/src/game/bg_animation.c)
+(blob `1831cd293a6c93d6e80f7abc47fa0ba4ac0a64ba`). Its full original source
+notice has been restored; the precise intermediate import history remains open.
+
 RELEASE SOURCE PROVENANCE STATUS: REVIEW REQUIRED
 
 This is not a declaration that all historical files, rights or binary packages

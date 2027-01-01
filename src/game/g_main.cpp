@@ -17,6 +17,8 @@
 #include <game/parazit_roadmap.h>
 #include <game/parazit_perf_rules.h>
 #include <game/parazit_ai_assistant.h>
+#include <game/parazit_runtime_safety.h>
+#include <limits>
 
 // Forward declaration for Bot_Event_EntityCreated (defined in g_etbot_interface.cpp)
 void Bot_Event_EntityCreated(gentity_t *pEnt);
@@ -1483,21 +1485,23 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 	case GAME_CLIENT_CONNECT:
 		{
 			static string msg;
-            if (arg0 >= 0 && arg0 < MAX_CLIENTS) parazit::perf::Data().clients[static_cast<size_t>(arg0)] = {};
+            if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS))
+                return reinterpret_cast<intptr_t>("Invalid client slot");
+            parazit::perf::Data().clients[static_cast<size_t>(arg0)] = {};
 			if (ClientConnect( msg, arg0, (qboolean)arg1, (qboolean)arg2 ))
 				return reinterpret_cast<intptr_t>(msg.c_str());
 			else
 				return 0;
 		}
 	case GAME_CLIENT_THINK: {
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
         const bool profiling = g_parazitPerfStats.integer != 0;
         if (profiling != parazit::perf::Data().clientSampling) {
             parazit::perf::Data().clients = {};
             parazit::perf::Data().clientSampling = profiling;
         }
         parazit::perf::Scope timing(parazit::perf::ClientThink, profiling);
-        if (profiling && arg0 >= 0 && arg0 < MAX_CLIENTS &&
-            g_clients[arg0].pers.connected == CON_CONNECTED &&
+        if (profiling && g_clients[arg0].pers.connected == CON_CONNECTED &&
             !(g_entities[arg0].r.svFlags & SVF_BOT)) {
             parazit::perf::Data().clients[static_cast<size_t>(arg0)].observe(
                 parazit::perf::Clock::now(), g_clients[arg0].ps.ping);
@@ -1506,15 +1510,19 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
         return 0;
     }
 	case GAME_CLIENT_USERINFO_CHANGED:
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
 		ClientUserinfoChanged( arg0 );
 		return 0;
 	case GAME_CLIENT_DISCONNECT:
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
 		ClientDisconnect( arg0 );
 		return 0;
 	case GAME_CLIENT_BEGIN:
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
 		ClientBegin( arg0 );
 		return 0;
 	case GAME_CLIENT_COMMAND:
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
 		ClientCommand( arg0 );
 		return 0;
 	case GAME_RUN_FRAME: {
@@ -1543,12 +1551,17 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 	case BOT_CHECKATTACKATPOS:
 		return qfalse;
 	case GAME_SNAPSHOT_CALLBACK: {
+        if (!parazit::runtime::validIndex(arg0, MAX_GENTITIES) ||
+            !parazit::runtime::validClient(arg1, level.maxclients, MAX_CLIENTS) ||
+            !g_entities[arg1].client) return qfalse;
         parazit::perf::Scope timing(parazit::perf::SnapshotCallback, g_parazitPerfStats.integer != 0);
         return G_SnapshotCallback(arg0, arg1);
     }
 	case GAME_MESSAGERECEIVED:
 		// PRZAC: Handle binary messages from clients
 		// arg0 = clientNum, arg1 = buf, arg2 = buflen, arg3 = commandTime
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS) ||
+            !arg1 || arg2 < 0 || arg2 > (std::numeric_limits<int>::max)()) return 0;
 		przac::Server::handleBinaryMessage( arg0, reinterpret_cast<const char*>(static_cast<intptr_t>(arg1)), arg2 );
 		return 0;
 	}

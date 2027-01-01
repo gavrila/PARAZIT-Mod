@@ -5204,7 +5204,9 @@ void G_ParazitAICommentatorDynamite(gentity_t* actor, int action) {
 void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
     const int modes = funny::Modes(g_parazitFunnyBots.integer);
     if (!FunnyIsBot(bot)) return;
-    auto& state = funnyRound.slots[bot->s.number];
+    const int slot = bot->s.number;
+    if (!funnyRound.Valid(slot)) return;
+    auto& state = funnyRound.slots[static_cast<std::size_t>(slot)];
     if (!(modes & (funny::CelebrationHop | funny::Gestures)) && !state.funnyFeign) return;
     if (!state.funnyFeign && !funnyRound.HasHop(bot->s.number) && state.gesture == funny::Gesture::None) return;
     auto& ps = bot->client->ps;

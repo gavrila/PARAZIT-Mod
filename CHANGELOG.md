@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- Fully initialize parsed animation condition words and commands on both 32-bit and 64-bit targets.
+
+- Bound engine client/snapshot callback indices before array access, guard Funny Bot input slots, and keep greeting expansion within the server command length limit while preserving ET color codes.
+
 - Harden local GeoIP country lookup against malformed addresses and database nodes, preserve IPv6 endpoints, and honor country-flag disablement.
 
 - Clarified GPLv3 combined-code licensing and preserved historical Apache grants; added upstream attribution, license package checks and exact source archive metadata.

@@ -58,6 +58,11 @@ jobs:
           UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_geoip_rules_test"
           g++ -std=c++17 -Wall -Wextra -Werror -Isrc tests/connection_announcement_test.cpp -o "$RUNNER_TEMP/parazit_connection_announcement_test"
           "$RUNNER_TEMP/parazit_connection_announcement_test"
+      - name: Test runtime callback bounds and greeting expansion
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_runtime_safety_test.cpp -o "$RUNNER_TEMP/parazit_runtime_safety_test"
+          ASAN_OPTIONS=halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_runtime_safety_test"
+
       - name: Test native PARAZIT combat reward rules
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_combat_rewards_test.cpp -o "$RUNNER_TEMP/parazit_combat_rewards_test"

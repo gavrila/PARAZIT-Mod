@@ -237,3 +237,23 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Actual GeoIP database, live ET:Legacy and exact-revision multiplatform CI:
   NOT TESTED at this checkpoint. Existing source provenance release blocker
   remains in effect.
+
+## Follow-up: server callbacks, greetings and animation initialization
+
+- Local Linux x86_64 release builds of qagame and cgame: PASS.
+  Previous array-index, greeting `strncat`, and animation pointer-sized
+  initialization compiler warnings no longer appear in the rebuilt files.
+- Runtime safety regression test: PASS with AddressSanitizer and Undefined
+  Behavior Sanitizer (local LeakSanitizer unavailable under process tracing;
+  leak detection disabled for this local run). Registered with CTest and CI.
+- Funny Bot rules, Funny Bot regression (6), hotpath regression (5),
+  configuration regression (7), licensing check: PASS locally.
+- Guard invalid client slots before engine callbacks, including binary
+  message lengths before narrowing. Bound greeting expansion to the engine
+  message budget; preserve ET colors and replace embedded quotes/control bytes.
+- Initialize both animation condition words and all parsed command fields,
+  regardless of pointer width. The original Wolf ET notice is restored in
+  the inherited animation parser.
+- Remaining compiler warnings, exact-candidate multiplatform CI, actual
+  animation/greeting display, runtime compatibility, and live stability
+  remain unverified. No source provenance clearance or public release.
