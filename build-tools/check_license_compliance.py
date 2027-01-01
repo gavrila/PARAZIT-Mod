@@ -20,7 +20,7 @@ def require(condition, note):
 def check(release=False):
     for name, path in NOTICES.items():
         require((ROOT / path).is_file() and (ROOT / path).stat().st_size, f"Missing: {name}")
-    terms = (ROOT / "LICENSES/ET-COPYING.txt").read_bytes()
+    terms = (ROOT / "LICENSES/ET-COPYING.txt").read_bytes().replace(b"\r\n", b"\n")
     require(hashlib.sha1(b"blob " + str(len(terms)).encode() + b"\0" + terms).hexdigest()
             == "ee2f635aaadd7e8f7ecaff6d4b613d7396aa0263", "Upstream license differs from verified blob")
     info = (ROOT / "project/info.db").read_text()
