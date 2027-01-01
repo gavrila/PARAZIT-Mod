@@ -649,3 +649,7 @@ it does not assert an exact introduction version. Unconfirmed names remain in th
 - `g_parazitTacticalIconRange`
 - `g_parazitTacticalIcons`
 - `g_parazitTacticalIconWall`
+
+## Unconfirmed / current (1)
+
+- `g_parazitDownloadFpsCap`
