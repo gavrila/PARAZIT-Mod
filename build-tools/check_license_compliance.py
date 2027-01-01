@@ -41,9 +41,46 @@ def check(release=False):
     print("License text, mod identity, selected source notices and policy checks PASS")
 
 
+def check_package_manifest(folder, required):
+    """Verify every declared release asset and reject missing, extra or altered files."""
+    manifest = folder / "SHA256SUMS.txt"
+    require(manifest.is_file(), "Missing release SHA256SUMS.txt")
+    assets = set()
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"([a-f0-9]{64})  ([^/\\]+)", line)
+        require(match, "Malformed release checksum entry")
+        digest, name = match.groups()
+        require(name not in assets and name not in (".", "..", manifest.name),
+                f"Duplicate or invalid checksum path: {name}")
+        path = folder / name
+        require(path.is_file() and not path.is_symlink(), f"Missing or invalid asset: {name}")
+        h = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                h.update(chunk)
+        require(h.hexdigest() == digest, f"Checksum mismatch: {name}")
+        assets.add(name)
+    require(set(required) <= assets, f"Missing required release assets: {set(required) - assets}")
+    actual = {p.name for p in folder.iterdir()
+              if p.is_file() and p.name.endswith((".zip", ".pk3", ".tar.gz"))}
+    require(actual == assets, "Release archive inventory differs from manifest")
+    return assets
+
+
 def check_packages(folder, expected):
     sources = list(folder.glob("PARAZIT-Mod-*-Source.zip"))
     require(len(sources) == 1, "Missing exact source archive")
+    prefix = sources[0].name.removesuffix("-Source.zip")
+    version = prefix.removeprefix("PARAZIT-Mod-")
+    from package_ci import PLATFORMS
+    required = {sources[0].name, f"parazit-{version}.pk3",
+                *(f"{prefix}-{name}.zip" for name in
+                  ("Full", "Server-Configs", "Documentation", "Levelshots",
+                   "Windows", "Android", "WebAssembly")),
+                f"{prefix}-Linux.tar.gz"}
+    required.update(f"{prefix}-{'macOS' if p == 'macos' else p.replace('/', '-')}.zip"
+                    for p in PLATFORMS)
+    check_package_manifest(folder, required)
     with zipfile.ZipFile(sources[0]) as z:
         require(z.comment == expected.encode(), "Source archive Git commit mismatch")
         prefix = "PARAZIT-Mod-source/"
@@ -68,8 +105,10 @@ def check_packages(folder, expected):
                 require(name, f"Missing source notice in {p}")
                 note = a.read(name)
         require(f"Checkout: {expected}".encode() in note, f"Source SHA mismatch in {p}")
-        for required in ("ET-COPYING.txt", "APACHE-2.0-HISTORICAL.txt", "AUTHORS"):
-            require(any(n.endswith("/" + required) for n in names), f"Missing {required} in {p}")
+        require(len(names) == len(set(names)), f"Duplicate archive paths in {p}")
+        for required in NOTICES:
+            require(any(n == required or n.endswith("/" + required) for n in names),
+                    f"Missing {required} in {p}")
     print("Exact-source and binary notice archive checks PASS")
 
 

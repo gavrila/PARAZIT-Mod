@@ -21,6 +21,7 @@ NOTICES = {
     "ASSET_LICENSE.txt": "ASSET_LICENSE.txt",
     "LICENSING.md": "docs/LICENSING.md",
     "JSONCPP-LICENSE.txt": "src/jsoncpp/LICENSE",
+    "SQLITE-PUBLIC-DOMAIN.txt": "LICENSES/SQLITE-PUBLIC-DOMAIN.txt",
     "LUA-COPYRIGHT.h": "src/lua/lua.h",
 }
 

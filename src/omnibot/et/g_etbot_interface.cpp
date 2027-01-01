@@ -50,6 +50,18 @@ struct BotEntity
 };
 
 BotEntity		m_EntityHandles[MAX_GENTITIES];
+static int pendingEntityCount = 0;
+
+// Keep the count in sync with the existing flags; avoid scanning the entire
+// entity table on frames with no pending creation notification.
+static void SetPendingEntity(int index, bool pending)
+{
+    if (!ValidEntityIndex(index) || m_EntityHandles[index].m_NewEntity == pending)
+        return;
+    m_EntityHandles[index].m_NewEntity = pending;
+    pendingEntityCount += pending ? 1 : -1;
+}
+
 
 //////////////////////////////////////////////////////////////////////////
 
@@ -126,6 +138,8 @@ void AddDeferredGoal(gentity_t *ent)
 
 	MapGoalDef &goaldef = g_DeferredGoals[g_NumDeferredGoals++];
 	MapGoalDef &goaldef2 = g_DeferredGoals[g_NumDeferredGoals++];
+    goaldef.Props.Reset();
+    goaldef2.Props.Reset();
 
 	goaldef.Props.SetString("Type","mountmg42");
 	goaldef.Props.SetEntity("Entity",HandleFromEntity(ent));
@@ -4848,7 +4862,7 @@ public:
 		}
 		else
 		{
-			memset(&_aabb, 0, sizeof(AABB));
+			_aabb = AABB{};
 		}
 	}
 
@@ -4997,6 +5011,7 @@ public:
 
 void Bot_Interface_InitHandles()
 {
+    pendingEntityCount = 0;
 	for(int i = 0; i < MAX_GENTITIES; ++i)
 	{
 		m_EntityHandles[i].m_HandleSerial = 1;
@@ -5230,14 +5245,14 @@ void Bot_Interface_Update()
 		}
 
 		//////////////////////////////////////////////////////////////////////////
-		// Register any pending entity updates.
-		for(int i = 0; i < MAX_GENTITIES; ++i)
+		// Register pending updates in the same entity order as before.
+		for(int i = 0; pendingEntityCount > 0 && i < MAX_GENTITIES; ++i)
 		{
 			if(m_EntityHandles[i].m_NewEntity && g_entities[i].inuse)
 			{
 				if(g_entities[i].think != script_mover_spawn)
 				{
-					m_EntityHandles[i].m_NewEntity = false;
+					SetPendingEntity(i, false);
 					Bot_Event_EntityCreated(&g_entities[i]);
 				}
 			}
@@ -5852,7 +5867,7 @@ void Bot_Queue_EntityCreated(gentity_t *pEnt)
 	{
 		const int iEntNum = (int)(pEnt - g_entities);
 		if(ValidEntityIndex(iEntNum))
-			m_EntityHandles[iEntNum].m_NewEntity = true;
+			SetPendingEntity(iEntNum, true);
 	}
 }
 
@@ -5862,7 +5877,7 @@ void Bot_ClearPendingEntityCreation(gentity_t *pEnt)
 	{
 		const int iEntNum = pEnt - g_entities;
 		if(iEntNum >= 0 && iEntNum < MAX_GENTITIES)
-			m_EntityHandles[iEntNum].m_NewEntity = false;
+			SetPendingEntity(iEntNum, false);
 	}
 }
 
@@ -5879,7 +5894,7 @@ void Bot_Event_EntityDeleted(gentity_t *pEnt)
 				g_BotFunctions.pfnSendGlobalEvent(MessageHelper(GAME_ENTITYDELETED, &d, sizeof(d)));
 			}
 			m_EntityHandles[iEntNum].m_Used = false;
-			m_EntityHandles[iEntNum].m_NewEntity = false;
+			SetPendingEntity(iEntNum, false);
 			while(++m_EntityHandles[iEntNum].m_HandleSerial==0) {}
 		}
 		for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)

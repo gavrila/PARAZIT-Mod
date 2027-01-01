@@ -54,6 +54,13 @@ Wolf ET parser routines and file identification in
 (blob `1831cd293a6c93d6e80f7abc47fa0ba4ac0a64ba`). Its full original source
 notice has been restored; the precise intermediate import history remains open.
 
+### Dependency review
+
+- Lua 5.4.7: bundled `src/lua/lua.h` carries its copyright and license; distributed as LUA-COPYRIGHT.h.
+- JsonCpp 1.9.5: bundled `src/jsoncpp/LICENSE` accompanies the distribution.
+- SQLite 3.47.2: bundled `src/sqlite3/sqlite3.h` disclaims copyright; the notice is also included in packages as SQLITE-PUBLIC-DOMAIN.txt.
+- Omni-Bot: the repository includes 17 interface files under `src/omnibot`, not the external bot DLL/runtime. The upstream [loader](https://github.com/jswigart/omni-bot/blob/c2f664a9b03202e78c5260ac0924b467dff558d3/Omnibot/Common/BotLoadLibrary.cpp) contains related KeyVals code. The upstream [License.txt](https://github.com/jswigart/omni-bot/blob/c2f664a9b03202e78c5260ac0924b467dff558d3/Omnibot/License.txt) (blob `4b5ea88f7a5e3d391f2a7f5ff774d0f5893a2222`) contains only a heading, not a substantive license grant. This does **not** establish permission for the integrated interface. Trace the actual ET interface import and obtain applicable terms or documented permission before clearing the release audit. The external Omni-Bot runtime stays separately installed.
+
 RELEASE SOURCE PROVENANCE STATUS: REVIEW REQUIRED
 
 This is not a declaration that all historical files, rights or binary packages

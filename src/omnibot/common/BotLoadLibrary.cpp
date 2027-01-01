@@ -1,4 +1,5 @@
 #include "BotExports.h"
+#include <cstring>
 
 #if defined WIN32 || defined _WINDOWS || defined _WIN32
 
@@ -92,7 +93,7 @@ const char *Omnibot_FixPath(const char *_path)
 {
 	const int iBufferSize = 512;
 	static char pathstr[iBufferSize] = {0};
-	Omnibot_strncpy(pathstr, _path, iBufferSize);
+	Omnibot_strncpy(pathstr, _path ? _path : "", iBufferSize);
 	pathstr[iBufferSize-1] = '\0';
 
 	// unixify the path slashes
@@ -105,11 +106,9 @@ const char *Omnibot_FixPath(const char *_path)
 	}
 
 	// trim any trailing slash
-	while(*pC == '/' && pC > pathstr)
-	{
-		*pC = '\0';
-		--pC;
-	}
+	while(pC > pathstr + 1 && pC[-1] == '/' &&
+	      !(pC == pathstr + 3 && pathstr[1] == ':'))
+		*--pC = '\0';
 	return pathstr;
 }
 
@@ -153,7 +152,8 @@ const char *OB_VA( const char* _msg, ...)
 
 	va_list list;
 	va_start(list, _msg);
-	_vsnprintf(pNextBuffer, sizeof(buffers[iCurrentBuffer].buffer), _msg, list);	
+	_vsnprintf(pNextBuffer, sizeof(buffers[iCurrentBuffer].buffer), _msg, list);
+	pNextBuffer[BUF_SIZE - 1] = '\0';	
 	va_end(list);
 
 	iCurrentBuffer = (iCurrentBuffer+1)%iNumBuffers;
@@ -188,7 +188,7 @@ void OB_ShowLastError(const char *context)
 	{
 		// Strip Newlines
 		int i = (int)strlen(pMessage)-1;
-		while(pMessage[i] == '\n' || pMessage[i] == '\r')
+		while(i >= 0 && (pMessage[i] == '\n' || pMessage[i] == '\r'))
 			pMessage[i--] = 0;
 	}
 
@@ -230,6 +230,7 @@ HINSTANCE Omnibot_LL(const char *file)
 
 eomnibot_error Omnibot_LoadLibrary(int version, const char *lib, const char *path)
 {
+    if (g_IsOmnibotLoaded) return BOT_ERROR_NONE;
 	eomnibot_error r = BOT_ERROR_NONE;
 
 #ifdef WIN32
@@ -288,7 +289,15 @@ eomnibot_error Omnibot_LoadLibrary(int version, const char *lib, const char *pat
 			r = pfnGetBotFuncs(&g_BotFunctions, sizeof(g_BotFunctions));
 			if(r == BOT_ERROR_NONE)
 			{
-				r = g_BotFunctions.pfnInitialize(g_InterfaceFunctions, version);
+                // Reject incomplete/incompatible exports before calling any callback.
+                const auto& f = g_BotFunctions;
+                if (!f.pfnInitialize || !f.pfnUpdate || !f.pfnShutdown ||
+                    !f.pfnConsoleCommand || !f.pfnSendTrigger || !f.pfnSendEvent ||
+                    !f.pfnSendGlobalEvent || !f.pfnAddGoal || !f.pfnDeleteGoal ||
+                    !f.pfnUpdateEntity)
+                    r = BOT_ERROR_BAD_INTERFACE;
+                else
+                    r = f.pfnInitialize(g_InterfaceFunctions, version);
 			}
 		}
 		g_IsOmnibotLoaded = (r == BOT_ERROR_NONE);
@@ -318,6 +327,7 @@ void Omnibot_FreeLibrary()
 	g_InterfaceFunctions = 0;
 
 	g_IsOmnibotLoaded = false;
+    g_OmnibotLibPath.clear();
 }
 
 #endif // __APPLE__
@@ -333,7 +343,10 @@ void KeyVals::Reset()
 {
 	memset(m_Key,0,sizeof(m_Key));
 	memset(m_String,0,sizeof(m_String));
-	memset(m_Value,0,sizeof(m_Value));
+	for (auto& value : m_Value) {
+        value.DataType = obUserData::dtNone;
+        value.udata = {};
+    }
 }
 bool KeyVals::SetInt(const char *_key, int _val) 
 {
@@ -353,57 +366,58 @@ bool KeyVals::SetVector(const char *_key, float _x,float _y,float _z)
 }
 bool KeyVals::SetVector(const char *_key, const float *_v)
 {
-	return SetKeyVal(_key,obUserData(_v[0],_v[1],_v[2])); 
+	return _v && SetKeyVal(_key,obUserData(_v[0],_v[1],_v[2])); 
 }
+// Keep one string buffer per key slot. Repeated updates reuse that slot,
+// including empty strings, rather than consuming a new buffer each time.
+static int FindKeySlot(const char (&keys)[KeyVals::MaxArgs][KeyVals::MaxArgLength],
+                       const char *key, bool insert)
+{
+    if (!key || !*key || std::strlen(key) >= KeyVals::MaxArgLength) return -1;
+    int freeSlot = -1;
+    for (int i = 0; i < KeyVals::MaxArgs; ++i) {
+        if (!keys[i][0]) {
+            if (freeSlot == -1) freeSlot = i;
+        } else if (!_stricmp(keys[i], key)) {
+            return i;
+        }
+    }
+    return insert ? freeSlot : -1;
+}
+
 bool KeyVals::SetString(const char *_key, const char *_value)
 {
-	_value = _value?_value:"";
-
-	for(int a = 0; a < MaxArgs; ++a)
-	{
-		// look for the first null string
-		if(m_String[a][0] == '\0')
-		{
-			Omnibot_strncpy(&m_String[a][0],_value,MaxStringLength-1);
-			return SetKeyVal(_key,obUserData(&m_String[a][0]));
-		}
-	}
-	assert(false);
-	return false;
+    const int slot = FindKeySlot(m_Key, _key, true);
+    if (slot < 0) return false;
+    if (!_value) _value = "";
+    // memmove permits setting a key to its own previously returned string.
+    const std::size_t length = std::strlen(_value);
+    const std::size_t copied = length < MaxStringLength - 1 ? length : MaxStringLength - 1;
+    std::memmove(m_String[slot], _value, copied);
+    m_String[slot][copied] = '\0';
+    if (!m_Key[slot][0])
+        Omnibot_strncpy(m_Key[slot], _key, MaxArgLength - 1);
+    m_Value[slot] = obUserData(m_String[slot]);
+    return true;
 }
 bool KeyVals::Set(const char *_key, const obUserData &_value)
 {
-	return SetKeyVal(_key,_value);
+    return SetKeyVal(_key,_value);
 }
 bool KeyVals::SetKeyVal(const char *_key, const obUserData &_ud)
 {
-	if(!_key)
-		return false;
-
-	int ifree = -1;
-	for(int i = 0; i < MaxArgs; ++i)
-	{
-		if(ifree == -1 && m_Key[i][0]==0)
-			ifree = i;
-		if(!_stricmp(m_Key[i], _key))
-		{
-			m_Value[i] = _ud;
-			return true;
-		}
-	}
-	if(ifree != -1)
-	{
-		Omnibot_strncpy(&m_Key[ifree][0],_key,MaxArgLength-1);
-		m_Value[ifree] = _ud;
-		return true;
-	}
-	return false;
+    const int slot = FindKeySlot(m_Key, _key, true);
+    if (slot < 0) return false;
+    if (!m_Key[slot][0])
+        Omnibot_strncpy(m_Key[slot], _key, MaxArgLength - 1);
+    m_Value[slot] = _ud;
+    return true;
 }
 
 bool KeyVals::GetInt(const char *_key, int &_val) const
 {
 	obUserData d;
-	if(GetKeyVal(_key,d))
+	if(GetKeyVal(_key,d) && d.IsInt())
 	{
 		_val = d.GetInt();
 		return true;
@@ -413,7 +427,7 @@ bool KeyVals::GetInt(const char *_key, int &_val) const
 bool KeyVals::GetFloat(const char *_key, float &_val) const
 {
 	obUserData d;
-	if(GetKeyVal(_key,d))
+	if(GetKeyVal(_key,d) && d.IsFloat())
 	{
 		_val = d.GetFloat();
 		return true;
@@ -423,7 +437,7 @@ bool KeyVals::GetFloat(const char *_key, float &_val) const
 bool KeyVals::GetEntity(const char *_key, GameEntity &_val) const
 {
 	obUserData d;
-	if(GetKeyVal(_key,d))
+	if(GetKeyVal(_key,d) && d.IsEntity())
 	{
 		_val = d.GetEntity();
 		return true;
@@ -433,7 +447,7 @@ bool KeyVals::GetEntity(const char *_key, GameEntity &_val) const
 bool KeyVals::GetVector(const char *_key, float &_x,float &_y,float &_z) const
 {
 	obUserData d;
-	if(GetKeyVal(_key,d))
+	if(GetKeyVal(_key,d) && d.IsVector())
 	{
 		_x = d.GetVector()[0];
 		_y = d.GetVector()[1];
@@ -444,8 +458,9 @@ bool KeyVals::GetVector(const char *_key, float &_x,float &_y,float &_z) const
 }
 bool KeyVals::GetVector(const char *_key, float *_v) const
 {
+    if (!_v) return false;
 	obUserData d;
-	if(GetKeyVal(_key,d))
+	if(GetKeyVal(_key,d) && d.IsVector())
 	{
 		_v[0] = d.GetVector()[0];
 		_v[1] = d.GetVector()[1];
@@ -457,7 +472,7 @@ bool KeyVals::GetVector(const char *_key, float *_v) const
 bool KeyVals::GetString(const char *_key, const char *&_val) const
 {
 	obUserData d;
-	if(GetKeyVal(_key,d))
+	if(GetKeyVal(_key,d) && d.IsString())
 	{
 		_val = d.GetString();
 		return true;
@@ -466,18 +481,19 @@ bool KeyVals::GetString(const char *_key, const char *&_val) const
 }
 bool KeyVals::GetKeyVal(const char *_key, obUserData &_ud) const
 {
-	for(int i = 0; i < MaxArgs; ++i)
-	{
-		if(!_stricmp(m_Key[i], _key))
-		{
-			_ud = m_Value[i];
-			return true;
-		}
-	}
-	return false;
+    const int slot = FindKeySlot(m_Key, _key, false);
+    if (slot < 0) return false;
+    _ud = m_Value[slot];
+    return true;
 }
 void KeyVals::GetKV(int _index, const char *&_key, obUserData &ud) const
 {
-	_key = m_Key[_index];
-	ud = m_Value[_index];
+    if (_index < 0 || _index >= MaxArgs) {
+        _key = "";
+        ud.DataType = obUserData::dtNone;
+        ud.udata = {};
+        return;
+    }
+    _key = m_Key[_index];
+    ud = m_Value[_index];
 }

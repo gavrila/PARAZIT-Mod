@@ -63,6 +63,9 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer tests/parazit_runtime_safety_test.cpp -o "$RUNNER_TEMP/parazit_runtime_safety_test"
           ASAN_OPTIONS=halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_runtime_safety_test"
 
+      - name: Test Omni-Bot bridge with synthetic libraries
+        run: ASAN_OPTIONS=halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 python3 tests/omnibot_bridge_runtime_test.py
+
       - name: Test native PARAZIT combat reward rules
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_combat_rewards_test.cpp -o "$RUNNER_TEMP/parazit_combat_rewards_test"

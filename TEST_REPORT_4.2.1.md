@@ -257,3 +257,26 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Remaining compiler warnings, exact-candidate multiplatform CI, actual
   animation/greeting display, runtime compatibility, and live stability
   remain unverified. No source provenance clearance or public release.
+
+## Follow-up: Omni-Bot bridge, performance, dependency and archive audit
+
+- Local Linux x86_64 build (qagame, cgame, UI): PASS; previous Omni-Bot
+  non-trivial object memset warnings no longer appear in the rebuilt files.
+- Actual bridge loader linked with synthetic ABI fixtures: PASS under ASan/UBSan
+  (local leak detection disabled due to process tracing). Invalid/missing
+  exports rejected; 20 valid mock load/unload cycles; 1,000 repeated goal
+  string updates, full table, empty strings, invalid keys/types/indices.
+  These fixtures are **not** the real Omni-Bot runtime.
+- Omni-Bot (6), hotpath (5), licensing (4) regression tests: PASS.
+  Pending entity notification scan is skipped when the count is zero;
+  no measured live FPS, memory or network improvement is claimed.
+- Linux x64 local development package: PASS, three modules, PK3,
+  blank private config and 30 loose Antirush map presets.
+  ZIP CRC and embedded SHA256 manifest verified; SQLite notice present.
+  Dirty local build explicitly marked non-release, not exact source evidence.
+- Omni-Bot upstream license placeholder does not establish interface redistribution
+  permission. Historical source provenance release gate correctly refuses
+  clearance. Lua, JsonCpp and SQLite bundled notices reviewed.
+- Real Windows/ET:Legacy/Omni-Bot 0.93, 12 bots, two map changes, 15-minute
+  stability run, live CPU/RSS and exact-candidate CI/official archives remain
+  NOT TESTED. Do not tag, merge, publish or deploy before gates are cleared.

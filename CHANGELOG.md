@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Reuse Omni-Bot goal string slots, reject incomplete external callback tables, reset reused goal properties, and avoid pending entity scans when no notification is queued.
+- Verify release asset inventories and SHA256 checksums; include the bundled SQLite notice and document unresolved Omni-Bot interface provenance.
+
 - Fully initialize parsed animation condition words and commands on both 32-bit and 64-bit targets.
 
 - Bound engine client/snapshot callback indices before array access, guard Funny Bot input slots, and keep greeting expansion within the server command length limit while preserving ET color codes.
