@@ -170,3 +170,18 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Configuration, campaign, briefing, levelshot and Funny Bot documentation
   unit regression checks pass. Runtime visuals and full client/server
   sessions are NOT TESTED in this environment.
+
+## CI regeneration correction (following commit 47e9f39)
+
+- GitHub Actions Windows MSVC and Linux quick-build logs identified a stale
+  AI knowledge include after the 4.2.1 version and public-profile changes.
+  The include has been regenerated; its source consistency test passes.
+- Documentation CI identified disagreement between the old section formatter
+  and the new version-ordered public profile. The rebuild now delegates to the
+  primary server generator; the profile and package copy remain unchanged.
+  Regenerated the CVAR audit, compiled defaults and root references.
+- Added a regression test for identical profiles from both generators and
+  linked the new version-order reference into the Sphinx navigation.
+- Local configuration, knowledge, generated-media and documentation
+  preflight regression checks pass. The full Sphinx HTML build remains
+  pending GitHub Actions (Sphinx is not installed in the local environment).

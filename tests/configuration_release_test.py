@@ -34,6 +34,14 @@ class ReleaseConfigurationTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 server.merge_profile(profile + bad, defaults)
 
+    def test_legacy_rebuild_uses_same_profile(self):
+        import rebuild_configuration as rebuild
+        config, _ = server.generate()
+        outputs, stats = rebuild.build()
+        self.assertEqual(outputs[rebuild.CFG], config)
+        self.assertEqual(outputs[ROOT / "pkg/parazit.cfg.m4"], config)
+        self.assertEqual(stats["errors"], 0)
+
     def test_public_profile_version_order(self):
         profile = (ROOT / "parazit/parazit.cfg").read_text()
         self.assertEqual(profile, server.order_profile(profile))

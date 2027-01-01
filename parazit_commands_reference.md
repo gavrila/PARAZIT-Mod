@@ -1,4 +1,4 @@
-# PARAZIT 4.2.0 command reference
+# PARAZIT 4.2.1 command reference
 
 Public Funny Commands, assistant routes, administrative and client entry points.
 Commands are public; server/admin commands remain permission-checked.
