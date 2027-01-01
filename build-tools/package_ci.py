@@ -15,6 +15,7 @@ from check_generated_combat_media import ASSETS, RESTRICTED_ASSETS
 from stage_server_files import ROOT, check_private, stage, version
 from package_levelshots import build_levelshots, PACKAGE_NAME
 from distribution_licenses import stage_notices
+from check_license_compliance import file_sha256
 
 PLATFORMS = (
     "windows-x86", "windows-x64", "linux-x86", "linux-x64", "linux-arm64",
@@ -293,7 +294,7 @@ def package():
     platform_packages.append(documentation)
     assets = sorted([pk3, full, config, source_archive, *platform_packages])
     sums = output / "SHA256SUMS.txt"
-    sums.write_text("".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+    sums.write_text("".join(f"{file_sha256(path)}  {path.name}\n"
                             for path in assets), encoding="utf-8", newline="\n")
     from check_license_compliance import check_packages
     import os

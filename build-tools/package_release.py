@@ -10,6 +10,7 @@ import zipfile
 
 from package_ci import verify_combat_media
 from distribution_licenses import stage_notices
+from check_license_compliance import file_sha256
 from stage_server_files import ROOT, private_template, stage, version
 
 PLATFORMS = {
@@ -133,7 +134,7 @@ def main():
         encoding="utf-8", newline="\n")
     files.append(install)
     checksums = folder / "SHA256SUMS.txt"
-    checksums.write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest() + "  " +
+    checksums.write_text("".join(file_sha256(p) + "  " +
                                  p.relative_to(folder).as_posix() + "\n" for p in sorted(files)) +
                          hashlib.sha256(blank_private).hexdigest() + "  server-private.cfg\n",
                          encoding="utf-8", newline="\n")
@@ -160,7 +161,7 @@ def main():
             archive.write(source, "linux-musl-x64/" + source.name)
         if musl_files:
             archive.writestr("linux-musl-x64/SHA256SUMS.txt", "".join(
-                hashlib.sha256(source.read_bytes()).hexdigest() + "  " + source.name + "\n"
+                file_sha256(source) + "  " + source.name + "\n"
                 for source in musl_files))
     with zipfile.ZipFile(pk3) as archive:
         assert archive.testzip() is None

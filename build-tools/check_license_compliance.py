@@ -4,6 +4,7 @@
 """Mechanical licensing gate; not a legal or historical provenance certification."""
 import argparse
 import hashlib
+import gzip
 from pathlib import Path
 import re
 import tarfile
@@ -49,6 +50,30 @@ def check(release=False):
     print("License text, mod identity, selected source notices and policy checks PASS")
 
 
+def file_sha256(path):
+    """Hash even the largest release archives with bounded working memory."""
+    h = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_notices(read_member, names, prefix, expected, source_archive):
+    """Compare the distributed notices to their exact checkout counterparts."""
+    note_name = prefix + "SOURCE-CODE.txt"
+    require(note_name in names, f"Missing source notice: {note_name}")
+    note = read_member(note_name)
+    require(f"Checkout: {expected}\n".encode() in note and
+            f"Source archive: {source_archive}\n".encode() in note,
+            f"Source identity mismatch: {note_name}")
+    for name, source in NOTICES.items():
+        member = prefix + name
+        require(member in names, f"Missing {member}")
+        require(read_member(member) == (ROOT / source).read_bytes(),
+                f"License notice differs from source: {member}")
+
+
 def check_package_manifest(folder, required):
     """Verify every declared release asset and reject missing, extra or altered files."""
     manifest = folder / "SHA256SUMS.txt"
@@ -62,11 +87,7 @@ def check_package_manifest(folder, required):
                 f"Duplicate or invalid checksum path: {name}")
         path = folder / name
         require(path.is_file() and not path.is_symlink(), f"Missing or invalid asset: {name}")
-        h = hashlib.sha256()
-        with path.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                h.update(chunk)
-        require(h.hexdigest() == digest, f"Checksum mismatch: {name}")
+        require(file_sha256(path) == digest, f"Checksum mismatch: {name}")
         assets.add(name)
     require(set(required) <= assets, f"Missing required release assets: {set(required) - assets}")
     actual = {p.name for p in folder.iterdir()
@@ -98,25 +119,33 @@ def check_packages(folder, expected):
         require(z.testzip() is None, "Invalid source ZIP")
     for p in [*folder.glob("parazit-*.pk3"), *folder.glob("PARAZIT-Mod-*.zip"),
               *folder.glob("PARAZIT-Mod-*.tar.gz")]:
-        if any(s in p.name for s in ("-Source.zip", "-Documentation.zip", "-Levelshots.zip")):
+        if p == sources[0]:
             continue
+        config = p.name.endswith(("-Full.zip", "-Server-Configs.zip"))
+        media_or_docs = p.name.endswith(("-Documentation.zip", "-Levelshots.zip"))
+        prefix = "parazit/" if config else "docs/licenses/"
         if p.suffix == ".gz":
-            with tarfile.open(p) as a:
+            # tarfile can stop at the tar end marker before gzip validates its
+            # trailer. Read the compressed stream through EOF as well.
+            with gzip.open(p, "rb") as stream:
+                while stream.read(1024 * 1024):
+                    pass
+            with tarfile.open(p, "r:gz") as a:
                 names = a.getnames()
-                name = next((n for n in names if n.endswith("/SOURCE-CODE.txt")), None)
-                require(name, f"Missing source notice in {p}")
-                note = a.extractfile(name).read()
+                require(len(names) == len(set(names)), f"Duplicate archive paths in {p}")
+                require(all(member.isfile() for member in a.getmembers()),
+                        f"Unexpected non-file tar member in {p}")
+                def read_member(name):
+                    with a.extractfile(name) as stream:
+                        return stream.read()
+                verify_notices(read_member, names, prefix, expected, sources[0].name)
         else:
             with zipfile.ZipFile(p) as a:
                 names = a.namelist()
-                name = next((n for n in names if n.endswith("/SOURCE-CODE.txt")), None)
-                require(name, f"Missing source notice in {p}")
-                note = a.read(name)
-        require(f"Checkout: {expected}".encode() in note, f"Source SHA mismatch in {p}")
-        require(len(names) == len(set(names)), f"Duplicate archive paths in {p}")
-        for required in NOTICES:
-            require(any(n == required or n.endswith("/" + required) for n in names),
-                    f"Missing {required} in {p}")
+                require(len(names) == len(set(names)), f"Duplicate archive paths in {p}")
+                require(a.testzip() is None, f"Invalid archive CRC: {p}")
+                if not media_or_docs:
+                    verify_notices(a.read, names, prefix, expected, sources[0].name)
     print("Exact-source and binary notice archive checks PASS")
 
 
