@@ -115,8 +115,12 @@ require(
 require(
     "campaign parser fields and mapname bounds",
     "src/game/g_utils.cpp",
-    "g_campaigns[level.campaignCount].next, s",
-    "g_campaigns[i].current = 0",
+    "g_campaignInfo_t candidate{}",
+    "Q_strncpyz(candidate.next,token.string,sizeof(candidate.next))",
+    "candidate.mapCount>=MAX_MAPS_PER_CAMPAIGN",
+    "CampaignMapToken421(map)",
+    "g_campaigns[level.campaignCount++] = candidate",
+    "c.current=0; level.currentCampaign=i",
     absent=("mapname[128], *mapnamePtr", "g_campaigns[level.campaignCount].shortname, s, sizeof(g_campaigns[level.campaignCount].next)"),
 )
 require(
