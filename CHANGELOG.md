@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Guard Omni-Bot stale goal handles, team changes, owner and fireteam indices, and bounded name cleanup; reject invalid bot slots and terminate fixed-size external names before use.
+
 - Stream release checksums with bounded memory; verify binary archive CRCs, complete gzip streams, and exact packaged license/source notices.
 
 - Restore full original Wolf ET copyright and license notices in six inherited game, client and UI source files; record source blob identities.

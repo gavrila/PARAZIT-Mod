@@ -54,6 +54,18 @@ class OmnibotStabilityTest(unittest.TestCase):
         self.assertIn("if (!g_OmniBotEnable.integer || !IsOmnibotLoaded())", self.main)
         self.assertIn('trap_DropClient(fillBot[team], "Omni-bot disabled", 0);', self.main)
 
+    def test_stale_goal_and_team_callbacks_are_bounded(self):
+        self.assertIn("if(pEnt && pEnt->inuse)", self.iface)
+        self.assertIn("if(gentity_t *source = INDEXENT(pEnt->s.otherEntityNum))", self.iface)
+        self.assertIn('Com_sprintf(buffer, sizeof(buffer), "%.247s_dropped"', self.iface)
+        self.assertIn("mbrnum < ET_FireTeamInfo::MaxMembers", self.iface)
+        self.assertIn("gentity_t *pOwner = INDEXENT(pEnt->r.ownerNum)", self.iface)
+        team = self.iface.split("obResult ChangeTeam(", 1)[1].split("obResult ChangeClass(", 1)[0]
+        self.assertLess(team.index("_client >= MAX_CLIENTS"), team.index("&g_entities[_client]"))
+        self.assertIn("!bot->client", team)
+        self.assertIn("info = obPlayerInfo();", self.iface)
+        self.assertIn("i < info.m_MaxPlayers && i < g_maxclients.integer", self.iface)
+
     def test_bot_update_and_console_bounds(self):
         self.assertIn("const int maxClients = g_maxclients.integer < MAX_CLIENTS ? g_maxclients.integer : MAX_CLIENTS;", self.iface)
         self.assertIn("args.m_NumArgs < Arguments::MaxArgs", self.iface)
