@@ -131,7 +131,7 @@ static qboolean connect_ownerdraw;
 extern int Text_Width_Ext(const char *,float,int,fontInfo_t *);
 static qhandle_t uiBriefLogo,uiBriefPreview,uiBriefFrame;
 static char uiBriefMap[MAX_QPATH];
-static bool uiBriefModern;
+static bool uiBriefModern, uiBriefGeneric;
 static void UI_BriefLine(float x,float y,float width,float scale,vec4_t color,const char *value,fontInfo_t *font) {
     char text[1024]; Q_strncpyz(text,value?value:"",sizeof(text)); parazit_briefing::CleanText(text);
     size_t n=strlen(text);
@@ -166,8 +166,10 @@ static void UI_BriefingDraw() {
     if(valid&&strcmp(uiBriefMap,map)) {
         Q_strncpyz(uiBriefMap,map,sizeof(uiBriefMap));
         uiBriefPreview=parazit_briefing::RegisterPreview(map,[](const char *path){return trap_R_RegisterShaderNoMip(path);},&uiBriefModern);
+        uiBriefGeneric=!uiBriefPreview;
+        if(uiBriefGeneric) uiBriefPreview=parazit_briefing::RegisterUnknownPreview([](const char *path){return trap_R_RegisterShaderNoMip(path);});
     }
-    if(!valid) { uiBriefMap[0]=0; uiBriefPreview=0; uiBriefModern=false; }
+    if(!valid) { uiBriefMap[0]=0; uiBriefPreview=0; uiBriefModern=uiBriefGeneric=false; }
     trap_R_SetColor(nullptr);
     UI_FillRect(0,0,screen,480,dark);
     if(uiBriefFrame) UI_DrawHandlePic(x,0,box.width,480,uiBriefFrame);
@@ -188,7 +190,7 @@ static void UI_BriefingDraw() {
         UI_AdjustFrom640(&dx,&dy,&dw,&dh);
         trap_R_DrawStretchPic(dx,dy,dw,dh,s,t,1-s,1-t,uiBriefPreview);
     } else if(uiBriefLogo) UI_DrawHandlePic(px+pw*.2f,190,pw*.6f,pw*.3f,uiBriefLogo);
-    if(valid&&!uiBriefModern) UI_BriefLine(px+3,452,pw-6,.15f,ink,"LEGACY PREVIEW",&bg_loadscreenfont2);
+    if(valid&&!uiBriefModern) UI_BriefLine(px+3,452,pw-6,.15f,ink,uiBriefGeneric?"NO MAP PREVIEW":"ORIGINAL MAP PREVIEW",&bg_loadscreenfont2);
     UI_BriefLine(r,75,content,.20f,ink,"CONNECTING",&bg_loadscreenfont1);
     UI_BriefLine(r,94,content,.26f,ink,valid?map:"Awaiting map",&bg_loadscreenfont1);
     UI_BriefLine(r,110,content,.165f,ink,state.servername,&bg_loadscreenfont2);

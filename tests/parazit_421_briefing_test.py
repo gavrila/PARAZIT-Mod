@@ -61,7 +61,7 @@ int main() {
             subprocess.run([str(binary)], check=True)
 
     def test_assets_and_integration(self):
-        for name, dimensions in (("dossier", (2048,1024)), ("classes", (1024,256))):
+        for name, dimensions in (("dossier", (2048,1024)), ("classes", (1024,256)), ("unknownmap", (1024,1024))):
             with Image.open(ROOT / f"pak/gfx/parazit/briefing/{name}.jpg") as im:
                 self.assertEqual(im.size, dimensions)
                 self.assertEqual(im.format, "JPEG")

@@ -43,10 +43,10 @@ generated assets.
 
 ## Optional map levelshot illustrations (4.2.1 development)
 
-- `media/levelshots/*.jpg`: 114 JPEG thumbnails at 512×512; 112 supplied
-  unchanged by the maintainer from the OpenCode-generated pack and two original
+- `media/levelshots/*.jpg`: 116 JPEG thumbnails at 512×512; 112 supplied
+  unchanged by the maintainer from the OpenCode-generated pack and four original
   AI-generated thematic illustrations for the missing maps `decoder_beta4`
-  and `mitchelldown`. See `media/levelshots/README.md` for provenance and
+  `mitchelldown`, `facility31_b1` and `praetoria_m2`. See `media/levelshots/README.md` for provenance and
   `media/levelshots/SHA256SUMS.txt` for per-file digests.
 - The separate PK3 contains artwork only. It does not contain original game
   map geometry or command-map resources and is not mixed into the core mod
@@ -57,7 +57,9 @@ generated assets.
 
 - `pak/gfx/parazit/briefing/dossier.jpg` (2048×1024) is original generated
   distressed canvas and parchment artwork with a mounted photograph frame and
-  map briefing stamp. The separate `classes.jpg` (1024×256) is a five-card
+  map briefing stamp, bullet marks, shell casings and PARAZIT Clan dog tags.
+  The separate `unknownmap.jpg` is a neutral original image for missing previews.
+  The separate `classes.jpg` (1024×256) is a five-card
   original sepia class illustration strip, used only during loading.
 - These replace the previous flat olive and paper textures. Existing official
   `ui/przclean/logo.tga`, approved tactical game icons and separate levelshot

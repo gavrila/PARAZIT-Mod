@@ -1,3 +1,17 @@
+## 4.2.1 development preview
+
+The [4.2.1 development candidate](https://github.com/gavrila/PARAZIT-Mod/pull/38)
+includes the original WW2 mission dossier, 116 illustrative map previews,
+cleaned objectives and a chronological, comment-free server configuration.
+The public profile uses Extreme AI language with reduced conversation frequency.
+See [validation status](TEST_REPORT_4.2.1.md) and
+[configuration version order](docs/PARAZIT_CFG_VERSION_ORDER.md).
+The artwork below is a design asset, not a live game screenshot.
+
+<img src="pak/gfx/parazit/briefing/dossier.jpg" alt="PARAZIT WW2 mission dossier artwork">
+
+The latest stable release remains separate.
+
 <p align="center">
   <img src="docs/images/4.0.0/parazit-logo.png" width="210" alt="Original PARAZIT-Clan emblem logo">
 </p>

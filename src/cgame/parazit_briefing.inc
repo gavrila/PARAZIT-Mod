@@ -3,7 +3,7 @@
 namespace {
 qhandle_t dossierFrame, dossierClassStrip, dossierLogo, dossierClasses[5], dossierPreview, dossierCommand;
 char dossierMap[MAX_QPATH];
-bool dossierModern;
+bool dossierModern, dossierGeneric;
 const char *const dossierClassNames[] = {"SOLDIER", "MEDIC", "ENGINEER", "FIELD OPS", "COVERT OPS"};
 const char *const dossierClassPaths[] = {"soldier", "medic", "engineer", "field_ops", "covert_ops"};
 
@@ -46,13 +46,15 @@ void BriefRegister() {
     dossierLogo=DC->registerShaderNoMip("ui/przclean/logo");
     for(int i=0;i<5;++i)
         dossierClasses[i]=DC->registerShaderNoMip(va("gfx/parazit/tactical/%s",dossierClassPaths[i]));
-    dossierMap[0]=0; dossierPreview=dossierCommand=0; dossierModern=false;
+    dossierMap[0]=0; dossierPreview=dossierCommand=0; dossierModern=dossierGeneric=false;
 }
 void BriefMap(const char *map) {
     if(!parazit_briefing::SafeMap(map)) return;
     if(!strcmp(dossierMap,map)) return;
     Q_strncpyz(dossierMap,map,sizeof(dossierMap));
     dossierPreview=parazit_briefing::RegisterPreview(map,[](const char *path){return DC->registerShaderNoMip(path);},&dossierModern);
+    dossierGeneric=!dossierPreview;
+    if(dossierGeneric) dossierPreview=parazit_briefing::RegisterUnknownPreview([](const char *path){return DC->registerShaderNoMip(path);});
     if(!dossierPreview) dossierPreview=DC->registerShaderNoMip("levelshots/unknownmap");
     // Command map is separate from the photographic preview; never put
     // hypothetical objectives/spawn points over the illustrative image.
@@ -112,7 +114,7 @@ void BriefDraw() {
         CG_DrawPic(px+13,py+ph-side-17,side,side,dossierCommand);
         BriefLine(px+13,py+ph-5,side,.135f,ink,"COMMAND MAP",&bg_loadscreenfont2);
     }
-    BriefLine(px+3,452,pw-6,.15f,ink,dossierModern?mapTitle:va("%s / LEGACY PREVIEW",mapTitle),&bg_loadscreenfont2);
+    BriefLine(px+3,452,pw-6,.15f,ink,dossierModern?mapTitle:va("%s / %s",mapTitle,dossierGeneric?"NO MAP PREVIEW":"ORIGINAL MAP PREVIEW"),&bg_loadscreenfont2);
 
     BriefLine(r,75,content,.16f,ink,"MAP:",&bg_loadscreenfont2);
     BriefLine(r,94,content,.30f,ink,mapTitle,&bg_loadscreenfont1);

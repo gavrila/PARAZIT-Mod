@@ -13,7 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("levelshots_pk3")
     parser.add_argument("--campaign-pk3")
-    parser.add_argument("--expected-count", type=int, default=114)
+    parser.add_argument("--expected-count", type=int, default=116)
     args = parser.parse_args()
     errors, names, exact = [], set(), set()
     with zipfile.ZipFile(args.levelshots_pk3) as archive:

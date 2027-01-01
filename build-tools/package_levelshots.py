@@ -21,7 +21,7 @@ def build_levelshots(target, source=SOURCE):
             raise ValueError(f"Invalid levelshot manifest entry: {name}")
         seen.add(name.casefold())
         manifest[name] = digest
-    if len(manifest) != 114 or set(manifest) != {p.name for p in source.glob("*.jpg")}:
+    if len(manifest) != 116 or set(manifest) != {p.name for p in source.glob("*.jpg")}:
         raise ValueError("Unexpected levelshot file set")
     payloads = {}
     for name, digest in manifest.items():

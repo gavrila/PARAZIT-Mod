@@ -150,3 +150,23 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - The dossier footer still reports the actual compiled version; the
   development branch currently compiles as 4.2.0 until the version metadata
   is explicitly bumped for the 4.2.1 candidate.
+
+
+## Current 4.2.1 development candidate
+
+- Both remaining arena previews (Facility31 and Praetoria Mission Two) are
+  original thematic illustrations based on the provided arena metadata.
+  Previous 114 JPEG payloads are preserved. No authentic screenshot claim.
+- The dossier art includes WW2 details and PARAZIT Clan tags. Unknown maps use
+  their original JPEG/TGA/shader before the neutral fallback illustration.
+- Version metadata now identifies 4.2.1 development; no Stable release.
+- The public profile has 616 unique active settings, no comments, grouped by
+  earliest observed release family. The five changed values are conversation
+  chance 15 -> 14, conversation delay 2500 -> 2750 ms, global message interval
+  5000 -> 5500 ms, legacy obscene chance 50 -> 100, legacy profanity mode
+  0 -> 2. Level 4, scope 127 and chance 100 remain configured. The global
+  cooldown allows approximately 9.1% fewer maximum messages; natural event
+  rates vary. Existing opt-outs remain.
+- Configuration, campaign, briefing, levelshot and Funny Bot documentation
+  unit regression checks pass. Runtime visuals and full client/server
+  sessions are NOT TESTED in this environment.

@@ -15,14 +15,14 @@
   This hardens a path seen in historical crash traces, not a proven root fix.
 - Loading, voting and map debriefing prefer the dedicated
   `gfx/parazit/levelshots/<lowercase-map>.jpg` namespace, avoiding collisions
-  with stock TGA and shader names. Legacy fallback is marked on the dossier;
+  with stock TGA and shader names. Original-map JPEG/TGA fallback precedes a neutral missing-preview image;
   command maps are unchanged.
 - Mission briefing displays concise map-specific intel for 116 arenas,
   objective summaries for 115, and early local objective data for missing
   summaries. ET colour codes, line markers and redundant whitespace are
   removed from the displayed text without altering original arena credits.
-- Optional levelshot artwork bundle: 114 JPEG thumbnails for all 100 campaign
-  maps and 14 extra maps, distributed as a separate PK3 in the full package.
+- Optional levelshot artwork bundle: 116 JPEG thumbnails for all 100 campaign
+  maps and 16 extra maps, distributed as a separate PK3 in the full package.
 - Tactical markers clear fulfilled low-ammo and on-fire states and suppress
   unresolved HUD overlap.
 - PRZAC heartbeat processing prioritizes overdue client heartbeats and allows
@@ -39,6 +39,11 @@
 - Alternating campaign checkpoints with optional, one-shot startup restoration.
 
 ### Modified
+
+- Public profile grouped by earliest observed release family with no comments;
+  616 settings preserved. Reduced bot chat frequency and selected the maximum
+  Extreme profanity catalog with 100% chance in the public profile.
+- Updated original WW2 dossier art and set development build metadata to 4.2.1.
 
 - Tactical marker position-only refreshes use 500 ms instead of 250 ms;
   membership changes and clear packets still use the regular evaluation cycle.

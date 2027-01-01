@@ -1,14 +1,17 @@
 # Optional PARAZIT level previews
 
 112 original JPEG payloads imported unchanged from the maintainer-supplied
-OpenCode-generated archive `z.prz.levelshots.4x-min.pk3`. The two additional
-512×512 images, `decoder_beta4.jpg` and `mitchelldown.jpg`, are original
+OpenCode-generated archive `z.prz.levelshots.4x-min.pk3`. The four additional
+512×512 images, `decoder_beta4.jpg`, `mitchelldown.jpg`, `facility31_b1.jpg` and `praetoria_m2.jpg`, are original
 AI-generated thematic illustrations, not screenshots or reproductions of
 the corresponding maps. No map files or external texture files were imported.
 
 Themes referenced from public map descriptions:
 - Decoder: https://etclan.de/map.php?m=decoder_beta4
 - Mitchell Down: https://www.gamefront.com/games/wolfenstein-enemy-territory/file/mitchell-down-et
+
+Facility31 and Praetoria Mission Two use fictional WWII scenes based on
+the maintainer-supplied arena descriptions. All 116 arena names are covered.
 
 The source archive SHA-256 before adding the two missing previews was
 `f39eec0a04224a4f574b0c7df240f16aa7b88eb499931b695f6878a8a416e849`.

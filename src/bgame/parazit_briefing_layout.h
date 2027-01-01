@@ -56,8 +56,24 @@ inline int RegisterPreview(const char *name, Register reg, bool *modern=nullptr)
     std::snprintf(path,sizeof(path),"levelshots/%s.jpg",name);
     image=reg(path);
     if (image) return image;
+    std::snprintf(path,sizeof(path),"levelshots/%s.tga",name);
+    image=reg(path);
+    if (image) return image;
     std::snprintf(path,sizeof(path),"levelshots/%s",name);
+    image=reg(path);
+    if (image || !std::strcmp(lower,name)) return image;
+    std::snprintf(path,sizeof(path),"levelshots/%s.jpg",lower);
+    image=reg(path);
+    if (image) return image;
+    std::snprintf(path,sizeof(path),"levelshots/%s.tga",lower);
+    image=reg(path);
+    if (image) return image;
+    std::snprintf(path,sizeof(path),"levelshots/%s",lower);
     return reg(path);
+}
+template<class Register>
+inline int RegisterUnknownPreview(Register reg) {
+    return reg("gfx/parazit/briefing/unknownmap.jpg");
 }
 // Flatten ET colour controls, line separators and repeated whitespace before
 // wrapping. Keep the original data untouched and avoid losing word boundaries.

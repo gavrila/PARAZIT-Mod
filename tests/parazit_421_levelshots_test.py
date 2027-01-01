@@ -39,11 +39,15 @@ int main() {
     assert(PMVLevelShot("RADAR")==1 && seen.size()==1);
     seen.clear(); available="levelshots/radar.jpg";
     assert(PMVLevelShot("radar")==1 && seen.size()==2);
+    seen.clear(); available="levelshots/radar.tga";
+    assert(PMVLevelShot("radar")==1 && seen.size()==3);
     seen.clear(); available="levelshots/radar_cc.tga";
-    assert(PMVLevelShot("radar")==1 && seen.size()==5);
+    assert(PMVLevelShot("radar")==1 && seen.size()==6);
     seen.clear(); available="menu/art/unknownmap";
-    assert(PMVLevelShot("../radar")==1 && seen.size()==1);
-    seen.clear(); assert(PMVLevelShot("missing")==1 && seen.size()==6);
+    assert(PMVLevelShot("../radar")==1 && seen.size()==2);
+    seen.clear(); assert(PMVLevelShot("missing")==1 && seen.size()==8);
+    seen.clear(); available="gfx/parazit/briefing/unknownmap.jpg";
+    assert(PMVLevelShot("missing")==1 && seen.size()==7);
 }
 '''
         with tempfile.TemporaryDirectory() as work:

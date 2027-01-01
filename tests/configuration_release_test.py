@@ -25,12 +25,31 @@ class ReleaseConfigurationTest(unittest.TestCase):
         profile = '// Keep order\nset g_Test   "7"\n'
         defaults = ['set g_test "0"', 'set g_new "1"']
         updated = server.merge_profile(profile, defaults)
-        self.assertTrue(updated.startswith(profile))
+        self.assertNotIn("//", updated)
+        self.assertIn('set g_Test   "7"', updated)
+        self.assertEqual(updated, server.order_profile(updated))
         self.assertEqual(server.active_settings(updated), {"g_test": "7", "g_new": "1"})
         self.assertEqual(server.merge_profile(updated, defaults), updated)
         for bad in ('set G_TEST "1"', 'set rconpassword "x"', 'exec private.cfg'):
             with self.assertRaises(ValueError):
                 server.merge_profile(profile + bad, defaults)
+
+    def test_public_profile_version_order(self):
+        profile = (ROOT / "parazit/parazit.cfg").read_text()
+        self.assertEqual(profile, server.order_profile(profile))
+        self.assertTrue(all(not line or line.startswith("set ") for line in profile.splitlines()))
+        self.assertEqual(server.version_order_reference(profile),
+                         (ROOT / "docs/PARAZIT_CFG_VERSION_ORDER.md").read_text())
+        values = server.active_settings(profile)
+        for key, value in {"g_parazitfunnybotconversationchance":"14",
+                           "g_parazitfunnybotconversationdelay":"2750",
+                           "g_parazitfunnybotglobalinterval":"5500",
+                           "g_parazitfunnybotprofanitychance":"100",
+                           "g_parazitaiprofanitylevel":"4",
+                           "g_parazitaiprofanitymode":"2",
+                           "g_parazitaiprofanitychance":"100",
+                           "g_parazitaiprofanityscope":"127"}.items():
+            self.assertEqual(values[key], value)
 
     def test_player_bindings(self):
         keys = set()

@@ -1871,7 +1871,8 @@ qhandle_t PMVLevelShot(const char *name) {
         const qhandle_t tga=reg(va("levelshots/%s_cc.tga",name));
         if(tga) return tga;
     }
-    return reg("menu/art/unknownmap");
+    const qhandle_t generic=parazit_briefing::RegisterUnknownPreview(reg);
+    return generic ? generic : reg("menu/art/unknownmap");
 }
 
 bool PMVVisible() {
