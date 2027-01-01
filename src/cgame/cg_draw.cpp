@@ -1501,33 +1501,16 @@ static void CG_DrawDisconnect( void ) {
 	const char		*s;
 	int			w;  // bk010215 - FIXME char message[1024];
 
-	// OSP - dont draw if a demo and we're running at a different timescale
-	if(cg.demoPlayback && cg_timescale.value != 1.0f) return;
-	
-	// ydnar: don't draw if the server is respawning
-	if( cg.serverRespawning )
-		return;
-
-	// Skip connection interrupt display when spectating a bot.
-	// Bots are server-side entities without real network connections, so the
-	// connection timeout detection is meaningless for them. After map_restart
-	// or warmup transition, there can be command timing mismatches that would
-	// incorrectly trigger this check for bots.
-	if ( cg.snap && (cg.snap->ps.pm_flags & PMF_FOLLOW) ) {
-		int spectatedClient = cg.snap->ps.clientNum;
-		if ( spectatedClient >= 0 && spectatedClient < MAX_CLIENTS &&
-		     cgs.clientinfo[spectatedClient].botSkill > 0 ) {
-			return;
-		}
-	}
-
-	// draw the phone jack if we are completely past our buffers
-	cmdNum = trap_GetCurrentCmdNumber() - CMD_BACKUP + 1;
-	trap_GetUserCmd( cmdNum, &cmd );
-	if ( cmd.serverTime <= cg.snap->ps.commandTime
-		|| cmd.serverTime > cg.time ) {	// special check for map_restart // bk 0102165 - FIXME
-		return;
-	}
+    if (!cg.snap || cg.demoPlayback || cg_paused.integer || cg.serverRespawning) return;
+    const unsigned now = static_cast<unsigned>(trap_Milliseconds());
+    const bool snapshotStalled = now - cg.parazitSnapshotArrival >= 1000u;
+    cmd.serverTime = cg.parazitAcknowledgedCommand;
+    if (!snapshotStalled) {
+        if (!cg.parazitTrackCommands || now - cg.parazitCommandProgress < 1000u) return;
+        cmdNum = trap_GetCurrentCmdNumber() - CMD_BACKUP + 1;
+        if (cmdNum < 0 || !trap_GetUserCmd(cmdNum, &cmd) ||
+            cmd.serverTime <= cg.parazitAcknowledgedCommand || cmd.serverTime > cg.time) return;
+    }
 
 	// Only log on actual disconnect indication, at most once per five seconds.
     if (!cg.demoPlayback && cg_lagometer.integer &&
@@ -6216,10 +6199,7 @@ static void CG_DrawPlayerStats( void ) {
 	}
 
 
-	if (cg.snap->ps.stats[STAT_XP] < -535)
-		str = va( "%u", cg.snap->ps.stats[STAT_XP] & 0x0000ffff );
-	else
-		str = va( "%d", cg.snap->ps.stats[STAT_XP] );
+	str = va("%d", BG_ReadParazitXP(&cg.snap->ps));
 
 	// Jaybird - Alternate Hud
 	if (cg_althud.integer == 0) {

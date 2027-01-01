@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <bgame/parazit_hud_message_rules.h>
 #include <bgame/impl.h>
+#include <bgame/parazit_warmup.h>
 #include <bgame/parazit_stability_rules.h>
 #include <game/parazit_review.h>
 #include <bgame/parazit_gamemodes.h>
@@ -739,6 +740,7 @@ vmCvar_t        g_parazitAuditLog;
 vmCvar_t        g_parazitDiscordEvents;
 vmCvar_t        g_parazitDiscordMaxRetries;
 vmCvar_t        g_parazitDiscordRateLimitMs;
+vmCvar_t        g_parazitDownloadFpsCap;
 vmCvar_t        g_parazitDiscordPrefix;
 vmCvar_t        g_parazitDiscordThreadName;
 vmCvar_t        g_parazitDiscordWebhook;
@@ -1140,6 +1142,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitDiscordEvents, "g_parazitDiscordEvents", "0", CVAR_ARCHIVE },
     { &g_parazitDiscordMaxRetries, "g_parazitDiscordMaxRetries", "3", CVAR_ARCHIVE },
     { &g_parazitDiscordRateLimitMs, "g_parazitDiscordRateLimitMs", "1200", CVAR_ARCHIVE },
+    { &g_parazitDownloadFpsCap, "g_parazitDownloadFpsCap", "500", CVAR_ARCHIVE },
     { &g_parazitDiscordPrefix, "g_parazitDiscordPrefix", "", CVAR_ARCHIVE },
     { &g_parazitDiscordThreadName, "g_parazitDiscordThreadName", "", CVAR_ARCHIVE },
     { &g_parazitDiscordWebhook, "g_parazitDiscordWebhook", "", CVAR_ARCHIVE },
@@ -2335,6 +2338,11 @@ G_RegisterCvars
 */
 void G_InitPrzacAliases();
 
+static void ParazitPublishDownloadCap() {
+    const int cap = g_parazitDownloadFpsCap.integer;
+    trap_SetConfigstring(CS_PARAZIT_DOWNLOAD_FPS, va("przdl1:%d", cap < 0 ? 0 : cap > 500 ? 500 : cap));
+}
+
 void G_RegisterCvars( void )
 {
     Cvar::init();
@@ -2371,6 +2379,7 @@ void G_RegisterCvars( void )
 
 	// OSP
 	trap_SetConfigstring(CS_SERVERTOGGLES, va("%d", level.server_settings));
+    ParazitPublishDownloadCap();
 	if(match_readypercent.integer < 1) trap_Cvar_Set("match_readypercent", "1");
 
 	if(pmove_msec.integer < 8) {
@@ -2397,6 +2406,9 @@ void G_UpdateCvars( void )
 	bool chargetimechanged = false;
 	bool parazitChanged     = false;
 
+    const int previousDownloadCap = g_parazitDownloadFpsCap.integer;
+    trap_Cvar_Update(&g_parazitDownloadFpsCap);
+    if (previousDownloadCap != g_parazitDownloadFpsCap.integer) ParazitPublishDownloadCap();
     Cvar::update();
 
     const list<Cvar*>& vars = Cvar::getUpdateList();
@@ -4998,22 +5010,26 @@ void CheckWolfMP() {
               (level.numPlayingClients >= match_minplayers.integer &&
                level.lastRestartTime + 1000 < level.time && G_readyMatchState()))
             {
-                const int delay = (cvars::g_warmup.ivalue < 1) ? 0 : cvars::g_warmup.ivalue;
-
-                level.warmupEndTime = level.time + (delay * 1000);
+                level.warmupEndTime = 0;
+                level.nextWarmupRestartTime = 0;
                 cvars::gameState.set( GS_WARMUP_COUNTDOWN );
-                trap_SetConfigstring( CS_WARMUP, va( "%i", level.warmupEndTime ));
             }
         }
 
         // if the warmup time has counted down, restart
         if(cvars::gameState.ivalue == GS_WARMUP_COUNTDOWN) {
-            if(level.time > level.warmupEndTime) {
-                level.warmupEndTime += 10000;
-                trap_Cvar_Set( "g_restarted", "1" );
-                trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
-                level.restarted = qtrue;
-                return;
+            if (!level.warmupEndTime ||
+                level.warmupModificationCount != cvars::g_warmup.modificationCount) {
+                level.warmupModificationCount = cvars::g_warmup.modificationCount;
+                level.warmupEndTime = parazit::warmup::deadline(level.time, cvars::g_warmup.ivalue);
+                level.nextWarmupRestartTime = 0;
+                trap_SetConfigstring(CS_WARMUP, va("%i", level.warmupEndTime));
+            }
+            if (parazit::warmup::due(level.time, level.warmupEndTime, level.nextWarmupRestartTime)) {
+                level.nextWarmupRestartTime = parazit::warmup::retry(level.time);
+                trap_Cvar_Set("g_restarted", "1");
+                trap_SendConsoleCommand(EXEC_APPEND, "map_restart 0\n");
+                // Do not freeze G_RunFrame if the engine rejects this command.
             }
         }
     }

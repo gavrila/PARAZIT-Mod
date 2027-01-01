@@ -3177,6 +3177,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	memset( cg_items, 0, sizeof(cg_items) );
 	memset( cg_weapons, 0, sizeof(cg_weapons) );
 	CG_ResetArsenalWeaponMedia();
+    CG_ClearParazitAnimModels();
 	memset( &cgs, 0, sizeof( cgs ) );
 	memset( &cg, 0, sizeof( cg ) );
 	memset( cg_entities, 0, sizeof(cg_entities) );
@@ -3530,6 +3531,11 @@ void CG_Shutdown( void ) {
 	if (parazit::g_serverCommandsHandler) {
 		parazit::g_serverCommandsHandler.reset();
 	}
+
+    CG_ClearParazitAnimModels();
+    CG_ClearParazitSoundScripts();
+    CG_ClearParazitVoiceChats();
+    CG_FreeParazitPolyBuffers();
 
     // Restore rate
     if (cg_savedRate.integer) {

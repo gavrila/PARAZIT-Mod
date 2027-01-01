@@ -376,7 +376,8 @@ extern const unsigned int aReinfSeeds[MAX_REINFSEEDS];
 // Indices 34-35 unused
 #define CS_INTERMISSION_START_TIME		36		//
 // CS_ENDGAME_STATS, CS_CHARGETIMES, CS_FILTERCAMS moved to RPCS ("xcs e/c/f")
-// Indices 37-39 unused
+#define CS_PARAZIT_DOWNLOAD_FPS 37       // optional PRZ HTTP download limit
+// Indices 38-39 unused
 
 #define CS_AVAILABLESTRIKES				40
 
@@ -834,6 +835,8 @@ typedef enum {
 	STAT_XP,						// Gordon: "realtime" version of xp that doesnt need to go thru the scoreboard
 	STAT_PARAZIT_ARSENAL,			// Server-owned logical ID of the carried arsenal weapon.
 	STAT_PARAZIT_SCOPE,				// Predicted aim state for the scoped rifle carrier.
+	STAT_PARAZIT_XP_HIGH,
+	STAT_PARAZIT_XP_FORMAT,
 } statIndex_t;
 
 #ifdef __cplusplus
@@ -841,6 +844,18 @@ static_assert(STAT_PARAZIT_ARSENAL == 9 && STAT_PARAZIT_ARSENAL < MAX_STATS,
               "Arsenal metadata must fit the existing player-state stats array");
 static_assert(STAT_PARAZIT_SCOPE == 10 && STAT_PARAZIT_SCOPE < MAX_STATS,
               "Scope state must fit the existing player-state stats array");
+static_assert(STAT_PARAZIT_XP_HIGH == 11 && STAT_PARAZIT_XP_FORMAT == 12 &&
+              STAT_PARAZIT_XP_FORMAT < MAX_STATS, "Extended XP must fit existing stats");
+#include "parazit_snapshot_xp.h"
+inline void BG_StoreParazitXP(playerState_t* ps, int xp) {
+    ps->stats[STAT_XP] = xp; // Keep existing server-side script/bot API intact.
+    ps->stats[STAT_PARAZIT_XP_HIGH] = parazit::snapshotxp::highWord(xp);
+    ps->stats[STAT_PARAZIT_XP_FORMAT] = parazit::snapshotxp::format;
+}
+inline int BG_ReadParazitXP(const playerState_t* ps) {
+    return parazit::snapshotxp::decode(ps->stats[STAT_XP],
+        ps->stats[STAT_PARAZIT_XP_HIGH], ps->stats[STAT_PARAZIT_XP_FORMAT]);
+}
 #endif
 
 // player_state->persistant[] indexes
@@ -1871,7 +1886,11 @@ typedef struct
 typedef struct
 {
 //	int					clientModels[MAX_CLIENTS];		// so we know which model each client is using
-	animModelInfo_t		modelInfo[MAX_ANIMSCRIPT_MODELS];
+#ifdef CGAMEDLL
+    animModelInfo_t* modelInfo[MAX_ANIMSCRIPT_MODELS];
+#else
+    animModelInfo_t modelInfo[MAX_ANIMSCRIPT_MODELS];
+#endif
 	int					clientConditions[MAX_CLIENTS][NUM_ANIM_CONDITIONS][2];
 	//
 	// pointers to functions from the owning module

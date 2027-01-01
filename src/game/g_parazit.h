@@ -515,8 +515,8 @@ void     Cmd_DropObj_f           ( gentity_t* );
 void     Cmd_DropWeapon_f        ( gentity_t* );
 void     G_PlaySound_Cmd         ( );
 void     G_PlaySoundEnv_Cmd      ( );
-void     G_PrivateMessage        ( gentity_t* );
-void     G_AdminChat             ( gentity_t* );
+void     G_PrivateMessage        ( gentity_t*, const char* chat = nullptr );
+void     G_AdminChat             ( gentity_t*, const char* chat = nullptr );
 int      G_SkillForMOD           ( int );
 void     G_TeamDamageRestriction ( gentity_t* );
 int      G_TeamMaxArtillery      ( );
@@ -580,6 +580,7 @@ g_parazit_utils.cpp
 */
 int      ClientNumbersFromString ( char*, int* );
 void     G_ClientSound           ( gentity_t*, const char* );
+void     G_ParazitHoldFireWarning ( gentity_t* );
 void     G_ShakeClient           ( gentity_t*, int );
 void     G_StripIPPort           ( string& );
 char*    G_WeaponNumToStr        ( weapon_t );

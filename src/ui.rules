@@ -4,12 +4,16 @@ MODULE.UI.build: CXX.inherit=MODULE.UI
 MODULE.UI.build: $(MODULE.UI.so)
 
 $(MODULE.UI.pchs): $(MODULE.BASE.pchs)
+# Shared ABI and local declarations must invalidate incremental precompiled headers.
+$(MODULE.UI.pchs): $(wildcard $(PROJECT/)src/bgame/*.h $(PROJECT/)src/ui/*.h)
 $(MODULE.UI.pchs): $(BUILD/)ui/bgame/impl.h.$(CXX.pch.ext)/%: $(PROJECT/)src/bgame/impl.h
 	$(call CXX.fnPrecompile,$<,$@,$*)
 
 $(MODULE.UI.objs): $(MODULE.UI.pchs)
 $(MODULE.UI.objs): $(BUILD/)ui/%.o: $(PROJECT/)src/%.cpp
 	$(call CXX.fnCompilePch,$<,$@,bgame/impl.h,$(MODULE.UI.pchs))
+
+$(BUILD/)ui/ui/ui_main.o: $(PROJECT/)src/ui/parazit_downloadboost.inc
 
 $(MODULE.UI.so): $(CXX.libstdcxx.DEPS)
 $(MODULE.UI.so): $(MODULE.UI.objs) $(MODULE.LUA.a) $(MODULE.BASE.a)

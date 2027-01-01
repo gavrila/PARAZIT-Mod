@@ -956,8 +956,11 @@ static void UI_ClearEvidence(const char* feedback) {
     evidenceRequestAt = -1;
 }
 
+#include "parazit_downloadboost.inc"
+
 void _UI_Refresh( int realtime )
 {
+    DownloadUpdate();
 	static int index;
 	static int	previousTimes[UI_FPS_FRAMES];
 
@@ -1035,6 +1038,7 @@ _UI_Shutdown
 =================
 */
 void _UI_Shutdown( void ) {
+    DownloadRestore();
     UI_ClearEvidence("");
 	trap_LAN_SaveCachedServers();
 }
@@ -7774,6 +7778,7 @@ void _UI_Init( qboolean inGameLoad ) {
 	//uiInfo.inGameLoad = inGameLoad;
 
 	UI_RegisterCvars();
+    DownloadInit();
 
 	UI_InitMemory();
 	trap_PC_RemoveAllGlobalDefines();
@@ -8408,6 +8413,7 @@ to prevent it from blinking away too rapidly on local or lan games.
 #define CP_LINEWIDTH 50
 
 void UI_DrawConnectScreen( qboolean overlay ) {
+    DownloadUpdate();
 //	static qboolean playingMusic = qfalse;
 
 	if( !overlay ) {
@@ -8705,6 +8711,7 @@ vmCvar_t	cl_bypassMouseInput;
 vmCvar_t	ui_autoredirect;
 
 cvarTable_t		cvarTable[] = {
+    { NULL, "cg_downloadBoost", "1", CVAR_ARCHIVE },
 
 	{ &ui_glCustom, "ui_glCustom", "4", CVAR_ARCHIVE }, // JPW NERVE missing from q3ta
 	{ &ui_ffa_fraglimit, "ui_ffa_fraglimit", "20", CVAR_ARCHIVE },

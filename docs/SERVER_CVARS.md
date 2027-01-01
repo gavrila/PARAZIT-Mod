@@ -358,6 +358,7 @@ Latched settings take effect after a restart.
 | `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
 | `g_parazitDiscordThreadName` | `empty` | `empty` | Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters). |
 | `g_parazitDiscordWebhook` | `empty` | `server-private.cfg` | Private Discord webhook URL. Leave empty in the public template; set only in server-private.cfg. |
+| `g_parazitDownloadFpsCap` | `500` | `500` |  |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
 | `g_parazitEloK` | `32` | `32` | ELO K-factor (1-128). |
 | `g_parazitEventLog` | `0` | `0` | Append structured event records to parazit-events.jsonl (0 off, 1 on). |

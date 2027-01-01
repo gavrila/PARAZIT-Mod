@@ -623,3 +623,5 @@ set g_parazitTacticalIconDuration "0"
 set g_parazitTacticalIconRange "2048"
 set g_parazitTacticalIcons "1"
 set g_parazitTacticalIconWall "1"
+
+set g_parazitDownloadFpsCap "500"

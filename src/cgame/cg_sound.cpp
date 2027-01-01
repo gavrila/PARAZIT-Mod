@@ -1,18 +1,19 @@
 // Ridah, cg_sound.c - parsing and use of sound script files
 
-#include <bgame/impl.h> 
+#include <bgame/impl.h>
+#include <deque>
 
-// we have to define these static lists, since we can't alloc memory within the cgame
+// Bounded pointer-stable pools grow only as scripts are parsed.
 
 #define FILE_HASH_SIZE			1024
 static	soundScript_t*		hashTable[FILE_HASH_SIZE];
 
 #define	MAX_SOUND_SCRIPTS		4096
-static	soundScript_t		soundScripts[MAX_SOUND_SCRIPTS];
+static std::deque<soundScript_t> soundScripts;
 int	numSoundScripts=0;
 
 #define	MAX_SOUND_SCRIPT_SOUNDS	8192
-static	soundScriptSound_t	soundScriptSounds[MAX_SOUND_SCRIPT_SOUNDS];
+static std::deque<soundScriptSound_t> soundScriptSounds;
 int	numSoundScriptSounds=0;
 
 /*
@@ -210,7 +211,7 @@ CG_SoundPlayIndexedScript
 void CG_SoundPlayIndexedScript( int index, vec3_t org, int entnum ) {
 	soundScript_t	*sound;
 
-	if (!index)
+	if (index <= 0)
 		return;
 
 	if (index > numSoundScripts)
@@ -256,11 +257,13 @@ static void CG_SoundParseSounds ( char *filename, char *buffer ) {
 			inSound = qtrue;
 
 			// grab a free scriptSound
-			scriptSound = &soundScriptSounds[numSoundScriptSounds++];
-
-			if( numSoundScripts == MAX_SOUND_SCRIPT_SOUNDS ) {
-				CG_Error( "MAX_SOUND_SCRIPT_SOUNDS exceeded.\nReduce number of sound scripts.\n" );
-			}
+            if (numSoundScriptSounds >= MAX_SOUND_SCRIPT_SOUNDS) {
+                CG_Error("MAX_SOUND_SCRIPT_SOUNDS exceeded.\n");
+                return;
+            }
+            soundScriptSounds.emplace_back();
+            scriptSound = &soundScriptSounds.back();
+            ++numSoundScriptSounds;
 
 			scriptSound->lastPlayed = 0;
 			scriptSound->next = sound.soundList;
@@ -278,12 +281,13 @@ static void CG_SoundParseSounds ( char *filename, char *buffer ) {
 			// end of a sound, copy it to the global list and stick it in the hashTable
 			hash = generateHashValue( sound.name );
 			sound.nextHash = hashTable[hash];
-			soundScripts[numSoundScripts] = sound;
-			hashTable[hash] = &soundScripts[numSoundScripts++];
-
-			if (numSoundScripts == MAX_SOUND_SCRIPTS) {
-				CG_Error( "MAX_SOUND_SCRIPTS exceeded.\nReduce number of sound scripts.\n" );
-			}
+            if (numSoundScripts >= MAX_SOUND_SCRIPTS) {
+                CG_Error("MAX_SOUND_SCRIPTS exceeded.\n");
+                return;
+            }
+            soundScripts.push_back(sound);
+            hashTable[hash] = &soundScripts.back();
+            ++numSoundScripts;
 
 			inSound = qfalse;
 			wantSoundName = qtrue;
@@ -442,6 +446,13 @@ static void CG_SoundLoadSoundFiles( void ) {
 CG_SoundInit
 ==============
 */
+void CG_ClearParazitSoundScripts() {
+    memset(hashTable, 0, sizeof(hashTable));
+    std::deque<soundScript_t>().swap(soundScripts);
+    std::deque<soundScriptSound_t>().swap(soundScriptSounds);
+    numSoundScripts = numSoundScriptSounds = 0;
+}
+
 void CG_SoundInit( void ) {
 
 	if( numSoundScripts ) {

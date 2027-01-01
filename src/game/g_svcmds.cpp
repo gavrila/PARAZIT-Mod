@@ -697,7 +697,8 @@ void Svcmd_ResetMatch_f(qboolean fDoReset, qboolean fDoRestart)
 	}
 
 	if(fDoRestart) {
-		trap_SendConsoleCommand( EXEC_APPEND, va("map_restart 0 %i\n", GS_WARMUP ));
+		const int nextState = cvars::gameState.ivalue == GS_WARMUP ? GS_RESET : GS_WARMUP;
+		trap_SendConsoleCommand(EXEC_APPEND, va("map_restart 0 %i\n", nextState));
 	}
 }
 

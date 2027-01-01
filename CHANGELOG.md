@@ -52,6 +52,23 @@
   Scheduled welcomes respect disable switches at send time, and memory retention
   pruning is throttled to hourly successful runs (or a changed retention policy).
 
+### Xmod-inspired stability and usability checkpoint
+
+- Preserve signed 32-bit XP in the snapshot with a format marker and legacy
+  client fallback; keep existing stat indexes intact.
+- Harden warmup scheduling and exact private-chat routing, prevent public
+  leakage of private commands, and coalesce scoreboard requests.
+- Distinguish stale snapshots and stalled command acknowledgements in the
+  connection warning. Allocate animation, sound-script, voice and polygon
+  storage on demand instead of reserving large fixed buffers.
+- Add an optional HTTP download FPS boost (client `cg_downloadBoost`: 0 off,
+  1 up to 250, 2 up to 500; server `g_parazitDownloadFpsCap`: 0–500).
+  Restore the previous cap without overriding user changes.
+- Limit friendly-fire warnings to the shooter, no more than once every two
+  seconds, and protect the entity budget; preserve chat colours at word wraps.
+- Invalidate module precompiled headers when shared/local headers change.
+  Keep the existing rules, weapons and server policy unchanged.
+
 ## 4.2.0 (Stable; live validation waived by maintainer)
 
 ### Added

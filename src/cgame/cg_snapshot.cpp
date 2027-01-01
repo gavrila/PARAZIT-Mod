@@ -167,6 +167,8 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
 	char			buff[16];
 
 	cg.snap = snap;
+	cg.parazitSnapshotArrival = static_cast<unsigned>(trap_Milliseconds());
+	if (snap->ps.clientNum == cg.clientNum) cg.xp = BG_ReadParazitXP(&snap->ps);
 
 //	trap_S_ClearSounds( qtrue );
 
@@ -288,10 +290,11 @@ static void CG_TransitionSnapshot( void ) {
 	cg.snap = cg.nextSnap;
 
 	if( cg.snap->ps.clientNum == cg.clientNum ) {
-		if( cg.xp < cg.snap->ps.stats[STAT_XP] ) {
+		const int totalXP = BG_ReadParazitXP(&cg.snap->ps);
+		if (oldFrame->ps.clientNum == cg.clientNum && cg.xp < totalXP) {
 			cg.xpChangeTime = cg.time;
 		}
-		cg.xp = cg.snap->ps.stats[STAT_XP];
+		cg.xp = totalXP;
 	}
 
 	BG_PlayerStateToEntityState( &cg.snap->ps, &cg_entities[ cg.snap->ps.clientNum ].currentState, cg.time, qfalse );
@@ -499,6 +502,7 @@ void CG_ProcessSnapshots( void ) {
 			CG_Error( "CG_ProcessSnapshots: n < cg.latestSnapshotNum" );
 		}
 		cg.latestSnapshotNum = n;
+		cg.parazitSnapshotArrival = static_cast<unsigned>(trap_Milliseconds());
 	}
 
 	// If we have yet to receive a snapshot, check for it.
@@ -562,4 +566,13 @@ void CG_ProcessSnapshots( void ) {
 	if ( cg.nextSnap != NULL && cg.nextSnap->serverTime <= cg.time ) {
 		CG_Error( "CG_ProcessSnapshots: cg.nextSnap->serverTime <= cg.time" );
 	}
+    const auto& ps = cg.snap->ps;
+    const bool local = ps.clientNum == cg.clientNum &&
+        !(ps.pm_flags & (PMF_FOLLOW | PMF_LIMBO)) &&
+        ps.pm_type != PM_INTERMISSION && ps.pm_type != PM_FREEZE && !cg_paused.integer;
+    if (local && (!cg.parazitTrackCommands || ps.commandTime != cg.parazitAcknowledgedCommand)) {
+        cg.parazitCommandProgress = cg.parazitSnapshotArrival;
+        cg.parazitAcknowledgedCommand = ps.commandTime;
+    }
+    cg.parazitTrackCommands = local;
 }

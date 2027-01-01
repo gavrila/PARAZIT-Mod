@@ -1116,6 +1116,8 @@ void CG_AddToTeamChat( const char *str, int clientnum, int teamnum ) {
 	int len;
 	char *p, *ls;
 	int lastcolor;
+	int breakColor = '7';
+	const char* resume = NULL;
 	int chatHeight;
     bool iconSet = false;
 
@@ -1142,9 +1144,9 @@ void CG_AddToTeamChat( const char *str, int clientnum, int teamnum ) {
 	while (*str) {
 		if (len > TEAMCHAT_WIDTH - 1 || p - cgs.teamChatMsgs[cgs.teamChatPos % chatHeight] >= (int)sizeof(cgs.teamChatMsgs[0]) - 3) {
 			if (ls) {
-				str -= (p - ls);
-				str++;
-				p -= (p - ls);
+				str = resume;
+				p = ls;
+				lastcolor = breakColor;
 			}
 			*p = 0;
 
@@ -1164,6 +1166,7 @@ void CG_AddToTeamChat( const char *str, int clientnum, int teamnum ) {
 			*p++ = lastcolor;
 			len = 0;
 			ls = NULL;
+			resume = NULL;
 		}
 
 		if ( Q_IsColorString( str ) ) {
@@ -1175,6 +1178,8 @@ void CG_AddToTeamChat( const char *str, int clientnum, int teamnum ) {
 
         if (*str == '\n') {
             ls = p;
+            resume = str + 1;
+            breakColor = lastcolor;
             str++;
             *p++ = ' ';
             len++;
@@ -1183,6 +1188,8 @@ void CG_AddToTeamChat( const char *str, int clientnum, int teamnum ) {
 
 		if (*str == ' ') {
 			ls = p;
+			resume = str + 1;
+			breakColor = lastcolor;
 		}
 		*p++ = *str++;
 		len++;
@@ -1484,7 +1491,7 @@ typedef struct voiceChatList_s
 	char name[64];
 	int gender;
 	int numVoiceChats;
-	voiceChat_t voiceChats[MAX_VOICECHATS];
+	std::vector<voiceChat_t> voiceChats;
 } voiceChatList_t;
 
 typedef struct headModelVoiceChat_s
@@ -1502,13 +1509,13 @@ CG_ParseVoiceChats
 =================
 */
 int CG_ParseVoiceChats( const char *filename, voiceChatList_t *voiceChatList, int maxVoiceChats ) {
-	int	len, i;
+	int len;
 	int	current = 0;
 	fileHandle_t f;
 	char buf[MAX_VOICEFILESIZE];
 	char **p, *ptr;
 	char *token;
-	voiceChat_t *voiceChats;
+	auto& voiceChats = voiceChatList->voiceChats;
 	qboolean compress;
 
 	compress = qtrue;
@@ -1535,10 +1542,10 @@ int CG_ParseVoiceChats( const char *filename, voiceChatList_t *voiceChatList, in
 	p = &ptr;
 
 	Com_sprintf(voiceChatList->name, sizeof(voiceChatList->name), "%s", filename);
-	voiceChats = voiceChatList->voiceChats;
-	for ( i = 0; i < maxVoiceChats; i++ ) {
-		voiceChats[i].id[0] = 0;
-	}
+    voiceChats.clear();
+    voiceChatList->numVoiceChats = 0;
+    if (maxVoiceChats > MAX_VOICECHATS) maxVoiceChats = MAX_VOICECHATS;
+    if (maxVoiceChats <= 0) return qfalse;
 	token = COM_ParseExt(p, qtrue);
 	if (!token || token[0] == 0) {
 		return qtrue;
@@ -1568,6 +1575,7 @@ int CG_ParseVoiceChats( const char *filename, voiceChatList_t *voiceChatList, in
 			return qtrue;
 		}
 
+        voiceChats.emplace_back();
 		Com_sprintf(voiceChats[voiceChatList->numVoiceChats].id, sizeof( voiceChats[voiceChatList->numVoiceChats].id ), "%s", token);
 		token = COM_ParseExt(p, qtrue);
 		if (Q_stricmp(token, "{")) {
@@ -1623,6 +1631,15 @@ int CG_ParseVoiceChats( const char *filename, voiceChatList_t *voiceChatList, in
 CG_LoadVoiceChats
 =================
 */
+void CG_ClearParazitVoiceChats() {
+    for (auto& list : voiceChatLists) {
+        std::vector<voiceChat_t>().swap(list.voiceChats);
+        list.name[0] = 0;
+        list.numVoiceChats = 0;
+    }
+    memset(headModelVoiceChat, 0, sizeof(headModelVoiceChat));
+}
+
 void CG_LoadVoiceChats( void ) {
 	int size;
 
@@ -1693,7 +1710,10 @@ int CG_GetVoiceChat( voiceChatList_t *voiceChatList, const char *id, sfxHandle_t
 
 	for ( i = 0; i < voiceChatList->numVoiceChats; i++ ) {
 		if ( !Q_stricmp( id, voiceChatList->voiceChats[i].id ) ) {
-			rnd = int( random() * voiceChatList->voiceChats[i].numSounds );
+            const int count = voiceChatList->voiceChats[i].numSounds;
+            if (count <= 0 || count > MAX_VOICESOUNDS) return qfalse;
+            rnd = int(random() * count);
+            if (rnd >= count) rnd = count - 1;
 			*snd = voiceChatList->voiceChats[i].sounds[rnd];
 			*sprite = voiceChatList->voiceChats[i].sprite[rnd];
 			*chat = voiceChatList->voiceChats[i].chats[rnd];

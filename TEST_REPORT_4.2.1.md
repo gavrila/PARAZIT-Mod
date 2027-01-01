@@ -185,3 +185,21 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Local configuration, knowledge, generated-media and documentation
   preflight regression checks pass. The full Sphinx HTML build remains
   pending GitHub Actions (Sphinx is not installed in the local environment).
+
+
+## Xmod-inspired stability checkpoint
+
+- Linux x86_64 release make build of game, cgame, UI and dependencies: PASS
+  after correcting incremental PCH dependencies.
+- Standalone C++17 `parazit_xmod_stability_test` (signed XP boundaries, old
+  snapshot fallback, warmup boundaries, exact private commands, download FPS
+  policy and recovery values): PASS. Registered with CTest.
+- Configuration generation and seven configuration regression tests: PASS.
+- New server FPS cap default 500, client boost default 1 (up to 250 FPS).
+  These are optional bounds, not a guarantee of higher transfer speed.
+- Actual HTTP redirects, old/new mixed client snapshot compatibility, warning
+  audio recipient and recovery, map/score packet rates, memory measurements,
+  Windows/Android/macOS builds and live ET:Legacy are NOT TESTED.
+- Full HUD editor, additional renderer optimization and Windows runtime
+  protection are not part of this checkpoint. No Server & Clan Rules
+  changes; no release or production deployment.

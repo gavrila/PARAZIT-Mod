@@ -246,6 +246,20 @@ void G_ClientSound( gentity_t *ent, const char *sound ) {
 	hs_ent->s.eventParm = G_SoundIndex(sound);
 }
 
+void G_ParazitHoldFireWarning(gentity_t* ent) {
+    if (!ent || !ent->client || (ent->r.svFlags & SVF_BOT)) return;
+    int& last = ent->client->pers.lastHoldFireWarningTime;
+    if (last && level.time >= last && level.time - last < 2000) return;
+    gentity_t* event = G_TryTempEntity(ent->client->ps.origin, EV_GLOBAL_CLIENT_SOUND);
+    if (!event) return;
+    event->r.svFlags |= SVF_SINGLECLIENT;
+    event->r.singleClient = ent - g_entities;
+    event->s.teamNum = event->r.singleClient;
+    event->s.eventParm = G_SoundIndex(ent->client->sess.sessionTeam == TEAM_AXIS
+        ? "sound/chat/axis/26a.wav" : "sound/chat/allies/26a.wav");
+    last = level.time;
+}
+
 void G_ShakeClient( gentity_t *ent, int shake ) {
 	gentity_t *tent;
 

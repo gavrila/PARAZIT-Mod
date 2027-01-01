@@ -685,11 +685,12 @@ void restorePlayerReconnect(int slot) {
         G_LogPrintf("PARAZIT Reconnect: team cooldown restored for slot %d\n", slot);
     }
     if (record.hasRoundXp && !g_xpSave.integer && cvars::gameState.ivalue == GS_PLAYING) {
-        client.ps.stats[STAT_XP] = 0;
+        int totalXP = 0;
         for (int skill = 0; skill < SK_NUM_SKILLS; ++skill) {
             client.sess.skillpoints[skill] = (std::max)(client.sess.skillpoints[skill], record.roundXp[skill]);
-            client.ps.stats[STAT_XP] += static_cast<int>(client.sess.skillpoints[skill]);
+            totalXP += static_cast<int>(client.sess.skillpoints[skill]);
         }
+        BG_StoreParazitXP(&client.ps, totalXP);
         G_CalcRank(&client);
         G_LogPrintf("PARAZIT Reconnect: round XP restored for slot %d\n", slot);
     }

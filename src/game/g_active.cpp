@@ -1512,9 +1512,19 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 		ucmd->serverTime = ((ucmd->serverTime + pmove_msec.integer-1) / pmove_msec.integer) * pmove_msec.integer;
 	}
 
-	if( client->wantsscore ) {
-		G_SendScore( ent );
+	// Coalesce repeated scoreboard requests; don't discard a pending request.
+	const bool mapDue = !(ent->r.svFlags & SVF_BOT) &&
+		level.time - client->pers.lastCCPulseTime > 2000;
+	const bool mapOverdue = mapDue && level.time - client->pers.lastCCPulseTime > 2500;
+	bool sentScore = false;
+	if (client->wantsscore &&
+	    (!client->pers.lastScoreSendTime || level.time < client->pers.lastScoreSendTime ||
+	     level.time - client->pers.lastScoreSendTime >= 500) &&
+	    (!mapOverdue || level.intermissiontime)) {
+		G_SendScore(ent);
+		client->pers.lastScoreSendTime = level.time;
 		client->wantsscore = qfalse;
+		sentScore = true;
 	}
 
 	//
@@ -1531,7 +1541,7 @@ void ClientThink_real( gentity_t *ent, bool skipServerTime ) {
 		return;
 	}
 	
-	if( !(ent->r.svFlags & SVF_BOT) && level.time - client->pers.lastCCPulseTime > 2000 ) {
+	if (mapDue && !sentScore) {
 		G_SendMapEntityInfo( ent );
 		client->pers.lastCCPulseTime = level.time;
 	}
@@ -2350,10 +2360,11 @@ void ClientEndFrame( gentity_t *ent ) {
 			}
 		}
 
-		ent->client->ps.stats[STAT_XP] = 0;
+		int totalXP = 0;
 		for( i = 0; i < SK_NUM_SKILLS; i++ ) {
-			ent->client->ps.stats[STAT_XP] += int( ent->client->sess.skillpoints[i] );
+			totalXP += int( ent->client->sess.skillpoints[i] );
 		}
+		BG_StoreParazitXP(&ent->client->ps, totalXP);
 
 		// OSP - If we're paused, make sure other timers stay in sync
 		//		--> Any new things in ET we should worry about?

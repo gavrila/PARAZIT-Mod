@@ -803,6 +803,8 @@ typedef struct {
     int         sweepForLandminesAlarm;
 	int			lastHQMineReportTime;
 	int			lastCCPulseTime;
+	int             lastScoreSendTime;
+	int             lastHoldFireWarningTime;
 
 	int             lastProfileRequestTime;
 	int             nextAirstrikeTime;
@@ -1179,6 +1181,7 @@ typedef struct {
 	int			gentitySize;
 	int			num_entities;		// current number, <= MAX_GENTITIES
 
+	int         nextWarmupRestartTime; // bounded restart retry
 	int			warmupEndTime;		// time which warmup ends and match should begin
 
 	fileHandle_t	logFile;

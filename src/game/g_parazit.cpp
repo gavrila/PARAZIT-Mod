@@ -356,15 +356,17 @@ void G_Banners(void)
 G_PrivateMessage
 ====================
 */
-void G_PrivateMessage( gentity_t *ent ) 
+void G_PrivateMessage( gentity_t *ent, const char* chat )
 {
 	// Just for good measure
 	if (!ent || !ent->client)
 		return;
 
 	// No private messages
-	if (!g_privateMessages.integer)
-		return;
+	if (!g_privateMessages.integer) {
+        trap_SendServerCommand(ent - g_entities, "print \"Private messaging is disabled.\\n\"");
+        return;
+    }
 
 	int clientIndex = ent - g_entities;
     
@@ -380,13 +382,9 @@ void G_PrivateMessage( gentity_t *ent )
 
 	// Get the arguments (this part sucks)
     vector<string> args;
-    Engine::args( args );
-
-    // Chop off first arg if say
-    string s = args[0];
-    str::toLower( s );
-    if (s.find( "say" ) != string::npos)
-        args.erase( args.begin() );
+    if (chat) Engine::args(args, chat);
+    else Engine::args(args);
+    if (args.empty()) return;
 
     using namespace text;
     Buffer ebuf;
@@ -421,13 +419,17 @@ void G_PrivateMessage( gentity_t *ent )
         if (actor.slot == c.slot)
             continue;
 
+        if (c.gclient.pers.pmblock && senderLevel <= ::parazit::getClientLevel(c.slot))
+            continue;
         subscribers.insert( c.slot );
     }
 
     // bail if no subscribers
     const size_t nsubs = subscribers.size();
-    if (!nsubs)
+    if (!nsubs) {
+        trap_SendServerCommand(actor.slot, "print \"No available private message recipients.\\n\"");
         return;
+    }
 
     // Build admin list
     set<int> admins;
@@ -491,14 +493,14 @@ void G_PrivateMessage( gentity_t *ent )
                 c.addPmHistory( senderName, message );
             }
 
-            // bcc: self
-            {
-                trap_SendServerCommand(actor.slot, ParazitChatCommand("tchat",
-                    "PM -> ^7" + recipientNamex + "^7: ", message, " -1 0 0").c_str());
-            }
+
         }
 
 	}
+
+    trap_SendServerCommand(actor.slot, ParazitChatCommand("tchat",
+        "PM -> ^7" + args[1] + " ^7(" + std::to_string(nsubs) + "): ", message,
+        " -1 0 0").c_str());
 
 	// Send to  admins
     {
@@ -523,7 +525,7 @@ Admin-only chat command (/ma)
 Sends a message to all admins with the adminChat privilege
 ====================
 */
-void G_AdminChat( gentity_t *ent ) 
+void G_AdminChat( gentity_t *ent, const char* chat )
 {
 	// Just for good measure
 	if (!ent || !ent->client)
@@ -552,13 +554,9 @@ void G_AdminChat( gentity_t *ent )
 
 	// Get the arguments
     vector<string> args;
-    Engine::args( args );
-
-    // Chop off first arg if say
-    string s = args[0];
-    str::toLower( s );
-    if (s.find( "say" ) != string::npos)
-        args.erase( args.begin() );
+    if (chat) Engine::args(args, chat);
+    else Engine::args(args);
+    if (args.empty()) return;
 
     using namespace text;
     Buffer ebuf;

@@ -3,6 +3,7 @@
 */
 
 #include <bgame/impl.h>
+#include <new>
 
 char bigTextBuffer[100000];
 
@@ -258,31 +259,39 @@ CG_CheckForExistingAnimModelInfo
 */
 static qboolean CG_CheckForExistingAnimModelInfo( const char *animationGroup, const char *animationScript, animModelInfo_t **animModelInfo )
 {
-	int i;
-	animModelInfo_t *trav, *firstFree = NULL;
+    int available = -1;
+    for (int i = 0; i < MAX_ANIMSCRIPT_MODELS; ++i) {
+        auto* model = cgs.animScriptData.modelInfo[i];
+        if (!model || !model->animationGroup[0] || !model->animationScript[0]) {
+            if (available < 0) available = i;
+            continue;
+        }
+        if (!Q_stricmp(model->animationGroup, animationGroup) &&
+            !Q_stricmp(model->animationScript, animationScript)) {
+            *animModelInfo = model;
+            return qtrue;
+        }
+    }
+    if (available < 0) {
+        CG_Error("No free animation model slot");
+        return qfalse;
+    }
+    auto*& model = cgs.animScriptData.modelInfo[available];
+    if (!model) model = new (std::nothrow) animModelInfo_t{};
+    if (!model) {
+        CG_Error("Could not allocate animation model");
+        return qfalse;
+    }
+    memset(model, 0, sizeof(*model));
+    *animModelInfo = model;
+    return qfalse;
+}
 
-	for( i = 0, trav = cgs.animScriptData.modelInfo; i < MAX_ANIMSCRIPT_MODELS; i++, trav++ ) {
-		if( *trav->animationGroup && *trav->animationScript ) {
-			if( !Q_stricmp( trav->animationGroup, animationGroup ) && !Q_stricmp( trav->animationScript, animationScript ) ) {
-				// found a match, use this animModelInfo
-				*animModelInfo = trav;
-				return qtrue;
-			}
-		} else if( !firstFree ) {
-			firstFree = trav;
-		}
-	}
-
-	if( !firstFree ) {
-		CG_Error( "unable to find a free modelinfo slot, cannot continue\n" );
-	} else {
-		*animModelInfo = firstFree;
-		// clear the structure out ready for use
-		memset( *animModelInfo, 0, sizeof(*animModelInfo) );
-	}
-
-	// qfalse signifies that we need to parse the information from the script files
-	return qfalse;
+void CG_ClearParazitAnimModels() {
+    for (auto*& model : cgs.animScriptData.modelInfo) {
+        delete model;
+        model = nullptr;
+    }
 }
 
 /*

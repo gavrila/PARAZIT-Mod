@@ -187,6 +187,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_descriptivetext` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `cg_djheight` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` | `1.4` |
 | `cg_doublejump` | `0` | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
+| `cg_downloadboost` | — | — | — | — | — | — | — | `1` |
 | `cg_draw2d` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `cg_drawbuddies` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
 | `cg_drawcam` | `1` | `1` | `1` | `1` | `1` | `1` | `1` | `1` |
@@ -996,6 +997,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitdiscordprefix` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitdiscordratelimitms` | — | — | — | — | — | — | — | `1200` |
 | `g_parazitdiscordthreadname` | — | — | — | — | — | — | — | `empty` |
+| `g_parazitdownloadfpscap` | — | — | — | — | — | — | — | `500` |
 | `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` | `0` |
 | `g_parazitelok` | — | — | — | — | — | — | — | `32` |
 | `g_paraziteventlog` | — | — | — | — | — | — | — | `0` |
@@ -1664,6 +1666,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `g_parazitdiscordprefix` | — | — | — | — | — | — | — | `empty` |
 | `g_parazitdiscordratelimitms` | — | — | — | — | — | — | — | `1200` |
 | `g_parazitdiscordthreadname` | — | — | — | — | — | — | — | `empty` |
+| `g_parazitdownloadfpscap` | — | — | — | — | — | — | — | `500` |
 | `g_parazitdynamicdeaths` | — | — | — | — | — | — | `0` | `1` |
 | `g_parazitelok` | — | — | — | — | — | — | — | `32` |
 | `g_paraziteventlog` | — | — | — | — | — | — | — | `0` |

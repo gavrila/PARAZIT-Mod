@@ -575,12 +575,9 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
         else if ((g_friendlyFire.integer & FF_ENABLE) && onSameTeam) {
             if ( (!gclient.lasthurt_mod || gclient.lasthurt_client != actor.slot ) &&
                  cvars::gameState.ivalue == GS_PLAYING &&
-                 (actor.gentity.health - take) > FORCE_LIMBO_HEALTH )
+                 (gentity.health - take) > FORCE_LIMBO_HEALTH )
             {
-                if (gclient.sess.sessionTeam == TEAM_AXIS)
-                    G_ClientSound( &actor.gentity, "sound/chat/axis/26a.wav" );
-                else    
-                    G_ClientSound( &actor.gentity, "sound/chat/allies/26a.wav" );
+                G_ParazitHoldFireWarning(&actor.gentity);
             }
         }
     }
@@ -918,7 +915,7 @@ Client::xpReset()
 
     // Reset overall stats
     G_CalcRank( &gclient );
-    gclient.ps.stats[STAT_XP] = 0;
+    BG_StoreParazitXP(&gclient.ps, 0);
     gclient.ps.persistant[PERS_SCORE] = 0;
 
     // Back up current ammo
@@ -979,14 +976,15 @@ Client::xpRestore()
                     // Check timeout
                     if (timeout <= 0 || time(NULL) - lastSeen < timeout) {
                         // Set up total XP
-                        gclient.ps.stats[STAT_XP] = 0;
+                        int totalXP = 0;
                         
                         // Restore individual XP levels
                         for (int i = 0; i < SK_NUM_SKILLS; i++) {
                             gclient.sess.skillpoints[i] = xpValues[i];
-                            gclient.ps.stats[STAT_XP] += static_cast<int>(xpValues[i]);
+                            totalXP += static_cast<int>(xpValues[i]);
                         }
                         
+                        BG_StoreParazitXP(&gclient.ps, totalXP);
                         restored = true;
                     }
                 }
