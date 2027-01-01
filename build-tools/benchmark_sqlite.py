@@ -42,7 +42,7 @@ CREATE TABLE progression_pairs (player INTEGER NOT NULL, victim INTEGER NOT NULL
 INDEXES = """
 CREATE INDEX idx_player_stats_leaders ON player_stats(kills DESC, deaths ASC, user_id);
 CREATE INDEX idx_player_stats_xp ON player_stats(xp DESC, user_id);
-CREATE INDEX idx_match_history_user ON match_history(user_id, ended_at DESC);
+CREATE INDEX idx_match_history_user_latest ON match_history(user_id, ended_at DESC, id DESC);
 CREATE INDEX idx_match_history_ended ON match_history(ended_at);
 CREATE INDEX idx_weapon_stats_kills ON player_weapon_stats(weapon, kills DESC);
 CREATE INDEX idx_player_achievements_user ON player_achievements(user_id);
@@ -112,8 +112,8 @@ RECORDS_SQL = (
     "updated_at=excluded.updated_at"
 )
 PRUNE_SQL = (
-    "DELETE FROM match_history WHERE user_id=? AND id NOT IN "
-    "(SELECT id FROM match_history WHERE user_id=? ORDER BY ended_at DESC, id DESC LIMIT ?)"
+    "DELETE FROM match_history WHERE id IN "
+    "(SELECT id FROM match_history WHERE user_id=? ORDER BY ended_at DESC, id DESC LIMIT -1 OFFSET ?)"
 )
 PAIR_SQL = (
     "INSERT INTO progression_pairs VALUES(?,?,?,1,?) "
@@ -152,7 +152,7 @@ def write_match(db, user, ended_at, history_limit=200, transactional=True):
         db.execute("BEGIN IMMEDIATE")
     db.execute(MATCH_SQL, (user, "oasis", 2, 1, 12, 5, 2, 1200, 1, 900000, ended_at))
     db.execute(RECORDS_SQL, (user, 4, 12, 240, ended_at))
-    db.execute(PRUNE_SQL, (user, user, history_limit))
+    db.execute(PRUNE_SQL, (user, history_limit))
     if transactional:
         db.execute("COMMIT")
 

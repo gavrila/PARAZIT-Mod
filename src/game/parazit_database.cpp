@@ -396,8 +396,9 @@ bool Database::recordMatch(int userId, const MatchRecord& match, int historyLimi
     sqlite3_finalize(statement);
     statement = nullptr;
     if (ok) {
-        const int kdX100 = match.deaths > 0 ? static_cast<int>((std::min)(static_cast<int64_t>(1000000),
-            static_cast<int64_t>(match.kills) * 100 / match.deaths)) : (std::min)(match.kills * 100, 1000000);
+        const int64_t scaledKills = static_cast<int64_t>((std::max)(0, match.kills)) * 100;
+        const int kdX100 = static_cast<int>((std::min)(int64_t{1000000},
+            match.deaths > 0 ? scaledKills / match.deaths : scaledKills));
         const char* recSql =
             "INSERT INTO player_records(user_id,best_killstreak,best_match_kills,best_match_kd_x100,updated_at) "
             "VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET "
@@ -419,13 +420,14 @@ bool Database::recordMatch(int userId, const MatchRecord& match, int historyLimi
     statement = nullptr;
     if (ok) {
         historyLimit = std::clamp(historyLimit, 10, 2000);
-        const char* pruneSql = "DELETE FROM match_history WHERE user_id=? AND id NOT IN "
-                               "(SELECT id FROM match_history WHERE user_id=? ORDER BY ended_at DESC, id DESC LIMIT ?);";
+        // Select only the excess IDs instead of materializing the retained
+        // history and scanning it again. The composite index covers the order.
+        const char* pruneSql = "DELETE FROM match_history WHERE id IN "
+                               "(SELECT id FROM match_history WHERE user_id=? ORDER BY ended_at DESC, id DESC LIMIT -1 OFFSET ?);";
         ok = sqlite3_prepare_v2(db, pruneSql, -1, &statement, nullptr) == SQLITE_OK;
         if (ok) {
             sqlite3_bind_int(statement, 1, userId);
-            sqlite3_bind_int(statement, 2, userId);
-            sqlite3_bind_int(statement, 3, historyLimit);
+            sqlite3_bind_int(statement, 2, historyLimit);
             ok = sqlite3_step(statement) == SQLITE_DONE;
         }
         sqlite3_finalize(statement);
@@ -1071,7 +1073,8 @@ bool Database::createTables() {
                       "target TEXT, detail TEXT, created_at INTEGER NOT NULL);"
                       "CREATE INDEX IF NOT EXISTS idx_player_stats_leaders ON player_stats(kills DESC, deaths ASC, user_id);"
                       "CREATE INDEX IF NOT EXISTS idx_player_stats_xp ON player_stats(xp DESC, user_id);"
-                      "CREATE INDEX IF NOT EXISTS idx_match_history_user ON match_history(user_id, ended_at DESC);"
+                      "CREATE INDEX IF NOT EXISTS idx_match_history_user_latest ON match_history(user_id, ended_at DESC, id DESC);"
+                      "DROP INDEX IF EXISTS idx_match_history_user;"
                       "CREATE INDEX IF NOT EXISTS idx_match_history_ended ON match_history(ended_at);"
                       "CREATE INDEX IF NOT EXISTS idx_weapon_stats_kills ON player_weapon_stats(weapon, kills DESC);"
                       "CREATE INDEX IF NOT EXISTS idx_player_achievements_user ON player_achievements(user_id);"

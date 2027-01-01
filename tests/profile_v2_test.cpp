@@ -84,6 +84,27 @@ int main()
           records.bestMatchKills == 12 && records.bestMatchKdX100 == 300,
           "personal records track best match and killstreak");
 
+    // Equal timestamps must retain newest IDs; late-arriving old matches
+    // must not evict recent rows or affect a different user's history.
+    match.endedAt = monday + 3000;
+    match.kills = 1;
+    check(database.recordMatch(b.id, match, 10), "other user match");
+    for (int i = 0; i < 12; ++i) {
+        match.kills = i;
+        check(database.recordMatch(a.id, match, 10), "record equal timestamp match");
+    }
+    match.endedAt = monday;
+    match.kills = 2147483647;
+    match.deaths = 0;
+    check(database.recordMatch(a.id, match, 10), "record late-arriving zero-death match");
+    check(database.readMatchHistory(a.id, history, 20) && history.size() == 10 &&
+          history.front().match.kills == 11 && history.back().match.kills == 2,
+          "pruning keeps exactly newest ten IDs when timestamps tie");
+    check(database.readMatchHistory(b.id, history, 20) && history.size() == 1,
+          "pruning is isolated to the target user");
+    check(database.readPlayerRecords(a.id, records) && records.bestMatchKdX100 == 1000000,
+          "large zero-death K/D is capped without signed overflow");
+
     check(database.addPlayerAssists(a.id, 3), "record assists");
     check(database.addPlayerAssists(a.id, 0) == false, "zero assist update is rejected");
     check(database.readPlayerRecords(a.id, records) && records.assists == 3, "assists accumulated");

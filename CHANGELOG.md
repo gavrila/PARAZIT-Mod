@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Optimize match-history retention with a composite chronological index and delete only excess rows; preserve timestamp tie ordering and prevent zero-death K/D integer overflow.
+
 - Log campaign completion explicitly when no `nextcampaign` rotation chain is
   defined, instead of silently restarting the campaign at its first playable
   map. This makes the Goldrush/GALS restart loop diagnosable: with the other
