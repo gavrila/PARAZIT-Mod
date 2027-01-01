@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PARAZIT-Mod contributors; see LICENSE and LICENSES/ET-COPYING.txt.
 #include <game/parazit_connection_announcement.h>
 #include <game/parazit_geoip_names.h>
 #include <cstdlib>
@@ -53,10 +55,14 @@ int main() {
     expectMessage(state, "^1PA^3RAZ^4IT ^7Probe^7 connected from ^3the local network ^7(^2192.168.xxx.xxx^7)");
 
     for (const char *invalid : {"198.51.100.256", "198.51.100.27:bad", "198.51.100.27:65536",
-                                "198.51.100.27!", "2001:db8::1", "", "localhost"}) {
+                                "198.51.100.27!", "2001:db8::1", "", "localhost",
+                                "0000000000000.1.1.1", "::ffff:198.51.100.27"}) {
         state.prepare(true, false, "Probe", invalid, nullptr);
         expectMessage(state, "^1PA^3RAZ^4IT ^7Probe^7 connected (^2Hidden^7)");
     }
+
+    state.prepare(true, false, "Probe", nullptr, nullptr);
+    expectMessage(state, "^1PA^3RAZ^4IT ^7Probe^7 connected (^2Hidden^7)");
 
     state.prepare(true, false, "Probe", "198.51.100.27", "Romania");
     state.prepare(false, false, "Probe", "198.51.100.27", "Romania");

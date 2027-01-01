@@ -1,42 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// PARAZIT-Mod contributors; see LICENSE and LICENSES/ET-COPYING.txt.
 #ifndef PARAZIT_CONNECTION_ANNOUNCEMENT_H
 #define PARAZIT_CONNECTION_ANNOUNCEMENT_H
 
 #include <cstdio>
+#include "parazit_geoip_rules.h"
 
 namespace parazit {
 
-inline bool ReadConnectionAddressNumber(const char *&cursor, unsigned int limit, unsigned int &value) {
-    if (*cursor < '0' || *cursor > '9') {
-        return false;
-    }
-    value = 0;
-    do {
-        value = value * 10 + (*cursor++ - '0');
-        if (value > limit) {
-            return false;
-        }
-    } while (*cursor >= '0' && *cursor <= '9');
-    return true;
-}
-
 inline void MaskConnectionIPv4(const char *address, char (&masked)[32]) {
     std::snprintf(masked, sizeof(masked), "Hidden");
-    unsigned int octets[4];
-    for (int i = 0; i < 4; ++i) {
-        if ((i != 0 && *address++ != '.') ||
-            !ReadConnectionAddressNumber(address, 255, octets[i])) {
-            return;
-        }
-    }
-    if (*address == ':') {
-        unsigned int port;
-        ++address;
-        if (!ReadConnectionAddressNumber(address, 65535, port)) {
-            return;
-        }
-    }
-    if (*address == '\0') {
-        std::snprintf(masked, sizeof(masked), "%u.%u.xxx.xxx", octets[0], octets[1]);
+    if (!address) return;
+    std::uint32_t ip = 0;
+    // Keep IPv6 addresses hidden, including IPv4-mapped IPv6 endpoints.
+    if (geoip::parseIPv4(geoip::host(address), ip)) {
+        std::snprintf(masked, sizeof(masked), "%u.%u.xxx.xxx",
+                      static_cast<unsigned>(ip >> 24u),
+                      static_cast<unsigned>((ip >> 16u) & 255u));
     }
 }
 

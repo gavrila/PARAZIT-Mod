@@ -38,6 +38,16 @@ not historical binary releases.
 | Other inherited game code | Original ET/Xmod/Parazit lineage; historical files may lack original headers | Full historical provenance audit pending |
 | Libraries and media | Independent licenses and prior asset audit | Verify license notices and distribution provenance per dependency |
 
+### Xmod lineage evidence
+
+The Xmod repository at revision
+[dc1f6cb19c9f798fb98375864d75e56d3f371622](https://github.com/jay1110/xmod/tree/dc1f6cb19c9f798fb98375864d75e56d3f371622)
+explicitly credits ET: Legacy in its
+[GeoIP implementation](https://github.com/jay1110/xmod/blob/dc1f6cb19c9f798fb98375864d75e56d3f371622/src/game/g_geoip.cpp)
+and [Lua implementation](https://github.com/jay1110/xmod/blob/dc1f6cb19c9f798fb98375864d75e56d3f371622/src/game/g_lua.cpp).
+This is evidence of upstream lineage, not proof of the exact PARAZIT import revision.
+Preserve existing notices and continue tracing the original imports.
+
 RELEASE SOURCE PROVENANCE STATUS: REVIEW REQUIRED
 
 This is not a declaration that all historical files, rights or binary packages

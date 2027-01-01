@@ -221,3 +221,19 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Actual UI appearance, menu interaction, gameplay frame synchronization and
   platform-specific runtime validation remain NOT TESTED. Exact revision CI
   must be verified before stable publication.
+
+
+## Follow-up: country flag and connection address robustness
+
+- Local Linux x86_64 release game module rebuild: PASS.
+- Standalone country lookup regression suite under undefined behavior sanitizer:
+  PASS (IPv4, mapped IPv6, malformed addresses, private addresses, bounded trie,
+  corrupt pointers and cycles).
+- Connection announcement regression suite, seven configuration tests,
+  AI knowledge check and licensing check: PASS locally.
+- Native IPv6 country lookup is unsupported by the legacy IPv4 database;
+  IPv6 addresses are preserved for identity checks and remain masked in
+  announcements. No external address lookup was added.
+- Actual GeoIP database, live ET:Legacy and exact-revision multiplatform CI:
+  NOT TESTED at this checkpoint. Existing source provenance release blocker
+  remains in effect.

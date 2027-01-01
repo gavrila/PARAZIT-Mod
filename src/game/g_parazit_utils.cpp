@@ -1,4 +1,5 @@
 #include <bgame/impl.h>
+#include <game/parazit_geoip_rules.h>
 
 /*
 ==================
@@ -274,10 +275,9 @@ void G_ShakeClient( gentity_t *ent, int shake ) {
 
 void G_StripIPPort( string& ip )
 {
-    string::size_type pos = ip.find(':');
-    if (pos != string::npos) {
-        ip.resize(pos);
-    }
+    const auto address = parazit::geoip::host(ip);
+    if (address.size() != ip.size())
+        ip = string(address);
 }
 
 string SanitizeString(const string& str, bool toLower)

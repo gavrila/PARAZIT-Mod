@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Harden local GeoIP country lookup against malformed addresses and database nodes, preserve IPv6 endpoints, and honor country-flag disablement.
+
 - Clarified GPLv3 combined-code licensing and preserved historical Apache grants; added upstream attribution, license package checks and exact source archive metadata.
 
 - Campaign next-map votes advance within the current campaign and skip missing

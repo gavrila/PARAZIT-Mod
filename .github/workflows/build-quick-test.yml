@@ -52,6 +52,12 @@ jobs:
           # MODULES excludes src/cgame, src/ui, pak/pak, pkg/pkg, doc/book
           make PLATFORM=linux64 VARIANT=release all MODULES="src/lua src/sqlite3 src/jsoncpp src/base src/game"
 
+      - name: Test country flags and local GeoIP bounds
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined tests/parazit_geoip_rules_test.cpp -o "$RUNNER_TEMP/parazit_geoip_rules_test"
+          UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/parazit_geoip_rules_test"
+          g++ -std=c++17 -Wall -Wextra -Werror -Isrc tests/connection_announcement_test.cpp -o "$RUNNER_TEMP/parazit_connection_announcement_test"
+          "$RUNNER_TEMP/parazit_connection_announcement_test"
       - name: Test native PARAZIT combat reward rules
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror tests/parazit_combat_rewards_test.cpp -o "$RUNNER_TEMP/parazit_combat_rewards_test"
