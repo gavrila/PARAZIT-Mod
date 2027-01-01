@@ -1,4 +1,37 @@
-# Known issues — PARAZIT-Mod 4.1.0 (current)
+# Known issues / validation status — PARAZIT-Mod 4.2.1 (development)
+
+4.2.1 is an unreleased development branch (`parazit-4.2.1-stability-development`,
+`releaseChannel = experimental`, `buildRelease = disable`). Do not publish Stable.
+
+- **Release source provenance is REVIEW REQUIRED**, not CLEARED: the upstream
+  Omni-Bot `License.txt` is heading-only. A collaborator redistribution
+  statement (issue #33) and the ET:Legacy GPLv3 interface lineage are recorded
+  in `docs/LICENSING.md`, but the exact PARAZIT import revision and the
+  source-modification pull-request condition remain unresolved. Stable
+  publication is blocked until the maintainer decides on this gate.
+- **Live CPU/RSS and network profiling for 4.2.1 are NOT measured.** No
+  performance-modifying change was made; optimisation claims remain unverified.
+- **Funny Bot AI chat** stays intentionally limited to the verified catalog
+  facts plus constrained role selection (see the 4.1.0 notes below); free-form
+  LLM chat is not enabled.
+- The optional levelshot/briefing artwork is shipped as a separate PK3; the
+  local development `parazit-4.2.0.pk3` name is legacy packaging and the
+  running modules report `mod_version 4.2.1`.
+
+## Completed validation for 4.2.1 (evidence in `TEST_REPORT_4.2.1.md`)
+
+- Windows x86 release build of `qagame`/`cgame`/`ui` after the last hardening
+  commits: PASS. Windows x64 and all other platforms: green Multi-Platform CI.
+- Isolated 12-bot Omni-Bot 0.93 stability run (real ET:Legacy 2.86.2 server +
+  client, loopback): 16 min 26 s, radar -> oasis -> goldrush, a `map_restart`
+  and a full server restart; `omnibot_playing` stayed 12, no crash/fatal error,
+  SQLite `quick_check=ok` preserved. Bot revive/construct/objective/capture
+  activity observed in the games log.
+- License gate CRLF portability fix; `--release` still blocks on provenance.
+
+---
+
+# Known issues — PARAZIT-Mod 4.1.0 (historical)
 
 - **Free-form AI chat is not safe** and remains intentionally disabled.
   Windows/Debian tests found Romanian/Hungarian grammar failures, partial
