@@ -203,3 +203,21 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Full HUD editor, additional renderer optimization and Windows runtime
   protection are not part of this checkpoint. No Server & Clan Rules
   changes; no release or production deployment.
+
+
+## Follow-up: editor and runtime guards
+
+- Optional seven-category HUD message editor with temporary drafts, schematic
+  preview and per-category Apply/Reset. Existing server policy and default
+  layouts preserved. No new bind required.
+- Client callback bounds/lifecycle guards, weapon frame timeline catch-up and
+  constant-time weather wrapping. These are preventative changes; they do not
+  prove a particular Windows engine DLL-unload crash fixed.
+- Linux x86_64 game/cgame/UI release build and extended C++ regression test:
+  PASS. Configuration, Funny Bot documentation, media, debriefing, profile,
+  stability, Omni-Bot and hotpath suites: PASS locally.
+- Prior CI failure identified as stale generated references (not a Windows
+  compilation error); regenerated all configuration and AI references.
+- Actual UI appearance, menu interaction, gameplay frame synchronization and
+  platform-specific runtime validation remain NOT TESTED. Exact revision CI
+  must be verified before stable publication.

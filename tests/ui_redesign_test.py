@@ -59,10 +59,12 @@ UI_MAIN_V326_SHA256 = "86bf539a4ab0a486ec6ab287fb31e1506527ff3700e989e6c27f5707b
 
 # 4.1.0 adds the approved Game Assistant status toggle (display menu) and the
 # unassigned private assistant input key binding (keys menu). 4.2.0 adds the
-# unassigned shove/kick bind entries to the keys menu; only these two 3.2.6
-# files are allowed to differ, all other UI files stay byte-exact.
+# unassigned shove/kick bind entries to the keys menu. 4.2.1 adds the optional
+# message HUD editor and HTTP download selection; other UI files stay byte-exact.
 UI_41_ASSISTANT_ADDITIONS = {
-    "parazit_display.menu": "e8ea4784e705b0777993c36c2bdf8dc7f02821a14877b2f9bb59512ea030d3f2",
+    "parazit_display.menu": "485dbec7f1c22eb6a7ca3741d1b8637cf71b389b35f3e9332dfd0edb6066b9f4",
+    "menudef.h": "101dc787b6362b7c7a864ff68ba50dcdf9b032b66c26d3aa53b907cfc8c39dda",
+    "parazit_misc.menu": "7102a00f3adbebb74a89daad43092fa8b2aa57c898e97b4d7b2d392c459e3425",
     "parazit_keys.menu": "8d3cde566fd543a8835ae7a898ec42b260b200915e500e6bbad663e4f9194483",
 }
 
@@ -86,8 +88,24 @@ class UiRestorationTest(unittest.TestCase):
             else:
                 self.assertEqual(actual_hash, expected, name)
 
-    def test_ui_vm_matches_326_stable_exactly(self):
-        self.assertEqual(sha256(ROOT / "src/ui/ui_main.cpp"), UI_MAIN_V326_SHA256)
+    def test_ui_vm_matches_421_approved_revision(self):
+        self.assertEqual(sha256(ROOT / "src/ui/ui_main.cpp"), "1684b71176151bdba64b4ad79ffbbd5b709354c0ee5cf9f7ce0daf53251e7483")
+
+    def test_message_editor_is_optional_and_complete(self):
+        menu = (ROOT / "pak/ui/parazit_display.menu").read_text()
+        helper = (ROOT / "src/ui/parazit_hud_editor.inc").read_text()
+        main = (ROOT / "src/ui/ui_main.cpp").read_text()
+        for index in range(7):
+            self.assertIn(f"uiScript parazitHudLoad {index}", menu)
+        for field in ("Position", "X", "Y", "Scale", "Opacity", "Duration",
+                      "Lines", "Spacing", "Align", "Enabled"):
+            self.assertIn("ui_przHud" + field, menu)
+            self.assertIn("ui_przHud" + field, helper)
+        for script in ("parazitHudApply", "parazitHudReset", "parazitHudLoad"):
+            self.assertIn(script, main)
+        self.assertIn("UI_PARAZIT_HUD_PREVIEW", menu)
+        self.assertIn("parazit::HudRow", helper)
+        self.assertIn("policy.mode != 2", (ROOT / "src/cgame/cg_main.cpp").read_text())
 
     def test_340_redesign_files_removed(self):
         for rel in ("pak/ui/prz340", "pak/ui/parazit_hub.menu",

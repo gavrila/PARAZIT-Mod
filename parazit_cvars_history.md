@@ -357,6 +357,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `g_parazitDiscordRateLimitMs` | Server | `4.2.1 (or earlier)` | `1200` | `1200` |
 | `g_parazitDiscordThreadName` | Server | `4.2.1 (or earlier)` | `` | `` |
 | `g_parazitDiscordWebhook` | Server | `4.2.1 (or earlier)` | `` | `<not in profile>` |
+| `g_parazitDownloadFpsCap` | Server | `4.2.1 (or earlier)` | `500` | `500` |
 | `g_parazitDynamicDeaths` | Server | `v3.1.0` | `0` | `1` |
 | `g_parazitEloK` | Server | `4.2.1 (or earlier)` | `32` | `32` |
 | `g_parazitEventLog` | Server | `4.2.1 (or earlier)` | `0` | `0` |
@@ -726,6 +727,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_descriptiveText` | Client | `v2.3.5` | `1` | client preference |
 | `cg_djHeight` | Client | `v2.3.5` | `1.4` | client preference |
 | `cg_doubleJump` | Client | `v2.3.5` | `0` | client preference |
+| `cg_downloadBoost` | Client | `4.2.1 (or earlier)` | `1` | client preference |
 | `cg_draw2D` | Client | `v2.3.5` | `1` | client preference |
 | `cg_drawBuddies` | Client | `v2.3.5` | `1` | client preference |
 | `cg_drawCam` | Client | `v2.3.5` | `1` | client preference |

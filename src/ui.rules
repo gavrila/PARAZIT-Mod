@@ -13,7 +13,7 @@ $(MODULE.UI.objs): $(MODULE.UI.pchs)
 $(MODULE.UI.objs): $(BUILD/)ui/%.o: $(PROJECT/)src/%.cpp
 	$(call CXX.fnCompilePch,$<,$@,bgame/impl.h,$(MODULE.UI.pchs))
 
-$(BUILD/)ui/ui/ui_main.o: $(PROJECT/)src/ui/parazit_downloadboost.inc
+$(BUILD/)ui/ui/ui_main.o: $(PROJECT/)src/ui/parazit_downloadboost.inc $(PROJECT/)src/ui/parazit_hud_editor.inc
 
 $(MODULE.UI.so): $(CXX.libstdcxx.DEPS)
 $(MODULE.UI.so): $(MODULE.UI.objs) $(MODULE.LUA.a) $(MODULE.BASE.a)

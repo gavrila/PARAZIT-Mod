@@ -4,6 +4,8 @@ The [4.2.1 development candidate](https://github.com/gavrila/PARAZIT-Mod/pull/38
 includes the original WW2 mission dossier, 116 illustrative map previews,
 cleaned objectives and a chronological, comment-free server configuration.
 The public profile uses Extreme AI language with reduced conversation frequency.
+The development candidate also includes a seven-category message HUD editor,
+HTTP download FPS boost, expanded snapshot XP and animation/particle stability fixes.
 See [validation status](TEST_REPORT_4.2.1.md) and
 [configuration version order](docs/PARAZIT_CFG_VERSION_ORDER.md).
 The artwork below is a design asset, not a live game screenshot.

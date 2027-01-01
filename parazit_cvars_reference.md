@@ -1,6 +1,6 @@
 # PARAZIT 4.2.1 CVAR reference
 
-Generated from 648 server registrations, 510 client registrations and 87 PRZAC policy entries.
+Generated from 649 server registrations, 511 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
@@ -331,6 +331,7 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `g_parazitDiscordPrefix` | `` | `` | Optional text prefix prepended to Discord notification content (max 80 characters). |
 | `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
 | `g_parazitDiscordThreadName` | `` | `` | Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters). |
+| `g_parazitDownloadFpsCap` | `500` | `500` | Server CVAR documented in the generated PARAZIT CVAR reference. |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
 | `g_parazitEloK` | `32` | `32` | ELO K-factor (1-128). |
 | `g_parazitEventLog` | `0` | `0` | Append structured event records to parazit-events.jsonl (0 off, 1 on). |
@@ -683,6 +684,7 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `cg_descriptiveText` | `1` | `src/cgame/cg_main.cpp` |
 | `cg_djHeight` | `1.4` | `src/cgame/static.cpp` |
 | `cg_doubleJump` | `0` | `src/cgame/static.cpp` |
+| `cg_downloadBoost` | `1` | `src/ui/ui_main.cpp` |
 | `cg_draw2D` | `1` | `src/cgame/cg_main.cpp` |
 | `cg_drawBuddies` | `1` | `src/ui/ui_main.cpp` |
 | `cg_drawCam` | `1` | `src/cgame/cg_main.cpp` |

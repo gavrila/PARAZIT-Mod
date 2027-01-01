@@ -46,14 +46,25 @@ vmMain( int cmd,
             intptr_t arg10,
             intptr_t arg11  )
 {
-	switch ( cmd ) {
-	case CG_INIT:
-		CG_Init( arg0, arg1, arg2, (qboolean)arg3);
-		cgs.initing = qfalse;
-		return 0;
-	case CG_SHUTDOWN:
-		CG_Shutdown();
-		return 0;
+    // Ignore stale callbacks after shutdown. The engine owns DLL unloading.
+    enum class ModuleState { Cold, Initializing, Running, ShuttingDown };
+    static ModuleState state = ModuleState::Cold;
+    if (cmd != CG_INIT && cmd != CG_SHUTDOWN && state != ModuleState::Running)
+        return cmd == CG_CROSSHAIR_PLAYER || cmd == CG_LAST_ATTACKER ? -1 : 0;
+    switch (cmd) {
+    case CG_INIT:
+        if (state != ModuleState::Cold || arg2 < 0 || arg2 >= MAX_CLIENTS) return -1;
+        state = ModuleState::Initializing;
+        CG_Init(arg0, arg1, arg2, (qboolean)arg3);
+        cgs.initing = qfalse;
+        state = ModuleState::Running;
+        return 0;
+    case CG_SHUTDOWN:
+        if (state == ModuleState::Cold || state == ModuleState::ShuttingDown) return 0;
+        state = ModuleState::ShuttingDown;
+        CG_Shutdown();
+        state = ModuleState::Cold;
+        return 0;
 	case CG_CONSOLE_COMMAND:
 		return CG_ConsoleCommand();
 	case CG_DRAW_ACTIVE_FRAME:
@@ -75,6 +86,7 @@ vmMain( int cmd,
 		CG_EventHandling(arg0, qtrue);
 		return 0;
 	case CG_GET_TAG:
+		if (arg0 < 0 || arg0 >= MAX_CLIENTS || !arg1 || !arg2) return qfalse;
 		return CG_GetTag( arg0, (char *)arg1, (orientation_t *)arg2 );
 	case CG_CHECKEXECKEY:
 		return CG_CheckExecKey( arg0 );
@@ -82,7 +94,8 @@ vmMain( int cmd,
 		return (g_waitingForKey && g_bindItem) ? qtrue : qfalse;
 	case CG_MESSAGERECEIVED:
 		// PRZAC: Handle binary messages from server
-		przac::Client::handleBinaryMessage( (const char*)arg0, arg1 );
+		if (arg0 && arg1 > 0 && arg1 <= MAX_BINARY_MESSAGE)
+			przac::Client::handleBinaryMessage( (const char*)arg0, arg1 );
 		return 0;
 	default:
 		CG_Error( "vmMain: unknown command %i", cmd );

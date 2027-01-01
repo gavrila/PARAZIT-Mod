@@ -105,7 +105,8 @@ menuDef {
 	MULTI( RIGHT_X+2, 357, (SUBWINDOW_WIDTH)-4, 10, "^7Explosion Detail:", .2, 8, "cg_parazitExplosionDetail", cvarFloatList { "^dStock" 0 "^dSmoke" 1 "^dSmoke, debris and sound" 2 "^dFull with lighting" 3 }, "Add nearby effects; use Stock for the original effects" )
 	MULTI( RIGHT_X+2, 369, (SUBWINDOW_WIDTH)-4, 10, "^7Unarmed Dynamite:", .2, 8, "cg_parazitDynamiteVariant", cvarFloatList { "^dStock" 0 "^dBrown Bundle" 1 "^dRed-Brown Bundle" 2 }, "Choose how unarmed dynamite looks" )
 
-	BUTTON( 6, 394, SUBWINDOW_WIDTH, 18, "^7COMBAT HUD", .25, 14, close parazit_display ; open parazit_display_combat )
+	BUTTON( 6, 394, 144, 18, "^7COMBAT HUD", .23, 14, close parazit_display ; open parazit_display_combat )
+	BUTTON( 158, 394, 144, 18, "^7HUD EDITOR", .23, 14, close parazit_display ; open parazit_hud_editor )
 	BUTTON( 308, 394, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display ; open parazit_options )
 }
 
@@ -149,4 +150,43 @@ menuDef {
     YESNO( RIGHT_X+2, 108, (SUBWINDOW_WIDTH)-4, 10, "^7Game Assistant HUD:", .2, 8, "cg_parazitAIAssistantHUD", "Show the server-verified AI/help status. Personal preference." )
 
     BUTTON( 6, 134, SUBWINDOW_WIDTH, 18, "BACK", .3, 14, close parazit_display_combat ; open parazit_display )
+}
+
+#undef WINDOW_HEIGHT
+#define WINDOW_HEIGHT 444
+menuDef {
+    name "parazit_hud_editor"
+    visible 0
+    fullscreen 0
+    rect WINDOW_X WINDOW_Y WINDOW_WIDTH WINDOW_HEIGHT
+    style WINDOW_STYLE_FILLED
+    onOpen { uiScript parazitHudLoad 0 }
+    onESC { close parazit_hud_editor ; open parazit_display }
+    WINDOW( "^d PARAZIT ^7Message HUD Editor", 94 )
+    SUBWINDOW( 6, 32, 596, 68, "^oSELECT CATEGORY" )
+    BUTTON( 10, 48, 143, 18, "KILL FEED", .22, 14, uiScript parazitHudLoad 0 )
+    BUTTON( 158, 48, 143, 18, "OBJECTIVES", .22, 14, uiScript parazitHudLoad 1 )
+    BUTTON( 306, 48, 143, 18, "CENTER PRINT", .22, 14, uiScript parazitHudLoad 2 )
+    BUTTON( 454, 48, 143, 18, "GAME NOTICES", .22, 14, uiScript parazitHudLoad 3 )
+    BUTTON( 10, 74, 143, 18, "CHAT", .22, 14, uiScript parazitHudLoad 4 )
+    BUTTON( 158, 74, 143, 18, "ANNOUNCEMENTS", .22, 14, uiScript parazitHudLoad 5 )
+    BUTTON( 306, 74, 143, 18, "PERSONAL KILL", .22, 14, uiScript parazitHudLoad 6 )
+    itemDef { rect 454 74 143 18 type ITEM_TYPE_TEXT cvar "ui_przHudLabel" textfont UI_FONT_ARIBLK_16 textscale .24 textaligny 14 forecolor .95 .7 .28 1 visible 1 decoration }
+    SUBWINDOW( 6, 106, 296, 216, "^oLAYOUT CONTROLS" )
+    SUBWINDOW( 308, 106, 294, 216, "^oPOSITION PREVIEW" )
+    MULTI( 10, 126, 286, 12, "Position:", .2, 10, "ui_przHudPosition", cvarFloatList { "Original / server" 0 "Top left" 1 "Top center" 2 "Top right" 3 "Middle left" 4 "Center" 5 "Middle right" 6 "Bottom left" 7 "Bottom center" 8 "Bottom right" 9 "Custom X / Y" 10 }, "Pick a position or custom coordinates." )
+    SLIDER( 10, 145, 286, 12, "Custom X:", .2, 10, "ui_przHudX" 50 0 100, "Percent of screen width (custom position)." )
+    SLIDER( 10, 164, 286, 12, "Custom Y:", .2, 10, "ui_przHudY" 50 0 100, "Percent of screen height (custom position)." )
+    SLIDER( 10, 183, 286, 12, "Scale:", .2, 10, "ui_przHudScale" 100 25 200, "Text size percent." )
+    SLIDER( 10, 202, 286, 12, "Opacity:", .2, 10, "ui_przHudOpacity" 100 0 100, "Opacity percent." )
+    SLIDER( 10, 221, 286, 12, "Duration (ms):", .2, 10, "ui_przHudDuration" 0 0 15000, "Zero uses the normal timeout when supported." )
+    SLIDER( 10, 240, 286, 12, "Maximum lines:", .2, 10, "ui_przHudLines" 0 0 20, "Zero uses default line count." )
+    SLIDER( 10, 259, 286, 12, "Row spacing:", .2, 10, "ui_przHudSpacing" 0 0 48, "Zero uses automatic row spacing." )
+    MULTI( 10, 278, 286, 12, "Alignment:", .2, 10, "ui_przHudAlign", cvarFloatList { "Auto" 0 "Left" 1 "Center" 2 "Right" 3 }, "Horizontal message alignment." )
+    YESNO( 10, 297, 286, 12, "Enabled:", .2, 10, "ui_przHudEnabled", "Show this category where allowed by the server." )
+    itemDef { rect 314 130 282 180 ownerdraw UI_PARAZIT_HUD_PREVIEW visible 1 decoration }
+    itemDef { rect 10 332 588 18 type ITEM_TYPE_TEXT cvar "ui_przHudStatus" textfont UI_FONT_ARIBLK_16 textscale .21 textaligny 14 forecolor 1 1 1 1 visible 1 decoration }
+    BUTTON( 6, 362, 194, 25, "APPLY", .26, 18, uiScript parazitHudApply )
+    BUTTON( 206, 362, 194, 25, "RESET CATEGORY", .23, 18, uiScript parazitHudReset )
+    BUTTON( 406, 362, 196, 25, "BACK", .26, 18, close parazit_hud_editor ; open parazit_display )
 }

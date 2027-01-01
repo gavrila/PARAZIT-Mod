@@ -3102,6 +3102,8 @@ static void UI_ParseGLConfig( void ) {
 	uiInfo.numGlInfoLines += 4;	// vendor, version and pixelformat + a whiteline
 }
 
+#include "parazit_hud_editor.inc"
+
 // FIXME: table drive
 //
 static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float text_y, int ownerDraw, int ownerDrawFlags, int align, float special, float scale, vec4_t color, qhandle_t shader, int textStyle) {
@@ -3113,6 +3115,9 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
   rect.h = h;
 
 	switch (ownerDraw) {
+        case UI_PARAZIT_HUD_PREVIEW:
+            UI_DrawHudDraft(rect.x, rect.y, rect.w, rect.h);
+            break;
 /*		case UI_TEAMFLAG:
 			UI_DrawFlag( &rect );
 			break;*/
@@ -4478,6 +4483,14 @@ void UI_RunMenuScript(char **args) {
 	menuDef_t *menu;
 
 	if (String_Parse(args, &name)) {
+
+        if (!Q_stricmp(name, "parazitHudLoad")) {
+            int category = 0;
+            if (Int_Parse(args, &category)) UI_LoadHudDraft(category);
+            return;
+        }
+        if (!Q_stricmp(name, "parazitHudApply")) { UI_ApplyHudDraft(); return; }
+        if (!Q_stricmp(name, "parazitHudReset")) { UI_ResetHudDraft(); return; }
 
         static int confirmResetUntil = 0;
         if (!Q_stricmp(name, "parazitKeysOpen")) {

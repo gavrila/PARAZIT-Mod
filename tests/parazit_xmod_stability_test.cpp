@@ -2,6 +2,8 @@
 #include "../src/bgame/parazit_warmup.h"
 #include "../src/bgame/parazit_private_chat.h"
 #include "../src/bgame/parazit_download_boost.h"
+#include "../src/bgame/parazit_weapon_frames.h"
+#include "../src/bgame/parazit_hud_message_rules.h"
 #include <cassert>
 #include <climits>
 #include <cstdint>
@@ -40,4 +42,19 @@ int main() {
     assert(!downloadboost::shouldRaise(333, 250));
     assert(!downloadboost::shouldRaise(0, 250));
     assert(!downloadboost::validRecovery(1000, 125));
+    assert(weaponFrameInterval(20) == 50);
+    assert(weaponFrameInterval(0) == 1000);
+    assert(weaponFrameInterval(1000) == 1);
+    assert(weaponFrameIndex(-500, 50, 5, 0) == 0);
+    assert(weaponFrameIndex(150, 50, 5, 0) == 3);
+    assert(weaponFrameIndex(5000, 50, 5, 0) == 4);
+    assert(weaponFrameIndex(250, 50, 5, 2) == 3);
+    assert(weaponFrameIndex(300, 50, 5, 2) == 4);
+    assert(weaponFrameIndex(5000, 0, 0, 0) == 0);
+    HudLayout draft;
+    assert(ParseHudLayout("10 70 30 125 80 5000 4 18 2 1", draft));
+    const auto pt = HudRow(draft, 640, 200, 20, 18, 0, 4);
+    assert(pt.x >= 8 && pt.x + 200 <= 632);
+    assert(pt.y >= 8 && pt.y + 74 <= 472);
+    assert(!ParseHudLayout("10 70", draft));
 }

@@ -69,6 +69,16 @@
 - Invalidate module precompiled headers when shared/local headers change.
   Keep the existing rules, weapons and server policy unchanged.
 
+- Add an optional message HUD editor in the existing Display menu for seven
+  message categories, with visual placement preview, Apply and per-category
+  reset. Preserve server-enforced policy and default HUD.
+- Harden cgame callback lifecycle and bounds, recover weapon animation timelines
+  after slow frames, and replace unbounded weather-particle wrapping with
+  constant-time arithmetic. Weather and impact distance checks use the active
+  render view, including spectator cameras.
+- Regenerate the compiled defaults, public CVAR references, version ordering,
+  audit report and AI knowledge include for exact-candidate CI.
+
 ## 4.2.0 (Stable; live validation waived by maintainer)
 
 ### Added
