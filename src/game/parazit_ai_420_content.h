@@ -141,13 +141,27 @@ inline const char* CleanEnding(Lang lang) {
         "Prepare-toi.", "Preparati.", "Preparate."};
     return endings[static_cast<std::size_t>(lang) < LanguageCount ? static_cast<std::size_t>(lang) : 0];
 }
+inline const char* SeriouslySuffix(Lang lang) {
+    static constexpr const char* suffixes[LanguageCount] = {
+        "seriously.", "serios.", "komolyan.", "na serio.", "ernsthaft.",
+        "serieusement.", "sul serio.", "en serio."};
+    return suffixes[static_cast<std::size_t>(lang) < LanguageCount ? static_cast<std::size_t>(lang) : 0];
+}
+inline const char* AgainSuffix(Lang lang) {
+    static constexpr const char* suffixes[LanguageCount] = {
+        "again!", "iar!", "megint!", "znowu!", "schon wieder!",
+        "encore!", "di nuovo!", "otra vez!"};
+    return suffixes[static_cast<std::size_t>(lang) < LanguageCount ? static_cast<std::size_t>(lang) : 0];
+}
 inline std::string LevelOpener(Lang lang, int level, unsigned variant) {
     const int l = ClampLevel(level);
     if (l == 0) return CleanOpener(lang);
     const std::string word = SwearWord(lang, l, variant);
     if ((variant % 3u) == 0) return word + "!";
-    if ((variant % 3u) == 1) return word + ", seriously.";
-    return word + " again!";
+    // The emphasis suffix must stay in the bot's selected language; the old code
+    // injected an English adverb here for every non-English locale.
+    if ((variant % 3u) == 1) return word + ", " + SeriouslySuffix(lang);
+    return word + " " + AgainSuffix(lang);
 }
 inline std::string LevelEnding(Lang lang, int level, unsigned variant) {
     const int l = ClampLevel(level);

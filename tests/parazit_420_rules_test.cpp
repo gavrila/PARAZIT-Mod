@@ -40,6 +40,18 @@ int main() {
             assert(std::string(msg).find("{PLAYER_NAME}")!=std::string::npos);
         }
     }
+    // Localized level openers never inject English emphasis into other locales.
+    for (int l = 1; l < LanguageCount; ++l) {
+        const auto lng = static_cast<Lang>(l);
+        for (unsigned v = 0; v < 6; ++v) {
+            const std::string opener = LevelOpener(lng, 3, v);
+            assert(opener.find("seriously") == std::string::npos);
+            assert(opener.find(" again") == std::string::npos);
+            assert(opener.find("again!") == std::string::npos);
+        }
+    }
+    assert(LevelOpener(Lang::Romanian, 3, 1).find("serios") != std::string::npos);
+    assert(LevelOpener(Lang::Romanian, 3, 2).find("iar!") != std::string::npos);
     assert(SelectWelcomeCategory(true,0,false,false,0,20)==WelcomeCategory::ExperiencedPlayer);
     std::deque<std::string> history{"old", "new", "newest"};
     assert(RecentAge(history, "old") == 2);

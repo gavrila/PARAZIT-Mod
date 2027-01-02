@@ -228,10 +228,32 @@ require(
     "Keep schema creation and in-place migrations atomic",
     'executeSQL("BEGIN IMMEDIATE;")',
 )
+require(
+    "parazit_perf prints each report line separately",
+    "src/game/g_svcmds.cpp",
+    "const std::string report = parazit::roadmap::buildPerfReport();",
+    "report.find('\\n', start)",
+    absent=('G_Printf("%s\\n", parazit::roadmap::buildPerfReport().c_str());',),
+)
+require(
+    "long RCON diagnostic status records are split under the engine output limit",
+    "src/game/g_parazit.cpp",
+    "FunnyBot tuning2:",
+    "FunnyBot actions2:",
+    "FunnyBot skips2:",
+    "AIHuman emits2:",
+)
+require(
+    "AI 4.2.0 level openers keep the bot's language (no English emphasis injected)",
+    "src/game/parazit_ai_420_content.h",
+    "SeriouslySuffix(lang)",
+    "AgainSuffix(lang)",
+    absent=('", seriously."', '" again!"'),
+)
 
 class StabilityAuditTest(unittest.TestCase):
     def test_source_guards(self):
-        self.assertGreaterEqual(len(checks), 33)
+        self.assertGreaterEqual(len(checks), 36)
 
 
 if __name__ == "__main__":

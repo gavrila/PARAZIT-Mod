@@ -5811,16 +5811,25 @@ void G_ParazitAIHumanStatus() {
         aiHuman.totalDeaths, aiHuman.totalRevives, aiHuman.totalObjectives, aiHuman.totalSupport,
         aiHuman.challenge.kind, aiHuman.challenge.progress, aiHuman.challenge.target,
         aiHuman.challenge.active ? 1 : 0, aiHuman.storyReady ? 1 : 0, aiHuman.storyShown ? 1 : 0);
-    char counters[600]; counters[0] = '\0';
+    char counters[2][400];
+    counters[0][0] = counters[1][0] = '\0';
     for (int i = 0; i < parazit::aihuman::SystemCount && i < 20; ++i) {
         const auto system = static_cast<parazit::aihuman::System>(i);
         if (!(aiHuman.systems & (1u << i))) continue;
         char item[64];
-        Com_sprintf(item, sizeof(item), "%s%s=%u", counters[0] ? " " : "",
+        Com_sprintf(item, sizeof(item), "%s%s=%u", counters[i < 10 ? 0 : 1][0] ? " " : "",
             parazit::aihuman::SystemKey(system), aiHuman.emitCount[static_cast<std::size_t>(i)]);
-        if (std::strlen(counters) + std::strlen(item) < sizeof(counters)) std::strcat(counters, item);
+        char* dst = counters[i < 10 ? 0 : 1];
+        if (std::strlen(dst) + std::strlen(item) < 400) std::strcat(dst, item);
     }
-    G_Printf("AIHuman emits: %s\n", counters[0] ? counters : "none");
+    if (counters[0][0]) {
+        G_Printf("AIHuman emits: %s\n", counters[0]);
+        if (counters[1][0]) G_Printf("AIHuman emits2: %s\n", counters[1]);
+    } else if (counters[1][0]) {
+        G_Printf("AIHuman emits: %s\n", counters[1]);
+    } else {
+        G_Printf("AIHuman emits: none\n");
+    }
     for (int i = 0; i < level.maxclients && i < MAX_CLIENTS && i < parazit::aihuman::MaxSlots; ++i) {
         if (!FunnyIsBot(&g_entities[i]) || !aiHuman.bots[i].initialized) continue;
         const auto& bot = aiHuman.bots[i];
@@ -6044,10 +6053,11 @@ void G_ParazitFunnyBotStatus() {
         rawFlags, modes, (modes & funny::Recap) ? 1 : 0, (modes & funny::LiveChat) ? 1 : 0,
         (modes & funny::CelebrationHop) ? 1 : 0, (modes & funny::Personalities) ? 1 : 0,
         (modes & funny::Gestures) ? 1 : 0, (modes & funny::CustomSounds) ? 1 : 0);
-    G_Printf("FunnyBot tuning: chance=%d/%d interval=%d/%d per_bot global_interval=%d max_per_minute=%d debug=%d play_dead=%d funny_playdead=%d/%d command=%d/%d/%d sound=%d/%d/%d conversation=%d/%d/%d personality=%d memory=%d emotions=%d names=%d colors=%d\n",
+    G_Printf("FunnyBot tuning: chance=%d/%d interval=%d/%d per_bot global_interval=%d max_per_minute=%d debug=%d play_dead=%d funny_playdead=%d/%d\n",
         rawChance, effectiveChance, rawInterval, effectiveInterval, FunnyGlobalInterval(),
         FunnyMaxMessagesPerMinute(), FunnyDebug(), g_playDead.integer,
-        g_parazitFunnyBotPlayDead.integer, funny::Chance(g_parazitFunnyBotPlayDeadChance.integer),
+        g_parazitFunnyBotPlayDead.integer, funny::Chance(g_parazitFunnyBotPlayDeadChance.integer));
+    G_Printf("FunnyBot tuning2: command=%d/%d/%d sound=%d/%d/%d conversation=%d/%d/%d personality=%d memory=%d emotions=%d names=%d colors=%d\n",
         g_parazitFunnyBotCommands.integer, funny::Chance(g_parazitFunnyBotCommandChance.integer), FunnyCommandInterval(),
         g_parazitFunnyBotSounds.integer, funny::Chance(g_parazitFunnyBotSoundChance.integer), FunnySoundInterval(),
         g_parazitFunnyBotConversation.integer, funny::Chance(g_parazitFunnyBotConversationChance.integer), FunnyConversationDelay(),
@@ -6069,39 +6079,46 @@ void G_ParazitFunnyBotStatus() {
         funnyCounters.eventsDeaths, funnyCounters.eventsKills, funnyCounters.revenge, funnyCounters.streaks,
         funnyCounters.headshots, funnyCounters.knife, funnyCounters.serialVictims, funnyCounters.epicFails,
         funnyCounters.firstBloods, funnyCounters.revives, funnyCounters.grenadePanics);
-    G_Printf("FunnyBot actions: messages=%u chats=%u sounds=%u voice_sounds=%u event_sounds=%u commands=%u command_chats=%u gesture_queues=%u gesture_steps=%u gestures_completed=%u hop_queues=%u hops=%u playdeads=%u playdead_exits=%u recaps=%u conversations=%u conversation_lines=%u round_events=%u names_assigned=%u\n",
+    G_Printf("FunnyBot actions: messages=%u chats=%u sounds=%u voice_sounds=%u event_sounds=%u commands=%u command_chats=%u gesture_queues=%u gesture_steps=%u gestures_completed=%u\n",
         funnyCounters.messages, funnyCounters.chats, funnyCounters.sounds, funnyCounters.voiceSounds,
         funnyCounters.eventSounds, funnyCounters.commands, funnyCounters.commandChats, funnyCounters.gestureQueues,
-        funnyCounters.gestureSteps, funnyCounters.gestureCompleted, funnyCounters.hopQueues,
-        funnyCounters.hopExecuted, funnyCounters.playDeads, funnyCounters.playDeadExits,
+        funnyCounters.gestureSteps, funnyCounters.gestureCompleted);
+    G_Printf("FunnyBot actions2: hop_queues=%u hops=%u playdeads=%u playdead_exits=%u recaps=%u conversations=%u conversation_lines=%u round_events=%u names_assigned=%u\n",
+        funnyCounters.hopQueues, funnyCounters.hopExecuted, funnyCounters.playDeads, funnyCounters.playDeadExits,
         funnyCounters.recaps, funnyCounters.conversations, funnyCounters.conversationLines,
         funnyCounters.roundEvents, funnyCounters.namesAssigned);
     G_Printf("FunnyBot memory: memory_updates=%u rivalries=%u rival_kills=%u emotion_shifts=%u\n",
         funnyCounters.memoryUpdates, funnyCounters.rivalries, funnyCounters.rivalKills, funnyCounters.emotionShifts);
-    G_Printf("FunnyBot skips: disabled=%u chance=%u interval=%u cooldown=%u global_action=%u max_per_minute=%u busy=%u unsafe=%u no_human=%u no_target=%u missing_sound=%u stale=%u sync_pending=%u intermission=%u language=%u playdead=%u\n",
+    G_Printf("FunnyBot skips: disabled=%u chance=%u interval=%u cooldown=%u global_action=%u max_per_minute=%u busy=%u unsafe=%u\n",
         funnyCounters.skipDisabled, funnyCounters.skipChance, funnyCounters.skipInterval,
         funnyCounters.skipCooldown, funnyCounters.skipGlobalAction, funnyCounters.skipMinuteQuota,
-        funnyCounters.skipBusy, funnyCounters.skipUnsafe, funnyCounters.skipNoHuman,
-        funnyCounters.skipNoTarget, funnyCounters.skipMissingSound, funnyCounters.skipStale,
-        funnyCounters.skipSyncPending, funnyCounters.skipIntermission, funnyCounters.skipLanguage, funnyCounters.skipPlayDead);
+        funnyCounters.skipBusy, funnyCounters.skipUnsafe);
+    G_Printf("FunnyBot skips2: no_human=%u no_target=%u missing_sound=%u stale=%u sync_pending=%u intermission=%u language=%u playdead=%u\n",
+        funnyCounters.skipNoHuman, funnyCounters.skipNoTarget, funnyCounters.skipMissingSound,
+        funnyCounters.skipStale, funnyCounters.skipSyncPending, funnyCounters.skipIntermission,
+        funnyCounters.skipLanguage, funnyCounters.skipPlayDead);
     G_Printf("FunnyBot distribution: lang_en=%u lang_ro=%u lang_hu=%u lang_pl=%u lang_de=%u lang_fr=%u lang_it=%u lang_es=%u prof_clean=%u prof_mild=%u prof_vulgar=%u prof_heavy=%u prof_extreme=%u\n",
         funnyLanguageCounts[0], funnyLanguageCounts[1], funnyLanguageCounts[2], funnyLanguageCounts[3],
         funnyLanguageCounts[4], funnyLanguageCounts[5], funnyLanguageCounts[6], funnyLanguageCounts[7],
         funnyProfanityCounts[0], funnyProfanityCounts[1], funnyProfanityCounts[2], funnyProfanityCounts[3],
         funnyProfanityCounts[4]);
-    G_Printf("AI 4.2.0 content: catalog_replies=%d catalog_conversations=%d welcome_templates=%d level=%d mode=%s full_words=%d anti_repeat=%d history=%d memory_enabled=%d welcome=%d welcome_sent=%u welcome_history=%zu\n",
+    G_Printf("AI 4.2.0 content: catalog_replies=%d catalog_conversations=%d welcome_templates=%d level=%d mode=%s full_words=%d anti_repeat=%d history=%d\n",
         parazit::ai420::ReplyCount, parazit::ai420::ConversationCount, parazit::ai420::WelcomeTemplateCount,
         FunnyAI420Level(), FunnyAI420Mode() ? "420" : "legacy-4.1.1", g_parazitAIFullWords.integer,
-        g_parazitAIAntiRepeat.integer, FunnyAI420HistoryLimit(), g_parazitAIPlayerMemory.integer,
-        g_parazitAIWelcome.integer, ai420WelcomeSent, ai420WelcomeHistory.size());
+        g_parazitAIAntiRepeat.integer, FunnyAI420HistoryLimit());
+    G_Printf("AI 4.2.0 state: memory_enabled=%d welcome=%d welcome_sent=%u welcome_history=%zu\n",
+        g_parazitAIPlayerMemory.integer, g_parazitAIWelcome.integer,
+        ai420WelcomeSent, ai420WelcomeHistory.size());
     {
         int aiEvents = 0;
         for (auto value : funnyAiEventState.fired) aiEvents += static_cast<int>(value);
-        G_Printf("AI 4.1.1: language_detection=%d fallback=%d memory=%d profanity_mode=%d chance=%d scope=%d style=%d personas=%d randomizer=%d emotional_voice=%d load_protection=%d instant_answers=%d events_fired=%d commentator_live=%d commentary_events=%d\n",
+        G_Printf("AI 4.1.1: language_detection=%d fallback=%d memory=%d profanity_mode=%d chance=%d scope=%d style=%d personas=%d\n",
             g_parazitAILanguageDetection.integer, g_parazitAILanguageFallback.integer, g_parazitAILanguageMemory.integer,
             parazit::ai::ClampProfanityMode(g_parazitAIProfanityMode.integer), parazit::ai::ClampProfanityChance(g_parazitAIProfanityChance.integer),
             parazit::ai::ClampProfanityScope(g_parazitAIProfanityScope.integer), parazit::ai::ClampStyle(g_parazitAIStyle.integer),
-            g_parazitAIPersonalities.integer, g_parazitAIPersonalityRandomizer.integer, g_parazitAIEmotionalVoice.integer,
+            g_parazitAIPersonalities.integer);
+        G_Printf("AI 4.1.1 counters: randomizer=%d emotional_voice=%d load_protection=%d instant_answers=%d events_fired=%d commentator_live=%d commentary_events=%d\n",
+            g_parazitAIPersonalityRandomizer.integer, g_parazitAIEmotionalVoice.integer,
             g_parazitAILoadProtection.integer, g_parazitAIInstantAnswers.integer, aiEvents,
             g_parazitAICommentatorLive.integer, aiCommentatorState.totalKills + aiCommentatorState.totalObjectives + aiCommentatorState.friendlyFire);
     }
@@ -6116,17 +6133,18 @@ void G_ParazitFunnyBotStatus() {
         int activeRivals = 0;
         for (const auto& rival : s.rivals)
             if (rival.bot >= 0 && rival.hostility >= 2) ++activeRivals;
-        G_Printf("FunnyBot bot slot=%d name=\"%s\" team=%d personality=%s emotion=%s nemesis=%d rivalries=%d memory_events=%u emotion_shifts=%u kills=%d deaths=%d last_killer=%d pending_hop=%d gesture=%s gesture_elapsed=%u feign=%d chat_cd=%u command_cd=%u sound_cd=%u playdead_cd=%u\n",
+        const unsigned chatCd = FunnyRemaining(s.chat, now, static_cast<std::uint32_t>(funny::Interval(g_parazitFunnyBotInterval.integer)));
+        const unsigned commandCd = FunnyRemaining(funnyCommandStamps[static_cast<std::size_t>(i)], now, 30000);
+        const unsigned soundCd = FunnyRemaining(funnySoundStamps[static_cast<std::size_t>(i)], now, 60000);
+        const unsigned playdeadCd = FunnyRemaining(funnyPlayDeadStamps[static_cast<std::size_t>(i)], now, 30000);
+        G_Printf("FunnyBot bot slot=%d name=\"%s\" team=%d personality=%s emotion=%s nemesis=%d rivalries=%d memory_events=%u emotion_shifts=%u kills=%d deaths=%d last_killer=%d\n",
             i, FunnyDisplayedName(i).c_str(), ent->client->sess.sessionTeam,
             FunnyPersonalityTextForLog(i), funny::EmotionName(s.emotion), funnyRound.Nemesis(i),
-            activeRivals,
-            s.memoryEvents, s.emotionShifts, s.kills, s.deaths, s.lastKiller,
-            s.pendingHop ? 1 : 0, funny::GestureName(s.gesture),
+            activeRivals, s.memoryEvents, s.emotionShifts, s.kills, s.deaths, s.lastKiller);
+        G_Printf("FunnyBot bot state slot=%d pending_hop=%d gesture=%s gesture_elapsed=%u feign=%d chat_cd=%u command_cd=%u sound_cd=%u playdead_cd=%u\n",
+            i, s.pendingHop ? 1 : 0, funny::GestureName(s.gesture),
             s.gesture != funny::Gesture::None ? now - s.gestureTime : 0u, s.funnyFeign ? 1 : 0,
-            FunnyRemaining(s.chat, now, static_cast<std::uint32_t>(funny::Interval(g_parazitFunnyBotInterval.integer))),
-            FunnyRemaining(funnyCommandStamps[static_cast<std::size_t>(i)], now, 30000),
-            FunnyRemaining(funnySoundStamps[static_cast<std::size_t>(i)], now, 60000),
-            FunnyRemaining(funnyPlayDeadStamps[static_cast<std::size_t>(i)], now, 30000));
+            chatCd, commandCd, soundCd, playdeadCd);
     }
     G_ParazitAIHumanStatus();
 }

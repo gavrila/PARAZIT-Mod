@@ -1090,7 +1090,17 @@ qboolean	ConsoleCommand( void ) {
 	// 3.7.0 Live Web Admin / RCON helper commands. They only affect validated
 	// client slots and reuse existing mute/session data and performance metrics.
 	if (!Q_stricmp(cmd, "parazit_perf")) {
-		G_Printf("%s\n", parazit::roadmap::buildPerfReport().c_str());
+		// Engine console output truncates one long G_Printf call. Keep the full
+		// report intact by emitting each line separately.
+		const std::string report = parazit::roadmap::buildPerfReport();
+		std::size_t start = 0;
+		while (start < report.size()) {
+			const std::size_t end = report.find('\n', start);
+			const std::size_t length = end == std::string::npos ? report.size() - start : end - start;
+			if (length) G_Printf("%.*s\n", static_cast<int>(length), report.c_str() + start);
+			if (end == std::string::npos) break;
+			start = end + 1;
+		}
 		return qtrue;
 	}
     if (!Q_stricmp(cmd, "parazit_profiler")) {
