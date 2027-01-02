@@ -253,7 +253,7 @@ require(
 require(
     "Romanian strong profanity stays ASCII and full-word (no diacritics or contractions)",
     "src/game/parazit_ai_profanity.h",
-    "RomanianStrongVariantCount = 64",
+    "RomanianStrongVariantCount = 80",
     "futu-i mama lui",
     "futu-ti cristelul mamei tale",
     "futu-ti coliva mamei tale",

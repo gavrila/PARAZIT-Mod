@@ -415,8 +415,8 @@ rather than endlessly restarting; an administrator must correct the rotation.
   `RomanianExtremeReply` and 50 matched two-speaker conversations (100 lines)
   via `RomanianExtremeConversation`; a shared strong-interjection bank
   (`RomanianStrongInterjection`) backs the 4.1.1 profanity decorator.
-- The strong dictionary was expanded to 64 diacritic-free ASCII interjections
-  (dick-, mother-directed, blasphemous, scatological and body curses) so the ET
+- The strong dictionary was expanded to 80 diacritic-free ASCII interjections
+  (dick-, mother-directed, blasphemous, scatological, funeral and body curses) so the ET
   font renders every entry. Short contractions such as `ma-sa`/`ma-sii` were
   expanded to their full-word forms `mama lui`/`mamei lui`;
   `HasRomanianStrongProfanity` uses only unambiguous roots so clean text such as
@@ -427,7 +427,7 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - The legacy mild tier remains available (`SwearWord(RO, mild)` still yields
   `naiba`), and all other languages/catalog levels are unchanged.
 - Validation: Windows MSVC x64 `parazit_420_rules_test` PASS (asserts 240
-  distinct event lines, 100 distinct dialogue lines, 64 distinct openers, chat
+  distinct event lines, 100 distinct dialogue lines, 80 distinct openers, chat
   safety, and absence of weak/English tokens in HEAVY/EXTREME);
   `parazit_ai_411_test` PASS (Romanian STRONG decorator never falls back to a
   weak interjection); full CTest 45/45 on x64 and x86; `parazit_funny_docs_test`

@@ -440,7 +440,7 @@ template-cached catalog for all AI paths:
   of each bot conversation; mild phrases remain available at lower levels.
   Romanian EXTREME rotates 240 original full event replies (12 per event),
   and 50 matched two-speaker conversations (100 lines). Other strong Romanian
-  paths share a 64-variant interjection bank without English filler. These
+  paths share a 80-variant interjection bank without English filler. These
   are original gaming phrases in colloquial Romanian, not copied dialogues.
   Every Romanian entry is ASCII (no diacritics) and spelled with full words
   (mother-directed, blasphemous and scatological curses); short contractions

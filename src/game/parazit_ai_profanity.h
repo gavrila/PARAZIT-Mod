@@ -103,7 +103,7 @@ inline const SwearBank& Swears(Language lang) {
 // Romanian strong profanity is deliberately not drawn from the mild bank.
 // Expanded, all-ASCII dictionary (no diacritics) so the ET font renders every
 // entry; full words and common idiomatic curses, no slurs or real threats.
-constexpr unsigned RomanianStrongVariantCount = 64;
+constexpr unsigned RomanianStrongVariantCount = 80;
 inline const char* RomanianStrongInterjection(std::uint32_t variant) {
     static constexpr const char* words[RomanianStrongVariantCount] = {
         // Dick-based interjections
@@ -129,6 +129,11 @@ inline const char* RomanianStrongInterjection(std::uint32_t variant) {
         "futu-ti lumina mamei tale", "futu-ti sangele mamei tale", "futu-ti neamul mamei tale", "futu-ti soarele si luna",
         "baga-mi-as pula in coliva mamei tale", "slobozi-m-as pe mormantul mamei tale", "sa-mi bag pula in mormantul mamei tale", "sa-mi bag pula in crucea mamei tale",
         "futu-ti mortii si ranitii mamei tale", "sa-i dau muie mamei tale", "futu-ti apa si pamantul mamei tale", "sa-mi bag pula in cripta mamei tale",
+        // Extended blasphemous, funeral and scatological curses
+        "futu-ti mortii tatalui tau", "futu-ti sufletul mamei tale", "futu-ti mormantul mamei tale", "futu-ti dumnezeul mamei tale",
+        "futu-ti pastele si cristosii mamei tale", "futu-ti colindele mamei tale", "fututi soarele, luna si stelele", "futu-ti vantul care a adus norul care a adus ploaia",
+        "baga-mi-as pula in lumanarile mamei tale", "slobozi-m-as in gura mamei tale", "fac cacat pe crucea mamei tale", "fac cacat in gura ta",
+        "sa-mi mananci cacatul", "ia-mi cacatul la polizor", "cacat cu ochi ce esti", "futu-ti mortii si sarbatorile mamei tale",
         // Fuck-you forms
         "sa-mi fut una", "futu-te in gura"
     };
