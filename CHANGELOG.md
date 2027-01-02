@@ -4,6 +4,8 @@
 
 ### Added
 
+- Rebuild the player service record, ranks, challenges, medals, customization, leaderboard, welcome, report and moderator evidence pages in the original dossier style. Preserve existing authentication, report confirmation, evidence expiry, and community links; retain upstream credits.
+
 - Replace active legacy display and client-tweak pages with original dossier sheets for all existing effect, HUD, indicator, movement, network, download, memory and message settings. Keep the seven-category message editor's preview, apply and reset actions, and include the remaining alternate-fire and private-message binds.
 
 - Rebuild camera, sound and three PARAZIT key-binding pages using the dossier artwork, with all existing preferences, 39 bindable actions and native conflict confirmation.

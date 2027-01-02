@@ -1,0 +1,301 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Generated original PARAZIT record sheets.
+#include "ui/menudef.h"
+
+menuDef {
+    name "parazit_menu_profile" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { uiScript parazitProfileRequest }
+    onESC { close parazit_menu_profile ; uiScript parazitProfileBack }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "PLAYER SERVICE RECORD" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "avatar" rect 451 66 100 100 ownerdraw UI_PARAZIT_PROFILE_AVATAR  decoration visible 1 }
+    itemDef { name "country" rect 454 146 24 24 ownerdraw UI_PARAZIT_PROFILE_FLAG  decoration visible 1 }
+    itemDef { name "player" rect 35 67 392 25 type ITEM_TYPE_TEXT cvar "name" textfont UI_FONT_ARIBLK_16 textscale .34 fitText 1 textaligny 21 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "title" rect 35 94 392 21 type ITEM_TYPE_TEXT cvar "ui_parazitProfileTitle" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 17 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "rank_icon" rect 35 119 24 24 ownerdraw UI_PARAZIT_RANK_ICON special 0 decoration visible 1 }
+    itemDef { name "rank" rect 65 118 360 24 type ITEM_TYPE_TEXT cvar "ui_parazitProfileRank" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 20 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "xp" rect 35 145 392 21 type ITEM_TYPE_TEXT cvar "ui_parazitProfileXP" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 17 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "xp_bar" rect 35 169 392 6 ownerdraw UI_PARAZIT_PROFILE_BAR  decoration visible 1 }
+    itemDef { name "record_Status" rect 35 181 534 18 type ITEM_TYPE_TEXT cvar "ui_parazitProfileStatus" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 14 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "record_Combat" rect 35 199 534 18 type ITEM_TYPE_TEXT cvar "ui_parazitProfileCombat" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 14 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "record_Accuracy" rect 35 217 534 18 type ITEM_TYPE_TEXT cvar "ui_parazitProfileAccuracy" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 14 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "record_Matches" rect 35 235 534 18 type ITEM_TYPE_TEXT cvar "ui_parazitProfileMatches" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 14 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "record_Playtime" rect 35 253 534 18 type ITEM_TYPE_TEXT cvar "ui_parazitProfilePlaytime" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 14 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "record_Daily" rect 35 271 534 18 type ITEM_TYPE_TEXT cvar "ui_parazitProfileDaily" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 14 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "record_Weekly" rect 35 289 534 18 type ITEM_TYPE_TEXT cvar "ui_parazitProfileWeekly" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 14 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "profile_ranks" rect 25 315 106 25 type ITEM_TYPE_BUTTON text "RANKS" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 53 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "profile_ranks" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "profile_ranks" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitProfileNavigate parazit_menu_profile parazit_menu_ranks }  visible 1 }
+    itemDef { name "profile_challenges" rect 136 315 106 25 type ITEM_TYPE_BUTTON text "CHALLENGES" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 53 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "profile_challenges" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "profile_challenges" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitProfileNavigate parazit_menu_profile parazit_menu_challenges }  visible 1 }
+    itemDef { name "profile_medals" rect 247 315 106 25 type ITEM_TYPE_BUTTON text "MEDALS" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 53 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "profile_medals" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "profile_medals" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitProfileNavigate parazit_menu_profile parazit_menu_medals }  visible 1 }
+    itemDef { name "profile_leaderboard" rect 358 315 106 25 type ITEM_TYPE_BUTTON text "LEADERS" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 53 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "profile_leaderboard" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "profile_leaderboard" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitProfileNavigate parazit_menu_profile parazit_menu_leaderboard }  visible 1 }
+    itemDef { name "profile_profilecustomize" rect 469 315 106 25 type ITEM_TYPE_BUTTON text "CUSTOMIZE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 53 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "profile_profilecustomize" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "profile_profilecustomize" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitProfileNavigate parazit_menu_profile parazit_menu_profilecustomize }  visible 1 }
+    itemDef { name "refresh" rect 25 346 172 26 type ITEM_TYPE_BUTTON text "REFRESH" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "refresh" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "refresh" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitProfileRequest }  visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "BACK" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { close parazit_menu_profile ; uiScript parazitProfileBack }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_ranks" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { uiScript parazitProfileRequest }
+    onESC { uiScript parazitProfileNavigate parazit_menu_ranks parazit_menu_profile }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "PERMANENT RANKS" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "line_0_rule" rect 28 91 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_0" rect 28 68 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitProfileRank" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_1_rule" rect 28 122 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_1" rect 28 99 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitProfileXP" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_2_rule" rect 28 153 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_2" rect 28 130 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitRankList1" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_3_rule" rect 28 184 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_3" rect 28 161 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitRankList2" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_4_rule" rect 28 215 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_4" rect 28 192 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitRankList3" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_5_rule" rect 28 246 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_5" rect 28 223 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitRankList4" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "note_0" rect 31 277 534 21 type ITEM_TYPE_TEXT text "Eligible authenticated human kills count towards permanent rank." textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "note_1" rect 31 300 534 21 type ITEM_TYPE_TEXT text "Permanent rank is separate from round XP." textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "rank_badge" rect 529 30 25 25 ownerdraw UI_PARAZIT_RANK_ICON special 0 decoration visible 1 }
+    itemDef { name "progress_bar" rect 32 123 527 5 ownerdraw UI_PARAZIT_PROFILE_BAR  decoration visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "PLAYER PROFILE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { uiScript parazitProfileNavigate parazit_menu_ranks parazit_menu_profile }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_challenges" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { uiScript parazitProfileRequest }
+    onESC { uiScript parazitProfileNavigate parazit_menu_challenges parazit_menu_profile }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "FIELD CHALLENGES" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "line_0_rule" rect 28 91 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_0" rect 28 68 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitProfileDaily" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_1_rule" rect 28 122 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_1" rect 28 99 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitProfileWeekly" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "note_0" rect 31 277 534 21 type ITEM_TYPE_TEXT text "Only eligible live human kills count." textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "note_1" rect 31 300 534 21 type ITEM_TYPE_TEXT text "Resets daily and Monday at 00:00 UTC." textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "PLAYER PROFILE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { uiScript parazitProfileNavigate parazit_menu_challenges parazit_menu_profile }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_medals" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { uiScript parazitProfileRequest }
+    onESC { uiScript parazitProfileNavigate parazit_menu_medals parazit_menu_profile }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "ACHIEVEMENTS & MEDALS" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "line_0_rule" rect 28 91 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_0" rect 28 68 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitProfileRank" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_1_rule" rect 28 122 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_1" rect 28 99 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitMedal1" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_2_rule" rect 28 153 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_2" rect 28 130 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitMedal2" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_3_rule" rect 28 184 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_3" rect 28 161 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitMedal3" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_4_rule" rect 28 215 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_4" rect 28 192 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitMedal4" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "line_5_rule" rect 28 246 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "line_5" rect 28 223 540 23 type ITEM_TYPE_TEXT cvar "ui_parazitMedal5" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "note_0" rect 31 277 534 21 type ITEM_TYPE_TEXT text "Field Recruit 1 | Field Veteran 25 | Centurion 100" textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "note_1" rect 31 300 534 21 type ITEM_TYPE_TEXT text "Elite 500 | Legend 1000" textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "rank_badge" rect 529 30 25 25 ownerdraw UI_PARAZIT_RANK_ICON special 0 decoration visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "PLAYER PROFILE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { uiScript parazitProfileNavigate parazit_menu_medals parazit_menu_profile }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_profilecustomize" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { clearFocus }
+    onESC { uiScript parazitProfileNavigate parazit_menu_profilecustomize parazit_menu_profile }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "PROFILE CUSTOMIZATION" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "status" rect 28 66 544 24 type ITEM_TYPE_TEXT cvar "ui_parazitProfileStatus" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 20 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "avatar" rect 235 101 130 130 ownerdraw UI_PARAZIT_PROFILE_AVATAR  decoration visible 1 }
+    itemDef { name "edit_title" rect 40 246 520 26 type ITEM_TYPE_EDITFIELD text "Player title:" textfont UI_FONT_COURBD_21 textscale .27 textalign ITEM_ALIGN_RIGHT textalignx 220 textaligny 18 forecolor 0.17 0.13 0.07 1 cvar "ui_parazitProfileEditTitle" maxChars 32 maxPaintChars 32 tooltip "Profile title" visible 1 }
+    itemDef { name "avatar_choice" rect 40 282 520 26 type ITEM_TYPE_MULTI text "Avatar:" textfont UI_FONT_COURBD_21 textscale .27 textalign ITEM_ALIGN_RIGHT textalignx 220 textaligny 18 forecolor 0.17 0.13 0.07 1 cvar "ui_parazitProfileAvatar" cvarFloatList { "Clan emblem" 0 "Field badge" 1 "Service badge" 2 } tooltip "Profile avatar" visible 1 }
+    itemDef { name "save" rect 25 346 172 26 type ITEM_TYPE_BUTTON text "SAVE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "save" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "save" backcolor 0.30 0.36 0.12 1 } action { uiScript parazitProfileSave }  visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "BACK" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { uiScript parazitProfileNavigate parazit_menu_profilecustomize parazit_menu_profile }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_leaderboard" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { uiScript parazitLeaderboardRequest }
+    onESC { uiScript parazitProfileNavigate parazit_menu_leaderboard parazit_menu_profile }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "LIFETIME LEADERBOARD" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "leader_status" rect 28 65 544 21 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboardStatus" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 17 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "insignia_1" rect 30 90 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 1 decoration visible 1 }
+    itemDef { name "leader_1" rect 61 90 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard1" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_1" rect 28 112 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_2" rect 30 114 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 2 decoration visible 1 }
+    itemDef { name "leader_2" rect 61 114 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard2" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_2" rect 28 136 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_3" rect 30 138 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 3 decoration visible 1 }
+    itemDef { name "leader_3" rect 61 138 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard3" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_3" rect 28 160 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_4" rect 30 162 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 4 decoration visible 1 }
+    itemDef { name "leader_4" rect 61 162 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard4" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_4" rect 28 184 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_5" rect 30 186 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 5 decoration visible 1 }
+    itemDef { name "leader_5" rect 61 186 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard5" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_5" rect 28 208 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_6" rect 30 210 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 6 decoration visible 1 }
+    itemDef { name "leader_6" rect 61 210 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard6" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_6" rect 28 232 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_7" rect 30 234 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 7 decoration visible 1 }
+    itemDef { name "leader_7" rect 61 234 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard7" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_7" rect 28 256 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_8" rect 30 258 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 8 decoration visible 1 }
+    itemDef { name "leader_8" rect 61 258 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard8" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_8" rect 28 280 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_9" rect 30 282 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 9 decoration visible 1 }
+    itemDef { name "leader_9" rect 61 282 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard9" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_9" rect 28 304 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "insignia_10" rect 30 306 22 22 ownerdraw UI_PARAZIT_RANK_ICON special 10 decoration visible 1 }
+    itemDef { name "leader_10" rect 61 306 506 22 type ITEM_TYPE_TEXT cvar "ui_parazitLeaderboard10" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "leader_rule_10" rect 28 328 540 1 style WINDOW_STYLE_FILLED backcolor 0.43 0.32 0.17 .35 decoration visible 1 }
+    itemDef { name "refresh" rect 25 346 172 26 type ITEM_TYPE_BUTTON text "REFRESH" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "refresh" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "refresh" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitLeaderboardRequest }  visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "BACK" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { uiScript parazitProfileNavigate parazit_menu_leaderboard parazit_menu_profile }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_report" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { uiScript parazitReportOpen }
+    onESC { exec "reportclear" ; close parazit_menu_report ; open parazit_menu_support }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "PLAYER REPORT" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "instruction" rect 28 61 544 19 type ITEM_TYPE_TEXT text "Private review only. Choose a player, confirm the target, then submit." textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 16 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "reportPlayerList" rect 28 83 544 108 type ITEM_TYPE_LISTBOX style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 outlinecolor 0.63 0.49 0.28 1 textfont UI_FONT_COURBD_21 textscale .24 feeder FEEDER_PLAYER_LIST elementtype LISTBOX_TEXT elementwidth 522 elementheight 16 columns 1 4 516 40 visible 1 }
+    itemDef { name "confirm_player" rect 28 198 544 23 type ITEM_TYPE_BUTTON text "CONFIRM SELECTED PLAYER" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 272 textaligny 15.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "confirm_player" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "confirm_player" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitReportSelect }  visible 1 }
+    itemDef { name "reason" rect 28 227 544 23 type ITEM_TYPE_MULTI text "Reason:" textfont UI_FONT_COURBD_21 textscale .25 textalignx 7 textaligny 16 forecolor 0.17 0.13 0.07 1 cvar "ui_parazitReportCategory" cvarFloatList { "Suspected cheating" 1 "Harassment" 2 "Griefing" 3 "Abusive name" 4 "Other" 5 } visible 1 }
+    itemDef { name "details_label" rect 28 251 544 18 type ITEM_TYPE_TEXT text "Optional details (120 characters):" textfont UI_FONT_ARIBLK_16 textscale .22 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 15 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "reportDescription" rect 28 271 544 23 type ITEM_TYPE_EDITFIELD style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 textfont UI_FONT_COURBD_21 textscale .23 textalignx 5 textaligny 16 cvar "ui_parazitReportDescription" maxChars 120 maxPaintChars 61 visible 1 }
+    itemDef { name "feedback" rect 28 296 544 20 type ITEM_TYPE_TEXT cvar "ui_parazitReportFeedback" textfont UI_FONT_ARIBLK_16 textscale .23 fitText 1 textaligny 16 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "policy" rect 28 320 544 18 type ITEM_TYPE_TEXT text "Signed-in account required. Limits apply; no automatic punishments." textfont UI_FONT_ARIBLK_16 textscale .22 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 15 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "back" rect 25 346 172 26 type ITEM_TYPE_BUTTON text "BACK" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "back" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "back" backcolor 0.13 0.15 0.09 1 } action { exec "reportclear" ; close parazit_menu_report ; open parazit_menu_support }  visible 1 }
+    itemDef { name "my_reports" rect 214 346 172 26 type ITEM_TYPE_BUTTON text "MY REPORTS" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "my_reports" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "my_reports" backcolor 0.13 0.15 0.09 1 } action { exec "myreports" }  visible 1 }
+    itemDef { name "submit" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "SUBMIT" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "submit" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "submit" backcolor 0.30 0.36 0.12 1 } action { uiScript parazitReportSubmit }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_evidence" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { uiScript parazitEvidenceOpen }
+    onESC { uiScript parazitEvidenceClose ; close parazit_menu_evidence ; open parazit_menu_support }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "MODERATOR EVIDENCE REVIEW" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "instruction" rect 28 60 544 18 type ITEM_TYPE_TEXT text "Private moderator view. Select one connected player." textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 15 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "evidencePlayerList" rect 28 81 544 82 type ITEM_TYPE_LISTBOX style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 outlinecolor 0.63 0.49 0.28 1 textfont UI_FONT_COURBD_21 textscale .24 feeder FEEDER_PLAYER_LIST elementtype LISTBOX_TEXT elementwidth 522 elementheight 16 columns 1 4 516 40 visible 1 }
+    itemDef { name "refresh" rect 28 169 544 24 type ITEM_TYPE_BUTTON text "REFRESH SELECTED" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 272 textaligny 16 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "refresh" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "refresh" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitEvidenceRefresh }  visible 1 }
+    itemDef { name "evidence_Status" rect 28 197 544 20 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceStatus" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 16 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "evidence_Target" rect 28 218 544 20 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceTarget" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 16 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "evidence_PRZAC" rect 28 239 544 20 type ITEM_TYPE_TEXT cvar "ui_parazitEvidencePRZAC" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 16 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "evidence_Reports" rect 28 260 544 20 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceReports" textfont UI_FONT_ARIBLK_16 textscale .22 fitText 1 textaligny 16 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "stats_label" rect 28 281 544 16 type ITEM_TYPE_TEXT text "DIRECT SMG HUMAN-HIT STATISTICS (CURRENT MAP)" textfont UI_FONT_ARIBLK_16 textscale .21 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 13 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "evidence_MP40" rect 28 298 544 15 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceMP40" textfont UI_FONT_ARIBLK_16 textscale .19 fitText 1 textaligny 11 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "evidence_Thompson" rect 28 312 544 15 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceThompson" textfont UI_FONT_ARIBLK_16 textscale .19 fitText 1 textaligny 11 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "evidence_Sten" rect 28 326 544 15 type ITEM_TYPE_TEXT cvar "ui_parazitEvidenceSten" textfont UI_FONT_ARIBLK_16 textscale .19 fitText 1 textaligny 11 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "back" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "BACK" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "back" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "back" backcolor 0.30 0.36 0.12 1 } action { uiScript parazitEvidenceClose ; close parazit_menu_evidence ; open parazit_menu_support }  visible 1 }
+    itemDef { name "expiry" rect 28 346 372 25 type ITEM_TYPE_TEXT text "Snapshot expires after 30s. No automatic enforcement." textfont UI_FONT_ARIBLK_16 textscale .20 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 22 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_welcome" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { uiScript parazitWelcomeInfo }
+    onESC { close parazit_menu_welcome ; open parazit_menu_main }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "WELCOME TO PARAZIT" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "server" rect 28 60 544 24 type ITEM_TYPE_TEXT cvar "ui_parazitWelcomeServer" textfont UI_FONT_ARIBLK_16 textscale .25 fitText 1 textaligny 20 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "brief_0" rect 28 91 544 21 type ITEM_TYPE_TEXT text "PLAY THE OBJECTIVE" textfont UI_FONT_ARIBLK_16 textscale .25 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "brief_1" rect 28 114 544 21 type ITEM_TYPE_TEXT text "Use Limbo to choose a team, class and weapon. Work with your fireteam." textfont UI_FONT_ARIBLK_16 textscale .24 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "brief_2" rect 28 137 544 21 type ITEM_TYPE_TEXT text "Soldier: combat support. Medic: heal and revive." textfont UI_FONT_ARIBLK_16 textscale .24 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "brief_3" rect 28 160 544 21 type ITEM_TYPE_TEXT text "Engineer: build, repair and complete objectives." textfont UI_FONT_ARIBLK_16 textscale .24 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "brief_4" rect 28 183 544 21 type ITEM_TYPE_TEXT text "Field Ops: supplies and support. Covert Ops: reconnaissance." textfont UI_FONT_ARIBLK_16 textscale .24 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "brief_5" rect 28 206 544 21 type ITEM_TYPE_TEXT text "Respect teammates and opponents; follow server rules." textfont UI_FONT_ARIBLK_16 textscale .24 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "brief_6" rect 28 229 544 21 type ITEM_TYPE_TEXT text "PRZAC supports fair play. Player Profile displays eligible progression." textfont UI_FONT_ARIBLK_16 textscale .24 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "brief_7" rect 28 252 544 21 type ITEM_TYPE_TEXT text "Camera and display preferences are under PARAZIT Options." textfont UI_FONT_ARIBLK_16 textscale .24 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 18 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "welcome_0" rect 25 281 172 25 type ITEM_TYPE_BUTTON text "SERVER INFO" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_0" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_0" backcolor 0.13 0.15 0.09 1 } action { close parazit_menu_welcome ; open parazit_menu_main ; open ingame_serverinfo }  visible 1 }
+    itemDef { name "welcome_1" rect 214 281 172 25 type ITEM_TYPE_BUTTON text "PLAYER PROFILE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_1" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_1" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitProfileNavigate parazit_menu_welcome parazit_menu_profile }  visible 1 }
+    itemDef { name "welcome_2" rect 403 281 172 25 type ITEM_TYPE_BUTTON text "CAMERAS" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_2" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_2" backcolor 0.13 0.15 0.09 1 } action { close parazit_menu_welcome ; open parazit_menu_camera }  visible 1 }
+    itemDef { name "welcome_3" rect 25 309 172 25 type ITEM_TYPE_BUTTON text "WEBSITE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_3" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_3" backcolor 0.13 0.15 0.09 1 } action { close parazit_menu_welcome ; open parazit_website }  visible 1 }
+    itemDef { name "welcome_4" rect 214 309 172 25 type ITEM_TYPE_BUTTON text "COMMUNITY" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_4" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_4" backcolor 0.13 0.15 0.09 1 } action { close parazit_menu_welcome ; open parazit_discord }  visible 1 }
+    itemDef { name "welcome_5" rect 403 309 172 25 type ITEM_TYPE_BUTTON text "OPTIONS" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 16.5 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_5" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_5" backcolor 0.13 0.15 0.09 1 } action { close parazit_menu_welcome ; open parazit_menu_parazit }  visible 1 }
+    itemDef { name "welcome_done_0" rect 25 346 172 26 type ITEM_TYPE_BUTTON text "SHOW NEXT TIME" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_done_0" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_done_0" backcolor 0.13 0.15 0.09 1 } action { setcvar ui_parazitWelcomeAuto 1 ; setcvar ui_parazitWelcomeSeen 0 ; close parazit_menu_welcome }  visible 1 }
+    itemDef { name "welcome_done_1" rect 214 346 172 26 type ITEM_TYPE_BUTTON text "DO NOT SHOW AGAIN" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_done_1" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_done_1" backcolor 0.13 0.15 0.09 1 } action { setcvar ui_parazitWelcomeAuto 0 ; setcvar ui_parazitWelcomeSeen 1 ; close parazit_menu_welcome }  visible 1 }
+    itemDef { name "welcome_done_2" rect 403 346 172 26 type ITEM_TYPE_BUTTON text "CONTINUE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "welcome_done_2" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "welcome_done_2" backcolor 0.30 0.36 0.12 1 } action { setcvar ui_parazitWelcomeSeen 1 ; close parazit_menu_welcome }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_website" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { exec "set cl_noprint 1;exec ui/parazit_website.cfg;set cl_noprint 0" }
+    onESC { close parazit_menu_website ; uiScript parazitProfileBack }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "PARAZIT WEBSITE" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "logo" rect 245 75 110 95 style WINDOW_STYLE_SHADER background "ui/przclean/logo" decoration visible 1 }
+    itemDef { name "website_label" rect 30 198 540 27 type ITEM_TYPE_TEXT text "www.parazit.ro" textfont UI_FONT_ARIBLK_16 textscale .38 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 24 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "link_note" rect 30 236 540 22 type ITEM_TYPE_TEXT text "Open the configured community website in your browser?" textfont UI_FONT_ARIBLK_16 textscale .27 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "open_site" rect 25 346 172 26 type ITEM_TYPE_BUTTON text "OPEN WEBSITE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "open_site" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "open_site" backcolor 0.30 0.36 0.12 1 } action { close parazit_menu_website ; uiScript validate_openURL }  visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "CANCEL" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { close parazit_menu_website ; uiScript parazitProfileBack }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_community" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { exec "set cl_noprint 1;exec ui/parazit_discord.cfg;set cl_noprint 0" }
+    onESC { close parazit_menu_community ; uiScript parazitProfileBack }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "PARAZIT COMMUNITY" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "logo" rect 245 75 110 95 style WINDOW_STYLE_SHADER background "ui/przclean/logo" decoration visible 1 }
+    itemDef { name "website_label" rect 30 198 540 27 type ITEM_TYPE_TEXT text "www.parazit.ro" textfont UI_FONT_ARIBLK_16 textscale .38 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 24 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "link_note" rect 30 236 540 22 type ITEM_TYPE_TEXT text "Open the configured community website in your browser?" textfont UI_FONT_ARIBLK_16 textscale .27 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 19 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "open_site" rect 25 346 172 26 type ITEM_TYPE_BUTTON text "OPEN WEBSITE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "open_site" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "open_site" backcolor 0.30 0.36 0.12 1 } action { close parazit_menu_community ; uiScript validate_openURL }  visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "CANCEL" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { close parazit_menu_community ; uiScript parazitProfileBack }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_credits" visible 0 fullscreen 0 rect 20 34 600 400
+    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1
+    onOpen { clearFocus }
+    onESC { close parazit_menu_credits ; conditionalScript ui_przCreditsBack 3 ( "open parazit_menu_main" ) ( ";" ) 1 ; conditionalScript ui_przCreditsBack 3 ( "open main" ) ( ";" ) 2 ; conditionalScript ui_przCreditsBack 3 ( "open parazit_menu_support" ) ( ";" ) 0 }
+    itemDef { name "sheet_canvas" rect 0 0 600 400 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/canvas.jpg" decoration visible 1 }
+    itemDef { name "sheet_paper" rect 13 12 574 363 style WINDOW_STYLE_SHADER background "gfx/parazit/limbo/paper.jpg" decoration visible 1 }
+    itemDef { name "sheet_title" rect 30 16 541 35 type ITEM_TYPE_TEXT text "PARAZIT-MOD CREDITS" textfont UI_FONT_ARIBLK_16 textscale .42 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 32 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "sheet_rule" rect 28 54 544 1 style WINDOW_STYLE_FILLED backcolor 0.63 0.49 0.28 1 decoration visible 1 }
+    itemDef { name "logo" rect 241 69 118 100 style WINDOW_STYLE_SHADER background "ui/przclean/logo" decoration visible 1 }
+    itemDef { name "maintainer" rect 31 180 538 25 type ITEM_TYPE_TEXT text "Project creator & maintainer: Gavrila" textfont UI_FONT_ARIBLK_16 textscale .34 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 22 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "upstream" rect 31 214 538 24 type ITEM_TYPE_TEXT text "Built upon ET: Legacy and Wolfenstein: Enemy Territory code." textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 21 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "omnibot" rect 31 241 538 24 type ITEM_TYPE_TEXT text "Thanks to the Omni-Bot team and community contributors." textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 21 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "notices" rect 31 268 538 24 type ITEM_TYPE_TEXT text "See the source repository and bundled third-party notices." textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 21 forecolor 0.17 0.13 0.07 1 decoration visible 1 }
+    itemDef { name "credits_website" rect 25 346 172 26 type ITEM_TYPE_BUTTON text "WEBSITE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "credits_website" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "credits_website" backcolor 0.13 0.15 0.09 1 } action { setcvar ui_finalURL "https://www.parazit.ro/" ; uiScript validate_openURL }  visible 1 }
+    itemDef { name "credits_source" rect 214 346 172 26 type ITEM_TYPE_BUTTON text "SOURCE / GITHUB" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "credits_source" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "credits_source" backcolor 0.13 0.15 0.09 1 } action { setcvar ui_finalURL "https://github.com/gavrila/PARAZIT-Mod" ; uiScript validate_openURL }  visible 1 }
+    itemDef { name "return" rect 402 346 172 26 type ITEM_TYPE_BUTTON text "BACK" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 86 textaligny 17 style WINDOW_STYLE_FILLED backcolor 0.30 0.36 0.12 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "return" backcolor 0.30 0.36 0.12 1 } action { close parazit_menu_credits ; conditionalScript ui_przCreditsBack 3 ( "open parazit_menu_main" ) ( ";" ) 1 ; conditionalScript ui_przCreditsBack 3 ( "open main" ) ( ";" ) 2 ; conditionalScript ui_przCreditsBack 3 ( "open parazit_menu_support" ) ( ";" ) 0 }  visible 1 }
+}
+
+menuDef {
+    name "parazit_menu_frontend_items" visible 0 fullscreen 0 rect 0 0 640 480
+    itemDef { name "frontend_profile" rect 6 200 136 18 type ITEM_TYPE_BUTTON text "PLAYER PROFILE" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx 68 textaligny 13 style WINDOW_STYLE_FILLED backcolor 0.13 0.15 0.09 1 forecolor 0.95 0.87 0.69 1 border WINDOW_BORDER_FULL bordercolor 0.63 0.49 0.28 1 mouseEnter { setitemcolor "frontend_profile" backcolor 0.30 0.36 0.12 1 } mouseExit { setitemcolor "frontend_profile" backcolor 0.13 0.15 0.09 1 } action { uiScript parazitProfileNavigate main parazit_menu_profile }  visible 1 }
+}

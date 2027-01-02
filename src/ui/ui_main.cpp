@@ -992,7 +992,7 @@ void _UI_Refresh( int realtime )
         menuDef_t* focused = Menu_GetFocused();
         uiClientState_t state;
         trap_GetClientState(&state);
-        if (!focused || Q_stricmp(focused->window.name, "parazit_evidence") ||
+        if (!focused || focused != Menus_FindByName("parazit_evidence") ||
             state.connState != CA_ACTIVE) UI_ClearEvidence("");
         else if (realtime < evidenceRequestAt || realtime - evidenceRequestAt >= 30000)
             UI_ClearEvidence("Snapshot expired. Refresh selected player.");
@@ -1423,6 +1423,7 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 	}
 
 	if (!Menus_FindByName("parazit_menu_main")) UI_ParseMenu("ui/parazit_menu_dossier.menu");
+	if (!Menus_FindByName("parazit_menu_profile")) UI_ParseMenu("ui/parazit_menu_records.menu");
 
 	// Older menu lists can omit Player Profile and its pages.
 	if (!Menus_FindByName("parazit_playerprofile")) {

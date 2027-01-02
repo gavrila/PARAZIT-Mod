@@ -59,6 +59,7 @@
 
 	// Original dossier entry points; stock submenu names are routed by the VM.
 	loadMenu { "ui/parazit_menu_dossier.menu" }
+	loadMenu { "ui/parazit_menu_records.menu" }
 	// ingame
 	loadMenu { "ui/ingame_vote_disabled.menu" }
 	loadMenu { "ui/ingame_vote_misc.menu" }
@@ -73,15 +74,7 @@
 	loadMenu { "ui/ingame_tapoutlms.menu" }
 
 	// parazit
-	loadMenu { "ui/parazit_welcome.menu" }
-	loadMenu { "ui/parazit_report.menu" }
-	loadMenu { "ui/parazit_evidence.menu" }
-	loadMenu { "ui/parazit_playerprofile.menu" }
-	loadMenu { "ui/parazit_leaderboard.menu" }
 	loadMenu { "ui/ingame_vote_generic.menu" }
 	loadMenu { "ui/ingame_privatemessage.menu" }
-	loadMenu { "ui/credits_parazit.menu" }
 	loadMenu { "ui/parazit_adminchat.menu" }
-	loadMenu { "ui/parazit_discord.menu" }
-	loadMenu { "ui/parazit_website.menu" }
 }
