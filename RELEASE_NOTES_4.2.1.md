@@ -6,7 +6,7 @@
 - WW2 Mission Briefing for Objective and Campaign loading; 116 map previews, 100/100 campaign artwork coverage, original-map and neutral fallback.
 - Map-specific descriptions and objective summaries, cleaned display formatting, visible current version.
 - Campaign BSP diagnostics, checkpoint recovery and guarded campaign transitions.
-- Funny Bot AI: 240 original Romanian EXTREME event replies, 50 matched dialogues, 24 strong interjections; multilingual emphasis localization, bounded anti-repetition and reduced chat frequency.
+- Funny Bot AI: 240 original Romanian EXTREME event replies, 50 matched dialogues, 64 strong interjections; multilingual emphasis localization, bounded anti-repetition and reduced chat frequency.
 - Tactical icons, player shove/kick, local GeoIP, existing AI preferences and original Akimbo retained.
 - Omni-Bot callback and loader hardening, bounded reports, SQLite retention fixes, memory/network stability improvements and optional HUD message editor.
 - Generated public configuration grouped by observed version; 617 active settings; no missing public registered settings, duplicates or unknown names.

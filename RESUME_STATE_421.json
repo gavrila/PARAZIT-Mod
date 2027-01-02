@@ -11,7 +11,7 @@
     "complete_patch": "PARAZIT-4.2.1-RO-Natural-Complete.patch (from PARAZIT-4.2.1-RO-Natural-Fix.zip)",
     "method": "git apply --reject, then 3 manual hunks (CHANGELOG.md, LevelOpener, parazit_420_rules_test.cpp) merged with prior ef5044a localization",
     "romanian_profanity_fix_patch": "NOT applied separately (Complete variant already includes it; base was unpatched)",
-    "result": "240 original Romanian EXTREME event replies (12 x 20 events), 50 matched two-speaker conversations (100 lines), 24-variant strong interjection bank; no weak ('la naiba'/'fir-ar') or English filler in HEAVY/EXTREME; mild tier preserved"
+    "result": "240 original Romanian EXTREME event replies (12 x 20 events), 50 matched two-speaker conversations (100 lines), 64-variant strong interjection bank; no weak ('la naiba'/'fir-ar') or English filler in HEAVY/EXTREME; mild tier preserved"
   },
   "files_changed_this_session": [
     "CHANGELOG.md",

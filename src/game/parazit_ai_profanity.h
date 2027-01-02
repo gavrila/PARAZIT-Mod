@@ -103,7 +103,7 @@ inline const SwearBank& Swears(Language lang) {
 // Romanian strong profanity is deliberately not drawn from the mild bank.
 // Expanded, all-ASCII dictionary (no diacritics) so the ET font renders every
 // entry; full words and common idiomatic curses, no slurs or real threats.
-constexpr unsigned RomanianStrongVariantCount = 48;
+constexpr unsigned RomanianStrongVariantCount = 64;
 inline const char* RomanianStrongInterjection(std::uint32_t variant) {
     static constexpr const char* words[RomanianStrongVariantCount] = {
         // Dick-based interjections
@@ -124,6 +124,11 @@ inline const char* RomanianStrongInterjection(std::uint32_t variant) {
         // Body / blowjob / balls
         "ma doare in pula", "ma doare in pula de toata treaba asta", "da-o in muie", "du-te in muie",
         "futu-ti dumnezeul", "futu-ti gatul mamei tale",
+        // Blasphemous family, funeral and cosmic curses (full words)
+        "futu-ti coliva mamei tale", "futu-ti pasca mamei tale", "futu-ti mamaliga mamei tale", "futu-ti toti sfintii mamei tale",
+        "futu-ti lumina mamei tale", "futu-ti sangele mamei tale", "futu-ti neamul mamei tale", "futu-ti soarele si luna",
+        "baga-mi-as pula in coliva mamei tale", "slobozi-m-as pe mormantul mamei tale", "sa-mi bag pula in mormantul mamei tale", "sa-mi bag pula in crucea mamei tale",
+        "futu-ti mortii si ranitii mamei tale", "sa-i dau muie mamei tale", "futu-ti apa si pamantul mamei tale", "sa-mi bag pula in cripta mamei tale",
         // Fuck-you forms
         "sa-mi fut una", "futu-te in gura"
     };
@@ -132,7 +137,7 @@ inline const char* RomanianStrongInterjection(std::uint32_t variant) {
 inline bool HasRomanianStrongProfanity(std::string_view lower) {
     // Word roots that only occur in profanity; deliberately no short ambiguous
     // roots such as "cur" that would match "curata"/"curent" in clean text.
-    for (const auto* stem : {"pula", "fut", "cacat", "muie", "muist", "pizda", "mortii"})
+    for (const auto* stem : {"pula", "fut", "cacat", "muie", "muist", "pizda", "mortii", "sloboz"})
         if (lower.find(stem) != std::string_view::npos) return true;
     return false;
 }
