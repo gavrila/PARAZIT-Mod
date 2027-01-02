@@ -1097,6 +1097,18 @@ menuDef_t *Menus_FindByName(const char *p) {
     if (!Q_stricmp(p, "ingame_main")) target = "parazit_menu_main";
     else if (!Q_stricmp(p, "ingame_vote")) target = "parazit_menu_vote";
     else if (!Q_stricmp(p, "parazit_options")) target = "parazit_menu_parazit";
+    else if (!Q_stricmp(p, "parazit_camera")) target = "parazit_menu_camera";
+    else if (!Q_stricmp(p, "parazit_sound")) target = "parazit_menu_sound";
+    else if (!Q_stricmp(p, "parazit_keys")) target = "parazit_menu_bind_combat";
+    else if (!Q_stricmp(p, "parazit_keys_stats")) target = "parazit_menu_bind_stats";
+    else if (!Q_stricmp(p, "parazit_keys_camera")) target = "parazit_menu_bind_spectator";
+#ifdef UIDLL
+    else if (!Q_stricmp(p, "options")) {
+        uiClientState_t state;
+        trap_GetClientState(&state);
+        if (state.connState == CA_ACTIVE) target = "parazit_menu_video";
+    }
+#endif
     if (target) {
         for (int j = 0; j < menuCount; ++j) {
             if (Menus[j].window.name && !Q_stricmp(Menus[j].window.name, target)) return &Menus[j];
@@ -4656,7 +4668,10 @@ qboolean Item_Bind_HandleKey(itemDef_t *item, int key, qboolean down) {
     if (parent && parent->window.name &&
         (!Q_stricmp(parent->window.name, "parazit_keys") ||
          !Q_stricmp(parent->window.name, "parazit_keys_stats") ||
-         !Q_stricmp(parent->window.name, "parazit_keys_camera"))) {
+         !Q_stricmp(parent->window.name, "parazit_keys_camera") ||
+         !Q_stricmp(parent->window.name, "parazit_menu_bind_combat") ||
+         !Q_stricmp(parent->window.name, "parazit_menu_bind_stats") ||
+         !Q_stricmp(parent->window.name, "parazit_menu_bind_spectator"))) {
         if (!down || (key & K_CHAR_FLAG)) return qfalse;
         if (!g_waitingForKey) {
             if (key != K_MOUSE1 && key != K_ENTER) return qfalse;

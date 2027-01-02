@@ -15,10 +15,10 @@ class DossierTests(unittest.TestCase):
         subprocess.run([sys.executable,str(ROOT/"build-tools/generate_parazit_dossier_menus.py"),"--check"],check=True)
         registry=(UI/"parazit_menu_registry.txt").read_text()
         self.assertEqual(registry.count("ui/parazit_menu_dossier.menu"),1)
-        for old in ("ingame_main","ingame_vote","parazit_options","credits_jaymod"):
+        for old in ("ingame_main","ingame_vote","parazit_options","credits_jaymod","parazit_camera","parazit_sound","parazit_keys"):
             self.assertNotIn(f'"ui/{old}.menu"',registry)
     def test_geometry_names_and_count(self):
-        self.assertEqual(len(self.pages),11)
+        self.assertEqual(len(self.pages),16)
         names=[]
         for page in self.pages:
             names.append(re.search(r'name "(parazit_menu_\w+)"',page)[1])
@@ -33,7 +33,21 @@ class DossierTests(unittest.TestCase):
         for target in re.findall(r'\bopen (parazit_menu_\w+)',self.text):
             self.assertIn(target,names)
     def test_function_and_permissions(self):
-        for marker in ('uiScript clientCheckVote','conditionalScript cg_ui_novote 0','showCVar { RL_NONE }','showCVar { RL_REFEREE RL_RCON }','voteFlag CV_SVF_MAP','CV_SVF_KICK + CV_SVF_REFEREE + CV_SVF_MUTING','uiScript vidSave ; uiScript systemCvarsApply','uiScript parazitProfileNavigate','parazit_keys_stats','parazit_keys_camera','cg_parazitAIAssistantHUD','cg_parazitLimboStyle'):
+        for marker in ('uiScript clientCheckVote','conditionalScript cg_ui_novote 0','showCVar { RL_NONE }','showCVar { RL_REFEREE RL_RCON }','voteFlag CV_SVF_MAP','CV_SVF_KICK + CV_SVF_REFEREE + CV_SVF_MUTING','uiScript vidSave ; uiScript systemCvarsApply','uiScript parazitProfileNavigate','parazit_menu_bind_stats','parazit_menu_bind_spectator','cg_parazitAIAssistantHUD','cg_parazitLimboStyle'):
             self.assertIn(marker,self.text)
         self.assertNotRegex(self.text,r'cvar "g_')
+    def test_existing_actions_are_preserved(self):
+        old=(UI/"parazit_keys.menu").read_text()
+        expected=re.findall(r'^ +BIND\(.*?, "([^"]+)", "[^"]+" \)',old,re.M)
+        actual=re.findall(r'ITEM_TYPE_BIND .*? cvar "([^"]+)"',self.text)
+        self.assertEqual(len(expected),39)
+        self.assertCountEqual(expected,actual)
+        for marker in ("ui_parazitTargetSlot","ui_parazitTimerSeconds","uiScript parazitKeysReset","uiScript parazitKeysOpen"):
+            self.assertIn(marker,self.text)
+        for name in ("parazit_camera.menu","parazit_sound.menu"):
+            old=(UI/name).read_text()
+            expected=set(re.findall(r'"((?:cg_|s_)[A-Za-z0-9_]+)"',old))
+            self.assertTrue(expected)
+            for cv in expected:
+                self.assertIn(f'cvar "{cv}"',self.text)
 if __name__=="__main__": unittest.main()

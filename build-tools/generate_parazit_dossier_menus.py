@@ -69,6 +69,31 @@ def shell(page,title,category=False,open_script=""):
 def end(s): return s+"}\n"
 def full_button(page,name,y,text,target): return button(name,(327,y,242,28),text,nav(page,target))
 def footer(page): return button("back",(490,334,79,28),"BACK",go(page,"main"))
+BIND_GROUPS = [[('Sandbags:', 'sandbags', 'Engineer on clear ground'), ('Medic CPR:', 'cpr', 'Medic with full charge near a teammate'), ('Weapon melee:', 'weaponmelee', 'Strike at close range'), ('Tactical ping:', 'tacticalping', 'Mark a surface for teammates'), ('Throw back:', 'throwback', 'Redirect a nearby grenade without resetting the fuse'), ('Inspect:', 'inspect', 'Inspect your weapon'), ('Push player:', 'parazit_playershove', 'Push a nearby teammate (assign an unused key)'), ('Kick player:', 'parazit_playerkick', 'Kick a nearby player (assign an unused key)'), ('Play dead:', 'playdead', 'Toggle fake death'), ('Drop objective:', 'dropobj', 'Release the carried objective'), ('Drop weapon:', 'dropweapon', 'Drop primary weapon'), ('Share clip:', 'shareclip', 'Give ammo to a teammate'), ('Drop magazine:', 'dropmagazine', 'Leave a spare clip on the ground')], [('Scoreboard:', '+scores', 'Hold to show the scores'), ('Next page:', 'scorePage', 'Press while holding the scoreboard key'), ('My profile:', 'parazitprofile', 'Open player profile'), ('Map records:', 'records', 'View current map records'), ('Hit regions:', 'hitregions', 'See where shots landed'), ('SMG ranking:', 'smgranks', 'Top five SMG players'), ('My reports:', 'myreports', 'Review your reports'), ('Mod info:', 'parazitinfo', 'Client and server versions'), ('Player IDs:', 'players', 'List player slots in the console'), ('Weapon stats:', '+stats', 'Hold to view statistics'), ('Top shots:', '+topshots', 'Hold to view best accuracy'), ('Start timer:', 'reinfTimer preset', 'Start a repeating countdown'), ('Restart timer:', 'reinfTimer', 'Resync the countdown'), ('Stop timer:', 'reinfTimer 0', 'Cancel the countdown'), ('Game Assistant:', 'messagemodeai', 'Open private AI chat (assign an unused key)')], [('MultiView:', 'mvactivate', 'May move you to spectator mode'), ('Axis feeds:', 'mvaxis', 'Watch Axis players'), ('Allies feeds:', 'mvallies', 'Watch Allies players'), ('All feeds:', 'mvall', 'Enter spectator mode and fill feeds'), ('Close feeds:', 'mvnone', 'Auto mode refills cameras'), ('Add player:', 'mvadd selected', 'Add selected slot'), ('Remove player:', 'mvdel selected', 'Remove selected slot'), ('Follow next:', 'follownext', 'Watch next player'), ('Follow previous:', 'followprev', 'Watch previous player'), ('Follow ID:', 'follow selected', 'Watch selected slot'), ('Spectate:', 'team s', 'Leave your team for spectator mode')]]
+BIND_PAGES = [("bind_combat","COMBAT & SUPPORT"),("bind_stats","SCORE & STATS"),("bind_spectator","SPECTATOR & CAMERAS")]
+def binding_page(index):
+    page,title=BIND_PAGES[index]
+    name=PREFIX+page
+    s=f'menuDef {{\n    name "{name}" visible 0 fullscreen 0 rect 20 34 600 400\n    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1\n    onOpen {{ uiScript parazitKeysOpen }}\n    onESC {{ {go(page,"keys")} }}\n'
+    s+=picture("bind_canvas",(0,0,600,400),CANVAS)
+    s+=picture("bind_paper",(13,12,574,363),PAPER)
+    s+=label("bind_title",(39,16,520,34),"KEY BINDINGS / "+title,INK,".43")
+    for n,(dst,text) in enumerate(BIND_PAGES):
+        s+=button("tab_"+dst,(24+n*185,57,177,28),text,go(page,dst),n==index)
+    for n,(label_,command,tip) in enumerate(BIND_GROUPS[index]):
+        x=26+(n//8)*283; y=98+(n%8)*26
+        s+=fill("line_"+str(n),(x,y+24,272,1),"0.43 0.32 0.17 .35")
+        s+=item("bind_"+str(n),(x,y,272,24),f'type ITEM_TYPE_BIND text "{label_}" textfont UI_FONT_COURBD_21 textscale .26 textalign ITEM_ALIGN_RIGHT textalignx 130 textaligny 16 forecolor {INK} cvar "{command}" tooltip "{tip}"')
+    if index==1:
+        s+=item("timer_seconds",(309,307,264,22),f'type ITEM_TYPE_NUMERICFIELD text "Timer (1-120s):" cvar "ui_parazitTimerSeconds" maxChars 3 maxPaintChars 3 textfont UI_FONT_COURBD_21 textscale .26 textalign ITEM_ALIGN_RIGHT textalignx 130 textaligny 15 forecolor {INK}')
+    if index==2:
+        s+=item("target_slot",(309,307,264,22),f'type ITEM_TYPE_NUMERICFIELD text "Player ID (0-31):" cvar "ui_parazitTargetSlot" maxChars 2 maxPaintChars 2 textfont UI_FONT_COURBD_21 textscale .26 textalign ITEM_ALIGN_RIGHT textalignx 130 textaligny 15 forecolor {INK}')
+    s+=item("key_hint",(25,333,550,16),f'type ITEM_TYPE_TEXT cvar "ui_parazitKeyHint" textfont UI_FONT_COURBD_21 textscale .23 textaligny 12 forecolor {INK} decoration')
+    s+=button("reset_keys",(25,350,166,25),"RESET 36 KEYS","uiScript parazitKeysReset")
+    s+=button("player_ids",(218,350,166,25),"PLAYER IDS",'exec "players"')
+    s+=button("done",(410,350,166,25),"DONE",go(page,"keys"),True)
+    return end(s)
+
 def generate():
     all_pages=[]
     s=shell("main","SESSION",open_script='conditionalScript ROldModeCheck 2 ( "clearFocus ; open vid_confirm" ) ( "clearFocus" )')
@@ -99,12 +124,12 @@ def generate():
     s=shell("audio","SETTINGS / AUDIO",True)
     s+=slider("effects",87,"Effects volume:","s_volume",".7 0 1")
     s+=slider("music",123,"Music volume:","s_musicvolume",".25 0 1")
-    s+=full_button("audio","sound",183,"PARAZIT SOUND / VOICE","parazit_sound")
+    s+=full_button("audio","sound",183,"PARAZIT SOUND / VOICE",PREFIX+"sound")
     s+=full_button("audio","advanced",223,"ADVANCED AUDIO / SYSTEM","options_system")
     all_pages.append(end(s+footer("audio")))
     s=shell("keys","SETTINGS / KEY BINDINGS",True)
     s+=full_button("keys","standard",88,"STANDARD CONTROLS","options_controls")
-    for i,(text,target) in enumerate([("COMBAT & SUPPORT","parazit_keys"),("SCORE & STATS","parazit_keys_stats"),("SPECTATOR & CAMERAS","parazit_keys_camera")]):
+    for i,(text,target) in enumerate([("COMBAT & SUPPORT",PREFIX+"bind_combat"),("SCORE & STATS",PREFIX+"bind_stats"),("SPECTATOR & CAMERAS",PREFIX+"bind_spectator")]):
         s+=full_button("keys","keys_"+str(i),136+43*i,text,target)
     all_pages.append(end(s+footer("keys")))
     s=shell("hud","SETTINGS / HUD",True)
@@ -121,12 +146,12 @@ def generate():
     s+=full_button("network","advanced",208,"NETWORK / CLIENT TWEAKS","parazit_misc")
     all_pages.append(end(s+footer("network")))
     s=shell("parazit","SETTINGS / PARAZIT",True)
-    for i,(text,target) in enumerate([("HUD & COMBAT EFFECTS","parazit_display"),("CAMERAS","parazit_camera"),("SOUND / FUNNY BOT","parazit_sound"),("CLIENT TWEAKS","parazit_misc"),("AI ASSISTANT",PREFIX+"assistant"),("SUPPORT & REPORTS",PREFIX+"support")]):
+    for i,(text,target) in enumerate([("HUD & COMBAT EFFECTS","parazit_display"),("CAMERAS",PREFIX+"camera"),("SOUND & VOICE",PREFIX+"sound"),("CLIENT TWEAKS","parazit_misc"),("AI ASSISTANT",PREFIX+"assistant"),("SUPPORT & REPORTS",PREFIX+"support")]):
         s+=full_button("parazit","feature_"+str(i),79+i*39,text,target)
     all_pages.append(end(s+footer("parazit")))
     s=shell("assistant","SETTINGS / AI",True)
     s+=yes("ai_hud",88,"Assistant HUD:","cg_parazitAIAssistantHUD")
-    s+=full_button("assistant","bot_sound",138,"FUNNY BOT SOUND OPTIONS","parazit_sound")
+    s+=full_button("assistant","bot_sound",138,"SOUND & VOICE OPTIONS",PREFIX+"sound")
     s+=label("server_note1",(326,191,243,21),"Bot behavior is server controlled.",INK,".25")
     s+=label("server_note2",(326,216,243,21),"Use !aihelp for assistance.",INK,".25")
     all_pages.append(end(s+footer("assistant")))
@@ -136,6 +161,28 @@ def generate():
             s+=button("credits",(327,79+i*39,242,28),text,"setcvar ui_przCreditsBack 0 ; "+nav("support",target))
         else:s+=full_button("support","support_"+str(i),79+i*39,text,target)
     all_pages.append(end(s+footer("support")))
+    # Camera settings preserve all six existing preference controls.
+    s=shell("camera","SETTINGS / CAMERAS",True)
+    s+=yes("killcam",82,"Kill camera:","cg_parazitKillCam","Server authorization required")
+    s+=yes("missile",112,"Missile camera:","cg_drawCam","Server authorization required")
+    s+=multi("feed",142,"Camera feed:","cg_parazitMissileCamTypes",[("All allowed",47),("Panzer",1),("Mortar",2),("Rifle grenade",4),("Grenade",8),("Artillery",32)])
+    s+=yes("objective",172,"Objective camera:","cg_parazitObjectiveCam")
+    s+=yes("support",202,"Support preview:","cg_parazitSupportCam")
+    s+=yes("cinematic",232,"Cinematic kill cam:","cg_parazitCinematicDeathCam")
+    s+=button("camera_defaults",(327,282,242,28),"RESTORE DEFAULTS","setcvar cg_parazitKillCam 1 ; setcvar cg_drawCam 1 ; setcvar cg_parazitMissileCamTypes 47 ; setcvar cg_parazitObjectiveCam 1 ; setcvar cg_parazitSupportCam 0 ; setcvar cg_parazitCinematicDeathCam 0")
+    all_pages.append(end(s+footer("camera")))
+    s=shell("sound","SETTINGS / SOUND",True)
+    s+=multi("mute",76,"Game sound:","s_mute",[("On",0),("Off",1)])
+    s+=yes("hit",103,"Hitsounds:","cg_hitsounds")
+    s+=yes("killspree",130,"Killing spree:","cg_killspreesounds")
+    s+=yes("teamkill",157,"Teamkill sound:","cg_tkSounds")
+    s+=multi("goat",184,"Knife sounds:","cg_goatSound",[("Off",0),("Stab",1),("Throw",2),("Both",3)])
+    s+=yes("shove",211,"Shove sounds:","cg_shoveSounds")
+    s+=yes("elimination",238,"Eliminations:","cg_hitmarkerEliminationSound")
+    s+=multi("voice",265,"Chat voice:","cg_noVoiceChats",[("On",0),("Off",1)])
+    s+=multi("text_chat",292,"Chat text:","cg_noVoiceText",[("On",0),("Off",1)])
+    all_pages.append(end(s+footer("sound")))
+    all_pages.extend(binding_page(i) for i in range(len(BIND_PAGES)))
     s=shell("vote","VOTE",open_script="uiScript voteInitToggles")
     for i,(ident,text,target,admin,flag) in enumerate([("misc","MATCH & RULES","ingame_vote_misc","ingame_vote_misc_refrcon",""),("maps","MAPS","ingame_vote_map","ingame_vote_map","voteFlag CV_SVF_MAP"),("players","PLAYERS","ingame_vote_players","ingame_vote_players","voteFlag $evalint(CV_SVF_KICK + CV_SVF_REFEREE + CV_SVF_MUTING)")]):
         r=(210,85+i*62,353,47)

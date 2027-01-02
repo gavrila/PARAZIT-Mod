@@ -4,6 +4,7 @@
 
 ### Added
 
+- Rebuild camera, sound and three PARAZIT key-binding pages using the dossier artwork, with all existing preferences, 39 bindable actions and native conflict confirmation.
 - Add the original dossier ESC, vote and unified settings navigation, with a mod-owned menu registry and backwards-compatible native menu routes. Preserve the existing advanced controls during the staged migration.
 - Retire the obsolete Jaymod credits menu and logo from the package while retaining historical attribution.
 - Introduce the WW2 dossier Limbo presentation and independent primary/secondary weapon cards, using real map, class, XP and objective data. Classic layout remains an emergency client fallback.
