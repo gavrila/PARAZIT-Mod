@@ -1661,10 +1661,7 @@ void G_Damage( gentity_t *targ, gentity_t *inflictor, gentity_t *attacker, const
 		// and the match is not in warmup.
 		if( OnSameTeam( targ, attacker )) {
 			if(( !client->lasthurt_mod || client->lasthurt_client != attacker->s.number ) && cvars::gameState.ivalue == GS_PLAYING && ( targ->health - take ) > limbo_health ) {
-				if( client->sess.sessionTeam == TEAM_AXIS )
-					G_ClientSound( attacker, "sound/chat/axis/26a.wav" );
-				else	
-					G_ClientSound( attacker, "sound/chat/allies/26a.wav" );
+				G_ParazitHoldFireWarning(attacker);
 			}
 
 			if (mod != MOD_GOOMBA && mod != MOD_POISON_SYRINGE) {

@@ -29,10 +29,9 @@ cb_g_kickTime( Cvar& cvar )
 void
 cb_g_warmup( Cvar& cvar )
 {
-    if (objects::g_warmup.ivalue > 0 && objects::gameState.ivalue != GS_PLAYING) {
-        level.warmupEndTime = level.time + (objects::g_warmup.ivalue * 1000);
-        trap_SetConfigstring( CS_WARMUP, va( "%i", level.warmupEndTime ));
-    }
+    // CheckWolfMP owns the countdown and updates it only in COUNTDOWN state.
+    // Publishing a deadline while waiting for Ready can start a match early.
+    (void)cvar;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -956,8 +956,11 @@ static void UI_ClearEvidence(const char* feedback) {
     evidenceRequestAt = -1;
 }
 
+#include "parazit_downloadboost.inc"
+
 void _UI_Refresh( int realtime )
 {
+    DownloadUpdate();
 	static int index;
 	static int	previousTimes[UI_FPS_FRAMES];
 
@@ -1035,6 +1038,7 @@ _UI_Shutdown
 =================
 */
 void _UI_Shutdown( void ) {
+    DownloadRestore();
     UI_ClearEvidence("");
 	trap_LAN_SaveCachedServers();
 }
@@ -3098,6 +3102,8 @@ static void UI_ParseGLConfig( void ) {
 	uiInfo.numGlInfoLines += 4;	// vendor, version and pixelformat + a whiteline
 }
 
+#include "parazit_hud_editor.inc"
+
 // FIXME: table drive
 //
 static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float text_y, int ownerDraw, int ownerDrawFlags, int align, float special, float scale, vec4_t color, qhandle_t shader, int textStyle) {
@@ -3109,6 +3115,9 @@ static void UI_OwnerDraw(float x, float y, float w, float h, float text_x, float
   rect.h = h;
 
 	switch (ownerDraw) {
+        case UI_PARAZIT_HUD_PREVIEW:
+            UI_DrawHudDraft(rect.x, rect.y, rect.w, rect.h);
+            break;
 /*		case UI_TEAMFLAG:
 			UI_DrawFlag( &rect );
 			break;*/
@@ -4474,6 +4483,14 @@ void UI_RunMenuScript(char **args) {
 	menuDef_t *menu;
 
 	if (String_Parse(args, &name)) {
+
+        if (!Q_stricmp(name, "parazitHudLoad")) {
+            int category = 0;
+            if (Int_Parse(args, &category)) UI_LoadHudDraft(category);
+            return;
+        }
+        if (!Q_stricmp(name, "parazitHudApply")) { UI_ApplyHudDraft(); return; }
+        if (!Q_stricmp(name, "parazitHudReset")) { UI_ResetHudDraft(); return; }
 
         static int confirmResetUntil = 0;
         if (!Q_stricmp(name, "parazitKeysOpen")) {
@@ -7774,6 +7791,7 @@ void _UI_Init( qboolean inGameLoad ) {
 	//uiInfo.inGameLoad = inGameLoad;
 
 	UI_RegisterCvars();
+    DownloadInit();
 
 	UI_InitMemory();
 	trap_PC_RemoveAllGlobalDefines();
@@ -8408,6 +8426,7 @@ to prevent it from blinking away too rapidly on local or lan games.
 #define CP_LINEWIDTH 50
 
 void UI_DrawConnectScreen( qboolean overlay ) {
+    DownloadUpdate();
 //	static qboolean playingMusic = qfalse;
 
 	if( !overlay ) {
@@ -8705,6 +8724,7 @@ vmCvar_t	cl_bypassMouseInput;
 vmCvar_t	ui_autoredirect;
 
 cvarTable_t		cvarTable[] = {
+    { NULL, "cg_downloadBoost", "1", CVAR_ARCHIVE },
 
 	{ &ui_glCustom, "ui_glCustom", "4", CVAR_ARCHIVE }, // JPW NERVE missing from q3ta
 	{ &ui_ffa_fraglimit, "ui_ffa_fraglimit", "20", CVAR_ARCHIVE },

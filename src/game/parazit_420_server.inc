@@ -12,6 +12,8 @@ Mark420 markers420[MAX_CLIENTS][p42::TacticalMarkerMaxPerViewer];
 int frame420, auto420;
 int lastGrant420[MAX_CLIENTS][static_cast<unsigned>(p420::Icon::Count)];
 bool sent420[MAX_CLIENTS];
+char lastMembership420[MAX_CLIENTS][128];
+int lastPacketTime420[MAX_CLIENTS];
 int C420(const char* key, int lo, int hi) {
     return p42::ClampInt(trap_Cvar_VariableIntegerValue(key), lo, hi);
 }
@@ -119,6 +121,8 @@ void G_420Reset() {
     for(auto &row:markers420) for(auto &m:row) m={};
     memset(lastGrant420,0,sizeof(lastGrant420));
     memset(sent420,0,sizeof(sent420));
+    memset(lastMembership420,0,sizeof(lastMembership420));
+    memset(lastPacketTime420,0,sizeof(lastPacketTime420));
     frame420=auto420=0;
 }
 void G_420ClearClient(int slot) {
@@ -126,6 +130,7 @@ void G_420ClearClient(int slot) {
     for(auto &row:markers420) for(auto &m:row) if(m.sender==slot) m={};
     for(auto &m:markers420[slot])m={};
     memset(lastGrant420[slot],0,sizeof(lastGrant420[slot]));sent420[slot]=false;
+    lastMembership420[slot][0]=0;lastPacketTime420[slot]=0;
 }
 static void G_420Voice(gentity_t *s,gentity_t *v,int mode,const char* id) {
     if(mode!=SAY_TEAM && mode!=SAY_BUDDY)return;
@@ -164,7 +169,7 @@ void G_420Frame() {
     }
     for(int v=0;v<level.maxclients;++v) {
         if(!g_entities[v].inuse || !g_entities[v].client || g_entities[v].client->pers.connected!=CON_CONNECTED || (g_entities[v].r.svFlags&SVF_BOT))continue;
-        char packet[768]="xprzicon";int count=0;
+        char packet[768]="xprzicon", membership[128]="";int count=0;
         for(auto &m:markers420[v]) {
             if(m.sender<0)continue;
             const auto &s=g_entities[m.sender];
@@ -173,14 +178,22 @@ void G_420Frame() {
                (m.icon==0 && (s.health>m.baseline || p420::needMedicFulfilled(s.health,s.client->ps.stats[STAT_MAX_HEALTH]))) ||
                (m.icon==1 && PrimaryAmmo420(s)>m.baseline) ||
                (m.icon==22 && s.health>25) ||
-               (m.icon==23 && s.health>0)) {m={};continue;}
+               (m.icon==23 && s.health>0) ||
+               (m.icon==24 && PrimaryAmmo420(s)>2) ||
+               (m.icon==25 && s.s.onFireEnd<=level.time)) {m={};continue;}
             const auto &ps=s.client->ps;
             Q_strcat(packet,sizeof(packet),va(" %d %d %d %d %d %d",m.sender,m.icon,m.team,
                 int(ps.origin[0]),int(ps.origin[1]),int(ps.origin[2]+ps.viewheight+12)));
+            Q_strcat(membership,sizeof(membership),va(" %d %d %d",m.sender,m.icon,m.team));
             ++count;
         }
-        if(count||sent420[v]) trap_SendServerCommand(v,packet);
-        if(count&&Debug420()) G_LogPrintf("PARAZIT 4.2.0 tactical packet viewer=%d count=%d data=%s\n",v,count,packet);
+        const bool changed=strcmp(lastMembership420[v],membership)!=0;
+        if((count||sent420[v]) && p42::TacticalSendDue(changed,level.time,lastPacketTime420[v])) {
+            trap_SendServerCommand(v,packet);
+            Q_strncpyz(lastMembership420[v],membership,sizeof(lastMembership420[v]));
+            lastPacketTime420[v]=level.time;
+            if(count&&Debug420()) G_LogPrintf("PARAZIT 4.2.0 tactical packet viewer=%d count=%d data=%s\n",v,count,packet);
+        }
         sent420[v]=count>0;
     }
 }

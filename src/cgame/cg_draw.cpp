@@ -1,3 +1,33 @@
+/*
+===========================================================================
+
+Wolfenstein: Enemy Territory GPL Source Code
+Copyright (C) 1999-2010 id Software LLC, a ZeniMax Media company. 
+
+This file is part of the Wolfenstein: Enemy Territory GPL Source Code (Wolf ET Source Code).  
+
+Wolf ET Source Code is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Wolf ET Source Code is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Wolf ET Source Code.  If not, see <http://www.gnu.org/licenses/>.
+
+In addition, the Wolf: ET Source Code is also subject to certain additional terms. You should have received a copy of these additional terms immediately following the terms and conditions of the GNU General Public License which accompanied the Wolf ET Source Code.  If not, please request a copy in writing from id Software at the address below.
+
+If you have questions concerning this license or the applicable additional terms, you may contact in writing id Software LLC, c/o ZeniMax Media Inc., Suite 120, Rockville, Maryland 20850 USA.
+
+===========================================================================
+*/
+
+// Adapted for PARAZIT-Mod; retains the original Wolf ET license notice.
+
 // cg_draw.c -- draw all of the graphical elements during
 // active (after loading) gameplay
 
@@ -1501,33 +1531,21 @@ static void CG_DrawDisconnect( void ) {
 	const char		*s;
 	int			w;  // bk010215 - FIXME char message[1024];
 
-	// OSP - dont draw if a demo and we're running at a different timescale
-	if(cg.demoPlayback && cg_timescale.value != 1.0f) return;
-	
-	// ydnar: don't draw if the server is respawning
-	if( cg.serverRespawning )
-		return;
-
-	// Skip connection interrupt display when spectating a bot.
-	// Bots are server-side entities without real network connections, so the
-	// connection timeout detection is meaningless for them. After map_restart
-	// or warmup transition, there can be command timing mismatches that would
-	// incorrectly trigger this check for bots.
-	if ( cg.snap && (cg.snap->ps.pm_flags & PMF_FOLLOW) ) {
-		int spectatedClient = cg.snap->ps.clientNum;
-		if ( spectatedClient >= 0 && spectatedClient < MAX_CLIENTS &&
-		     cgs.clientinfo[spectatedClient].botSkill > 0 ) {
-			return;
-		}
-	}
-
-	// draw the phone jack if we are completely past our buffers
-	cmdNum = trap_GetCurrentCmdNumber() - CMD_BACKUP + 1;
-	trap_GetUserCmd( cmdNum, &cmd );
-	if ( cmd.serverTime <= cg.snap->ps.commandTime
-		|| cmd.serverTime > cg.time ) {	// special check for map_restart // bk 0102165 - FIXME
-		return;
-	}
+    if (!cg.snap || cg.demoPlayback || cg_paused.integer || cg.serverRespawning) return;
+    // A server hitch at map start/restart (bot spawn, entity init, GC) can legitimately
+    // pause snapshots for a couple of seconds without dropping the connection.
+    // Only flag "Connection Interrupted" after several seconds of real silence so the
+    // message never flashes during a normal warmup -> match transition.
+    constexpr unsigned DISCONNECT_STALL_MS = 5000u;
+    const unsigned now = static_cast<unsigned>(trap_Milliseconds());
+    const bool snapshotStalled = now - cg.parazitSnapshotArrival >= DISCONNECT_STALL_MS;
+    cmd.serverTime = cg.parazitAcknowledgedCommand;
+    if (!snapshotStalled) {
+        if (!cg.parazitTrackCommands || now - cg.parazitCommandProgress < DISCONNECT_STALL_MS) return;
+        cmdNum = trap_GetCurrentCmdNumber() - CMD_BACKUP + 1;
+        if (cmdNum < 0 || !trap_GetUserCmd(cmdNum, &cmd) ||
+            cmd.serverTime <= cg.parazitAcknowledgedCommand || cmd.serverTime > cg.time) return;
+    }
 
 	// Only log on actual disconnect indication, at most once per five seconds.
     if (!cg.demoPlayback && cg_lagometer.integer &&
@@ -6216,10 +6234,7 @@ static void CG_DrawPlayerStats( void ) {
 	}
 
 
-	if (cg.snap->ps.stats[STAT_XP] < -535)
-		str = va( "%u", cg.snap->ps.stats[STAT_XP] & 0x0000ffff );
-	else
-		str = va( "%d", cg.snap->ps.stats[STAT_XP] );
+	str = va("%d", BG_ReadParazitXP(&cg.snap->ps));
 
 	// Jaybird - Alternate Hud
 	if (cg_althud.integer == 0) {

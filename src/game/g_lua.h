@@ -1,3 +1,10 @@
+/*
+ * Adapted for PARAZIT-Mod from the ET: Legacy Lua API implementation.
+ * Upstream credits ETPub and NQ, inspired by ETPro; especially quad and pheno.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Preserve all applicable upstream notices; see AUTHORS and LICENSES/ET-COPYING.txt.
+ * Upstream: https://github.com/etlegacy/etlegacy/tree/master/src/game
+ */
 #ifndef GAME_G_LUA_H
 #define GAME_G_LUA_H
 

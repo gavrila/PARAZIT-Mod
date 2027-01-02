@@ -115,8 +115,12 @@ require(
 require(
     "campaign parser fields and mapname bounds",
     "src/game/g_utils.cpp",
-    "g_campaigns[level.campaignCount].next, s",
-    "g_campaigns[i].current = 0",
+    "g_campaignInfo_t candidate{}",
+    "Q_strncpyz(candidate.next,token.string,sizeof(candidate.next))",
+    "candidate.mapCount>=MAX_MAPS_PER_CAMPAIGN",
+    "CampaignMapToken421(map)",
+    "g_campaigns[level.campaignCount++] = candidate",
+    "c.current=0; level.currentCampaign=i",
     absent=("mapname[128], *mapnamePtr", "g_campaigns[level.campaignCount].shortname, s, sizeof(g_campaigns[level.campaignCount].next)"),
 )
 require(
@@ -224,10 +228,49 @@ require(
     "Keep schema creation and in-place migrations atomic",
     'executeSQL("BEGIN IMMEDIATE;")',
 )
+require(
+    "parazit_perf prints each report line separately",
+    "src/game/g_svcmds.cpp",
+    "const std::string report = parazit::roadmap::buildPerfReport();",
+    "report.find('\\n', start)",
+    absent=('G_Printf("%s\\n", parazit::roadmap::buildPerfReport().c_str());',),
+)
+require(
+    "long RCON diagnostic status records are split under the engine output limit",
+    "src/game/g_parazit.cpp",
+    "FunnyBot tuning2:",
+    "FunnyBot actions2:",
+    "FunnyBot skips2:",
+    "AIHuman emits2:",
+)
+require(
+    "AI 4.2.0 level openers keep the bot's language (no English emphasis injected)",
+    "src/game/parazit_ai_420_content.h",
+    "SeriouslySuffix(lang)",
+    "AgainSuffix(lang)",
+    absent=('", seriously."', '" again!"'),
+)
+require(
+    "Romanian strong profanity stays ASCII and full-word (no diacritics or contractions)",
+    "src/game/parazit_ai_profanity.h",
+    "RomanianStrongVariantCount = 80",
+    "futu-i mama lui",
+    "futu-ti cristelul mamei tale",
+    "futu-ti coliva mamei tale",
+    "slobozi-m-as pe mormantul mamei tale",
+    absent=("ma-sa", "ma-sii", "ma-ta", "ma-tii", "'ă'", "'ș'", "'ț'", "'â'", "'î'"),
+)
+require(
+    "client 'Connection Interrupted' waits for a multi-second snapshot stall",
+    "src/cgame/cg_draw.cpp",
+    "DISCONNECT_STALL_MS = 5000u",
+    "snapshotStalled = now - cg.parazitSnapshotArrival >= DISCONNECT_STALL_MS",
+    absent=("now - cg.parazitSnapshotArrival >= 1000u",),
+)
 
 class StabilityAuditTest(unittest.TestCase):
     def test_source_guards(self):
-        self.assertGreaterEqual(len(checks), 33)
+        self.assertGreaterEqual(len(checks), 38)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 #include <game/parazit_globals.h>
 #include <game/parazit_review.h>
 #include "parazit_last_stand_rules.h"
+#include "parazit_runtime_safety.h"
 #include <sstream>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -575,12 +576,9 @@ Client::takeBulletDamageFrom( const TraceContext& trx, Client& actor, int damage
         else if ((g_friendlyFire.integer & FF_ENABLE) && onSameTeam) {
             if ( (!gclient.lasthurt_mod || gclient.lasthurt_client != actor.slot ) &&
                  cvars::gameState.ivalue == GS_PLAYING &&
-                 (actor.gentity.health - take) > FORCE_LIMBO_HEALTH )
+                 (gentity.health - take) > FORCE_LIMBO_HEALTH )
             {
-                if (gclient.sess.sessionTeam == TEAM_AXIS)
-                    G_ClientSound( &actor.gentity, "sound/chat/axis/26a.wav" );
-                else    
-                    G_ClientSound( &actor.gentity, "sound/chat/allies/26a.wav" );
+                G_ParazitHoldFireWarning(&actor.gentity);
             }
         }
     }
@@ -918,7 +916,7 @@ Client::xpReset()
 
     // Reset overall stats
     G_CalcRank( &gclient );
-    gclient.ps.stats[STAT_XP] = 0;
+    BG_StoreParazitXP(&gclient.ps, 0);
     gclient.ps.persistant[PERS_SCORE] = 0;
 
     // Back up current ammo
@@ -979,14 +977,15 @@ Client::xpRestore()
                     // Check timeout
                     if (timeout <= 0 || time(NULL) - lastSeen < timeout) {
                         // Set up total XP
-                        gclient.ps.stats[STAT_XP] = 0;
+                        int totalXP = 0;
                         
                         // Restore individual XP levels
                         for (int i = 0; i < SK_NUM_SKILLS; i++) {
                             gclient.sess.skillpoints[i] = xpValues[i];
-                            gclient.ps.stats[STAT_XP] += static_cast<int>(xpValues[i]);
+                            totalXP += static_cast<int>(xpValues[i]);
                         }
                         
+                        BG_StoreParazitXP(&gclient.ps, totalXP);
                         restored = true;
                     }
                 }
@@ -1042,44 +1041,12 @@ Client::greeting()
     if( gentity.r.svFlags & SVF_BOT )
         return;
 
-    // Handle text first
-    if (user.greetingText.length() || lev.greetingText.length()) {
-        static char token[MAX_TOKEN_CHARS];
-        const char *s;
-        char temp[MAX_STRING_CHARS];
-        int i;
-
-        if (user.greetingText.length()) {
-            s = user.greetingText.c_str();
-        } else {
-            s = lev.greetingText.c_str();
-        }
-
-        memset( token, 0, sizeof(token) );
-        i = 0;
-
-        // Replace valid tokens
-        while( i < int(sizeof(token)) && *s ) {
-            if ( *s == '[' ) {
-                if( !Q_strncmp( s, "[player]", 8 )) {
-                    Q_strncpyz( temp, user.namex.c_str(), sizeof(temp) );
-                    strncat( token, temp, sizeof(token) );
-                    i += strlen( temp );
-                    s += 8;
-                    continue;
-                }
-                else if( !Q_strncmp( s, "[level]", 7 )) {
-                    strncat( token, lev.name.c_str(), sizeof(token) );
-                    i += lev.name.length();
-                    s += 7;
-                    continue;
-                }
-            }
-            token[i] = *s;
-            s++;
-            i++;
-            }
-        AP( va( "chat \"%s\"", token ));
+    // Expand tokens within the engine's command budget, preserving ET colors.
+    if (!user.greetingText.empty() || !lev.greetingText.empty()) {
+        const auto text = parazit::runtime::greeting(
+            user.greetingText.empty() ? lev.greetingText : user.greetingText,
+            user.namex, lev.name);
+        AP( va( "chat \"%s\"", text.c_str() ));
     }
 
     // Now handle audio

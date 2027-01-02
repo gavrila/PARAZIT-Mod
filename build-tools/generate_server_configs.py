@@ -3,6 +3,7 @@
 
 import argparse
 import ast
+import json
 from dataclasses import dataclass
 from pathlib import Path
 import re
@@ -577,8 +578,49 @@ def merge_profile(profile, defaults):
         raise ValueError("Keep live IP lists out of the public profile")
     missing = [line for line in defaults if line.split()[1].lower() not in values]
     if missing:
-        profile = profile.rstrip() + "\n\n// New server settings\n" + "\n".join(missing) + "\n"
-    return profile
+        profile = profile.rstrip() + "\n" + "\n".join(missing) + "\n"
+    return order_profile(profile)
+
+
+def profile_version_groups(profile):
+    """First observed release family, not an asserted exact introduction date."""
+    history = json.loads((ROOT / "build-tools/cvar_release_snapshots.json").read_text())
+    snapshots = {tag: {row[1].lower() for row in item["rows"]
+                       if row[0] in ("Server registration", "parazit.cfg", "server.cfg")}
+                 for tag, item in history.items()}
+    for item in json.loads((ROOT / "build-tools/cvar_profile_release_names.json").read_text()):
+        snapshots[item["ref"]] = set(item["names"])
+    earliest = {}
+    for tag in sorted(snapshots, key=lambda tag: tuple(map(int, tag[1:].split(".")))):
+        family = ".".join(tag[1:].split(".")[:2]) + ".x"
+        for name in snapshots[tag]:
+            earliest.setdefault(name, family)
+    groups = {}
+    for line in profile.splitlines():
+        if not active_settings(line):
+            continue
+        name = line.split()[1]
+        group = earliest.get(name.lower(), "Unconfirmed / current")
+        groups.setdefault(group, []).append((name, line.strip()))
+    return dict(sorted(groups.items(), key=lambda item: (
+        (999, 999) if item[0].startswith("Unconfirmed") else tuple(map(int, item[0].split(".")[:2])))))
+
+
+def order_profile(profile):
+    return "\n\n".join("\n".join(line for _, line in sorted(items, key=lambda item: item[0].lower()))
+                           for items in profile_version_groups(profile).values()) + "\n"
+
+
+def version_order_reference(profile):
+    lines = ["# parazit.cfg version order", "",
+             "The executable profile contains only settings. Blank lines separate the release families below.",
+             "Classification is by earliest observed registration or shipped setting in the available release snapshots;",
+             "it does not assert an exact introduction version. Unconfirmed names remain in the final group.", ""]
+    for group, items in profile_version_groups(profile).items():
+        lines.extend([f"## {group} ({len(items)})", ""])
+        lines.extend(f"- `{name}`" for name, _ in sorted(items, key=lambda item: item[0].lower()))
+        lines.append("")
+    return "\n".join(lines)
 
 
 def public_files(config):
@@ -688,6 +730,7 @@ def main():
         ROOT / "parazit/parazit.cfg": content,
         **public_files(content),
         ROOT / "docs/SERVER_CVARS.md": cvar_reference(content, cvars),
+        ROOT / "docs/PARAZIT_CFG_VERSION_ORDER.md": version_order_reference(content),
     }
     for target, expected in outputs.items():
         if args.check:

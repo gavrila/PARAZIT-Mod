@@ -440,7 +440,7 @@ Before deploying PRZAC, the following tests should be performed:
 
 ## 📄 License
 
-PRZAC is part of the parazit project and is released under the Apache 2.0 License.
+PRZAC is part of the combined GPLv3 mod distribution; existing Apache 2.0 grants for applicable original code remain in force.
 
 ---
 

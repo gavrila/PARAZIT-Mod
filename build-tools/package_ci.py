@@ -13,6 +13,9 @@ import zipfile
 
 from check_generated_combat_media import ASSETS, RESTRICTED_ASSETS
 from stage_server_files import ROOT, check_private, stage, version
+from package_levelshots import build_levelshots, PACKAGE_NAME
+from distribution_licenses import stage_notices
+from check_license_compliance import file_sha256
 
 PLATFORMS = (
     "windows-x86", "windows-x64", "linux-x86", "linux-x64", "linux-arm64",
@@ -174,6 +177,13 @@ def package():
         target = mod / source.name
         shutil.copyfile(source, target)
         staged.append(target)
+    source_archive = output / f"{prefix}-Source.zip"
+    notices = stage_notices(output / "license-notices", official=True, source_archive=source_archive)
+    for name, source in notices.items():
+        target = mod / name
+        shutil.copyfile(source, target)
+        if target not in staged:
+            staged.append(target)
     entries = []
     for path in sorted((ROOT / "pak").rglob("*")):
         if not path.is_file():
@@ -194,6 +204,8 @@ def package():
     entries.append(("docs/PARAZIT-LICENSE.txt", ROOT / "LICENSE"))
     entries.append(("docs/PARAZIT-ASSET-LICENSE.txt", ROOT / "ASSET_LICENSE.txt"))
     entries.append(("docs/PARAZIT-THIRD-PARTY-NOTICES.md", ROOT / "THIRD_PARTY_NOTICES.md"))
+    notice_entries = [(f"docs/licenses/{name}", path) for name, path in notices.items()]
+    entries.extend(notice_entries)
 
     client_modules = set()
     modules_by_platform = {}
@@ -245,10 +257,17 @@ def package():
     for platform, modules in modules_by_platform.items():
         name = "macOS" if platform == "macos" else platform.replace("/", "-")
         target = output / f"{prefix}-{name}.zip"
-        create_zip(target, [(source.name, source) for source in modules])
+        create_zip(target, [(source.name, source) for source in modules] + notice_entries)
         platform_packages.append(target)
 
-    create_zip(full, configs + server_entries + binaries + [(f"parazit/{pk3.name}", pk3)])
+    # Optional art ships separately from the executable/client PK3. Keep the
+    # original filename so existing installs do not accumulate two copies.
+    levelshots = build_levelshots(root / "optional" / PACKAGE_NAME)
+    levelshots_download = output / f"{prefix}-Levelshots.zip"
+    create_zip(levelshots_download, [(f"parazit/{levelshots.name}", levelshots), ("ASSET_LICENSE.txt", ROOT / "ASSET_LICENSE.txt"), ("THIRD_PARTY_NOTICES.md", ROOT / "THIRD_PARTY_NOTICES.md")])
+    create_zip(full, configs + server_entries + binaries + [
+        (f"parazit/{pk3.name}", pk3), (f"parazit/{levelshots.name}", levelshots)])
+    platform_packages.append(levelshots_download)
     aggregates = {
         "Windows": ("windows-x86", "windows-x64"),
         "Linux": ("linux-x86", "linux-x64", "linux-arm64", "linux-musl-x64"),
@@ -260,10 +279,10 @@ def package():
                    for platform in platforms for source in modules_by_platform[platform]]
         if name == "Linux":
             target = output / f"{prefix}-{name}.tar.gz"
-            create_tar_gz(target, members)
+            create_tar_gz(target, members + notice_entries)
         else:
             target = output / f"{prefix}-{name}.zip"
-            create_zip(target, members)
+            create_zip(target, members + notice_entries)
         platform_packages.append(target)
 
     documentation = output / f"{prefix}-Documentation.zip"
@@ -273,10 +292,13 @@ def package():
              for path in staged if path.suffix in {".md", ".txt", ".svg", ".png", ".jpg", ".json"}]
     create_zip(documentation, pages)
     platform_packages.append(documentation)
-    assets = sorted([pk3, full, config, *platform_packages])
+    assets = sorted([pk3, full, config, source_archive, *platform_packages])
     sums = output / "SHA256SUMS.txt"
-    sums.write_text("".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+    sums.write_text("".join(f"{file_sha256(path)}  {path.name}\n"
                             for path in assets), encoding="utf-8", newline="\n")
+    from check_license_compliance import check_packages
+    import os
+    check_packages(output, os.environ["GITHUB_SHA"])
     print(f"Verified {pk3}: {len(client_modules)} client modules, {len(PLATFORMS)} platform packages")
 
 

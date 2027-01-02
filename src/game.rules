@@ -4,6 +4,8 @@ MODULE.GAME.build: CXX.inherit=MODULE.GAME
 MODULE.GAME.build: $(MODULE.GAME.so)
 
 $(MODULE.GAME.pchs): $(MODULE.BASE.pchs)
+# Shared ABI and local declarations must invalidate incremental precompiled headers.
+$(MODULE.GAME.pchs): $(wildcard $(PROJECT/)src/bgame/*.h $(PROJECT/)src/game/*.h)
 # Builtin command declarations are included by impl.h. Adding an admin command
 # must invalidate old PCHs in incremental local builds as well as clean CI builds.
 $(MODULE.GAME.pchs): $(wildcard $(PROJECT/)src/game/cmd/*.h)

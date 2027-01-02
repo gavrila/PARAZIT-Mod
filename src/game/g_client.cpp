@@ -1,3 +1,33 @@
+/*
+===========================================================================
+
+Wolfenstein: Enemy Territory GPL Source Code
+Copyright (C) 1999-2010 id Software LLC, a ZeniMax Media company. 
+
+This file is part of the Wolfenstein: Enemy Territory GPL Source Code (Wolf ET Source Code).  
+
+Wolf ET Source Code is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Wolf ET Source Code is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Wolf ET Source Code.  If not, see <http://www.gnu.org/licenses/>.
+
+In addition, the Wolf: ET Source Code is also subject to certain additional terms. You should have received a copy of these additional terms immediately following the terms and conditions of the GNU General Public License which accompanied the Wolf ET Source Code.  If not, please request a copy in writing from id Software at the address below.
+
+If you have questions concerning this license or the applicable additional terms, you may contact in writing id Software LLC, c/o ZeniMax Media Inc., Suite 120, Rockville, Maryland 20850 USA.
+
+===========================================================================
+*/
+
+// Adapted for PARAZIT-Mod; retains the original Wolf ET license notice.
+
 #include <bgame/parazit_compat.h>
 #include <bgame/impl.h>
 #include <game/parazit_review.h>
@@ -14,6 +44,7 @@
 #include <game/parazit_globals.h>
 #include <game/parazit_main_ext.h>
 #include <game/g_geoip.h>
+#include <game/parazit_geoip_rules.h>
 #include <game/parazit_geoip_names.h>
 #include <game/przac/przac_server.h>
 #include <game/vpn_globals.h>
@@ -2544,41 +2575,31 @@ ClientConnect( string& outmsg, int clientNum, qboolean firstTime, qboolean isBot
 		G_ReadSessionData( client );
 	}
 	
-    const unsigned long clientIp = GeoIP_addr_to_num(user.ip.c_str());
-    const unsigned int ipFirst = (clientIp >> 24) & 255;
-    const unsigned int ipSecond = (clientIp >> 16) & 255;
-    const bool loopback = ipFirst == 127 || !Q_stricmp(user.ip.c_str(), "localhost") ||
-                          !Q_stricmp(user.ip.c_str(), "::1");
-    const bool privateNetwork = ipFirst == 10 || (ipFirst == 172 && ipSecond >= 16 && ipSecond <= 31) ||
-                                (ipFirst == 192 && ipSecond == 168) || (ipFirst == 169 && ipSecond == 254);
+    const std::uint32_t clientIp = static_cast<std::uint32_t>(GeoIP_addr_to_num(user.ip.c_str()));
+    const bool loopback = parazit::geoip::loopback(user.ip, clientIp) ||
+                          !Q_stricmp(user.ip.c_str(), "localhost");
+    const bool privateNetwork = parazit::geoip::privateNetwork(clientIp);
+    const bool countryBot = isBot || (ent->r.svFlags & SVF_BOT);
 
-    // GeoIP country lookup for country flags.
-    if (!isBot && loopback) {
-        client->sess.uci = 254;
-    } else if (gidb != NULL && g_countryflags.integer && !privateNetwork) {
-        // Check if this is a bot
-        if (isBot || (ent->r.svFlags & SVF_BOT)) {
-            if (g_countryflags.integer == 2) {
-                // Mode 2: Random country for each bot (1-253 are valid country codes)
-                client->sess.uci = 1 + (rand() % 253);
-            } else {
-                // Mode 1: Bots use server's location (based on net_ip cvar)
-                char net_ip[MAX_STRING_CHARS];
-                trap_Cvar_VariableStringBuffer("net_ip", net_ip, sizeof(net_ip));
-                if (net_ip[0] && Q_stricmp(net_ip, "localhost") != 0) {
-                    unsigned long ipnum = GeoIP_addr_to_num(net_ip);
-                    client->sess.uci = GeoIP_seek_record(gidb, ipnum);
-                } else {
-                    client->sess.uci = 254; // Localhost for server
-                }
-            }
-        } else if (clientIp) {
+    // Keep an unknown country on invalid, unsupported or non-public addresses.
+    // Mode 2 is intentionally synthetic and does not depend on GeoIP.dat.
+    client->sess.uci = parazit::geoip::unknown;
+    if (g_countryflags.integer) {
+        if (countryBot && g_countryflags.integer == 2) {
+            client->sess.uci = 1 + (rand() % parazit::geoip::maxCountry);
+        } else if (countryBot) {
+            char net_ip[MAX_STRING_CHARS];
+            trap_Cvar_VariableStringBuffer("net_ip", net_ip, sizeof(net_ip));
+            const auto serverIp = static_cast<std::uint32_t>(GeoIP_addr_to_num(net_ip));
+            if (!net_ip[0] || parazit::geoip::loopback(net_ip, serverIp))
+                client->sess.uci = parazit::geoip::local;
+            else if (gidb && parazit::geoip::canLookup(serverIp))
+                client->sess.uci = GeoIP_seek_record(gidb, serverIp);
+        } else if (loopback) {
+            client->sess.uci = parazit::geoip::local;
+        } else if (gidb && parazit::geoip::canLookup(clientIp)) {
             client->sess.uci = GeoIP_seek_record(gidb, clientIp);
-        } else {
-            client->sess.uci = 255;
         }
-    } else {
-        client->sess.uci = 255; // Unknown
     }
 
 	// Initialize lastkilledby_client for g_revenge feature ALWAYS on connect

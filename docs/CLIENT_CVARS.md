@@ -93,6 +93,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_descriptiveText` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_djHeight` | `1.4` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
 | `cg_doubleJump` | `0` | `CVAR_ROM` | `src/cgame/static.cpp` | `—` | See source and game options. |
+| `cg_downloadBoost` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `cg_draw2D` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | See source and game options. |
 | `cg_drawBuddies` | `1` | `CVAR_ARCHIVE` | `src/ui/ui_main.cpp` | `—` | See source and game options. |
 | `cg_drawCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | See source and game options. |

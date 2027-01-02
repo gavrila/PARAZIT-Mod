@@ -20,7 +20,7 @@ non-default PRZAC setting takes precedence when migrating older settings.
 
 **Author:** jay1110
 
-**License:** Apache 2.0
+**License:** GPLv3 for the combined mod; existing Apache 2.0 grants preserved (see repository LICENSE).
 
 ---
 
@@ -371,7 +371,7 @@ or function-hook detection.
 
 ## License
 
-PRZAC is part of the parazit project and is released under the Apache 2.0 License.
+PRZAC is part of the combined GPLv3 mod distribution; existing Apache 2.0 grants for applicable original code remain in force.
 
 See LICENSE file for details.
 

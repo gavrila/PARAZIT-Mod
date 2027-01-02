@@ -14,6 +14,8 @@ credit, a link to the license, and an indication of changes.
 Weapon `.weap` definitions, animation `.cfg` files, shader scripts and
 generation source code remain under the repository's applicable source-code
 license in `LICENSE`; this file licenses the generated media, not source code.
+No reserved-material condition applies to GPL-covered code, scripts, build
+inputs or other Corresponding Source required by the GPL.
 
 Third-party assets retain their own licenses and are not relicensed here.
 Historical independently licensed Panzerfaust replacement media is not shipped

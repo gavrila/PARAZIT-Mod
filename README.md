@@ -1,3 +1,36 @@
+## 4.2.1 development preview
+
+**Development candidate — not published Stable.** The
+[4.2.1 development candidate](https://github.com/gavrila/PARAZIT-Mod/pull/38)
+(checkpoint `b28f28e`) includes the original WW2 mission dossier, 116
+illustrative map previews, cleaned objectives and a chronological,
+comment-free server configuration (617 active settings, no duplicates).
+The public profile uses Extreme AI language (level 4, mode 2, scope 127,
+chance 100) with reduced conversation frequency and preserves the configured
+profile values. The candidate also includes a seven-category message HUD
+editor, HTTP download FPS boost, expanded snapshot XP, campaign diagnostics
+(`parazit_campaigncheck`) and animation/particle/stability fixes.
+
+Final isolated Windows validation on ET:Legacy 2.86.2 with 12 Omni-Bot 0.93
+bots (6/6) and a connected real client passed a 16-minute stability run,
+`radar -> goldrush-gals -> oasis`, `map_restart`, full server restart, SQLite
+`quick_check=ok`, PRZAC initialization, the required performance/network/AI
+diagnostic commands and the documented Funny Bot behavior. Windows x86 and
+x64 Release builds completed with zero warnings; all 27 PR #38 GitHub Actions
+checks at `b28f28e` passed. See the [validation report](TEST_REPORT_4.2.1.md),
+[known issues](KNOWN_ISSUES.md) and
+[configuration version order](docs/PARAZIT_CFG_VERSION_ORDER.md).
+
+Stable publication is withheld: the source provenance audit remains
+`REVIEW REQUIRED` for the exact Omni-Bot interface imports and 4.2.1 has no
+maintainer Stable approval. The latest Stable release remains 4.2.0, separate
+from this development preview. The artwork below is a design asset, not a
+live game screenshot.
+
+<img src="pak/gfx/parazit/briefing/dossier.jpg" alt="PARAZIT WW2 mission dossier artwork">
+
+The latest stable release remains separate.
+
 <p align="center">
   <img src="docs/images/4.0.0/parazit-logo.png" width="210" alt="Original PARAZIT-Clan emblem logo">
 </p>
@@ -16,7 +49,7 @@
   <a href="https://github.com/gavrila/PARAZIT-Mod/releases/latest"><img src="https://img.shields.io/badge/download-latest%20stable%20release-orange" alt="Download latest stable release"></a>
   <img src="https://img.shields.io/badge/PARAZIT--Mod-4.2.0-red" alt="Version 4.2.0">
   <img src="https://img.shields.io/badge/AI-local%20CPU%20only-2f81f7" alt="Local CPU-only AI">
-  <img src="https://img.shields.io/badge/license-Apache%202.0%20%2F%20CC%20BY%204.0-blue" alt="License">
+  <img src="https://img.shields.io/badge/license-GPLv3%20%2F%20CC%20BY%204.0-blue" alt="License">
 </p>
 
 <p align="center">
@@ -425,6 +458,17 @@ indexed in [Documentation and Wiki](#documentation-and-wiki).
 - [Changelog](CHANGELOG.md) &bull; [4.1.1 Test Report](TEST_REPORT_4.1.1.md) &bull; [Release Notes 4.1.1](docs/RELEASE_NOTES_4.1.1.md)
 - [Wiki](https://github.com/gavrila/PARAZIT-Mod/wiki) (synced from the same canonical docs)
 - Previous versions: [4.1.0 validation](docs/development/4.1.0-status.md), [4.0.5 Funny Bot](docs/FUNNY_BOT.md), [4.0.4 checkpoint](docs/development/4.0.4-status.md), [4.0.0 visual overview](docs/VISUAL_OVERVIEW_4_0_0.md), [3.2.6 preserved history](docs/DEVELOPMENT_ARCHIVE.md)
+
+## Licensing and upstream attribution
+
+PARAZIT-Mod is an independent modification, incorporating code and adaptations
+from [ET: Legacy](https://github.com/etlegacy/etlegacy) and the original
+Xmod/Parazit projects. It is not an official ET: Legacy release.
+The combined game code is distributed under GPLv3 with applicable Wolf ET
+terms; earlier Apache 2.0 grants and independent media licenses are preserved.
+See [LICENSE](LICENSE), [full GPLv3 and Wolf ET terms](LICENSES/ET-COPYING.txt),
+[AUTHORS](AUTHORS), [third-party notices](THIRD_PARTY_NOTICES.md) and
+[licensing and source downloads](docs/LICENSING.md).
 
 ## Credits
 

@@ -177,6 +177,19 @@ static void TestProfanity() {
     const std::string math = ApplyProfanity("Rezultat: 2+2 = 4", Language::Romanian, ProfanityTier::Strong, 0);
     assert(Contains(math, "4") && Contains(math, "in pula mea"));
     assert(math.size() <= 120);
+    // A weak interjection must not prevent the Romanian STRONG decorator.
+    std::set<std::string> romanianStrong;
+    for (unsigned v = 0; v < RomanianStrongVariantCount; ++v) {
+        const auto word = std::string(SwearWord(Language::Romanian, ProfanityTier::Strong, v));
+        assert(HasRomanianStrongProfanity(word));
+        romanianStrong.insert(word);
+        const auto result = ApplyProfanity("La naiba, am ratat", Language::Romanian,
+            ProfanityTier::Strong, v);
+        assert(HasRomanianStrongProfanity(LowerAscii(result)));
+        assert(ApplyProfanity(result, Language::Romanian, ProfanityTier::Strong, v + 1) == result);
+    }
+    assert(romanianStrong.size() == RomanianStrongVariantCount);
+
     // 100% eligible replies contain a swear word in every supported language.
     for (int lang = 0; lang < static_cast<int>(Language::Count); ++lang) {
         const auto tier = PickProfanityTier(3, 100, 0, 0);

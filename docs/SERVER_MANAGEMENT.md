@@ -18,6 +18,7 @@ PARAZIT-Mod 3.7.0 adds native server-side event/audit export, Discord webhook de
 | `parazit_perf` (console/RCON) | Prints map, uptime, frame rate, clients/humans/bots, entities, RSS, CPU, frame/gap maxima, and over-budget counts. Used by Live Web Admin. |
 | `parazit_profiler` (console/RCON) | Per-stage game VM and Omni-Bot timings: count, average, maximum and recent maximum in ms. |
 | `parazit_netdiag` (console/RCON) | With `g_parazitPerfStats 1`, per-human-slot callback gap and sampled ping variation. Does not measure wire loss or true network jitter. |
+| `parazit_campaigncheck [campaign_shortname]` (console/RCON, 4.2.1) | Lists playable/missing BSP slots in loaded multiplayer campaigns. Reports whether the current campaign has a nextcampaign command; makes no changes. |
 | `parazit_configcheck` (console/RCON) | Validates new gameplay/competitive/service CVAR ranges, `sv_maxclients` up to 64, and Discord URL. |
 | `parazit_funnybot_status` (console/RCON, 4.0.5) | Prints Funny Bot version/flags, clamped tuning, message/audio/name counts, client distribution, event/action/skip counters, round state and per-bot personality/cooldowns. |
 | `parazit_web_kick <slot> [reason]` | Validated slot kick using the existing drop-client path with an audit record. |
@@ -90,3 +91,32 @@ Automatic in-game backups are removed. A legacy positive `g_parazitBackupInterva
 - `parazit_aiAssistant` server-info values are
   read-only capability state (`0` off, `1` help-only, `2` verified model).
   No command from the model can call RCON or admin commands.
+
+
+## 4.2.1 campaign and memory diagnostics
+
+Run `parazit_campaigncheck` once from the isolated server console (or specify
+`cmpgn_prz1`). The result `BSP_AVAILABLE` means every listed file is present
+and nonempty according to the engine filesystem, not that every map has
+successfully loaded. A valid rotation requires both the required BSPs and the
+correct `nextcampaign` chain. The command never executes the chain.
+
+Before starting the test server, inventory the actual locally installed map
+archives without extracting or modifying them:
+
+```text
+python build-tools/validate_campaigns.py "C:/ET/etmain/z.prz.campaign.100.maps.2027.b4.pk3" "C:/ET/etmain" "C:/ET/parazit"
+```
+
+Replace the example paths with the actual test installation. Supply additional
+homepath data directories as needed. Inventory checks exact BSP names and
+reports case mismatches, missing entries and malformed campaign definitions.
+It does not emulate engine search precedence, validate complete BSP payloads
+or execute config scripts. Confirm results with the server command.
+
+`parazit_perf` and the existing 60-second JSONL sampler also report
+`process_rss_available` / `rssAvailable` and process lifetime high-water RSS
+(`process_peak_rss_mb` / `peakRssMb`) with an availability flag. Linux uses
+VmHWM, Windows uses PeakWorkingSetSize. Unsupported metrics are explicitly
+unavailable. The peak is not reset at map changes and is not proof of a leak;
+compare timestamped current RSS under equivalent gameplay load.

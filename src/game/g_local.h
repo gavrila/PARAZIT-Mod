@@ -803,6 +803,8 @@ typedef struct {
     int         sweepForLandminesAlarm;
 	int			lastHQMineReportTime;
 	int			lastCCPulseTime;
+	int             lastScoreSendTime;
+	int             lastHoldFireWarningTime;
 
 	int             lastProfileRequestTime;
 	int             nextAirstrikeTime;
@@ -1179,6 +1181,7 @@ typedef struct {
 	int			gentitySize;
 	int			num_entities;		// current number, <= MAX_GENTITIES
 
+	int         nextWarmupRestartTime; // bounded restart retry
 	int			warmupEndTime;		// time which warmup ends and match should begin
 
 	fileHandle_t	logFile;
@@ -1238,6 +1241,10 @@ typedef struct {
 										// actually going there so the last
 										// frag can be watched.  Disable future
 										// kills during this delay
+	qboolean parazitIntermissionStarted; // one shot per map
+	qboolean parazitExitQueued; // one transition per map
+	qboolean parazitCampaignCheckpointPending;
+	int parazitIntermissionActions;
 	int			intermissiontime;		// time the intermission was started
 	char		*changemap;
 	int			exitTime;
@@ -1617,6 +1624,9 @@ void G_ProcessTagConnect(gentity_t *ent, qboolean clearAngles);
 
 void G_SetEntState( gentity_t *ent, entState_t state );
 void G_ParseCampaigns( void );
+// Returns -1 for no playable map at or after start.
+int G_CampaignPlayableMap(const g_campaignInfo_t *campaign, int start);
+bool G_CampaignMapAvailable(const char *map);
 qboolean G_MapIsValidCampaignStartMap( void );
 
 team_t G_GetTeamFromEntity( gentity_t *ent );

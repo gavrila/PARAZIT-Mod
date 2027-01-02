@@ -287,6 +287,9 @@ void onFrame() {
             ",\"map\":" + JsonString(level.rawmapname ? level.rawmapname : "") +
             ",\"frames\":" + std::to_string(frameCount) +
             ",\"rssMb\":" + std::to_string(metrics.rssMb) +
+            ",\"rssAvailable\":" + (metrics.rssAvailable ? "true" : "false") +
+            ",\"peakRssMb\":" + std::to_string(metrics.peakRssMb) +
+            ",\"peakRssAvailable\":" + (metrics.peakRssAvailable ? "true" : "false") +
             ",\"cpuPercent\":" + std::to_string(metrics.cpuPercent) +
             ",\"clients\":" + std::to_string(level.numConnectedClients) +
             ",\"entities\":" + std::to_string(level.num_entities) +
@@ -741,7 +744,10 @@ std::string buildPerfReport() {
         (int)trap_Cvar_VariableIntegerValue("sv_fps"), level.maxclients);
     std::ostringstream report;
     report << buffer << "\nprocess_cpu_available=" << metrics.cpuAvailable
-           << " process_uptime_available=" << metrics.uptimeAvailable;
+           << " process_uptime_available=" << metrics.uptimeAvailable
+           << "\nprocess_rss_available=" << metrics.rssAvailable
+           << " process_peak_rss_mb=" << metrics.peakRssMb
+           << " process_peak_rss_available=" << metrics.peakRssAvailable;
     const auto& frames = perf::Data().stages[perf::Frame];
     const auto& gaps = perf::Data().stages[perf::FrameGap];
     report << "\nframe_samples=" << frames.samples << " frame_avg_ms=" << frames.averageMs()

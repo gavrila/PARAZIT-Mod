@@ -16,6 +16,7 @@
 #include <game/parazit_ai_assistant.h>
 #include <game/parazit_ai_profanity.h>
 #include <game/parazit_ai_420_content.h>
+#include <game/parazit_ai_rotation.h>
 #include <game/Client.h>
 #include <game/parazit_geoip_names.h>
 #include <game/parazit_session.h>
@@ -356,15 +357,17 @@ void G_Banners(void)
 G_PrivateMessage
 ====================
 */
-void G_PrivateMessage( gentity_t *ent ) 
+void G_PrivateMessage( gentity_t *ent, const char* chat )
 {
 	// Just for good measure
 	if (!ent || !ent->client)
 		return;
 
 	// No private messages
-	if (!g_privateMessages.integer)
-		return;
+	if (!g_privateMessages.integer) {
+        trap_SendServerCommand(ent - g_entities, "print \"Private messaging is disabled.\\n\"");
+        return;
+    }
 
 	int clientIndex = ent - g_entities;
     
@@ -380,13 +383,9 @@ void G_PrivateMessage( gentity_t *ent )
 
 	// Get the arguments (this part sucks)
     vector<string> args;
-    Engine::args( args );
-
-    // Chop off first arg if say
-    string s = args[0];
-    str::toLower( s );
-    if (s.find( "say" ) != string::npos)
-        args.erase( args.begin() );
+    if (chat) Engine::args(args, chat);
+    else Engine::args(args);
+    if (args.empty()) return;
 
     using namespace text;
     Buffer ebuf;
@@ -421,13 +420,17 @@ void G_PrivateMessage( gentity_t *ent )
         if (actor.slot == c.slot)
             continue;
 
+        if (c.gclient.pers.pmblock && senderLevel <= ::parazit::getClientLevel(c.slot))
+            continue;
         subscribers.insert( c.slot );
     }
 
     // bail if no subscribers
     const size_t nsubs = subscribers.size();
-    if (!nsubs)
+    if (!nsubs) {
+        trap_SendServerCommand(actor.slot, "print \"No available private message recipients.\\n\"");
         return;
+    }
 
     // Build admin list
     set<int> admins;
@@ -491,14 +494,14 @@ void G_PrivateMessage( gentity_t *ent )
                 c.addPmHistory( senderName, message );
             }
 
-            // bcc: self
-            {
-                trap_SendServerCommand(actor.slot, ParazitChatCommand("tchat",
-                    "PM -> ^7" + recipientNamex + "^7: ", message, " -1 0 0").c_str());
-            }
+
         }
 
 	}
+
+    trap_SendServerCommand(actor.slot, ParazitChatCommand("tchat",
+        "PM -> ^7" + args[1] + " ^7(" + std::to_string(nsubs) + "): ", message,
+        " -1 0 0").c_str());
 
 	// Send to  admins
     {
@@ -523,7 +526,7 @@ Admin-only chat command (/ma)
 Sends a message to all admins with the adminChat privilege
 ====================
 */
-void G_AdminChat( gentity_t *ent ) 
+void G_AdminChat( gentity_t *ent, const char* chat )
 {
 	// Just for good measure
 	if (!ent || !ent->client)
@@ -552,13 +555,9 @@ void G_AdminChat( gentity_t *ent )
 
 	// Get the arguments
     vector<string> args;
-    Engine::args( args );
-
-    // Chop off first arg if say
-    string s = args[0];
-    str::toLower( s );
-    if (s.find( "say" ) != string::npos)
-        args.erase( args.begin() );
+    if (chat) Engine::args(args, chat);
+    else Engine::args(args);
+    if (args.empty()) return;
 
     using namespace text;
     Buffer ebuf;
@@ -3690,13 +3689,14 @@ int FunnyAI420HistoryLimit() {
     if (value > 512) value = 512;
     return value;
 }
-bool FunnyAI420Recent(const std::string& text, int slot, bool welcome) {
-    if (!g_parazitAIAntiRepeat.integer) return false;
+std::size_t FunnyAI420Age(const std::string& text, int slot, bool welcome) {
+    if (!g_parazitAIAntiRepeat.integer) return parazit::ai420::Unseen;
+    std::size_t age = parazit::ai420::RecentAge(ai420GlobalHistory, text);
     if (slot >= 0 && slot < MAX_CLIENTS)
-        for (const auto& entry : ai420BotHistory[slot]) if (entry == text) return true;
-    for (const auto& entry : ai420GlobalHistory) if (entry == text) return true;
-    if (welcome) for (const auto& entry : ai420WelcomeHistory) if (entry == text) return true;
-    return false;
+        age = (std::min)(age, parazit::ai420::RecentAge(ai420BotHistory[slot], text));
+    if (welcome)
+        age = (std::min)(age, parazit::ai420::RecentAge(ai420WelcomeHistory, text));
+    return age;
 }
 void FunnyAI420Remember(const std::string& text, int slot, bool welcome) {
     if (text.empty()) return;
@@ -3720,14 +3720,16 @@ std::string FunnyAI420Reply(funny::FunnyEvent event, int botSlot, unsigned varia
     if (botSlot >= 0 && botSlot < ::level.maxclients && botSlot < MAX_CLIENTS && g_entities[botSlot].client)
         personality = static_cast<int>(FunnyPersonality(&g_entities[botSlot]));
     const auto ev = FunnyAI420Event(event);
-    for (unsigned attempt = 0; attempt < 5; ++attempt) {
-        std::string text = parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev, variant + attempt);
-        if (!FunnyAI420Recent(text, botSlot, welcome)) {
-            FunnyAI420Remember(text, botSlot, welcome);
-            return text;
-        }
-    }
-    std::string text = parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev, variant + 11u);
+    // Romanian EXTREME rotates complete idiomatic lines for the event.
+    // Other languages retain the original compositional 30-seed cycle.
+    const unsigned variants = lang == parazit::ai420::Lang::Romanian &&
+        vulgarityLevel == static_cast<int>(parazit::ai420::Level::Extreme)
+        ? parazit::ai420::RomanianExtremeEventVariants : 30u;
+    const auto selected = parazit::ai420::LeastRecentVariant(variants, [&](unsigned attempt) {
+        return FunnyAI420Age(parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev,
+            variant + attempt), botSlot, welcome);
+    });
+    std::string text = parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev, variant + selected);
     FunnyAI420Remember(text, botSlot, welcome);
     return text;
 }
@@ -4540,18 +4542,18 @@ bool FunnyTryStartConversation(int triggerBot, const char* context) {
             static_cast<unsigned>(first * 7 + second * 3);
         const auto lang = FunnyAI420Language(baseVariant);
         const int lvl = FunnyAI420Level();
-        parazit::ai420::ConversationScript420 chosen{};
-        for (int attempt = 0; attempt < 5; ++attempt) {
+        const auto candidate = [&](unsigned attempt) {
             const int idx = (((static_cast<int>(lang) * parazit::ai420::LevelCount + lvl) *
                 parazit::ai420::ContextCount + static_cast<int>(ctx)) * 5) +
-                static_cast<int>((baseVariant + static_cast<unsigned>(attempt)) % 5u);
-            chosen = parazit::ai420::GetConversation420(idx);
-            const std::string signature = chosen.lines[0] + "|" + chosen.lines[1];
-            if (!FunnyAI420Recent(signature, first, false)) {
-                FunnyAI420Remember(signature, first, false);
-                break;
-            }
-        }
+                static_cast<int>((baseVariant + attempt) % 5u);
+            return parazit::ai420::GetConversation420(idx);
+        };
+        const auto selected = parazit::ai420::LeastRecentVariant(5, [&](unsigned attempt) {
+            const auto script = candidate(attempt);
+            return FunnyAI420Age(script.lines[0] + "|" + script.lines[1], first, false);
+        });
+        const auto chosen = candidate(selected);
+        FunnyAI420Remember(chosen.lines[0] + "|" + chosen.lines[1], first, false);
         funnyConversation = FunnyConversationState{};
         funnyConversation.active = true;
         funnyConversation.speaker[0] = first;
@@ -5206,7 +5208,9 @@ void G_ParazitAICommentatorDynamite(gentity_t* actor, int action) {
 void G_ParazitFunnyBotInput(gentity_t* bot, usercmd_t& cmd) {
     const int modes = funny::Modes(g_parazitFunnyBots.integer);
     if (!FunnyIsBot(bot)) return;
-    auto& state = funnyRound.slots[bot->s.number];
+    const int slot = bot->s.number;
+    if (!funnyRound.Valid(slot)) return;
+    auto& state = funnyRound.slots[static_cast<std::size_t>(slot)];
     if (!(modes & (funny::CelebrationHop | funny::Gestures)) && !state.funnyFeign) return;
     if (!state.funnyFeign && !funnyRound.HasHop(bot->s.number) && state.gesture == funny::Gesture::None) return;
     auto& ps = bot->client->ps;
@@ -5810,16 +5814,25 @@ void G_ParazitAIHumanStatus() {
         aiHuman.totalDeaths, aiHuman.totalRevives, aiHuman.totalObjectives, aiHuman.totalSupport,
         aiHuman.challenge.kind, aiHuman.challenge.progress, aiHuman.challenge.target,
         aiHuman.challenge.active ? 1 : 0, aiHuman.storyReady ? 1 : 0, aiHuman.storyShown ? 1 : 0);
-    char counters[600]; counters[0] = '\0';
+    char counters[2][400];
+    counters[0][0] = counters[1][0] = '\0';
     for (int i = 0; i < parazit::aihuman::SystemCount && i < 20; ++i) {
         const auto system = static_cast<parazit::aihuman::System>(i);
         if (!(aiHuman.systems & (1u << i))) continue;
         char item[64];
-        Com_sprintf(item, sizeof(item), "%s%s=%u", counters[0] ? " " : "",
+        Com_sprintf(item, sizeof(item), "%s%s=%u", counters[i < 10 ? 0 : 1][0] ? " " : "",
             parazit::aihuman::SystemKey(system), aiHuman.emitCount[static_cast<std::size_t>(i)]);
-        if (std::strlen(counters) + std::strlen(item) < sizeof(counters)) std::strcat(counters, item);
+        char* dst = counters[i < 10 ? 0 : 1];
+        if (std::strlen(dst) + std::strlen(item) < 400) std::strcat(dst, item);
     }
-    G_Printf("AIHuman emits: %s\n", counters[0] ? counters : "none");
+    if (counters[0][0]) {
+        G_Printf("AIHuman emits: %s\n", counters[0]);
+        if (counters[1][0]) G_Printf("AIHuman emits2: %s\n", counters[1]);
+    } else if (counters[1][0]) {
+        G_Printf("AIHuman emits: %s\n", counters[1]);
+    } else {
+        G_Printf("AIHuman emits: none\n");
+    }
     for (int i = 0; i < level.maxclients && i < MAX_CLIENTS && i < parazit::aihuman::MaxSlots; ++i) {
         if (!FunnyIsBot(&g_entities[i]) || !aiHuman.bots[i].initialized) continue;
         const auto& bot = aiHuman.bots[i];
@@ -5974,7 +5987,7 @@ void G_ParazitFunnyBotTick() {
             const char* context = contexts[variant % 6];
             if (languageName && *languageName) {
                 std::string prompt = "You are WW2 game bot " + FunnyDisplayedName(bot) + " (" + context + "). " +
-                    "One short chat line in " + languageName + ", max 12 words, ASCII, no commands or quotes.";
+                    "One short chat line in " + languageName + ", one complete natural sentence, max 18 words, ASCII, no abbreviations, no mixed languages, no commands or quotes.";
                 if (g_parazitAIPersonalities.integer) {
                     const auto persona = FunnyAIPersonaForSlot(bot, variant);
                     prompt += " Persona: ";
@@ -6043,10 +6056,11 @@ void G_ParazitFunnyBotStatus() {
         rawFlags, modes, (modes & funny::Recap) ? 1 : 0, (modes & funny::LiveChat) ? 1 : 0,
         (modes & funny::CelebrationHop) ? 1 : 0, (modes & funny::Personalities) ? 1 : 0,
         (modes & funny::Gestures) ? 1 : 0, (modes & funny::CustomSounds) ? 1 : 0);
-    G_Printf("FunnyBot tuning: chance=%d/%d interval=%d/%d per_bot global_interval=%d max_per_minute=%d debug=%d play_dead=%d funny_playdead=%d/%d command=%d/%d/%d sound=%d/%d/%d conversation=%d/%d/%d personality=%d memory=%d emotions=%d names=%d colors=%d\n",
+    G_Printf("FunnyBot tuning: chance=%d/%d interval=%d/%d per_bot global_interval=%d max_per_minute=%d debug=%d play_dead=%d funny_playdead=%d/%d\n",
         rawChance, effectiveChance, rawInterval, effectiveInterval, FunnyGlobalInterval(),
         FunnyMaxMessagesPerMinute(), FunnyDebug(), g_playDead.integer,
-        g_parazitFunnyBotPlayDead.integer, funny::Chance(g_parazitFunnyBotPlayDeadChance.integer),
+        g_parazitFunnyBotPlayDead.integer, funny::Chance(g_parazitFunnyBotPlayDeadChance.integer));
+    G_Printf("FunnyBot tuning2: command=%d/%d/%d sound=%d/%d/%d conversation=%d/%d/%d personality=%d memory=%d emotions=%d names=%d colors=%d\n",
         g_parazitFunnyBotCommands.integer, funny::Chance(g_parazitFunnyBotCommandChance.integer), FunnyCommandInterval(),
         g_parazitFunnyBotSounds.integer, funny::Chance(g_parazitFunnyBotSoundChance.integer), FunnySoundInterval(),
         g_parazitFunnyBotConversation.integer, funny::Chance(g_parazitFunnyBotConversationChance.integer), FunnyConversationDelay(),
@@ -6068,39 +6082,46 @@ void G_ParazitFunnyBotStatus() {
         funnyCounters.eventsDeaths, funnyCounters.eventsKills, funnyCounters.revenge, funnyCounters.streaks,
         funnyCounters.headshots, funnyCounters.knife, funnyCounters.serialVictims, funnyCounters.epicFails,
         funnyCounters.firstBloods, funnyCounters.revives, funnyCounters.grenadePanics);
-    G_Printf("FunnyBot actions: messages=%u chats=%u sounds=%u voice_sounds=%u event_sounds=%u commands=%u command_chats=%u gesture_queues=%u gesture_steps=%u gestures_completed=%u hop_queues=%u hops=%u playdeads=%u playdead_exits=%u recaps=%u conversations=%u conversation_lines=%u round_events=%u names_assigned=%u\n",
+    G_Printf("FunnyBot actions: messages=%u chats=%u sounds=%u voice_sounds=%u event_sounds=%u commands=%u command_chats=%u gesture_queues=%u gesture_steps=%u gestures_completed=%u\n",
         funnyCounters.messages, funnyCounters.chats, funnyCounters.sounds, funnyCounters.voiceSounds,
         funnyCounters.eventSounds, funnyCounters.commands, funnyCounters.commandChats, funnyCounters.gestureQueues,
-        funnyCounters.gestureSteps, funnyCounters.gestureCompleted, funnyCounters.hopQueues,
-        funnyCounters.hopExecuted, funnyCounters.playDeads, funnyCounters.playDeadExits,
+        funnyCounters.gestureSteps, funnyCounters.gestureCompleted);
+    G_Printf("FunnyBot actions2: hop_queues=%u hops=%u playdeads=%u playdead_exits=%u recaps=%u conversations=%u conversation_lines=%u round_events=%u names_assigned=%u\n",
+        funnyCounters.hopQueues, funnyCounters.hopExecuted, funnyCounters.playDeads, funnyCounters.playDeadExits,
         funnyCounters.recaps, funnyCounters.conversations, funnyCounters.conversationLines,
         funnyCounters.roundEvents, funnyCounters.namesAssigned);
     G_Printf("FunnyBot memory: memory_updates=%u rivalries=%u rival_kills=%u emotion_shifts=%u\n",
         funnyCounters.memoryUpdates, funnyCounters.rivalries, funnyCounters.rivalKills, funnyCounters.emotionShifts);
-    G_Printf("FunnyBot skips: disabled=%u chance=%u interval=%u cooldown=%u global_action=%u max_per_minute=%u busy=%u unsafe=%u no_human=%u no_target=%u missing_sound=%u stale=%u sync_pending=%u intermission=%u language=%u playdead=%u\n",
+    G_Printf("FunnyBot skips: disabled=%u chance=%u interval=%u cooldown=%u global_action=%u max_per_minute=%u busy=%u unsafe=%u\n",
         funnyCounters.skipDisabled, funnyCounters.skipChance, funnyCounters.skipInterval,
         funnyCounters.skipCooldown, funnyCounters.skipGlobalAction, funnyCounters.skipMinuteQuota,
-        funnyCounters.skipBusy, funnyCounters.skipUnsafe, funnyCounters.skipNoHuman,
-        funnyCounters.skipNoTarget, funnyCounters.skipMissingSound, funnyCounters.skipStale,
-        funnyCounters.skipSyncPending, funnyCounters.skipIntermission, funnyCounters.skipLanguage, funnyCounters.skipPlayDead);
+        funnyCounters.skipBusy, funnyCounters.skipUnsafe);
+    G_Printf("FunnyBot skips2: no_human=%u no_target=%u missing_sound=%u stale=%u sync_pending=%u intermission=%u language=%u playdead=%u\n",
+        funnyCounters.skipNoHuman, funnyCounters.skipNoTarget, funnyCounters.skipMissingSound,
+        funnyCounters.skipStale, funnyCounters.skipSyncPending, funnyCounters.skipIntermission,
+        funnyCounters.skipLanguage, funnyCounters.skipPlayDead);
     G_Printf("FunnyBot distribution: lang_en=%u lang_ro=%u lang_hu=%u lang_pl=%u lang_de=%u lang_fr=%u lang_it=%u lang_es=%u prof_clean=%u prof_mild=%u prof_vulgar=%u prof_heavy=%u prof_extreme=%u\n",
         funnyLanguageCounts[0], funnyLanguageCounts[1], funnyLanguageCounts[2], funnyLanguageCounts[3],
         funnyLanguageCounts[4], funnyLanguageCounts[5], funnyLanguageCounts[6], funnyLanguageCounts[7],
         funnyProfanityCounts[0], funnyProfanityCounts[1], funnyProfanityCounts[2], funnyProfanityCounts[3],
         funnyProfanityCounts[4]);
-    G_Printf("AI 4.2.0 content: catalog_replies=%d catalog_conversations=%d welcome_templates=%d level=%d mode=%s full_words=%d anti_repeat=%d history=%d memory_enabled=%d welcome=%d welcome_sent=%u welcome_history=%zu\n",
+    G_Printf("AI 4.2.0 content: catalog_replies=%d catalog_conversations=%d welcome_templates=%d level=%d mode=%s full_words=%d anti_repeat=%d history=%d\n",
         parazit::ai420::ReplyCount, parazit::ai420::ConversationCount, parazit::ai420::WelcomeTemplateCount,
         FunnyAI420Level(), FunnyAI420Mode() ? "420" : "legacy-4.1.1", g_parazitAIFullWords.integer,
-        g_parazitAIAntiRepeat.integer, FunnyAI420HistoryLimit(), g_parazitAIPlayerMemory.integer,
-        g_parazitAIWelcome.integer, ai420WelcomeSent, ai420WelcomeHistory.size());
+        g_parazitAIAntiRepeat.integer, FunnyAI420HistoryLimit());
+    G_Printf("AI 4.2.0 state: memory_enabled=%d welcome=%d welcome_sent=%u welcome_history=%zu\n",
+        g_parazitAIPlayerMemory.integer, g_parazitAIWelcome.integer,
+        ai420WelcomeSent, ai420WelcomeHistory.size());
     {
         int aiEvents = 0;
         for (auto value : funnyAiEventState.fired) aiEvents += static_cast<int>(value);
-        G_Printf("AI 4.1.1: language_detection=%d fallback=%d memory=%d profanity_mode=%d chance=%d scope=%d style=%d personas=%d randomizer=%d emotional_voice=%d load_protection=%d instant_answers=%d events_fired=%d commentator_live=%d commentary_events=%d\n",
+        G_Printf("AI 4.1.1: language_detection=%d fallback=%d memory=%d profanity_mode=%d chance=%d scope=%d style=%d personas=%d\n",
             g_parazitAILanguageDetection.integer, g_parazitAILanguageFallback.integer, g_parazitAILanguageMemory.integer,
             parazit::ai::ClampProfanityMode(g_parazitAIProfanityMode.integer), parazit::ai::ClampProfanityChance(g_parazitAIProfanityChance.integer),
             parazit::ai::ClampProfanityScope(g_parazitAIProfanityScope.integer), parazit::ai::ClampStyle(g_parazitAIStyle.integer),
-            g_parazitAIPersonalities.integer, g_parazitAIPersonalityRandomizer.integer, g_parazitAIEmotionalVoice.integer,
+            g_parazitAIPersonalities.integer);
+        G_Printf("AI 4.1.1 counters: randomizer=%d emotional_voice=%d load_protection=%d instant_answers=%d events_fired=%d commentator_live=%d commentary_events=%d\n",
+            g_parazitAIPersonalityRandomizer.integer, g_parazitAIEmotionalVoice.integer,
             g_parazitAILoadProtection.integer, g_parazitAIInstantAnswers.integer, aiEvents,
             g_parazitAICommentatorLive.integer, aiCommentatorState.totalKills + aiCommentatorState.totalObjectives + aiCommentatorState.friendlyFire);
     }
@@ -6115,17 +6136,18 @@ void G_ParazitFunnyBotStatus() {
         int activeRivals = 0;
         for (const auto& rival : s.rivals)
             if (rival.bot >= 0 && rival.hostility >= 2) ++activeRivals;
-        G_Printf("FunnyBot bot slot=%d name=\"%s\" team=%d personality=%s emotion=%s nemesis=%d rivalries=%d memory_events=%u emotion_shifts=%u kills=%d deaths=%d last_killer=%d pending_hop=%d gesture=%s gesture_elapsed=%u feign=%d chat_cd=%u command_cd=%u sound_cd=%u playdead_cd=%u\n",
+        const unsigned chatCd = FunnyRemaining(s.chat, now, static_cast<std::uint32_t>(funny::Interval(g_parazitFunnyBotInterval.integer)));
+        const unsigned commandCd = FunnyRemaining(funnyCommandStamps[static_cast<std::size_t>(i)], now, 30000);
+        const unsigned soundCd = FunnyRemaining(funnySoundStamps[static_cast<std::size_t>(i)], now, 60000);
+        const unsigned playdeadCd = FunnyRemaining(funnyPlayDeadStamps[static_cast<std::size_t>(i)], now, 30000);
+        G_Printf("FunnyBot bot slot=%d name=\"%s\" team=%d personality=%s emotion=%s nemesis=%d rivalries=%d memory_events=%u emotion_shifts=%u kills=%d deaths=%d last_killer=%d\n",
             i, FunnyDisplayedName(i).c_str(), ent->client->sess.sessionTeam,
             FunnyPersonalityTextForLog(i), funny::EmotionName(s.emotion), funnyRound.Nemesis(i),
-            activeRivals,
-            s.memoryEvents, s.emotionShifts, s.kills, s.deaths, s.lastKiller,
-            s.pendingHop ? 1 : 0, funny::GestureName(s.gesture),
+            activeRivals, s.memoryEvents, s.emotionShifts, s.kills, s.deaths, s.lastKiller);
+        G_Printf("FunnyBot bot state slot=%d pending_hop=%d gesture=%s gesture_elapsed=%u feign=%d chat_cd=%u command_cd=%u sound_cd=%u playdead_cd=%u\n",
+            i, s.pendingHop ? 1 : 0, funny::GestureName(s.gesture),
             s.gesture != funny::Gesture::None ? now - s.gestureTime : 0u, s.funnyFeign ? 1 : 0,
-            FunnyRemaining(s.chat, now, static_cast<std::uint32_t>(funny::Interval(g_parazitFunnyBotInterval.integer))),
-            FunnyRemaining(funnyCommandStamps[static_cast<std::size_t>(i)], now, 30000),
-            FunnyRemaining(funnySoundStamps[static_cast<std::size_t>(i)], now, 60000),
-            FunnyRemaining(funnyPlayDeadStamps[static_cast<std::size_t>(i)], now, 30000));
+            chatCd, commandCd, soundCd, playdeadCd);
     }
     G_ParazitAIHumanStatus();
 }
@@ -6290,7 +6312,7 @@ void Ai420WriteMemory(int slot) {
         return;
     }
     if (!parazit::g_database || !parazit::g_database->isOpened()) {
-        st.dirty = false;
+        st.lastFlush = level.time;
         return;
     }
     auto* ent = &g_entities[slot];
@@ -6321,9 +6343,10 @@ void Ai420WriteMemory(int slot) {
     int days = g_parazitAIPlayerMemoryDays.integer;
     if (days < 1) days = 1;
     if (days > 3650) days = 3650;
-    parazit::g_database->writeAiPlayerMemory(st.memory, days);
-    st.dirty = false;
+    const bool saved = parazit::g_database->writeAiPlayerMemory(st.memory, days);
+    st.dirty = !saved;
     st.lastFlush = static_cast<std::uint32_t>(level.time);
+    if (!saved) FunnyLog(1, "AI420_MEMORY retry pending slot=%d", slot);
 }
 void Ai420ScheduleWelcome(int slot, bool allowReschedule = false) {
     if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients) return;
@@ -6350,6 +6373,8 @@ bool Ai420SendWelcome(int slot) {
     if (ent->r.svFlags & SVF_BOT) return true;
     if (ent->client->pers.connected != CON_CONNECTED) return false;
     auto& st = ai420Clients[slot];
+    // A queued greeting must honor a setting changed after ClientBegin.
+    if (!g_parazitAIWelcome.integer) { st.welcomeDone = true; return true; }
     Ai420EnsureLoaded(slot);
     const int speaker = FunnyRandomSpeakingBot();
     if (speaker < 0) return false;
@@ -6380,7 +6405,7 @@ bool Ai420SendWelcome(int slot) {
             slot, static_cast<long long>(cooldown - (nowEpoch - st.memory.lastWelcome)));
         return true;
     }
-    const bool useMemory = g_parazitAIWelcomeUseMemory.integer != 0 && !st.memory.welcomeMemoryOptout && st.known;
+    const bool useMemory = g_parazitAIPlayerMemory.integer != 0 && g_parazitAIWelcomeUseMemory.integer != 0 && !st.memory.welcomeMemoryOptout && st.known;
     const int daysAway = useMemory && st.memory.lastSeen > 0 && nowEpoch > st.memory.lastSeen
         ? static_cast<int>((nowEpoch - st.memory.lastSeen) / 86400) : 0;
     const int rivalCount = useMemory ? st.memory.rivalCount : 0;
@@ -6424,14 +6449,15 @@ bool Ai420SendWelcome(int slot) {
     facts.kills = kills;
     const unsigned variantBase = static_cast<unsigned>(FunnyPersonality(&g_entities[speaker])) +
         static_cast<unsigned>(level.time / 1000) + static_cast<unsigned>(slot);
-    std::string rendered;
-    for (int attempt = 0; attempt < 5; ++attempt) {
+    const auto candidate = [&](unsigned attempt) {
         const std::string tmpl = parazit::ai420::WelcomeTemplate(lang, vulgarityLevel, category,
-            static_cast<int>((variantBase + static_cast<unsigned>(attempt)) % 5u));
-        const std::string candidate = parazit::ai420::RenderWelcome(tmpl, facts);
-        if (!FunnyAI420Recent(candidate, speaker, true)) { rendered = candidate; break; }
-        rendered = candidate;
-    }
+            static_cast<int>((variantBase + attempt) % 5u));
+        return parazit::ai420::RenderWelcome(tmpl, facts);
+    };
+    const auto selected = parazit::ai420::LeastRecentVariant(5, [&](unsigned attempt) {
+        return FunnyAI420Age(candidate(attempt), speaker, true);
+    });
+    const auto rendered = candidate(selected);
     if (rendered.empty()) { st.welcomeDone = true; return true; }
     FunnyAI420Remember(rendered, speaker, true);
     const std::string prefix = FunnyChatColorsEnabled() ? "^3[AI]^7 " : "[AI] ";
@@ -6481,7 +6507,11 @@ void G_ParazitAI420FlushAll() {
 }
 void G_ParazitAI420Tick() {
     const int now = level.time;
-    for (int i = 0; i < level.maxclients && i < MAX_CLIENTS; ++i) {
+    static unsigned cursor = 0;
+    const int count = (std::min)(level.maxclients, MAX_CLIENTS);
+    bool wrote = false;
+    for (int offset = 0; offset < count; ++offset) {
+        const int i = static_cast<int>((cursor + offset) % count);
         auto& st = ai420Clients[i];
         if (!st.initialized || st.bot) continue;
         if (st.welcomeScheduled && !st.welcomeDone && now >= static_cast<int>(st.welcomeDue)) {
@@ -6494,10 +6524,12 @@ void G_ParazitAI420Tick() {
                 }
             }
         }
-        if (st.dirty && (now - static_cast<int>(st.lastFlush) >= 5000 || st.lastFlush == 0)) {
+        if (!wrote && st.dirty && (static_cast<std::uint32_t>(now) - st.lastFlush >= 5000u || st.lastFlush == 0)) {
             Ai420WriteMemory(i);
+            wrote = true;
         }
     }
+    if (count > 0) cursor = (cursor + 1) % count;
 }
 void G_ParazitAI420ObserveChat(int slot, const char* text) {
     if (slot < 0 || slot >= MAX_CLIENTS || slot >= level.maxclients || !text || !*text) return;

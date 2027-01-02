@@ -1,5 +1,15 @@
 # Authors and credits
 
+- id Software LLC (1999–2010) — Wolfenstein: Enemy Territory GPL source.
+- ET: Legacy team — upstream GPLv3 game-code adaptations, including GeoIP,
+  Lua integration and UI/widescreen approaches; https://www.etlegacy.com.
+- mcwf/ETPub — GeoIP implementation credited by ET: Legacy.
+- ETPub and NoQuarter teams (especially quad and pheno), with ETPro as
+  inspiration — Lua API lineage credited by ET: Legacy.
+- Retain the original attribution records for all upstream files; this list
+  does not assert authorship of any independent third-party code or media.
+
+
 Project credits recorded in `README.md`:
 
 - Jaybird — original Parazit mod.

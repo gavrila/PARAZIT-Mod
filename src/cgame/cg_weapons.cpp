@@ -6,6 +6,7 @@
 */
 
 #include <bgame/impl.h>
+#include <bgame/parazit_weapon_frames.h>
 #include <bgame/parazit_arsenal.h>
 #include <bgame/parazit_melee_rules.h>
 #include <bgame/parazit_molotov_rules.h>
@@ -985,11 +986,13 @@ static qboolean	CG_ParseWeaponConfig( const char *filename, weaponInfo_t *wi ) {
 	// load the file
 	len = trap_FS_FOpenFile( filename, &f, FS_READ );
 	if ( len <= 0 ) {
+        if (len == 0) trap_FS_FCloseFile(f);
 		return qfalse;
 	}
 
 	if ( len >= int(sizeof( text )) - 1 ) {
 		CG_Printf( "File %s too long\n", filename );
+        trap_FS_FCloseFile(f);
 		return qfalse;
 	}
 
@@ -1033,21 +1036,17 @@ static qboolean	CG_ParseWeaponConfig( const char *filename, weaponInfo_t *wi ) {
 
 		token = COM_Parse( &text_p );	// first frame
 		if ( !token ) break;
-		wi->weapAnimations[i].firstFrame = atoi( token );
+		wi->weapAnimations[i].firstFrame = Com_Clamp(0, 100000, atoi(token));
 
 		token = COM_Parse( &text_p );	// length
 		if ( !token ) break;
-		wi->weapAnimations[i].numFrames = atoi( token );
+		wi->weapAnimations[i].numFrames = Com_Clamp(1, 10000, atoi(token));
 
 		token = COM_Parse( &text_p );	// fps
 		if ( !token ) break;
 		fps = atof( token );
-		if ( fps == 0 ) {
-			fps = 1;
-		}
-
-		wi->weapAnimations[i].frameLerp   = int( 1000 / fps );
-		wi->weapAnimations[i].initialLerp = int( 1000 / fps );
+		wi->weapAnimations[i].frameLerp = parazit::weaponFrameInterval(fps);
+		wi->weapAnimations[i].initialLerp = wi->weapAnimations[i].frameLerp;
 
 		token = COM_Parse( &text_p );	// looping frames
 		if ( !token ) break;
@@ -1873,7 +1872,8 @@ static void CG_SetWeapLerpFrameAnimation( weaponInfo_t *wi, lerpFrame_t *lf, int
 	newAnimation &= ~ANIM_TOGGLEBIT;
 
 	if ( newAnimation < 0 || newAnimation >= MAX_WP_ANIMATIONS ) {
-		CG_Error( "Bad animation number (CG_SWLFA): %i", newAnimation );
+		newAnimation = WEAP_IDLE1;
+        lf->animationNumber = newAnimation;
 	}
 
 	anim = &wi->weapAnimations[ newAnimation ];
@@ -1910,7 +1910,8 @@ cg.time should be between oldFrameTime and frameTime after exit
 ===============
 */
 static void CG_RunWeapLerpFrame( clientInfo_t *ci, weaponInfo_t *wi, lerpFrame_t *lf, int newAnimation, float speedScale ) {
-	int			f;
+    (void)speedScale; // All callers currently request normal speed.
+
 	animation_t	*anim;
 
 	// debugging tool to get no animations
@@ -1922,7 +1923,14 @@ static void CG_RunWeapLerpFrame( clientInfo_t *ci, weaponInfo_t *wi, lerpFrame_t
 	}
 
 	// see if the animation sequence is switching
-	if(!lf->animation ) {
+	int index = newAnimation & ~ANIM_TOGGLEBIT;
+    if (index < 0 || index >= MAX_WP_ANIMATIONS) {
+        index = WEAP_IDLE1;
+        newAnimation = index;
+    }
+    const int currentIndex = lf->animationNumber & ~ANIM_TOGGLEBIT;
+    if (!lf->animation || currentIndex < 0 || currentIndex >= MAX_WP_ANIMATIONS ||
+        lf->animation != &wi->weapAnimations[currentIndex] || cg.time < lf->oldFrameTime) {
 		CG_ClearWeapLerpFrame(wi, lf, newAnimation );
 	}
 	else if ( newAnimation != lf->animationNumber ) {
@@ -1942,30 +1950,33 @@ static void CG_RunWeapLerpFrame( clientInfo_t *ci, weaponInfo_t *wi, lerpFrame_t
 
 		// get the next frame based on the animation
 		anim = lf->animation;
-		if ( !anim->frameLerp ) {
-			return;		// shouldn't happen
-		}
+		if (anim->frameLerp <= 0 || anim->numFrames <= 0) {
+            lf->oldFrame = lf->frame = anim->firstFrame;
+            lf->oldFrameTime = lf->frameTime = cg.time;
+            lf->backlerp = 0.f;
+            return;
+        }
 		if ( cg.time < lf->animationTime ) {
 			lf->frameTime = lf->animationTime;		// initial lerp
 		} else {
 			lf->frameTime = lf->oldFrameTime + anim->frameLerp;
 		}
-		f = ( lf->frameTime - lf->animationTime ) / anim->frameLerp;
-		f = int( f * speedScale );		// adjust for haste, etc
-		if ( f >= anim->numFrames ) {
-			f -= anim->numFrames;
-			if ( anim->loopFrames ) {
-				f %= anim->loopFrames;
-				f += anim->numFrames - anim->loopFrames;
-			} else {
-				f = anim->numFrames - 1;
-				// the animation is stuck at the end, so it
-				// can immediately transition to another sequence
-				lf->frameTime = cg.time;
-			}
-		}
-		lf->frame = anim->firstFrame + f;
-		lf->frameModel = anim->mdxFile;
+		// Advance to the current animation timeline after a slow render frame.
+        if (cg.time > lf->frameTime) {
+            const std::int64_t elapsed = static_cast<std::int64_t>(cg.time) - lf->animationTime;
+            const auto offset = elapsed > 0 ? (elapsed / anim->frameLerp) * anim->frameLerp : 0;
+            lf->oldFrameTime = static_cast<int>(static_cast<std::int64_t>(lf->animationTime) + offset);
+            lf->oldFrame = anim->firstFrame + parazit::weaponFrameIndex(offset,
+                anim->frameLerp, anim->numFrames, anim->loopFrames);
+            lf->oldFrameModel = anim->mdxFile;
+            lf->frameTime = lf->oldFrameTime + anim->frameLerp;
+        }
+        const auto elapsed = static_cast<std::int64_t>(lf->frameTime) - lf->animationTime;
+        lf->frame = anim->firstFrame + parazit::weaponFrameIndex(
+            elapsed, anim->frameLerp, anim->numFrames, anim->loopFrames);
+        if (!anim->loopFrames && elapsed / anim->frameLerp >= anim->numFrames)
+            lf->frameTime = cg.time;
+        lf->frameModel = anim->mdxFile;
 		if ( cg.time > lf->frameTime ) {
 			lf->frameTime = cg.time;
 			if ( cg_debugAnim.integer ) {
@@ -1985,7 +1996,7 @@ static void CG_RunWeapLerpFrame( clientInfo_t *ci, weaponInfo_t *wi, lerpFrame_t
 	if ( lf->frameTime == lf->oldFrameTime ) {
 		lf->backlerp = 0;
 	} else {
-		lf->backlerp = 1.0 - (float)( cg.time - lf->oldFrameTime ) / ( lf->frameTime - lf->oldFrameTime );
+		lf->backlerp = Com_Clamp(0.f, 1.f, 1.0f - (float)( cg.time - lf->oldFrameTime ) / ( lf->frameTime - lf->oldFrameTime ));
 	}
 }
 

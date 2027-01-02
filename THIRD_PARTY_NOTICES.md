@@ -66,8 +66,18 @@ was performed.
 
 ## Code and configuration provenance
 
-- `LICENSE` applies to source code to which its Apache 2.0 notice applies; it
-  does not license third-party game media.
+- The combined game code is distributed under GPLv3 and the applicable
+  Wolf ET additional terms; the original Apache 2.0 grants remain intact.
+  See `LICENSE`, `LICENSES/ET-COPYING.txt`, and
+  `LICENSES/APACHE-2.0-HISTORICAL.txt`. None licenses third-party game media.
+- GeoIP (`src/game/g_geoip.cpp/.h`) explicitly derives from ET: Legacy;
+  upstream credits id Software, ET: Legacy team and mcwf/ETPub.
+- Lua (`src/game/g_lua.cpp/.h`) cites ET: Legacy; upstream Lua source credits
+  ETPub, NoQuarter and ETPro inspiration (quad and pheno).
+- UI/widescreen/renderer references are recorded in `docs/LICENSING.md`.
+  Exact historical source revisions for some inherited files remain unresolved.
+- Lua, SQLite, JsonCpp and other independent dependencies retain their licenses
+  and copyright notices; do not relicense their source or remove notices.
 - `src/game/g_weaponscripts.cpp` and `pak/weapons/README.txt` retain an
   attribution that PARAZIT's weapon-script format/system was based on
   NoQuarter. The withdrawn weapon definitions and their generator were removed. This configuration/code provenance is separate from

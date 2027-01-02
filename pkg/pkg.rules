@@ -32,6 +32,7 @@ $(MODULE.PKG.stage/)server-private.cfg: $(PROJECT/)pkg/server-private.cfg.m4
 $(MODULE.PKG.pk3): all
 	@mkdir -p $(dir $@)
 	$(call print.HEADER,CREATING,$@)
+	python3 $(PROJECT/)build-tools/distribution_licenses.py $(MODULE.PAK.stage/)docs/licenses
 	(cd $(MODULE.PAK.stage/) && zip -qr - * -x 'antirush/*') > $@
 
 .PHONY: $(MODULE.PKG.tar)
@@ -43,6 +44,7 @@ ifneq ($(PROJECT.platformName),OSX)
 else
 	unzip -o -d $(MODULE.PKG.stage/) $(MODULE.GAME.so)
 endif
+	python3 $(PROJECT/)build-tools/distribution_licenses.py $(MODULE.PKG.stage/)docs/licenses
 	tar czf $@ -C $(dir $@) $(PROJECT.packageBase)
 
 ###############################################################################
@@ -77,6 +79,8 @@ final:: $(MODULE.PKG.final.pak/) $(MODULE.PKG.final.pkg/) $(dir $(MODULE.PKG.fin
 final:: final.linux final.osx final.windows final.doc
 	python3 $(PROJECT/)build-tools/stage_server_files.py --check-private $(MODULE.PKG.final.pkg/)
 	$(call print.HEADER,CREATING,$(MODULE.PKG.final.pkg/)$(PROJECT.pk3))
+	python3 $(PROJECT/)build-tools/distribution_licenses.py $(MODULE.PKG.final.pak/)docs/licenses
+	python3 $(PROJECT/)build-tools/distribution_licenses.py $(MODULE.PKG.final.pkg/)docs/licenses
 	(cd $(MODULE.PKG.final.pak/) && zip -qr - * -x 'antirush/*') > $(MODULE.PKG.final.pkg/)$(PROJECT.pk3)
 	$(call print.HEADER,CREATING,$(MODULE.PKG.final.tar))
 	tar czf $(MODULE.PKG.final.tar) -C $(dir $(MODULE.PKG.final.tar)) $(PROJECT.packageBase)

@@ -27,7 +27,7 @@ menuDef {
 		// ydnar
 		conditionalscript ROldModeCheck 2
 			( "clearFocus ; open vid_confirm" )
-			( "clearFocus" )
+			( "clearFocus ; open custom_main" )
 	}
 	
 	onEsc {

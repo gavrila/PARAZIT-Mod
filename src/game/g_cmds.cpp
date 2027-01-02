@@ -1,6 +1,7 @@
 #include <game/parazit_equipment_rules.h>
 #include <bgame/parazit_tactical_ping_rules.h>
 #include <bgame/impl.h>
+#include <bgame/parazit_private_chat.h>
 #include <bgame/chat_text.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <game/g_lua.h>
@@ -1831,17 +1832,22 @@ Cmd_Say_f
 void Cmd_Say_f( gentity_t *ent, int mode, qboolean arg0 )
 {
 	if(trap_Argc() < 2 && !arg0) return;
-	// Jaybird - private messaging
-	if(g_privateMessages.integer && strstr(Q_SayConcatArgs(0), "say /m ")) {
-		G_PrivateMessage(ent);
-    } else if(g_adminChat.integer && strstr(Q_SayConcatArgs(0), "say /ma ")) {
-		// Admin chat
-		G_AdminChat(ent);
-    } else if(g_privateMessages.integer && strstr(Q_SayConcatArgs(0), "say /pmhistory")) {
-		// PM history
-		g_clientObjects[ent - g_entities].showPmHistory();
-    } else {
-		G_Say(ent, NULL, mode, ConcatArgs(((arg0) ? 0 : 1)));
+    const std::string chat = ConcatArgs(arg0 ? 0 : 1);
+    using parazit::privatechat::Route;
+    switch (parazit::privatechat::route(chat)) {
+        case Route::Message:
+            G_PrivateMessage(ent, chat.c_str());
+            return;
+        case Route::Admin:
+            G_AdminChat(ent, chat.c_str());
+            return;
+        case Route::History:
+            if (g_privateMessages.integer) g_clientObjects[ent - g_entities].showPmHistory();
+            else trap_SendServerCommand(ent - g_entities, "print \"Private messaging is disabled.\\n\"");
+            return;
+        case Route::Public:
+            G_Say(ent, NULL, mode, chat.c_str());
+            return;
     }
 }
 

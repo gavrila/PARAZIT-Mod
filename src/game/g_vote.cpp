@@ -691,6 +691,19 @@ int G_Mutespecs_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg
 
 
 // *** Nextmap ***
+static const g_campaignInfo_t *NextMapVoteCampaign()
+{
+    if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
+        level.currentCampaign >= MAX_CAMPAIGNS)
+        return nullptr;
+    const g_campaignInfo_t *campaign = &g_campaigns[level.currentCampaign];
+    if (campaign->mapCount < 1 || campaign->mapCount > MAX_MAPS_PER_CAMPAIGN ||
+        campaign->current < 0 || campaign->current >= campaign->mapCount ||
+        Q_stricmp(campaign->mapnames[campaign->current], level.rawmapname))
+        return nullptr;
+    return campaign;
+}
+
 int G_Nextmap_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2, qboolean fRefereeCmd)
 {
 	// Vote request (vote is being initiated)
@@ -705,11 +718,19 @@ int G_Nextmap_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2,
 		} else {
 			char s[MAX_STRING_CHARS];
 			if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
-				trap_Cvar_VariableStringBuffer( "nextcampaign", s, sizeof(s) );
-				if( !*s ) {
-					G_refPrintf(ent, "'nextcampaign' is not set." );
-					return(G_INVALID);
-				}
+                const g_campaignInfo_t *campaign = NextMapVoteCampaign();
+                if (!campaign) {
+                    G_refPrintf(ent, "No valid current campaign/map.");
+                    return G_INVALID;
+                }
+                // A next campaign is needed only after the final map.
+                if (G_CampaignPlayableMap(campaign, campaign->current + 1) < 0) {
+                    trap_Cvar_VariableStringBuffer("nextcampaign", s, sizeof(s));
+                    if (!*s) {
+                        G_refPrintf(ent, "'nextcampaign' is not set.");
+                        return G_INVALID;
+                    }
+                }
 			} else {
 				trap_Cvar_VariableStringBuffer( "nextmap", s, sizeof(s) );
 				if( !*s ) {
@@ -722,9 +743,27 @@ int G_Nextmap_v(gentity_t *ent, unsigned int dwVoteIndex, char *arg, char *arg2,
 	// Vote action (vote has passed)
 	} else {
 		if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
-			// Load in the nextcampaign
-			trap_SendConsoleCommand(EXEC_APPEND, "vstr nextcampaign\n");
-			AP("cp \"^3*** Loading nextcampaign! ***\n\"");
+            const g_campaignInfo_t *campaign = NextMapVoteCampaign();
+            if (!campaign) {
+                G_LogPrintf("Nextmap vote: invalid campaign state; ignored\n");
+                return G_INVALID;
+            }
+            if (level.parazitExitQueued) return G_INVALID;
+            const int next = G_CampaignPlayableMap(campaign, campaign->current + 1);
+            if (next >= 0) {
+                level.parazitExitQueued = qtrue;
+                trap_Cvar_Set("g_currentCampaignMap", va("%i", next));
+                trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", campaign->mapnames[next]));
+                AP("cp \"^3*** Loading nextmap! ***\n\"");
+            } else {
+                char nextCampaign[MAX_STRING_CHARS];
+                trap_Cvar_VariableStringBuffer("nextcampaign", nextCampaign, sizeof(nextCampaign));
+                if (!*nextCampaign)
+                    return G_INVALID;
+                level.parazitExitQueued = qtrue;
+                trap_SendConsoleCommand(EXEC_APPEND, "vstr nextcampaign\n");
+                AP("cp \"^3*** Loading nextcampaign! ***\n\"");
+            }
 		} else {
 			// Load in the nextmap
 			trap_SendConsoleCommand(EXEC_APPEND, "vstr nextmap\n");

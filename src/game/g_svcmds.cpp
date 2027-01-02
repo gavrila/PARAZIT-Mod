@@ -697,7 +697,8 @@ void Svcmd_ResetMatch_f(qboolean fDoReset, qboolean fDoRestart)
 	}
 
 	if(fDoRestart) {
-		trap_SendConsoleCommand( EXEC_APPEND, va("map_restart 0 %i\n", GS_WARMUP ));
+		const int nextState = cvars::gameState.ivalue == GS_WARMUP ? GS_RESET : GS_WARMUP;
+		trap_SendConsoleCommand(EXEC_APPEND, va("map_restart 0 %i\n", nextState));
 	}
 }
 
@@ -761,7 +762,7 @@ void Svcmd_Campaign_f(void) {
 	// find the campaign
 	trap_Argv( 1, str, sizeof( str ) );
 	
-	for( i = 0; i < level.campaignCount; i++ ) {
+	for( i = 0; i < level.campaignCount && i < MAX_CAMPAIGNS; i++ ) {
 		campaign = &g_campaigns[i];
 
 		if( !Q_stricmp( campaign->shortname, str ) ) {
@@ -769,14 +770,19 @@ void Svcmd_Campaign_f(void) {
 		}
 	}
 
-	if( i == level.campaignCount || !(campaign->typeBits & (1 << GT_WOLF) ) ) {
+	if( !campaign || i >= level.campaignCount || i >= MAX_CAMPAIGNS || !(campaign->typeBits & (1 << GT_WOLF) ) ) {
 		G_Printf( "Can't find campaign '%s'\n", str );
 		return;
 	}
 
+    const int first = G_CampaignPlayableMap(campaign, 0);
+    if (first < 0) {
+        G_Printf("PARAZIT campaign: no playable maps in '%s'\n", campaign->shortname);
+        return;
+    }
 	trap_Cvar_Set( "g_oldCampaign", g_currentCampaign.string );
 	trap_Cvar_Set( "g_currentCampaign", campaign->shortname );
-	trap_Cvar_Set( "g_currentCampaignMap", "0" );
+	trap_Cvar_Set( "g_currentCampaignMap", va("%i", first) );
 
 	level.newCampaign = qtrue;
 
@@ -784,10 +790,10 @@ void Svcmd_Campaign_f(void) {
 	trap_Cvar_Set( "g_gametype", va( "%i", GT_WOLF_CAMPAIGN ) );
 #if 0
 	if( g_developer.integer )
-		trap_SendConsoleCommand( EXEC_APPEND, va( "devmap %s\n", campaign->mapnames[0] ) );
+		trap_SendConsoleCommand( EXEC_APPEND, va( "devmap %s\n", campaign->mapnames[first] ) );
 	else
 #endif
-		trap_SendConsoleCommand( EXEC_APPEND, va( "map %s\n", campaign->mapnames[0] ) );
+		trap_SendConsoleCommand( EXEC_APPEND, va( "map %s\n", campaign->mapnames[first] ) );
 }
 
 void Svcmd_ListCampaigns_f(void) {
@@ -811,6 +817,45 @@ void Svcmd_ListCampaigns_f(void) {
 		if( g_campaigns[i].typeBits & (1 << GT_WOLF) )
 			G_Printf( " %s\n", g_campaigns[i].shortname );
 	}
+}
+
+// Explicit server-console diagnostic only: inspect the mounted filesystem
+// without executing rotation commands or modifying the active match.
+static void Svcmd_ParazitCampaignCheck(const char* filter) {
+    int campaigns = 0, maps = 0, missing = 0, invalid = 0, stranded = 0;
+    for (int i = 0; i < level.campaignCount && i < MAX_CAMPAIGNS; ++i) {
+        const auto& c = g_campaigns[i];
+        if (!(c.typeBits & (1 << GT_WOLF)) || (*filter && Q_stricmp(filter, c.shortname))) continue;
+        ++campaigns;
+        if (c.mapCount < 1 || c.mapCount > MAX_MAPS_PER_CAMPAIGN) {
+            ++invalid;
+            G_Printf("campaign=%s invalid_map_count=%d\n", c.shortname, c.mapCount);
+            continue;
+        }
+        int playable = 0;
+        for (int j = 0; j < c.mapCount; ++j) {
+            ++maps;
+            if (G_CampaignMapAvailable(c.mapnames[j])) ++playable;
+            else {
+                ++missing;
+                G_Printf("campaign=%s slot=%d missing_or_invalid_bsp=%s\n", c.shortname, j + 1, c.mapnames[j]);
+            }
+        }
+        if (!playable) ++stranded;
+        G_Printf("campaign=%s playable=%d/%d\n", c.shortname, playable, c.mapCount);
+    }
+    const bool campaignMode = g_gametype.integer == GT_WOLF_CAMPAIGN;
+    if (campaignMode) {
+        char next[MAX_STRING_CHARS] = {};
+        trap_Cvar_VariableStringBuffer("nextcampaign", next, sizeof(next));
+        if (!next[0])
+            G_Printf("nextcampaign=EMPTY: stock campaign looping may return to its first playable map\n");
+        else
+            G_Printf("nextcampaign=SET: command contents and subsequent rotation not verified\n");
+    }
+    G_Printf("PARAZIT campaign check: campaigns=%d maps=%d missing=%d invalid=%d no_playable=%d result=%s\n",
+             campaigns, maps, missing, invalid, stranded,
+             campaigns && !missing && !invalid && !stranded ? "BSP_AVAILABLE" : "CHECK_REQUIRED");
 }
 
 // ydnar: modified from maddoc sp func
@@ -1045,7 +1090,17 @@ qboolean	ConsoleCommand( void ) {
 	// 3.7.0 Live Web Admin / RCON helper commands. They only affect validated
 	// client slots and reuse existing mute/session data and performance metrics.
 	if (!Q_stricmp(cmd, "parazit_perf")) {
-		G_Printf("%s\n", parazit::roadmap::buildPerfReport().c_str());
+		// Engine console output truncates one long G_Printf call. Keep the full
+		// report intact by emitting each line separately.
+		const std::string report = parazit::roadmap::buildPerfReport();
+		std::size_t start = 0;
+		while (start < report.size()) {
+			const std::size_t end = report.find('\n', start);
+			const std::size_t length = end == std::string::npos ? report.size() - start : end - start;
+			if (length) G_Printf("%.*s\n", static_cast<int>(length), report.c_str() + start);
+			if (end == std::string::npos) break;
+			start = end + 1;
+		}
 		return qtrue;
 	}
     if (!Q_stricmp(cmd, "parazit_profiler")) {
@@ -1066,6 +1121,15 @@ qboolean	ConsoleCommand( void ) {
     }
     if (!Q_stricmp(cmd, "parazit_netdiag")) {
         parazit::roadmap::printNetworkDiagnostics();
+        return qtrue;
+    }
+    if (!Q_stricmp(cmd, "parazit_campaigncheck")) {
+        char filter[MAX_TOKEN_CHARS] = {};
+        if (trap_Argc() > 2) G_Printf("Usage: parazit_campaigncheck [campaign_shortname]\n");
+        else {
+            if (trap_Argc() == 2) trap_Argv(1, filter, sizeof(filter));
+            Svcmd_ParazitCampaignCheck(filter);
+        }
         return qtrue;
     }
 	if (!Q_stricmp(cmd, "parazit_configcheck")) {

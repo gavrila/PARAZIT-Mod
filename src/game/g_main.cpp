@@ -1,6 +1,37 @@
+/*
+===========================================================================
+
+Wolfenstein: Enemy Territory GPL Source Code
+Copyright (C) 1999-2010 id Software LLC, a ZeniMax Media company. 
+
+This file is part of the Wolfenstein: Enemy Territory GPL Source Code (Wolf ET Source Code).  
+
+Wolf ET Source Code is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Wolf ET Source Code is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Wolf ET Source Code.  If not, see <http://www.gnu.org/licenses/>.
+
+In addition, the Wolf: ET Source Code is also subject to certain additional terms. You should have received a copy of these additional terms immediately following the terms and conditions of the GNU General Public License which accompanied the Wolf ET Source Code.  If not, please request a copy in writing from id Software at the address below.
+
+If you have questions concerning this license or the applicable additional terms, you may contact in writing id Software LLC, c/o ZeniMax Media Inc., Suite 120, Rockville, Maryland 20850 USA.
+
+===========================================================================
+*/
+
+// Adapted for PARAZIT-Mod; retains the original Wolf ET license notice.
+
 #include <algorithm>
 #include <bgame/parazit_hud_message_rules.h>
 #include <bgame/impl.h>
+#include <bgame/parazit_warmup.h>
 #include <bgame/parazit_stability_rules.h>
 #include <game/parazit_review.h>
 #include <bgame/parazit_gamemodes.h>
@@ -16,6 +47,8 @@
 #include <game/parazit_roadmap.h>
 #include <game/parazit_perf_rules.h>
 #include <game/parazit_ai_assistant.h>
+#include <game/parazit_runtime_safety.h>
+#include <limits>
 
 // Forward declaration for Bot_Event_EntityCreated (defined in g_etbot_interface.cpp)
 void Bot_Event_EntityCreated(gentity_t *pEnt);
@@ -739,6 +772,7 @@ vmCvar_t        g_parazitAuditLog;
 vmCvar_t        g_parazitDiscordEvents;
 vmCvar_t        g_parazitDiscordMaxRetries;
 vmCvar_t        g_parazitDiscordRateLimitMs;
+vmCvar_t        g_parazitDownloadFpsCap;
 vmCvar_t        g_parazitDiscordPrefix;
 vmCvar_t        g_parazitDiscordThreadName;
 vmCvar_t        g_parazitDiscordWebhook;
@@ -1140,6 +1174,7 @@ cvarTable_t		gameCvarTable[] = {
     { &g_parazitDiscordEvents, "g_parazitDiscordEvents", "0", CVAR_ARCHIVE },
     { &g_parazitDiscordMaxRetries, "g_parazitDiscordMaxRetries", "3", CVAR_ARCHIVE },
     { &g_parazitDiscordRateLimitMs, "g_parazitDiscordRateLimitMs", "1200", CVAR_ARCHIVE },
+    { &g_parazitDownloadFpsCap, "g_parazitDownloadFpsCap", "500", CVAR_ARCHIVE },
     { &g_parazitDiscordPrefix, "g_parazitDiscordPrefix", "", CVAR_ARCHIVE },
     { &g_parazitDiscordThreadName, "g_parazitDiscordThreadName", "", CVAR_ARCHIVE },
     { &g_parazitDiscordWebhook, "g_parazitDiscordWebhook", "", CVAR_ARCHIVE },
@@ -1480,21 +1515,23 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 	case GAME_CLIENT_CONNECT:
 		{
 			static string msg;
-            if (arg0 >= 0 && arg0 < MAX_CLIENTS) parazit::perf::Data().clients[static_cast<size_t>(arg0)] = {};
+            if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS))
+                return reinterpret_cast<intptr_t>("Invalid client slot");
+            parazit::perf::Data().clients[static_cast<size_t>(arg0)] = {};
 			if (ClientConnect( msg, arg0, (qboolean)arg1, (qboolean)arg2 ))
 				return reinterpret_cast<intptr_t>(msg.c_str());
 			else
 				return 0;
 		}
 	case GAME_CLIENT_THINK: {
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
         const bool profiling = g_parazitPerfStats.integer != 0;
         if (profiling != parazit::perf::Data().clientSampling) {
             parazit::perf::Data().clients = {};
             parazit::perf::Data().clientSampling = profiling;
         }
         parazit::perf::Scope timing(parazit::perf::ClientThink, profiling);
-        if (profiling && arg0 >= 0 && arg0 < MAX_CLIENTS &&
-            g_clients[arg0].pers.connected == CON_CONNECTED &&
+        if (profiling && g_clients[arg0].pers.connected == CON_CONNECTED &&
             !(g_entities[arg0].r.svFlags & SVF_BOT)) {
             parazit::perf::Data().clients[static_cast<size_t>(arg0)].observe(
                 parazit::perf::Clock::now(), g_clients[arg0].ps.ping);
@@ -1503,15 +1540,19 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
         return 0;
     }
 	case GAME_CLIENT_USERINFO_CHANGED:
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
 		ClientUserinfoChanged( arg0 );
 		return 0;
 	case GAME_CLIENT_DISCONNECT:
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
 		ClientDisconnect( arg0 );
 		return 0;
 	case GAME_CLIENT_BEGIN:
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
 		ClientBegin( arg0 );
 		return 0;
 	case GAME_CLIENT_COMMAND:
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS)) return 0;
 		ClientCommand( arg0 );
 		return 0;
 	case GAME_RUN_FRAME: {
@@ -1540,12 +1581,17 @@ vmMain( int command, intptr_t arg0, intptr_t arg1, intptr_t arg2, intptr_t arg3,
 	case BOT_CHECKATTACKATPOS:
 		return qfalse;
 	case GAME_SNAPSHOT_CALLBACK: {
+        if (!parazit::runtime::validIndex(arg0, MAX_GENTITIES) ||
+            !parazit::runtime::validClient(arg1, level.maxclients, MAX_CLIENTS) ||
+            !g_entities[arg1].client) return qfalse;
         parazit::perf::Scope timing(parazit::perf::SnapshotCallback, g_parazitPerfStats.integer != 0);
         return G_SnapshotCallback(arg0, arg1);
     }
 	case GAME_MESSAGERECEIVED:
 		// PRZAC: Handle binary messages from clients
 		// arg0 = clientNum, arg1 = buf, arg2 = buflen, arg3 = commandTime
+        if (!parazit::runtime::validClient(arg0, level.maxclients, MAX_CLIENTS) ||
+            !arg1 || arg2 < 0 || arg2 > (std::numeric_limits<int>::max)()) return 0;
 		przac::Server::handleBinaryMessage( arg0, reinterpret_cast<const char*>(static_cast<intptr_t>(arg1)), arg2 );
 		return 0;
 	}
@@ -2335,6 +2381,11 @@ G_RegisterCvars
 */
 void G_InitPrzacAliases();
 
+static void ParazitPublishDownloadCap() {
+    const int cap = g_parazitDownloadFpsCap.integer;
+    trap_SetConfigstring(CS_PARAZIT_DOWNLOAD_FPS, va("przdl1:%d", cap < 0 ? 0 : cap > 500 ? 500 : cap));
+}
+
 void G_RegisterCvars( void )
 {
     Cvar::init();
@@ -2371,6 +2422,7 @@ void G_RegisterCvars( void )
 
 	// OSP
 	trap_SetConfigstring(CS_SERVERTOGGLES, va("%d", level.server_settings));
+    ParazitPublishDownloadCap();
 	if(match_readypercent.integer < 1) trap_Cvar_Set("match_readypercent", "1");
 
 	if(pmove_msec.integer < 8) {
@@ -2397,6 +2449,9 @@ void G_UpdateCvars( void )
 	bool chargetimechanged = false;
 	bool parazitChanged     = false;
 
+    const int previousDownloadCap = g_parazitDownloadFpsCap.integer;
+    trap_Cvar_Update(&g_parazitDownloadFpsCap);
+    if (previousDownloadCap != g_parazitDownloadFpsCap.integer) ParazitPublishDownloadCap();
     Cvar::update();
 
     const list<Cvar*>& vars = Cvar::getUpdateList();
@@ -2743,6 +2798,8 @@ G_InitGame
 
 ============
 */
+#include "parazit_campaign_recovery.inc"
+
 void G_InitGame( int levelTime, int randomSeed, int restart ) {
     G_420Reset();
 	G_ParazitFunnyBotReset(randomSeed);
@@ -2958,12 +3015,18 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	G_AntiRushInit();
 
 	G_ParseCampaigns();
-	if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
+    const bool campaignRecoveryQueued = RestoreCampaignCheckpoint421();
+	if( g_gametype.integer == GT_WOLF_CAMPAIGN && !campaignRecoveryQueued ) {
         if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
             level.currentCampaign >= MAX_CAMPAIGNS) {
-            G_Printf("^3Campaign data unavailable for '%s'; waiting for gametype fallback.\n",
+            G_Printf("^3Campaign data unavailable for '%s'; falling back to Objective once.\n",
                 level.rawmapname);
             level.currentCampaign = -1;
+            level.parazitExitQueued = qtrue;
+            trap_Cvar_Set("g_gametype", va("%i", GT_WOLF));
+            // Fixed command, one queue only; do not replay arbitrary trap_Argv(0).
+            if (G_CampaignMapAvailable(level.rawmapname))
+                trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", level.rawmapname));
         } else if( g_campaigns[level.currentCampaign].current == 0 || level.newCampaign ) {
 			trap_Cvar_Set( "g_axiswins", "0" );
 			trap_Cvar_Set( "g_alliedwins", "0" );
@@ -3226,6 +3289,7 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	// are still unacknowledged, we overflow the buffer. Wait for clients to finish loading
 	// and acknowledge existing commands before starting deferred sends.
 	level.deferredSendDelay = 20;	// ~1 second at 20fps
+    level.parazitCampaignCheckpointPending = campaignRecoveryQueued ? qfalse : qtrue;
 }
 
 
@@ -4306,9 +4370,10 @@ void BeginIntermission( void ) {
 	int			i;
 	gentity_t	*client;
 
-	if( cvars::gameState.ivalue == GS_INTERMISSION ) {
-		return;		// already active
-	}
+	if (level.parazitIntermissionStarted || level.parazitExitQueued ||
+        cvars::gameState.ivalue == GS_INTERMISSION) return;
+    level.parazitIntermissionStarted = qtrue;
+    G_LogPrintf("PARAZIT intermission: begin\n");
 
 	// Jaybird - Custom intermission time
 	if (g_intermissionTime.integer >= 0) {
@@ -4324,16 +4389,18 @@ void BeginIntermission( void ) {
 	const char* winner = Info_ValueForKey(winnerInfo, "winner");
 	const int winningTeam = !strcmp(winner, "0") ? TEAM_AXIS :
 	                        !strcmp(winner, "1") ? TEAM_ALLIES : TEAM_FREE;
-	parazit::finishPlayerStatistics(winningTeam);
-	parazit::roadmap::onMatchFinished(winningTeam);
-    cvars::gameState.set( GS_INTERMISSION );
+    G_LogPrintf("PARAZIT intermission: statistics\n");
+    parazit::finishPlayerStatistics(winningTeam);
+    parazit::roadmap::onMatchFinished(winningTeam);
+    G_LogPrintf("PARAZIT intermission: game state\n");
+    cvars::gameState.set(GS_INTERMISSION);
 
 	FindIntermissionPoint();
 
 	// move all clients to the intermission point
 	for (i=0 ; i< level.maxclients ; i++) {
 		client = g_entities + i;
-		if (!client->inuse)
+		if (!client->inuse || !client->client || client->client->pers.connected != CON_CONNECTED)
 			continue;
 		MoveClientToIntermission( client );
 	}
@@ -4348,6 +4415,7 @@ void BeginIntermission( void ) {
 	G_ParazitFunnyBotRoundEnd(winningTeam);
 	G_ParazitFunnyBotRecap();
 	MVBegin();
+    G_LogPrintf("PARAZIT intermission: complete\n");
 }
 
 
@@ -4361,6 +4429,8 @@ or moved to a new level based on the "nextmap" cvar
 =============
 */
 void ExitLevel (void) {
+    if (level.parazitExitQueued) return;
+    level.parazitExitQueued = qtrue;
 	int		i;
 	gclient_t *cl;
 
@@ -4369,41 +4439,44 @@ void ExitLevel (void) {
 	else if( g_gametype.integer == GT_WOLF_CAMPAIGN ) {
         if (level.currentCampaign < 0 || level.currentCampaign >= level.campaignCount ||
             level.currentCampaign >= MAX_CAMPAIGNS) {
-            trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
-            level.changemap = NULL;
-            level.intermissiontime = 0;
+            G_LogPrintf("PARAZIT campaign: invalid campaign index; transition stopped\n");
             return;
         }
 		g_campaignInfo_t *campaign = &g_campaigns[level.currentCampaign];
 
-		if( campaign->current + 1 < campaign->mapCount ) {
-			trap_Cvar_Set( "g_currentCampaignMap", va( "%i", campaign->current + 1 ) );
-#if 0
-			if( g_developer.integer )
-				trap_SendConsoleCommand( EXEC_APPEND, va( "devmap %s\n", campaign->mapnames[campaign->current + 1] ) );
-			else
-#endif
-				trap_SendConsoleCommand( EXEC_APPEND, va( "map %s\n", campaign->mapnames[campaign->current + 1] ) );
-		} else {
-			char s[MAX_STRING_CHARS];
-			trap_Cvar_VariableStringBuffer( "nextcampaign", s, sizeof(s) );
-
-			if( *s ) {
-				trap_SendConsoleCommand( EXEC_APPEND, "vstr nextcampaign\n" );
-			} else {
-				// restart the campaign
-				trap_Cvar_Set( "g_currentCampaignMap", "0" );
-#if 0
-				if( g_developer.integer )
-					trap_SendConsoleCommand( EXEC_APPEND, va( "devmap %s\n", campaign->mapnames[0] ) );
-				else
-#endif
-					trap_SendConsoleCommand( EXEC_APPEND, va( "map %s\n", campaign->mapnames[0] ) );
-			}
-
-			// FIXME: do we want to do something else here?
-			//trap_SendConsoleCommand( EXEC_APPEND, "vstr nextmap\n" );
-		}
+        if (campaign->mapCount < 1 || campaign->mapCount > MAX_MAPS_PER_CAMPAIGN ||
+            campaign->current < 0 || campaign->current >= campaign->mapCount ||
+            Q_stricmp(campaign->mapnames[campaign->current], level.rawmapname)) {
+            G_LogPrintf("PARAZIT campaign: invalid current map; transition stopped\n");
+            return;
+        }
+        const int next = G_CampaignPlayableMap(campaign, campaign->current + 1);
+        if (next >= 0) {
+            trap_Cvar_Set("g_currentCampaignMap", va("%i", next));
+            G_LogPrintf("PARAZIT campaign: %s map %d -> %s\n", campaign->shortname, next + 1, campaign->mapnames[next]);
+            trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", campaign->mapnames[next]));
+        } else {
+            char command[MAX_STRING_CHARS];
+            trap_Cvar_VariableStringBuffer("nextcampaign", command, sizeof(command));
+            if (*command) {
+                G_LogPrintf("PARAZIT campaign: %s completed; next campaign\n", campaign->shortname);
+                trap_SendConsoleCommand(EXEC_APPEND, "vstr nextcampaign\n");
+            } else {
+                const int first = G_CampaignPlayableMap(campaign, 0);
+                if (first < 0) {
+                    G_LogPrintf("PARAZIT campaign: no playable BSPs; transition stopped\n");
+                    return;
+                }
+                // Stock ET single-campaign loop. Log it explicitly: a silent
+                // wrap looks like a restart bug (e.g. Campaign I returning to
+                // goldrush-gals when the remaining BSPs are missing and no
+                // nextcampaign rotation chain is defined).
+                G_LogPrintf("PARAZIT campaign: %s completed; no nextcampaign defined; restarting campaign at %s\n",
+                    campaign->shortname, campaign->mapnames[first]);
+                trap_Cvar_Set("g_currentCampaignMap", va("%i", first));
+                trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", campaign->mapnames[first]));
+            }
+        }
 	} else if( g_gametype.integer == GT_WOLF_LMS ) {
 		if( level.lmsDoNextMap ) {
 			trap_SendConsoleCommand( EXEC_APPEND, "vstr nextmap\n" );
@@ -4737,7 +4810,8 @@ wait 10 seconds before going on.
 =================
 */
 void CheckIntermissionExit( void ) {
-	static int fActions = 0;
+    if (level.parazitExitQueued) return;
+    int &fActions = level.parazitIntermissionActions;
 	qboolean exit = qtrue;
 	int i;
 	// rain - for #105
@@ -4985,22 +5059,26 @@ void CheckWolfMP() {
               (level.numPlayingClients >= match_minplayers.integer &&
                level.lastRestartTime + 1000 < level.time && G_readyMatchState()))
             {
-                const int delay = (cvars::g_warmup.ivalue < 1) ? 0 : cvars::g_warmup.ivalue;
-
-                level.warmupEndTime = level.time + (delay * 1000);
+                level.warmupEndTime = 0;
+                level.nextWarmupRestartTime = 0;
                 cvars::gameState.set( GS_WARMUP_COUNTDOWN );
-                trap_SetConfigstring( CS_WARMUP, va( "%i", level.warmupEndTime ));
             }
         }
 
         // if the warmup time has counted down, restart
         if(cvars::gameState.ivalue == GS_WARMUP_COUNTDOWN) {
-            if(level.time > level.warmupEndTime) {
-                level.warmupEndTime += 10000;
-                trap_Cvar_Set( "g_restarted", "1" );
-                trap_SendConsoleCommand( EXEC_APPEND, "map_restart 0\n" );
-                level.restarted = qtrue;
-                return;
+            if (!level.warmupEndTime ||
+                level.warmupModificationCount != cvars::g_warmup.modificationCount) {
+                level.warmupModificationCount = cvars::g_warmup.modificationCount;
+                level.warmupEndTime = parazit::warmup::deadline(level.time, cvars::g_warmup.ivalue);
+                level.nextWarmupRestartTime = 0;
+                trap_SetConfigstring(CS_WARMUP, va("%i", level.warmupEndTime));
+            }
+            if (parazit::warmup::due(level.time, level.warmupEndTime, level.nextWarmupRestartTime)) {
+                level.nextWarmupRestartTime = parazit::warmup::retry(level.time);
+                trap_Cvar_Set("g_restarted", "1");
+                trap_SendConsoleCommand(EXEC_APPEND, "map_restart 0\n");
+                // Do not freeze G_RunFrame if the engine rejects this command.
             }
         }
     }
@@ -5666,6 +5744,11 @@ void G_RunFrame( int levelTime ) {
 	level.time = levelTime;
 
 	msec = level.time - level.previousTime;
+
+    if (level.parazitCampaignCheckpointPending && !level.parazitExitQueued && level.time - level.startTime >= 1000) {
+        SaveCampaignCheckpoint421();
+        level.parazitCampaignCheckpointPending = qfalse;
+    }
 
 	level.axisBombCounter -= msec;
 	level.alliedBombCounter -= msec;

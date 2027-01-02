@@ -40,3 +40,30 @@ generated assets.
 - `scripts/parazit_watermark.shader`: HUD alpha blending and vertex-driven
   fade. The legacy watermark name maps to the official PARAZIT path without
   shipping a differently branded asset path.
+
+## Optional map levelshot illustrations (4.2.1 development)
+
+- `media/levelshots/*.jpg`: 116 JPEG thumbnails at 512×512; 112 supplied
+  unchanged by the maintainer from the OpenCode-generated pack and four original
+  AI-generated thematic illustrations for the missing maps `decoder_beta4`
+  `mitchelldown`, `facility31_b1` and `praetoria_m2`. See `media/levelshots/README.md` for provenance and
+  `media/levelshots/SHA256SUMS.txt` for per-file digests.
+- The separate PK3 contains artwork only. It does not contain original game
+  map geometry or command-map resources and is not mixed into the core mod
+  PK3. The illustrations are not actual gameplay screenshots.
+- Existing rights and grants are preserved; no Reserved Material claim is made.
+
+## Mission dossier loading screen (4.2.1 development)
+
+- `pak/gfx/parazit/briefing/dossier.jpg` (2048×1024) is original generated
+  distressed canvas and parchment artwork with a mounted photograph frame and
+  map briefing stamp, bullet marks, shell casings and PARAZIT Clan dog tags.
+  The separate `unknownmap.jpg` is a neutral original image for missing previews.
+  The separate `classes.jpg` (1024×256) is a five-card
+  original sepia class illustration strip, used only during loading.
+- These replace the previous flat olive and paper textures. Existing official
+  `ui/przclean/logo.tga`, approved tactical game icons and separate levelshot
+  package remain intact.
+- All map information, mission locations, progress and the compiled mod title
+  are rendered dynamically. No old MOTD, legacy loading controls or filter
+  overlays are drawn.

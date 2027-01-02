@@ -811,6 +811,10 @@ typedef struct {
 	qboolean	intermissionStarted;	// don't play voice rewards, because game will end shortly
 
 	// there are only one or two snapshot_t that are relevent at a time
+    unsigned parazitSnapshotArrival;
+    unsigned parazitCommandProgress;
+    int parazitAcknowledgedCommand;
+    bool parazitTrackCommands;
 	int			latestSnapshotNum;	// the number of snapshots the client system has received
 	int			latestSnapshotTime;	// the time from latestSnapshotNum, so we don't need to read the snapshot yet
 
@@ -3850,6 +3854,10 @@ void CG_RegisterPlayerClasses( void );
 
 polyBuffer_t* CG_PB_FindFreePolyBuffer(qhandle_t shader, int numVerts, int numIndicies);
 void CG_PB_ClearPolyBuffers( void );
+void CG_FreeParazitPolyBuffers();
+void CG_ClearParazitAnimModels();
+void CG_ClearParazitSoundScripts();
+void CG_ClearParazitVoiceChats();
 void CG_PB_RenderPolyBuffers( void );
 
 

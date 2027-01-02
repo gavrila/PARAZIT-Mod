@@ -6,6 +6,7 @@ namespace cvar {
 
 Cvar::Cvar( const string& name_, const string& defaultValue_, int flags_, void(*callback_)(Cvar&), bool update )
     : _callback                  ( callback_ )
+    , _data                      ( {} )
     , _callbackModificationCount ( -1 )
     , name                       ( name_ )
     , defaultValue               ( defaultValue_ )
@@ -40,7 +41,7 @@ Cvar::init()
         v.trapRegister();
 
         // cvar has indicated it wants an init-time callback
-        if (v.flags & CVAR_PARAZITCB_INIT)
+        if ((v.flags & CVAR_PARAZITCB_INIT) && v._callback)
             v._callback( v );
     }
 }
@@ -69,9 +70,10 @@ Cvar::set( float value )
 void
 Cvar::set( int value )
 {
-    ostringstream oss;
-    oss << value;
-    trap_Cvar_Set( name.c_str(), oss.str().c_str() );
+    // Game-state transitions do not need an allocated C++ stream.
+    char buffer[32];
+    Com_sprintf(buffer, sizeof(buffer), "%d", value);
+    trap_Cvar_Set(name.c_str(), buffer);
     trapUpdate();
 }
 

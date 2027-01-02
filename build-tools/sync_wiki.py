@@ -22,6 +22,7 @@ RAW = "https://raw.githubusercontent.com/gavrila/PARAZIT-Mod"
 SOURCES = {
     **{f"PARAZIT-{lang.upper()}": f"docs/{lang}/index.md" for lang in LANGUAGES},
     "PARAZIT-Changelog": "CHANGELOG.md",
+    "PARAZIT-Licensing": "docs/LICENSING.md",
     "PARAZIT-Release-Notes-4.0.0": "docs/RELEASE_NOTES_4_0_0.md",
     "PARAZIT-4.0.0-Visual-Overview": "docs/VISUAL_OVERVIEW_4_0_0.md",
     "PARAZIT-Installation": "docs/SERVER_SETUP.md",

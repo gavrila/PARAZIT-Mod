@@ -46,14 +46,25 @@ vmMain( int cmd,
             intptr_t arg10,
             intptr_t arg11  )
 {
-	switch ( cmd ) {
-	case CG_INIT:
-		CG_Init( arg0, arg1, arg2, (qboolean)arg3);
-		cgs.initing = qfalse;
-		return 0;
-	case CG_SHUTDOWN:
-		CG_Shutdown();
-		return 0;
+    // Ignore stale callbacks after shutdown. The engine owns DLL unloading.
+    enum class ModuleState { Cold, Initializing, Running, ShuttingDown };
+    static ModuleState state = ModuleState::Cold;
+    if (cmd != CG_INIT && cmd != CG_SHUTDOWN && state != ModuleState::Running)
+        return cmd == CG_CROSSHAIR_PLAYER || cmd == CG_LAST_ATTACKER ? -1 : 0;
+    switch (cmd) {
+    case CG_INIT:
+        if (state != ModuleState::Cold || arg2 < 0 || arg2 >= MAX_CLIENTS) return -1;
+        state = ModuleState::Initializing;
+        CG_Init(arg0, arg1, arg2, (qboolean)arg3);
+        cgs.initing = qfalse;
+        state = ModuleState::Running;
+        return 0;
+    case CG_SHUTDOWN:
+        if (state == ModuleState::Cold || state == ModuleState::ShuttingDown) return 0;
+        state = ModuleState::ShuttingDown;
+        CG_Shutdown();
+        state = ModuleState::Cold;
+        return 0;
 	case CG_CONSOLE_COMMAND:
 		return CG_ConsoleCommand();
 	case CG_DRAW_ACTIVE_FRAME:
@@ -75,6 +86,7 @@ vmMain( int cmd,
 		CG_EventHandling(arg0, qtrue);
 		return 0;
 	case CG_GET_TAG:
+		if (arg0 < 0 || arg0 >= MAX_CLIENTS || !arg1 || !arg2) return qfalse;
 		return CG_GetTag( arg0, (char *)arg1, (orientation_t *)arg2 );
 	case CG_CHECKEXECKEY:
 		return CG_CheckExecKey( arg0 );
@@ -82,7 +94,8 @@ vmMain( int cmd,
 		return (g_waitingForKey && g_bindItem) ? qtrue : qfalse;
 	case CG_MESSAGERECEIVED:
 		// PRZAC: Handle binary messages from server
-		przac::Client::handleBinaryMessage( (const char*)arg0, arg1 );
+		if (arg0 && arg1 > 0 && arg1 <= MAX_BINARY_MESSAGE)
+			przac::Client::handleBinaryMessage( (const char*)arg0, arg1 );
 		return 0;
 	default:
 		CG_Error( "vmMain: unknown command %i", cmd );
@@ -1157,11 +1170,13 @@ void CG_LoadObjectiveData( void )
 	pc_token_t token, token2;
 	int handle;
 
-	if( cg_gameType.integer == GT_WOLF_LMS ) {
-		handle = trap_PC_LoadSource( va( "maps/%s_lms.objdata", Q_strlwr(cgs.rawmapname) ) );
-	} else {
-		handle = trap_PC_LoadSource( va( "maps/%s.objdata", Q_strlwr(cgs.rawmapname) ) );
-	}
+    char map[MAX_QPATH];
+    Q_strncpyz(map,cgs.rawmapname,sizeof(map));
+    Q_strlwr(map);
+    if(cgs.gametype==GT_WOLF_LMS)
+        handle=trap_PC_LoadSource(va("maps/%s_lms.objdata",map));
+    else
+        handle=trap_PC_LoadSource(va("maps/%s.objdata",map));
 
 	if( !handle ) {
 		return;
@@ -1669,7 +1684,6 @@ static void CG_RegisterGraphics( void ) {
 
 	CG_ParseEntitiesFromString();
 
-	CG_LoadObjectiveData();
 
 	// precache status bar pics
 	CG_LoadingString( "game media" );
@@ -3176,6 +3190,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	memset( cg_items, 0, sizeof(cg_items) );
 	memset( cg_weapons, 0, sizeof(cg_weapons) );
 	CG_ResetArsenalWeaponMedia();
+    CG_ClearParazitAnimModels();
 	memset( &cgs, 0, sizeof( cgs ) );
 	memset( &cg, 0, sizeof( cg ) );
 	memset( cg_entities, 0, sizeof(cg_entities) );
@@ -3305,9 +3320,15 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
 	cgs.campaignInfoLoaded = qfalse;
 	if( cgs.gametype == GT_WOLF_CAMPAIGN ) {
 		CG_LocateCampaign();
+        // Current-map intel remains available even if another campaign map
+        // lacks an arena file.
+        CG_LocateArena();
 	} else if( cgs.gametype == GT_WOLF_STOPWATCH || cgs.gametype == GT_WOLF_LMS || cgs.gametype == GT_WOLF ) {
 		CG_LocateArena();
 	}
+
+    // Read objectives before the first loading-screen frame, independent of NCS.
+    CG_LoadObjectiveData();
 
 	CG_ClearTrails();
 	CG_ClearParticles();
@@ -3523,6 +3544,11 @@ void CG_Shutdown( void ) {
 	if (parazit::g_serverCommandsHandler) {
 		parazit::g_serverCommandsHandler.reset();
 	}
+
+    CG_ClearParazitAnimModels();
+    CG_ClearParazitSoundScripts();
+    CG_ClearParazitVoiceChats();
+    CG_FreeParazitPolyBuffers();
 
     // Restore rate
     if (cg_savedRate.integer) {

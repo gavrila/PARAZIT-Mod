@@ -64,6 +64,37 @@ be installed in the engine's search path.
 | `parazit.cfg` | Gameplay, administration, logging and other mod cvars. This is the file to edit for mod behavior. |
 | `server-private.cfg` | Passwords and VPN provider keys. Loaded last so public defaults cannot overwrite private values. |
 
+## Campaign rotation (prz1-prz10)
+
+The shipped `server.cfg` starts a standard-map Objective rotation. To run the
+10 PARAZIT campaigns instead, define a `nextcampaign` chain in the startup
+configuration and start the first campaign through it, for example:
+
+```text
+set prz1 "campaign cmpgn_prz1 ; set nextcampaign vstr prz2"
+set prz2 "campaign cmpgn_prz2 ; set nextcampaign vstr prz3"
+set prz3 "campaign cmpgn_prz3 ; set nextcampaign vstr prz4"
+set prz4 "campaign cmpgn_prz4 ; set nextcampaign vstr prz5"
+set prz5 "campaign cmpgn_prz5 ; set nextcampaign vstr prz6"
+set prz6 "campaign cmpgn_prz6 ; set nextcampaign vstr prz7"
+set prz7 "campaign cmpgn_prz7 ; set nextcampaign vstr prz8"
+set prz8 "campaign cmpgn_prz8 ; set nextcampaign vstr prz9"
+set prz9 "campaign cmpgn_prz9 ; set nextcampaign vstr prz10"
+set prz10 "campaign cmpgn_prz10 ; set nextcampaign vstr prz1"
+vstr prz1
+```
+
+Every map BSP named by a campaign must be installed on the server. Missing
+BSPs are skipped and logged (`PARAZIT campaign: missing or invalid BSP ...`
+per slot); a campaign with no playable map is refused. If `nextcampaign` is
+empty when a campaign finishes, the server logs
+`PARAZIT campaign: <name> completed; no nextcampaign defined; restarting
+campaign at <map>` and restarts that campaign at its first playable map
+(stock single-campaign looping). With only `goldrush-gals` installed from
+Campaign I and no `nextcampaign` chain, this degenerates to replaying
+`goldrush-gals` indefinitely — define the chain above and install all
+campaign BSPs to advance through prz1-prz10.
+
 The credential fields in the supplied private template are empty:
 `rconpassword`, `g_password`, `refereePassword`, `sv_privatePassword`,
 `g_shoutcastpassword`, `g_vpnBlockerApiKey1`, `g_vpnBlockerApiKey2`,

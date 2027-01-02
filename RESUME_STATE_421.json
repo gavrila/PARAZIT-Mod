@@ -1,0 +1,87 @@
+{
+  "updated": "2027-01-02",
+  "version": "4.2.1",
+  "branch": "parazit-4.2.1-stability-development",
+  "head_commit": "b5cb46e5548bcda56bbc34b7810e20efd5210bf4",
+  "push_status": "pushed to origin/parazit-4.2.1-stability-development (PR #38)",
+  "release_channel": "experimental (development preview; Stable publication withheld)",
+  "license_gate": "REVIEW REQUIRED (Omni-Bot interface source provenance unresolved); --release correctly blocked",
+  "patches_applied": {
+    "source": "C:\\Users\\Gavrila\\Downloads",
+    "complete_patch": "PARAZIT-4.2.1-RO-Natural-Complete.patch (from PARAZIT-4.2.1-RO-Natural-Fix.zip)",
+    "method": "git apply --reject, then 3 manual hunks (CHANGELOG.md, LevelOpener, parazit_420_rules_test.cpp) merged with prior ef5044a localization",
+    "romanian_profanity_fix_patch": "NOT applied separately (Complete variant already includes it; base was unpatched)",
+    "result": "240 original Romanian EXTREME event replies (12 x 20 events), 50 matched two-speaker conversations (100 lines), 80-variant strong interjection bank; no weak ('la naiba'/'fir-ar') or English filler in HEAVY/EXTREME; mild tier preserved"
+  },
+  "files_changed_this_session": [
+    "CHANGELOG.md",
+    "docs/FUNNY_BOT.md",
+    "src/game/g_parazit.cpp",
+    "src/game/parazit_ai_420_content.h",
+    "src/game/parazit_ai_profanity.h",
+    "tests/parazit_420_rules_test.cpp",
+    "tests/parazit_ai_411_test.cpp"
+  ],
+  "validation_completed": {
+    "windows_x64_build": "PASS (qagame_mp_x64.dll, cgame, ui, all tests)",
+    "windows_x86_build": "PASS (all modules/tests)",
+    "ctest_x64": "45/45 PASS",
+    "ctest_x86": "45/45 PASS",
+    "parazit_420_rules_test": "PASS (Romanian strong content, 240 event replies, 100 dialogue lines, 24 interjections)",
+    "parazit_ai_411_test": "PASS (Romanian strong ApplyProfanity decorator)",
+    "license_compliance": "PASS (mechanical gate; --release blocks on provenance REVIEW REQUIRED)",
+    "config_check": "PASS (649 cvars, 617 in parazit.cfg, no duplicates/nonexistent)",
+    "cvar_history": "PASS (1965 records through 4.2.1)",
+    "client_reference": "PASS (546 registrations, 87 PRZAC rules)",
+    "levelshots_validation": "PASS (100/100 campaign maps, 116 distinct JPEGs)",
+    "geoip_format": "PASS (valid legacy MaxMind binary trie; 1.1.1.1->Australia, Google/OpenDNS->US)",
+    "stability_audit_test": "36 source guards PASS (local run before Romanian merge; still expected PASS)",
+    "python_suite": "120 tests, 1 fail + 5 errors all environment-only (g++/Pillow/POSIX-dependent, known Windows limitations)"
+  },
+  "deployment_completed": {
+    "live_dir": "C:\\Users\\Gavrila\\Documents\\ETLegacy\\parazit",
+    "new_media": "z_parazit_media.4.2.1.pk3 (71,245,883 bytes) in live + 3 runtime dirs",
+    "old_media_backup": "build/runtime-421/_backup_media_3.2.6/ (3 files moved out of active game paths)",
+    "levelshots": "z.prz.levelshots.4x-briefing.pk3 (9,963,760 bytes, 116 JPEGs) in live + runtime dirs; final approved variant",
+    "geoip": "live dir GeoIP.dat (1,800,639 bytes) valid; runtime base-real/legacy/GeoIP.dat (2,151,077 bytes) also valid"
+  },
+  "config_verified": {
+    "g_parazitAIProfanityLevel": "4",
+    "g_parazitAIFullWords": "1",
+    "g_parazitAIAntiRepeat": "1",
+    "g_parazitFunnyBotLanguage": "5 (multilingual)",
+    "g_parazitFunnyBotConversationChance": "14 (10% reduction preserved)",
+    "g_parazitFunnyBotConversationDelay": "2750",
+    "g_parazitAIProfanityMode": "2",
+    "g_parazitAIProfanityScope": "127",
+    "g_parazitAIProfanityChance": "100"
+  },
+  "removed_features_verified": {
+    "baseball_bat": "absent (only legacy 'bat_kills' statistic column reserved)",
+    "dual_weapons": "absent (original Akimbo pistol system preserved)",
+    "server_clan_rules_xmod": "absent"
+  },
+  "remaining_blockers": [
+    "Omni-Bot source redistribution terms unresolved (see docs/LICENSING.md); GitHub integration could not post clarification (403).",
+    "Final live ET:Legacy 15-minute isolated validation, including Romanian EXTREME, class/team icons, map transition/inventory and GeoIP.",
+    "Exact-candidate multiplatform CI and source/package preflight; do not assume earlier CI applies to a new commit."
+  ],
+  "next_steps": [
+    "Pull updated PR #38 branch without overwriting local work; verify exact HEAD CI.",
+    "Run only the remaining real client/server validation on Windows with 12 Omni-Bots, actual campaign inventory and approved media; capture logs.",
+    "Obtain verified Omni-Bot source license clarification and resolve contributor condition if applicable. Keep release gate blocked until clearance.",
+    "If all required gates pass and maintainer authorizes, build corresponding-source packages and publish; do not modify public server."
+  ],
+  "offline_linux_followup": {
+    "parent_commit": "4f1b59d9010191359252e5df05c5fd9dd4171f7e",
+    "python_unittest": "122/122 PASS; ASan/UBSan bridge 20 cycles PASS; LSan unavailable under local tracing only",
+    "linux_x64_build": "PASS on local snapshot synchronized for inspected AI files; not full exact checkout",
+    "ai_rules": "4.2.0 and 4.1.1 PASS",
+    "cvars": "649=575 public+55 non-public+19 host/private; 617=575+42 native/profile; 0 missing/duplicates/unknown",
+    "levelshots": "116 JPEGs, 100/100 campaign previews PASS",
+    "campaign_bsp": "3/100 in supplied local PK3s; real environment needs complete map inventory",
+    "omni_lineage": "14/17 blobs identical to pinned Xmod; 3 adapted; upstream license request not posted (403)",
+    "live": "DEFERRED to OpenCode",
+    "publication": "BLOCKED by license, exact-head CI and live validation"
+  }
+}

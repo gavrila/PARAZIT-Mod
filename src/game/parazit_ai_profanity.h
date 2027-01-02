@@ -88,7 +88,7 @@ struct SwearBank {
 inline const SwearBank& Swears(Language lang) {
     static constexpr SwearBank banks[] = {
         {{"damn", "darn", "crap"}, {"hell", "damn it", "bloody hell"}},             // English
-        {{"la naiba", "naiba", "fir-ar sa fie"}, {"in pula mea", "la dracu", "dracu sa te ia"}}, // Romanian
+        {{"la naiba", "naiba", "fir-ar sa fie"}, {"in pula mea", "sa-mi bag pula", "ce pula mea"}}, // Romanian
         {{"a francba", "a csudaba", "fenyeget"}, {"az istenit", "a fene egye meg", "rohadtul"}}, // Hungarian
         {{"kurde", "cholera", "psiakrew"}, {"do cholery", "kurwa", "jasna cholera"}}, // Polish
         {{"verdammt", "Mist", "Donnerwetter"}, {"Scheisse", "verflucht", "zum Teufel"}}, // German
@@ -100,8 +100,57 @@ inline const SwearBank& Swears(Language lang) {
     return banks[index < 8 ? index : 0];
 }
 
+// Romanian strong profanity is deliberately not drawn from the mild bank.
+// Expanded, all-ASCII dictionary (no diacritics) so the ET font renders every
+// entry; full words and common idiomatic curses, no slurs or real threats.
+constexpr unsigned RomanianStrongVariantCount = 80;
+inline const char* RomanianStrongInterjection(std::uint32_t variant) {
+    static constexpr const char* words[RomanianStrongVariantCount] = {
+        // Dick-based interjections
+        "in pula mea", "sa-mi bag pula", "ce pula mea", "bag pula",
+        "pula mea", "baga-mi-as pula", "imi bag pula", "du-te in pula mea",
+        "sugi pula", "baga-ti-as pula in gura", "sa-mi bag pula in treaba asta", "baga-mi-as pula in jocul asta",
+        // Mother-directed curses (full words)
+        "futu-i mama lui", "futu-i mama lui de meci", "futu-i mama ei de treaba", "futu-i mama ei de faza",
+        "futu-i gatu mamei lui", "futu-i poala mamei lui", "futu-i sufletul lui", "futu-i coliva lui",
+        "futu-ti mortii mamei tale", "futu-ti cristelul mamei tale", "futu-ti dumnezeii mamei tale", "futu-ti crucea mamei tale",
+        "futu-ti biserica mamei tale", "mortii mamei tale", "futu-ti pizda mamei tale", "du-te in pizda mamei tale",
+        // Death / hell curses
+        "futu-i mortii", "futu-i mortii de situatie", "futu-ti mortii", "futu-ti mortii de treaba",
+        "futu-i norocul", "futu-ti ceasul mamei tale",
+        // Scatological
+        "ce cacat", "ce cacat de faza", "ce cacat de om", "cacatul de mine",
+        "mananca cacat", "du-te si mananca cacat",
+        // Body / blowjob / balls
+        "ma doare in pula", "ma doare in pula de toata treaba asta", "da-o in muie", "du-te in muie",
+        "futu-ti dumnezeul", "futu-ti gatul mamei tale",
+        // Blasphemous family, funeral and cosmic curses (full words)
+        "futu-ti coliva mamei tale", "futu-ti pasca mamei tale", "futu-ti mamaliga mamei tale", "futu-ti toti sfintii mamei tale",
+        "futu-ti lumina mamei tale", "futu-ti sangele mamei tale", "futu-ti neamul mamei tale", "futu-ti soarele si luna",
+        "baga-mi-as pula in coliva mamei tale", "slobozi-m-as pe mormantul mamei tale", "sa-mi bag pula in mormantul mamei tale", "sa-mi bag pula in crucea mamei tale",
+        "futu-ti mortii si ranitii mamei tale", "sa-i dau muie mamei tale", "futu-ti apa si pamantul mamei tale", "sa-mi bag pula in cripta mamei tale",
+        // Extended blasphemous, funeral and scatological curses
+        "futu-ti mortii tatalui tau", "futu-ti sufletul mamei tale", "futu-ti mormantul mamei tale", "futu-ti dumnezeul mamei tale",
+        "futu-ti pastele si cristosii mamei tale", "futu-ti colindele mamei tale", "fututi soarele, luna si stelele", "futu-ti vantul care a adus norul care a adus ploaia",
+        "baga-mi-as pula in lumanarile mamei tale", "slobozi-m-as in gura mamei tale", "fac cacat pe crucea mamei tale", "fac cacat in gura ta",
+        "sa-mi mananci cacatul", "ia-mi cacatul la polizor", "cacat cu ochi ce esti", "futu-ti mortii si sarbatorile mamei tale",
+        // Fuck-you forms
+        "sa-mi fut una", "futu-te in gura"
+    };
+    return words[variant % RomanianStrongVariantCount];
+}
+inline bool HasRomanianStrongProfanity(std::string_view lower) {
+    // Word roots that only occur in profanity; deliberately no short ambiguous
+    // roots such as "cur" that would match "curata"/"curent" in clean text.
+    for (const auto* stem : {"pula", "fut", "cacat", "muie", "muist", "pizda", "mortii", "sloboz"})
+        if (lower.find(stem) != std::string_view::npos) return true;
+    return false;
+}
+
 inline const char* SwearWord(Language lang, ProfanityTier tier, std::uint32_t variant) {
     if (tier == ProfanityTier::Clean) return "";
+    if (lang == Language::Romanian && tier == ProfanityTier::Strong)
+        return RomanianStrongInterjection(variant);
     const auto& bank = Swears(lang);
     return tier == ProfanityTier::Mild ? bank.mild[variant % 3u] : bank.strong[variant % 3u];
 }
@@ -112,7 +161,9 @@ inline std::string ApplyProfanity(std::string_view text, Language lang, Profanit
                                   std::uint32_t variant = 0, std::size_t maxLength = 120) {
     if (text.empty() || tier == ProfanityTier::Clean) return std::string(text);
     const auto lower = LowerAscii(text);
-    if (lower.find("pula mea") != std::string::npos || lower.find("dracu") != std::string::npos ||
+    if (lang == Language::Romanian && tier == ProfanityTier::Strong) {
+        if (HasRomanianStrongProfanity(lower)) return std::string(text);
+    } else if (lower.find("pula mea") != std::string::npos || lower.find("dracu") != std::string::npos ||
         lower.find("damn") != std::string::npos || lower.find("hell") != std::string::npos ||
         lower.find("merde") != std::string::npos || lower.find("scheisse") != std::string::npos ||
         lower.find("kurwa") != std::string::npos || lower.find("mierda") != std::string::npos ||

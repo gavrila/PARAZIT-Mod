@@ -1,5 +1,136 @@
 # PARAZIT-Mod changelog
 
+## 4.2.1 (development)
+
+### Fixed
+
+- Suppress the spurious "Connection Interrupted" overlay at match start: a brief server hitch while spawning bots/entities no longer stops the snapshot tracker; the disconnect overlay now requires a genuinely stalled or unacknowledged command stream for five seconds instead of one.
+
+- Count Linux Omni-Bot bridge and service/SQLite fixtures as explicit unittest cases, use the active Python interpreter for levelshot validation, and reconcile public CVAR counts in the generated audit. Record the pinned Xmod interface lineage without clearing unresolved third-party license rights.
+
+- Localize the extended Funny Bot level-opener emphasis so a non-English bot
+  never receives an English `seriously.`/`again!` injected after its selected
+  profanity; Romanian, Hungarian, Polish, German, French, Italian and Spanish
+  suffixes are now used. Covered by a regression test in
+  `tests/parazit_420_rules_test.cpp`.
+
+- Emit long Funny Bot, AI and performance status records as individual
+  console-safe lines so remote (RCON) diagnostic commands are not truncated by
+  the engine's per-call output limit.
+
+- Keep Romanian HEAVY/EXTREME bot chatter explicit in both dialogue lines; replace EXTREME boilerplate with 240 contextual event replies and 50 paired dialogues, rotate 80 strong interjections and remove English filler; keep the legacy mild tier available. Expanded the Romanian strong dictionary to full-word, diacritic-free ASCII interjections (mother-directed, blasphemous, scatological and funeral curses such as coliva/pasca/mormant) so the ET font renders every entry without abbreviations.
+
+- Rotate existing multilingual bot replies, conversations and welcome templates through unseen or least-recent variants instead of repeating an arbitrary fallback when the catalog is exhausted.
+
+- Add read-only campaign BSP diagnostics (mounted server filesystem and offline local PK3 inventory); expose process RSS availability and OS-reported lifetime peak RSS in existing performance reports without increasing sampling frequency.
+
+- Guard Omni-Bot stale goal handles, team changes, owner and fireteam indices, and bounded name cleanup; reject invalid bot slots and terminate fixed-size external names before use.
+
+- Stream release checksums with bounded memory; verify binary archive CRCs, complete gzip streams, and exact packaged license/source notices.
+
+- Restore full original Wolf ET copyright and license notices in six inherited game, client and UI source files; record source blob identities.
+
+- Optimize match-history retention with a composite chronological index and delete only excess rows; preserve timestamp tie ordering and prevent zero-death K/D integer overflow.
+
+- Log campaign completion explicitly when no `nextcampaign` rotation chain is
+  defined, instead of silently restarting the campaign at its first playable
+  map. This makes the Goldrush/GALS restart loop diagnosable: with the other
+  Campaign I BSPs missing and `nextcampaign` empty, stock campaign looping
+  returns to `goldrush-gals` after every completion; defining the prz1-10
+  `nextcampaign` chain (see SERVER_SETUP) advances to the next campaign.
+- Reuse Omni-Bot goal string slots, reject incomplete external callback tables, reset reused goal properties, and avoid pending entity scans when no notification is queued.
+- Verify release asset inventories and SHA256 checksums; include the bundled SQLite notice and document unresolved Omni-Bot interface provenance.
+- Normalize CRLF before hashing `ET-COPYING.txt` so the mechanical license gate passes on a Windows checkout with `core.autocrlf` enabled.
+
+- Fully initialize parsed animation condition words and commands on both 32-bit and 64-bit targets.
+
+- Bound engine client/snapshot callback indices before array access, guard Funny Bot input slots, and keep greeting expansion within the server command length limit while preserving ET color codes.
+
+- Harden local GeoIP country lookup against malformed addresses and database nodes, preserve IPv6 endpoints, and honor country-flag disablement.
+
+- Clarified GPLv3 combined-code licensing and preserved historical Apache grants; added upstream attribution, license package checks and exact source archive metadata.
+
+- Campaign next-map votes advance within the current campaign and skip missing
+  BSPs; automatic intermission transitions share a per-map one-shot guard.
+- Campaign parsing rejects malformed/oversized definitions without corrupting
+  indexes, loads other campaign files alongside the preferred definition, and
+  resolves stale map indexes only when unambiguous. Starting campaigns skips
+  missing BSPs. Startup attempts checkpoint recovery before Objective fallback.
+- Intermission entry is idempotent and logs major phases for crash diagnosis.
+  Integer CVAR updates avoid stream allocation; initialization checks callbacks.
+  This hardens a path seen in historical crash traces, not a proven root fix.
+- Loading, voting and map debriefing prefer the dedicated
+  `gfx/parazit/levelshots/<lowercase-map>.jpg` namespace, avoiding collisions
+  with stock TGA and shader names. Original-map JPEG/TGA fallback precedes a neutral missing-preview image;
+  command maps are unchanged.
+- Mission briefing displays concise map-specific intel for 116 arenas,
+  objective summaries for 115, and early local objective data for missing
+  summaries. ET colour codes, line markers and redundant whitespace are
+  removed from the displayed text without altering original arena credits.
+- Optional levelshot artwork bundle: 116 JPEG thumbnails for all 100 campaign
+  maps and 16 extra maps, distributed as a separate PK3 in the full package.
+- Tactical markers clear fulfilled low-ammo and on-fire states and suppress
+  unresolved HUD overlap.
+- PRZAC heartbeat processing prioritizes overdue client heartbeats and allows
+  a bounded 15-second grace period before reporting a missing response.
+
+### Added
+
+- Original PARAZIT mission-dossier loading screen for individual maps and
+  campaign rotations, with current map art, available arena intel, class guide,
+  campaign position, server information and real loading progress. A distressed
+  dossier frame and sepia class cards replace the earlier flat layout; legacy
+  loading panels, MOTD and filter overlays are not drawn. The larger footer
+  uses the compiled mod title and version.
+- Alternating campaign checkpoints with optional, one-shot startup restoration.
+
+### Modified
+
+- Public profile grouped by earliest observed release family with no comments;
+  616 settings preserved. Reduced bot chat frequency and selected the maximum
+  Extreme profanity catalog with 100% chance in the public profile.
+- Updated original WW2 dossier art and set development build metadata to 4.2.1.
+
+- Tactical marker position-only refreshes use 500 ms instead of 250 ms;
+  membership changes and clear packets still use the regular evaluation cycle.
+- AI memory writes are limited to one deferred write per frame, failed writes
+  remain dirty, and the AI prompt requests complete words and one language.
+  Scheduled welcomes respect disable switches at send time, and memory retention
+  pruning is throttled to hourly successful runs (or a changed retention policy).
+
+### Xmod-inspired stability and usability checkpoint
+
+- Preserve signed 32-bit XP in the snapshot with a format marker and legacy
+  client fallback; keep existing stat indexes intact.
+- Harden warmup scheduling and exact private-chat routing, prevent public
+  leakage of private commands, and coalesce scoreboard requests.
+- Distinguish stale snapshots and stalled command acknowledgements in the
+  connection warning. Allocate animation, sound-script, voice and polygon
+  storage on demand instead of reserving large fixed buffers.
+- Add an optional HTTP download FPS boost (client `cg_downloadBoost`: 0 off,
+  1 up to 250, 2 up to 500; server `g_parazitDownloadFpsCap`: 0–500).
+  Restore the previous cap without overriding user changes.
+- Limit friendly-fire warnings to the shooter, no more than once every two
+  seconds, and protect the entity budget; preserve chat colours at word wraps.
+- Invalidate module precompiled headers when shared/local headers change.
+  Keep the existing rules, weapons and server policy unchanged.
+
+- Add an optional message HUD editor in the existing Display menu for seven
+  message categories, with visual placement preview, Apply and per-category
+  reset. Preserve server-enforced policy and default HUD.
+- Harden cgame callback lifecycle and bounds, recover weapon animation timelines
+  after slow frames, and replace unbounded weather-particle wrapping with
+  constant-time arithmetic. Weather and impact distance checks use the active
+  render view, including spectator cameras.
+- Regenerate the compiled defaults, public CVAR references, version ordering,
+  audit report and AI knowledge include for exact-candidate CI.
+
+### Removed
+
+- Remove the inherited Jaymod credits UI: drop `ui/credits_jaymod.menu`,
+  `ui/assets/jaymod.tga` and their `ui/menus.txt` load entry so the dead Jaymod
+  credits screen is no longer parsed or reachable from the main menu.
+
 ## 4.2.0 (Stable; live validation waived by maintainer)
 
 ### Added

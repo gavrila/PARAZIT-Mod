@@ -1060,3 +1060,39 @@
 		decoration														\
 		textasint														\
     }
+#define PRZ_ICON_BUTTON( BUTTON_X, BUTTON_Y, BUTTON_W, BUTTON_H, BUTTON_TEXT, BUTTON_TEXT_SCALE, BUTTON_TEXT_ALIGN_Y, BUTTON_ACTION, ICON_OFFSET )					\
+	itemDef {															\
+		name		"bttn"##BUTTON_TEXT									\
+		group		GROUP_NAME											\
+		rect		$evalfloat(BUTTON_X) $evalfloat(BUTTON_Y) $evalfloat(BUTTON_W) $evalfloat(BUTTON_H)					\
+		type		ITEM_TYPE_BUTTON									\
+		text		BUTTON_TEXT											\
+		textfont	UI_FONT_ARIBLK_27									\
+		textscale	BUTTON_TEXT_SCALE									\
+		textalign	ITEM_ALIGN_CENTER									\
+		textalignx	$evalfloat(0.5*(BUTTON_W)+ICON_OFFSET)							\
+		textaligny	BUTTON_TEXT_ALIGN_Y									\
+		style		WINDOW_STYLE_SHADER background "ui/przclean/button"									\
+		backcolor	1 1 1 1 											\
+		forecolor  .95 .95 .95 1											\
+		border		0									\
+		bordercolor	0 0 0 0											\
+		visible		1													\
+																		\
+		mouseEnter {													\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  1 .85 .4 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 .82 .56 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor .85 .65 .22 1 ;		\
+		}																\
+																		\
+		mouseExit {														\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  .95 .95 .95 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 1 1 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor 0 0 0 0 ;		\
+		}																\
+																		\
+		action {														\
+			setitemcolor "bttn"##BUTTON_TEXT forecolor  .95 .95 .95 1 ;		\
+			setitemcolor "bttn"##BUTTON_TEXT backcolor 1 1 1 1 ; setitemcolor "bttn"##BUTTON_TEXT bordercolor 0 0 0 0 ; 	\
+			play "sound/menu/select.wav" ;								\
+			BUTTON_ACTION												\
+		}																\
+	}

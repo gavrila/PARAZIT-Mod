@@ -75,6 +75,7 @@ jobs:
             git diff -- parazit/parazit.cfg pkg/parazit.cfg.m4 parazit/parazit-bind.cfg pkg/parazit-bind.cfg parazit/przac/przac_forcecvar.cfg pkg/przac/przac_forcecvar.cfg docs/SERVER_CVARS.md docs/CLIENT_CVARS.md docs/CVAR_HISTORY.md
             exit 1
           fi
+          python3 build-tools/check_license_compliance.py --release
           python3 tests/configuration_release_test.py
           if [ "$version" = "4.0.4" ] || [ "$version" = "4.0.5" ]; then
             if [ "$version" = "4.0.5" ]; then
@@ -193,6 +194,7 @@ jobs:
         run: |
           cd release
           sha256sum --check SHA256SUMS.txt
+          python3 ../build-tools/check_license_compliance.py --packages . --expected-sha "$GITHUB_SHA"
 
       - name: Verify final media and tracked source archive inputs
         run: |

@@ -206,10 +206,15 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 					p->time = cg.time;	
 					VectorCopy (org, p->org); // Ridah, fixes rare snow flakes that flicker on the ground
 									
-					while (p->org[2] < p->end) 
-					{
-						p->org[2] += (p->start - p->end); 
-					}
+					const float span = p->start - p->end;
+                // Constant-time wrap, including malformed weather bounds.
+                if (span > 0.f) {
+                    const float distance = p->end - p->org[2];
+                    const float remainder = fmodf(distance, span);
+                    p->org[2] = p->end + (remainder > 0.f ? span - remainder : 0.f);
+                } else {
+                    p->org[2] = p->end;
+                }
 					
 					
 					if (p->type == P_WEATHER_TURBULENT)
@@ -230,7 +235,7 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 		}
 		
 		// Ridah, had to do this or MAX_POLYS is being exceeded in village1.bsp
-		if(VectorDistanceSquared( cg.snap->ps.origin, org ) > SQR(1024)) {
+		if(VectorDistanceSquared( cg.refdef_current->vieworg, org ) > SQR(1024)) {
 			return;
 		}
 		// done.
@@ -387,7 +392,7 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 	else if (p->type == P_SMOKE || p->type == P_SMOKE_IMPACT)
 	{// create a front rotating facing polygon
 
-		if ( p->type == P_SMOKE_IMPACT && VectorDistanceSquared( cg.snap->ps.origin, org ) > SQR(1024)) {
+		if ( p->type == P_SMOKE_IMPACT && VectorDistanceSquared( cg.refdef_current->vieworg, org ) > SQR(1024)) {
 			return;
 		}
 
@@ -402,7 +407,7 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 			float	len;
 			float	greyit;
 			float	val;
-			len = Distance (cg.snap->ps.origin, org);
+			len = Distance (cg.refdef_current->vieworg, org);
 			if (!len)
 				len = 1;
 
@@ -738,7 +743,7 @@ void CG_AddParticleToScene (cparticle_t *p, vec3_t org, float alpha)
 		}
 		
 		// if we are "inside" this sprite, don't draw
-		if (VectorDistanceSquared( cg.snap->ps.origin, org ) < SQR(width/1.5f)) {
+		if (VectorDistanceSquared( cg.refdef_current->vieworg, org ) < SQR(width/1.5f)) {
 			return;
 		}
 

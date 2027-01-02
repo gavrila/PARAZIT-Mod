@@ -29,6 +29,7 @@ CONFIGURATION_GUIDE
 :caption: Gameplay and server settings
 
 SERVER_CVARS
+PARAZIT_CFG_VERSION_ORDER
 CLIENT_CVARS
 CVAR_HISTORY
 FUNNY_BOT
@@ -74,6 +75,7 @@ _generated/changelog
 :maxdepth: 1
 :caption: Development
 
+LICENSING
 BUILD_CURRENT
 BUILD
 BUILD_INSTRUCTIONS

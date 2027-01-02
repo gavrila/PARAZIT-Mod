@@ -68,13 +68,15 @@ void CG_420Draw() {
         float x=point[0]*sw/cg.refdef.width,y=point[1]*SCREEN_HEIGHT/cg.refdef.height;
         if(x<size*.5f||x>sw-size*.5f||y<size*.5f||y>SCREEN_HEIGHT-size*.5f)continue;
         // Stack overlapping markers (same sender or shared screen anchor) instead of drawing on top.
-        for(int attempt=0;attempt<p42::TacticalMarkerMaxPerViewer;++attempt) {
+        bool placed=false;
+        for(int attempt=0;attempt<=p42::TacticalMarkerMaxPerViewer;++attempt) {
             bool overlap=false;
             for(int u=0;u<used;++u) if(p420::markerRectsOverlap(x-size*.5f,y-size*.5f,size,usedX[u],usedY[u],size)) {overlap=true;break;}
-            if(!overlap) break;
+            if(!overlap && y>=size*.5f && y<=SCREEN_HEIGHT-size*.5f) {placed=true;break;}
             y-=size+2.f;
-            if(y<size*.5f) y=size*.5f+attempt*(size+2.f);
+            if(y<size*.5f) y=point[1]*SCREEN_HEIGHT/cg.refdef.height+(attempt+1)*(size+2.f);
         }
+        if(!placed) continue;
         if(!shader420[m.icon])shader420[m.icon]=trap_R_RegisterShaderNoMip(r->shader);
         if(shader420[m.icon]){
             trap_R_SetColor(nullptr);CG_DrawPic(x-size*.5f,y-size*.5f,size,size,shader420[m.icon]);

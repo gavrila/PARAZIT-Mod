@@ -5,6 +5,7 @@
 
 // TODO:
 // clarify: Event_SystemGravity d = { -g_gravity.value }; // -value ?
+#include <algorithm>
 #include <bgame/impl.h>
 #include <omnibot/et/g_etbot_interface.h>
 #include <omnibot/common/BotExports.h>
@@ -23,7 +24,7 @@ void Bot_Event_EntityCreated(gentity_t *pEnt);
 
 bool IsBot(gentity_t *e)
 {
-	return e->r.svFlags & SVF_BOT ? true : false;
+	return e && (e->r.svFlags & SVF_BOT) != 0;
 }
 
 static bool ValidEntityIndex(int index)
@@ -50,6 +51,18 @@ struct BotEntity
 };
 
 BotEntity		m_EntityHandles[MAX_GENTITIES];
+static int pendingEntityCount = 0;
+
+// Keep the count in sync with the existing flags; avoid scanning the entire
+// entity table on frames with no pending creation notification.
+static void SetPendingEntity(int index, bool pending)
+{
+    if (!ValidEntityIndex(index) || m_EntityHandles[index].m_NewEntity == pending)
+        return;
+    m_EntityHandles[index].m_NewEntity = pending;
+    pendingEntityCount += pending ? 1 : -1;
+}
+
 
 //////////////////////////////////////////////////////////////////////////
 
@@ -126,6 +139,8 @@ void AddDeferredGoal(gentity_t *ent)
 
 	MapGoalDef &goaldef = g_DeferredGoals[g_NumDeferredGoals++];
 	MapGoalDef &goaldef2 = g_DeferredGoals[g_NumDeferredGoals++];
+    goaldef.Props.Reset();
+    goaldef2.Props.Reset();
 
 	goaldef.Props.SetString("Type","mountmg42");
 	goaldef.Props.SetEntity("Entity",HandleFromEntity(ent));
@@ -1504,7 +1519,7 @@ void Bot_Util_CheckForGoalEntity(GameEntity _ent)
 	{
 		gentity_t *pEnt = EntityFromHandle(_ent);
 
-		if(pEnt->inuse)
+		if(pEnt && pEnt->inuse)
 		{
 			switch(pEnt->s.eType)
 			{
@@ -1516,18 +1531,18 @@ void Bot_Util_CheckForGoalEntity(GameEntity _ent)
 					if(!Q_stricmp(pEnt->classname, "team_CTF_redflag"))
 					{
 						// allies flag
-						if(pEnt->s.otherEntityNum != -1)
-							pGoalName = _GetEntityName(&g_entities[pEnt->s.otherEntityNum]);
-						sprintf(buffer, "%s_dropped", pGoalName ? pGoalName : "allies_flag");
+						if(gentity_t *source = INDEXENT(pEnt->s.otherEntityNum))
+							pGoalName = _GetEntityName(source);
+						Com_sprintf(buffer, sizeof(buffer), "%.247s_dropped", pGoalName ? pGoalName : "allies_flag");
 						Bot_Util_AddGoal("flag",pEnt,(1 << ET_TEAM_ALLIES),buffer);
 						Bot_Util_AddGoal("flagreturn",pEnt,(1 << ET_TEAM_AXIS),buffer);
 					}
 					else if(!Q_stricmp(pEnt->classname, "team_CTF_blueflag"))
 					{
 						// axis flag
-						if(pEnt->s.otherEntityNum != -1)
-							pGoalName = _GetEntityName(&g_entities[pEnt->s.otherEntityNum]);
-						sprintf(buffer, "%s_dropped", pGoalName ? pGoalName : "axis_flag");
+						if(gentity_t *source = INDEXENT(pEnt->s.otherEntityNum))
+							pGoalName = _GetEntityName(source);
+						Com_sprintf(buffer, sizeof(buffer), "%.247s_dropped", pGoalName ? pGoalName : "axis_flag");
 						Bot_Util_AddGoal("flag",pEnt,(1 << ET_TEAM_AXIS),buffer);
 						Bot_Util_AddGoal("flagreturn",pEnt,(1 << ET_TEAM_ALLIES),buffer);
 					}
@@ -1576,11 +1591,12 @@ public:
 		}
 
 		OB_GETMSG(Msg_Addbot);
+		if(!pMsg) return -1;
 
 		// cs: find a usable slot. this should avoid and game / engine sync problems related to CS_FREE
 		gentity_t* clEnt = NULL;
 		int useSlot = 0;
-		for (int clNum = 1; clNum < level.maxclients; clNum++) {
+		for (int clNum = 1; clNum < level.maxclients && clNum < MAX_CLIENTS; clNum++) {
 			clEnt = &g_entities[clNum];
 			if (!clEnt || clEnt->inuse || (clEnt->client && (clEnt->client->pers.connected == CON_CONNECTED || clEnt->client->pers.connected == CON_CONNECTING))) {
 				continue;
@@ -1599,7 +1615,7 @@ public:
 
 		int num = trap_BotAllocateClient(useSlot);
 
-		if (num < 0)
+		if (num < 0 || num >= MAX_CLIENTS || num >= level.maxclients)
 		{
 			PrintError("Could not add bot!");
 			PrintError("No free slots!");
@@ -1613,7 +1629,9 @@ public:
 
 		gentity_t* bot = &g_entities[num];
 
-		Info_SetValueForKey(userinfo, "name", pMsg->m_Name);
+		char botName[sizeof(pMsg->m_Name) + 1] = {0};
+		memcpy(botName, pMsg->m_Name, sizeof(pMsg->m_Name));
+		Info_SetValueForKey(userinfo, "name", botName);
 		Info_SetValueForKey(userinfo, "rate", "25000");
 		Info_SetValueForKey(userinfo, "snaps", "20");
 		Info_SetValueForKey(userinfo, "ip", "localhost");
@@ -1634,6 +1652,7 @@ public:
 	void RemoveBot(const MessageHelper &_data)
 	{
 		OB_GETMSG(Msg_Kickbot);
+		if(!pMsg) return;
 		if(pMsg->m_GameId != Msg_Kickbot::InvalidGameId)
 		{
 			if(pMsg->m_GameId >= 0 && pMsg->m_GameId < MAX_CLIENTS)
@@ -1648,12 +1667,14 @@ public:
 			char cleanNetName[MAX_NETNAME];
 			char cleanName[MAX_NAME_LENGTH];
 
-			Q_strncpyz(cleanName, pMsg->m_Name, MAX_NAME_LENGTH);
+			char botName[sizeof(pMsg->m_Name) + 1] = {0};
+			memcpy(botName, pMsg->m_Name, sizeof(pMsg->m_Name));
+			Q_strncpyz(cleanName, botName, MAX_NAME_LENGTH);
 			Q_CleanStr(cleanName);
 
-			for(int i = 0; i < g_maxclients.integer; ++i)
+			for(int i = 0; i < g_maxclients.integer && i < MAX_CLIENTS; ++i)
 			{
-				if(!g_entities[i].inuse)
+				if(!g_entities[i].inuse || !g_entities[i].client)
 					continue;
 				if (!IsBot(&g_entities[i]))
 					continue;
@@ -1672,8 +1693,12 @@ public:
 
 	obResult ChangeTeam(int _client, int _newteam, const MessageHelper *_data)
 	{
+		if(_client < 0 || _client >= MAX_CLIENTS || _client >= level.maxclients)
+			return InvalidEntity;
 		char* teamName;
 		gentity_t* bot = &g_entities[_client];
+		if(!bot->inuse || !bot->client || bot->client->pers.connected == CON_DISCONNECTED)
+			return InvalidEntity;
 
 		// find a team if we didn't get one and we need one ;-)
 		if (_newteam != ET_TEAM_ALLIES && _newteam != ET_TEAM_AXIS)
@@ -2700,7 +2725,7 @@ public:
 
 				if(pEnt->r.ownerNum != pEnt->s.number)
 				{
-					gentity_t *owner = &g_entities[pEnt->r.ownerNum];
+					gentity_t *owner = INDEXENT(pEnt->r.ownerNum);
 					if(owner && owner->active && owner->client && owner->s.eFlags & EF_MG42_ACTIVE)
 						_flags.SetFlag(ET_ENT_FLAG_MOUNTED);
 				}
@@ -3154,7 +3179,7 @@ public:
 						!Q_stricmp(pEnt->classname, "team_CTF_blueflag"))
 					{
 						int iFlagEntNum = pEnt - g_entities;
-						for(int i = 0; i < g_maxclients.integer; ++i)
+						for(int i = 0; i < g_maxclients.integer && i < MAX_CLIENTS; ++i)
 						{
 							if(g_entities[i].client && g_entities[i].client->flagParent == iFlagEntNum)
 							{
@@ -3171,7 +3196,7 @@ public:
 					{
 						if(pEnt->r.ownerNum != pEnt->s.number)
 						{
-							gentity_t *pOwner = &g_entities[pEnt->r.ownerNum];
+							gentity_t *pOwner = INDEXENT(pEnt->r.ownerNum);
 							if(pOwner && pOwner->active && pOwner->client && pOwner->s.eFlags & EF_MG42_ACTIVE)
 								owner = HandleFromEntity(pOwner);
 						}
@@ -3180,8 +3205,7 @@ public:
 				}
 			default:
 				// -1 means theres no owner.
-				if(pEnt->r.ownerNum < MAX_GENTITIES)
-					owner =HandleFromEntity(&g_entities[pEnt->r.ownerNum]);
+				owner = HandleFromEntity(INDEXENT(pEnt->r.ownerNum));
 			}
 		}
 		return owner;
@@ -3686,15 +3710,14 @@ public:
 
 	void GetPlayerInfo(obPlayerInfo &info)
 	{
-		info.m_AvailableTeams |= (1<<ET_TEAM_ALLIES);
-		info.m_AvailableTeams |= (1<<ET_TEAM_AXIS);
-
-		info.m_MaxPlayers = level.maxclients;
-
-
+		// The caller may reuse this structure after disconnects or map changes.
+		info = obPlayerInfo();
+		info.m_AvailableTeams = (1<<ET_TEAM_ALLIES) | (1<<ET_TEAM_AXIS);
+		info.m_MaxPlayers = std::clamp(level.maxclients, 0,
+			(std::min)(MAX_CLIENTS, static_cast<int>(obPlayerInfo::MaxPlayers)));
 		GameEntity ge;
 
-		for( int i = 0; i < g_maxclients.integer; ++i )
+		for( int i = 0; i < info.m_MaxPlayers && i < g_maxclients.integer; ++i )
 		{
 			if(!g_entities[i].inuse)
 				continue;
@@ -4241,8 +4264,8 @@ public:
 				if(pMsg)
 				{
 					gentity_t *pGunEntity = EntityFromHandle(pMsg->m_MG42Entity);
-					if(pGunEntity && pGunEntity->inuse && (pGunEntity->r.ownerNum < level.maxclients))
-						pMsg->m_MountedEntity = HandleFromEntity(&g_entities[pGunEntity->r.ownerNum]);
+					if(pGunEntity && pGunEntity->inuse && (pGunEntity->r.ownerNum >= 0 && pGunEntity->r.ownerNum < level.maxclients && pGunEntity->r.ownerNum < MAX_CLIENTS))
+						pMsg->m_MountedEntity = HandleFromEntity(INDEXENT(pGunEntity->r.ownerNum));
 					else
 						pMsg->m_MountedEntity.Reset();
 				}
@@ -4677,26 +4700,30 @@ public:
 			}
 		case ET_MSG_FIRETEAM_INFO:
 			{
+				OB_GETMSG(ET_FireTeamInfo);
+				if(!pMsg) break;
+				*pMsg = ET_FireTeamInfo();
 				if(pEnt && pEnt->client)
 				{
-					OB_GETMSG(ET_FireTeamInfo);
 					fireteamData_t* ft = 0;
-					if(G_IsOnFireteam(pEnt-g_entities, &ft))
+					if(G_IsOnFireteam(pEnt-g_entities, &ft) && ft)
 					{
 						pMsg->m_FireTeamNum = ft->ident;
-						pMsg->m_Leader = HandleFromEntity(&g_entities[(int)ft->joinOrder[0]]);
+						const int leader = static_cast<int>(ft->joinOrder[0]);
+						if(leader >= 0 && leader < MAX_CLIENTS && leader < level.maxclients)
+							pMsg->m_Leader = HandleFromEntity(INDEXENT(leader));
 						pMsg->m_InFireTeam = True;
 
 						int mbrnum = 0;
-						for(int i = 0; i < g_maxclients.integer; ++i)
+						for(int i = 0; i < g_maxclients.integer && i < MAX_CLIENTS &&
+							mbrnum < ET_FireTeamInfo::MaxMembers; ++i)
 						{
-							pMsg->m_Members[mbrnum].Reset();
-							if(ft->joinOrder[i] != -1)
-							{
-								GameEntity ge = HandleFromEntity(&g_entities[(int)ft->joinOrder[i]]);
-								if(ge.IsValid())
-									pMsg->m_Members[mbrnum++] = ge;
-							}
+							const int member = static_cast<int>(ft->joinOrder[i]);
+							if(member < 0 || member >= MAX_CLIENTS || member >= level.maxclients)
+								continue;
+							GameEntity ge = HandleFromEntity(INDEXENT(member));
+							if(ge.IsValid())
+								pMsg->m_Members[mbrnum++] = ge;
 						}
 					}
 				}
@@ -4848,7 +4875,7 @@ public:
 		}
 		else
 		{
-			memset(&_aabb, 0, sizeof(AABB));
+			_aabb = AABB{};
 		}
 	}
 
@@ -4997,6 +5024,7 @@ public:
 
 void Bot_Interface_InitHandles()
 {
+    pendingEntityCount = 0;
 	for(int i = 0; i < MAX_GENTITIES; ++i)
 	{
 		m_EntityHandles[i].m_HandleSerial = 1;
@@ -5230,14 +5258,14 @@ void Bot_Interface_Update()
 		}
 
 		//////////////////////////////////////////////////////////////////////////
-		// Register any pending entity updates.
-		for(int i = 0; i < MAX_GENTITIES; ++i)
+		// Register pending updates in the same entity order as before.
+		for(int i = 0; pendingEntityCount > 0 && i < MAX_GENTITIES; ++i)
 		{
 			if(m_EntityHandles[i].m_NewEntity && g_entities[i].inuse)
 			{
 				if(g_entities[i].think != script_mover_spawn)
 				{
-					m_EntityHandles[i].m_NewEntity = false;
+					SetPendingEntity(i, false);
 					Bot_Event_EntityCreated(&g_entities[i]);
 				}
 			}
@@ -5309,44 +5337,14 @@ const char *_GetEntityName(gentity_t *_ent)
 		Q_CleanStr(name);
 		if ( name )
 		{
-			char undschar[] = { '-', '\0' };
-			char skipchar[] = { '[', ']', '#', '!', '*', '`',
-				'^', '&', '<', '>', '+', '=', '|', '\'', '%',
-				'.', ':', '/', '(', ')', '\0' };
-			char *curchar = NULL;
-			char *tmp = NULL;
-			char *tmpdst = NULL;
-			tmp = name;
-			tmpdst = name;
-
-			while ( *tmp )
+			const char *skip = "[]#!*`^&<>+=|'%.:/()";
+			char *dst = name;
+			for(const char *src = name; *src; ++src)
 			{
-				curchar = undschar;
-				while ( *curchar )
-				{
-					if ( *tmp == *curchar )
-					{
-						*tmp = '_';
-						break;
-					}
-					curchar++;
-				}
-				curchar = skipchar;
-				while ( *curchar )
-				{
-					if ( *tmp == *curchar )
-					{
-						tmp++;
-						break;
-					}
-					curchar++;
-				}
-				*tmpdst = *tmp;
-				tmp++;
-				tmpdst++;
+				if(strchr(skip, *src)) continue;
+				*dst++ = *src == '-' ? '_' : *src;
 			}
-
-			*tmpdst = '\0';
+			*dst = '\0';
 
 			if ( !Q_stricmpn( "the ", name, 4 ) )
 				return name + 4;
@@ -5852,7 +5850,7 @@ void Bot_Queue_EntityCreated(gentity_t *pEnt)
 	{
 		const int iEntNum = (int)(pEnt - g_entities);
 		if(ValidEntityIndex(iEntNum))
-			m_EntityHandles[iEntNum].m_NewEntity = true;
+			SetPendingEntity(iEntNum, true);
 	}
 }
 
@@ -5862,7 +5860,7 @@ void Bot_ClearPendingEntityCreation(gentity_t *pEnt)
 	{
 		const int iEntNum = pEnt - g_entities;
 		if(iEntNum >= 0 && iEntNum < MAX_GENTITIES)
-			m_EntityHandles[iEntNum].m_NewEntity = false;
+			SetPendingEntity(iEntNum, false);
 	}
 }
 
@@ -5879,7 +5877,7 @@ void Bot_Event_EntityDeleted(gentity_t *pEnt)
 				g_BotFunctions.pfnSendGlobalEvent(MessageHelper(GAME_ENTITYDELETED, &d, sizeof(d)));
 			}
 			m_EntityHandles[iEntNum].m_Used = false;
-			m_EntityHandles[iEntNum].m_NewEntity = false;
+			SetPendingEntity(iEntNum, false);
 			while(++m_EntityHandles[iEntNum].m_HandleSerial==0) {}
 		}
 		for(int i = 0; i < MAX_SMOKEGREN_CACHE; ++i)

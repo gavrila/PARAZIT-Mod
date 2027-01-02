@@ -308,7 +308,7 @@ Latched settings take effect after a restart.
 | `g_parazitAIPlayerMemoryEvents` | `16` | `16` | Maximum recent game interactions stored per player in AI memory (0-32; 0 disables event history). |
 | `g_parazitAIProfanityChance` | `100` | `100` | Percentage of eligible conversational replies that must contain profanity when the unified mode is enabled (0-100; default 100). At 100 every eligible scoped reply contains at least one appropriate localized swear word. Range: 0-100. Dependencies: g_parazitAIProfanityMode > 0 and scope bits. |
 | `g_parazitAIProfanityLevel` | `-1` | `4` | Explicit 4.2.0 vulgarity level: 0 CLEAN, 1 MILD, 2 VULGAR, 3 HEAVY, 4 EXTREME; -1 inherits legacy g_parazitAIProfanityMode without reinterpreting old values (new full-word catalog). |
-| `g_parazitAIProfanityMode` | `0` | `0` | Unified profanity mode for g_parazitAIProfanityScope systems (0 disabled/clean default, 1 mild, 2 strong, 3 mixed mild and strong). Range: 0-3. Backward compatibility: mode 0 leaves legacy g_parazitFunnyBotProfanity behavior untouched; opt in by setting 1-3. Performance: deterministic local text only, no extra LLM call. |
+| `g_parazitAIProfanityMode` | `0` | `2` | Unified profanity mode for g_parazitAIProfanityScope systems (0 disabled/clean default, 1 mild, 2 strong, 3 mixed mild and strong). Range: 0-3. Backward compatibility: mode 0 leaves legacy g_parazitFunnyBotProfanity behavior untouched; opt in by setting 1-3. Performance: deterministic local text only, no extra LLM call. |
 | `g_parazitAIProfanityScope` | `127` | `127` | Bitmask selecting systems for unified profanity: 1 classic Funny Bot, 2 AI bot conversations, 4 AI Commentator, 8 AI Assistant/player questions, 16 kill/death/revenge/emotional reactions, 32 tactical/objective commentary, 64 end-game/intermission; 127 all (default). Range: 0-127. Dependencies: g_parazitAIProfanityMode. Literal commands, CVAR names, URLs and factual values are preserved. |
 | `g_parazitAIProfile` | `0` | `1` | Enable local-only bot profile summaries in server status and intermission (0 off, 1 on). |
 | `g_parazitAIRageMode` | `0` | `0` | Chance percentage to force aggressive/raging style flavor (0-100; default 0 off). Range: 0-100. Dependencies: g_parazitAIPersonalities. Never disconnects players or removes bots. Performance: local only. |
@@ -358,6 +358,7 @@ Latched settings take effect after a restart.
 | `g_parazitDiscordRateLimitMs` | `1200` | `1200` | Minimum milliseconds between Discord webhook requests (250-60000). |
 | `g_parazitDiscordThreadName` | `empty` | `empty` | Optional forum-channel thread name; non-empty adds thread_name to webhook payloads (max 100 characters). |
 | `g_parazitDiscordWebhook` | `empty` | `server-private.cfg` | Private Discord webhook URL. Leave empty in the public template; set only in server-private.cfg. |
+| `g_parazitDownloadFpsCap` | `500` | `500` |  |
 | `g_parazitDynamicDeaths` | `0` | `1` | Enable optional context-aware death animations using existing stock animations (0: off, 1: on). Off by default; custom models without a matching animation keep stock selection. |
 | `g_parazitEloK` | `32` | `32` | ELO K-factor (1-128). |
 | `g_parazitEventLog` | `0` | `0` | Append structured event records to parazit-events.jsonl (0 off, 1 on). |
@@ -375,11 +376,11 @@ Latched settings take effect after a restart.
 | `g_parazitFunnyBotCommandInterval` | `15000` | `15000` | Global Funny command interval in milliseconds (1000-120000). |
 | `g_parazitFunnyBotCommands` | `1` | `1` | Allow bots to use safe public Funny commands from commands.db (0 off, 1 on); admin commands are never executed. |
 | `g_parazitFunnyBotConversation` | `1` | `1` | Enable short 2-3 line Funny Bot conversations (0 off, 1 on). |
-| `g_parazitFunnyBotConversationChance` | `15` | `15` | Conversation trigger chance 0-100 percent. |
-| `g_parazitFunnyBotConversationDelay` | `2500` | `2500` | Delay between conversation lines in milliseconds (500-30000). |
+| `g_parazitFunnyBotConversationChance` | `15` | `14` | Conversation trigger chance 0-100 percent. |
+| `g_parazitFunnyBotConversationDelay` | `2500` | `2750` | Delay between conversation lines in milliseconds (500-30000). |
 | `g_parazitFunnyBotDebug` | `0` | `0` | Funny Bot AI diagnostics: 0 off, 1 events and executed actions, 2 detailed probabilities, timers and skip reasons. Live status: parazit_funnybot_status. |
 | `g_parazitFunnyBotEmotions` | `1` | `1` | Enable bot emotions (Neutral/Angry/Happy/Sad/Scared/Cocky) influencing reaction chance and occasional message category (0 off, 1 on); requires memory enabled. |
-| `g_parazitFunnyBotGlobalInterval` | `5000` | `5000` | Minimum global interval between Funny chat messages in milliseconds (0 disables, maximum 60000). |
+| `g_parazitFunnyBotGlobalInterval` | `5000` | `5500` | Minimum global interval between Funny chat messages in milliseconds (0 disables, maximum 60000). |
 | `g_parazitFunnyBotInterval` | `20000` | `20000` | Per-bot live chat interval in milliseconds (1000-120000); the global message interval is g_parazitFunnyBotGlobalInterval. |
 | `g_parazitFunnyBotLanguage` | `5` | `5` | Funny message language: 0 disabled, 1 English, 2 Romanian, 3 Hungarian, 4 Polish, 5 mixed languages with balanced selection. |
 | `g_parazitFunnyBotMaxMessagesPerMinute` | `12` | `12` | Sliding one-minute cap on Funny messages (0 disables, 1-120; default 12). |
@@ -390,7 +391,7 @@ Latched settings take effect after a restart.
 | `g_parazitFunnyBotPlayDead` | `1` | `1` | Allow bots to use the native Play Dead emote when g_playDead is enabled (0 off, 1 on). |
 | `g_parazitFunnyBotPlayDeadChance` | `15` | `15` | Bot Play Dead trigger chance 0-100 percent. |
 | `g_parazitFunnyBotProfanity` | `3` | `3` | Profanity filter: 0 clean only, 1 clean+mild, 2 clean+mild+strong, 3 mixed clean and obscene controlled by g_parazitFunnyBotProfanityChance. |
-| `g_parazitFunnyBotProfanityChance` | `50` | `50` | Percentage of obscene messages in profanity mode 3 (0-100; 0 clean only, 100 obscene only). |
+| `g_parazitFunnyBotProfanityChance` | `50` | `100` | Percentage of obscene messages in profanity mode 3 (0-100; 0 clean only, 100 obscene only). |
 | `g_parazitFunnyBotRotation` | `1` | `1` | Shuffle bag message rotation: 1 no repeats until eligible pool exhausted, 0 random selection. |
 | `g_parazitFunnyBots` | `0` | `63` | Optional Funny Bot AI flags: 1 intermission recap, 2 live chat, 4 idle hop, 8 personalities, 16 gestures/panic/play-dead, 32 public custom commands and sounds. 0 disables all; combine flags (63 all). Requires commands.db and external z_prz_2027_sound.pk3 for public audio. |
 | `g_parazitFunnyBotSoundChance` | `30` | `30` | Funny sound trigger chance 0-100 percent. |
@@ -659,26 +660,13 @@ Latched settings take effect after a restart.
 
 | CVAR | Shipped value | Description |
 | --- | --- | --- |
+| `lua_allowedmodules` | `empty` |  |
+| `lua_modules` | `empty` | Space-separated Lua scripts. Native Antirush runs independently of Lua. |
 | `g_parazitbackupinterval` | `0` |  |
 | `g_parazitbackupretention` | `7` |  |
-| `g_parazitreconnectwindow` | `120` |  |
 | `g_parazitbalancecountbots` | `0` |  |
-| `g_parazitbalancethreshold` | `2` |  |
-| `g_parazitteambalance` | `2` |  |
 | `g_parazitbalanceskill` | `1` |  |
-| `g_parazitrotation` | `0` |  |
-| `g_parazitrotationhours` | `empty` |  |
-| `g_parazitrotationlargemaps` | `empty` |  |
-| `g_parazitrotationlimits` | `empty` |  |
-| `g_parazitrotationminage` | `3` |  |
-| `g_parazitrotationpopularity` | `1` |  |
-| `g_parazitrotationsmallmaps` | `empty` |  |
-| `g_parazitrotationthreshold` | `12` |  |
-| `g_parazitrotationweights` | `empty` |  |
-| `g_parazitrankstep` | `100` |  |
-| `g_parazitpersistentstats` | `1` |  |
-| `g_parazitdailygoal` | `10` |  |
-| `g_parazitweeklygoal` | `40` |  |
+| `g_parazitbalancethreshold` | `2` |  |
 | `g_parazitbotdifficulty` | `0` |  |
 | `g_parazitbotmaps` | `empty` |  |
 | `g_parazitbotreserve` | `2` |  |
@@ -692,12 +680,25 @@ Latched settings take effect after a restart.
 | `g_parazitmapvoterandom` | `1` |  |
 | `g_parazitmapvoteresulttime` | `4` |  |
 | `g_parazitmapvotetime` | `25` |  |
+| `g_parazitpersistentstats` | `1` |  |
+| `g_parazitreconnectwindow` | `120` |  |
+| `g_parazitrotation` | `0` |  |
 | `g_parazitrotationfiltervotes` | `1` |  |
+| `g_parazitrotationhours` | `empty` |  |
+| `g_parazitrotationlargemaps` | `empty` |  |
+| `g_parazitrotationlimits` | `empty` |  |
+| `g_parazitrotationminage` | `3` |  |
+| `g_parazitrotationpopularity` | `1` |  |
+| `g_parazitrotationsmallmaps` | `empty` |  |
+| `g_parazitrotationthreshold` | `12` |  |
+| `g_parazitrotationweights` | `empty` |  |
+| `g_parazitteambalance` | `2` |  |
+| `g_parazitdailygoal` | `10` |  |
+| `g_parazitrankstep` | `100` |  |
+| `g_parazitweeklygoal` | `40` |  |
 | `g_banner1` | `^1PA^3RAZ^4IT^2-^4CLAN ^7PARAZIT-MOD ^0\| ^2WELCOME TO ^1WWW.^3PARAZIT^4.RO` |  |
 | `g_banner2` | `^3PLAY THE OBJECTIVE ^0\| ^7TEAMWORK WINS MATCHES ^0\| ^2NO SPAWNKILL` |  |
 | `g_banner3` | `^2PERSISTENT XP SAVE ^0\| ^7101 MAPS ^0& ^310 CUSTOM CAMPAIGNS` |  |
 | `g_banner4` | `^1CHEATS & SCRIPTS STRICTLY FORBIDDEN ^0\| ^7FAIR PLAY ONLY` |  |
 | `g_banner5` | `^7JOIN OUR COMMUNITY & DOWNLOADS AT ^3WWW.PARAZIT.RO` |  |
 | `g_banner6` | `^2USE ^3/VOTE ^2OR PRESS ^3ESC ^2FOR ^1PA^3RAZ^4IT ^7OPTIONS & RULES` |  |
-| `lua_allowedmodules` | `empty` |  |
-| `lua_modules` | `empty` | Space-separated Lua scripts. Native Antirush runs independently of Lua. |

@@ -219,190 +219,25 @@ const char* CG_LoadPanel_GameTypeName( gametype_t gt ) {
 	return "Invalid";
 }
 
+#include "parazit_briefing.inc"
+
 void CG_DrawConnectScreen( qboolean interactive, qboolean forcerefresh ) {
-	static qboolean inside = qfalse;
-	char buffer[1024];
-
-	bg_loadscreeninteractive = interactive;
-
-	if( !DC ) {
-		return;
-	}
-
-	if( inside ) {
-		return;
-	}
-
-	inside = qtrue;
-
-	if( !bg_loadscreeninited ) {
-		trap_Cvar_Set( "ui_connecting", "0" );
-
-		DC->registerFont( "ariblk", 27, &bg_loadscreenfont1 );
-		DC->registerFont( "courbd", 30, &bg_loadscreenfont2 );
-
-		bg_axispin =	DC->registerShaderNoMip( "gfx/loading/pin_axis" );
-		bg_alliedpin =	DC->registerShaderNoMip( "gfx/loading/pin_allied" );
-		bg_neutralpin =	DC->registerShaderNoMip( "gfx/loading/pin_neutral" );
-		bg_pin =		DC->registerShaderNoMip( "gfx/loading/pin_shot" );
-				
-
-		bg_filter_pb =	DC->registerShaderNoMip( "ui/assets/filter_pb" );
-		bg_filter_ff =	DC->registerShaderNoMip( "ui/assets/filter_ff" );
-		bg_filter_hw =	DC->registerShaderNoMip( "ui/assets/filter_weap" );
-		bg_filter_lv =	DC->registerShaderNoMip( "ui/assets/filter_lives" );
-		bg_filter_al =	DC->registerShaderNoMip( "ui/assets/filter_antilag" );
-		bg_filter_bt =	DC->registerShaderNoMip( "ui/assets/filter_balance" );
-
-
-		bg_mappic =		0;
-
-		BG_PanelButtonsSetup( loadpanelButtons );
-		C_PanelButtonsSetup( loadpanelButtons, cgs.wideXoffset );  // widescreen offset
-
-		bg_loadscreeninited = qtrue;
-	}
-
-	// Black out the background (use full widescreen width)
-	CG_FillRect( -10, -10, Ccg_WideX(SCREEN_WIDTH) + 20, 490, colorBlack );
-
-	BG_PanelButtonsRender( loadpanelButtons );
-
-	if( interactive ) {
-		DC->drawHandlePic( DC->cursorx, DC->cursory, 32, 32, DC->Assets.cursor );
-	}
-
-	DC->getConfigString( CS_SERVERINFO, buffer, sizeof( buffer ) );
-	if( *buffer ) {
-		const char *str;
-		qboolean enabled = qfalse;
-		float x, y;
-		int i;
-//		vec4_t clr1 = { 41/255.f,	51/255.f,	43/255.f,	204/255.f };
-//		vec4_t clr2 = { 0.f,		0.f,		0.f,		225/255.f };
-		vec4_t clr3 = { 1.f,		1.f,		1.f,		.6f };
-
-/*		CG_FillRect( 8, 8, 230, 16, clr1 );
-		CG_DrawRect_FixedBorder( 8, 8, 230, 16, 1, colorMdGrey );
-
-		CG_FillRect( 8, 23, 230, 210, clr2 );
-		CG_DrawRect_FixedBorder( 8, 23, 230, 216, 1, colorMdGrey );*/
-
-		y = 322;
-		CG_Text_Paint_Centred_Ext( 540 + cgs.wideXoffset, y, 0.22f, 0.22f, clr3, PARAZIT_titlex, 0, 0, 0, &bg_loadscreenfont1 );
-		
-		y = 340;
-		str = Info_ValueForKey( buffer, "sv_hostname" );
-		CG_Text_Paint_Centred_Ext( 540 + cgs.wideXoffset, y, 0.2f, 0.2f, colorWhite, str && *str ? str : "ETHost", 0, 26, 0, &bg_loadscreenfont2 );
-		
-		
-		y += 14;
-		for( i = 0; i < MAX_MOTDLINES; i++) {
-			str = CG_ConfigString( CS_CUSTMOTD + i );
-			if( !str || !*str ) {
-				break;
-			}
-
-			CG_Text_Paint_Centred_Ext( 540 + cgs.wideXoffset, y, 0.2f, 0.2f, colorWhite, str, 0, 26, 0, &bg_loadscreenfont2 );
-
-			y += 10;
-		}
-
-		// Reserve the last line between the MOTD and the filter icons.
-		str = Info_ValueForKey( buffer, "URL" );
-		if (str && *str) {
-			char website[64];
-			Q_strncpyz(website, str, sizeof(website));
-			Q_CleanStr(website);
-			size_t length = strlen(website);
-			while (length && CG_Text_Width_Ext(website, 0.18f, 0, &bg_loadscreenfont2) > 176)
-				website[--length] = 0;
-			CG_Text_Paint_Centred_Ext(540 + cgs.wideXoffset, 414, 0.18f, 0.18f, clr3, website, 0, 0, 0, &bg_loadscreenfont2);
-		}
-
-		y = 417;
-
-		str = Info_ValueForKey( buffer, "g_friendlyfire" );
-		if( str && *str && atoi( str ) ) {
-			x = 461 + cgs.wideXoffset;
-			CG_DrawPic( x, y, 16, 16, bg_filter_ff );
-		}
-
-		if( atoi( Info_ValueForKey( buffer, "g_gametype" ) ) != GT_WOLF_LMS ) {
-			str = Info_ValueForKey( buffer, "g_alliedmaxlives" );
-			if( str && *str && atoi( str ) ) {
-				enabled = qtrue;
-			} else {
-				str = Info_ValueForKey( buffer, "g_axismaxlives" );
-				if( str && *str && atoi( str ) ) {
-					enabled = qtrue;
-				} else {
-					str = Info_ValueForKey( buffer, "g_maxlives" );
-					if( str && *str && atoi( str ) ) {
-						enabled = qtrue;
-					}
-				}
-			}
-		}
-
-		if( enabled ) {
-			x = 489 + cgs.wideXoffset;
-			CG_DrawPic( x, y, 16, 16, bg_filter_lv );
-		}
-		
-		str = Info_ValueForKey( buffer, "sv_punkbuster" );
-		if( str && *str && atoi( str ) ) {
-			x = 518 + cgs.wideXoffset;
-			CG_DrawPic( x, y, 16, 16, bg_filter_pb );
-		}
-
-		str = Info_ValueForKey( buffer, "g_heavyWeaponRestriction" );
-		if( str && *str && atoi( str ) != 100 ) {
-			x = 546 + cgs.wideXoffset;
-			CG_DrawPic( x, y, 16, 16, bg_filter_hw );
-		}
-
-		str = Info_ValueForKey( buffer, "g_antilag" );
-		if( str && *str && atoi( str ) ) {
-			x = 575 + cgs.wideXoffset;
-			CG_DrawPic( x, y, 16, 16, bg_filter_al );
-		}
-
-		str = Info_ValueForKey( buffer, "g_balancedteams" );
-		if( str && *str && atoi( str ) ) {
-			x = 604 + cgs.wideXoffset;
-			CG_DrawPic( x, y, 16, 16, bg_filter_bt );
-		}
-	}
-
-	if( *cgs.rawmapname ) {
-		float x;
-		
-		if( !bg_mappic ) {
-			bg_mappic = DC->registerShaderNoMip( va( "levelshots/%s", cgs.rawmapname ) );
-
-			if( !bg_mappic ) {
-				bg_mappic = DC->registerShaderNoMip( "levelshots/unknownmap" );	
-			}
-		}
-
-		x = 16 + cgs.wideXoffset + 1;
-		trap_R_SetColor( colorBlack );
-		CG_DrawPic( x, 2+1, 192, 144, bg_mappic );
-
-		trap_R_SetColor( NULL );
-		x = 16 + cgs.wideXoffset;
-		CG_DrawPic( x, 2, 192, 144, bg_mappic );
-
-		x = 16 + cgs.wideXoffset + 80;
-		CG_DrawPic( x, 2+6, 20, 20, bg_pin );
-	}
-
-	if( forcerefresh ) {
-		DC->updateScreen();
-	}
-
-	inside = qfalse;
+    static qboolean inside = qfalse;
+    bg_loadscreeninteractive=interactive;
+    if(!DC || inside) return;
+    inside=qtrue;
+    if(!bg_loadscreeninited) {
+        trap_Cvar_Set("ui_connecting","0");
+        DC->registerFont("ariblk",27,&bg_loadscreenfont1);
+        DC->registerFont("courbd",30,&bg_loadscreenfont2);
+        BriefRegister();
+        bg_loadscreeninited=qtrue;
+    }
+    // Exclusive renderer, including missing-art fallback. Never paint the
+    // old panel buttons, MOTD, filters, map pins or cursor over the dossier.
+    BriefDraw();
+    if(forcerefresh) DC->updateScreen();
+    inside=qfalse;
 }
 
 void CG_LoadPanel_RenderLoadingBar( panel_button_t* button ) {
@@ -535,9 +370,8 @@ void CG_LoadPanel_RenderMissionDescriptionText( panel_button_t* button ) {
 }
 
 void CG_LoadPanel_KeyHandling( int key, qboolean down ) {
-	if( BG_PanelButtonsKeyEvent( key, down, loadpanelButtons ) ) {
-		return;
-	}
+    // Loading dossier has no interactive legacy controls.
+    (void)key; (void)down;
 }
 
 qboolean CG_LoadPanel_ContinueButtonKeyDown( panel_button_t* button, int key ) {

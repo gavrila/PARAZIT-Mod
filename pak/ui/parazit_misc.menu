@@ -50,6 +50,9 @@ menuDef {
 	MULTI( LEFT_X+2, 224, (SUBWINDOW_WIDTH)-4, 10, "^7Antilag:",             .2, 8, "cg_delag",             cvarFloatList { "^1Opt-Out" 0 "^dEnabled" 1 }, "Server will delag your shots" )
 	MULTI( LEFT_X+2, 236, (SUBWINDOW_WIDTH)-4, 10, "^7Optimized Prediction:", .2, 8, "cg_optimizeprediction", cvarFloatList { "^1Off" 0 "^dOn" 1 }, "Use Unlagged Optimized Prediction" )
 
+    SUBWINDOW( LEFT_X, 256, (SUBWINDOW_WIDTH), 40, "^oHTTP DOWNLOADS" )
+    MULTI( LEFT_X+2, 272, (SUBWINDOW_WIDTH)-4, 10, "^7Download Boost:", .2, 8, "cg_downloadBoost", cvarFloatList { "^1Off" 0 "^d250 FPS" 1 "^d500 FPS" 2 }, "Temporarily raise capped FPS during HTTP downloads; restores original value" )
+
 	// RECHTE SPALTE //
 
 	// Connection
