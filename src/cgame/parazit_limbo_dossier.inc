@@ -267,14 +267,7 @@ static panel_button_t **PrzDossierLayout() {
         BG_PanelButtons_SetFocusButton(NULL);
         przLimboActive=active;
     }
-    przClassArt=trap_R_RegisterShaderNoMip("gfx/parazit/briefing/classes.jpg");
-    przPreview=0;
-    if(parazit_briefing::SafeMap(cgs.rawmapname))
-        przPreview=parazit_briefing::RegisterPreview(cgs.rawmapname,[](const char *name){return trap_R_RegisterShaderNoMip(name);});
-    if(!przPreview) przPreview=parazit_briefing::RegisterUnknownPreview([](const char *name){return trap_R_RegisterShaderNoMip(name);});
-    przScroll=przScrollMax=0; przScrollPage=przScrollTeam=-1;
-    przObjective=objectivePanelText; przObjective.onKeyDown=PrzObjectiveClick;
-    przLayer=plusButton; przLayer.onKeyDown=PrzLayerClick; przLayer.onKeyUp=NULL;
+    // Asset registration and briefing state initialization belong to Init.
     for(int i=0;limboPanelButtons[i];++i) przLimboSaved[i].button->rect=przLimboSaved[i].rect;
     if(!active) return limboPanelButtons;
     const float o=cgs.wideXoffset;
