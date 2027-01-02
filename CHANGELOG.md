@@ -125,6 +125,12 @@
 - Regenerate the compiled defaults, public CVAR references, version ordering,
   audit report and AI knowledge include for exact-candidate CI.
 
+### Removed
+
+- Remove the inherited Jaymod credits UI: drop `ui/credits_jaymod.menu`,
+  `ui/assets/jaymod.tga` and their `ui/menus.txt` load entry so the dead Jaymod
+  credits screen is no longer parsed or reachable from the main menu.
+
 ## 4.2.0 (Stable; live validation waived by maintainer)
 
 ### Added
