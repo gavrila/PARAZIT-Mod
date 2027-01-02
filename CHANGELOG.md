@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Suppress the spurious "Connection Interrupted" overlay at match start: a brief server hitch while spawning bots/entities no longer stops the snapshot tracker; the disconnect overlay now requires a genuinely stalled or unacknowledged command stream for five seconds instead of one.
+
 - Count Linux Omni-Bot bridge and service/SQLite fixtures as explicit unittest cases, use the active Python interpreter for levelshot validation, and reconcile public CVAR counts in the generated audit. Record the pinned Xmod interface lineage without clearing unresolved third-party license rights.
 
 - Localize the extended Funny Bot level-opener emphasis so a non-English bot

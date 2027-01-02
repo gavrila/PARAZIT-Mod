@@ -260,10 +260,17 @@ require(
     "slobozi-m-as pe mormantul mamei tale",
     absent=("ma-sa", "ma-sii", "ma-ta", "ma-tii", "'ă'", "'ș'", "'ț'", "'â'", "'î'"),
 )
+require(
+    "client 'Connection Interrupted' waits for a multi-second snapshot stall",
+    "src/cgame/cg_draw.cpp",
+    "DISCONNECT_STALL_MS = 5000u",
+    "snapshotStalled = now - cg.parazitSnapshotArrival >= DISCONNECT_STALL_MS",
+    absent=("now - cg.parazitSnapshotArrival >= 1000u",),
+)
 
 class StabilityAuditTest(unittest.TestCase):
     def test_source_guards(self):
-        self.assertGreaterEqual(len(checks), 37)
+        self.assertGreaterEqual(len(checks), 38)
 
 
 if __name__ == "__main__":

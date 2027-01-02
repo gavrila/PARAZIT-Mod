@@ -1532,11 +1532,16 @@ static void CG_DrawDisconnect( void ) {
 	int			w;  // bk010215 - FIXME char message[1024];
 
     if (!cg.snap || cg.demoPlayback || cg_paused.integer || cg.serverRespawning) return;
+    // A server hitch at map start/restart (bot spawn, entity init, GC) can legitimately
+    // pause snapshots for a couple of seconds without dropping the connection.
+    // Only flag "Connection Interrupted" after several seconds of real silence so the
+    // message never flashes during a normal warmup -> match transition.
+    constexpr unsigned DISCONNECT_STALL_MS = 5000u;
     const unsigned now = static_cast<unsigned>(trap_Milliseconds());
-    const bool snapshotStalled = now - cg.parazitSnapshotArrival >= 1000u;
+    const bool snapshotStalled = now - cg.parazitSnapshotArrival >= DISCONNECT_STALL_MS;
     cmd.serverTime = cg.parazitAcknowledgedCommand;
     if (!snapshotStalled) {
-        if (!cg.parazitTrackCommands || now - cg.parazitCommandProgress < 1000u) return;
+        if (!cg.parazitTrackCommands || now - cg.parazitCommandProgress < DISCONNECT_STALL_MS) return;
         cmdNum = trap_GetCurrentCmdNumber() - CMD_BACKUP + 1;
         if (cmdNum < 0 || !trap_GetUserCmd(cmdNum, &cmd) ||
             cmd.serverTime <= cg.parazitAcknowledgedCommand || cmd.serverTime > cg.time) return;
