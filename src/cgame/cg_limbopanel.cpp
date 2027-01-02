@@ -2502,7 +2502,10 @@ void CG_LimboPanel_RenderCounter( panel_button_t* button ) {
 	}
 }
 
+static void PrzDossierCloseWeaponList();
+
 void CG_LimboPanel_Setup( void ) {
+    PrzDossierCloseWeaponList();
 	panel_button_t* button;
 	panel_button_t** buttons = limboPanelButtons;
 	clientInfo_t* ci = &cgs.clientinfo[cg.clientNum];
@@ -2647,15 +2650,18 @@ qboolean CG_LimboPanel_Draw( void ) {
 }
 
 void CG_LimboPanel_KeyHandling( int key, qboolean down ) {
-    if (down && key == K_ESCAPE) { BG_PanelButtons_SetFocusButton(NULL); CG_EventHandling(CGAME_EVENT_NONE, qfalse); return; }
+    panel_button_t **buttons = PrzDossierLayout();
+    if (przLimboActive && PrzDossierWeaponListKey(key, down)) return;
+    if (down && key == K_ESCAPE) { PrzDossierCloseWeaponList(); BG_PanelButtons_SetFocusButton(NULL); CG_EventHandling(CGAME_EVENT_NONE, qfalse); return; }
 	int b1, b2;
-	if( BG_PanelButtonsKeyEvent( key, down, PrzDossierLayout() ) ) {
+	if( BG_PanelButtonsKeyEvent( key, down, buttons ) ) {
 		return;
 	}
 
 	if( down ) {
 		cgDC.getKeysForBinding( "openlimbomenu", &b1, &b2 );
 		if( (b1 != -1 && b1 == key) || (b2 != -1 && b2 == key)) {
+            PrzDossierCloseWeaponList();
 			CG_EventHandling( CGAME_EVENT_NONE, qfalse );
 			return;
 		}

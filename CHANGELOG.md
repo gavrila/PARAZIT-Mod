@@ -16,6 +16,8 @@
 
 ### Fixed
 
+- Restore upward weapon-card selection in the dossier Limbo: click or hold either slot and select an alternative above it, without arrow cycling. Preserve the native weapon atlas proportions, original Akimbo, and server weapon restrictions.
+
 - Keep the dossier objective scroll position between frames and input events; register its preview and class art at initialization rather than during layout.
 - Align command-map spawn hit-testing and static markers with the current rendered map rectangle; bound mission page counts and preserve the 4:3 objective camera on wide displays.
 

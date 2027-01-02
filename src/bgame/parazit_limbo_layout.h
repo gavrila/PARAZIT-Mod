@@ -14,6 +14,26 @@ struct Rect { float x,y,w,h; };
 constexpr Rect SpawnRect(float x,float y,float size) {
     return {x-size*(39.f+25.f)/128.f,y+size*(31.f-95.f)/128.f,size,size};
 }
+// Row zero is directly above the selected card. The selected index is
+// excluded from the popup, so each actual alternative is shown exactly once.
+constexpr int DropdownIndex(int count,int current,int row) {
+    return count<2 || current<0 || current>=count || row<0 || row>=count-1
+        ? -1 : row<current ? row : row+1;
+}
+constexpr Rect DropdownRow(Rect base,int count,int row,float top=24.f,float gap=2.f) {
+    if(count<2 || row<0 || row>=count-1 || base.y<=top) return {0,0,0,0};
+    const float available=(base.y-top)/(count-1)-gap;
+    const float height=available<base.h?available:base.h;
+    return height>0 ? Rect{base.x,base.y-(height+gap)*(row+1),base.w,height} : Rect{0,0,0,0};
+}
+constexpr bool Contains(Rect r,float x,float y) {
+    return r.w>0 && r.h>0 && x>=r.x && x<r.x+r.w && y>=r.y && y<r.y+r.h;
+}
+constexpr int DropdownHit(Rect base,int count,int current,float x,float y) {
+    for(int row=0; row<count-1; ++row)
+        if(Contains(DropdownRow(base,count,row),x,y)) return DropdownIndex(count,current,row);
+    return -1;
+}
 template<class Allowed>
 int NextWeapon(int count,int current,int direction,Allowed allowed) {
     if(count<=0 || (direction!=1 && direction!=-1)) return -1;

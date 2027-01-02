@@ -21,6 +21,11 @@ static panel_button_t *przButtons[sizeof(limboPanelButtons)/sizeof(limboPanelBut
 static bool przLimboReady;
 static bool przLimboActive;
 static float przRightX, przRightW;
+// Local transient popup state. Never write a selection until the user chooses
+// a row; retain the normal Limbo loadout/server command path.
+static int przWeaponPopup=-1, przWeaponPopupIndex=-1, przWeaponPopupCount=0;
+static int przWeaponPopupTeam=-1, przWeaponPopupClass=-1;
+static bool przWeaponPressed=false;
 static void PrzText(float x, float y, float scale, const char *s, vec4_t color, float maxWidth = 0.f) {
     const float w = CG_Text_Width_Ext(s, scale, 0, &cgs.media.limboFont1);
     if (maxWidth > 0.f && w > maxWidth) scale *= maxWidth / w;
@@ -54,107 +59,157 @@ static void PrzDossierCounter(panel_button_t *b) {
     const int value = CG_LimboPanel_RenderCounter_ValueForButton(b);
     PrzCenter(b->rect,b->rect.y+b->rect.h-2,.22f,va("%d",value),przCream);
 }
-// Framed, aspect-correct card from the installed game model, no new weapon assets.
-static bool PrzWeaponModel(float x,float y,float w,float h,weapon_t weapon,int variant) {
-    if(weapon<=WP_NONE || weapon>=MAX_WEAPONS || w<4 || h<4) return false;
-    if(weapon==WP_AKIMBO_COLT || weapon==WP_AKIMBO_LUGER ||
-       weapon==WP_AKIMBO_SILENCEDCOLT || weapon==WP_AKIMBO_SILENCEDLUGER) return false;
-    if(!cg_weapons[weapon].registered) CG_RegisterWeapon(weapon,qfalse);
-    auto *media=variant?CG_ArsenalWeaponMedia(variant):nullptr;
-    if(!media) media=&cg_weapons[weapon];
-    auto model=media->weaponModel[W_PU_MODEL];
-    if(!model.model) model=media->weaponModel[W_TP_MODEL];
-    if(!model.model) return false;
-    vec3_t mins,maxs;
-    trap_R_ModelBounds(model.model,mins,maxs);
-    const float horizontal=(maxs[0]-mins[0])*.5f, depth=(maxs[1]-mins[1])*.5f, vertical=(maxs[2]-mins[2])*.5f;
-    if(!(horizontal>0 && vertical>0 && horizontal<4096 && vertical<4096 && depth>=0 && depth<4096)) return false;
-    CG_AdjustFrom640(&x,&y,&w,&h);
-    if(w<4 || h<4) return false;
-    refdef_t ref{};
-    ref.x=int(x); ref.y=int(y); ref.width=int(w); ref.height=int(h);
-    ref.rdflags=RDF_NOWORLDMODEL; ref.time=cg.time;
-    AxisClear(ref.viewaxis);
-    const float tanY=.26794919f, tanX=tanY*w/h;
-    ref.fov_y=30; ref.fov_x=atanf(tanX)*360.f/M_PI;
-    refEntity_t ent{};
-    vec3_t angles={0,90,0};
-    AnglesToAxis(angles,ent.axis);
-    ent.hModel=model.model;
-    const int team=CG_LimboPanel_GetTeam();
-    ent.customSkin=model.skin[team==TEAM_AXIS?1:team==TEAM_ALLIES?2:0];
-    ent.renderfx=RF_NOSHADOW|RF_MINLIGHT;
-    ent.origin[0]=depth+max(horizontal/tanX,vertical/tanY)*1.12f+(mins[1]+maxs[1])*.5f;
-    ent.origin[1]=-(mins[0]+maxs[0])*.5f;
-    ent.origin[2]=-(mins[2]+maxs[2])*.5f;
-    ent.shaderRGBA[0]=ent.shaderRGBA[1]=ent.shaderRGBA[2]=ent.shaderRGBA[3]=255;
-    trap_R_SaveViewParms();
-    trap_R_ClearScene();
-    trap_R_AddRefEntityToScene(&ent);
-    trap_R_RenderScene(&ref);
-    trap_R_RestoreViewParms();
-    return true;
+// Reuse the installed native weapon card atlas. The W/H outputs are
+// fractions of the classic 140x42 artwork area, NOT the image aspect ratio.
+// Preserve its wide profile and half-width single-pistol crop.
+static void PrzWeaponArtwork(const rectDef_t &r,weapon_t weapon,int variant) {
+    if(weapon<=WP_NONE || weapon>=MAX_WEAPONS || r.w<=0 || r.h<=0) return;
+    qhandle_t shader=0;
+    float w,h,s0,t0,s1,t1;
+    CG_LimboPanel_GetWeaponCardIconData(weapon,&shader,&w,&h,&s0,&t0,&s1,&t1);
+    if(variant) {
+        const auto *media=CG_ArsenalWeaponMedia(variant);
+        if(media && (media->arsenalLimboCard || media->weaponIcon[0])) {
+            shader=media->arsenalLimboCard?media->arsenalLimboCard:media->weaponIcon[0];
+            s0=t0=0.f; s1=t1=w=h=1.f;
+        }
+    }
+    if(!shader) {
+        if(!cg_weapons[weapon].registered) CG_RegisterWeapon(weapon,qfalse);
+        shader=cg_weapons[weapon].weaponIcon[0];
+        s0=t0=0.f; s1=t1=w=h=1.f;
+    }
+    if(!shader) return;
+    const float aspect=(140.f/42.f)*w/max(h,.01f);
+    const float iw=min(r.w,r.h*aspect), ih=iw/aspect;
+    trap_R_SetColor(NULL);
+    CG_DrawPicST(r.x+(r.w-iw)*.5f,r.y+(r.h-ih)*.5f,iw,ih,s0,t0,s1,t1,shader);
+}
+static int PrzWeaponIndex(int slot) {
+    return slot?cgs.ccSelectedWeapon:cgs.ccSelectedWeapon2;
+}
+static bool PrzWeaponAvailable(int slot,int index) {
+    const weapon_t weapon=CG_LimboPanel_GetWeaponForNumber(index,slot,qtrue);
+    return weapon!=WP_NONE && (!slot || !CG_LimboPanel_WeaponIsDisabled(index)) &&
+        !CG_LimboPanel_RealWeaponIsDisabled(weapon);
+}
+static void PrzDossierCloseWeaponList() {
+    przWeaponPopup=przWeaponPopupIndex=-1;
+    przWeaponPopupCount=0; przWeaponPressed=false;
+}
+static panel_button_t *PrzWeaponButton(int slot) {
+    return slot?&przPrimary:&przSecondary;
+}
+static bool PrzWeaponListValid() {
+    return przWeaponPopup>=0 && przWeaponPopupTeam==CG_LimboPanel_GetTeam() &&
+        przWeaponPopupClass==CG_LimboPanel_GetClass() &&
+        przWeaponPopupCount==CG_LimboPanel_WeaponCount_ForSlot(przWeaponPopup) &&
+        przWeaponPopupIndex==PrzWeaponIndex(przWeaponPopup) &&
+        przWeaponPopupCount>1;
+}
+static parazit_limbo::Rect PrzWeaponPopupBase() {
+    const auto &r=PrzWeaponButton(przWeaponPopup)->rect;
+    return {r.x,r.y,r.w,r.h};
+}
+static const char *PrzWeaponName(weapon_t weapon,int variant) {
+    const auto *definition=BG_ArsenalDefinition(variant);
+    const auto *wt=WM_FindWeaponTypeForWeapon(weapon);
+    return definition?CG_LimboPanel_ArsenalCardName(*definition):(wt?wt->desc:"NOT AVAILABLE");
 }
 static void PrzDossierWeapon(panel_button_t *b) {
-    const rectDef_t &r=b->rect;
+    const auto &r=b->rect;
     const int slot=b->data[0];
-    const bool spectator=CG_LimboPanel_GetTeam()==TEAM_SPECTATOR;
-    const int count=spectator?0:CG_LimboPanel_WeaponCount_ForSlot(slot);
-    int index=slot?cgs.ccSelectedWeapon:cgs.ccSelectedWeapon2;
-    if (count>0 && (index<0 || index>=count || (slot && CG_LimboPanel_WeaponIsDisabled(index)))) {
+    const int count=CG_LimboPanel_GetTeam()==TEAM_SPECTATOR?0:CG_LimboPanel_WeaponCount_ForSlot(slot);
+    int index=PrzWeaponIndex(slot);
+    if(count>0 && (index<0 || index>=count || (slot && CG_LimboPanel_WeaponIsDisabled(index)))) {
         index=parazit_limbo::NextWeapon(count,count-1,1,[slot](int i){return !slot || !CG_LimboPanel_WeaponIsDisabled(i);});
         if(index>=0) CG_LimboPanel_SetSelectedWeaponNumForSlot(slot?0:1,index);
     }
+    const bool active=cgs.ccSelectedWeaponNumber==slot;
+    const bool hover=BG_CursorInRect(&b->rect);
     PrzPaperBox(r.x,r.y,r.w,r.h);
-    if(BG_CursorInRect(&b->rect)) CG_DrawRect(r.x,r.y,r.w,r.h,2.f,przGold);
-    PrzText(r.x+5,r.y+10,.17f,slot?"1  PRIMARY":"2  SECONDARY",przInk,r.w-10);
-    if (!count || index<0) { PrzText(r.x+5,r.y+24,.19f,"NOT AVAILABLE",przInk,r.w-10); return; }
-    weapon_t weap=CG_LimboPanel_GetSelectedWeaponForSlot(slot);
+    PrzBox(r.x,r.y,r.w,15,active||hover?przSelected:przOlive);
+    PrzBox(r.x+1,r.y+1,19,13,przSelected);
+    PrzText(r.x+7,r.y+11,.20f,slot?"1":"2",przCream,12);
+    if(!count || index<0) {
+        PrzCenter(r,r.y+34,.20f,"NOT AVAILABLE",przInk);
+        return;
+    }
+    const weapon_t weapon=CG_LimboPanel_GetWeaponForNumber(index,slot,qtrue);
     const int variant=CG_LimboPanel_ArsenalForCard(index,slot);
-    const auto *definition=BG_ArsenalDefinition(variant);
-    const auto *wt=WM_FindWeaponTypeForWeapon(weap);
-    const char *name=definition?CG_LimboPanel_ArsenalCardName(*definition):(wt?wt->desc:"");
-    PrzText(r.x+5,r.y+22,.23f,name,przInk,r.w-52);
-    qhandle_t shader=0;
-    float w,h,s0,t0,s1,t1;
-    CG_LimboPanel_GetWeaponCardIconData(weap,&shader,&w,&h,&s0,&t0,&s1,&t1);
-    if (definition) {
-        const auto *media=CG_ArsenalWeaponMedia(variant);
-        if (media && (media->arsenalLimboCard || media->weaponIcon[0])) {
-            shader=media->arsenalLimboCard?media->arsenalLimboCard:media->weaponIcon[0];
-            s0=t0=0.f;s1=t1=w=h=1.f;
-        }
-    }
-    const bool drawn=PrzWeaponModel(r.x+5,r.y+23,r.w-48,r.h-25,weap,variant);
-    if (!drawn && shader) {
-        const float iw=min(r.w-48,(r.h-25)*w/max(h,.01f));
-        const float ih=min(r.h-25,(r.w-48)*h/max(w,.01f));
-        CG_DrawPicST(r.x+5+(r.w-48-iw)*.5f,r.y+23+(r.h-25-ih)*.5f,iw,ih,s0,t0,s1,t1,shader);
-    }
-    PrzText(r.x+r.w-36,r.y+22,.18f,va("%d/%d",index+1,count),przInk,31);
-    if (count>1) {
-        for(int i=0;i<2;++i) {
-            rectDef_t arrow={r.x+r.w-40+i*19,r.y+r.h-19,17,15};
-            PrzBox(arrow.x,arrow.y,arrow.w,arrow.h,BG_CursorInRect(&arrow)?przSelected:przOlive);
-            PrzCenter(arrow,arrow.y+11,.20f,i?">":"<",przCream);
-        }
-    }
-    if (CG_LimboPanel_RealWeaponIsDisabled(weap)) PrzText(r.x+5,r.y+r.h-5,.18f,"UNAVAILABLE",przInk);
-    if (cgs.ccSelectedWeaponNumber==slot) CG_DrawRect(r.x,r.y,r.w,r.h,2.f,przSelected);
+    PrzText(r.x+25,r.y+11,.23f,PrzWeaponName(weapon,variant),przCream,max(10.f,r.w-60.f));
+    PrzText(r.x+r.w-30,r.y+11,.16f,va("%d/%d",index+1,count),przCream,25);
+    const bool available=PrzWeaponAvailable(slot,index);
+    PrzWeaponArtwork({r.x+7,r.y+17,r.w-14,r.h-(available?20.f:30.f)},weapon,variant);
+    if(!available) PrzCenter(r,r.y+r.h-4,.16f,"UNAVAILABLE",przInk);
+    if(active||hover) CG_DrawRect(r.x,r.y,r.w,r.h,1.5f,przSelected);
 }
 static qboolean PrzDossierWeaponClick(panel_button_t *b,int key) {
-    if ((key!=K_MOUSE1 && key!=K_MOUSE2 && key!=K_MWHEELUP && key!=K_MWHEELDOWN) || CG_LimboPanel_GetTeam()==TEAM_SPECTATOR) return qfalse;
+    if(key!=K_MOUSE1 || CG_LimboPanel_GetTeam()==TEAM_SPECTATOR) return qfalse;
     const int slot=b->data[0], count=CG_LimboPanel_WeaponCount_ForSlot(slot);
-    if (count<=0) return qtrue;
+    if(count<=0) return qtrue;
     cgs.ccSelectedWeaponNumber=slot;
-    int start=CG_LimboPanel_GetSelectedWeaponNum();
-    if (start<0 || start>=count) start=0;
-    const bool arrow=CG_LimboPanel_WeaponCount_ForSlot(slot)>1 && cgDC.cursorx>=b->rect.x+b->rect.w-40 && cgDC.cursorx<b->rect.x+b->rect.w-3 && cgDC.cursory>=b->rect.y+b->rect.h-19 && cgDC.cursory<b->rect.y+b->rect.h-4;
-    if(key==K_MOUSE1 && !arrow) { CG_LimboPanel_RequestWeaponStats(); SOUND_SELECT; return qtrue; }
-    const int delta=(key==K_MOUSE2 || key==K_MWHEELUP || (key==K_MOUSE1 && cgDC.cursorx<b->rect.x+b->rect.w-21))?-1:1;
-    const int n=parazit_limbo::NextWeapon(count,start,delta,[slot](int i){return !slot || !CG_LimboPanel_WeaponIsDisabled(i);});
-    if(n>=0 && n!=start) { CG_LimboPanel_SetSelectedWeaponNum(n); CG_LimboPanel_SendSetupMsg(qfalse); }
+    const int index=CG_LimboPanel_GetSelectedWeaponNum();
+    CG_LimboPanel_RequestWeaponStats();
+    PrzDossierCloseWeaponList();
+    if(count>1 && index>=0 && index<count) {
+        przWeaponPopup=slot; przWeaponPopupIndex=index; przWeaponPopupCount=count;
+        przWeaponPopupTeam=CG_LimboPanel_GetTeam(); przWeaponPopupClass=CG_LimboPanel_GetClass();
+        przWeaponPressed=true;
+        BG_PanelButtons_SetFocusButton(NULL);
+    }
     SOUND_SELECT;
+    return qtrue;
+}
+static void PrzDossierDrawWeaponList() {
+    if(!PrzWeaponListValid()) { PrzDossierCloseWeaponList(); return; }
+    const int slot=przWeaponPopup, count=przWeaponPopupCount;
+    const auto base=PrzWeaponPopupBase();
+    // Paint after all ordinary buttons (including the other slot and classes).
+    for(int row=count-2;row>=0;--row) {
+        const int index=parazit_limbo::DropdownIndex(count,przWeaponPopupIndex,row);
+        const auto rr=parazit_limbo::DropdownRow(base,count,row);
+        rectDef_t r={rr.x,rr.y,rr.w,rr.h};
+        if(r.h<=0) continue;
+        const weapon_t weapon=CG_LimboPanel_GetWeaponForNumber(index,slot,qtrue);
+        const int variant=CG_LimboPanel_ArsenalForCard(index,slot);
+        const bool available=PrzWeaponAvailable(slot,index), hovered=BG_CursorInRect(&r);
+        PrzPaperBox(r.x,r.y,r.w,r.h);
+        PrzBox(r.x,r.y,r.w,13,available&&hovered?przSelected:przOlive);
+        PrzText(r.x+5,r.y+10,.20f,PrzWeaponName(weapon,variant),przCream,r.w-44);
+        PrzText(r.x+r.w-31,r.y+10,.16f,va("%d/%d",index+1,count),przCream,26);
+        PrzWeaponArtwork({r.x+5,r.y+14,r.w-10,r.h-(available?16.f:25.f)},weapon,variant);
+        if(!available) PrzCenter(r,r.y+r.h-3,.15f,"UNAVAILABLE",przInk);
+        if(hovered) CG_DrawRect(r.x,r.y,r.w,r.h,1.5f,available?przSelected:przGold);
+    }
+}
+static qboolean PrzDossierWeaponListKey(int key,qboolean down) {
+    if(przWeaponPopup<0) return qfalse;
+    if(!PrzWeaponListValid()) { PrzDossierCloseWeaponList(); return qfalse; }
+    if(down && (key==K_ESCAPE || key==K_MOUSE2)) {
+        PrzDossierCloseWeaponList(); SOUND_SELECT; return qtrue;
+    }
+    if(key==K_MWHEELUP || key==K_MWHEELDOWN) return qtrue;
+    if(key!=K_MOUSE1) return qfalse;
+    const auto base=PrzWeaponPopupBase();
+    const int index=parazit_limbo::DropdownHit(base,przWeaponPopupCount,przWeaponPopupIndex,cgDC.cursorx,cgDC.cursory);
+    const bool onBase=parazit_limbo::Contains(base,cgDC.cursorx,cgDC.cursory);
+    if(down) {
+        if(index>=0) przWeaponPressed=true;
+        else { PrzDossierCloseWeaponList(); SOUND_SELECT; }
+        return qtrue; // no click-through to class, team, spawn, or deploy
+    }
+    if(!przWeaponPressed) return qtrue;
+    przWeaponPressed=false;
+    if(index>=0 && PrzWeaponAvailable(przWeaponPopup,index)) {
+        cgs.ccSelectedWeaponNumber=przWeaponPopup;
+        CG_LimboPanel_SetSelectedWeaponNum(index);
+        PrzDossierCloseWeaponList();
+        CG_LimboPanel_SendSetupMsg(qfalse);
+        SOUND_SELECT;
+    } else if(index<0 && !onBase) PrzDossierCloseWeaponList();
+    // Releasing on the selected card leaves the menu open for ordinary
+    // click-to-select; dragging to an alternative also works like classic ET.
     return qtrue;
 }
 static void PrzDossierAction(panel_button_t *b) {
@@ -241,6 +296,7 @@ static qboolean PrzLayerClick(panel_button_t *,int key) {
 }
 static void PrzDossierRect(panel_button_t *b,float x,float y,float w,float h) { b->rect={x,y,w,h}; }
 static void PrzDossierInit() {
+    PrzDossierCloseWeaponList();
     przLimboReady=true;
     przLimboCanvas=trap_R_RegisterShaderNoMip("gfx/parazit/limbo/canvas.jpg");
     przLimboLogo=trap_R_RegisterShaderNoMip("ui/przclean/logo");
@@ -264,6 +320,7 @@ static panel_button_t **PrzDossierLayout() {
     if(!przLimboReady) return limboPanelButtons;
     const bool active=cg_parazitLimboStyle.integer!=0 && przLimboCanvas!=0 && Ccg_WideX(640)>=640.f;
     if(active!=przLimboActive) {
+        PrzDossierCloseWeaponList();
         BG_PanelButtons_SetFocusButton(NULL);
         przLimboActive=active;
     }
@@ -296,8 +353,8 @@ static panel_button_t **PrzDossierLayout() {
         PrzDossierRect(classes[i],x+i*w/5,222,w/5-2,38);
         PrzDossierRect(classesN[i],x+i*w/5,261,w/5-2,12);
     }
-    PrzDossierRect(&przPrimary,x,292,w,50);
-    PrzDossierRect(&przSecondary,x,347,w,50);
+    PrzDossierRect(&przPrimary,x,290,w,53);
+    PrzDossierRect(&przSecondary,x,346,w,53);
     PrzDossierRect(&okButton,x,425,w*.5f-3,22);
     PrzDossierRect(&cancelButton,x+w*.5f+2,425,w*.5f-2,22);
     // Map and marker hit-testing share this rectangle (see cg_commandmap.cpp).
@@ -386,5 +443,6 @@ static void PrzDossierDraw(panel_button_t **buttons) {
         else if(b->onDraw==CG_LimboPanel_RenderCounter) PrzDossierCounter(b);
         else if(b->onDraw) b->onDraw(b);
     }
+    PrzDossierDrawWeaponList();
     trap_R_SetColor(NULL);
 }
