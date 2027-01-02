@@ -488,3 +488,15 @@ Remaining before Stable: tactical-icon recipient filtering (visual,
 multi-client), in-range shove confirmation, full campaign map inventory on a
 staging host with all BSPs (locally only goldrush-gals + stock maps present),
 and the Omni-Bot source-provenance license clearance. Release gate stays blocked.
+
+## Campaign inventory (2027-01-02, local server)
+
+`listcampaigns` reports 15 campaigns: 10 production `cmpgn_prz1..10` plus 3 local
+test (`cmpgn_local_a/b/c`) plus 2 regional (`cmpgn_centraleurope`,
+`cmpgn_northafrica`). `parazit_campaigncheck` parses every campaign and reports
+per-slot BSP validity cleanly. Locally only `goldrush-gals` + stock maps have
+BSPs, so playable counts (e.g. cmpgn_prz1 `playable=1/10`) reflect the local
+map inventory, not production. Full 100-map availability requires the
+staging/production map set (present on the public rotation, not on this host).
+`goldrush-gals` restart-loop NOT reproduced: it occupies slot 0 and transitions
+deterministically (observed in the stability run radar -> goldrush-gals -> oasis).
