@@ -227,6 +227,7 @@ Use `/seta NAME VALUE` for personal archived preferences; use `forcecvar NAME VA
 | `cg_parazitKillDetails` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Kill details display. |
 | `cg_parazitKillFeedAnim` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Animated kill feed. |
 | `cg_parazitKillFeedAnimTime` | `200` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `200` | Kill feed animation duration in ms. |
+| `cg_parazitLimboStyle` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `—` | See source and game options. |
 | `cg_parazitMissileCamTypes` | `47` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `47` | Projectile camera mask; server authorization required. |
 | `cg_parazitMuzzleFlash` | `0` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Extra muzzle lighting. |
 | `cg_parazitObjectiveCam` | `1` | `CVAR_ARCHIVE` | `src/cgame/cg_main.cpp` | `1` | Limbo objective camera; server authorization required. |

@@ -818,6 +818,7 @@ Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CV
 | `cg_parazitKillDetails` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillFeedAnim` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitKillFeedAnimTime` | `200` | `src/cgame/cg_main.cpp` |
+| `cg_parazitLimboStyle` | `1` | `src/cgame/cg_main.cpp` |
 | `cg_parazitMissileCamTypes` | `47` | `src/cgame/cg_main.cpp` |
 | `cg_parazitMuzzleFlash` | `0` | `src/cgame/cg_main.cpp` |
 | `cg_parazitObjectiveCam` | `1` | `src/cgame/cg_main.cpp` |

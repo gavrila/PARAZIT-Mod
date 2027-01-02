@@ -1,3 +1,4 @@
+#include <bgame/parazit_limbo_layout.h>
 #include <bgame/impl.h>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -72,7 +73,7 @@ void CG_TransformToCommandMapCoord( float *coord_x, float *coord_y ) {
 int CG_CurLayerForZ( int z ) {
 	int curlayer = 0;
 
-	while( z > cgs.ccLayerCeils[curlayer] && curlayer < cgs.ccLayers )
+	while( curlayer < cgs.ccLayers && z > cgs.ccLayerCeils[curlayer] )
 		curlayer++;
 
 	if( curlayer == cgs.ccLayers ) {
@@ -1159,7 +1160,7 @@ int CG_DrawSpawnPointInfo( int px, int py, int pw, int ph, qboolean draw, mapSci
 
 		if( cgs.ccLayers ) {
 			if( CG_CurLayerForZ( (int)cg.spawnCoords[i][2] ) != cgs.ccSelectedLayer )
-				break;
+				continue;
 		}
 
 		if( scissor ) {
@@ -1220,7 +1221,7 @@ int CG_DrawSpawnPointInfo( int px, int py, int pw, int ph, qboolean draw, mapSci
 
 				CG_DrawPic( point[0] - FLAG_LEFTFRAC*size, point[1] - FLAG_TOPFRAC*size, size, size, cgs.media.commandCentreSpawnShader[  cg.spawnTeams[i] == TEAM_AXIS ? 0 : 1 ] );
 			}
-		} else if( (draw && i == expand) || (!expanded && BG_RectContainsPoint( point[0] - FLAGSIZE_NORMAL*0.5f, point[1] - FLAGSIZE_NORMAL*0.5f, FLAGSIZE_NORMAL, FLAGSIZE_NORMAL, cgDC.cursorx, cgDC.cursory )) ) {
+		} else if( (draw && i == expand) || (!expanded && BG_RectContainsPoint( point[0] - FLAG_LEFTFRAC*icon_extends[0], point[1] - FLAG_TOPFRAC*icon_extends[1], icon_extends[0], icon_extends[1], cgDC.cursorx, cgDC.cursory )) ) {
 			if( draw ) {
 				float size = FLAGSIZE_EXPANDED;
 
@@ -1726,10 +1727,12 @@ qboolean CG_CommandCentreSpawnPointClick( void ) {
 		}
 
         const rectDef_t &map = CG_LimboPanel_CommandMapRect();
-        point[0] = map.x + (cg.spawnCoordsUntransformed[i][0] - cg.mapcoordsMins[0]) * cg.mapcoordsScale[0] * map.w;
-        point[1] = map.y + (cg.spawnCoordsUntransformed[i][1] - cg.mapcoordsMins[1]) * cg.mapcoordsScale[1] * map.h;
+        const float size = FLAGSIZE_NORMAL*cgs.ccZoomFactor;
+        point[0] = int(map.x) + (cg.spawnCoordsUntransformed[i][0] - cg.mapcoordsMins[0]) * cg.mapcoordsScale[0] * int(map.w);
+        point[1] = int(map.y) + (cg.spawnCoordsUntransformed[i][1] - cg.mapcoordsMins[1]) * cg.mapcoordsScale[1] * int(map.h);
+        const auto hit=parazit_limbo::SpawnRect(point[0],point[1],size);
 
-		if( BG_RectContainsPoint( point[0] - FLAGSIZE_NORMAL*0.5f, point[1] - FLAGSIZE_NORMAL*0.5f, FLAGSIZE_NORMAL, FLAGSIZE_NORMAL, cgDC.cursorx, cgDC.cursory ) ) {
+		if( BG_RectContainsPoint(hit.x,hit.y,hit.w,hit.h,cgDC.cursorx,cgDC.cursory) ) {
 			trap_SendConsoleCommand( va( "setspawnpt %i\n", i ) );
 			cg.selectedSpawnPoint = i;
 			cgs.ccRequestedObjective = -1;

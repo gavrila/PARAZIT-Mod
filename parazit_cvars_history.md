@@ -852,6 +852,7 @@ Derived from immutable release snapshots (`2.3.5` through `3.1.0`), current 4.2.
 | `cg_parazitKillDetails` | Client | `v2.4.5` | `0` | client preference |
 | `cg_parazitKillFeedAnim` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitKillFeedAnimTime` | Client | `v3.1.0` | `200` | client preference |
+| `cg_parazitLimboStyle` | Client | `4.2.1 (or earlier)` | `1` | client preference |
 | `cg_parazitMissileCamTypes` | Client | `v2.5.2` | `47` | client preference |
 | `cg_parazitMuzzleFlash` | Client | `v3.1.0` | `0` | client preference |
 | `cg_parazitObjectiveCam` | Client | `v2.5.2` | `1` | client preference |

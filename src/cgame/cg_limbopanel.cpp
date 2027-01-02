@@ -1491,7 +1491,7 @@ int CG_LimboPanel_GetMaxObjectives( void ) {
 		return 0;
 	}
 
-	return atoi( Info_ValueForKey( CG_ConfigString( CS_MULTI_INFO ), "numobjectives" ) );
+	return max(0, min(MAX_OBJECTIVES, atoi( Info_ValueForKey( CG_ConfigString( CS_MULTI_INFO ), "numobjectives" ) ) ));
 }
 
 qboolean CG_LimboPanel_ObjectiveText_KeyDown( panel_button_t* button, int key ) {

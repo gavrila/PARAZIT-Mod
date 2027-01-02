@@ -71,3 +71,6 @@ generated assets.
 ## 4.2.2 Limbo dossier development art
 
 - `gfx/parazit/limbo/canvas.jpg`: original AI-assisted WW2 canvas and PARAZIT CLAN identification tags generated for the maintainer's approved Limbo concept, with no imported third-party game artwork. JPEG conversion of the generated image. SHA-256 `03f6d2a47dbb20784ce2b0e8f544e8d8039925f7359375e3af4f4b4d420db0b8`. Treat as standard project original generated media under the existing asset notice, to the extent rights apply; no new exclusive-rights claim. Not classified Reserved Material. Existing parchment, logo and weapon icons are referenced without relicensing them.
+
+- `gfx/parazit/limbo/paper.jpg`: original AI-assisted aged dossier paper, 768×1152 JPEG, SHA-256 `558bb7cd448d1d167a876e18113f3711fb484b1468a00eea0a5476919bfe61e5`. Same project-generated media treatment as the canvas.
+- The existing original `gfx/parazit/briefing/classes.jpg` is reused for the class selector. Weapon previews reference installed weapon models with legacy atlas fallback; no additional weapon models or game art are distributed by this change.

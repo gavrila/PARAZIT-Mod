@@ -5,10 +5,11 @@
 ### Added
 
 - Introduce the WW2 dossier Limbo presentation and independent primary/secondary weapon cards, using real map, class, XP and objective data. Classic layout remains an emergency client fallback.
+- Add textured weapon model cards, a layered-map selector, scrolling objective briefing, and the loading-screen levelshot fallback.
 
 ### Fixed
 
-- Align command-map spawn hit-testing and static markers with the current rendered map rectangle.
+- Align command-map spawn hit-testing and static markers with the current rendered map rectangle; bound mission page counts and preserve the 4:3 objective camera on wide displays.
 
 
 ## 4.2.1 (development)

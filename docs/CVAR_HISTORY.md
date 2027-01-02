@@ -318,6 +318,7 @@ Source-derived public settings at every captured release milestone and the curre
 | `cg_parazitkilldetails` | — | `0` | `0` | `0` | `0` | `0` | `0` | `0` |
 | `cg_parazitkillfeedanim` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitkillfeedanimtime` | — | — | — | — | — | — | `200` | `200` |
+| `cg_parazitlimbostyle` | — | — | — | — | — | — | — | `1` |
 | `cg_parazitmissilecamtypes` | — | — | `47` | `47` | `47` | `47` | `47` | `47` |
 | `cg_parazitmuzzleflash` | — | — | — | — | — | — | `0` | `0` |
 | `cg_parazitobjectivecam` | — | — | `1` | `1` | `1` | `1` | `1` | `1` |
