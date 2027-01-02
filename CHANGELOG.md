@@ -1,5 +1,16 @@
 # PARAZIT-Mod changelog
 
+## 4.2.2 (development)
+
+### Added
+
+- Introduce the WW2 dossier Limbo presentation and independent primary/secondary weapon cards, using real map, class, XP and objective data. Classic layout remains an emergency client fallback.
+
+### Fixed
+
+- Align command-map spawn hit-testing and static markers with the current rendered map rectangle.
+
+
 ## 4.2.1 (development)
 
 ### Fixed

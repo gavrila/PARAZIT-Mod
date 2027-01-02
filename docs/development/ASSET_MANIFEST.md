@@ -67,3 +67,7 @@ generated assets.
 - All map information, mission locations, progress and the compiled mod title
   are rendered dynamically. No old MOTD, legacy loading controls or filter
   overlays are drawn.
+
+## 4.2.2 Limbo dossier development art
+
+- `gfx/parazit/limbo/canvas.jpg`: original AI-assisted WW2 canvas and PARAZIT CLAN identification tags generated for the maintainer's approved Limbo concept, with no imported third-party game artwork. JPEG conversion of the generated image. SHA-256 `03f6d2a47dbb20784ce2b0e8f544e8d8039925f7359375e3af4f4b4d420db0b8`. Treat as standard project original generated media under the existing asset notice, to the extent rights apply; no new exclusive-rights claim. Not classified Reserved Material. Existing parchment, logo and weapon icons are referenced without relicensing them.

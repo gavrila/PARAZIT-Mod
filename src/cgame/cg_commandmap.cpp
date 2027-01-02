@@ -718,6 +718,13 @@ static void CG_DrawMapEntity( mapEntityData_t *mEnt, float x, float y, float w, 
 	int customimage = 0;
 	oidInfo_t* oidInfo = NULL;
 
+    // Static markers must use the current map size, not the legacy 352x352
+    // transform cached when the server message was parsed.
+    if (!scissor) {
+        mEnt->transformed[0] = (mEnt->x - cg.mapcoordsMins[0]) * cg.mapcoordsScale[0] * w;
+        mEnt->transformed[1] = (mEnt->y - cg.mapcoordsMins[1]) * cg.mapcoordsScale[1] * h;
+    }
+
 	switch( mEnt->type ) {
 	case ME_PLAYER_DISGUISED:
 	case ME_PLAYER_REVIVE:
@@ -1696,6 +1703,8 @@ qboolean CG_CommandCentreLayersClick( void ) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
+extern const rectDef_t &CG_LimboPanel_CommandMapRect();
+
 qboolean CG_CommandCentreSpawnPointClick( void ) {
 	int i;
 	vec2_t point;
@@ -1716,8 +1725,9 @@ qboolean CG_CommandCentreSpawnPointClick( void ) {
                 continue;
 		}
 
-		point[0] = cg.spawnCoords[i][0];
-		point[1] = cg.spawnCoords[i][1];
+        const rectDef_t &map = CG_LimboPanel_CommandMapRect();
+        point[0] = map.x + (cg.spawnCoordsUntransformed[i][0] - cg.mapcoordsMins[0]) * cg.mapcoordsScale[0] * map.w;
+        point[1] = map.y + (cg.spawnCoordsUntransformed[i][1] - cg.mapcoordsMins[1]) * cg.mapcoordsScale[1] * map.h;
 
 		if( BG_RectContainsPoint( point[0] - FLAGSIZE_NORMAL*0.5f, point[1] - FLAGSIZE_NORMAL*0.5f, FLAGSIZE_NORMAL, FLAGSIZE_NORMAL, cgDC.cursorx, cgDC.cursory ) ) {
 			trap_SendConsoleCommand( va( "setspawnpt %i\n", i ) );

@@ -2577,18 +2577,27 @@ void CG_LimboPanel_Setup( void ) {
 }
 
 
+#include "parazit_limbo_dossier.inc"
+
+// Used by command-map interaction for both classic and dossier styles.
+const rectDef_t &CG_LimboPanel_CommandMapRect() { return commandmapPanel.rect; }
+
 void CG_LimboPanel_Init( void ) {
+	if (przLimboReady) {
+		for (int i=0; limboPanelButtons[i]; ++i) przLimboSaved[i].button->rect=przLimboSaved[i].rect;
+	}
 	BG_PanelButtonsSetup( limboPanelButtons );
 	C_PanelButtonsSetup( limboPanelButtons, cgs.wideXoffset );  // widescreen offset
+	PrzDossierInit();
 }
 
 qboolean CG_LimboPanel_Draw( void ) {
 	static panel_button_t* lastHighlight;
 	panel_button_t* hilight;
-//	panel_button_t** buttons = limboPanelButtons;
+	panel_button_t **buttons = PrzDossierLayout();
 
 	// Draw widescreen side bars (like ETLegacy approach for connect screen)
-	if( cgs.glconfig.windowAspect != RATIO43 ) {
+	if( !przLimboActive && cgs.glconfig.windowAspect != RATIO43 ) {
 		float xoffset = Ccg_WideXoffset() * cgs.screenXScale * cgs.r43da;
 		if( !cgs.media.backTileShader ) {
 			cgs.media.backTileShader = trap_R_RegisterShaderNoMip( "gfx/2d/backtile" );
@@ -2599,18 +2608,19 @@ qboolean CG_LimboPanel_Draw( void ) {
 
 	CG_RestrictScreenWidth(true);	// no-op with fixed SCREEN_WIDTH, kept for clarity
 
-	hilight = BG_PanelButtonsGetHighlightButton( limboPanelButtons );
+	hilight = BG_PanelButtonsGetHighlightButton( buttons );
 	if( hilight && hilight != lastHighlight ) {
 		lastHighlight = hilight;
 //		SOUND_FOCUS;
 	}
 
-	if( cg.limboEndCinematicTime > cg.time ) {
+	if( !przLimboActive && cg.limboEndCinematicTime > cg.time ) {
 		//%	CG_DrawPic( LIMBO_3D_X, LIMBO_3D_Y, LIMBO_3D_W, LIMBO_3D_H, cgs.media.limboRadioBroadcast );
 		CG_DrawPic( LIMBO_3D_X + 4 + cgs.wideXoffset, LIMBO_3D_Y - 8, LIMBO_3D_W - 8, LIMBO_3D_W - 8, cgs.media.limboRadioBroadcast );
 	}
 
-	BG_PanelButtonsRender( limboPanelButtons );
+	if (przLimboActive) PrzDossierDraw(buttons);
+	else BG_PanelButtonsRender(buttons);
 
 	trap_R_SetColor( NULL );
 	CG_DrawPic( cgDC.cursorx, cgDC.cursory, 32, 32, cgs.media.cursorIcon );
@@ -2637,9 +2647,9 @@ qboolean CG_LimboPanel_Draw( void ) {
 }
 
 void CG_LimboPanel_KeyHandling( int key, qboolean down ) {
-    if (down && key == K_ESCAPE) { CG_EventHandling(CGAME_EVENT_NONE, qfalse); return; }
+    if (down && key == K_ESCAPE) { BG_PanelButtons_SetFocusButton(NULL); CG_EventHandling(CGAME_EVENT_NONE, qfalse); return; }
 	int b1, b2;
-	if( BG_PanelButtonsKeyEvent( key, down, limboPanelButtons ) ) {
+	if( BG_PanelButtonsKeyEvent( key, down, PrzDossierLayout() ) ) {
 		return;
 	}
 
@@ -2651,7 +2661,7 @@ void CG_LimboPanel_KeyHandling( int key, qboolean down ) {
 		}
 	}
 
-	if( down && key ) {
+	if( down && key == K_MOUSE1 ) {
 		if( CG_CommandCentreSpawnPointClick() ) {
 			return;
 		}
