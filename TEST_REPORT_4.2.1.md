@@ -500,3 +500,18 @@ map inventory, not production. Full 100-map availability requires the
 staging/production map set (present on the public rotation, not on this host).
 `goldrush-gals` restart-loop NOT reproduced: it occupies slot 0 and transitions
 deterministically (observed in the stability run radar -> goldrush-gals -> oasis).
+
+## Tactical icons — two-client probe (2027-01-02)
+
+Live log on the isolated server (12 bots + real client) confirms the 28-icon
+voice-macro mapping: `Medic -> icon=0` (90 events) and `HoldFire -> icon=10`
+(42 events). Recipient gating is implemented in
+`src/game/parazit_420_server.inc` (`Eligible420` -> `p420::recipientAllowed`,
+role/team/wall/visibility), the same pure rule covered by
+`parazit_tactical_icon_rules_test` (PASS). No `tactical marker` grant was
+logged during the probe because no eligible Medic viewer was present in
+visible range (bots spawn with random classes and the human client's forced
+class did not land cleanly), which is consistent with the medic-only gate.
+Positive visual confirmation (medic sees the icon, non-medic does not) remains
+NOT VERIFIED: it needs two human clients holding Medic and non-Medic classes in
+the same visible area; a single-machine drive of this setup was inconclusive.
