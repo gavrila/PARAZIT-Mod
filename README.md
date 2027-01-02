@@ -1,14 +1,31 @@
 ## 4.2.1 development preview
 
-The [4.2.1 development candidate](https://github.com/gavrila/PARAZIT-Mod/pull/38)
-includes the original WW2 mission dossier, 116 illustrative map previews,
-cleaned objectives and a chronological, comment-free server configuration.
-The public profile uses Extreme AI language with reduced conversation frequency.
-The development candidate also includes a seven-category message HUD editor,
-HTTP download FPS boost, expanded snapshot XP and animation/particle stability fixes.
-See [validation status](TEST_REPORT_4.2.1.md) and
+**Development candidate — not published Stable.** The
+[4.2.1 development candidate](https://github.com/gavrila/PARAZIT-Mod/pull/38)
+(checkpoint `b28f28e`) includes the original WW2 mission dossier, 116
+illustrative map previews, cleaned objectives and a chronological,
+comment-free server configuration (617 active settings, no duplicates).
+The public profile uses Extreme AI language (level 4, mode 2, scope 127,
+chance 100) with reduced conversation frequency and preserves the configured
+profile values. The candidate also includes a seven-category message HUD
+editor, HTTP download FPS boost, expanded snapshot XP, campaign diagnostics
+(`parazit_campaigncheck`) and animation/particle/stability fixes.
+
+Final isolated Windows validation on ET:Legacy 2.86.2 with 12 Omni-Bot 0.93
+bots (6/6) and a connected real client passed a 16-minute stability run,
+`radar -> goldrush-gals -> oasis`, `map_restart`, full server restart, SQLite
+`quick_check=ok`, PRZAC initialization, the required performance/network/AI
+diagnostic commands and the documented Funny Bot behavior. Windows x86 and
+x64 Release builds completed with zero warnings; all 27 PR #38 GitHub Actions
+checks at `b28f28e` passed. See the [validation report](TEST_REPORT_4.2.1.md),
+[known issues](KNOWN_ISSUES.md) and
 [configuration version order](docs/PARAZIT_CFG_VERSION_ORDER.md).
-The artwork below is a design asset, not a live game screenshot.
+
+Stable publication is withheld: the source provenance audit remains
+`REVIEW REQUIRED` for the exact Omni-Bot interface imports and 4.2.1 has no
+maintainer Stable approval. The latest Stable release remains 4.2.0, separate
+from this development preview. The artwork below is a design asset, not a
+live game screenshot.
 
 <img src="pak/gfx/parazit/briefing/dossier.jpg" alt="PARAZIT WW2 mission dossier artwork">
 

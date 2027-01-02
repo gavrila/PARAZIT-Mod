@@ -4,6 +4,16 @@
 
 ### Fixed
 
+- Localize the extended Funny Bot level-opener emphasis so a non-English bot
+  never receives an English `seriously.`/`again!` injected after its selected
+  profanity; Romanian, Hungarian, Polish, German, French, Italian and Spanish
+  suffixes are now used. Covered by a regression test in
+  `tests/parazit_420_rules_test.cpp`.
+
+- Emit long Funny Bot, AI and performance status records as individual
+  console-safe lines so remote (RCON) diagnostic commands are not truncated by
+  the engine's per-call output limit.
+
 - Rotate existing multilingual bot replies, conversations and welcome templates through unseen or least-recent variants instead of repeating an arbitrary fallback when the catalog is exhausted.
 
 - Add read-only campaign BSP diagnostics (mounted server filesystem and offline local PK3 inventory); expose process RSS availability and OS-reported lifetime peak RSS in existing performance reports without increasing sampling frequency.

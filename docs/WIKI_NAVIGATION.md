@@ -22,3 +22,5 @@ satisfy the release gate.
 
 
 4.1.0 AI documentation: [AI Runtime](AI_RUNTIME.md) | [AI Assistant](AI_ASSISTANT.md) | [Ollama fallback](AI_OLLAMA.md) | [Human-like AI](HUMAN_AI.md) | [Windows validation](development/4.1.0-windows-validation.md) | [Status](development/4.1.0-status.md).
+
+4.2.1 development status (unreleased, PR #38): [validation report](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-4.2.1-stability-development/TEST_REPORT_4.2.1.md) | [known issues and release gates](https://github.com/gavrila/PARAZIT-Mod/blob/parazit-4.2.1-stability-development/KNOWN_ISSUES.md) | [licensing audit](LICENSING.md). Public templates, configuration references and managed Wiki pages remain synchronized from the canonical repository documents. The 4.2.1 release source provenance remains `REVIEW REQUIRED`; no Stable publication is authorized.

@@ -86,5 +86,37 @@ dependencies have been reviewed at the exact candidate. Existing public
 historical releases need a separate remediation review; no tags were changed.
 The live server's advertised identity has not been tested here.
 
+### 4.2.1 distribution and dependency audit snapshot (2027-01-01)
+
+- The mechanical gate (`python build-tools/check_license_compliance.py`) passes
+  on the current clean 4.2.1 development checkout. The `--release` preflight
+  intentionally remains blocked because source provenance is `REVIEW REQUIRED`
+  for the exact Omni-Bot interface imports described above; no false clearance
+  is recorded.
+- Binary packages contain the complete GPLv3 and Wolf ET texts, the historical
+  Apache 2.0 notice, `AUTHORS`, `THIRD_PARTY_NOTICES.md`, `ASSET_LICENSE.txt`,
+  dependency notices (`JSONCPP-LICENSE.txt`, `SQLITE-PUBLIC-DOMAIN.txt`,
+  `LUA-COPYRIGHT.h`) and `SOURCE-CODE.txt`. The client PK3 also embeds the
+  license/notice set under `docs/`.
+- The exact-commit GitHub Actions release job builds the corresponding source
+  archive from a clean checkout using `git archive`, verifies archive CRCs and
+  streaming checksums, and ties every platform module to the 4.2.1 version.
+  Local packages are marked as development packages and are not exact release
+  evidence until rebuilt from the committed candidate.
+- Reviewed dependencies remain independently licensed and are not relicensed:
+  Lua 5.4.7 (MIT, notice in `src/lua/lua.h`), JsonCpp 1.9.5 (MIT, included
+  license), SQLite 3.47.2 (public domain notice), and the ET: Legacy GPLv3 +
+  Wolf ET combined-code terms. The external Omni-Bot 0.93 runtime is supplied
+  separately by the operator and is not bundled in PARAZIT packages; the 17
+  interface files under `src/omnibot` remain covered by the unresolved
+  provenance review above.
+- Optional `z_prz_2027_sound.pk3` and `z_parazit_media.3.2.6.pk3` remain
+  separate operator-supplied media dependencies. The optional 116-preview
+  levelshot PK3 is distributed separately from the executable client PK3 and
+  retains its own asset manifest, notices and license terms.
+- Stable publication remains withheld: unresolved Omni-Bot source provenance
+  and the absence of explicit maintainer approval for 4.2.1 Stable are release
+  gates, not documentation items.
+
 Upstream policy: [Modding, Naming & Licensing Policy](https://github.com/etlegacy/etlegacy/wiki/Modding,-Naming-&-Licensing-Policy)
 and [AI Agent Rules Constraints](https://github.com/etlegacy/etlegacy/wiki/AI-Agent-Rules-Constraints).

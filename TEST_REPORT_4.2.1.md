@@ -376,3 +376,25 @@ rather than endlessly restarting; an administrator must correct the rotation.
   latency. Peak RSS is instrumentation, not evidence that memory leaks are fixed.
 - Live ET:Legacy and final exact-candidate platform matrix not yet verified.
   Distribution provenance is still REVIEW REQUIRED; no release was published.
+
+## Follow-up: localized Funny Bot emphasis and console-safe diagnostics
+
+- Localized the extended AI 4.2.0 level-opener emphasis. Previously a bot on a
+  non-English locale still received an English `seriously.`/`again!` after its
+  selected profanity; the opener now uses the matching Romanian/Hungarian/
+  Polish/German/French/Italian/Spanish suffix. The pure-rules regression test in
+  `tests/parazit_420_rules_test.cpp` asserts that no English adverb is injected
+  for any non-English locale and checks the Romanian suffixes directly.
+- Split the long Funny Bot status, AI status and `parazit_perf` report lines
+  into individual console-safe lines. The ET engine truncates a single oversized
+  `G_Printf`, which made the RCON `parazit_perf`/Funny Bot diagnostic output
+  silently incomplete; each report line is now emitted separately and the
+  stability-audit test guards the split format.
+- Validation on Windows MSVC x64: clean increment of `qagame`/`cgame`/`ui`
+  (the AI content header change rebuilt the game module) with no genuine
+  `warning C`/`error` lines; CTest 45/45 PASS including `parazit_420_rules`;
+  `tests/stability_audit_test.py` reports 35 stability/performance source
+  guards. Windows x86 and other platforms remain covered by the exact-candidate
+  Multi-Platform CI once pushed. No live ET:Legacy rerun was performed for these
+  diagnostic/localization-only edits; distribution provenance stays
+  REVIEW REQUIRED and no release is authorized.
