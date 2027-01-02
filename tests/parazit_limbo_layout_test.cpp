@@ -12,6 +12,20 @@ int main() {
         assert(l.rightX+l.rightW==width-12 || l.rightX+l.rightW>width-12.01f);
         assert(l.cameraX-47>14);
     }
+    for(float width: {640.f,768.f,853.333f,1120.f,1600.f}) {
+        const auto l=Fit((width-640)/2,287,128);
+        const auto m=CommandMap(l.rightX);
+        assert(m.x+m.w<l.rightX && m.y+m.h<374);
+        auto insideRail=[&](Rect r){assert(r.x>=10 && r.x+r.w<m.x && r.y>=36 && r.y+r.h<=357);};
+        for(int i=0;i<8;++i) {
+            const auto f=Filter(i); insideRail(f);
+            if(i) assert(Filter(i-1).y+Filter(i-1).h<f.y);
+        }
+        insideRail(Zoom(0)); insideRail(Zoom(1)); insideRail(MapLayer());
+        assert(Filter(7).y+Filter(7).h<Zoom(0).y);
+        assert(Zoom(0).y+Zoom(0).h<Zoom(1).y);
+        assert(Zoom(1).y+Zoom(1).h<MapLayer().y);
+    }
     const auto r=SpawnRect(100,50,32);
     assert(r.x==84 && r.y==34 && r.w==32 && r.h==32);
     assert(NextWeapon(4,3,1,[](int){return true;})==0);

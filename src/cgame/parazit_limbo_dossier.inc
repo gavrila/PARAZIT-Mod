@@ -358,13 +358,17 @@ static panel_button_t **PrzDossierLayout() {
     PrzDossierRect(&okButton,x,425,w*.5f-3,22);
     PrzDossierRect(&cancelButton,x+w*.5f+2,425,w*.5f-2,22);
     // Map and marker hit-testing share this rectangle (see cg_commandmap.cpp).
-    PrzDossierRect(&commandmapPanel,15,37,przRightX-28,288);
+    const auto map = parazit_limbo::CommandMap(przRightX);
+    PrzDossierRect(&commandmapPanel,map.x,map.y,map.w,map.h);
     panel_button_t *filters[]={&filterButton0,&filterButton1,&filterButton2,&filterButton3,&filterButton4,&filterButton5,&filterButton6,&filterButton7};
-    const float filterStep=(przRightX-150)/8.f;
-    for(int i=0;i<8;++i) PrzDossierRect(filters[i],52+i*filterStep,332,24,24);
-    PrzDossierRect(&przLayer,przRightX-94,336,39,16);
-    PrzDossierRect(&plusButton,przRightX-51,336,18,16);
-    PrzDossierRect(&minusButton,przRightX-30,336,18,16);
+    for(int i=0;i<8;++i) {
+        const auto f=parazit_limbo::Filter(i);
+        PrzDossierRect(filters[i],f.x,f.y,f.w,f.h);
+    }
+    const auto plus=parazit_limbo::Zoom(0), minus=parazit_limbo::Zoom(1), layer=parazit_limbo::MapLayer();
+    PrzDossierRect(&plusButton,plus.x,plus.y,plus.w,plus.h);
+    PrzDossierRect(&minusButton,minus.x,minus.y,minus.w,minus.h);
+    PrzDossierRect(&przLayer,layer.x,layer.y,layer.w,layer.h);
     const float cameraX=LIMBO_3D_X+o;
     PrzDossierRect(&przObjective,14,380,cameraX-47,92);
     PrzDossierRect(&briefingButton,cameraX-28,385,22,22);
@@ -407,12 +411,12 @@ static void PrzDossierDraw(panel_button_t **buttons) {
     PrzBox(x,260,w,15,przOlive);
     PrzBox(commandmapPanel.rect.x-3,commandmapPanel.rect.y-3,commandmapPanel.rect.w+6,commandmapPanel.rect.h+6,przPaper);
     if(przLimboLogo) CG_DrawPic(12,2,24,24,przLimboLogo);
-    PrzText(41,16,.26f,"PARAZIT-MOD / DEPLOYMENT",przCream,przRightX-45);
+    PrzText(41,16,.26f,"PARAZIT-MOD / COMMAND MAP",przCream,przRightX-45);
     PrzText(15,32,.23f,cgs.arenaInfoLoaded?cgs.arenaData.longname:cgs.rawmapname,przCream,przRightX-30);
     PrzText(przRightX+8,15,.20f,va("MISSION %02d:%02d  |  REINFORCEMENTS %d",
         CG_LimboPanel_RenderCounter_ValueForButton(&mapTimeCounter2),CG_LimboPanel_RenderCounter_ValueForButton(&mapTimeCounter),
         CG_LimboPanel_RenderCounter_ValueForButton(&respawnCounter)),przCream,przRightW-16);
-    PrzText(x,35,.27f,"PERSONNEL FILE",przInk,w);
+    PrzText(x,35,.27f,"PLAYER SETUP",przInk,w);
     PrzText(x+68,110,.20f,va("XP %d",cg.xp),przCream,w-68);
     PrzText(x,160,.17f,"SELECT TEAM",przInk);
     PrzText(x,218,.17f,"SELECT CLASS",przInk);
@@ -420,7 +424,8 @@ static void PrzDossierDraw(panel_button_t **buttons) {
     PrzText(x,412,.17f,va("SHOTS %d   HITS %d   ACC %d%%",cgs.ccWeaponShots,cgs.ccWeaponHits,
         CG_LimboPanel_RenderCounter_ValueForButton(&weaponStatsAccCounter)),przInk,w);
     PrzText(14,374,.24f,"MISSION OBJECTIVES",przCream);
-    PrzText(14,346,.15f,"FILTERS",przCream);
+    PrzBox(10,36,35,321,przOlive);
+    PrzText(12,46,.13f,"FILTERS",przCream,31);
     PrzText(x,464,.18f,"PARAZIT-MOD",przCream,w);
     for(;*buttons;++buttons) {
         panel_button_t *b=*buttons;

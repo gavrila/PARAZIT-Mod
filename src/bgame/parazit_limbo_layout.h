@@ -11,6 +11,12 @@ constexpr Layout Fit(float offset,float cameraX,float cameraW) {
     return {right,640+2*offset-right-12,cameraX+offset,cameraW};
 }
 struct Rect { float x,y,w,h; };
+// Separate filter rail from the live command map. All coordinates are
+// shared between painting and input dispatch by the panel button rectangles.
+constexpr Rect CommandMap(float rightX) { return {47,37,rightX-60,320}; }
+constexpr Rect Filter(int i) { return {16,52+i*28.f,24,24}; }
+constexpr Rect Zoom(int i) { return {16,283+i*23.f,24,20}; }
+constexpr Rect MapLayer() { return {12,332,32,19}; }
 constexpr Rect SpawnRect(float x,float y,float size) {
     return {x-size*(39.f+25.f)/128.f,y+size*(31.f-95.f)/128.f,size,size};
 }

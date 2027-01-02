@@ -40,9 +40,15 @@ def button(name,rect,text,action,selected=False,extra="",icon=None):
 def nav(src,target): return f'close {PREFIX+src} ; open {target}'
 def go(src,dst): return nav(src,PREFIX+dst)
 def ctrl(name,y,label_,cvar,kind,values="",tip=""):
-    # Native control positions its value after the label. Ink on parchment.
     properties=f'cvar "{cvar}" {values}' if kind!="SLIDER" else f'cvarFloat "{cvar}" {values}'
-    return fill(name+"_rule",(323,y+25,249,1),"0.43 0.32 0.17 .35")+item(name,(325,y,246,24),f'type ITEM_TYPE_{kind} text "{label_}" textfont UI_FONT_COURBD_21 textscale .27 textalign ITEM_ALIGN_RIGHT textalignx 113 textaligny 16 forecolor {INK} {properties} tooltip "{tip}"')
+    rule=fill(name+"_rule",(323,y+25,249,1),"0.43 0.32 0.17 .35")
+    if kind in ("MULTI","YESNO"):
+        # Native selection remains a left/right click cycle. Separate the
+        # caption from its value so the parchment and dark value box contrast.
+        return (rule+label(name+"_caption",(325,y+2,112,19),label_,INK,".25")+
+                item(name,(442,y,129,24),f'type ITEM_TYPE_{kind} text " " textfont UI_FONT_COURBD_21 textscale .26 textalign ITEM_ALIGN_LEFT textalignx 3 textaligny 16 forecolor {CREAM} style WINDOW_STYLE_FILLED backcolor {DARK} border WINDOW_BORDER_FULL bordercolor {GOLD} {properties} tooltip "{tip}"'))
+    return rule+item(name,(325,y,246,24),f'type ITEM_TYPE_{kind} text "{label_}" textfont UI_FONT_COURBD_21 textscale .27 textalign ITEM_ALIGN_RIGHT textalignx 113 textaligny 16 forecolor {INK} {properties} tooltip "{tip}"')
+
 def multi(name,y,label_,cvar,choices,tip=""):
     return ctrl(name,y,label_,cvar,"MULTI","cvarFloatList { "+" ".join(f'"{t}" {v}' for t,v in choices)+" }",tip)
 def yes(name,y,label_,cvar,tip=""): return ctrl(name,y,label_,cvar,"YESNO",tip=tip)
@@ -53,7 +59,7 @@ CATEGORIES=[("player","PLAYER"),("video","VIDEO"),("audio","AUDIO"),("keys","KEY
 def shell(page,title,category=False,open_script=""):
     menu=PREFIX+page
     # Fixed engine virtual coordinates are centered automatically on wide displays.
-    back=f'close {menu}' if page=="main" else go(page,"main")
+    back='uiScript closeingame' if page=="main" else go(page,"main")
     s=f'menuDef {{\n    name "{menu}" visible 0 fullscreen 0 rect 20 34 600 400\n    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1\n    onOpen {{ {open_script or "clearFocus"} }}\n    onESC {{ {back} }}\n'
     s+=picture("canvas",(0,0,181,358),MENU_ART+"esc_left.jpg")
     s+=picture("settings_header",(181,0,419,74),MENU_ART+"esc_header.jpg")
@@ -64,7 +70,7 @@ def shell(page,title,category=False,open_script=""):
     s+=label("brand",(72,25,109,20),"PARAZIT-MOD",CREAM,".33")
     s+=label("main_title",(72,45,105,14),"MAIN MENU",CREAM,".23")
     pictograms={"resume":"helmet","limbo":"map","vote":"vote","options":"gear","profile":"profile","minimize":"screen","exit":"exit"}
-    main=[("resume","RESUME GAME",f"close {menu}"),("limbo","LIMBO MENU",f'close {menu} ; exec "openlimbomenu"'),("vote","VOTE",go(page,"vote")),("options","OPTIONS",go(page,"video")),("profile","PLAYER PROFILE",f"uiScript parazitProfileNavigate {menu} parazit_playerprofile"),("minimize","MINIMIZE GAME",f'close {menu} ; exec "minimize"'),("exit","EXIT GAME",nav(page,"quit"))]
+    main=[("resume","RESUME GAME","uiScript closeingame"),("limbo","LIMBO MENU",'uiScript closeingame ; exec "openlimbomenu"'),("vote","VOTE",go(page,"vote")),("options","OPTIONS",go(page,"video")),("profile","PLAYER PROFILE",f"uiScript parazitProfileNavigate {menu} parazit_playerprofile"),("minimize","MINIMIZE GAME",'uiScript closeingame ; exec "minimize"'),("exit","EXIT GAME",nav(page,"quit"))]
     for i,(ident,text,action) in enumerate(main):
         y=76+i*37
         if ident=="vote":
@@ -182,7 +188,7 @@ def generate():
     all_pages=[]
     s=shell("main","SESSION",open_script='conditionalScript ROldModeCheck 2 ( "clearFocus ; open vid_confirm" ) ( "clearFocus" )')
     for i,(ident,text,action) in enumerate([
-        ("server","SERVER INFO","clearFocus ; open ingame_serverinfo"),("score","SCOREBOARD",'close parazit_menu_main ; exec "+scores"'),("console","CONSOLE",'close parazit_menu_main ; exec "toggleconsole"'),("disconnect","DISCONNECT","clearFocus ; open ingame_disconnect"),("credits","CREDITS","setcvar ui_przCreditsBack 1 ; close parazit_menu_main ; open credits_parazit"),("report","REPORT PLAYER",nav("main","parazit_report"))]):
+        ("server","SERVER INFO","clearFocus ; open ingame_serverinfo"),("score","SCOREBOARD KEY",go("main","bind_stats")),("console","CONSOLE",'uiScript closeingame ; exec "toggleconsole"'),("disconnect","DISCONNECT","clearFocus ; open ingame_disconnect"),("credits","CREDITS","setcvar ui_przCreditsBack 1 ; close parazit_menu_main ; open credits_parazit"),("report","REPORT PLAYER",nav("main","parazit_report"))]):
         s+=button(ident,(210,82+i*40,353,32),text,action)
     all_pages.append(end(s))
     s=shell("video","SETTINGS / VIDEO",True,"uiScript systemCvarsGet")

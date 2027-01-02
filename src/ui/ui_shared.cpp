@@ -4079,8 +4079,13 @@ void Item_Text_Paint(itemDef_t *item) {
 
 	float x = item->textRect.x;
 	float scale = item->textscale;
-	if (item->fitText && item->window.rect.w > 4 && width > item->window.rect.w - 4) {
-		const float fittedWidth = item->window.rect.w - 4;
+	// Reserve the icon/label inset instead of fitting to the entire button.
+	float fittedWidth = item->window.rect.w - 4;
+	if (item->textalignment == ITEM_ALIGN_LEFT) fittedWidth = item->window.rect.w - item->textalignx - 3;
+	else if (item->textalignment == ITEM_ALIGN_RIGHT) fittedWidth = item->textalignx - 3;
+	else if (item->textalignment == ITEM_ALIGN_CENTER || item->textalignment == ITEM_ALIGN_CENTER2)
+		fittedWidth = 2 * min(item->textalignx - 2, item->window.rect.w - item->textalignx - 2);
+	if (item->fitText && fittedWidth > 0 && width > fittedWidth) {
 		scale *= fittedWidth / width;
 		if (item->textalignment == ITEM_ALIGN_RIGHT) x += width - fittedWidth;
 		if (item->textalignment == ITEM_ALIGN_CENTER || item->textalignment == ITEM_ALIGN_CENTER2) {

@@ -32,6 +32,51 @@ class DossierTests(unittest.TestCase):
         self.assertEqual(len(names),len(set(names)))
         for target in re.findall(r'\bopen (parazit_menu_\w+)',self.text):
             self.assertIn(target,names)
+    def test_all_dossier_hit_regions_and_exit_actions(self):
+        names=[]
+        for file in ("parazit_menu_dossier.menu","parazit_menu_records.menu","parazit_menu_session.menu"):
+            for page in re.split(r"(?m)^menuDef \{", (UI/file).read_text())[1:]:
+                pname=re.search(r'name "(.*?)"',page)[1]
+                names.append(pname)
+                items=[]
+                for line in page.splitlines():
+                    m=re.search(r'itemDef \{ name "(.*?)" rect (\d+) (\d+) (\d+) (\d+) ',line)
+                    if not m or "decoration" in line: continue
+                    name,*rect=m.groups()
+                    x,y,w,h=map(int,rect)
+                    self.assertTrue(x>=0 and y>=0 and w>0 and h>0 and x+w<=600 and y+h<=400,(pname,name,rect))
+                    for other,(X,Y,W,H),old in items:
+                        if min(x+w,X+W)<=max(x,X) or min(y+h,Y+H)<=max(y,Y): continue
+                        def roles(t):
+                            m=re.search(r'showCVar \{ (RL_[^}]+)\}',t)
+                            return set(m[1].split()) if m else set()
+                        r1,r2=roles(line),roles(old)
+                        if r1 and r2 and not r1&r2: continue
+                        def setting(t):
+                            m=re.search(r'setting(Enabled|Disabled) (\w+)',t)
+                            return m.groups() if m else (None,None)
+                        a,b=setting(line); c,d=setting(old)
+                        if a and c and b==d and a!=c: continue
+                        self.fail(f"{pname}: overlapping interactive items {name} and {other}")
+                    items.append((name,(x,y,w,h),line))
+        self.assertEqual(len(names),51)
+        self.assertEqual(len(names),len(set(names)))
+        self.assertIn("onESC { uiScript closeingame }",self.pages[0])
+        for page in self.pages:
+            for name in ("resume","limbo","minimize"):
+                m=re.search(r'itemDef \{ name "'+name+r'" .*? action \{ ([^}]+)',page)
+                if m: self.assertTrue(m[1].startswith("uiScript closeingame"),(name,m[1]))
+        self.assertIn('resolution_caption',self.text)
+        self.assertIn('name "resolution" rect 442 83 129 24',self.text)
+    def test_native_script_targets_exist(self):
+        combined="\n".join((UI/f).read_text() for f in ("parazit_menu_dossier.menu","parazit_menu_records.menu","parazit_menu_session.menu"))
+        core=(ROOT/"src/ui/ui_main.cpp").read_text()
+        scripts=set(re.findall(r"\buiScript\s+(\w+)",combined))
+        handlers={x.lower() for x in re.findall(r'Q_stricmp\(\s*name\s*,\s*"([^"]+)"',core)}
+        self.assertGreaterEqual(len(scripts),53)
+        self.assertFalse({x for x in scripts if x.lower() not in handlers})
+        defs=set(re.findall(r'(?m)^\s*name "(parazit_menu_\w+)"',combined))
+        self.assertFalse(set(re.findall(r"\bopen (parazit_menu_\w+)",combined))-defs)
     def test_function_and_permissions(self):
         for marker in ('uiScript clientCheckVote','conditionalScript cg_ui_novote 0','showCVar { RL_NONE }','showCVar { RL_REFEREE RL_RCON }','voteFlag CV_SVF_MAP','CV_SVF_KICK + CV_SVF_REFEREE + CV_SVF_MUTING','uiScript vidSave ; uiScript systemCvarsApply','uiScript parazitProfileNavigate','parazit_menu_bind_stats','parazit_menu_bind_spectator','cg_parazitAIAssistantHUD','cg_parazitLimboStyle'):
             self.assertIn(marker,self.text)
