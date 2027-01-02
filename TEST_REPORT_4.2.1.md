@@ -453,3 +453,38 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Exact Xmod lineage: 14/17 Omni-Bot interface files match; 3 adapted. Upstream license clarification was attempted but the integration returned HTTP 403; nothing posted. The source provenance release gate remains REVIEW REQUIRED, not CLEARED.
 - Previous exact-head GitHub Actions licensing, documentation, Quick Linux and Quick Mixed PASS; Multi-Platform was in progress when checked. Any new commit requires its own CI evidence.
 - No live test was run here, no tag or release published, and no public server touched. The final package preflight remains gated by licensing and exact-source CI.
+
+## 2027-01-02 exact-head live validation (b24010d)
+
+Exact candidate HEAD: `b24010d32c945a52c8dde07c4743ab147b79ccac` on
+`parazit-4.2.1-stability-development` (PR #38). The directive checkpoint
+`7588991` is an ancestor of this head.
+
+- Build: Windows x86 PASS, Windows x64 PASS (game/cgame/ui); ctest x86 45/45 PASS.
+- CI (this exact head): Build Multi-Platform PASS, Quick Build Linux 64 PASS,
+  Quick Build Mixed PASS, Build Documentation PASS, Licensing/Mod Identity PASS.
+- Config/CVAR: 649 server cvars, 546 client registrations, 1965 history records,
+  no drift (generators `--check`).
+- Levelshots: 116 distinct JPEGs (`media/levelshots`, 100/100 campaign maps).
+  Directive text said "114"; the assembled approved package contains 116.
+- Baseball Bat / Dual Weapons: 0 source references (removed).
+- Live 16-min isolated stability (12 Omni-Bots 6/6, real client `[PRZ]Tester`):
+  radar -> goldrush-gals -> oasis with NO restart-loop, map_restart + clean
+  server restart, bots persist (omnibot_playing=12). Server RSS ~104-110 MB,
+  CPU 3-7%, 20 FPS, frame_over_budget 0, no crash / no SIGSEGV / no
+  Connection Interrupted. Result: `build/runtime-421/evidence/final-421-stability-result.json`.
+- Loading screen (WW2 Mission Briefing dossier): rendered at 1280x720 and
+  1920x1080 for individual-map and campaign cases; paper-background detector
+  0.47-0.56, frames captured under `build/runtime-421/burst/`.
+- Feature probe: Kick PASS (2 server events), Funny Bot/AI active (168 lines),
+  PRZAC loaded (1 CVAR rule, 87 forced, 31 cheat, 21 signatures, 306 hashes),
+  no false positives. Shove NOT VERIFIED (bots out of melee range). Tactical
+  icons NOT VERIFIED (single real client; recipient filtering needs a
+  second client).
+- XP retention: `xp_total=20.0` preserved across a clean server restart,
+  SQLite `quick_check=ok`, decoded XP `crc_ok=true`.
+
+Remaining before Stable: tactical-icon recipient filtering (visual,
+multi-client), in-range shove confirmation, full campaign map inventory on a
+staging host with all BSPs (locally only goldrush-gals + stock maps present),
+and the Omni-Bot source-provenance license clearance. Release gate stays blocked.
