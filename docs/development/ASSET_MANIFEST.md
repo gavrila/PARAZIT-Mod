@@ -60,7 +60,7 @@ generated assets.
   map briefing stamp, bullet marks, shell casings and PARAZIT Clan dog tags.
   The separate `unknownmap.jpg` is a neutral original image for missing previews.
   The separate `classes.jpg` (1024×256) is a five-card
-  original sepia class illustration strip, used only during loading.
+  original sepia class illustration strip, used during loading and the Limbo class selector.
 - These replace the previous flat olive and paper textures. Existing official
   `ui/przclean/logo.tga`, approved tactical game icons and separate levelshot
   package remain intact.

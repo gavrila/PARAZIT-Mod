@@ -1,6 +1,6 @@
 # PARAZIT 4.2.1 CVAR reference
 
-Generated from 649 server registrations, 511 client registrations and 87 PRZAC policy entries.
+Generated from 649 server registrations, 512 client registrations and 87 PRZAC policy entries.
 Full descriptions and defaults are in `docs/SERVER_CVARS.md` and `docs/CLIENT_CVARS.md`.
 
 ## Public server CVARs
