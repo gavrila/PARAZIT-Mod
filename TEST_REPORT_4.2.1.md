@@ -537,3 +537,24 @@ report live state, and the game log records real event-driven output:
 Remaining: shove in melee range (bots out of range in probe), tactical-icon
 positive visual (two clean human classes), full 100-map campaign walk on a host
 with the complete map set.
+
+## Clean-mod isolation run (2027-01-02, without z_parazit_media and external packs)
+
+Ran the isolated server with only `parazit-4.2.1.pk3` + stock base (external
+`z_parazit_media`, `z_prz_2027_sound`, campaign, levelshots and map packs moved
+out). Result:
+
+- Server boots with correct branding `v4.2.1`, 12 Omni-Bots, Funny Bot names/
+  events/messages all active.
+- Tactical icons are fully self-contained: the mod pk3 ships
+  `gfx/parazit/tactical/*.tga` (28 icons) + `scripts/parazit_tactical_icons.shader`;
+  the voice->icon mapping still fires and no icon asset is reported missing.
+  `z_parazit_media` contains zero tactical icon entries (only two
+  `maps/tactical_*_loc_override.dat` location files for a map literally named
+  "tactical"), so there is no icon overlap.
+- Missing without the external packs (correctly layered): custom sounds
+  (`[PARAZIT-FUNNY] SOUNDS_PREPARED COUNT=0 ASSETS=0`), map levelshots (loading
+  screen falls back to unknownmap), campaign definitions, custom map BSPs and
+  extra weapon/landmine media.
+- Pre-existing environment limits (not media-related): `GeoIP.dat not found`
+  and ETLegacy pre-rendered fonts missing from the stripped runtime base.
