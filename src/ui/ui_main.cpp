@@ -87,6 +87,7 @@ qboolean	UI_CheckExecKey( int key );
 // -NERVE - SMF - enabled for multiplayer
 
 static void UI_ParseGameInfo(const char *teamFile);
+static void UI_RestoreVoteSelection();
 //static void UI_ParseTeamInfo(const char *teamFile); // TTimo: unused
 
 //int ProcessNewUI( int command, int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6 );
@@ -1038,6 +1039,7 @@ _UI_Shutdown
 =================
 */
 void _UI_Shutdown( void ) {
+    UI_RestoreVoteSelection();
     DownloadRestore();
     UI_ClearEvidence("");
 	trap_LAN_SaveCachedServers();
@@ -1316,6 +1318,71 @@ qboolean Load_Menu( int handle ) {
 	return qfalse;
 }
 
+// Only a separately installed clan media package supplies this template.
+static void UI_LoadParazitClanDock() {
+    if (!Menus_FindByName("parazit_clan_dock_template")) {
+        fileHandle_t file = 0;
+        if (trap_FS_FOpenFile("ui/parazit_clan_dock.menu", &file, FS_READ) <= 0 || !file) {
+            if (file) trap_FS_FCloseFile(file);
+            return;
+        }
+        trap_FS_FCloseFile(file);
+        UI_ParseMenu("ui/parazit_clan_dock.menu");
+    }
+    menuDef_t *source = Menus_FindByName("parazit_clan_dock_template");
+    if (!source || source->itemCount <= 0 || source->itemCount > 16) return;
+    // The existing clan-only subpages remain owned by the optional media.
+    // Missing pages are omitted, not loaded from a stale global registry.
+    const char *files[] = { "rules_main", "reg_01", "reg_02", "reg_03", "reg_04",
+        "website_menu", "website_menu1", "website_menu2", "website_menu3",
+        "forums_menu", "facebook4_menu", "configx", "download", "maplist", "bug_report", "etupdate" };
+    for (const char *name : files) {
+        if (Menu_Count() >= MAX_MENUS-1 || Menus_FindByName(name)) continue;
+        const char *path = va("ui/%s.menu", name);
+        fileHandle_t file = 0;
+        if (trap_FS_FOpenFile(path, &file, FS_READ) > 0 && file) {
+            trap_FS_FCloseFile(file);
+            UI_ParseMenu(path);
+        } else if (file) trap_FS_FCloseFile(file);
+    }
+    const struct { const char *item; const char *target; } targets[] = {
+        { "clan_rules", "rules_main" }, { "clan_website", "website_menu" },
+        { "clan_forum", "forums_menu" }, { "clan_info", "ingame_serverinfo" },
+        { "clan_facebook", "facebook4_menu" }, { "clan_cfg", "configx" },
+        { "clan_download", "download" }
+    };
+    for (int n=0; n<Menu_Count(); ++n) {
+        menuDef_t *menu = Menu_Get(n);
+        if (!menu || !menu->window.name ||
+            Q_stricmpn(menu->window.name, "parazit_menu_", 13) ||
+            !Menu_FindItemByName(menu, "settings_header") ||
+            Menu_FindItemByName(menu, "clan_panel") ||
+            menu->itemCount + source->itemCount > MAX_MENUITEMS) continue;
+        menu->window.rect.h = 444;
+        menu->window.rectClient.h = 444;
+        for (int i=0; i<source->itemCount; ++i) {
+            const itemDef_t *original = source->items[i];
+            if (!original || !original->window.name || original->toolTipData) continue;
+            bool available = true;
+            for (const auto &target : targets) {
+                if (!Q_stricmp(original->window.name, target.item) && !Menus_FindByName(target.target)) {
+                    available = false;
+                    break;
+                }
+            }
+            if (!available) continue;
+            auto *copy = static_cast<itemDef_t *>(UI_Alloc(sizeof(itemDef_t)));
+            if (!copy) break;
+            *copy = *original;
+            copy->parent = menu;
+            copy->textRect.w = 0;
+            copy->textRect.h = 0;
+            menu->items[menu->itemCount++] = copy;
+            Item_SetScreenCoords(copy, menu->window.rect.x, menu->window.rect.y);
+        }
+    }
+}
+
 // Apply the media skin to engine menus after parsing their current scripts.
 static void UI_ApplyParazitMenuArt() {
 	for (int index = 0; index < Menu_Count(); ++index) {
@@ -1424,6 +1491,7 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 
 	if (!Menus_FindByName("parazit_menu_main")) UI_ParseMenu("ui/parazit_menu_dossier.menu");
 	if (!Menus_FindByName("parazit_menu_profile")) UI_ParseMenu("ui/parazit_menu_records.menu");
+	if (!Menus_FindByName("parazit_menu_vote_match")) UI_ParseMenu("ui/parazit_menu_session.menu");
 
 	// Older menu lists can omit Player Profile and its pages.
 	if (!Menus_FindByName("parazit_playerprofile")) {
@@ -1440,6 +1508,7 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
     if (!Menus_FindByName("parazit_evidence")) UI_ParseMenu("ui/parazit_evidence.menu");
 
 	UI_ApplyParazitMenuArt();
+    UI_LoadParazitClanDock();
 	Com_DPrintf("UI menu load time = %d milli seconds\n", trap_Milliseconds() - start);
 
 	trap_PC_FreeSource( handle );
@@ -1456,6 +1525,7 @@ void UI_Load() {
 		menuSet = "ui/parazit_menu_registry.txt";
 	}
 
+	UI_RestoreVoteSelection();
 	String_Init();
 
 	UI_ParseGameInfo("gameinfo.txt");
@@ -3510,6 +3580,11 @@ qboolean UI_OwnerDrawVisible(int flags) {
 			flags &= ~UI_SHOW_SELECTEDCAMPAIGNMAPNOTPLAYABLE;
 		}
 
+        const int playerFlags = UI_SHOW_PLAYERMUTED | UI_SHOW_PLAYERNOTMUTED |
+            UI_SHOW_PLAYERNOREFEREE | UI_SHOW_PLAYERREFEREE;
+        if ((flags & playerFlags) && (uiInfo.playerIndex < 0 || uiInfo.playerIndex >= uiInfo.playerCount)) {
+            return qfalse;
+        }
 		if( flags & UI_SHOW_PLAYERMUTED ) {
 			if( !uiInfo.playerMuted[uiInfo.playerIndex] ) {
 				vis = qfalse;
@@ -4480,6 +4555,25 @@ void UI_Update(const char *name) {
 UI_RunMenuScript
 ==============
 */
+// Vote selects using the native map feeder, but must not overwrite archived
+// Host Game preferences when the page is dismissed or the UI is reloaded.
+static bool przVoteSelectionSaved;
+static int przVoteSelectionValues[4];
+static vmCvar_t *przVoteSelectionCvars[] = { &ui_netGameType, &ui_currentNetMap, &ui_currentMap, &ui_mapIndex };
+static const char *przVoteSelectionNames[] = { "ui_netGametype", "ui_currentNetMap", "ui_currentMap", "ui_mapIndex" };
+static void UI_SaveVoteSelection() {
+    if (przVoteSelectionSaved) return;
+    for (int i=0; i<4; ++i) przVoteSelectionValues[i] = int(trap_Cvar_VariableValue(przVoteSelectionNames[i]));
+    przVoteSelectionSaved = true;
+}
+static void UI_RestoreVoteSelection() {
+    if (!przVoteSelectionSaved) return;
+    for (int i=0; i<4; ++i) {
+        przVoteSelectionCvars[i]->integer = przVoteSelectionValues[i];
+        trap_Cvar_Set(przVoteSelectionNames[i], va("%d", przVoteSelectionValues[i]));
+    }
+    przVoteSelectionSaved = false;
+}
 void UI_RunMenuScript(char **args) {
 	const char *name, *name2;
 	char *s;
@@ -5092,8 +5186,40 @@ void UI_RunMenuScript(char **args) {
 			trap_Key_ClearStates();
 			trap_Cvar_Set( "cl_paused", "0" );
 			Menus_CloseAll();
+        } else if (Q_stricmp(name, "parazitVoteMapsOpen") == 0) {
+            UI_SaveVoteSelection();
+            // Use the *connected server's* mode, not the last Host Game choice.
+            char info[MAX_INFO_STRING];
+            trap_GetConfigString(CS_SERVERINFO, info, sizeof(info));
+            const int game = atoi(Info_ValueForKey(info, "g_gametype"));
+            ui_netGameType.integer = game >= GT_WOLF && game <= GT_WOLF_LMS ? game : GT_WOLF;
+            trap_Cvar_Set("ui_netGameType", va("%d", ui_netGameType.integer));
+            // Reuse loaded data; the first in-game open may need to load it.
+            if (uiInfo.mapCount == 0) UI_LoadArenas();
+            if (uiInfo.campaignCount == 0) UI_LoadCampaigns();
+            ui_currentNetMap.integer = -1;
+            trap_Cvar_Set("ui_currentNetMap", "-1");
+            if (UI_MapCountByGameType(qfalse) > 0) {
+                Menu_SetFeederSelection(NULL, FEEDER_ALLMAPS, 0, "parazit_menu_vote_maps");
+            }
+        } else if (Q_stricmp(name, "parazitVoteMapsClose") == 0) {
+            UI_RestoreVoteSelection();
+        } else if (Q_stricmp(name, "parazitVotePlayersOpen") == 0) {
+            UI_BuildPlayerList();
+            uiInfo.playerIndex = -1;
+            if (uiInfo.playerCount > 0) {
+                Menu_SetFeederSelection(NULL, FEEDER_PLAYER_LIST, 0, "parazit_menu_vote_players");
+            }
 		} else if (Q_stricmp(name, "voteGeneric") == 0) {
-			trap_Cmd_ExecuteText( EXEC_APPEND, va( "callvote generic \"%s\"\n", UI_Cvar_VariableString( "ui_voteGeneric" ) ) );
+            if (int(trap_Cvar_VariableValue("authLevel")) == RL_NONE &&
+                !(int(trap_Cvar_VariableValue("cg_ui_voteFlags")) & CV_SVF_GENERIC)) {
+                char question[129];
+                trap_Cvar_VariableStringBuffer("ui_voteGeneric", question, sizeof(question));
+                for (char *p = question; *p; ++p) {
+                    if (*p == '"' || *p == ';' || static_cast<unsigned char>(*p) < 32) *p = ' ';
+                }
+                if (question[0]) trap_Cmd_ExecuteText(EXEC_APPEND, va("callvote generic \"%s\"\n", question));
+            }
 			trap_Cvar_Set( "ui_voteGeneric", "" );
 		} else if (Q_stricmp(name, "voteMap") == 0) {
 			if( ui_netGameType.integer == GT_WOLF_CAMPAIGN ) {
@@ -6708,7 +6834,7 @@ static const char *UI_SelectedMap(qboolean singlePlayer, int index, int *actual)
 	*actual = 0;
 	
 	if( game == GT_WOLF_CAMPAIGN ) {
-		for (i = 0; i < uiInfo.mapCount; i++) {
+		for (i = 0; i < uiInfo.campaignCount; i++) {
 			if (uiInfo.campaignList[i].typeBits & (1<<GT_WOLF)) {
 				if (c == index) {
 					*actual = i;

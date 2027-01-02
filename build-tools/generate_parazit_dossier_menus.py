@@ -16,6 +16,7 @@ GREEN = "0.30 0.36 0.12 1"
 CANVAS = "gfx/parazit/limbo/canvas.jpg"
 PAPER = "gfx/parazit/limbo/paper.jpg"
 PREFIX = "parazit_menu_"
+MENU_ART = "gfx/parazit/menu/"
 
 def quote(s): return '"' + s + '"'
 def item(name, rect, fields):
@@ -26,9 +27,16 @@ def fill(name,rect,color):
     return item(name,rect,f'style WINDOW_STYLE_FILLED backcolor {color} decoration')
 def label(name,rect,text,color=INK,scale=".28"):
     return item(name,rect,f'type ITEM_TYPE_TEXT text "{text}" textfont UI_FONT_ARIBLK_16 textscale {scale} textalign ITEM_ALIGN_LEFT textalignx 3 textaligny {rect[3]-3} forecolor {color} decoration')
-def button(name,rect,text,action,selected=False,extra=""):
+def button(name,rect,text,action,selected=False,extra="",icon=None):
     color=GREEN if selected else DARK
-    return item(name,rect,f'type ITEM_TYPE_BUTTON text "{text}" textfont UI_FONT_ARIBLK_16 textscale .26 textalign ITEM_ALIGN_CENTER textalignx {rect[2]/2:g} textaligny {rect[3]/2+4:g} style WINDOW_STYLE_FILLED backcolor {color} forecolor {CREAM} border WINDOW_BORDER_FULL bordercolor {GOLD} mouseEnter {{ setitemcolor "{name}" backcolor {GREEN} }} mouseExit {{ setitemcolor "{name}" backcolor {color} }} action {{ {action} }} {extra}')
+    align="ITEM_ALIGN_LEFT" if icon else "ITEM_ALIGN_CENTER"
+    textx=32 if icon else rect[2]/2
+    font="UI_FONT_COURBD_21" if icon else "UI_FONT_ARIBLK_16"
+    scale=".22" if icon and rect[2]<140 else ".26"
+    result=item(name,rect,f'type ITEM_TYPE_BUTTON text "{text}" textfont {font} textscale {scale} fitText 1 textalign {align} textalignx {textx:g} textaligny {rect[3]/2+4:g} style WINDOW_STYLE_FILLED background "{MENU_ART}button_grain.tga" backcolor {color} forecolor {CREAM} border WINDOW_BORDER_FULL bordercolor {GOLD} mouseEnter {{ setitemcolor "{name}" backcolor {GREEN} }} mouseExit {{ setitemcolor "{name}" backcolor {color} }} action {{ {action} }} {extra}')
+    if icon:
+        result+=item(name+"_icon",(rect[0]+7,rect[1]+(rect[3]-20)//2,20,20),f'style WINDOW_STYLE_SHADER background "{MENU_ART+icon}.tga" decoration {extra}')
+    return result
 def nav(src,target): return f'close {PREFIX+src} ; open {target}'
 def go(src,dst): return nav(src,PREFIX+dst)
 def ctrl(name,y,label_,cvar,kind,values="",tip=""):
@@ -47,30 +55,36 @@ def shell(page,title,category=False,open_script=""):
     # Fixed engine virtual coordinates are centered automatically on wide displays.
     back=f'close {menu}' if page=="main" else go(page,"main")
     s=f'menuDef {{\n    name "{menu}" visible 0 fullscreen 0 rect 20 34 600 400\n    focuscolor .72 .46 .14 1 disablecolor .45 .40 .30 1\n    onOpen {{ {open_script or "clearFocus"} }}\n    onESC {{ {back} }}\n'
-    s+=picture("canvas",(0,0,600,400),CANVAS)
-    s+=picture("settings_paper",(181,12,409,365),PAPER)
+    s+=picture("canvas",(0,0,181,358),MENU_ART+"esc_left.jpg")
+    s+=picture("settings_header",(181,0,419,74),MENU_ART+"esc_header.jpg")
+    s+=picture("settings_paper",(181,74,419,282),MENU_ART+"esc_paper.jpg")
+    s+=picture("settings_footer",(181,356,419,44),MENU_ART+"esc_footer.jpg")
+    s+=picture("dog_tags",(522,335,78,65),MENU_ART+"esc_tags.jpg")
     s+=picture("logo",(15,18,57,51),"ui/przclean/logo")
     s+=label("brand",(72,25,109,20),"PARAZIT-MOD",CREAM,".33")
     s+=label("main_title",(72,45,105,14),"MAIN MENU",CREAM,".23")
+    pictograms={"resume":"helmet","limbo":"map","vote":"vote","options":"gear","profile":"profile","minimize":"screen","exit":"exit"}
     main=[("resume","RESUME GAME",f"close {menu}"),("limbo","LIMBO MENU",f'close {menu} ; exec "openlimbomenu"'),("vote","VOTE",go(page,"vote")),("options","OPTIONS",go(page,"video")),("profile","PLAYER PROFILE",f"uiScript parazitProfileNavigate {menu} parazit_playerprofile"),("minimize","MINIMIZE GAME",f'close {menu} ; exec "minimize"'),("exit","EXIT GAME",nav(page,"quit"))]
     for i,(ident,text,action) in enumerate(main):
-        y=76+i*34
+        y=76+i*37
         if ident=="vote":
             # Maintain the original client authorization/disabled-vote checks.
-            s+=button("vote_public",(13,y,163,29),text,f'uiScript clientCheckVote ; conditionalScript cg_ui_novote 0 ( "clearFocus ; open ingame_votedisabled" ) ( "{action}" )',page=="vote",'cvarTest "authLevel" showCVar { RL_NONE }')
-            s+=button("vote_admin",(13,y,163,29),text,action,page=="vote",'cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON }')
+            s+=button("vote_public",(13,y,163,32),text,f'uiScript clientCheckVote ; conditionalScript cg_ui_novote 0 ( "clearFocus ; open ingame_votedisabled" ) ( "{action}" )',page=="vote",'cvarTest "authLevel" showCVar { RL_NONE }',icon="vote")
+            s+=button("vote_admin",(13,y,163,32),text,action,page=="vote",'cvarTest "authLevel" showCVar { RL_REFEREE RL_RCON }',icon="vote")
         else:
-            s+=button(ident,(13,y,163,29),text,action,category and ident=="options")
-    s+=button("session",(13,318,163,27),"SESSION & INFO",go(page,"main"),page=="main")
-    s+=label("settings_title",(207,24,360,36),title,INK,".48")
-    s+=fill("title_rule",(207,61,361,1),GOLD)
+            s+=button(ident,(13,y,163,32),text,action,category and ident=="options",icon=pictograms[ident])
+    s+=label("settings_title",(207,20,360,34),"SETTINGS" if category else title,INK,".48")
+    s+=fill("title_rule",(206,55,132,1),GOLD)
     if category:
+        s+=label("section_title",(327,57,240,17),title.split(" / ")[-1],INK,".29")
+    if category:
+        icons=("profile","screen","speaker","keyboard","crosshair","network","gear")
         for i,(dst,text) in enumerate(CATEGORIES):
-            s+=button("category_"+dst,(199,75+i*36,119,31),text,go(page,dst),dst==page)
+            s+=button("category_"+dst,(199,75+i*36,119,31),text,go(page,dst),dst==page,icon=icons[i])
     return s
 def end(s): return s+"}\n"
 def full_button(page,name,y,text,target): return button(name,(327,y,242,28),text,nav(page,target))
-def footer(page): return button("back",(490,334,79,28),"BACK",go(page,"main"))
+def footer(page): return button("back",(440,326,79,28),"BACK",go(page,"main"))
 BIND_GROUPS = [[('Sandbags:', 'sandbags', 'Engineer on clear ground'), ('Medic CPR:', 'cpr', 'Medic with full charge near a teammate'), ('Weapon melee:', 'weaponmelee', 'Strike at close range'), ('Tactical ping:', 'tacticalping', 'Mark a surface for teammates'), ('Throw back:', 'throwback', 'Redirect a nearby grenade without resetting the fuse'), ('Inspect:', 'inspect', 'Inspect your weapon'), ('Push player:', 'parazit_playershove', 'Push a nearby teammate (assign an unused key)'), ('Kick player:', 'parazit_playerkick', 'Kick a nearby player (assign an unused key)'), ('Play dead:', 'playdead', 'Toggle fake death'), ('Drop objective:', 'dropobj', 'Release the carried objective'), ('Drop weapon:', 'dropweapon', 'Drop primary weapon'), ('Share clip:', 'shareclip', 'Give ammo to a teammate'), ('Drop magazine:', 'dropmagazine', 'Leave a spare clip on the ground')], [('Scoreboard:', '+scores', 'Hold to show the scores'), ('Next page:', 'scorePage', 'Press while holding the scoreboard key'), ('My profile:', 'parazitprofile', 'Open player profile'), ('Map records:', 'records', 'View current map records'), ('Hit regions:', 'hitregions', 'See where shots landed'), ('SMG ranking:', 'smgranks', 'Top five SMG players'), ('My reports:', 'myreports', 'Review your reports'), ('Mod info:', 'parazitinfo', 'Client and server versions'), ('Player IDs:', 'players', 'List player slots in the console'), ('Weapon stats:', '+stats', 'Hold to view statistics'), ('Top shots:', '+topshots', 'Hold to view best accuracy'), ('Start timer:', 'reinfTimer preset', 'Start a repeating countdown'), ('Restart timer:', 'reinfTimer', 'Resync the countdown'), ('Stop timer:', 'reinfTimer 0', 'Cancel the countdown'), ('Game Assistant:', 'messagemodeai', 'Open private AI chat (assign an unused key)')], [('MultiView:', 'mvactivate', 'May move you to spectator mode'), ('Axis feeds:', 'mvaxis', 'Watch Axis players'), ('Allies feeds:', 'mvallies', 'Watch Allies players'), ('All feeds:', 'mvall', 'Enter spectator mode and fill feeds'), ('Close feeds:', 'mvnone', 'Auto mode refills cameras'), ('Add player:', 'mvadd selected', 'Add selected slot'), ('Remove player:', 'mvdel selected', 'Remove selected slot'), ('Follow next:', 'follownext', 'Watch next player'), ('Follow previous:', 'followprev', 'Watch previous player'), ('Follow ID:', 'follow selected', 'Watch selected slot'), ('Spectate:', 'team s', 'Leave your team for spectator mode')]]
 BIND_GROUPS[0].extend([("Alternate fire:", "+attack2", "Use the weapon alternate action"), ("Private message:", "messagemode4", "Open private-message chat")])
 BIND_PAGES = [("bind_combat","COMBAT & SUPPORT"),("bind_stats","SCORE & STATS"),("bind_spectator","SPECTATOR & CAMERAS")]
@@ -180,9 +194,9 @@ def generate():
     s+=button("high_video",(326,257,116,29),"HIGH VIDEO","setcvar ui_r_picmip 0 ; setcvar ui_r_lodbias 0 ; setcvar ui_r_subdivisions 4")
     s+=button("low_video",(450,257,119,29),"LOW VIDEO","setcvar ui_r_picmip 2 ; setcvar ui_r_lodbias 2 ; setcvar ui_r_subdivisions 20")
     s+=full_button("video","advanced",294,"ADVANCED VIDEO","options_system")
-    s+=button("apply",(326,334,79,28),"APPLY",'uiScript vidSave ; uiScript systemCvarsApply ; close parazit_menu_video ; exec "vid_restart"',True)
-    s+=button("defaults",(409,334,77,28),"DEFAULTS","setcvar ui_r_picmip 0 ; setcvar ui_r_lodbias 0 ; setcvar ui_r_subdivisions 4 ; setcvar ui_r_gamma 1")
-    s+=footer("video"); all_pages.append(end(s))
+    s+=button("apply",(326,326,63,28),"APPLY",'uiScript vidSave ; uiScript systemCvarsApply ; close parazit_menu_video ; exec "vid_restart"',True)
+    s+=button("defaults",(391,326,63,28),"DEFAULTS","setcvar ui_r_picmip 0 ; setcvar ui_r_lodbias 0 ; setcvar ui_r_subdivisions 4 ; setcvar ui_r_gamma 1")
+    s+=button("back",(456,326,63,28),"BACK",go("video","main")); all_pages.append(end(s))
     s=shell("player","SETTINGS / PLAYER",True)
     s+=edit("player_name",86,"Name:","name")
     s+=slider("sensitivity",120,"Mouse sensitivity:","sensitivity","5 0.1 15")

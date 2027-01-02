@@ -168,6 +168,8 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_dossier_menu_test.py")
     add_test(NAME parazit_record_menus COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_record_menus_test.py")
+    add_test(NAME parazit_session_menus COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_session_menus_test.py")
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_420_media_test.py")
         add_test(NAME parazit_420_media COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_420_media_test.py")

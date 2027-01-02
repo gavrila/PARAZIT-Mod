@@ -4,6 +4,9 @@
 
 ### Added
 
+- Redesign the ESC dossier with original stitched olive canvas, parchment, brass corners, PARAZIT Clan dog tags, original pictograms and green active navigation; retain native settings and render a separate optional clan dock only when its media template is installed.
+- Replace active match/rule, map/campaign, player/referee, question, warning and public/private/admin chat menus with native PARAZIT session sheets.
+
 - Rebuild the player service record, ranks, challenges, medals, customization, leaderboard, welcome, report and moderator evidence pages in the original dossier style. Preserve existing authentication, report confirmation, evidence expiry, and community links; retain upstream credits.
 
 - Replace active legacy display and client-tweak pages with original dossier sheets for all existing effect, HUD, indicator, movement, network, download, memory and message settings. Keep the seven-category message editor's preview, apply and reset actions, and include the remaining alternate-fire and private-message binds.
@@ -15,6 +18,8 @@
 - Add textured weapon model cards, a layered-map selector, scrolling objective briefing, and the loading-screen levelshot fallback.
 
 ### Fixed
+
+- Read the connected game type for the vote map list, preserve archived Host Game preferences and use the actual campaign count while enumerating campaign entries. Guard empty player lists.
 
 - Restore upward weapon-card selection in the dossier Limbo: click or hold either slot and select an alternative above it, without arrow cycling. Preserve the native weapon atlas proportions, original Akimbo, and server weapon restrictions.
 

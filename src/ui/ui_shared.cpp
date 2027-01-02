@@ -1095,8 +1095,28 @@ menuDef_t *Menus_FindByName(const char *p) {
     // The cgame VM shares this file; it falls back when dossier menus are absent.
     const char *target = nullptr;
     if (!Q_stricmp(p, "ingame_main")) target = "parazit_menu_main";
+    else if (!Q_stricmp(p, "custom_main")) {
+        // Old clan Back actions return to the new dock only when its optional
+        // media template is actually installed.
+        for (int i=0; i<menuCount; ++i) {
+            if (Menus[i].window.name && !Q_stricmp(Menus[i].window.name, "parazit_clan_dock_template")) {
+                target = "parazit_menu_main";
+                break;
+            }
+        }
+    }
     else if (!Q_stricmp(p, "ingame_vote")) target = "parazit_menu_vote";
     else if (!Q_stricmp(p, "parazit_options")) target = "parazit_menu_parazit";
+    else if (!Q_stricmp(p, "ingame_vote_misc")) target = "parazit_menu_vote_match";
+    else if (!Q_stricmp(p, "ingame_vote_misc_refrcon")) target = "parazit_menu_vote_admin";
+    else if (!Q_stricmp(p, "ingame_vote_map")) target = "parazit_menu_vote_maps";
+    else if (!Q_stricmp(p, "ingame_vote_players")) target = "parazit_menu_vote_players";
+    else if (!Q_stricmp(p, "ingame_vote_players_warn")) target = "parazit_menu_vote_warn";
+    else if (!Q_stricmp(p, "ingame_vote_generic")) target = "parazit_menu_vote_question";
+    else if (!Q_stricmp(p, "ingame_votedisabled")) target = "parazit_menu_vote_disabled";
+    else if (!Q_stricmp(p, "ingame_messagemode")) target = "parazit_menu_chat";
+    else if (!Q_stricmp(p, "ingame_privatemessage")) target = "parazit_menu_private_chat";
+    else if (!Q_stricmp(p, "ingame_messagemode5")) target = "parazit_menu_admin_chat";
     else if (!Q_stricmp(p, "parazit_camera")) target = "parazit_menu_camera";
     else if (!Q_stricmp(p, "parazit_sound")) target = "parazit_menu_sound";
     else if (!Q_stricmp(p, "parazit_display")) target = "parazit_menu_display";
