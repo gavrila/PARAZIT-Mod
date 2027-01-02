@@ -89,7 +89,6 @@
 	loadMenu { "ui/parazit_adminchat.menu" }
 	loadMenu { "ui/parazit_discord.menu" }
 	loadMenu { "ui/parazit_website.menu" }
-}
 
 	loadMenu { "ui/custom_main.menu" }
 	loadMenu { "ui/reg_01.menu" }
@@ -109,3 +108,4 @@
 	loadMenu { "ui/vote.menu" }
 	loadMenu { "ui/bug_report.menu" }
 	loadMenu { "ui/etupdate.menu" }
+}
