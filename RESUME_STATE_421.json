@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "version": "4.2.1",
   "branch": "parazit-4.2.1-stability-development",
   "head_commit": "b5cb46e5548bcda56bbc34b7810e20efd5210bf4",
@@ -62,15 +62,26 @@
     "server_clan_rules_xmod": "absent"
   },
   "remaining_blockers": [
-    "Stable publication: Omni-Bot source provenance REVIEW REQUIRED; no maintainer Stable approval for 4.2.1",
-    "Section 13 live final validation (12 Omni-Bots + real client, RO EXTREME chat, tactical icons, GeoIP) not yet run in a real client/server session for this exact Romanian-patch commit",
-    "Cross-platform CI for commit b5cb46e not yet confirmed green (Windows x64/x86 + Linux/macOS/Android/WASM via PR #38 Actions)"
+    "Omni-Bot source redistribution terms unresolved (see docs/LICENSING.md); GitHub integration could not post clarification (403).",
+    "Final live ET:Legacy 15-minute isolated validation, including Romanian EXTREME, class/team icons, map transition/inventory and GeoIP.",
+    "Exact-candidate multiplatform CI and source/package preflight; do not assume earlier CI applies to a new commit."
   ],
   "next_steps": [
-    "Watch PR #38 GitHub Actions for commit b5cb46e (all-platform CI + license + sphinx).",
-    "Run the isolated 15-min live validation (12 Omni-Bots + real client) against commit b5cb46e; verify RO EXTREME chat has no weak/English filler, tactical icons per team/class, GeoIP, loading screen, memory/CPU.",
-    "Update TEST_REPORT_4.2.1.md / RELEASE_NOTES_4.2.1.md / README / Wiki with the Romanian AI content and this session's evidence.",
-    "Resolve the Omni-Bot source provenance gate before any Stable publication (maintainer decision required).",
-    "Do NOT publish Stable, merge PR #38 to main, tag v4.2.1, or touch the public server until the license gate and maintainer approval are resolved."
-  ]
+    "Pull updated PR #38 branch without overwriting local work; verify exact HEAD CI.",
+    "Run only the remaining real client/server validation on Windows with 12 Omni-Bots, actual campaign inventory and approved media; capture logs.",
+    "Obtain verified Omni-Bot source license clarification and resolve contributor condition if applicable. Keep release gate blocked until clearance.",
+    "If all required gates pass and maintainer authorizes, build corresponding-source packages and publish; do not modify public server."
+  ],
+  "offline_linux_followup": {
+    "parent_commit": "4f1b59d9010191359252e5df05c5fd9dd4171f7e",
+    "python_unittest": "122/122 PASS; ASan/UBSan bridge 20 cycles PASS; LSan unavailable under local tracing only",
+    "linux_x64_build": "PASS on local snapshot synchronized for inspected AI files; not full exact checkout",
+    "ai_rules": "4.2.0 and 4.1.1 PASS",
+    "cvars": "649=575 public+55 non-public+19 host/private; 617=575+42 native/profile; 0 missing/duplicates/unknown",
+    "levelshots": "116 JPEGs, 100/100 campaign previews PASS",
+    "campaign_bsp": "3/100 in supplied local PK3s; real environment needs complete map inventory",
+    "omni_lineage": "14/17 blobs identical to pinned Xmod; 3 adapted; upstream license request not posted (403)",
+    "live": "DEFERRED to OpenCode",
+    "publication": "BLOCKED by license, exact-head CI and live validation"
+  }
 }

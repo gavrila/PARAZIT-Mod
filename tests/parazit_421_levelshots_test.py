@@ -2,6 +2,7 @@
 import io
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -71,7 +72,7 @@ int main() {
                 archive.writestr("scripts/test.campaign", 'maps "radar"')
             with zipfile.ZipFile(pk3, "w") as archive:
                 archive.writestr("gfx/parazit/levelshots/radar.jpg", data.getvalue())
-            cmd = ["python3", str(ROOT / "build-tools/validate_levelshots.py"), str(pk3),
+            cmd = [sys.executable, str(ROOT / "build-tools/validate_levelshots.py"), str(pk3),
                    "--expected-count", "1", "--campaign-pk3", str(campaign)]
             self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
             with zipfile.ZipFile(pk3, "w") as archive:

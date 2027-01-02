@@ -430,3 +430,17 @@ rather than endlessly restarting; an administrator must correct the rotation.
 - Distribution provenance remains REVIEW REQUIRED; exact-candidate
   Multi-Platform CI and a real ET:Legacy Romanian EXTREME chat session are
   pending. No release is authorized.
+
+## Follow-up: offline Linux validation and source lineage (2027-01-02)
+
+- Compared the active PR #38 head `4f1b59d9010191359252e5df05c5fd9dd4171f7e` with the local development snapshot. The AI header, AI rules test and console diagnostics were synchronized from the pinned remote files; other inspected campaign, configuration, briefing, profanity and Omni-Bot files matched by blob SHA. This is a local development snapshot, not a fully materialized clean exact-head checkout.
+- Linux x64 build (qagame, cgame, UI) PASS; standalone C++ 4.2.0 and 4.1.1 AI rules PASS. Existing compiler warnings were not represented as a clean warning-free build.
+- Python unittest discovery: 122 tests PASS, including separately counted Linux bridge/sanitizer and service/SQLite fixtures. The 20 synthetic Omni-Bot load/unload cycles PASS with ASan/UBSan; LeakSanitizer cannot operate under the traced environment (explicitly disabled locally only; CI retains its normal sanitizer behavior).
+- Converted the bridge and service fixtures from import-time execution to proper unittest cases; only genuinely Linux-specific cases are marked unsupported on other platforms. Asset validation uses the executing Python interpreter. Pillow was installed in this Linux environment.
+- CVAR audit PASS: 649 static registrations = 575 public + 55 non-public/state/cheat + 19 separately configured host/private; 617 active public profile settings = 575 registered + 42 additional native/profile settings. No missing, duplicate or unknown settings. No public CVAR values changed.
+- Local development PK3 (17,115,928 bytes, 393 unique entries) built using the Linux client modules; ZIP CRC and media verification PASS. This is not an official release or Corresponding Source archive.
+- Optional briefing levelshots archive: 116 distinct 512x512 JPEGs, 100/100 campaign artwork entries PASS.
+- Offline BSP inventory: 3/100 exact campaign BSP entries in supplied campaign archive plus stock pak0. Remaining 97 maps are not available in this workspace; the real server map inventory must be checked during the deferred live validation.
+- Exact Xmod lineage: 14/17 Omni-Bot interface files match; 3 adapted. Upstream license clarification was attempted but the integration returned HTTP 403; nothing posted. The source provenance release gate remains REVIEW REQUIRED, not CLEARED.
+- Previous exact-head GitHub Actions licensing, documentation, Quick Linux and Quick Mixed PASS; Multi-Platform was in progress when checked. Any new commit requires its own CI evidence.
+- No live test was run here, no tag or release published, and no public server touched. The final package preflight remains gated by licensing and exact-source CI.

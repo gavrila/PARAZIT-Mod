@@ -77,6 +77,34 @@ it does not establish the full intermediate Xmod/ET: Legacy import history.
 - SQLite 3.47.2: bundled `src/sqlite3/sqlite3.h` disclaims copyright; the notice is also included in packages as SQLITE-PUBLIC-DOMAIN.txt.
 - Omni-Bot: the repository includes 17 interface files under `src/omnibot`, not the external bot DLL/runtime. The upstream [loader](https://github.com/jswigart/omni-bot/blob/c2f664a9b03202e78c5260ac0924b467dff558d3/Omnibot/Common/BotLoadLibrary.cpp) contains related KeyVals code. The upstream [License.txt](https://github.com/jswigart/omni-bot/blob/c2f664a9b03202e78c5260ac0924b467dff558d3/Omnibot/License.txt) (blob `4b5ea88f7a5e3d391f2a7f5ff774d0f5893a2222`) contains only the heading `File: Omni-bot Licence`, not a substantive license grant. Independent verification re-confirmed the heading-only content and located a documented permission statement: Omni-Bot issue [#33](https://github.com/jswigart/omni-bot/issues/33) (open since 2025-07-06), where collaborator `plastovicka` (`author_association` `COLLABORATOR`) wrote on 2025-07-09: *"You can distribute binaries or make release packages for any OS. If you modify the source code, then you must make a pull request to this repository."* That is a collaborator comment granting binary/package redistribution, not a formal license, and it attaches a source-modification pull-request condition. ET:Legacy separately ships an ET Omni-Bot interface (`src/game/g_etbot_interface.h`, `src/game/etbot/g_etbot_interface.cpp`) under GPLv3 with the Wolf ET additional terms, and bundles the same `vendor/Omnibot/Common/` framework headers present here under `src/omnibot/common/`. The exact PARAZIT import revision relative to that lineage remains unresolved. Release provenance therefore remains `REVIEW REQUIRED`, not `CLEARED`; a maintainer decision plus a license/PR-condition resolution are required before clearing. The external Omni-Bot runtime stays separately installed. Follow-up blob comparison (2027-01-01) against ET:Legacy master `3df26b95a65e7c3e59c346a68a56b8f6ea59a65a` (`vendor/Omnibot/Common/`, 12 files): no local file under `src/omnibot/common/` is blob-identical to the ET:Legacy copy (SequenceMatcher line ratios 0.37-0.83; every local file is shorter), so GPLv3 coverage cannot be claimed for these exact files through the ET:Legacy vendor copy. This does not change the REVIEW REQUIRED gate.
 
+### Exact Xmod interface lineage (2027-01-02)
+
+Compared the Git blobs at PARAZIT commit [4f1b59d9010191359252e5df05c5fd9dd4171f7e](https://github.com/gavrila/PARAZIT-Mod/tree/4f1b59d9010191359252e5df05c5fd9dd4171f7e) with Xmod commit [dc1f6cb19c9f798fb98375864d75e56d3f371622](https://github.com/jay1110/xmod/tree/dc1f6cb19c9f798fb98375864d75e56d3f371622). All 17 interface paths were retrieved at both pinned revisions. Fourteen are byte-identical; three are adapted. Xmod's [LICENSE](https://github.com/jay1110/xmod/blob/dc1f6cb19c9f798fb98375864d75e56d3f371622/LICENSE) (blob `466403371a3f8d4c01fa570c95161e56581613ff`) states Apache 2.0 for the named Xmod copyright holders. This strengthens the immediate import lineage but does not establish an upstream grant for third-party Omni-Bot code.
+
+| File | PARAZIT blob | Xmod blob | Result |
+| --- | --- | --- | --- |
+| `src/omnibot/common/Base_Messages.h` | `422bab83519215bfd98a1ec98b6fa2aba7ef824d` | `422bab83519215bfd98a1ec98b6fa2aba7ef824d` | Identical |
+| `src/omnibot/common/BotExports.h` | `9addc1e1bdc8f63b0916e4fdbb3eb43a6b3a3da4` | `9addc1e1bdc8f63b0916e4fdbb3eb43a6b3a3da4` | Identical |
+| `src/omnibot/common/BotLoadLibrary.cpp` | `933fa52f301bbe1380750420910357c38eb0bad7` | `922455a44e7e0881b87177ef416e531346b4c593` | Adapted |
+| `src/omnibot/common/Functions_Bot.h` | `db182cb4209ca8a7f174bcd4dad6548e0c7b7b5f` | `db182cb4209ca8a7f174bcd4dad6548e0c7b7b5f` | Identical |
+| `src/omnibot/common/IEngineInterface.h` | `c7f7074a057c320bd1c8e00c627d25496673e0a9` | `c7f7074a057c320bd1c8e00c627d25496673e0a9` | Identical |
+| `src/omnibot/common/MessageHelper.h` | `d0a10dfacbfd2b14a8fb3abe97bb78fd5cebda49` | `d0a10dfacbfd2b14a8fb3abe97bb78fd5cebda49` | Identical |
+| `src/omnibot/common/Omni-Bot_BasicTypes.h` | `775accb1bcb47ab71aea3a22b213aa1d482f3d6c` | `775accb1bcb47ab71aea3a22b213aa1d482f3d6c` | Identical |
+| `src/omnibot/common/Omni-Bot_BitFlags.h` | `b3419bd9aa160629fe1eaa60419d7b6152ebd6b7` | `b3419bd9aa160629fe1eaa60419d7b6152ebd6b7` | Identical |
+| `src/omnibot/common/Omni-Bot_Color.h` | `15b1362001f72e5e5459df1b9c0093fbf4ae30c1` | `15b1362001f72e5e5459df1b9c0093fbf4ae30c1` | Identical |
+| `src/omnibot/common/Omni-Bot_Events.h` | `2271ff51910e322e93adccd5bd1069d5eb5d3830` | `2271ff51910e322e93adccd5bd1069d5eb5d3830` | Identical |
+| `src/omnibot/common/Omni-Bot_Types.h` | `75043ae81c06d6ad6aaa0171a38cd2f32b6d10c6` | `75043ae81c06d6ad6aaa0171a38cd2f32b6d10c6` | Identical |
+| `src/omnibot/common/Omni-Bot.h` | `c8726dca8ce8ffc4b626b27a7b723fb14f2862a3` | `c8726dca8ce8ffc4b626b27a7b723fb14f2862a3` | Identical |
+| `src/omnibot/et/ET_Config.h` | `a62610db63c950b4388522667f9dbc78e64362e7` | `a62610db63c950b4388522667f9dbc78e64362e7` | Identical |
+| `src/omnibot/et/ET_Messages.h` | `2fd5603b4704bcdfb404161fb1c78e824f23d13f` | `2fd5603b4704bcdfb404161fb1c78e824f23d13f` | Identical |
+| `src/omnibot/et/g_etbot_interface.cpp` | `f0bde8c3706d151964b8b0b662e5407bd57731c0` | `5dab18fcdb6a510260d98203c5163017cdade7f3` | Adapted |
+| `src/omnibot/et/g_etbot_interface.h` | `7ea1fa2f5db1f662c7ded87634d81a7abdfc2739` | `0245d8962b652ca40077bb89cbbb052dde5abaf6` | Adapted |
+| `src/omnibot/osx/loader.cpp` | `8b9b45544a150309f1ba7e77682e1f3e9ad153d2` | `8b9b45544a150309f1ba7e77682e1f3e9ad153d2` | Identical |
+
+The existing [upstream issue #33 comment](https://github.com/jswigart/omni-bot/issues/33#issuecomment-3051159012) addresses binary redistribution and modified source contribution. It does not explicitly settle source redistribution terms for our game-side interface under GPLv3-compatible terms. An attempt to ask for clarification through the GitHub integration returned HTTP 403 (comment not posted). The prepared request is below; an authorized maintainer must supply a license grant or a verified applicable upstream notice. Do not equate exact Xmod blobs with Omni-Bot permission.
+
+> Thank you for maintaining Omni-Bot. PARAZIT-Mod (https://github.com/gavrila/PARAZIT-Mod) derives from Xmod and distributes its GPLv3 game module and corresponding source, not the Omni-Bot runtime. May we redistribute the game-side interface sources in `src/omnibot`, including adapted loader/interface files, under GPLv3-compatible terms? Does the contribution condition in issue #33 also apply to adapter-only changes, and what is the preferred submission process? Please point us to the applicable license notice or confirm the terms.
+
 RELEASE SOURCE PROVENANCE STATUS: REVIEW REQUIRED
 
 This is not a declaration that all historical files, rights or binary packages

@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Count Linux Omni-Bot bridge and service/SQLite fixtures as explicit unittest cases, use the active Python interpreter for levelshot validation, and reconcile public CVAR counts in the generated audit. Record the pinned Xmod interface lineage without clearing unresolved third-party license rights.
+
 - Localize the extended Funny Bot level-opener emphasis so a non-English bot
   never receives an English `seriously.`/`again!` injected after its selected
   profanity; Romanian, Hungarian, Polish, German, French, Italian and Spanish

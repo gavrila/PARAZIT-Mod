@@ -134,6 +134,10 @@ def build():
                       {name.lower() for name in re.findall(r'set (\w+) \\"', (ROOT / "build-tools/generate_server_configs.py").read_text(encoding="utf-8"))})
     unknown = sorted(k for k in active if k not in defaults and k not in allowed_native and k not in current_client)
     expected = {c.name.lower() for c in cvars if c.writable and c.name.lower() not in server.HOST_CVARS | server.PRIVATE_CVARS}
+    registered_names = set(defaults)
+    nonwritable = {c.name.lower() for c in cvars if not c.writable}
+    separated = registered_names - expected - nonwritable
+    additional = set(active) - registered_names
     missing = sorted(expected - set(active))
     errors = duplicates + len(unknown) + len(missing)
     report = [f"# PARAZIT {version} CVAR audit report", "",
@@ -142,6 +146,9 @@ def build():
               f"| Server registrations identified | {len(cvars)} |",
               f"| Public server CVARs in parazit.cfg | {len(active)} |",
               f"| Active public configurable server CVARs | {len(expected)} |",
+              f"| Registered non-public/state/cheat CVARs | {len(nonwritable)} |",
+              f"| Registered host/private CVARs kept separately | {len(separated)} |",
+              f"| Additional active native/profile settings | {len(additional)} |",
               f"| Client registrations | {len(current_client)} |",
               f"| PRZAC client policy entries | {len(current_policy)} |",
               f"| Documented in generated reference | {len(cvars) + len(current_client) + len(current_policy)} |",
@@ -152,6 +159,7 @@ def build():
               f"| Unknown active settings | {len(unknown)} |",
               f"| Errors | {errors} |", "",
               "Bitmask documentation is carried from the source description database (for example `g_weapons`, `g_parazitFunnyBots`, `g_parazitDiscordEvents`); boolean, range and enum semantics are documented in `docs/SERVER_CVARS.md`.",
+              "The registration total includes non-public and separately configured CVARs; the public profile also includes native/dynamic settings not found by the static registration parser. These totals need not be equal.", "",
               "Credentials marked private are represented only by empty values in `pkg/server-private.cfg.m4` and are never emitted into this public profile.", ""]
     if missing: report.append("Missing: " + ", ".join(missing))
     if unknown: report.append("Unknown: " + ", ".join(unknown))

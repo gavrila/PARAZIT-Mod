@@ -41,6 +41,9 @@ class ReleaseConfigurationTest(unittest.TestCase):
         self.assertEqual(outputs[rebuild.CFG], config)
         self.assertEqual(outputs[ROOT / "pkg/parazit.cfg.m4"], config)
         self.assertEqual(stats["errors"], 0)
+        self.assertEqual(outputs[rebuild.REPORT], rebuild.REPORT.read_text(encoding="utf-8"))
+        self.assertIn("Registered non-public/state/cheat CVARs", outputs[rebuild.REPORT])
+        self.assertIn("Additional active native/profile settings", outputs[rebuild.REPORT])
 
     def test_public_profile_version_order(self):
         profile = (ROOT / "parazit/parazit.cfg").read_text()
