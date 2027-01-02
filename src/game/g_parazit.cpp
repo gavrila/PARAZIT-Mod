@@ -3720,9 +3720,12 @@ std::string FunnyAI420Reply(funny::FunnyEvent event, int botSlot, unsigned varia
     if (botSlot >= 0 && botSlot < ::level.maxclients && botSlot < MAX_CLIENTS && g_entities[botSlot].client)
         personality = static_cast<int>(FunnyPersonality(&g_entities[botSlot]));
     const auto ev = FunnyAI420Event(event);
-    // Six profanity variants, five tails and parity: 30 seed values cover
-    // the full current catalog cycle without changing language or intensity.
-    const auto selected = parazit::ai420::LeastRecentVariant(30, [&](unsigned attempt) {
+    // Romanian EXTREME rotates complete idiomatic lines for the event.
+    // Other languages retain the original compositional 30-seed cycle.
+    const unsigned variants = lang == parazit::ai420::Lang::Romanian &&
+        vulgarityLevel == static_cast<int>(parazit::ai420::Level::Extreme)
+        ? parazit::ai420::RomanianExtremeEventVariants : 30u;
+    const auto selected = parazit::ai420::LeastRecentVariant(variants, [&](unsigned attempt) {
         return FunnyAI420Age(parazit::ai420::ReplyText(lang, vulgarityLevel, personality, ev,
             variant + attempt), botSlot, welcome);
     });

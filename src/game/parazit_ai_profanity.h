@@ -88,7 +88,7 @@ struct SwearBank {
 inline const SwearBank& Swears(Language lang) {
     static constexpr SwearBank banks[] = {
         {{"damn", "darn", "crap"}, {"hell", "damn it", "bloody hell"}},             // English
-        {{"la naiba", "naiba", "fir-ar sa fie"}, {"in pula mea", "la dracu", "dracu sa te ia"}}, // Romanian
+        {{"la naiba", "naiba", "fir-ar sa fie"}, {"in pula mea", "sa-mi bag pula", "ce pula mea"}}, // Romanian
         {{"a francba", "a csudaba", "fenyeget"}, {"az istenit", "a fene egye meg", "rohadtul"}}, // Hungarian
         {{"kurde", "cholera", "psiakrew"}, {"do cholery", "kurwa", "jasna cholera"}}, // Polish
         {{"verdammt", "Mist", "Donnerwetter"}, {"Scheisse", "verflucht", "zum Teufel"}}, // German
@@ -100,8 +100,30 @@ inline const SwearBank& Swears(Language lang) {
     return banks[index < 8 ? index : 0];
 }
 
+// Romanian strong profanity is deliberately not drawn from the mild bank.
+constexpr unsigned RomanianStrongVariantCount = 24;
+inline const char* RomanianStrongInterjection(std::uint32_t variant) {
+    static constexpr const char* words[RomanianStrongVariantCount] = {
+        "in pula mea", "sa-mi bag pula", "ce pula mea", "futu-i mortii",
+        "bag pula", "futu-i ma-sa", "ce cacat", "sa-mi fut una",
+        "pula mea", "futu-i mama ei de treaba", "baga-mi-as pula", "futu-i mortii de situatie",
+        "ba, in pula mea", "imi bag pula", "ma fut in treaba asta", "futu-i ma-sa de meci",
+        "ce pula mea se intampla", "ce cacat de faza", "sa-mi bag pula-n treaba asta",
+        "futu-i norocul", "baga-mi-as pula-n jocul asta", "imi bag pula in situatia asta",
+        "ce pula mea a fost asta", "futu-i mama ei de faza"
+    };
+    return words[variant % RomanianStrongVariantCount];
+}
+inline bool HasRomanianStrongProfanity(std::string_view lower) {
+    for (const auto* stem : {"pula", "fut", "cacat", "muie", "muist"})
+        if (lower.find(stem) != std::string_view::npos) return true;
+    return false;
+}
+
 inline const char* SwearWord(Language lang, ProfanityTier tier, std::uint32_t variant) {
     if (tier == ProfanityTier::Clean) return "";
+    if (lang == Language::Romanian && tier == ProfanityTier::Strong)
+        return RomanianStrongInterjection(variant);
     const auto& bank = Swears(lang);
     return tier == ProfanityTier::Mild ? bank.mild[variant % 3u] : bank.strong[variant % 3u];
 }
@@ -112,7 +134,9 @@ inline std::string ApplyProfanity(std::string_view text, Language lang, Profanit
                                   std::uint32_t variant = 0, std::size_t maxLength = 120) {
     if (text.empty() || tier == ProfanityTier::Clean) return std::string(text);
     const auto lower = LowerAscii(text);
-    if (lower.find("pula mea") != std::string::npos || lower.find("dracu") != std::string::npos ||
+    if (lang == Language::Romanian && tier == ProfanityTier::Strong) {
+        if (HasRomanianStrongProfanity(lower)) return std::string(text);
+    } else if (lower.find("pula mea") != std::string::npos || lower.find("dracu") != std::string::npos ||
         lower.find("damn") != std::string::npos || lower.find("hell") != std::string::npos ||
         lower.find("merde") != std::string::npos || lower.find("scheisse") != std::string::npos ||
         lower.find("kurwa") != std::string::npos || lower.find("mierda") != std::string::npos ||

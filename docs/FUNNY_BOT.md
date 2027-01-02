@@ -426,7 +426,7 @@ names, 16 personalities) remains unchanged for existing configurations and
 legacy tools. The 4.2.0 development layer adds a separate deterministic,
 template-cached catalog for all AI paths:
 
-- **Catalog size:** 12,800 distinct replies (8 languages x 5 levels x 16
+- **Catalog size:** 12,800 reply slots (8 languages x 5 levels x 16
   personalities x 20 event contexts), 2,000 bot conversations and 1,600 welcome
   templates (200 per language, 5 levels x 8 categories x 5 variants).
 - **Languages:** English, Romanian, Hungarian, Polish, German, French, Italian,
@@ -436,6 +436,12 @@ template-cached catalog for all AI paths:
   `4 EXTREME`. New selector: `g_parazitAIProfanityLevel` (default `-1` inherits
   legacy `g_parazitAIProfanityMode`; shipped template uses `4`). The old mode
   0-3 is never silently reinterpreted.
+  Romanian HEAVY/EXTREME uses explicit full-word interjections on both lines
+  of each bot conversation; mild phrases remain available at lower levels.
+  Romanian EXTREME rotates 240 original full event replies (12 per event),
+  and 50 matched two-speaker conversations (100 lines). Other strong Romanian
+  paths share a 24-variant interjection bank without English filler. These
+  are original gaming phrases in colloquial Romanian, not copied dialogues.
 - **Full words:** `g_parazitAIFullWords 1` selects the full-word catalog; no
   censored abbreviations or asterisks are emitted. Generated messages stay
   ASCII-safe for the ET font and preserve commands, CVARs and factual values.

@@ -5,6 +5,7 @@
 // ASCII-safe for the ET font, uses full words (no censored abbreviations) and
 // never contains slurs, real threats or personal-data attacks.
 #include "parazit_ai_knowledge.h"
+#include "parazit_ai_profanity.h"
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -88,8 +89,8 @@ inline const char* SwearWord(Lang lang, int level, unsigned variant) {
             {"", "", "", "", "", ""},
             {"naiba", "fir-ar", "la dracu", "dracu", "doamne", "of"},
             {"pula", "cacat", "fraier", "muie", "naibii", "gogoman"},
-            {"futu-ti", "pula mea", "muist", "futut", "dracu sa te ia", "cap sec"},
-            {"futu-i", "fututi", "muistule", "pula mea in cur", "fututi de-a dreptul", "dracu sa-i ia"}},
+            {"futu-i jocul", "pula mea", "ce cacat", "bag pula", "ce pula mea", "sa-mi bag pula"},
+            {"in pula mea", "sa-mi bag pula", "ce pula mea", "futu-i mortii", "bag pula", "futu-i gura masii"}},
         { // Hungarian
             {"", "", "", "", "", ""},
             {"franc", "csudaba", "fene", "istenem", "pff", "ejnye"},
@@ -128,6 +129,8 @@ inline const char* SwearWord(Lang lang, int level, unsigned variant) {
             {"jodete", "puta", "hijoputa", "cojonuda", "hostiaputa", "hijo de puta"}}};
     const auto l = static_cast<std::size_t>(lang) < LanguageCount ? static_cast<std::size_t>(lang) : 0;
     const auto v = static_cast<std::size_t>(ClampLevel(level));
+    if (lang == Lang::Romanian && v == static_cast<std::size_t>(Level::Extreme))
+        return ai::RomanianStrongInterjection(variant);
     return bank[l][v][variant % 6u];
 }
 inline const char* CleanOpener(Lang lang) {
@@ -157,6 +160,8 @@ inline std::string LevelOpener(Lang lang, int level, unsigned variant) {
     const int l = ClampLevel(level);
     if (l == 0) return CleanOpener(lang);
     const std::string word = SwearWord(lang, l, variant);
+    // Romanian strong openers use plain punctuation without an emphasis word.
+    if (lang == Lang::Romanian) return word + ((variant % 3u) == 1 ? "." : "!");
     if ((variant % 3u) == 0) return word + "!";
     // The emphasis suffix must stay in the bot's selected language; the old code
     // injected an English adverb here for every non-English locale.
@@ -414,10 +419,282 @@ inline const char* VariationTail(Lang lang, unsigned variant) {
     const auto l = static_cast<std::size_t>(lang) < LanguageCount ? static_cast<std::size_t>(lang) : 0;
     return tails[l][variant % 5u];
 }
+// Original Romanian gaming dialogue. At EXTREME, use full contextual lines
+// instead of mechanically prefixing and suffixing the formal translated catalog.
+constexpr unsigned RomanianExtremeEventVariants = 12;
+inline const char* RomanianExtremeReply(Event420 event, unsigned variant) {
+    static constexpr const char* lines[EventCount][RomanianExtremeEventVariants] = {
+        { // NormalKill
+            "Ia uite, ba, in pula mea, a intrat glontul!",
+            "Hai ca l-am rezolvat, futu-i mama ei de tinta!",
+            "Sa-mi bag pula, de data asta chiar a mers!",
+            "Am tras ca un bou pana acum, futu-i ma-sa!",
+            "In sfarsit, in pula mea, mai pica si cate unul!",
+            "Uite ca se poate, futu-i ma-sa de meci!",
+            "Ce pula mea, chiar am nimerit!",
+            "Baga-mi-as pula, s-a dus direct la respawn!",
+            "Ia te uita, futu-i gura ma-sii, a iesit si asta!",
+            "Pula mea, credeam ca iar ratez!",
+            "Sa-mi fut una, mi-a iesit din prima!",
+            "Bag pula, azi chiar imi merge!"},
+        { // NormalDeath
+            "Futu-i mortii, iar ma uit la cronometrul de respawn!",
+            "Ce pula mea m-a prins acolo?",
+            "Ba, sa-mi bag pula, nici n-am apucat sa reactionez!",
+            "Am belit-o, in pula mea, iar trebuie sa astept!",
+            "Ce moarte de cacat, frate!",
+            "Ma fut in coltul ala, nu mai trec pe acolo!",
+            "In pula mea, iar am iesit fix cand nu trebuia!",
+            "Futu-i ma-sa, ce prost am jucat faza asta!",
+            "Futu-i pizda ma-sii de colt, iar am murit!",
+            "Pula mea, am intrat ca berbecul!",
+            "Mi-am luat-o in freza, ce meci de cacat!",
+            "Bag pula, eram la un glont distanta!"},
+        { // Headshot
+            "Ce pula mea, direct in cap!",
+            "Baga-mi-as pula, a zburat casca!",
+            "Sa-mi bag pula, ce bine a intrat glontul!",
+            "Futu-i ma-sa, asta a fost fix la cap!",
+            "Ba, un headshot ca la carte, in pula mea!",
+            "Ce pula mea, nici casca nu l-a mai salvat!",
+            "In pula mea, s-a auzit pana aici lovitura!",
+            "Sa-mi fut una, ce headshot a iesit!",
+            "Pula mea, am prins fix casca!",
+            "Futu-i gura ma-sii, ce noroc am avut!",
+            "Ia uite ce cacat de noroc, direct la cap!",
+            "Sa-mi fut una, nici eu nu stiu cum am nimerit!"},
+        { // Kick
+            "Ce pula mea a fost piciorul ala?",
+            "Futu-i ma-sa, asta da sut!",
+            "Ba, sa-mi bag pula, ce faza cu piciorul!",
+            "In pula mea, nu ma asteptam la sutul ala!",
+            "Ce cacat, am vazut si d-astea acum!",
+            "Baga-mi-as pula, fix asta mai lipsea!",
+            "Futu-i mortii, cu picioarele ne jucam acum?",
+            "Hai ca-i buna si asta, in pula mea!",
+            "Bag pula, mai lipseau cartonasele rosii!",
+            "Ce sut, futu-i gura ma-sii, zici ca suntem pe stadion!",
+            "Pula mea, s-a schimbat jocul in fotbal!",
+            "Futu-i pizda ma-sii, ce circ e aici!"},
+        { // Shove
+            "Ba, nu mai impinge in pula mea!",
+            "Ce cacat faci, lasa-mi loc sa trec!",
+            "Sa-mi bag pula, ne incurcam intre noi!",
+            "Futu-i ma-sa, e loc pentru toata lumea!",
+            "Ce pula mea ne inghesuim toti aici?",
+            "In pula mea, fa putin loc pe usa!",
+            "Baga-mi-as pula, numai de impins ne mai arde!",
+            "Futu-i mortii, hai sa ne vedem de obiectiv!",
+            "Ba, da-te in pula mea din usa!",
+            "Bag pula, e coada aici sau ce?",
+            "Ce cacat, ne-am blocat ca prostii pe hol!",
+            "Futu-i gura ma-sii de inghesuiala!"},
+        { // FriendlyFire
+            "Ba, suntem in aceeasi echipa, in pula mea!",
+            "Ce pula mea trageti intre voi?",
+            "Futu-i ma-sa, uitati-va la uniforme!",
+            "Sa-mi bag pula, ne facem singuri praf!",
+            "Ce cacat, ne omoram noi in loc sa jucam!",
+            "In pula mea, verificati pe cine aveti in fata!",
+            "Baga-mi-as pula, focul aliat nu ne ajuta deloc!",
+            "Futu-i mortii, aveti grija unde trageti!",
+            "Pula mea, nu suntem in echipa adversa!",
+            "Ce cacat, ne mai trebuie si inamici?",
+            "Bag pula, verifica uniforma inainte sa tragi!",
+            "Futu-i gura ma-sii, iar ne-am incurcat singuri!"},
+        { // Revenge
+            "Uite ca a venit si revansa, in pula mea!",
+            "Sa-mi bag pula, bine ca am scapat de faza aia!",
+            "Futu-i ma-sa, am mai echilibrat situatia!",
+            "Ba, asta a mers uns, in pula mea!",
+            "Ce pula mea, mai am si eu noroc cateodata!",
+            "Baga-mi-as pula, ce bine a picat revansa!",
+            "Futu-i mortii, mi-a iesit in sfarsit!",
+            "M-am saturat de cacatul ala, bine ca s-a terminat faza!",
+            "Pula mea, era si timpul sa-mi iasa!",
+            "Bag pula, am stat dupa faza asta tot meciul!",
+            "Sa-mi fut una, in sfarsit mi-am luat revansa!",
+            "Futu-i gura ma-sii, de data asta mi-a mers mie!"},
+        { // KillingSpree
+            "Baga-mi-as pula, ce serie de eliminari!",
+            "Ba, ce pula mea se intampla pe harta asta?",
+            "Sa-mi bag pula, nu se mai opreste seria!",
+            "Futu-i ma-sa, abia tin pasul cu kill-urile!",
+            "In pula mea, ce meci a iesit!",
+            "Ce pula mea de scor am facut!",
+            "Futu-i mortii, asta da serie!",
+            "Ba, in pula mea, tine ritmul!",
+            "Pula mea, nici eu nu mai stiu cate kill-uri am!",
+            "Bag pula, imi merge de minune runda asta!",
+            "Futu-i gura ma-sii, nu se mai opreste seria!",
+            "Sa-mi fut una, azi chiar am noroc!"},
+        { // Multikill
+            "Ce pula mea, au picat mai multi dintr-o data!",
+            "Sa-mi bag pula, ce multikill!",
+            "Futu-i ma-sa, s-a golit zona dintr-o faza!",
+            "Ba, in pula mea, asta merita vazuta din nou!",
+            "Baga-mi-as pula, ce bine a iesit faza!",
+            "Ce cacat s-a intamplat aici, frate?",
+            "Futu-i mortii, mai multi odata!",
+            "In pula mea, nu vezi asa ceva in fiecare runda!",
+            "Pula mea, ce multikill a iesit!",
+            "Futu-i gura ma-sii, a crescut scorul dintr-o data!",
+            "Bag pula, n-am mai prins o faza asa de mult!",
+            "Sa-mi fut una, asta chiar n-a fost cu intentie!"},
+        { // Panzerfaust
+            "Ce pula mea de explozie a fost aia?",
+            "Sa-mi bag pula, Panzerul ala a facut prapad!",
+            "Futu-i ma-sa de racheta, a rasunat toata zona!",
+            "In pula mea, Panzerul iar a facut spectacol!",
+            "Ce cacat de zgomot, nici n-am vazut bine faza!",
+            "Baga-mi-as pula, ce bubuitura!",
+            "Ma fut in explozia asta, abia m-am dezmeticit!",
+            "Futu-i mortii, s-a auzit Panzerul pana departe!",
+            "Pula mea, mi-a tiuit urechea de la Panzer!",
+            "Bag pula in racheta aia, nu se mai vede nimic!",
+            "Futu-i gura ma-sii de Panzer, ce bubuitura!",
+            "Sa-mi fut una, iar se aude Panzerul!"},
+        { // Grenade
+            "Ba, ce pula mea a bubuit?",
+            "Futu-i ma-sa de explozie, ce faza!",
+            "Sa-mi bag pula, iar a sarit totul in aer!",
+            "In pula mea, nici n-am inteles ce s-a intamplat!",
+            "Ce cacat de bubuitura, frate!",
+            "Baga-mi-as pula, s-a umplut totul de fum!",
+            "Ma fut in explozia asta, ce surpriza!",
+            "Futu-i mortii, nu ne mai lasa exploziile in pace!",
+            "Futu-i gura ma-sii de grenada!",
+            "Pula mea, n-am vazut-o deloc!",
+            "Bag pula-n grenada aia!",
+            "Sa-mi fut una, de unde a aparut grenada?"},
+        { // Dynamite
+            "Ce pula mea de bubuitura a avut dinamita aia!",
+            "Futu-i ma-sa de explozie, ce tare s-a auzit!",
+            "Sa-mi bag pula, a bubuit dinamita!",
+            "In pula mea, s-a rezolvat faza cu dinamita!",
+            "Ce cacat de fum a ramas pe aici!",
+            "Baga-mi-as pula, ce galagie de la dinamita!",
+            "Futu-i mortii, a venit si momentul exploziei!",
+            "Ma fut in zgomotul asta, abia mai aud ceva!",
+            "Pula mea, in sfarsit a bubuit dinamita!",
+            "Futu-i gura ma-sii, ce fum a ramas!",
+            "Bag pula, mai aveam putin si ma surzea!",
+            "Sa-mi fut una, s-a auzit pana la spawn!"},
+        { // Landmine
+            "Futu-i mortii de mina, iar am calcat pe una!",
+            "Ce pula mea, nici n-am vazut mina aia!",
+            "Sa-mi bag pula, iar am nimerit fix pe ea!",
+            "Ma fut in campul asta de mine!",
+            "Ce cacat, un pas gresit si direct la respawn!",
+            "In pula mea, cine se mai uita pe jos?",
+            "Baga-mi-as pula, ce prost am trecut pe acolo!",
+            "Futu-i ma-sa de mina, iar astept sa reintru!",
+            "Bag pula in mina aia, iar ma intorc la spawn!",
+            "Pula mea, puteam sa jur ca nu era nimic acolo!",
+            "Futu-i gura ma-sii de teren minat!",
+            "Sa-mi fut una, iar am calcat fix unde nu trebuia!"},
+        { // Revive
+            "Mersi, ba, in pula mea, mi-ai facut ziua!",
+            "Sa-mi bag pula, bine ca a venit medicul!",
+            "Futu-i ma-sa, in sfarsit inapoi in joc!",
+            "Ce pula mea m-as face fara medic?",
+            "Baga-mi-as pula, bun revive!",
+            "Ce cacat de situatie a salvat medicul!",
+            "In pula mea, mai avem o sansa!",
+            "Futu-i mortii, fix la timp a venit seringa!",
+            "Pula mea, medicul asta e de aur!",
+            "Sa-mi fut una, m-ai salvat la limita!",
+            "Futu-i gura ma-sii, credeam ca raman pe jos!",
+            "Bag pula, fara medic eram la spawn acum!"},
+        { // TeamKill
+            "Ce pula mea, iar un teamkill?",
+            "Ba, futu-i ma-sa, suntem de aceeasi parte!",
+            "Sa-mi bag pula, ne scoatem singuri din joc!",
+            "In pula mea, mai uitati-va la echipa!",
+            "Ce cacat de faza, ne-am stricat singuri scorul!",
+            "Baga-mi-as pula, asa nu castigam nimic!",
+            "Futu-i mortii, ne mai si incurcam intre noi!",
+            "Ma fut in teamkill-urile astea, hai sa jucam!",
+            "Bag pula, ne dam singuri de gol!",
+            "Pula mea, ne batem intre noi acum?",
+            "Futu-i gura ma-sii, ce teamkill aiurea!",
+            "Sa-mi fut una, iar a gresit cineva echipa!"},
+        { // ObjectiveCapture
+            "In sfarsit, in pula mea, am luat obiectivul!",
+            "Sa-mi bag pula, bine ca a iesit faza!",
+            "Futu-i ma-sa, ne-am chinuit degeaba daca nu continuam!",
+            "Ba, ce pula mea de lupta pentru un obiectiv!",
+            "Baga-mi-as pula, asta da progres!",
+            "Ce cacat de greu a fost sa ajungem aici!",
+            "In pula mea, hai sa nu pierdem ce-am facut!",
+            "Futu-i mortii, obiectivul e rezolvat!",
+            "Pula mea, era si timpul sa luam obiectivul!",
+            "Sa-mi fut una, greu a mai mers pana aici!",
+            "Futu-i gura ma-sii de obiectiv, l-am luat!",
+            "Bag pula, a meritat sa ne chinuim atat!"},
+        { // Victory
+            "Hai ca am castigat, in pula mea!",
+            "Sa-mi bag pula, ce runda a iesit!",
+            "Futu-i ma-sa, bine ca s-a terminat cu victorie!",
+            "Baga-mi-as pula, a meritat tot chinul!",
+            "Ce pula mea, chiar am dus-o pana la capat!",
+            "In pula mea, felicitari echipei!",
+            "Bag pula, chiar am intors meciul asta!",
+            "Futu-i mortii, mai merge si cate o victorie!",
+            "Pula mea, chiar am castigat!",
+            "Bag pula, ce revenire am facut!",
+            "Sa-mi fut una, azi a mers echipa!",
+            "Futu-i gura ma-sii, victorie in sfarsit!"},
+        { // Defeat
+            "Ce meci de cacat, ne vedem pe urmatoarea!",
+            "Sa-mi bag pula, runda asta am pierdut-o!",
+            "Futu-i ma-sa, puteam sa jucam mult mai bine!",
+            "In pula mea, hai sa nu repetam aceeasi prostie!",
+            "Ce pula mea a fost meciul asta?",
+            "Ma fut in scorul asta, incepem din nou!",
+            "Baga-mi-as pula, bine ca vine alta runda!",
+            "Futu-i mortii, asta chiar n-a mers deloc!",
+            "Bag pula in meciul asta, n-a iesit nimic!",
+            "Pula mea, am dat-o in bara rau de tot!",
+            "Futu-i pizda ma-sii de scor, ce praf am fost!",
+            "Sa-mi fut una, puteam sa scoatem runda!"},
+        { // Intermission
+            "Sa-mi bag pula, ce bine prinde pauza asta!",
+            "Bag pula, ma duc sa-mi iau o cafea intre runde!",
+            "Futu-i ma-sa, imi trag si eu sufletul acum!",
+            "In pula mea, vedem ce harta vine!",
+            "Baga-mi-as pula, gata cu runda asta!",
+            "Ce pula mea, deja suntem in pauza?",
+            "Futu-i mortii, a trecut rapid meciul asta!",
+            "Ma fut in clasament, hai sa jucam urmatoarea!",
+            "Pula mea, hai cu harta aia noua!",
+            "Futu-i gura ma-sii, mi-am incins tastatura!",
+            "Bag pula, imi dezmortesc si eu degetele!",
+            "Sa-mi fut una, a zburat timpul!"},
+        { // GenericCombat
+            "Ba, ce pula mea se intampla pe aici?",
+            "Sa-mi bag pula, e nebunie pe harta asta!",
+            "Futu-i ma-sa, nu se mai termina lupta!",
+            "In pula mea, fiti atenti la ce se intampla!",
+            "Baga-mi-as pula, ce haos s-a facut!",
+            "Ce cacat de situatie, abia mai vad ceva!",
+            "Futu-i mortii, hai sa vedem cum iesim din faza asta!",
+            "Ma fut in debandada asta, hai sa ne adunam!",
+            "Bag pula, nu mai inteleg nimic din circul asta!",
+            "Futu-i gura ma-sii de haos!",
+            "Pula mea, ne invartim degeaba pe aici!",
+            "Sa-mi fut una, parca am intrat in alt joc!"},
+    };
+    const auto index = static_cast<unsigned>(event);
+    return lines[index < EventCount ? index : static_cast<unsigned>(Event420::GenericCombat)]
+        [variant % RomanianExtremeEventVariants];
+}
 inline std::string ReplyText(Lang lang, int level, int personality, Event420 event, unsigned variant = 0) {
     level = ClampLevel(level);
     personality = ((personality % PersonalityCount) + PersonalityCount) % PersonalityCount;
     const unsigned seed = variant + static_cast<unsigned>(event) * 7u + static_cast<unsigned>(personality) * 3u;
+    if (lang == Lang::Romanian && level == static_cast<int>(Level::Extreme))
+        return RomanianExtremeReply(event, seed);
     std::string out = LevelOpener(lang, level, seed);
     out += " ";
     out += EventClause(lang, event);
@@ -525,6 +802,73 @@ inline const char* ConversationTail(Lang lang, unsigned variant) {
     const auto l = static_cast<std::size_t>(lang) < LanguageCount ? static_cast<std::size_t>(lang) : 0;
     return tails[l][variant % 5u];
 }
+// Matched two-speaker replies: each pair concerns the same game context.
+inline const char* RomanianExtremeConversation(Context420 context, unsigned variant, unsigned speaker) {
+    static constexpr const char* lines[ContextCount][5][2] = {
+        { // General
+            {"Ba, ce pula mea facem acum?", "Hai in pula mea sa ne strangem, nu sa alergam separat."},
+            {"Sa-mi bag pula, suntem imprastiati peste tot.", "Futu-i ma-sa, hai sa jucam impreuna."},
+            {"Baga-mi-as pula, de unde incepem?", "In pula mea, hai sa ne uitam la obiectiv."},
+            {"Ce cacat, fiecare alearga in alta parte.", "Futu-i mortii, ne trebuie putina ordine aici."},
+            {"Ma fut in haosul asta, mai suntem o echipa?", "Sa-mi bag pula, hai sa ne adunam si sa vedem."}},
+        { // Medic
+            {"Unde pula mea e medicul?", "Sa-mi bag pula, cauta un medic, nu merge singur."},
+            {"Ba, am nevoie de medic, in pula mea!", "Futu-i ma-sa, hai sa vedem daca vine unul."},
+            {"Ce cacat de viata mi-a mai ramas!", "In pula mea, vezi daca gasesti un pachet de sanatate."},
+            {"Medic, sa-mi bag pula, am nevoie de ajutor!", "Baga-mi-as pula, tin zona cat pot."},
+            {"Ma fut in viata asta putina, cheama un medic!", "Futu-i mortii, vezi sa nu ramai iar singur."}},
+        { // Ammo
+            {"Unde pula mea e munitia?", "Futu-i ma-sa, cheama un field ops!"},
+            {"Ba, sa-mi bag pula, am ramas fara gloante!", "In pula mea, cauta o lada de munitie."},
+            {"Ce cacat, fac zgomot degeaba cu incarcatorul gol.", "Baga-mi-as pula, vezi cine mai are munitie."},
+            {"Medic nu-mi trebuie, imi trebuie gloante, in pula mea!", "Sa-mi bag pula, atunci cauta un field ops."},
+            {"Ma fut in incarcatorul asta gol!", "Futu-i mortii, nu te mai duce singur in fata."}},
+        { // Objective
+            {"Ce pula mea facem cu obiectivul?", "In pula mea, hai sa vedem ce mai avem de facut."},
+            {"Sa-mi bag pula, toti au uitat de obiectiv.", "Futu-i ma-sa, hai sa ne intoarcem la el."},
+            {"Ba, in pula mea, cine se ocupa de faza asta?", "Baga-mi-as pula, ne uitam toti in alta parte."},
+            {"Ce cacat, ne prinde finalul rundei asa.", "Sa-mi bag pula, hai sa ne miscam impreuna."},
+            {"Ma fut in kill-uri daca uitam obiectivul.", "In pula mea, asta incerc si eu sa zic!"}},
+        { // Death
+            {"Ce moarte de cacat, iar stau la respawn!", "Sa-mi bag pula, data viitoare venim impreuna."},
+            {"Futu-i ma-sa, abia am iesit si iar am murit.", "In pula mea, ai grija pe unde iesi."},
+            {"Ba, ce pula mea m-a prins asa repede?", "Baga-mi-as pula, nici eu n-am vazut destul."},
+            {"Ma fut in coltul ala, iar am cazut acolo!", "Futu-i mortii, hai sa incercam alta cale."},
+            {"Sa-mi bag pula, s-a terminat distractia pentru mine.", "In pula mea, stai linistit, mai vine un respawn."}},
+        { // Combat
+            {"Ce pula mea de lupta avem aici?", "Sa-mi bag pula, stai aproape de echipa."},
+            {"Ba, in pula mea, e haos peste tot!", "Futu-i ma-sa, fii atent la ce se intampla."},
+            {"Ce cacat, nici nu mai stiu cine e pe aici.", "In pula mea, nu te arunca singur in fata."},
+            {"Ma fut in galagia asta, nu mai aud nimic.", "Baga-mi-as pula, hai sa ramanem impreuna."},
+            {"Sa-mi bag pula, ce faza incurcata!", "Futu-i mortii, hai sa ne vedem de obiectiv."}},
+        { // Kick
+            {"Ce pula mea e cu toate suturile astea?", "Sa-mi bag pula, ai grija sa nu te incurci cu el."},
+            {"Futu-i ma-sa, am ajuns sa ne luam si la picioare.", "In pula mea, mai bine ne vedem de meci."},
+            {"Ba, ce cacat de faza a fost sutul ala?", "Baga-mi-as pula, nici nu ma asteptam."},
+            {"Ma fut in inghesuiala asta de pe hol.", "Futu-i mortii, lasa loc sa treaca lumea."},
+            {"Sa-mi bag pula, numai de suturi ne mai arde!", "In pula mea, hai inapoi la obiectiv."}},
+        { // Rival
+            {"Ba, ce pula mea, iar ne-am intalnit cu aia?", "Futu-i ma-sa, hai sa jucam si noi mai bine."},
+            {"Sa-mi bag pula, cu astia ne tot intalnim!", "In pula mea, avem timp de-o revansa in joc."},
+            {"Ce cacat, rivalitatea asta nu se mai termina.", "Baga-mi-as pula, tine-te de echipa."},
+            {"Ma fut in norocul lor din ultima faza.", "Sa-mi bag pula, vezi ce vine acum."},
+            {"Futu-i mortii, iar e scandal pe tabela!", "In pula mea, lasam scorul sa vorbeasca."}},
+        { // Victory
+            {"Sa-mi bag pula, inca avem sanse!", "In pula mea, atunci sa nu renuntam acum."},
+            {"Ba, ce pula mea, chiar putem sa scoatem runda?", "Futu-i ma-sa, hai sa ne tinem de obiectiv."},
+            {"Ce cacat, mai avem treaba pana la victorie.", "Baga-mi-as pula, atunci hai sa ne miscam."},
+            {"In pula mea, runda asta se poate salva.", "Sa-mi bag pula, hai sa jucam impreuna."},
+            {"Ma fut in scor, inca nu s-a terminat!", "Futu-i mortii, continuam pana la final."}},
+        { // Intermission
+            {"Ba, in pula mea, ce runda am avut!", "Sa-mi bag pula, sunt curios ce harta urmeaza."},
+            {"Futu-i ma-sa, imi prinde bine o pauza!", "In pula mea, gata cu faza aia, vine alta runda."},
+            {"Ce cacat de haos a fost pana la final!", "Baga-mi-as pula, vedem ce ne asteapta acum."},
+            {"Ma fut in scorul de mai devreme, hai la urmatoarea.", "Futu-i mortii, de acord, incepe alta runda."},
+            {"Sa-mi bag pula, abia am timp sa respir.", "In pula mea, ne pregatim pentru harta urmatoare."}},
+    };
+    const auto index = static_cast<unsigned>(context);
+    return lines[index < ContextCount ? index : 0u][variant % 5u][speaker % 2u];
+}
 inline ConversationScript420 GetConversation420(int index) {
     ConversationScript420 out;
     if (index < 0) index = 0;
@@ -534,11 +878,23 @@ inline ConversationScript420 GetConversation420(int index) {
     out.level = index % LevelCount; index /= LevelCount;
     out.lang = static_cast<Lang>(index % LanguageCount);
     out.lineCount = 2;
+    if (out.lang == Lang::Romanian && out.level == static_cast<int>(Level::Extreme)) {
+        out.lines[0] = RomanianExtremeConversation(out.context, variant, 0);
+        out.lines[1] = RomanianExtremeConversation(out.context, variant, 1);
+        return out;
+    }
     out.lines[0] = LevelOpener(out.lang, out.level, variant + static_cast<unsigned>(out.context)) + " " +
                    ConversationBase0(out.lang, out.context);
     out.lines[1] = std::string(ConversationBase1(out.lang, out.context)) + " " +
                    ConversationTail(out.lang, variant + static_cast<unsigned>(out.level));
-    if (out.level > 0 && (variant & 1u)) { out.lines[1] += " "; out.lines[1] += LevelEnding(out.lang, out.level, variant); }
+    if (out.lang == Lang::Romanian && out.level >= static_cast<int>(Level::Heavy)) {
+        // Both speakers must actually use the selected high-intensity tier.
+        // Shift the second speaker's variant to avoid identical interjections.
+        out.lines[1] = LevelOpener(out.lang, out.level,
+            variant + static_cast<unsigned>(out.context) + 5u) + " " + out.lines[1];
+    } else if (out.level > 0 && (variant & 1u)) {
+        out.lines[1] += " "; out.lines[1] += LevelEnding(out.lang, out.level, variant);
+    }
     return out;
 }
 

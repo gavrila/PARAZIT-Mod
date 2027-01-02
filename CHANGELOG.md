@@ -14,6 +14,8 @@
   console-safe lines so remote (RCON) diagnostic commands are not truncated by
   the engine's per-call output limit.
 
+- Keep Romanian HEAVY/EXTREME bot chatter explicit in both dialogue lines; replace EXTREME boilerplate with 240 contextual event replies and 50 paired dialogues, rotate 24 strong interjections and remove English filler; keep the legacy mild tier available.
+
 - Rotate existing multilingual bot replies, conversations and welcome templates through unseen or least-recent variants instead of repeating an arbitrary fallback when the catalog is exhausted.
 
 - Add read-only campaign BSP diagnostics (mounted server filesystem and offline local PK3 inventory); expose process RSS availability and OS-reported lifetime peak RSS in existing performance reports without increasing sampling frequency.
