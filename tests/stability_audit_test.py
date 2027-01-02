@@ -250,10 +250,18 @@ require(
     "AgainSuffix(lang)",
     absent=('", seriously."', '" again!"'),
 )
+require(
+    "Romanian strong profanity stays ASCII and full-word (no diacritics or contractions)",
+    "src/game/parazit_ai_profanity.h",
+    "RomanianStrongVariantCount = 48",
+    "futu-i mama lui",
+    "futu-ti cristelul mamei tale",
+    absent=("ma-sa", "ma-sii", "ma-ta", "ma-tii", "'ă'", "'ș'", "'ț'", "'â'", "'î'"),
+)
 
 class StabilityAuditTest(unittest.TestCase):
     def test_source_guards(self):
-        self.assertGreaterEqual(len(checks), 36)
+        self.assertGreaterEqual(len(checks), 37)
 
 
 if __name__ == "__main__":

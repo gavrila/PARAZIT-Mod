@@ -440,8 +440,11 @@ template-cached catalog for all AI paths:
   of each bot conversation; mild phrases remain available at lower levels.
   Romanian EXTREME rotates 240 original full event replies (12 per event),
   and 50 matched two-speaker conversations (100 lines). Other strong Romanian
-  paths share a 24-variant interjection bank without English filler. These
+  paths share a 48-variant interjection bank without English filler. These
   are original gaming phrases in colloquial Romanian, not copied dialogues.
+  Every Romanian entry is ASCII (no diacritics) and spelled with full words
+  (mother-directed, blasphemous and scatological curses); short contractions
+  such as "ma-sa" are expanded to "mama lui"/"mamei lui".
 - **Full words:** `g_parazitAIFullWords 1` selects the full-word catalog; no
   censored abbreviations or asterisks are emitted. Generated messages stay
   ASCII-safe for the ET font and preserve commands, CVARs and factual values.
