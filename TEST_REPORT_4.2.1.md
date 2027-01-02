@@ -515,3 +515,25 @@ class did not land cleanly), which is consistent with the medic-only gate.
 Positive visual confirmation (medic sees the icon, non-medic does not) remains
 NOT VERIFIED: it needs two human clients holding Medic and non-Medic classes in
 the same visible area; a single-machine drive of this setup was inconclusive.
+
+## AI / Funny Bot live verification (2027-01-02)
+
+On the isolated 12-bot server, `parazit_ai_status` and `parazit_funnybot_status`
+report live state, and the game log records real event-driven output:
+
+- AIHuman version 4.1.1, 20/20 features enabled, per-slot profiles with
+  evolution/adaptation/personality metrics (aggression/sociability/caution/
+  loyalty/humor/focus) plus per-slot kills/deaths/revives.
+- FunnyBot: 2400 messages, 2000 obscene, 400 conversations, 4 languages,
+  profanity EXTREME with full words; live events include kills=16 deaths=17
+  revives=5 headshots streaks revenge serial-victims first-blood landmine,
+  FakeDeath gestures, playdead state-cycle, bot-to-bot conversations and
+  name assignment with ET color codes preserved (e.g. `^2Crispy^4Cabbage`).
+- Multilingual: each message is single-language (RO/PL/DE/EN); welcome detects
+  the player language (`LANG=EN` for the tester) and remembers returning
+  players (`AI420_WELCOME SENT ... NEW=0 MEMORY=1 RIVAL=0`) with reconnect
+  cooldown anti-spam (`REASON=reconnect_cooldown`).
+
+Remaining: shove in melee range (bots out of range in probe), tactical-icon
+positive visual (two clean human classes), full 100-map campaign walk on a host
+with the complete map set.
