@@ -398,3 +398,35 @@ rather than endlessly restarting; an administrator must correct the rotation.
   Multi-Platform CI once pushed. No live ET:Legacy rerun was performed for these
   diagnostic/localization-only edits; distribution provenance stays
   REVIEW REQUIRED and no release is authorized.
+
+## Follow-up: original Romanian EXTREME Funny Bot AI (applied complete RO-natural patch)
+
+- Applied the supplied `PARAZIT-4.2.1-RO-Natural-Complete.patch` (from
+  `PARAZIT-4.2.1-RO-Natural-Fix.zip`) on top of the localized-emphasis commit,
+  merging the three hunks that touched already-edited code (`CHANGELOG.md`,
+  `LevelOpener`, and the `parazit_420_rules_test.cpp` insertion point) manually
+  while preserving the prior localization work. The separate
+  `Romanian-Profanity-Fix.patch` was intentionally not applied — the Complete
+  variant already contains it and the base was still unpatched.
+- Romanian HEAVY/EXTREME now uses explicit full-word interjections on both
+  dialogue lines, plain punctuation in the level opener, and never selects the
+  light swear bank (`la naiba`, `fir-ar`) or injects English filler. EXTREME
+  rotates 240 original contextual event replies (12 per event, 20 events) via
+  `RomanianExtremeReply` and 50 matched two-speaker conversations (100 lines)
+  via `RomanianExtremeConversation`; a shared 24-variant strong-interjection
+  bank (`RomanianStrongInterjection`) backs the 4.1.1 profanity decorator.
+- The legacy mild tier remains available (`SwearWord(RO, mild)` still yields
+  `naiba`), and all other languages/catalog levels are unchanged.
+- Validation: Windows MSVC x64 `parazit_420_rules_test` PASS (asserts 240
+  distinct event lines, 100 distinct dialogue lines, 24 distinct openers, chat
+  safety, and absence of weak/English tokens in HEAVY/EXTREME);
+  `parazit_ai_411_test` PASS (Romanian STRONG decorator never falls back to a
+  weak interjection); full CTest 45/45 on x64 and x86; `parazit_funny_docs_test`
+  4/4, `regression` 6/6, `configuration_release_test` 7/7 PASS; license and
+  configuration generators PASS. Power reference: `g_parazitAIProfanityLevel 4`,
+  `g_parazitAIFullWords 1`, `g_parazitAIAntiRepeat 1`,
+  `g_parazitFunnyBotLanguage 5` (multilingual), conversation chance 14 / delay
+  2750 ms / global interval 5500 ms, profanity mode 2 / scope 127 / chance 100.
+- Distribution provenance remains REVIEW REQUIRED; exact-candidate
+  Multi-Platform CI and a real ET:Legacy Romanian EXTREME chat session are
+  pending. No release is authorized.
