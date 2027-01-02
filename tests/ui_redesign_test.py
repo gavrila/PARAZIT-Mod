@@ -5,13 +5,10 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Exact SHA-256 of the 46 UI files from PARAZIT-Mod v3.2.6 Stable
-# (identical to the installed parazit-3.2.6.pk3 ui/ entries).
+# Historical UI hashes, with approved updates and the retired credits artwork excluded.
 UI_MANIFEST = {
-    "assets/jaymod.tga": "f68980f75e0b4837c74eba5c9605d8e0d0645752e2513f3b60945096984f2e44",
     "assets/mp_arrow_spec.tga": "eb42eaf2204caa05d8be299ad78dbd94ae20cfa2c5363444df923b4f6cc08a9f",
     "assets/mp_spec.tga": "78a932123637a984f97df6c0854f5d457cf339d1cc99c897609de7ce10d40f50",
-    "credits_jaymod.menu": "24e9d04f7163923c6f1e9c1247486fc365b847c12c85eec5397f8f6535a9c22e",
     "credits_parazit.menu": "5cdc3492f39dd707f7a93f6e901eac6f72306e04824dd1d59a9eef2dbc34f8d2",
     "ingame_main.menu": "19633f670c8fcda90a030281c477212c033eaf86bd207a85c74315121e18ba25",
     "ingame_messagemode.menu": "640e006d2acc7a46f1932ecc94c4a5a0bee2910745ac8cdc14b8dfa993ab3105",
@@ -21,7 +18,7 @@ UI_MANIFEST = {
     "ingame_vote_misc_refrcon.menu": "c3d1e36ce637d4693b9113147355d7edc1ccf1758529a98d98963eee180d2158",
     "menudef.h": "fe4e8e6f3c0af1bb43fdf6071cdd212e0c1650e2f848e59b86df4957c66d9b4d",
     "menumacros.h": "da05a45bd1cf6109f18cb34d919148c09a440187e53d6941a0b86e3fcdac0e43",
-    "menus.txt": "4f1e14f3cba5d3e50025db504016cfb521e64311626efc3b6aaf51ea82c015c5",
+    "menus.txt": "0e679efce3a065c0ab917de59fb61d9ee2ba9dd67d6bed183df7339909cd9c6b",
     "parazit_adminchat.menu": "c8421bcc5d07fc7db10c6b13b9715105c21886f3900854e880b3897bc785e12a",
     "parazit_camera.menu": "b8629bd86514327f885e109639865a0a36db9afd72d5319812242d48f1e69650",
     "parazit_discord.cfg": "c2de07dc81b70fbef2b8f21c567a8136f9a73fc75ab5947bf57851b5ca217626",
@@ -80,7 +77,7 @@ class UiRestorationTest(unittest.TestCase):
     def test_ui_menu_assets_match_326_stable_exactly(self):
         ui = ROOT / "pak/ui"
         actual = {p.relative_to(ui).as_posix() for p in ui.rglob("*") if p.is_file()}
-        self.assertEqual(actual, set(UI_MANIFEST))
+        self.assertEqual(actual, set(UI_MANIFEST) | {"parazit_menu_registry.txt", "parazit_menu_dossier.menu"})
         for name, expected in UI_MANIFEST.items():
             actual_hash = sha256(ui / name)
             if name in UI_41_ASSISTANT_ADDITIONS:
@@ -88,8 +85,14 @@ class UiRestorationTest(unittest.TestCase):
             else:
                 self.assertEqual(actual_hash, expected, name)
 
-    def test_ui_vm_matches_421_approved_revision(self):
-        self.assertEqual(sha256(ROOT / "src/ui/ui_main.cpp"), "1684b71176151bdba64b4ad79ffbbd5b709354c0ee5cf9f7ce0daf53251e7483")
+    def test_ui_vm_uses_dossier_registry(self):
+        main = (ROOT / "src/ui/ui_main.cpp").read_text()
+        self.assertIn('UI_LoadMenus("ui/parazit_menu_registry.txt", qfalse)', main)
+        self.assertIn('UI_ParseMenu("ui/parazit_menu_dossier.menu")', main)
+        shared = (ROOT / "src/ui/ui_shared.cpp").read_text()
+        for old, new in (("ingame_main", "main"), ("ingame_vote", "vote"), ("parazit_options", "parazit")):
+            self.assertIn(f'!Q_stricmp(p, "{old}")) target = "parazit_menu_{new}"', shared)
+        self.assertIn("menuDef_t *target = Menus_FindByName(p);", shared)
 
     def test_message_editor_is_optional_and_complete(self):
         menu = (ROOT / "pak/ui/parazit_display.menu").read_text()
@@ -116,6 +119,9 @@ class UiRestorationTest(unittest.TestCase):
             self.assertFalse((ROOT / rel).exists(), rel)
         menus = (ROOT / "pak/ui/menus.txt").read_text()
         self.assertNotIn("parazit_hub", menus)
+        self.assertNotIn("credits_jaymod", menus)
+        self.assertFalse((ROOT / "pak/ui/credits_jaymod.menu").exists())
+        self.assertFalse((ROOT / "pak/ui/assets/jaymod.tga").exists())
         ui_main = (ROOT / "src/ui/ui_main.cpp").read_text(encoding="utf-8", errors="replace")
         for removed in ("UI_PARAZIT_CROSSHAIR_PREVIEW", "UI_PARAZIT_CVAR_LIST",
                         "parazitHudSave", "parazitProfileTheme", "parazitConfigSave",

@@ -1091,6 +1091,17 @@ void Menu_FadeItemByName(menuDef_t *menu, const char *p, qboolean fadeOut) {
 }
 
 menuDef_t *Menus_FindByName(const char *p) {
+    // Compatibility routes for native scripts, not duplicate legacy menu definitions.
+    // The cgame VM shares this file; it falls back when dossier menus are absent.
+    const char *target = nullptr;
+    if (!Q_stricmp(p, "ingame_main")) target = "parazit_menu_main";
+    else if (!Q_stricmp(p, "ingame_vote")) target = "parazit_menu_vote";
+    else if (!Q_stricmp(p, "parazit_options")) target = "parazit_menu_parazit";
+    if (target) {
+        for (int j = 0; j < menuCount; ++j) {
+            if (Menus[j].window.name && !Q_stricmp(Menus[j].window.name, target)) return &Menus[j];
+        }
+    }
 	int i;
 	for (i = 0; i < menuCount; i++) {
 		if (Q_stricmp(Menus[i].window.name, p) == 0) {
@@ -5453,8 +5464,9 @@ menuDef_t *Menus_ActivateByName(const char *p, qboolean modalStack) {
 	int i;
 	menuDef_t *m = NULL;
 	menuDef_t *focus = Menu_GetFocused();
+	menuDef_t *target = Menus_FindByName(p);
 	for (i = 0; i < menuCount; i++) {
-		if (Q_stricmp(Menus[i].window.name, p) == 0) {
+		if (&Menus[i] == target) {
 			m = &Menus[i];
 			Menus_Activate(m);
 			if (modalStack && m->window.flags & WINDOW_MODAL) {

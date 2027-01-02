@@ -1385,9 +1385,11 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 		trap_PC_AddGlobalDefine( "FUI" );
 	}
 
+	// Route the old default registry to the mod-owned namespace.
+	if (!Q_stricmp(menuFile, "ui/menus.txt")) menuFile = "ui/parazit_menu_registry.txt";
 	handle = trap_PC_LoadSource( menuFile );
 	if (!handle) {
-		trap_Error( va( S_COLOR_YELLOW "menu file not found: %s, using default\n", menuFile ) );
+		Com_Printf( S_COLOR_YELLOW "menu file not found: %s, using compatibility registry\n", menuFile );
 		handle = trap_PC_LoadSource( "ui/menus.txt" );
 		if (!handle) {
 			trap_Error( S_COLOR_RED "default menu file not found: ui/menus.txt, unable to continue!\n" );
@@ -1420,6 +1422,8 @@ void UI_LoadMenus( const char *menuFile, qboolean reset ) {
 		}
 	}
 
+	if (!Menus_FindByName("parazit_menu_main")) UI_ParseMenu("ui/parazit_menu_dossier.menu");
+
 	// Older menu lists can omit Player Profile and its pages.
 	if (!Menus_FindByName("parazit_playerprofile")) {
 		UI_ParseMenu("ui/parazit_playerprofile.menu");
@@ -1448,7 +1452,7 @@ void UI_Load() {
 		strcpy(lastName, menu->window.name);
 	}
 	if (menuSet == NULL || menuSet[0] == '\0') {
-		menuSet = "ui/menus.txt";
+		menuSet = "ui/parazit_menu_registry.txt";
 	}
 
 	String_Init();
@@ -7931,7 +7935,7 @@ void _UI_Init( qboolean inGameLoad ) {
 
 	UI_ParseGameInfo("gameinfo.txt");
 
-	UI_LoadMenus("ui/menus.txt", qfalse);
+	UI_LoadMenus("ui/parazit_menu_registry.txt", qfalse);
 	
 	Menus_CloseAll();
 
@@ -8051,7 +8055,7 @@ void UI_LoadNonIngame() {
 	const char *menuSet = UI_Cvar_VariableString("ui_menuFiles");
 
 	if (menuSet == NULL || menuSet[0] == '\0') {
-		menuSet = "ui/menus.txt";
+		menuSet = "ui/parazit_menu_registry.txt";
 	}
 	UI_LoadMenus(menuSet, qfalse);
 	uiInfo.inGameLoad = qfalse;

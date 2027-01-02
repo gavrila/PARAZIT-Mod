@@ -103,3 +103,13 @@ was performed.
 - TheWolfTeam's NoQuarter repository uses the same restricted NQ asset source.
 
 See `docs/development/3.0.0-upstream-audit.md` for the detailed source records.
+
+## Retired legacy credits artwork (4.2.2)
+
+The obsolete Jaymod credits screen and its logo are no longer included in
+the active package. The historical screen credited Jaybird, Mr. Mxyzptlk,
+S.S. Meyerinchains, Dr.Evil, Magik, [JOT$] Snipey and JohnFrazee for their
+respective project, integration and media contributions. This records the
+legacy attribution, not an assertion that the corresponding assets are
+licensed for redistribution. Existing source notices and AUTHORS remain
+unchanged.

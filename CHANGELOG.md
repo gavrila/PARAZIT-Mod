@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add the original dossier ESC, vote and unified settings navigation, with a mod-owned menu registry and backwards-compatible native menu routes. Preserve the existing advanced controls during the staged migration.
+- Retire the obsolete Jaymod credits menu and logo from the package while retaining historical attribution.
 - Introduce the WW2 dossier Limbo presentation and independent primary/secondary weapon cards, using real map, class, XP and objective data. Classic layout remains an emergency client fallback.
 - Add textured weapon model cards, a layered-map selector, scrolling objective briefing, and the loading-screen levelshot fallback.
 

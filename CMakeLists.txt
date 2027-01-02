@@ -164,6 +164,8 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME parazit_xmod_stability COMMAND parazit_xmod_stability_test)
     endif()
+    add_test(NAME parazit_dossier_menu COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_dossier_menu_test.py")
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_420_media_test.py")
         add_test(NAME parazit_420_media COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/parazit_420_media_test.py")
