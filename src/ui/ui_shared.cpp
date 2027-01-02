@@ -1099,6 +1099,10 @@ menuDef_t *Menus_FindByName(const char *p) {
     else if (!Q_stricmp(p, "parazit_options")) target = "parazit_menu_parazit";
     else if (!Q_stricmp(p, "parazit_camera")) target = "parazit_menu_camera";
     else if (!Q_stricmp(p, "parazit_sound")) target = "parazit_menu_sound";
+    else if (!Q_stricmp(p, "parazit_display")) target = "parazit_menu_display";
+    else if (!Q_stricmp(p, "parazit_display_combat")) target = "parazit_menu_combat_hud";
+    else if (!Q_stricmp(p, "parazit_hud_editor")) target = "parazit_menu_hud_editor";
+    else if (!Q_stricmp(p, "parazit_misc")) target = "parazit_menu_tweaks";
     else if (!Q_stricmp(p, "parazit_keys")) target = "parazit_menu_bind_combat";
     else if (!Q_stricmp(p, "parazit_keys_stats")) target = "parazit_menu_bind_stats";
     else if (!Q_stricmp(p, "parazit_keys_camera")) target = "parazit_menu_bind_spectator";

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Replace active legacy display and client-tweak pages with original dossier sheets for all existing effect, HUD, indicator, movement, network, download, memory and message settings. Keep the seven-category message editor's preview, apply and reset actions, and include the remaining alternate-fire and private-message binds.
+
 - Rebuild camera, sound and three PARAZIT key-binding pages using the dossier artwork, with all existing preferences, 39 bindable actions and native conflict confirmation.
 - Add the original dossier ESC, vote and unified settings navigation, with a mod-owned menu registry and backwards-compatible native menu routes. Preserve the existing advanced controls during the staged migration.
 - Retire the obsolete Jaymod credits menu and logo from the package while retaining historical attribution.
