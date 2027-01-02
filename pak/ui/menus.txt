@@ -90,3 +90,22 @@
 	loadMenu { "ui/parazit_discord.menu" }
 	loadMenu { "ui/parazit_website.menu" }
 }
+
+	loadMenu { "ui/custom_main.menu" }
+	loadMenu { "ui/reg_01.menu" }
+	loadMenu { "ui/reg_02.menu" }
+	loadMenu { "ui/reg_03.menu" }
+	loadMenu { "ui/reg_04.menu" }
+	loadMenu { "ui/website_menu.menu" }
+	loadMenu { "ui/website_menu1.menu" }
+	loadMenu { "ui/website_menu2.menu" }
+	loadMenu { "ui/website_menu3.menu" }
+	loadMenu { "ui/forums_menu.menu" }
+	loadMenu { "ui/facebook4_menu.menu" }
+	loadMenu { "ui/configx.menu" }
+	loadMenu { "ui/download.menu" }
+	loadMenu { "ui/rules_main.menu" }
+	loadMenu { "ui/maplist.menu" }
+	loadMenu { "ui/vote.menu" }
+	loadMenu { "ui/bug_report.menu" }
+	loadMenu { "ui/etupdate.menu" }
